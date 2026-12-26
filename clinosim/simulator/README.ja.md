@@ -174,6 +174,7 @@ clinosim/simulator/
   oral_intake.py         AVPU が P / U の間と人工呼吸管理中の絶飲食: 食事オーダーを NPO にし、
                          その間の経口投与を保留。乱数なし (Issue #3552;
                          reference_data/oral_intake.yaml)
+  _parameters.py        入院シミュレータの調整可能な値を reference_data/ から読み込んで検査する (Issue #4753)
   outpatient_order_timing.py  外来オーダーを受診時間内に置く時刻: 10 分後を短い受診では受診時間の一定割合で頭打ちにする (Issue #3918;
                          reference_data/outpatient_order_timing.yaml)
   outpatient_oncology.py   外来受診の腫瘍治療ステップ: 化学療法サイクル (手技・薬剤オーダー・投与記録) と放射線治療 (Issue #4198)
@@ -306,7 +307,7 @@ CLI サブコマンドハンドラ (13 ファイル):
   cli_terminology.py     `clinosim terminology` サブコマンド (外部の用語集と FHIR パッケージの表示・取得・取り込み)
 ```
 
-リファレンスデータ (`reference_data/`、12 YAML):
+リファレンスデータ (`reference_data/`、16 YAML):
 
 ```
   reference_data/adl_functional_ceilings.yaml  認知症 CDR 病期による病前 Barthel 上限 (adl_ceiling.py)
@@ -321,6 +322,10 @@ CLI サブコマンドハンドラ (13 ファイル):
   reference_data/implied_chronic_prevalence.yaml  入院が含意する慢性疾患の有病率 (implied_chronic.py)
   reference_data/stroke_onset_to_arrival.yaml 国別の急性脳卒中の発症から来院までの時間 (stroke_onset.py)
   reference_data/post_discharge_rehab.yaml   在宅退院後にリハビリテーションコースへ通う疾患と、参加確率・開始遅延・回数の帯 (rehab_courses.py)
+  reference_data/vitals_schedule.yaml        バイタル測定の日数区分、測定時刻、モニタリング時刻、看護記録の条件 (_parameters.py)
+  reference_data/discharge_gate.yaml          退院の安全上の限界、再入院と院内死亡の率・倍率・年齢区分 (_parameters.py)
+  reference_data/daily_loop.yaml              朝の採血時刻、検査頻度、日付のずれ、食事の切り替え、気道確保の時刻 (_parameters.py)
+  reference_data/stay.yaml                    入院と退院の時刻 (_parameters.py)
 ```
 
 抽出済閾値定数 (11 ファイル、`_<area>_thresholds.py`):

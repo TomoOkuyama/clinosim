@@ -20,7 +20,7 @@ import pytest
 from clinosim import determinism
 from clinosim.modules.healthcare_system.loader import load_healthcare_config
 from clinosim.simulator import inpatient
-from clinosim.simulator._stay_thresholds import PLANNED_DISCHARGE_HOUR_MEAN, PLANNED_DISCHARGE_HOUR_STD
+from clinosim.simulator._parameters import load_stay_parameters
 from tests.unit.simulator.test_inpatient_admission_phase_4204 import DISEASE, stay_inputs
 
 pytestmark = pytest.mark.unit
@@ -102,7 +102,9 @@ def test_the_discharge_hour_is_drawn_after_the_diagnosis(monkeypatch: pytest.Mon
     replay = determinism.default_rng(0)
     replay.bit_generator.state = seen["rng_state_after_dx"]
     if not seen["death_occurred"]:
-        replay.normal(PLANNED_DISCHARGE_HOUR_MEAN, PLANNED_DISCHARGE_HOUR_STD)
+        replay.normal(
+            load_stay_parameters().planned_discharge_hour.mean, load_stay_parameters().planned_discharge_hour.sd
+        )
     # Exactly the discharge-hour draw lies between the diagnosis and the discharge.
     assert replay.bit_generator.state == seen["rng_state_at_discharge"]
 

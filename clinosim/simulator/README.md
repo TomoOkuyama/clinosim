@@ -178,6 +178,7 @@ clinosim/simulator/
   oral_intake.py         nil by mouth while the AVPU level is P / U or the patient is ventilated:
                          NPO diet and the oral-route doses held then; no RNG (Issue #3552;
                          reference_data/oral_intake.yaml)
+  _parameters.py        loads and checks the tunable values of the inpatient simulator from reference_data/ (Issue #4753)
   outpatient_order_timing.py  when an outpatient order is placed inside its visit: the 10-minute offset capped at a fraction of a short visit (Issue #3918;
                          reference_data/outpatient_order_timing.yaml)
   outpatient_oncology.py   the oncology steps of an outpatient visit: the chemotherapy cycle (procedure, drug orders, administrations) and radiation therapy (Issue #4198)
@@ -322,7 +323,7 @@ CLI subcommand handlers (13 files):
   cli_terminology.py     `clinosim terminology` subcommand (show, fetch and import the external terminologies and FHIR packages)
 ```
 
-Reference data (`reference_data/`, 12 YAMLs):
+Reference data (`reference_data/`, 16 YAMLs):
 
 ```
   reference_data/adl_functional_ceilings.yaml  premorbid Barthel ceiling by dementia CDR stage (adl_ceiling.py)
@@ -337,6 +338,10 @@ Reference data (`reference_data/`, 12 YAMLs):
   reference_data/implied_chronic_prevalence.yaml  prevalence of the chronic conditions a stay implies (implied_chronic.py)
   reference_data/stroke_onset_to_arrival.yaml onset-to-arrival interval of an acute stroke by country (stroke_onset.py)
   reference_data/post_discharge_rehab.yaml   which diseases' home discharges attend a rehabilitation course, with participation, start delay and session bands (rehab_courses.py)
+  reference_data/vitals_schedule.yaml        charting days, clock hours, monitoring hours and nursing-note triggers (_parameters.py)
+  reference_data/discharge_gate.yaml          safety limits of discharge; readmission and mortality rates, multipliers and age tiers (_parameters.py)
+  reference_data/daily_loop.yaml              morning draw times, lab frequency, day jitter, diet cut-offs, airway hour (_parameters.py)
+  reference_data/stay.yaml                    admission and discharge hours (_parameters.py)
 ```
 
 Extracted threshold constants (11 files, `_<area>_thresholds.py`):

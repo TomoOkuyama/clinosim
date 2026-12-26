@@ -12,6 +12,12 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from clinosim.datafiles import load_data_yaml, load_validated_yaml
+from clinosim.simulator._parameters import (
+    _DailyLoop,
+    _DischargeGate,
+    _StayFile,
+    _VitalsSchedule,
+)
 from clinosim.simulator.adl_ceiling import AdlCeilingRules
 from clinosim.simulator.diagnosis_rules import DiagnosisRulesFile
 from clinosim.simulator.golden_tokens import OwnerTextPolicy
@@ -33,7 +39,9 @@ _DIR = Path(__file__).resolve().parents[3] / "clinosim" / "simulator" / "referen
 _MODELS: dict[str, type[BaseModel]] = {
     "adl_functional_ceilings.yaml": AdlCeilingRules,
     "chronic_propagation.yaml": ChronicPropagationRules,
+    "daily_loop.yaml": _DailyLoop,
     "diagnosis_rules.yaml": DiagnosisRulesFile,
+    "discharge_gate.yaml": _DischargeGate,
     "implied_chronic_prevalence.yaml": ImpliedChronicPrevalence,
     "mixed_condition.yaml": MixedConditionRules,
     "owner_text_policy.yaml": OwnerTextPolicy,
@@ -41,9 +49,11 @@ _MODELS: dict[str, type[BaseModel]] = {
     "outpatient_order_timing.yaml": OutpatientOrderTiming,
     "post_discharge_rehab.yaml": RehabCoursesFile,
     "sleep_study.yaml": SleepStudyRules,
+    "stay.yaml": _StayFile,
     "stroke_onset_to_arrival.yaml": StrokeOnsetRules,
     "vasoactive_weaning.yaml": VasoactiveWeaningRules,
     "vasopressor_initiation.yaml": VasopressorInitiationRules,
+    "vitals_schedule.yaml": _VitalsSchedule,
 }
 
 
@@ -78,7 +88,9 @@ def _stray_top_level_key(data: dict[str, Any]) -> None:
 _NESTED: dict[str, Callable[[dict[str, Any]], None]] = {
     "adl_functional_ceilings.yaml": lambda d: d["conditions"][0].update(stage_atribute="x"),
     "chronic_propagation.yaml": lambda d: d["chronic_propagatable"].append("E11.9"),
+    "daily_loop.yaml": lambda d: d["diet"].update(soft_abve=0.2),
     "diagnosis_rules.yaml": lambda d: _rename(d["unknown_condition_codes"]["default"], "admission", "admision"),
+    "discharge_gate.yaml": lambda d: d["discharge"].update(anemia_belo=0.6),
     "implied_chronic_prevalence.yaml": lambda d: d["prevalence"]["cerebral_infarction"].update(I48=1.5),
     "mixed_condition.yaml": lambda d: d.update(recovery_days={"days": 1}),
     "oral_intake.yaml": lambda d: d.update(npo_consciousness_levels=["X"]),
@@ -86,9 +98,11 @@ _NESTED: dict[str, Callable[[dict[str, Any]], None]] = {
     "outpatient_order_timing.yaml": lambda d: d.update(max_fraction_of_visit=1.5),
     "post_discharge_rehab.yaml": lambda d: d["courses"]["acute_mi"].update(participaton=0.2),
     "sleep_study.yaml": lambda d: d.update(abnormal_from="high"),
+    "stay.yaml": lambda d: d["urgent_admission_hour"].update(meen=14.0),
     "stroke_onset_to_arrival.yaml": lambda d: d["countries"]["us"].update(median_minute=155),
     "vasoactive_weaning.yaml": lambda d: d.update(stable_hours={"hours": 24}),
     "vasopressor_initiation.yaml": lambda d: d["fluid_drug_ids"].append({"drug": "normal_saline"}),
+    "vitals_schedule.yaml": lambda d: d["days"].update(early_day=2),
 }
 
 

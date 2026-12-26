@@ -1,0 +1,94 @@
+# What it is: When a patient may go home, how likely a patient is to be admitted again within 30 days, and how
+#   likely a patient is to die in hospital on a given day.
+# Affects: The length of stay and discharge disposition of inpatient encounters, the readmission encounters that
+#   follow them, and the deaths in hospital.
+# Read by: clinosim/simulator/_parameters.py (load_discharge_gate), used by clinosim/simulator/discharge_gate.py.
+# How to edit: Text edit only. Keep every key: a missing or unknown key stops the simulator at load. Write whole
+#   numbers without a decimal point and fractions with one, as they are now. The country's own discharge limits
+#   are in locale/<cc>/care_practice.yaml, and the death and readmission rates of a disease are in its disease
+#   file (outcome_benchmarks); the values here apply to every country and disease.
+# Units: days, years, mmHg, mmol/L, hours; probabilities are fractions from 0 to 1; multipliers have no unit.
+#   Values of the patient state (anemia, inflammation and the other "levels") are on the simulator's scale
+#   from 0 (normal) upwards, not a laboratory unit.
+# Source: the blood pressure and lactate limits of hypoperfusion are from Table 1 of the SHARC cardiogenic shock
+#   definition (see metadata.sources); a single blood-pressure reading is counted here (the source asks for 30
+#   minutes) because vital signs are charted hours apart, and the 24-hour window is a modelling choice. Every
+#   other value is a modelling choice of this simulator; no published source was read for it.
+# Terms: SHARC = Shock Academic Research Consortium. Perfusion = blood supply of the tissues. AVPU = the
+#   alert / voice / pain / unresponsive scale of consciousness. Missed diagnosis = a condition the simulated
+#   doctors did not find. More: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: discharge_gate
+  source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+    - id: sharc-2023
+      kind: guideline
+      title: "Waksman R et al. Standardized Definitions for Cardiogenic Shock Research and Mechanical Circulatory Support Devices (SHARC). Circulation 2023;148:1113-1126, Table 1"
+      read_on: 2026-12-05
+      url: "https://doi.org/10.1161/CIRCULATIONAHA.123.064527"
+
+# A patient goes home only while every limit here holds (in addition to the country's limits).
+discharge:
+  # Inflammation at or above this is uncontrolled (CRP of about 200 mg/L and above).
+  inflammation_unsafe_at: 0.8
+  # Anemia must be below this (a haemoglobin of about 7 g/dL in a woman, 8.7 g/dL in a man).
+  anemia_below: 0.60
+  # Autonomic (withdrawal) symptoms must be below this (a heart-rate rise of about 9 beats a minute).
+  sympathetic_below: 0.25
+  # Oxygenation may be this much worse than the patient's usual value (about 3 points of SpO2), not more.
+  oxygenation_excess_max: 0.12
+  # Consciousness worse than usual by this much or more keeps the patient (the AVPU "V" cut-off).
+  consciousness_excess_below: 0.25
+  # Perfusion below this, with hypoperfusion in the record, keeps the patient.
+  perfusion_safe_min: 0.5
+
+# What shows hypoperfusion in the record of a stay.
+hypoperfusion:
+  # A systolic blood pressure below this (mmHg).
+  systolic_bp_below: 90
+  # A lactate result above this (mmol/L), read from the test of this name.
+  lactate_above: 2.0
+  lactate_lab: Lactate
+  # Hours before the latest recorded blood pressure that are looked at.
+  window_hours: 24
+
+readmission:
+  # 30-day readmission rate of a disease that states none.
+  base_rate_default: 0.15
+  # Inflammation above `above` at the end of the stay raises the rate.
+  final_inflammation: {above: 0.15, multiplier: 1.15}
+  # Older patients: the first age band that the patient reaches applies.
+  oldest_age: {from_years: 80, multiplier: 1.1}
+  older_age: {from_years: 70, multiplier: 1.05}
+  # Added to the multiplier for every chronic condition.
+  per_chronic_condition: 0.01
+  # Applied when a diagnosis was missed.
+  missed_diagnosis_multiplier: 1.2
+  # The rate never exceeds the disease's rate times this.
+  rate_cap_multiplier: 1.5
+  # Days after discharge of the readmission: from `min`, up to but not including `max_exclusive`.
+  days_after_discharge: {min: 2, max_exclusive: 28}
+
+mortality:
+  # Deaths cluster in the first week: a day's risk is multiplied by its weight. Days from `first_day` to
+  # `last_day` are early, days after `after_day` are late, every other day is in the middle.
+  day_weight:
+    early: {first_day: 2, last_day: 7, weight: 1.5}
+    late: {after_day: 14, weight: 0.5}
+    middle: 1.0
+  # Multipliers by the worst consciousness of the stay: coma (unresponsive) and stupor (reacts to pain).
+  consciousness_multiplier: {coma: 2.5, stupor: 1.6}
+  # Multipliers by the worst oxygenation of the stay: severe (ARDS range) and moderate shortage of oxygen.
+  oxygenation_multiplier: {severe_hypoxemia: 2.2, hypoxemia: 1.6}
+  # For a disease with its own death rate: the multiplier from the age of `oldest.from_years` below.
+  disease_rate_oldest_multiplier: 1.2
+  # For a disease with its own death rate: the largest combined multiplier of age, perfusion and state.
+  disease_rate_multiplier_cap: 3.0
+  # For a disease without one: the daily death risk by admission severity (mild and unknown stay in code).
+  daily_rate: {severe: 0.003, moderate: 0.0005}
+  # For a disease without one: older patients, the first age band that the patient reaches applies.
+  oldest_age: {from_years: 85, multiplier: 1.5}
+  old_age: {from_years: 80, multiplier: 1.2}

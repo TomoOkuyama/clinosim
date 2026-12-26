@@ -166,7 +166,7 @@ def test_intubation_puts_the_stay_on_the_ventilator_with_an_npo_diet(monkeypatch
     severe = PhysiologicalState(oxygenation_impairment=0.9)
     stay, run = _stay_and_run(severe)
     run.prev_diet = "soft_diet"
-    run.vitals = [_reading(2), _reading(h := 2 + dl.AIRWAY_ESCALATION_HOUR + 1)]
+    run.vitals = [_reading(2), _reading(h := 2 + dl.load_daily_loop().airway_escalation_hour + 1)]
     dl._escalate_airway_and_icu(stay, run, 0)
     assert run.intubated and run.oxygen.ventilated_since is not None
     assert run.vitals[0].oxygen_delivery_device == ""

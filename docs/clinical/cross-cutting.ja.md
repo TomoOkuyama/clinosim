@@ -69,6 +69,14 @@
 | デバイス | `clinosim/modules/device/reference_data/devices.yaml`、`device_removal.yaml` | カテーテル・ライン、留置日数 |
 | AKI の透析 | `clinosim/modules/renal/reference_data/renal_replacement.yaml` | |
 
+## 入院・退院と入院中の 1 日
+
+| 臨床項目 | ファイル | 内容 |
+|---|---|---|
+| 退院、再入院、院内死亡 | `clinosim/simulator/reference_data/discharge_gate.yaml` | 退院してよい限界、記録上の低灌流の所見、再入院率と 1 日あたりの死亡率、倍率と年齢区分。国別の限界は `care_practice.yaml`、疾患別の率は疾患ファイル |
+| 入院と退院の時刻 | `clinosim/simulator/reference_data/stay.yaml` | 予定・準緊急・緊急の入院時刻と予定退院の時刻 |
+| 入院中の 1 日の流れ | `clinosim/simulator/reference_data/daily_loop.yaml` | 朝の採血時刻、検査を出す頻度、食事の切り替え、気道確保の時刻 |
+
 ## 集中治療・蘇生・コードステータス
 
 | 臨床項目 | ファイル | 内容 |

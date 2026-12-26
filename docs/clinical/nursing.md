@@ -44,6 +44,7 @@ Long-term care insurance levels (independent, support 1 and 2, care 1 to 5) are 
 
 | Clinical item | File | What it holds |
 |---|---|---|
+| Vital-sign schedule | `clinosim/simulator/reference_data/vitals_schedule.yaml` | The days of closer rounds, the clock hours of each charting routine, continuous-monitoring hours and two nursing-note triggers |
 | Intake and output | `clinosim/modules/observation/reference_data/fluid_balance.yaml` | Daily fluid balance model |
 | Oral intake | `clinosim/simulator/reference_data/oral_intake.yaml` | How much a patient eats and drinks |
 | Reference ranges for children | `clinosim/modules/observation/reference_data/pediatric_reference_ranges.yaml` | Pediatric vital-sign and lab ranges by age |
@@ -51,7 +52,7 @@ Long-term care insurance levels (independent, support 1 and 2, care 1 to 5) are 
 | Catheters and lines | `clinosim/modules/device/reference_data/devices.yaml`, `device_removal.yaml` | Which devices a stay has and when they come out |
 | Functional recovery | `clinosim/simulator/reference_data/adl_functional_ceilings.yaml`, `post_discharge_rehab.yaml` | |
 
-How often vital signs are charted, and how the values are drawn, are coded in Python. The table below lists what lives in code and where.
+Which patient counts as unstable or critical, and how the values are drawn, are coded in Python. The table below lists what lives in code and where.
 
 ## Nursing thresholds that live in code
 
@@ -59,7 +60,7 @@ To change one of these, open a [clinical-data correction issue](../../.github/IS
 
 | Nursing rule | File | What it decides |
 |---|---|---|
-| Vital-sign schedule | `clinosim/simulator/_vitals_schedule_thresholds.py` | When a patient is charted every 2 hours (unstable or critical), three times a day or twice a day (stable), based on the patient's perfusion, inflammation, consciousness, oxygenation and day of stay; pain score drawing |
+| Vital-sign acuity and pain | `clinosim/simulator/_vitals_schedule_thresholds.py` | The cut-points of the patient state (perfusion, inflammation, consciousness, oxygenation) at which a patient counts as unstable or critical, the time jitter and the pain score formula. The schedule itself is data in `vitals_schedule.yaml` |
 | Score formulas | `clinosim/modules/observation/_nursing_score_thresholds.py` | The coefficients that derive GCS and Braden values from the patient state (perfusion, volume status), their random variation, and the Barthel default. Score cut-points and ranges are data in `nursing_scores.yaml` |
 | Vital-sign limits | `clinosim/modules/observation/vitals_thresholds.py` | Limits of the generated vital signs |
 | Level of consciousness | `clinosim/modules/observation/avpu.py`, `_loc_thresholds.py` | Conversion between the state and AVPU or GCS |

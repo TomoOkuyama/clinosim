@@ -191,32 +191,14 @@ from clinosim.modules.staff.engine import (
     assign_staff,
 )
 from clinosim.simulator._daily_loop_thresholds import (
-    AIRWAY_ESCALATION_HOUR,
-    ARCHETYPE_DAY_SHIFT_PROBABILITY,
-    DIET_CLEAR_LIQUID_INFLAMMATION_THRESHOLD,
-    DIET_SOFT_INFLAMMATION_THRESHOLD,
-    LAB_EARLY_MORNING_HOUR,
-    LAB_EARLY_MORNING_MIN_END_EXCLUSIVE,
-    LAB_EARLY_MORNING_MIN_START,
-    LAB_EARLY_MORNING_PROBABILITY,
-    LAB_FREQ_MULT_LATE_STAY_STABLE,
-    LAB_FREQ_MULT_NEAR_DISCHARGE,
-    LAB_FREQ_MULT_SEVERITY_FALLBACK,
-    LAB_FREQ_MULT_SEVERITY_MILD,
-    LAB_FREQ_MULT_SEVERITY_MODERATE,
-    LAB_FREQ_MULT_SEVERITY_SEVERE,
-    LAB_FREQ_MULT_WEEKEND,
-    LAB_LATE_STAY_INFLAMMATION_MAX,
-    LAB_LATE_STAY_MIN_DAY,
-    LAB_MIN_END_EXCLUSIVE,
-    LAB_MIN_START,
-    LAB_MORNING_HOUR,
-    LAB_NEAR_DISCHARGE_DAY_OFFSET,
-    LAB_NEAR_DISCHARGE_INFLAMMATION_MAX,
     TREATMENT_ESCALATION_DAY,
     TREATMENT_ESCALATION_INFLAMMATION_MIN,
 )
-from clinosim.simulator._stay_thresholds import TRANSFUSION_ANEMIA_LIFT, TRANSFUSION_VOLUME_LIFT
+from clinosim.simulator._parameters import load_daily_loop
+from clinosim.simulator._stay_thresholds import (
+    TRANSFUSION_ANEMIA_LIFT,
+    TRANSFUSION_VOLUME_LIFT,
+)
 from clinosim.simulator.diagnosis_rules import day1_imaging_findings, lab_finding_rules
 from clinosim.simulator.discharge_gate import (
     _check_discharge_ready,
@@ -639,13 +621,20 @@ def _state_at_time(stay: _Stay, run: _Run, day: int, when: datetime) -> Physiolo
 def _place_daily_lab_and_imaging_orders(stay: _Stay, run: _Run, day: int) -> None:
     """Daily lab orders (from Day 1) with context-dependent frequency, and the
     day's imaging orders."""
+    loop_values = load_daily_loop()
     rng, state = stay.rng, run.state
     # Morning lab draw: 05:30-07:00 with jitter
-    lab_hour = LAB_MORNING_HOUR
-    lab_min = int(rng.integers(LAB_MIN_START, LAB_MIN_END_EXCLUSIVE))
-    if rng.random() < LAB_EARLY_MORNING_PROBABILITY:
-        lab_hour = LAB_EARLY_MORNING_HOUR
-        lab_min = int(rng.integers(LAB_EARLY_MORNING_MIN_START, LAB_EARLY_MORNING_MIN_END_EXCLUSIVE))
+    lab_hour = loop_values.morning_lab_draw.hour
+    lab_min = int(
+        rng.integers(loop_values.morning_lab_draw.minute_start, loop_values.morning_lab_draw.minute_end_exclusive)
+    )
+    if rng.random() < loop_values.morning_lab_draw.early.probability:
+        lab_hour = loop_values.morning_lab_draw.early.hour
+        lab_min = int(
+            rng.integers(
+                loop_values.morning_lab_draw.early.minute_start, loop_values.morning_lab_draw.early.minute_end_exclusive
+            )
+        )
     lab_time = datetime(
         stay.admission_time.year,
         stay.admission_time.month,
@@ -659,23 +648,26 @@ def _place_daily_lab_and_imaging_orders(stay: _Stay, run: _Run, day: int) -> Non
     freq_mod = stay.healthcare.lab_frequency_multiplier
     # Severity: severe patients get more frequent labs, mild get fewer
     severity_mult = {
-        "severe": LAB_FREQ_MULT_SEVERITY_SEVERE,
-        "moderate": LAB_FREQ_MULT_SEVERITY_MODERATE,
-        "mild": LAB_FREQ_MULT_SEVERITY_MILD,
-    }.get(stay.severity, LAB_FREQ_MULT_SEVERITY_FALLBACK)
+        "severe": loop_values.lab_frequency.severity.severe,
+        "moderate": loop_values.lab_frequency.severity.moderate,
+        "mild": loop_values.lab_frequency.severity.mild,
+    }.get(stay.severity, loop_values.lab_frequency.severity.other)
     freq_mod *= severity_mult
     # Near discharge: reduce routine labs
     if (
-        day >= stay.target_los - LAB_NEAR_DISCHARGE_DAY_OFFSET
-        and state.inflammation_level < LAB_NEAR_DISCHARGE_INFLAMMATION_MAX
+        day >= stay.target_los - loop_values.lab_frequency.near_discharge.days_before_target
+        and state.inflammation_level < loop_values.lab_frequency.near_discharge.inflammation_below
     ):
-        freq_mod *= LAB_FREQ_MULT_NEAR_DISCHARGE
+        freq_mod *= loop_values.lab_frequency.near_discharge.multiplier
     # Weekend: reduce non-urgent labs
     if lab_time.weekday() >= 5:  # Saturday/Sunday
-        freq_mod *= LAB_FREQ_MULT_WEEKEND
+        freq_mod *= loop_values.lab_frequency.weekend_multiplier
     # Stable patient: reduce after first week
-    if day >= LAB_LATE_STAY_MIN_DAY and state.inflammation_level < LAB_LATE_STAY_INFLAMMATION_MAX:
-        freq_mod *= LAB_FREQ_MULT_LATE_STAY_STABLE
+    if (
+        day >= loop_values.lab_frequency.late_stay.min_day
+        and state.inflammation_level < loop_values.lab_frequency.late_stay.inflammation_below
+    ):
+        freq_mod *= loop_values.lab_frequency.late_stay.multiplier
 
     daily_orders = place_daily_lab_orders(
         stay.protocol.model_dump(),
@@ -1040,7 +1032,7 @@ def _apply_archetype_modifications(stay: _Stay, run: _Run, day: int) -> None:
     day_key = f"day_{day}"
     # Also check adjacent days (in case the modification fires ±1 day early/late)
     day_keys_to_check = [day_key]
-    if stay.rng.random() < ARCHETYPE_DAY_SHIFT_PROBABILITY:  # ±1 day jitter for realism
+    if stay.rng.random() < load_daily_loop().archetype_day_shift_probability:  # ±1 day jitter for realism
         shift = int(stay.rng.choice([-1, 1]))
         alt_key = f"day_{day + shift}"
         if alt_key in order_mods and day_key not in order_mods:
@@ -2064,6 +2056,7 @@ def _append_diet_order(stay: _Stay, run: _Run, day: int, diet: str, when: dateti
 def _order_diet(stay: _Stay, run: _Run, day: int) -> None:
     """Diet order (only when diet changes: NPO → clear liquid → soft → regular;
     the ventilated diet while the patient is on the ventilator, Issue #3535)."""
+    loop_values = load_daily_loop()
     order_time = stay.admission_time + timedelta(days=day, hours=7)
     if run.oxygen.ventilated_at(order_time):
         diet = oxygen_course_rules().ventilation.diet
@@ -2074,9 +2067,9 @@ def _order_diet(stay: _Stay, run: _Run, day: int) -> None:
         diet = oral_intake_rules().npo_diet
     elif day == 0:
         diet = "NPO"
-    elif day == 1 and run.state.inflammation_level > DIET_CLEAR_LIQUID_INFLAMMATION_THRESHOLD:
+    elif day == 1 and run.state.inflammation_level > loop_values.diet.clear_liquid_above:
         diet = "clear_liquid"
-    elif run.state.inflammation_level > DIET_SOFT_INFLAMMATION_THRESHOLD:
+    elif run.state.inflammation_level > loop_values.diet.soft_above:
         diet = "soft_diet"
     else:
         diet = "regular_diet"
@@ -2686,7 +2679,9 @@ def _escalate_airway_and_icu(stay: _Stay, run: _Run, day: int) -> None:
     """State-driven airway / ICU escalation (Issue #2091): intubation on the
     day the airway threshold is crossed, ICU transfer for airway or shock."""
     if not run.intubated and airway_escalation_needed(run.state) and _airway_escalation_allowed(stay, run):
-        _secure_airway(stay, run, day, stay.admission_time + timedelta(days=day, hours=AIRWAY_ESCALATION_HOUR))
+        _secure_airway(
+            stay, run, day, stay.admission_time + timedelta(days=day, hours=load_daily_loop().airway_escalation_hour)
+        )
     if not run.icu_transferred and icu_escalation_needed(run.state):
         run.icu_transferred_day = day
         run.icu_transferred = True

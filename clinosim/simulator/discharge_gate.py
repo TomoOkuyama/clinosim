@@ -24,54 +24,15 @@ from clinosim.modules.disease.severity import SEVERITY_SCORE_RANGES
 from clinosim.modules.physiology.engine import perfusion_acute_reading
 from clinosim.modules.population.engine import LifeEvent
 from clinosim.simulator._discharge_gate_thresholds import (
-    DISCHARGE_ANEMIA_MAX,
-    DISCHARGE_CONSCIOUSNESS_EXCESS_MAX,
-    DISCHARGE_HYPOPERFUSION_LACTATE_ABOVE,
-    DISCHARGE_HYPOPERFUSION_LACTATE_LAB,
-    DISCHARGE_HYPOPERFUSION_WINDOW_HOURS,
-    DISCHARGE_HYPOTENSION_SBP_BELOW,
-    DISCHARGE_INFLAMMATION_SAFE_MAX,
-    DISCHARGE_OXYGENATION_EXCESS_MAX,
-    DISCHARGE_PERFUSION_SAFE_MIN,
-    DISCHARGE_SYMPATHETIC_MAX,
-    MORTALITY_AGE_OLD_MULTIPLIER,
-    MORTALITY_AGE_OLD_THRESHOLD,
-    MORTALITY_AGE_OLDEST_MULTIPLIER,
-    MORTALITY_AGE_OLDEST_THRESHOLD,
-    MORTALITY_COMA_MULTIPLIER,
-    MORTALITY_DAILY_MODERATE_RATE,
     MORTALITY_DAILY_RATE_FALLBACK,
-    MORTALITY_DAILY_SEVERE_RATE,
-    MORTALITY_DAY_EARLY_END,
-    MORTALITY_DAY_EARLY_START,
-    MORTALITY_DAY_EARLY_WEIGHT,
-    MORTALITY_DAY_LATE_START,
-    MORTALITY_DAY_LATE_WEIGHT,
-    MORTALITY_DAY_MID_WEIGHT,
     MORTALITY_DEFAULT_AGE,
-    MORTALITY_HYPOXEMIA_MULTIPLIER,
-    MORTALITY_INDIVIDUAL_MOD_CAP,
     MORTALITY_LOW_PERFUSION_MULTIPLIER,
     MORTALITY_LOW_PERFUSION_THRESHOLD,
-    MORTALITY_SEVERE_HYPOXEMIA_MULTIPLIER,
-    MORTALITY_STUPOR_MULTIPLIER,
-    MORTALITY_YAML_AGE85_MULTIPLIER,
-    READMISSION_AGE_OLDER_MULTIPLIER,
-    READMISSION_AGE_OLDER_THRESHOLD,
-    READMISSION_AGE_OLDEST_MULTIPLIER,
-    READMISSION_AGE_OLDEST_THRESHOLD,
-    READMISSION_BASE_RATE_DEFAULT,
-    READMISSION_CHRONIC_ADDITIONAL_PER_CONDITION,
-    READMISSION_DAYS_MAX_EXCLUSIVE,
-    READMISSION_DAYS_MIN,
-    READMISSION_FINAL_INFLAMMATION_MULTIPLIER,
-    READMISSION_FINAL_INFLAMMATION_THRESHOLD,
-    READMISSION_MISSED_DIAGNOSIS_MULTIPLIER,
     READMISSION_ORIGINAL_SEVERITY_FALLBACK,
-    READMISSION_RATE_CAP_MULTIPLIER,
     READMISSION_SEVERITY_LIFT_MAX,
     READMISSION_SEVERITY_LIFT_MIN,
 )
+from clinosim.simulator._parameters import load_discharge_gate
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import OrderResult, VitalSignRecord
 from clinosim.types.output import CIFPatientRecord
@@ -90,34 +51,35 @@ def _evaluate_readmission(
     Uses YAML benchmark rates as the TARGET rate. Risk modifiers adjust around
     the benchmark but the final rate is clamped near the benchmark range.
     """
+    gate_values = load_discharge_gate()
     if not protocol.readmission_eligible:
         return None
 
     benchmarks = protocol.outcome_benchmarks.get(country_key, {})
-    base_rate = benchmarks.get("thirty_day_readmission", READMISSION_BASE_RATE_DEFAULT)
+    base_rate = benchmarks.get("thirty_day_readmission", gate_values.readmission.base_rate_default)
 
     rate = base_rate
     modifier = 1.0
 
     if record.physiological_states:
         final_infl = record.physiological_states[-1].inflammation_level
-        if final_infl > READMISSION_FINAL_INFLAMMATION_THRESHOLD:
-            modifier *= READMISSION_FINAL_INFLAMMATION_MULTIPLIER
+        if final_infl > gate_values.readmission.final_inflammation.above:
+            modifier *= gate_values.readmission.final_inflammation.multiplier
 
     age = record.patient.age
-    if age >= READMISSION_AGE_OLDEST_THRESHOLD:
-        modifier *= READMISSION_AGE_OLDEST_MULTIPLIER
-    elif age >= READMISSION_AGE_OLDER_THRESHOLD:
-        modifier *= READMISSION_AGE_OLDER_MULTIPLIER
+    if age >= gate_values.readmission.oldest_age.from_years:
+        modifier *= gate_values.readmission.oldest_age.multiplier
+    elif age >= gate_values.readmission.older_age.from_years:
+        modifier *= gate_values.readmission.older_age.multiplier
 
     n_chronic = len(record.patient.chronic_conditions)
-    modifier += n_chronic * READMISSION_CHRONIC_ADDITIONAL_PER_CONDITION
+    modifier += n_chronic * gate_values.readmission.per_chronic_condition
 
     if record.clinical_diagnosis.missed_diagnoses:
-        modifier *= READMISSION_MISSED_DIAGNOSIS_MULTIPLIER
+        modifier *= gate_values.readmission.missed_diagnosis_multiplier
 
     rate = base_rate * modifier
-    rate = min(rate, base_rate * READMISSION_RATE_CAP_MULTIPLIER)
+    rate = min(rate, base_rate * gate_values.readmission.rate_cap_multiplier)
 
     if rng.random() >= rate:
         return None
@@ -131,7 +93,11 @@ def _evaluate_readmission(
     if not discharge_date:
         return None
 
-    readmit_days = int(rng.integers(READMISSION_DAYS_MIN, READMISSION_DAYS_MAX_EXCLUSIVE))
+    readmit_days = int(
+        rng.integers(
+            gate_values.readmission.days_after_discharge.min, gate_values.readmission.days_after_discharge.max_exclusive
+        )
+    )
     readmit_date = discharge_date + timedelta(days=readmit_days)
 
     original_severity = READMISSION_ORIGINAL_SEVERITY_FALLBACK
@@ -161,24 +127,25 @@ def _evaluate_readmission(
 
 
 def hypoperfusion_recorded(vitals: Iterable[VitalSignRecord], results: Iterable[OrderResult] = ()) -> bool:
-    """True when the record of the ``DISCHARGE_HYPOPERFUSION_WINDOW_HOURS`` up to
+    """True when the record of the ``hypoperfusion.window_hours`` (``discharge_gate.yaml``) up to
     the latest recorded blood pressure shows hypoperfusion (Issue #4574): a
-    systolic blood pressure below ``DISCHARGE_HYPOTENSION_SBP_BELOW`` or a
-    lactate above ``DISCHARGE_HYPOPERFUSION_LACTATE_ABOVE`` (the SHARC
-    cardiogenic shock definition, ``_discharge_gate_thresholds``). False without
+    systolic blood pressure below ``hypoperfusion.systolic_bp_below`` or a
+    lactate above ``hypoperfusion.lactate_above`` (the SHARC
+    cardiogenic shock definition, ``discharge_gate.yaml``). False without
     a recorded blood pressure. RNG-free."""
+    gate_values = load_discharge_gate()
     readings = [(v.timestamp, v.systolic_bp) for v in vitals if v.systolic_bp is not None]
     if not readings:
         return False
     latest = max(t for t, _ in readings)
-    since = latest - timedelta(hours=DISCHARGE_HYPOPERFUSION_WINDOW_HOURS)
-    if any(t > since and sbp < DISCHARGE_HYPOTENSION_SBP_BELOW for t, sbp in readings):
+    since = latest - timedelta(hours=gate_values.hypoperfusion.window_hours)
+    if any(t > since and sbp < gate_values.hypoperfusion.systolic_bp_below for t, sbp in readings):
         return True
     return any(
-        r.lab_name == DISCHARGE_HYPOPERFUSION_LACTATE_LAB
+        r.lab_name == gate_values.hypoperfusion.lactate_lab
         and isinstance(r.value, (int, float))
         and since < r.result_datetime <= latest
-        and r.value > DISCHARGE_HYPOPERFUSION_LACTATE_ABOVE
+        and r.value > gate_values.hypoperfusion.lactate_above
         for r in results
     )
 
@@ -203,15 +170,17 @@ def unsafe_for_home(
     ``hypoperfusion_recorded`` of the stay's record, so a patient is kept or
     sent to a skilled nursing facility for hypoperfusion only while the
     record shows it; the early-release gate keeps the default."""
+    gate_values = load_discharge_gate()
     floor = symptom_floor or {}
     return (
         on_vasoactive_support
-        or state.sympathetic_activation >= DISCHARGE_SYMPATHETIC_MAX
-        or state.oxygenation_impairment - floor.get("oxygenation_impairment", 0.0) > DISCHARGE_OXYGENATION_EXCESS_MAX
+        or state.sympathetic_activation >= gate_values.discharge.sympathetic_below
+        or state.oxygenation_impairment - floor.get("oxygenation_impairment", 0.0)
+        > gate_values.discharge.oxygenation_excess_max
         or state.consciousness_impairment - floor.get("consciousness_impairment", 0.0)
-        >= DISCHARGE_CONSCIOUSNESS_EXCESS_MAX
-        or (hypoperfusion_in_record and perfusion_acute_reading(state) < DISCHARGE_PERFUSION_SAFE_MIN)
-        or state.inflammation_level >= DISCHARGE_INFLAMMATION_SAFE_MAX
+        >= gate_values.discharge.consciousness_excess_below
+        or (hypoperfusion_in_record and perfusion_acute_reading(state) < gate_values.discharge.perfusion_safe_min)
+        or state.inflammation_level >= gate_values.discharge.inflammation_unsafe_at
     )
 
 
@@ -298,7 +267,7 @@ def _check_discharge_ready(
     """
     # anemia_level < 0.60 ≈ Hgb > 7.0 g/dL for females and > 8.7 for males —
     # no patient should be discharged with Hgb below transfusion trigger.
-    anemia_ok = state.anemia_level < DISCHARGE_ANEMIA_MAX
+    anemia_ok = state.anemia_level < load_discharge_gate().discharge.anemia_below
     # Autonomic symptoms, oxygenation, consciousness and perfusion safe for home.
     symptoms_ok = not unsafe_for_home(state, symptom_floor)
 
@@ -344,26 +313,28 @@ def extend_stay_for_symptoms(
 
 
 def _mortality_day_weight(day: int) -> float:
-    if MORTALITY_DAY_EARLY_START <= day <= MORTALITY_DAY_EARLY_END:
-        return MORTALITY_DAY_EARLY_WEIGHT
-    if day > MORTALITY_DAY_LATE_START:
-        return MORTALITY_DAY_LATE_WEIGHT
-    return MORTALITY_DAY_MID_WEIGHT
+    gate_values = load_discharge_gate()
+    if gate_values.mortality.day_weight.early.first_day <= day <= gate_values.mortality.day_weight.early.last_day:
+        return gate_values.mortality.day_weight.early.weight
+    if day > gate_values.mortality.day_weight.late.after_day:
+        return gate_values.mortality.day_weight.late.weight
+    return gate_values.mortality.day_weight.middle
 
 
 def mortality_state_multiplier(peak_consciousness: float, peak_oxygenation: float) -> float:
     """Mortality multiplier from the worst consciousness / oxygenation of the
     stay so far (Issue #2098): coma (GCS <= 8 range) and refractory hypoxemia
     carry the risk even after partial recovery, like the ICH score's GCS."""
+    gate_values = load_discharge_gate()
     mult = 1.0
     if peak_consciousness >= 0.75:
-        mult *= MORTALITY_COMA_MULTIPLIER
+        mult *= gate_values.mortality.consciousness_multiplier.coma
     elif peak_consciousness >= 0.5:
-        mult *= MORTALITY_STUPOR_MULTIPLIER
+        mult *= gate_values.mortality.consciousness_multiplier.stupor
     if peak_oxygenation >= 0.7:
-        mult *= MORTALITY_SEVERE_HYPOXEMIA_MULTIPLIER
+        mult *= gate_values.mortality.oxygenation_multiplier.severe_hypoxemia
     elif peak_oxygenation >= 0.5:
-        mult *= MORTALITY_HYPOXEMIA_MULTIPLIER
+        mult *= gate_values.mortality.oxygenation_multiplier.hypoxemia
     return mult
 
 
@@ -409,6 +380,7 @@ def _evaluate_mortality(
     stay adds no hazard, so a stay that overruns does not die more often than
     the benchmark says (Issue #5173). The draw is made on every day.
     """
+    gate_values = load_discharge_gate()
     if disease_mortality_rate > 0:
         # Normalise by the weight total over the planned stay so the summed
         # daily hazard over target_los equals the YAML cumulative rate.
@@ -418,21 +390,22 @@ def _evaluate_mortality(
         daily_base = disease_mortality_rate * day_weight / weight_total
         age = patient.age if hasattr(patient, "age") else MORTALITY_DEFAULT_AGE
         individual_mod = 1.0
-        if age >= MORTALITY_AGE_OLDEST_THRESHOLD:
-            individual_mod *= MORTALITY_YAML_AGE85_MULTIPLIER
+        if age >= gate_values.mortality.oldest_age.from_years:
+            individual_mod *= gate_values.mortality.disease_rate_oldest_multiplier
         if state.perfusion_status < MORTALITY_LOW_PERFUSION_THRESHOLD:
             individual_mod *= MORTALITY_LOW_PERFUSION_MULTIPLIER
         individual_mod *= state_relative_risk
-        individual_mod = min(individual_mod, MORTALITY_INDIVIDUAL_MOD_CAP)
+        individual_mod = min(individual_mod, gate_values.mortality.disease_rate_multiplier_cap)
         return bool(rng.random() < daily_base * individual_mod)
-    daily_base = {"severe": MORTALITY_DAILY_SEVERE_RATE, "moderate": MORTALITY_DAILY_MODERATE_RATE}.get(
-        severity, MORTALITY_DAILY_RATE_FALLBACK
-    )
+    daily_base = {
+        "severe": gate_values.mortality.daily_rate.severe,
+        "moderate": gate_values.mortality.daily_rate.moderate,
+    }.get(severity, MORTALITY_DAILY_RATE_FALLBACK)
     age = patient.age if hasattr(patient, "age") else MORTALITY_DEFAULT_AGE
-    if age >= MORTALITY_AGE_OLDEST_THRESHOLD:
-        age_mult = MORTALITY_AGE_OLDEST_MULTIPLIER
-    elif age >= MORTALITY_AGE_OLD_THRESHOLD:
-        age_mult = MORTALITY_AGE_OLD_MULTIPLIER
+    if age >= gate_values.mortality.oldest_age.from_years:
+        age_mult = gate_values.mortality.oldest_age.multiplier
+    elif age >= gate_values.mortality.old_age.from_years:
+        age_mult = gate_values.mortality.old_age.multiplier
     else:
         age_mult = 1.0
     return bool(rng.random() < daily_base * age_mult)

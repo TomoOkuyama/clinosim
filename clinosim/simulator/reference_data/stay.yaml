@@ -1,0 +1,31 @@
+# What it is: The time of day at which an inpatient stay begins and ends.
+# Affects: The admission and discharge times of inpatient encounters.
+# Read by: clinosim/simulator/_parameters.py (load_stay_parameters), used by clinosim/simulator/inpatient.py.
+# How to edit: Text edit only. Keep every key: a missing or unknown key stops the simulator at load. Write whole
+#   numbers without a decimal point and fractions with one, as they are now. The elective hours and their
+#   weights are matched by position, and the weights add up to 1.
+# Units: hours of the day (0 to 23); weights and the severity threshold are fractions from 0 to 1.
+# Source: none. No published source was read for any value in this file; they are modelling choices of this
+#   simulator. A change should cite the figure it was read from, in `metadata.sources`.
+# Terms: Elective = a planned operation; emergency = an admission at any hour; urgent = a daytime admission
+#   through the emergency department. More: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: stay
+  source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
+# A planned surgical admission starts at one of these hours, with the chance given by the weight at the same
+# position.
+elective_surgery_admission: {hours: [8, 9, 10], weights: [0.3, 0.5, 0.2]}
+
+# A severity above this is an emergency admission, at any hour of the day; otherwise the admission is urgent.
+emergency_admission_severity_above: 0.6
+
+# Hour of an urgent admission: drawn from a normal distribution, then kept inside min and max.
+urgent_admission_hour: {mean: 14.0, sd: 3.0, min: 8, max: 22}
+
+# Hour of a planned discharge, drawn the same way.
+planned_discharge_hour: {mean: 11.0, sd: 1.5, min: 9, max: 16}

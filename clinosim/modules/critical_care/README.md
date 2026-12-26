@@ -115,7 +115,7 @@ reading below the target, none otherwise; the caller passes the result to
   `AIRWAY_OXYGENATION_MIN`, `ICU_SHOCK_PERFUSION_MAX`,
   `ICU_DISTRIBUTIVE_SHOCK_INFLAMMATION`, `ICU_DISTRIBUTIVE_SHOCK_PERFUSION_MAX`,
   `ICU_HIGH_FLOW_OXYGENATION`), moved unchanged from
-  `simulator/_daily_loop_thresholds.py`. `AIRWAY_ESCALATION_HOUR` (the hour at
+  `simulator/_daily_loop_thresholds.py`. `airway_escalation_hour` of `simulator/reference_data/daily_loop.yaml` (the hour at
   which the daily loop records an escalation) stays with the loop.
 - [`reference_data/oxygen_therapy.yaml`](reference_data/oxygen_therapy.yaml) —
   flow ranges, device cut-offs and saturation targets of the per-reading oxygen

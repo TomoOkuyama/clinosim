@@ -137,6 +137,7 @@ from clinosim.simulator._daily_io_thresholds import (
     IO_URINE_SD_FLOOR_ML,
     IO_URINE_SD_RATIO,
 )
+from clinosim.simulator._parameters import load_vitals_schedule
 from clinosim.simulator._vitals_schedule_thresholds import (
     VITALS_ACUITY_CONSCIOUSNESS_CRITICAL,
     VITALS_ACUITY_CONSCIOUSNESS_UNSTABLE,
@@ -146,30 +147,15 @@ from clinosim.simulator._vitals_schedule_thresholds import (
     VITALS_ACUITY_PERFUSION_CRITICAL_THRESHOLD,
     VITALS_ACUITY_PERFUSION_UNSTABLE_THRESHOLD,
     VITALS_ACUITY_SYMPATHETIC_UNSTABLE,
-    VITALS_BID_STABLE_HOURS,
     VITALS_BID_STABLE_INFLAMMATION_MAX,
-    VITALS_BID_STABLE_MIN_DAY,
-    VITALS_CRITICAL_DAY_MAX,
-    VITALS_EARLY_DAY_MAX,
     VITALS_FULL_JITTER_MIN_SD,
     VITALS_IMPROVING_NOTE_INFLAMMATION_MAX,
-    VITALS_IMPROVING_NOTE_MIN_DAY,
-    VITALS_MONITOR_HOURS_END_EXCLUSIVE,
-    VITALS_MONITOR_HOURS_START,
-    VITALS_MONITOR_HOURS_STEP,
     VITALS_MONITOR_JITTER_MIN_SD,
     VITALS_PAIN_EARLY_DAY_LIFT,
     VITALS_PAIN_INFLAMMATION_SCALE,
     VITALS_PAIN_MAX,
     VITALS_PAIN_MIN,
     VITALS_PAIN_NOISE_SD,
-    VITALS_Q2H_HOURS_END_EXCLUSIVE,
-    VITALS_Q2H_HOURS_START,
-    VITALS_Q2H_HOURS_STEP,
-    VITALS_Q4H_HOURS,
-    VITALS_Q6H_HOURS,
-    VITALS_SPO2_LOW_NOTE_THRESHOLD,
-    VITALS_TID_HOURS,
 )
 from clinosim.simulator.adl_ceiling import barthel_item_caps
 from clinosim.types.clinical import PhysiologicalState
@@ -522,7 +508,7 @@ def _pain_score(state, day, rng) -> int:
     """Numeric pain score (0-10): inflammation proxy with one noise draw, floored
     by the explicit ``pain_level`` axis when a condition sets it."""
     base_pain = state.inflammation_level * VITALS_PAIN_INFLAMMATION_SCALE
-    if day <= VITALS_EARLY_DAY_MAX:
+    if day <= load_vitals_schedule().days.early_day_max:
         base_pain += VITALS_PAIN_EARLY_DAY_LIFT
     pain = int(max(VITALS_PAIN_MIN, min(VITALS_PAIN_MAX, rng.normal(base_pain, VITALS_PAIN_NOISE_SD))))
     level = getattr(state, "pain_level", 0.0)
@@ -539,7 +525,9 @@ def monitoring_tier(state: PhysiologicalState, disease_id: str, day: int) -> str
     hypoxemia, severe autonomic activation. The early-day disease rule is the
     protocol's ``traits.critical_monitoring_days`` (Issue #4499).
     """
-    critical_disease_day = traits_of(disease_id).critical_monitoring_days and day <= VITALS_CRITICAL_DAY_MAX
+    critical_disease_day = (
+        traits_of(disease_id).critical_monitoring_days and day <= load_vitals_schedule().days.critical_day_max
+    )
     count("vitals.tier.critical_monitoring_disease", when=critical_disease_day)
     # Issue #4539: an acute reader — the chronic perfusion shortfall is not instability.
     perfusion = perfusion_acute_reading(state)
@@ -597,6 +585,7 @@ def _generate_vitals(
     - Event-driven re-checks: febrile recheck (Temp only), low SpO2 recheck
     - Within-set time offsets (BP/HR same moment, Temp ±30s, RR ±60s)
     """
+    vitals_values = load_vitals_schedule()
     vitals: list[VitalSignRecord] = []
 
     def _state(time: datetime) -> PhysiologicalState:
@@ -627,15 +616,23 @@ def _generate_vitals(
     # `traits.critical_monitoring_days` (Issue #4499) — Issue #563 added
     # `subdural_hematoma` to close the drift with EMERGENCY_PRIORITY.
     if tier == "critical":
-        full_hours = list(range(VITALS_Q2H_HOURS_START, VITALS_Q2H_HOURS_END_EXCLUSIVE, VITALS_Q2H_HOURS_STEP))
+        full_hours = list(
+            range(
+                vitals_values.charting_hours.critical.start,
+                vitals_values.charting_hours.critical.end_exclusive,
+                vitals_values.charting_hours.critical.step,
+            )
+        )
     elif is_unstable:
-        full_hours = list(VITALS_Q4H_HOURS)
-    elif day <= VITALS_EARLY_DAY_MAX:
-        full_hours = list(VITALS_Q6H_HOURS)
-    elif state.inflammation_level < VITALS_BID_STABLE_INFLAMMATION_MAX and day >= VITALS_BID_STABLE_MIN_DAY:
-        full_hours = list(VITALS_BID_STABLE_HOURS)
+        full_hours = list(vitals_values.charting_hours.unstable)
+    elif day <= vitals_values.days.early_day_max:
+        full_hours = list(vitals_values.charting_hours.early_stable)
+    elif (
+        state.inflammation_level < VITALS_BID_STABLE_INFLAMMATION_MAX and day >= vitals_values.days.late_stable_min_day
+    ):
+        full_hours = list(vitals_values.charting_hours.late_stable)
     else:
-        full_hours = list(VITALS_TID_HOURS)
+        full_hours = list(vitals_values.charting_hours.default)
 
     o2_draws: list[tuple[int, datetime, float, tuple[bool, float | None, str]]] = []
     reading_states: dict[int, PhysiologicalState] = {}
@@ -695,9 +692,12 @@ def _generate_vitals(
         note_parts = []
         if has_finding("fever", raw["temperature"]):
             note_parts.append("febrile")
-        if raw["spo2"] < VITALS_SPO2_LOW_NOTE_THRESHOLD:
+        if raw["spo2"] < vitals_values.nursing_note.spo2_low_below:
             note_parts.append("SpO2 low, O2 adjusted")
-        if at.inflammation_level < VITALS_IMPROVING_NOTE_INFLAMMATION_MAX and day >= VITALS_IMPROVING_NOTE_MIN_DAY:
+        if (
+            at.inflammation_level < VITALS_IMPROVING_NOTE_INFLAMMATION_MAX
+            and day >= vitals_values.nursing_note.improving_min_day
+        ):
             note_parts.append("improving, appetite good")
         if day == 0 and hour == full_hours[0]:
             note_parts.append("admission assessment completed")
@@ -723,7 +723,11 @@ def _generate_vitals(
         # Pick hours not already covered by full vitals
         monitor_hours = [
             h
-            for h in range(VITALS_MONITOR_HOURS_START, VITALS_MONITOR_HOURS_END_EXCLUSIVE, VITALS_MONITOR_HOURS_STEP)
+            for h in range(
+                vitals_values.monitoring_hours.start,
+                vitals_values.monitoring_hours.end_exclusive,
+                vitals_values.monitoring_hours.step,
+            )
             if h not in full_hour_set
         ]
         for hour in monitor_hours:

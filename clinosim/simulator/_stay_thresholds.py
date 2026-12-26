@@ -1,120 +1,17 @@
-"""Named constants of the clinical decisions of one inpatient stay (the admission time of day, the state after a
-readmission, the effect of a transfusion, the missed-diagnosis flag), each with its unit in its comment.
+"""Coefficients and fallbacks of one inpatient stay that stay in Python: the effect of a transfusion on the
+patient state, the hour range of an emergency admission and the fallback ward capacity.
 
-Each value shapes a FHIR resource of the output, so changing one changes the generated data.
-
-Constants lifted from previously-inline literals in
-``clinosim/simulator/inpatient.py`` per policy §5. Every value below
-directly shapes a downstream FHIR resource (Encounter admission
-timestamp, ClinicalImpression state after readmission, Observation
-values post-transfusion, missed-diagnosis flag), so a rename or shift
-here is a byte-diff change — extraction to named constants preserves
-the numeric values exactly and makes the intent grep-able.
-
-Grouping convention:
-
-- **Admission-hour distributions** — realistic hour-of-day patterns for
-  elective / emergency / urgent admissions. Consumed by the encounter
-  scheduler when composing ``Encounter.period.start``.
-- **Readmission state carry-over** — floors / ceilings applied to
-  physiology state at readmission simulation start, modelling
-  incomplete recovery from a prior stay.
-- **Bedside procedure state effects** — pre-baked state deltas the
-  inpatient loop applies when a bedside procedure fires (currently
-  only blood transfusion, but the pattern is extensible per procedure
-  type).
-- **Diagnostic pathway** — probabilities the diagnostic-differential
-  code uses at final-diagnosis time (e.g. missed-secondary-diagnosis
-  rate in mixed cases).
-
-All values are immutable floats / ints / tuples; no runtime state
-lives here. Adding a new threshold requires adding it to this module,
-the ``__all__`` block below, and the consuming import in
-``inpatient.py``.
-
-Byte-diff verification: swapping the inline literals for these named
-constants MUST NOT change any RNG-consuming call. ``rng.choice`` and
-``rng.normal`` behave identically whether their arguments come from a
-literal or a module-scope tuple / float.
-
-Background: see Issue #637 for the discussion behind this module.
+Admission and discharge hours are data in ``reference_data/stay.yaml`` (``_parameters.load_stay_parameters``).
 """
 
 from __future__ import annotations
 
 __all__ = [
-    # Admission-hour distributions
-    "ELECTIVE_SURGERY_ADMISSION_HOURS",
-    "ELECTIVE_SURGERY_ADMISSION_HOUR_WEIGHTS",
-    "EMERGENCY_ADMISSION_HOUR_MAX_EXCLUSIVE",
-    "EMERGENCY_ADMISSION_SEVERITY_THRESHOLD",
-    "URGENT_ADMISSION_HOUR_MEAN",
-    "URGENT_ADMISSION_HOUR_STD",
-    "URGENT_ADMISSION_HOUR_MIN",
-    "URGENT_ADMISSION_HOUR_MAX",
-    # Ward capacity default
-    "INPATIENT_WARD_CAPACITY_DEFAULT",
-    # Discharge-hour distribution
-    "PLANNED_DISCHARGE_HOUR_MAX",
-    "PLANNED_DISCHARGE_HOUR_MEAN",
-    "PLANNED_DISCHARGE_HOUR_MIN",
-    "PLANNED_DISCHARGE_HOUR_STD",
-    # Bedside procedure state effects
     "TRANSFUSION_ANEMIA_LIFT",
     "TRANSFUSION_VOLUME_LIFT",
+    "EMERGENCY_ADMISSION_HOUR_MAX_EXCLUSIVE",
+    "INPATIENT_WARD_CAPACITY_DEFAULT",
 ]
-
-
-# ---------------------------------------------------------------------------
-# Admission-hour distributions
-# ---------------------------------------------------------------------------
-
-ELECTIVE_SURGERY_ADMISSION_HOURS: tuple[int, ...] = (8, 9, 10)
-"""Candidate admission hours for elective-surgery encounters. Paired
-with :data:`ELECTIVE_SURGERY_ADMISSION_HOUR_WEIGHTS` by position."""
-
-ELECTIVE_SURGERY_ADMISSION_HOUR_WEIGHTS: tuple[float, ...] = (0.3, 0.5, 0.2)
-"""Weights corresponding to :data:`ELECTIVE_SURGERY_ADMISSION_HOURS`.
-
-Empirical tuning for the synthetic simulator: elective surgical
-admissions concentrate mid-morning (9 AM is the modal admission time
-in Japanese acute-care hospitals for scheduled procedures, with 8 AM
-early cases and 10 AM later cases forming the tails). Sums to 1.0."""
-
-EMERGENCY_ADMISSION_SEVERITY_THRESHOLD: float = 0.6
-"""Severity-score cutoff above which an admission is scheduled as an
-"emergency" (any hour, uniformly sampled). Below this the admission
-is scheduled as "urgent" (daytime bias, see the ``URGENT_*``
-constants). Chosen so that the top ~40 % of the severity distribution
-routes through the emergency path — matches the intuitive "moderate
-or worse" clinical trigger for ED-mediated admission."""
-
-URGENT_ADMISSION_HOUR_MEAN: float = 14.0
-"""Mean (hours since midnight) for the urgent-admission
-``rng.normal(mean, std)`` sample. 2 PM centre reflects the afternoon
-peak of primary-care referrals + walk-in escalations that route
-through the ED for admission without meeting the emergency threshold."""
-
-URGENT_ADMISSION_HOUR_STD: float = 3.0
-"""Standard deviation for the urgent-admission ``rng.normal`` sample.
-3 hours spreads the sampled hour across the 8 AM – 8 PM daytime
-window without introducing implausible night arrivals (the clamp
-below narrows that to 8 AM – 10 PM)."""
-
-URGENT_ADMISSION_HOUR_MIN: int = 8
-"""Lower clamp on the urgent-admission sampled hour (after the
-``rng.normal`` draw). 8 AM matches the earliest inpatient bed-turn on
-a general ward."""
-
-URGENT_ADMISSION_HOUR_MAX: int = 22
-"""Upper clamp on the urgent-admission sampled hour. 10 PM is the
-practical cutoff before night-shift handover; later arrivals in real
-data typically route through the emergency path instead."""
-
-
-# ---------------------------------------------------------------------------
-# Bedside procedure state effects
-# ---------------------------------------------------------------------------
 
 TRANSFUSION_ANEMIA_LIFT: float = 0.15
 """Fixed reduction in ``anemia_level`` applied when a blood-transfusion
@@ -134,11 +31,6 @@ transfusion nudges volume status modestly positive. Empirical tuning;
 too large a value would trigger downstream heart-failure lifts
 (``HF_SEVERE_THRESHOLD = 0.3``) inappropriately."""
 
-
-# ---------------------------------------------------------------------------
-# Emergency-admission uniform hour draw
-# ---------------------------------------------------------------------------
-
 EMERGENCY_ADMISSION_HOUR_MAX_EXCLUSIVE: int = 24
 """Exclusive upper bound of the emergency-admission hour draw
 (``rng.choice(24)`` = uniform 0-23). Represents "any hour of day" —
@@ -146,37 +38,9 @@ emergency admissions can occur around the clock. Named explicitly so
 the intent ("all 24 hours are eligible") is readable at the call
 site."""
 
-
-# ---------------------------------------------------------------------------
-# Ward capacity default
-# ---------------------------------------------------------------------------
-
 INPATIENT_WARD_CAPACITY_DEFAULT: int = 10
 """Fallback ward capacity used only for bed-number generation when
 ``hospital_ops.ward_capacity`` does not list the assigned ward. Does
 not affect the actual bed allocation, only the printed bed number's
 digit range. Matches the same fallback used in
 :mod:`clinosim.simulator._unknown_condition_thresholds`."""
-
-
-# ---------------------------------------------------------------------------
-# Planned-discharge hour distribution (daytime business hours)
-# ---------------------------------------------------------------------------
-
-PLANNED_DISCHARGE_HOUR_MEAN: float = 11.0
-"""Mean hour of the planned-discharge draw (``rng.normal``). 11 AM
-matches typical post-morning-rounds discharge planning — orders
-finalized, family notified, transportation arranged."""
-
-PLANNED_DISCHARGE_HOUR_STD: float = 1.5
-"""Standard deviation of the planned-discharge hour draw. 1.5 hours
-keeps most discharges within ±2 hours of the 11 AM mean."""
-
-PLANNED_DISCHARGE_HOUR_MIN: int = 9
-"""Inclusive lower clamp for the planned-discharge hour. Discharges
-before 9 AM are clinically atypical (rounds haven't finished)."""
-
-PLANNED_DISCHARGE_HOUR_MAX: int = 16
-"""Inclusive upper clamp for the planned-discharge hour. Discharges
-after 4 PM shift into evening / next-day territory that this
-day-shift pattern does not model."""
