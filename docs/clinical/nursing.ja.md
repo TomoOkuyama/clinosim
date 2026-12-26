@@ -11,7 +11,7 @@
 | 入院時アセスメントの区分 | `clinosim/modules/nursing/reference_data/nursing_assessment.yaml` | ADL (食事、入浴、更衣、排泄、移動) と自立度の段階。リスク評価 (転倒、褥瘡、誤嚥) とそのレベル |
 | 疾患別の看護の重点 | `clinosim/modules/nursing/reference_data/nursing_assessment.yaml` (`disease_specific_nursing_focus`) | 疾患ごとの看護の重点と介入 (例: 誤嚥性肺炎では 30 度ヘッドアップ、口腔ケア 1 日 3 回)。疾患に定義がないときは `baseline` を使う |
 | 各勤務帯の看護記録を誰が書くか | `clinosim/modules/nursing/reference_data/nursing_shift_rotation.yaml` | 受け持ち看護師が日勤を担当する割合 |
-| スコアの区切り | `clinosim/modules/observation/reference_data/nursing_scores.yaml` | NEWS2 (早期警告スコア)、GCS (意識)、Braden (褥瘡)、Morse (転倒)、Barthel (ADL)。公表されている配点区分と、冒頭にある出典 |
+| スコアの区切り | `clinosim/modules/observation/reference_data/nursing_scores.yaml` | NEWS2 (早期警告スコア)、GCS (意識)、Braden (褥瘡)、Morse (転倒)、Barthel (ADL)。公表されている配点区分と点数の範囲、NEWS2 の対象年齢、Braden と Morse の項目の区切り値。公表された出典がない値は冒頭に明記 |
 | スコアのコードと表示名 | `clinosim/codes/data/clinosim-nursing-scores.yaml` | 出力記録で使うスコアの識別子と名称 |
 | 「発熱」「頻脈」「SpO2 低下」の基準 | `clinosim/modules/observation/reference_data/clinical_findings.yaml` | バイタルサインを異常とみなす値の一覧表 |
 
@@ -60,7 +60,7 @@
 | 看護のルール | ファイル | 決めていること |
 |---|---|---|
 | バイタルサインの測定スケジュール | `clinosim/simulator/_vitals_schedule_thresholds.py` | 患者の灌流、炎症、意識、酸素化、入院日数から、2 時間ごと (不安定・重症)、1 日 3 回、1 日 2 回 (安定) のどれで記録するか。疼痛スコアの生成 |
-| スコアの計算式 | `clinosim/modules/observation/_nursing_score_thresholds.py` | Braden、Morse、GCS を患者の状態からどう導くか、Barthel の既定値。区切りの一部は `nursing_scores.yaml` と重複しているため、変更を提案する前にどちらが正かを確認してください |
+| スコアの計算式 | `clinosim/modules/observation/_nursing_score_thresholds.py` | GCS と Braden を患者の状態 (循環、体液量) から導く係数、そのばらつき、Barthel の既定値。スコアの区切り値と範囲は `nursing_scores.yaml` のデータです |
 | バイタルサインの限界値 | `clinosim/modules/observation/vitals_thresholds.py` | 生成するバイタルサインの上下限 |
 | 意識レベル | `clinosim/modules/observation/avpu.py`、`_loc_thresholds.py` | 状態と AVPU・GCS の変換 |
 | 酸素化 | `clinosim/modules/observation/oxygenation.py` | SpO2 と酸素の必要量 |

@@ -16,7 +16,6 @@ from datetime import date, datetime
 from clinosim import determinism
 from clinosim.modules._shared import get_attr_or_key as _get
 from clinosim.modules._shared import set_attr_or_key as _set
-from clinosim.modules.observation._nursing_score_thresholds import NEWS2_MIN_AGE_YEARS
 from clinosim.modules.observation.nursing import (
     compute_braden,
     compute_gcs,
@@ -24,6 +23,7 @@ from clinosim.modules.observation.nursing import (
     compute_news2,
     morse_forgets_limitations_from,
     news2_inputs_complete,
+    news2_min_age_years,
 )
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
 from clinosim.types.encounter import NursingRiskAssessment
@@ -48,7 +48,7 @@ def enrich_nursing(ctx) -> None:
         _recorded_age = _get(patient, "age", None) if patient else None
         age = int(_recorded_age) if _recorded_age is not None else 70
         # Issue #2872: NEWS2 is an adult score (RCP 2017: age >= 16).
-        news2_applies = _recorded_age is None or int(_recorded_age) >= NEWS2_MIN_AGE_YEARS
+        news2_applies = _recorded_age is None or int(_recorded_age) >= news2_min_age_years()
         seed = derive_sub_seed(ctx.master_seed, ENRICHER_SEED_OFFSETS["nursing"], pid or "x")
         rng = determinism.default_rng(seed)
 

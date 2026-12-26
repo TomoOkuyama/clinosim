@@ -10,7 +10,17 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel, StrictFloat, StrictInt, StrictStr, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    RootModel,
+    StrictFloat,
+    StrictInt,
+    StrictStr,
+    model_validator,
+)
 
 _NonNegFloat = Annotated[StrictFloat, Field(ge=0)]
 _NonNegInt = Annotated[StrictInt, Field(ge=0)]
@@ -111,9 +121,20 @@ def _check_ascending(name: str, lows: list[float]) -> None:
         raise ValueError(f"{name}: lower bounds must be strictly ascending, got {lows}")
 
 
+def _check_range(value: tuple[int, int]) -> tuple[int, int]:
+    if value[0] >= value[1]:
+        raise ValueError(f"score range: low must be below high, got {list(value)}")
+    return value
+
+
+_ScoreRange = Annotated[tuple[_NonNegInt, _NonNegInt], AfterValidator(_check_range)]
+
+
 class _News2(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    min_age_years: _NonNegInt
+    score_range: _ScoreRange
     required_inputs: list[str] = Field(min_length=1)
     respiratory_rate: list[_Band] = Field(min_length=1)
     spo2_scale1: list[_Band] = Field(min_length=1)
@@ -165,10 +186,15 @@ class _Braden(BaseModel):
 
     # [barthel_low_inclusive, subscale_value]
     barthel_to_subscale: list[tuple[_NonNegInt, Annotated[StrictInt, Field(ge=1, le=4)]]] = Field(min_length=1)
+    # [barthel_low_inclusive, friction item value]
+    friction_by_barthel: list[tuple[_NonNegInt, Annotated[StrictInt, Field(ge=1, le=3)]]] = Field(min_length=1)
+    sensory_by_avpu: dict[_Avpu, Annotated[StrictInt, Field(ge=1, le=4)]] = Field(min_length=4)
+    score_range: _ScoreRange
 
     @model_validator(mode="after")
     def _ascending(self) -> _Braden:
         _check_ascending("braden.barthel_to_subscale", [low for low, _ in self.barthel_to_subscale])
+        _check_ascending("braden.friction_by_barthel", [low for low, _ in self.friction_by_barthel])
         return self
 
 
@@ -189,7 +215,11 @@ class _Morse(BaseModel):
     iv_access: _NonNegInt
     gait_impaired: _NonNegInt
     gait_weak: _NonNegInt
+    gait_impaired_below_barthel: _NonNegInt
+    gait_weak_below_barthel: _NonNegInt
     mental_status_forgets_limits: _NonNegInt
+    history_age_without_stay_answer: _NonNegInt
+    score_range: _ScoreRange
     fall_history_probability_by_age: list[tuple[_NonNegInt, _Prob]] = Field(min_length=1)
     secondary_diagnosis: _NonNegInt
     ambulatory_aid_by_barthel_mobility: dict[_NonNegInt, _NonNegInt] = Field(min_length=1)
@@ -201,6 +231,8 @@ class _Morse(BaseModel):
     def _ascending(self) -> _Morse:
         _check_ascending("morse.fall_history_probability_by_age", [a for a, _ in self.fall_history_probability_by_age])
         _check_ascending("morse.risk_levels", [s for s, _ in self.risk_levels])
+        if self.gait_impaired_below_barthel >= self.gait_weak_below_barthel:
+            raise ValueError("morse: gait_impaired_below_barthel must be below gait_weak_below_barthel")
         return self
 
 

@@ -392,6 +392,11 @@ _.baseline  # nursing/engine.py NursingAssessment
 _.focus  # nursing/engine.py _NursingFocus
 _.interventions  # nursing/engine.py _NursingFocus
 
+# ----- clinosim/modules/observation/_reference_models.py (nursing_scores.yaml, Issue #5169) -----
+# Schema fields of the YAML validation model; callers read the raw dict.
+_.sensory_by_avpu  # observation/_reference_models.py _Braden
+_.history_age_without_stay_answer  # observation/_reference_models.py _Morse
+
 # ----- clinosim/modules/allergy/engine.py (Pydantic BaseModel, Issue #2567) -----
 # Schema fields of the YAML validation models; callers read the raw dict.
 _.boost_category  # allergy/engine.py AllergenConfig
