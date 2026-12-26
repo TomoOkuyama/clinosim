@@ -94,7 +94,7 @@ def test_covid_never_before_availability(patient_factory):
     found = 0
     for s in range(40):
         recs = generate_immunizations(patient_factory(age=80), _sched(), date(2026, 1, 1), np.random.default_rng(s))
-        covid = [r for r in recs if r.vaccine_cvx == "309"]
+        covid = [r for r in recs if r.vaccine_cvx in {"208", "300", "309"}]  # the product of the dose date
         found += len(covid)
         assert all(r.occurrence_date >= date(2020, 12, 14) for r in covid)
     assert found > 0, "expected at least one COVID record across seeds (high elderly coverage)"

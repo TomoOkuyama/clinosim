@@ -153,7 +153,7 @@ def test_kindergarten_visit_records_the_boosters_due_at_that_age() -> None:
     visit = VaccinationVisit(encounter_id="ENC-KG", day=date(2024, 6, 10), is_flu=False)  # 5y 4m
     recs = [
         ImmunizationRecord(vaccine_cvx="20", occurrence_date=date(2020, 5, 1), dose_number=4),
-        ImmunizationRecord(vaccine_cvx="20", occurrence_date=date(2024, 2, 5), dose_number=5),
+        ImmunizationRecord(vaccine_cvx="20", occurrence_date=date(2024, 8, 5), dose_number=5),
         ImmunizationRecord(vaccine_cvx="03", occurrence_date=date(2020, 2, 3), dose_number=1),
     ]
     out = bind_to_vaccination_visits(
@@ -185,15 +185,29 @@ def test_pediatric_visit_does_not_restart_a_discontinued_series() -> None:
     assert out[0].lot_number == ""
 
 
-def test_an_unbound_refusal_of_the_due_dose_is_charted_at_the_visit_2974() -> None:
+def test_an_earlier_refusal_stays_and_the_visit_charts_its_own_5163() -> None:
+    """The refusal charted before the visit is not moved onto it: a run that
+    ended before the visit already holds it."""
     child = SimpleNamespace(patient_id="C3", age=5, sex="M", date_of_birth=date(2019, 2, 1), chronic_conditions=[])
     visit = VaccinationVisit(encounter_id="ENC-KG", day=date(2024, 6, 10), is_flu=False)
     refusal = ImmunizationRecord(vaccine_cvx="03", occurrence_date=date(2023, 3, 1), status="not-done", dose_number=2)
     out = bind_to_vaccination_visits(
         [refusal], [visit], child, {"mmr": _MMR}, as_of=date(2025, 12, 31), sim_start=date(2023, 1, 1)
     )
-    assert len(out) == 1
-    assert (out[0].status, out[0].encounter_id, out[0].occurrence_date) == ("not-done", "ENC-KG", date(2024, 6, 10))
+    assert [(r.status, r.encounter_id, r.occurrence_date) for r in out] == [
+        ("not-done", "", date(2023, 3, 1)),
+        ("not-done", "ENC-KG", date(2024, 6, 10)),
+    ]
+
+
+def test_a_refusal_due_after_the_visit_is_charted_at_the_visit_2974() -> None:
+    child = SimpleNamespace(patient_id="C3", age=5, sex="M", date_of_birth=date(2019, 2, 1), chronic_conditions=[])
+    visit = VaccinationVisit(encounter_id="ENC-KG", day=date(2024, 6, 10), is_flu=False)
+    refusal = ImmunizationRecord(vaccine_cvx="03", occurrence_date=date(2024, 9, 1), status="not-done", dose_number=2)
+    out = bind_to_vaccination_visits(
+        [refusal], [visit], child, {"mmr": _MMR}, as_of=date(2025, 12, 31), sim_start=date(2023, 1, 1)
+    )
+    assert [(r.status, r.encounter_id, r.occurrence_date) for r in out] == [("not-done", "ENC-KG", date(2024, 6, 10))]
 
 
 def test_a_dose_given_the_same_day_at_another_encounter_moves_to_the_visit_2974() -> None:

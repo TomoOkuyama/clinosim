@@ -67,7 +67,7 @@ def test_alignment_snaps_the_lot_with_the_date() -> None:
     assert _lot_month(out.lot_number) == "202608"
 
 
-def test_clinic_day_hold_back_into_the_previous_month_relots(monkeypatch) -> None:
+def test_clinic_day_hold_into_the_next_month_relots(monkeypatch) -> None:
     from clinosim.modules.immunization.enricher import enrich_immunizations
     from tests.unit.modules.immunization.test_companion_vaccination_encounter import (
         _mk_record,
@@ -75,9 +75,8 @@ def test_clinic_day_hold_back_into_the_previous_month_relots(monkeypatch) -> Non
         _StubCtx,
     )
 
-    # 2026-11-01 is a Sunday and the record's as-of date: the dose is held on
-    # Saturday 31 October, and its lot is of October.
-    due = date(2026, 11, 1)
+    # 2026-05-31 is a Sunday: the dose is held on Monday 1 June, and its lot is of June.
+    due = date(2026, 5, 31)
     monkeypatch.setattr(
         "clinosim.modules.immunization.enricher.generate_immunizations_for_country",
         lambda *_a, **_k: [
@@ -90,5 +89,5 @@ def test_clinic_day_hold_back_into_the_previous_month_relots(monkeypatch) -> Non
     ctx.records = [_mk_record("pt-x", [])]
     enrich_immunizations(ctx)
     [imm] = ctx.records[0].immunizations
-    assert imm.occurrence_date == date(2026, 10, 31)
-    assert imm.lot_number == synthetic_lot_number("140", date(2026, 10, 31))
+    assert imm.occurrence_date == date(2026, 6, 1)
+    assert imm.lot_number == synthetic_lot_number("140", date(2026, 6, 1))

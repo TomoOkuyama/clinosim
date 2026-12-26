@@ -50,7 +50,9 @@ def test_day_of_month_is_spread_and_on_clinic_days(country: str) -> None:
 def test_month_distribution_is_unchanged(country: str) -> None:
     old = _flu_doses(country, spread=False)
     new = _flu_doses(country, spread=True)
-    key = lambda doses: Counter((i, d.year, d.month) for i, d in doses)  # noqa: E731
+    # Months that ended before the as-of date: a dose of the last month is left
+    # out when its day falls after it.
+    key = lambda doses: Counter((i, d.year, d.month) for i, d in doses if d < _AS_OF.replace(day=1))  # noqa: E731
     # the month draw is untouched; only a dose whose spread day would leave the month moves, and none does
     assert key(old) == key(new)
 

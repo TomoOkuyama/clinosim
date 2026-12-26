@@ -31,23 +31,23 @@ def _dose(n: int, day: date, cvx: str = _DTAP) -> ImmunizationRecord:
 
 
 def test_doses_1_and_2_near_one_visit_are_not_both_aligned_to_it() -> None:
-    d1, d2 = _dose(1, date(2025, 3, 1)), _dose(2, date(2025, 5, 1))
+    d1, d2 = _dose(1, date(2025, 4, 10)), _dose(2, date(2025, 5, 20))
     visit = _enc("enc-v", date(2025, 4, 1))
     _align_to_encounters([d1, d2], [visit], min_interval_by_cvx=_INTERVALS)
     assert d1.encounter_id == "enc-v" and d1.occurrence_date == date(2025, 4, 1)
     # Dose 2 may not join dose 1 there; with no other visit it keeps its own date.
-    assert d2.encounter_id == "" and d2.occurrence_date == date(2025, 5, 1)
+    assert d2.encounter_id == "" and d2.occurrence_date == date(2025, 5, 20)
 
 
 def test_one_dose_per_series_per_day_even_without_interval_data() -> None:
-    d1, d2 = _dose(1, date(2025, 3, 1)), _dose(2, date(2025, 5, 1))
+    d1, d2 = _dose(1, date(2025, 4, 10)), _dose(2, date(2025, 5, 20))
     _align_to_encounters([d1, d2], [_enc("enc-v", date(2025, 4, 1))])
     assert (d1.occurrence_date, d2.occurrence_date) != (date(2025, 4, 1), date(2025, 4, 1))
 
 
 def test_a_dose_is_not_aligned_closer_than_the_minimum_interval() -> None:
     d1 = _dose(1, date(2025, 3, 1))
-    d2 = _dose(2, date(2025, 4, 10))
+    d2 = _dose(2, date(2025, 5, 10))
     early = _enc("enc-early", date(2025, 3, 20))  # 19 days after dose 1 (< 28)
     later = _enc("enc-later", date(2025, 4, 30))  # 60 days after dose 1
     d1.encounter_id = "enc-bound"  # dose 1 already given at its own visit
@@ -57,15 +57,15 @@ def test_a_dose_is_not_aligned_closer_than_the_minimum_interval() -> None:
 
 
 def test_a_dose_is_not_aligned_too_close_before_the_next_dose() -> None:
-    d1 = _dose(1, date(2025, 3, 1))
+    d1 = _dose(1, date(2025, 3, 30))
     d2 = _dose(2, date(2025, 4, 10))
     d2.encounter_id = "enc-bound"
     _align_to_encounters([d1, d2], [_enc("enc-close", date(2025, 3, 25))], min_interval_by_cvx=_INTERVALS)
-    assert d1.encounter_id == "" and d1.occurrence_date == date(2025, 3, 1)
+    assert d1.encounter_id == "" and d1.occurrence_date == date(2025, 3, 30)
 
 
 def test_different_series_still_share_a_visit() -> None:
-    dtap, hib = _dose(1, date(2025, 3, 1)), _dose(1, date(2025, 3, 3), cvx="17")
+    dtap, hib = _dose(1, date(2025, 3, 5)), _dose(1, date(2025, 3, 3), cvx="17")
     _align_to_encounters([dtap, hib], [_enc("enc-v", date(2025, 3, 2))], min_interval_by_cvx=_INTERVALS)
     assert dtap.encounter_id == hib.encounter_id == "enc-v"
 

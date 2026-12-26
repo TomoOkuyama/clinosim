@@ -52,8 +52,8 @@ directly:
 
 ```python
 from clinosim.modules.immunization.engine import (
-    generate_immunizations,          # (patient, schedule, as_of, rng, nurse_ids=None)
-    generate_immunizations_for_country,  # (country, patient, schedule, as_of, rng, nurse_ids=None): flu dose on a clinic day (Issue #3683)
+    generate_immunizations,          # (patient, schedule, as_of, rng, nurse_ids=None, record_start=None)
+    generate_immunizations_for_country,  # (country, patient, schedule, as_of, rng, nurse_ids=None, record_start=None): flu dose on a clinic day (Issue #3683)
                                      #   -> list[ImmunizationRecord] (sorted by date)
     generate_pregnancy_tdap,         # (patient, as_of, rng, country, default_nurse="")
                                      #   -> list[ImmunizationRecord] (US only)
@@ -74,12 +74,13 @@ empty-map path is a no-op.
   `ENRICHER_SEED_OFFSETS["immunization"]`.
 - Per-patient RNG:
   `derive_sub_seed(master_seed, offset, patient_id)` — the main
-  patient RNG stream is not consumed. `generate_pregnancy_tdap` draws
-  from the same per-patient generator after the schedule pass.
+  patient RNG stream is not consumed. `generate_immunizations_for_country`
+  and `generate_pregnancy_tdap` each take one draw from it and give every
+  dose slot (vaccine and season, series dose, interval year, one-time
+  vaccine, pregnancy) a stream of its own, so how many slots fall before the
+  end date changes no other slot (Issue #5163).
 - Paediatric doses snap to the well-child anchor age plus a
-  deterministic 0..+6-day scatter (`_det_hash(pid, anchor) % 7`); the
-  per-dose rng offset is still drawn and discarded to keep the cursor
-  stable.
+  deterministic 0..+6-day scatter (`_det_hash(pid, anchor) % 7`).
 - Companion vaccination encounter ids are
   `ENC-VAX-{patient_id}-{sha256(patient|date|synth-vax)[:12]}` — keyed
   on (patient, date), so all doses given the same day share one
@@ -91,7 +92,7 @@ empty-map path is a no-op.
   lot-number computation.
 - **A re-dated dose gets the lot of its new date** (Issue #3282). The lot
   `L<MFR>-<YYYYMM>-<BATCH>` embeds the dose month; every path that moves
-  `occurrence_date` (vaccination-visit binding, nearest-encounter
+  `occurrence_date` (vaccination-visit binding, encounter
   alignment, clinic-day hold) goes through `engine.redate`, which
   regenerates the lot of a given dose, keyed by the schedule entry's CVX
   (`lot_cvx_by_cvx`). No lot is dated after its administration.
@@ -134,8 +135,29 @@ uses these correct metrics.
 `as_of = ctx.config.snapshot_date` when set, otherwise the latest
 encounter admission date on the record (a `ValueError` is raised when
 neither exists); either way it is capped at the patient's
-`date_of_death`. `occurrence_date > as_of` is skipped, so partial data
-during in-progress snapshots is not back-dated.
+`date_of_death`. The history ends at `as_of`: a dose whose final date is
+later is left out.
+
+**The doses up to a day do not depend on how much later the run ends**
+(Issue #5163; needed by incremental generation). For any two end dates
+E1 < E2, the doses dated on or before E1 (vaccine, date, lot, status, dose
+number, encounter, administering person) are the same in both runs:
+
+- the engine draws each dose slot from its own stream, and the enricher
+  draws the schedule five years past `as_of`, gives each dose its final date
+  and only then cuts the list at `as_of`;
+- what needs a reference date (the `history_years` retention window, the age a
+  one-time vaccine's coverage is read at and the year it is placed in) is
+  measured from the start of the records (`config.time_range[0]`), not from
+  the end. A one-time vaccine (over its `wave_epochs`, else uniformly) is
+  placed no later than two years after that start, or a year after the
+  patient becomes eligible when that is later;
+- a dose only moves to a visit on or before its date (below), and a
+  vaccination visit only takes a dose due on or after it;
+- whether the flu calendar decides a season is read from the patient as of
+  that year (age, conditions with onset by 1 January), not from the latest
+  record;
+- a stay without a discharge yet holds the doses of its days.
 
 ## Encounter binding
 
@@ -150,18 +172,24 @@ their records, then binds each dose (deterministic, no rng):
    the order is dated on the dose day and ends with it, so the
    MedicationRequest is `completed`);
 2. `visits.bind_to_vaccination_visits` (Issue #2868): an outpatient
-   visit with reason `Z23` records the doses given at it, re-dated to the
+   visit with reason `Z23` records the doses given at it, dated the day of the
    visit. The season's flu dose goes to the season's first flu
    vaccination visit (`flu_vaccination` encounter condition; a new dose
    when the engine drew none) and no other flu record of that season is
    kept. For a person the healthcare calendar offers flu visits to
-   (`population.is_flu_vaccination_candidate`), a season the calendar
-   covered without a visit keeps no flu dose: the visit draw is the
-   season's decision, so the engine's draw does not add to it. Any season
-   keeps at most one flu record. A pediatric immunization visit records
+   (`visits.is_flu_visit_candidate` for that year), a season whose visit
+   window (October-December) starts inside the simulation keeps only what the
+   visit gives: the visit draw is the season's decision, so the engine's dose
+   does not add to it, and a drawn refusal is charted on the window's last
+   clinic day when no visit came. Otherwise a dose or refusal dated before the
+   visit stands and the visit adds nothing. Any season keeps at most one flu
+   record. A pediatric immunization visit records
    the `pediatric_series` doses whose age window holds the visit age
-   (the engine's dose moved there, or a new one when the series is on
-   track: dose 1, or the previous dose given). At a visit the pediatric
+   (the engine's dose brought forward when it is due on or after the visit
+   day and no earlier visit takes it, or a new one when the series is on
+   track: dose 1, or the previous dose given). A dose or refusal dated before
+   the visit was given or charted then and stays; a visit that gives nothing
+   charts the due dose as not done. At a visit the pediatric
    schedule flags `catch_up` (kindergarten, adolescent; Issue #3282) a
    series the child is behind on (doses 1..k given before the visit, no
    refusal charted) also gets its next dose k+1, once the visit age has
@@ -169,17 +197,19 @@ their records, then binds each dose (deterministic, no rng):
    `catch_up_max_age_days`, and the series' minimum interval since dose k
    holds — the continuation of the series, never a restart; one dose of a
    series per visit;
-3. otherwise snaps the dose to the nearest outpatient encounter within
-   ±60 days and records its `encounter_id`; a flu dose only to an
-   encounter in its own season and vaccination months, and no dose to an
+3. otherwise the dose moves to the **earliest** outpatient encounter of the
+   120 days up to its date (the date included) and records its
+   `encounter_id`; never to a later one. The earliest one is taken so that
+   the choice depends only on visits held by the chosen day. A flu dose stays
+   in its month, and no dose goes to an
    encounter before its vaccine's `min_age_days` floor. A dose is never
-   snapped onto a day that holds another dose of the same vaccine, out of
+   moved onto a day that holds another dose of the same vaccine, out of
    series order, or closer to a neighbouring dose than the series'
    `min_interval_days` (Issue #3001); with no allowed encounter it keeps
-   its own date. A series dose is never snapped outside its schedule
+   its own date. A series dose is never moved outside its schedule
    window (`age_days_min`..`age_days_max`), and doses the engine gave one
    date (the infant series co-due at one well-child visit) move together to
-   one visit — all of them or none (Issue #3567). A dose is never snapped
+   one visit — all of them or none (Issue #3567). A dose is never moved
    onto an acute-illness or febrile visit (Issue #3655): a pediatric visit
    whose `visit_condition_id` is one of the pediatric schedule's
    `presentations` (`pediatric.calendar.is_acute_illness_condition`), or any
@@ -242,6 +272,7 @@ it; US output keeps `Z23` (Issue #3008).
 - `clinosim.datafiles` — `load_data_yaml` (schedule YAML).
 - `clinosim.determinism` — per-patient sub-RNG construction.
 - `numpy` — `np.random.Generator` for coverage sampling.
+- `clinosim.seeding.derive_sub_seed` also keys the engine's per-slot streams.
 - `hashlib.sha256` — via `_det_hash`, for lot-number determinism.
 
 Other module dependencies are lazy imports in the enricher:

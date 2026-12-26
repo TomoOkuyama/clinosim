@@ -43,8 +43,8 @@
 
 ```python
 from clinosim.modules.immunization.engine import (
-    generate_immunizations,          # (patient, schedule, as_of, rng, nurse_ids=None)
-    generate_immunizations_for_country,  # (country, patient, schedule, as_of, rng, nurse_ids=None); 接種を診療日に置く (#3683)
+    generate_immunizations,          # (patient, schedule, as_of, rng, nurse_ids=None, record_start=None)
+    generate_immunizations_for_country,  # (country, patient, schedule, as_of, rng, nurse_ids=None, record_start=None); 接種を診療日に置く (#3683)
                                      #   -> list[ImmunizationRecord] (接種日昇順)
     generate_pregnancy_tdap,         # (patient, as_of, rng, country, default_nurse="")
                                      #   -> list[ImmunizationRecord] (US のみ)
@@ -65,11 +65,13 @@ enricher は空 map で no-op。
   `ENRICHER_SEED_OFFSETS["immunization"]` に登録済み。
 - 患者単位 RNG:
   `derive_sub_seed(master_seed, offset, patient_id)`。患者主 RNG 列は
-  消費しない。`generate_pregnancy_tdap` は schedule pass 後の同じ患者
-  単位 generator から draw する。
+  消費しない。`generate_immunizations_for_country` と
+  `generate_pregnancy_tdap` はそこから 1 回だけ draw し、接種枠 (ワクチンと
+  シーズン、系列の回、間隔年、1 回限りのワクチン、妊娠) ごとに独立した
+  stream を与える。そのため終了日より前に入る枠の数は他の枠に影響しない
+  (Issue #5163)。
 - 小児 dose は well-child anchor 月齢 + 決定論的 0..+6 日 scatter
-  (`_det_hash(pid, anchor) % 7`) に snap。dose ごとの rng offset は
-  cursor 維持のため draw した上で捨てる。
+  (`_det_hash(pid, anchor) % 7`) に snap。
 - 付随接種 encounter の id は
   `ENC-VAX-{patient_id}-{sha256(patient|date|synth-vax)[:12]}`。
   (患者, 日付) で key するため同日の接種は 1 encounter に集約される。
@@ -79,7 +81,7 @@ enricher は空 map で no-op。
   drift があった。`engine.py` の `_det_hash` が lot number 生成を担当する。
 - **接種日を動かした接種は新しい日付の lot を持つ** (Issue #3282)。lot
   `L<MFR>-<YYYYMM>-<BATCH>` は接種月を含む。`occurrence_date` を動かす経路
-  (接種 visit への紐付け、近傍 encounter への寄せ、診療日への移動) はすべて
+  (接種 visit への紐付け、encounter への移動、診療日への移動) はすべて
   `engine.redate` を通り、実施済みの接種の lot をスケジュール項目の CVX
   (`lot_cvx_by_cvx`) で新しい日付から再生成する。接種日より後の月の lot は生じない。
 - 担当看護師 (`administered_by`) の割り当ては
@@ -116,8 +118,25 @@ audit script
 
 `as_of = ctx.config.snapshot_date` があればその日、なければレコード内
 最終 encounter の入院日 (どちらも無ければ `ValueError`)。いずれも患者の
-`date_of_death` で上限を切る。`occurrence_date > as_of` は skip し、
-in-progress snapshot でのバックデート出力を防ぐ。
+`date_of_death` で上限を切る。接種歴は `as_of` で終わり、確定した接種日が
+それより後の接種は出力しない。
+
+**ある日までの接種は、run の終了日がどれだけ後でも変わらない**
+(Issue #5163。差分生成の前提)。E1 < E2 の任意の 2 つの終了日について、E1 以前の
+日付の接種 (ワクチン、日付、lot、status、回数、encounter、担当者) は両方の run で
+同一になる。
+
+- engine は接種枠ごとに独立した stream から draw し、enricher は `as_of` の
+  5 年先までスケジュールを引いて各接種の最終日付を決めてから `as_of` で切る。
+- 基準日が必要な値 (`history_years` の保持期間、1 回限りのワクチンの coverage を
+  読む年齢と配置する年) は、終了日ではなくレコードの開始日
+  (`config.time_range[0]`) から測る。1 回限りのワクチン (`wave_epochs` があればその
+  epoch、無ければ一様) は、その開始日の 2 年後 (資格を得た日の 1 年後の方が遅ければそちら) までに配置する。
+- 接種は接種日以前の受診にだけ移し (下記)、予防接種受診は受診日以降が期日の
+  接種だけを引き寄せる。
+- インフルエンザ受診がシーズンを決めるかは、最新レコードではなくその年時点の
+  患者 (年齢、1 月 1 日までに発症した疾患) で判定する。
+- 退院がまだ無い入院は、その期間の日付の接種を受け持つ。
 
 ## Encounter 紐付け
 
@@ -134,28 +153,34 @@ in-progress snapshot でのバックデート出力を防ぐ。
    インフルエンザ接種はそのシーズン最初のインフルエンザ予防接種受診
    (`flu_vaccination` encounter condition) に付け (engine が接種を引いて
    いなければ新規作成)、同シーズンの他のインフルエンザ記録は残さない。
-   healthcare calendar が受診を提供する人 (`population.is_flu_vaccination_candidate`)
-   では、calendar が対象としたシーズンに受診が無ければ接種も無し
-   (受診抽選がそのシーズンの判断で、engine の抽選と重ねない)。どのシーズンも
+   healthcare calendar が受診を提供する人 (その年の
+   `visits.is_flu_visit_candidate`) では、受診期間 (10〜12 月) の開始が
+   シミュレーション内にあるシーズンは受診で行った接種だけを持つ (受診抽選が
+   そのシーズンの判断で、engine の接種は重ねない)。抽選された拒否は、受診が
+   無ければ受診期間の最終診療日に記録する。それ以外では、受診日より前の日付の
+   接種・拒否はそのまま残り、受診は何も追加しない。どのシーズンも
    インフルエンザ記録は最大 1 件。小児予防接種受診は、受診時の年齢が
-   接種年齢窓に入る `pediatric_series` の接種を記録する (engine の接種を
-   移す、または系列が継続中 — 1 回目か前回接種済み — なら新規作成)。
-   小児スケジュールが `catch_up` とする受診 (就学前・思春期、Issue #3282)
-   では、接種が遅れている系列 (受診前に 1..k 回接種済みで拒否の記録なし) に
-   次の k+1 回目も接種する。条件は受診時の年齢がその回の接種窓の開始に達し、
-   系列の `catch_up_max_age_days` 以内で、k 回目からの最小間隔を満たすこと。
-   系列の継続であってやり直しではなく、1 受診で 1 系列 1 回まで。
-3. それ以外は ±60 日以内で最も近い外来 encounter に snap し
-   `encounter_id` を記録。インフルエンザは同シーズンかつ接種月の
-   encounter に限る。ワクチンの `min_age_days` 下限より前の encounter には
-   snap しない。同じワクチンの別の回がある日、系列の順序を崩す日、隣の回との
-   間隔が `min_interval_days` 未満になる日にも snap せず、該当する encounter が
+   接種年齢窓に入る `pediatric_series` の接種を記録する (期日が受診日以降で、
+   より早い受診が受け持たない engine の接種を前倒しするか、系列が継続中 —
+   1 回目か前回接種済み — なら新規作成)。受診日より前の日付の接種・拒否は
+   その時点のもので動かさない。何も接種しない受診は、期日の回を not-done と
+   して記録する。小児スケジュールが `catch_up` とする受診 (就学前・思春期、
+   Issue #3282) では、接種が遅れている系列 (受診前に 1..k 回接種済みで拒否の
+   記録なし) に次の k+1 回目も接種する。条件は受診時の年齢がその回の接種窓の
+   開始に達し、系列の `catch_up_max_age_days` 以内で、k 回目からの最小間隔を
+   満たすこと。系列の継続であってやり直しではなく、1 受診で 1 系列 1 回まで。
+3. それ以外は、接種日までの 120 日 (当日を含む) で**最も早い**外来 encounter に
+   移して `encounter_id` を記録する。後の受診には移さない。最も早いものを
+   選ぶことで、選択は選ばれた日までに行われた受診だけで決まる。インフルエンザは
+   同じ月の中に限る。ワクチンの `min_age_days` 下限より前の encounter には
+   移さない。同じワクチンの別の回がある日、系列の順序を崩す日、隣の回との
+   間隔が `min_interval_days` 未満になる日にも移さず、該当する encounter が
    無ければ元の接種日のまま残す (Issue #3001)。系列の回は schedule の
-   窓 (`age_days_min`〜`age_days_max`) の外へは snap しない。engine が同じ日に
+   窓 (`age_days_min`〜`age_days_max`) の外へは移さない。engine が同じ日に
    した回 (同じ well-child 受診で同時期の乳児系列) は全て同じ受診へまとめて
-   動かし、動かせなければ全て元の日のまま残す (Issue #3567)。急性疾患の受診・発熱のある
-   受診にも snap しない (Issue #3655): 小児受診の `visit_condition_id` が小児
-   スケジュールの `presentations` のいずれか
+   動かし、動かせなければ全て元の日のまま残す (Issue #3567)。急性疾患の受診・
+   発熱のある受診にも移さない (Issue #3655): 小児受診の `visit_condition_id` が
+   小児スケジュールの `presentations` のいずれか
    (`pediatric.calendar.is_acute_illness_condition`)、または当日の体温が
    `reference_data/vaccination_precautions.yaml` の `febrile_celsius` (38.0 C) 以上の
    受診 (`enricher.acute_visit_encounter_ids`)。その接種は well・予防接種・

@@ -119,7 +119,7 @@ def _mk_record(pid: str, encounters: list) -> SimpleNamespace:
 
 def test_in_window_orphan_gets_companion_encounter(monkeypatch) -> None:
     # Stub `generate_immunizations_for_country` to return an in-window orphan.
-    def _fake_gen(country, patient, schedule, as_of, rng, nurse_ids=None):
+    def _fake_gen(country, patient, schedule, as_of, rng, nurse_ids=None, record_start=None):
         return [
             ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 3, 15)),
         ]
@@ -135,6 +135,7 @@ def test_in_window_orphan_gets_companion_encounter(monkeypatch) -> None:
         patient_id="pt-x",
         encounter_type=EncounterType.INPATIENT,
         admission_datetime=datetime(2025, 12, 1, 10, 0),
+        discharge_datetime=datetime(2025, 12, 5, 10, 0),
     )
     ctx.records = [_mk_record("pt-x", [inp_enc])]
 
@@ -152,7 +153,7 @@ def test_in_window_orphan_gets_companion_encounter(monkeypatch) -> None:
 
 
 def test_pre_sim_historical_gets_primary_source_false(monkeypatch) -> None:
-    def _fake_gen(country, patient, schedule, as_of, rng, nurse_ids=None):
+    def _fake_gen(country, patient, schedule, as_of, rng, nurse_ids=None, record_start=None):
         return [
             # Pre-sim historical dose (before window start).
             ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2015, 5, 1)),

@@ -13,12 +13,15 @@ date), so the dose is not charted on another day or on a synthesised
 - Flu: the season's flu dose is given at the season's first flu visit
   (the engine's dose re-dated, or a new one when the engine drew none);
   every other flu record of that season (a second dose, a refusal) is
-  dropped. In a season the calendar covered, a person it offers flu
-  visits to (``is_flu_vaccination_candidate``) and who had none gets no
-  off-visit flu dose: the visit draw is the season's vaccination
-  decision for them, so the two draws do not add up to the union of two
-  calibrated rates. A season keeps at most one flu record (a dose, or
-  else a refusal).
+  dropped. In a season whose visit window starts inside the simulation, a
+  person the calendar offers flu visits to
+  (``is_flu_vaccination_candidate`` as of that year) gets no off-visit flu
+  dose: the visit draw is the season's vaccination decision for them, so
+  the two draws do not add up to the union of two calibrated rates; a
+  drawn refusal is charted at the end of the window when no visit came.
+  Otherwise a dose or refusal dated before the visit stands and the visit
+  adds nothing. A season keeps at most one flu record (a dose, or else a
+  refusal).
 - Pediatric immunization visits: the series doses whose age window holds
   the visit age are given at the visit, earliest visit first. A dose the
   engine did not draw is added when the series is on track (dose 1, or
@@ -44,11 +47,13 @@ See Issue #2868.
 from __future__ import annotations
 
 import calendar
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from functools import lru_cache
 from typing import Any
 
+from clinosim.locale.clinic_calendar import is_clinic_day
 from clinosim.modules._shared import get_attr_or_key as _get
 from clinosim.modules._shared import set_attr_or_key as _set
 from clinosim.modules.immunization.engine import (
@@ -65,6 +70,9 @@ from clinosim.modules.immunization.engine import (
     series_allows,
     synthetic_lot_number,
 )
+
+TakenBefore = Callable[[Any, date, list], bool]
+"""``(dose, day, doses)`` -> whether an outpatient visit before ``day`` gives the dose."""
 
 IMMUNIZATION_VISIT_DX = "Z23"
 """ICD-10 / ICD-10-CM "Encounter for immunization" — the reason code of a
@@ -156,13 +164,25 @@ def vaccination_visits_by_patient(records: list) -> dict[str, list[VaccinationVi
     return {pid: sorted(v.values(), key=lambda x: (x.day, x.encounter_id)) for pid, v in out.items()}
 
 
-def is_flu_visit_candidate(patient: Any) -> bool:
+def is_flu_visit_candidate(patient: Any, season: int | None = None) -> bool:
     """Whether the healthcare calendar offers ``patient`` flu vaccination
-    visits (``population.is_flu_vaccination_candidate``)."""
+    visits (``population.is_flu_vaccination_candidate``).
+
+    With ``season`` the question is asked as the calendar of that year asked
+    it (Issue #5163): the age reached in the year and the conditions that had
+    their onset by 1 January, so what a later record adds does not change the
+    answer."""
     from clinosim.modules.population import is_flu_vaccination_candidate
 
     age = int(_get(patient, "age", 0) or 0)
-    return is_flu_vaccination_candidate(age, len(_get(patient, "chronic_conditions", []) or []))
+    conditions = _get(patient, "chronic_conditions", []) or []
+    if season is not None:
+        dob = _get(patient, "date_of_birth", None)
+        if isinstance(dob, date):
+            age = season - dob.year
+        new_year = date(season, 1, 1)
+        conditions = [c for c in conditions if (_get(c, "onset_date", None) or new_year) <= new_year]
+    return is_flu_vaccination_candidate(age, len(conditions))
 
 
 def _cvx_codes(vaccine: dict) -> frozenset[str]:
@@ -222,17 +242,25 @@ def _flu_vaccine_for(annual: list[dict], dob: date | None, day: date, base_age: 
     return next(iter(covered or old_enough or licensed), None)
 
 
-def _calendar_covers_season(season: int, sim_start: date | None, as_of: date) -> bool:
-    """Whether the healthcare calendar ran the whole flu-visit window of
-    ``season`` (its October-December months fall inside the simulation)."""
+def _calendar_covers_season(season: int, sim_start: date | None) -> bool:
+    """Whether the flu-visit window of ``season`` (October-December) starts
+    inside the simulation, so the healthcare calendar runs all of it."""
     from clinosim.modules.population import FLU_VAX_MONTHS
 
-    if sim_start is None:
-        return False
-    first_month, last_month = min(FLU_VAX_MONTHS), max(FLU_VAX_MONTHS)
-    first = date(season, first_month, 1)
-    last = date(season, last_month, calendar.monthrange(season, last_month)[1])
-    return sim_start <= first and last <= as_of
+    return sim_start is not None and sim_start <= date(season, min(FLU_VAX_MONTHS), 1)
+
+
+def _window_end(season: int, country: str | None) -> date:
+    """The last day of ``season``'s flu-visit window (the last clinic day of
+    December when the country is known)."""
+    from clinosim.modules.population import FLU_VAX_MONTHS
+
+    month = max(FLU_VAX_MONTHS)
+    day = date(season, month, calendar.monthrange(season, month)[1])
+    if country is not None:
+        while not is_clinic_day(day, country):
+            day -= timedelta(days=1)
+    return day
 
 
 def _bind_flu(
@@ -241,10 +269,11 @@ def _bind_flu(
     patient: Any,
     schedule: dict,
     *,
-    as_of: date,
+    country: str | None,
     sim_start: date | None,
-    flu_visit_candidate: bool,
+    flu_visit_candidate: bool | Callable[[int], bool],
     nurse: str,
+    taken_before: TakenBefore,
 ) -> list:
     annual = [v for v in schedule.values() if v.get("frequency") == "annual"]
     if not annual:
@@ -276,9 +305,22 @@ def _bind_flu(
         done = [r for r in records if _completed(r)]
         refused = [r for r in records if not _completed(r)]
         visit = first_visit.get(season)
+        candidate = flu_visit_candidate(season) if callable(flu_visit_candidate) else flu_visit_candidate
+        # In a season the calendar runs, its visit is the candidate's season
+        # decision: the engine's own dose is not given. Decided before a visit
+        # is seen, so a later visit changes nothing already given (Issue #5163).
+        by_visit = candidate and _calendar_covers_season(season, sim_start)
         if visit is not None:
             # Only visits past a licensure floor are kept, so a vaccine exists.
             vaccine = _flu_vaccine_for(annual, dob, visit.day, base_age, sex)
+            earlier = [r for r in records if _get(r, "occurrence_date") < visit.day]
+            if not by_visit and earlier:
+                # Given or declined before the visit: the visit changes nothing.
+                rest.append(next((r for r in earlier if _completed(r)), earlier[0]))
+                continue
+            if done and not by_visit and taken_before(done[0], visit.day, records):
+                rest.append(done[0])  # given at an earlier visit by the alignment
+                continue
             if done:
                 dose = done[0]
                 drawn = vaccine_of[str(_get(dose, "vaccine_cvx", ""))]
@@ -288,14 +330,26 @@ def _bind_flu(
             else:
                 continue
             rest.append(dose)
-        elif done and not (flu_visit_candidate and _calendar_covers_season(season, sim_start, as_of)):
+        elif done and not by_visit:
             rest.append(done[0])
         elif refused:
+            if by_visit:
+                # Declined for the season: charted when the window has passed
+                # without a visit, so a visit later in the window is not
+                # preceded by a refusal that then disappears.
+                _set(refused[0], "occurrence_date", _window_end(season, country))
             rest.append(refused[0])
     return rest
 
 
-def _bind_pediatric(imms: list, visits: list[VaccinationVisit], patient: Any, schedule: dict, nurse: str) -> list:
+def _bind_pediatric(
+    imms: list,
+    visits: list[VaccinationVisit],
+    patient: Any,
+    schedule: dict,
+    nurse: str,
+    taken_before: TakenBefore,
+) -> list:
     dob = _get(patient, "date_of_birth", None)
     if not isinstance(dob, date):
         return imms
@@ -352,6 +406,10 @@ def _bind_pediatric(imms: list, visits: list[VaccinationVisit], patient: Any, sc
                 )
                 if (id(existing) in hosted or bound_to) and not same_day_elsewhere:
                     continue
+                # A dose dated before the visit was given then; only one due
+                # on or after it is brought to the visit (Issue #5163).
+                if _get(existing, "occurrence_date") < visit.day or taken_before(existing, visit.day, imms):
+                    continue
                 if not series_allows(existing, visit.day, imms, intervals.get(str(vaccine["cvx"]))):
                     continue
                 _give_at(existing, vaccine, visit)
@@ -369,7 +427,7 @@ def _bind_pediatric(imms: list, visits: list[VaccinationVisit], patient: Any, sc
         if visit.catch_up:
             _catch_up(imms, visit, schedule, age_days, given_here, hosted, intervals, nurse)
         if not given_here:
-            _chart_not_done(imms, visit, series, age_days, hosted)
+            _chart_not_done(imms, visit, series, age_days, hosted, taken_before)
     return imms
 
 
@@ -415,7 +473,14 @@ def _catch_up(
         given_here.add(id(vaccine))
 
 
-def _chart_not_done(imms: list, visit: VaccinationVisit, series: list, age_days: int, hosted: set[int]) -> None:
+def _chart_not_done(
+    imms: list,
+    visit: VaccinationVisit,
+    series: list,
+    age_days: int,
+    hosted: set[int],
+    taken_before: TakenBefore,
+) -> None:
     """A vaccination visit that gives nothing documents the due dose as not
     done (Issue #2974): the visit was held, the dose was not given (a series
     the child has not kept up is not restarted out of order). The first
@@ -433,7 +498,19 @@ def _chart_not_done(imms: list, visit: VaccinationVisit, series: list, age_days:
         ]
         if any(_completed(i) for i in same):
             continue
-        refusal = next((i for i in same if id(i) not in hosted and not _get(i, "encounter_id", "")), None)
+        # A refusal dated before the visit, or taken by an earlier visit,
+        # stays where it is (Issue #5163); this visit charts its own.
+        refusal = next(
+            (
+                i
+                for i in same
+                if id(i) not in hosted
+                and not _get(i, "encounter_id", "")
+                and _get(i, "occurrence_date") >= visit.day
+                and not taken_before(i, visit.day, imms)
+            ),
+            None,
+        )
         if refusal is None:
             from clinosim.types.encounter import ImmunizationRecord
 
@@ -446,6 +523,10 @@ def _chart_not_done(imms: list, visit: VaccinationVisit, series: list, age_days:
         return
 
 
+def _no_earlier_visit(imm: Any, day: date, imm_recs: list) -> bool:
+    return False
+
+
 def bind_to_vaccination_visits(
     imms: list,
     visits: list[VaccinationVisit],
@@ -454,7 +535,7 @@ def bind_to_vaccination_visits(
     *,
     as_of: date,
     sim_start: date | None,
-    flu_visit_candidate: bool,
+    flu_visit_candidate: bool | Callable[[int], bool],
     nurse: str = "",
 ) -> list:
     """``bind_to_vaccination_visits_for_country`` without a country: the second
@@ -481,13 +562,18 @@ def bind_to_vaccination_visits_for_country(
     *,
     as_of: date,
     sim_start: date | None,
-    flu_visit_candidate: bool,
+    flu_visit_candidate: bool | Callable[[int], bool],
     nurse: str = "",
+    taken_before: TakenBefore = _no_earlier_visit,
 ) -> list:
     """Give the doses at the patient's vaccination visits (module docstring).
 
     ``flu_visit_candidate``: the healthcare calendar offers this patient
-    flu vaccination visits (``is_flu_visit_candidate``). ``country`` gives the
+    flu vaccination visits (``is_flu_visit_candidate``; a callable is asked per
+    season). ``imms`` holds the doses due beyond ``as_of`` too (the enricher
+    cuts at ``as_of`` afterwards); ``taken_before(dose, day, doses)`` says
+    whether an outpatient visit before ``day`` already gives the dose, so a
+    later vaccination visit does not move it; ``country`` gives the
     clinic calendar the second first-season flu dose is placed on. Returns the
     patient's immunization list, sorted by date.
     """
@@ -497,15 +583,16 @@ def bind_to_vaccination_visits_for_country(
         visits,
         patient,
         schedule,
-        as_of=as_of,
+        country=country,
         sim_start=sim_start,
         flu_visit_candidate=flu_visit_candidate,
         nurse=nurse,
+        taken_before=taken_before,
     )
     # Issue #3684: a young child's first flu season has two doses; the second
     # follows the first wherever the binding put it.
-    imms = add_first_season_flu_doses(imms, patient, schedule, as_of, country)
+    imms = add_first_season_flu_doses(imms, patient, schedule, as_of, country, sim_start)
     if visits:
-        imms = _bind_pediatric(imms, visits, patient, schedule, nurse)
+        imms = _bind_pediatric(imms, visits, patient, schedule, nurse, taken_before)
     imms.sort(key=lambda r: _get(r, "occurrence_date", date.min))
     return imms

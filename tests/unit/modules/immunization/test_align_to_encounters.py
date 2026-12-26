@@ -35,16 +35,24 @@ def test_same_day_encounter_binds_id() -> None:
     assert result[0].encounter_id == "enc-a"
 
 
-def test_within_14_days_snaps_date_and_id() -> None:
-    imm = ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 8, 1))
-    # Encounter is 5 days later; snap.
-    enc = _enc("enc-b", datetime(2026, 8, 6, 10, 0))
+def test_a_visit_in_the_weeks_before_the_date_takes_the_dose() -> None:
+    imm = ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 8, 6))
+    enc = _enc("enc-b", datetime(2026, 8, 1, 10, 0))
     result = _align_to_encounters([imm], [enc])
-    assert result[0].occurrence_date == date(2026, 8, 6)
+    assert result[0].occurrence_date == date(2026, 8, 1)
     assert result[0].encounter_id == "enc-b"
 
 
-def test_within_60_days_snaps_annual_flu() -> None:
+def test_a_visit_after_the_date_never_takes_the_dose() -> None:
+    """A later visit is not known to a run that ends before it (Issue #5163)."""
+    imm = ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 8, 1))
+    enc = _enc("enc-b", datetime(2026, 8, 6, 10, 0))
+    result = _align_to_encounters([imm], [enc])
+    assert result[0].occurrence_date == date(2026, 8, 1)
+    assert result[0].encounter_id == ""
+
+
+def test_within_the_lookback_snaps_annual_flu() -> None:
     # Annual flu shots picked in Oct-Dec may sit 30-60 days from any given
     # chronic follow-up visit — must still bind.
     imm = ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 11, 15))
@@ -54,46 +62,46 @@ def test_within_60_days_snaps_annual_flu() -> None:
     assert result[0].encounter_id == "enc-flu"
 
 
-def test_beyond_60_days_leaves_unchanged() -> None:
+def test_beyond_the_lookback_leaves_unchanged() -> None:
     imm = ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 8, 1))
-    enc = _enc("enc-far", datetime(2026, 10, 20, 10, 0))  # 80 days
+    enc = _enc("enc-far", datetime(2026, 3, 1, 10, 0))  # 153 days before
     result = _align_to_encounters([imm], [enc])
     assert result[0].occurrence_date == date(2026, 8, 1)
     assert result[0].encounter_id == ""
 
 
-def test_nearest_encounter_wins() -> None:
+def test_the_earliest_visit_of_the_window_wins() -> None:
     imm = ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 8, 10))
     encs = [
-        _enc("enc-far", datetime(2026, 8, 1, 10, 0)),  # −9 days
-        _enc("enc-near", datetime(2026, 8, 12, 10, 0)),  # +2 days
-        _enc("enc-medium", datetime(2026, 8, 5, 10, 0)),  # −5 days
+        _enc("enc-latest", datetime(2026, 8, 9, 10, 0)),  # -1 day
+        _enc("enc-first", datetime(2026, 8, 1, 10, 0)),  # -9 days
+        _enc("enc-after", datetime(2026, 8, 12, 10, 0)),  # +2 days
     ]
     result = _align_to_encounters([imm], encs)
-    assert result[0].encounter_id == "enc-near"
-    assert result[0].occurrence_date == date(2026, 8, 12)
-
-
-def test_inpatient_encounters_are_ignored() -> None:
-    imm = ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 8, 1))
-    # Inpatient encounter same day — not a legitimate immunization site.
-    enc = _enc("enc-inp", datetime(2026, 8, 1, 10, 0), enc_type="inpatient")
-    result = _align_to_encounters([imm], [enc])
+    assert result[0].encounter_id == "enc-first"
     assert result[0].occurrence_date == date(2026, 8, 1)
+
+
+def test_inpatient_encounters_are_not_visits_a_dose_moves_to() -> None:
+    imm = ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 8, 10))
+    enc = _enc("enc-inp", datetime(2026, 8, 1, 10, 0), enc_type="inpatient")
+    enc.discharge_datetime = datetime(2026, 8, 3, 10, 0)
+    result = _align_to_encounters([imm], [enc])
+    assert result[0].occurrence_date == date(2026, 8, 10)
     assert result[0].encounter_id == ""
 
 
 def test_multiple_immunizations_all_get_aligned() -> None:
     imms = [
-        ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 8, 1)),
-        ImmunizationRecord(vaccine_cvx="141", occurrence_date=date(2026, 9, 15)),
+        ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 8, 3)),
+        ImmunizationRecord(vaccine_cvx="141", occurrence_date=date(2026, 12, 16)),
     ]
     encs = [
-        _enc("enc-a", datetime(2026, 8, 3, 10, 0)),
-        _enc("enc-b", datetime(2026, 9, 16, 10, 0)),
+        _enc("enc-a", datetime(2026, 8, 1, 10, 0)),
+        _enc("enc-b", datetime(2026, 12, 14, 10, 0)),
     ]
     result = _align_to_encounters(imms, encs)
-    assert result[0].encounter_id == "enc-a"
-    assert result[0].occurrence_date == date(2026, 8, 3)
-    assert result[1].encounter_id == "enc-b"
-    assert result[1].occurrence_date == date(2026, 9, 16)
+    assert [(i.encounter_id, i.occurrence_date) for i in result] == [
+        ("enc-a", date(2026, 8, 1)),
+        ("enc-b", date(2026, 12, 14)),
+    ]

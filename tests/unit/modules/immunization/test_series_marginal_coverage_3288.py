@@ -95,7 +95,8 @@ def test_one_coverage_draw_per_dose():
     rng = np.random.default_rng(11)
     recs = generate_immunizations(child, sched, AS_OF, rng)
     assert len(recs) == 3
+    # One draw from the passed stream, whatever the number of doses; each
+    # dose draws from its own stream (Issue #5163).
     ref = np.random.default_rng(11)
-    for _ in range(3):
-        ref.random()
+    ref.integers(0, 2**32)
     assert rng.random() == ref.random()

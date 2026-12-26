@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import calendar
 import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
 from functools import lru_cache
@@ -21,11 +22,13 @@ from typing import Any, NamedTuple
 
 import numpy as np
 
+from clinosim import determinism
 from clinosim.age_bands import age_in_years, lookup_age_band
 from clinosim.countries import optional_country_yaml
 from clinosim.country_profile import country_profile
 from clinosim.modules._shared import get_attr_or_key as _get
 from clinosim.modules._shared import set_attr_or_key as _set
+from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
 
 # ---------------------------------------------------------------------------
 # Immunization event recording (Issue #637)
@@ -411,23 +414,32 @@ def _flu_clinic_day(month_day: date, lo: date, hi: date, country: str | None, *k
     return day or month_day
 
 
-def add_first_season_flu_doses(imms: list, patient: Any, schedule: dict, as_of: date, country: str | None) -> list:
+def add_first_season_flu_doses(
+    imms: list,
+    patient: Any,
+    schedule: dict,
+    as_of: date,
+    country: str | None,
+    record_start: date | None = None,
+) -> list:
     """``imms`` with the second first-season flu dose of a child (Issue #3684).
 
     For the annual entry carrying ``first_season_second_dose``: a child whose
     first completed flu dose is given under ``max_age_months`` and whose
     licensure floor is inside the entry's ``history_years`` (so no earlier dose
     is unknown) gets a second dose at least ``min_interval_days`` later on a
-    clinic day of the same flu season, not after ``as_of`` (none left: no
-    second dose). The pair carries ``dose_number`` 1 and 2. Deterministic, no
-    rng draw (the day is a sha256 pick); other children and countries are
-    returned unchanged."""
+    clinic day of the same flu season; a dose after ``as_of`` is not added
+    (Issue #5163: the day does not depend on ``as_of``; ``history_years``
+    is measured from ``record_start``, ``as_of`` when ``None``). The pair
+    carries ``dose_number`` 1 and 2. Deterministic, no rng draw (the day is a
+    sha256 pick); other children and countries are returned unchanged."""
     from clinosim.types.encounter import ImmunizationRecord
 
     dob = _get(patient, "date_of_birth", None)
     pid = str(_get(patient, "patient_id", "") or "")
     if not isinstance(dob, date):
         return imms
+    anchor = record_start or as_of
     for v in schedule.values():
         rule = v.get("first_season_second_dose")
         if v.get("frequency") != "annual" or not rule:
@@ -451,7 +463,7 @@ def add_first_season_flu_doses(imms: list, patient: Any, schedule: dict, as_of: 
         floor = licensed_from(v, dob) or dob
         if months > int(rule["max_age_months"]):
             continue
-        if history_years is not None and floor < _safe_date(as_of.year - int(history_years), as_of.month, as_of.day):
+        if history_years is not None and floor < _safe_date(anchor.year - int(history_years), anchor.month, anchor.day):
             continue
         season = flu_season_of(day)
         if any(flu_season_of(_get(i, "occurrence_date")) == season for i in flu[1:]):
@@ -460,7 +472,7 @@ def add_first_season_flu_doses(imms: list, patient: Any, schedule: dict, as_of: 
         season_end = date(season + 1, _SEASON_ANCHOR_MONTH, 1) - timedelta(days=1)
         second_day = _clinic_day_in(
             day + timedelta(days=int(rule["min_interval_days"])),
-            min(season_end, as_of),
+            season_end,
             country,
             pid,
             str(v["cvx"]),
@@ -470,6 +482,8 @@ def add_first_season_flu_doses(imms: list, patient: Any, schedule: dict, as_of: 
         if second_day is None:
             continue
         _set(first, "dose_number", 1)
+        if second_day > as_of:
+            continue
         imms.append(
             ImmunizationRecord(
                 vaccine_cvx=product_cvx(v, second_day),
@@ -558,6 +572,12 @@ def _pick_wave_epoch_date(
     first_valid, last_valid = ym_candidates[idx]
     day = int(rng.integers(first_valid.day, last_valid.day + 1))
     return date(first_valid.year, first_valid.month, day)
+
+
+# A one-time vaccine is placed no later than this many days after the start of
+# the records, or a year after the patient becomes eligible when that is later.
+# The bound does not move with the end date, so the dose stays where it is.
+_ONCE_PLACEMENT_DAYS = 730
 
 
 def licensed_from(vaccine: dict, dob: date | None) -> date | None:
@@ -817,12 +837,32 @@ def conditional_dose_coverage(marginal: float, previous: float | None) -> float:
     return min(1.0, marginal / previous)
 
 
+def _slot_streams(rng: np.random.Generator) -> Callable[[str], np.random.Generator]:
+    """One stream per dose slot, from a single draw of ``rng`` (Issue #5163).
+
+    The doses of a patient are drawn slot by slot (a season, a series dose, an
+    interval step, a pregnancy), each from the stream of its own key, so how
+    many slots fall before the end date changes no other slot's draws.
+    """
+    base = int(rng.integers(0, 2**32))
+
+    def stream(key: str) -> np.random.Generator:
+        return determinism.default_rng(derive_sub_seed(base, ENRICHER_SEED_OFFSETS["immunization"], key))
+
+    return stream
+
+
 def generate_immunizations(
-    patient, schedule: dict, as_of: date, rng: np.random.Generator, nurse_ids: list[str] | None = None
+    patient,
+    schedule: dict,
+    as_of: date,
+    rng: np.random.Generator,
+    nurse_ids: list[str] | None = None,
+    record_start: date | None = None,
 ) -> list:
     """``generate_immunizations_for_country`` without a country: a flu dose keeps
     the first of its month (no clinic calendar to place it on)."""
-    return generate_immunizations_for_country(None, patient, schedule, as_of, rng, nurse_ids)
+    return generate_immunizations_for_country(None, patient, schedule, as_of, rng, nurse_ids, record_start)
 
 
 def generate_immunizations_for_country(
@@ -832,10 +872,18 @@ def generate_immunizations_for_country(
     as_of: date,
     rng: np.random.Generator,
     nurse_ids: list[str] | None = None,
+    record_start: date | None = None,
 ) -> list:
     """The patient's vaccine history up to ``as_of``. ``country`` gives the
     clinic calendar a flu dose is placed on (Issue #3683: a clinic day of its
-    month, picked by sha256, no rng draw); ``None`` leaves it on the 1st."""
+    month, picked by sha256, no rng draw); ``None`` leaves it on the 1st.
+
+    ``as_of`` only cuts the list (Issue #5163): the doses on or before a day are
+    the same for every later ``as_of``. Every dose slot draws from its own
+    stream (``_slot_streams``), and what depends on a reference date (the
+    ``history_years`` retention window, the age a one-time vaccine's coverage
+    is read at and the span it is placed in) is measured from ``record_start``,
+    the first day of the records. ``None`` takes ``as_of`` for it."""
     from clinosim.types.encounter import ImmunizationRecord
 
     dob = getattr(patient, "date_of_birth", None)
@@ -848,11 +896,13 @@ def generate_immunizations_for_country(
     if nurse_ids:
         default_nurse = nurse_ids[sum(ord(c) for c in pid) % len(nurse_ids)]
     out: list = []
+    anchor = record_start or as_of
+    stream = _slot_streams(rng)
     # C1-19: a small share of vaccines are documented in
     # the EHR as declined by the patient / caregiver (FHIR status="not-done" +
     # statusReason "PATOBJ" patient objection). Real JP EHRs carry this ~1-3%
     # depending on vaccine — flu/pneumococcal in the elderly; HPV in
-    # adolescents. Sampled per schedule entry via the same rng stream.
+    # adolescents. Sampled per dose slot from the slot's stream.
 
     for _name, v in schedule_for_birth(schedule, dob).items():
         cvx = str(v["cvx"])
@@ -871,7 +921,7 @@ def generate_immunizations_for_country(
         if dob is not None:
             reached = _safe_date(dob.year + min_age, dob.month, dob.day)
         else:
-            reached = date(as_of.year - (base_age - min_age), 1, 1) if base_age >= min_age else None
+            reached = date(anchor.year - (base_age - min_age), 1, 1) if base_age >= min_age else None
         if reached is None:
             continue
         start = max(avail, reached)
@@ -879,7 +929,7 @@ def generate_immunizations_for_country(
         # of history (real EHRs don't carry decades of e.g. annual flu shots).
         history_years = v.get("history_years")
         if history_years is not None:
-            lookback = _safe_date(as_of.year - int(history_years), as_of.month, as_of.day)
+            lookback = _safe_date(anchor.year - int(history_years), anchor.month, anchor.day)
             start = max(start, lookback)
         if start > as_of:
             continue
@@ -905,23 +955,24 @@ def generate_immunizations_for_country(
             # the draws stay as they were.
             floor = licensed_from(v, dob)
             for yr in season_years:
+                slot = stream(f"{_name}|season|{yr}")
                 if seasonal_dist:
-                    occ = _pick_flu_month(seasonal_dist, yr, start, as_of, rng)
+                    occ = _pick_flu_month(seasonal_dist, yr, start, date.max, slot)
                     if occ is None:
                         continue
                 else:
                     occ = date(yr, default_month, 1)
-                    if occ < start or occ > as_of:
+                    if occ < start:
                         continue
                 age_at = _age_on(dob, occ, base_age)
                 given: date | None = occ
                 if floor is not None and occ < floor:
-                    given = _first_licensed_season_day(seasonal_dist, yr, floor, as_of) if seasonal_dist else None
+                    given = _first_licensed_season_day(seasonal_dist, yr, floor, date.max) if seasonal_dist else None
                 # Issue #3683: the dose is given on a clinic day of its month, not on
                 # the 1st (no rng draw: a sha256 pick keyed by patient and season).
                 if given is not None:
-                    given = _flu_clinic_day(given, max(start, floor or start), as_of, country, pid, cvx, yr)
-                if rng.random() < _coverage(cov, age_at, sex):
+                    given = _flu_clinic_day(given, max(start, floor or start), date.max, country, pid, cvx, yr)
+                if slot.random() < _coverage(cov, age_at, sex):
                     if given is not None:
                         out.append(
                             ImmunizationRecord(
@@ -931,7 +982,7 @@ def generate_immunizations_for_country(
                                 lot_number=synthetic_lot_number(cvx, given),
                             )
                         )
-                elif _declined(rng, _coverage(cov, age_at, sex)) and given is not None:
+                elif _declined(slot, _coverage(cov, age_at, sex)) and given is not None:
                     out.append(
                         ImmunizationRecord(
                             vaccine_cvx=product_cvx(v, given),
@@ -945,7 +996,8 @@ def generate_immunizations_for_country(
             while _safe_date(yr, start.month, start.day) <= as_of:
                 occ = _safe_date(yr, start.month, start.day)
                 age_at = _age_on(dob, occ, base_age)
-                if rng.random() < _coverage(cov, age_at, sex):
+                slot = stream(f"{_name}|year|{yr}")
+                if slot.random() < _coverage(cov, age_at, sex):
                     out.append(
                         ImmunizationRecord(
                             vaccine_cvx=product_cvx(v, occ),
@@ -954,7 +1006,7 @@ def generate_immunizations_for_country(
                             lot_number=synthetic_lot_number(cvx, occ),
                         )
                     )
-                elif _declined(rng, _coverage(cov, age_at, sex)):
+                elif _declined(slot, _coverage(cov, age_at, sex)):
                     out.append(
                         ImmunizationRecord(
                             vaccine_cvx=product_cvx(v, occ),
@@ -995,12 +1047,10 @@ def generate_immunizations_for_country(
                 w_start = date.fromordinal(dob.toordinal() + d_min)
                 w_end = date.fromordinal(dob.toordinal() + d_max)
                 eff_start = max(w_start, start)
-                eff_end = min(w_end, as_of)
+                eff_end = w_end
                 if eff_start > eff_end:
-                    # Dose window falls entirely outside the sim's valid
-                    # emission range for this patient (already past it at
-                    # sim start, or not yet reached at as_of). Skip WITHOUT
-                    # drawing rng to preserve adult vaccine RNG cascade.
+                    # The dose window closed before the vaccine could be
+                    # given to this patient.
                     continue
                 if series_discontinued and independent:
                     # Issue #3301: the dose does not depend on the previous
@@ -1014,7 +1064,7 @@ def generate_immunizations_for_country(
                     occ = max(eff_start, min(eff_end, snapped))
                     dose_num = int(dose.get("dose_number", 0)) or None
                     missed_rate = float(dose.get("coverage_if_previous_missed", 0.0))
-                    if occ <= as_of and _unit_hash(pid, cvx, dose_num, "previous-missed") < missed_rate:
+                    if _unit_hash(pid, cvx, dose_num, "previous-missed") < missed_rate:
                         if dose_num is not None:
                             given_on[dose_num] = occ
                         out.append(
@@ -1029,7 +1079,7 @@ def generate_immunizations_for_country(
                     continue
                 if series_discontinued:
                     # A prior dose in this series was missed / declined.
-                    # Skip WITHOUT drawing rng — the real-world sequel is
+                    # Skip — the real-world sequel is
                     # simply no visit; no chart entry (a per-dose "not-done"
                     # would fabricate a documented refusal event).
                     continue
@@ -1037,15 +1087,13 @@ def generate_immunizations_for_country(
                 # anchor so all co-administered CVXs at the same anchor age
                 # bundle onto one date.
                 snapped = _snap_dose_date_to_well_child(dob, d_min, d_max, pid)
-                # Clamp into the effective window (eff_start/eff_end may
-                # tighten the yaml window when the sim's [start, as_of]
-                # bounds cut into it).
+                # Clamp into the effective window (the vaccine's start may
+                # tighten the yaml window).
                 occ = max(eff_start, min(eff_end, snapped))
                 dose_num = int(dose.get("dose_number", 0)) or None
                 # Issue #3001: a dose comes after the earlier ones by the
                 # series' minimum interval — the clamp to the vaccine's start
-                # (``available_from``) put two doses on one day. Date only;
-                # the draws below are unchanged.
+                # (``available_from``) put two doses on one day.
                 occ = _after_earlier_doses(occ, dose, dose_num, given_on)
                 age_at = _age_on(dob, occ, base_age)
                 cov = dose.get("coverage_by_sex") or {}
@@ -1056,13 +1104,9 @@ def generate_immunizations_for_country(
                     )
                 else:
                     threshold = conditional_dose_coverage(cov_val, given_cov)
-                if rng.random() < threshold:
+                slot = stream(f"{_name}|dose|{dose_num or d_min}")
+                if slot.random() < threshold:
                     given_cov = cov_val
-                    if occ > as_of:
-                        # Not due yet at the snapshot: no record, and the
-                        # later doses wait for it.
-                        series_discontinued = True
-                        continue
                     if dose_num is not None:
                         given_on[dose_num] = occ
                     out.append(
@@ -1074,7 +1118,7 @@ def generate_immunizations_for_country(
                             dose_number=dose_num,
                         )
                     )
-                elif rng.random() < IMMUNIZATION_NOT_DONE_RECORDING_RATE:
+                elif slot.random() < IMMUNIZATION_NOT_DONE_RECORDING_RATE:
                     out.append(
                         ImmunizationRecord(
                             vaccine_cvx=product_cvx(v, occ),
@@ -1092,20 +1136,23 @@ def generate_immunizations_for_country(
                 # age_at referenced for stability with adult branches; no-op here
                 _ = age_at
         else:  # once
-            age_at = _age_on(dob, as_of, base_age)
-            if rng.random() < _coverage(cov, age_at, sex):
+            reference = max(anchor, start)
+            age_at = _age_on(dob, reference, base_age)
+            span_end = max(anchor + timedelta(days=_ONCE_PLACEMENT_DAYS), start + timedelta(days=365))
+            slot = stream(f"{_name}|once")
+            if slot.random() < _coverage(cov, age_at, sex):
                 # Issue #921: prefer wave_epochs (real-world timeline of the
                 # program) over a uniform draw across the whole span. Falls
                 # back to uniform when yaml declares no epochs (e.g. PPSV23).
                 wave_epochs = v.get("wave_epochs")
                 if wave_epochs:
-                    occ = _pick_wave_epoch_date(wave_epochs, start, as_of, age_at, rng)
+                    occ = _pick_wave_epoch_date(wave_epochs, start, span_end, age_at, slot)
                     if occ is None:
                         continue
                 else:
-                    # place once at a deterministic point within [start, as_of]
-                    span = (as_of - start).days
-                    offset = int(rng.integers(0, span + 1)) if span > 0 else 0
+                    # place once at a deterministic point within [start, span_end]
+                    span = (span_end - start).days
+                    offset = int(slot.integers(0, span + 1)) if span > 0 else 0
                     occ = date.fromordinal(start.toordinal() + offset)
                 out.append(
                     ImmunizationRecord(
@@ -1115,14 +1162,14 @@ def generate_immunizations_for_country(
                         lot_number=synthetic_lot_number(cvx, occ),
                     )
                 )
-            elif rng.random() < IMMUNIZATION_NOT_DONE_RECORDING_RATE:
+            elif slot.random() < IMMUNIZATION_NOT_DONE_RECORDING_RATE:
                 # Issue #2207: a one-time vaccine can be declined too; the
                 # refusal is charted at a uniform point of the eligible span.
-                span = (as_of - start).days
-                offset = int(rng.integers(0, span + 1)) if span > 0 else 0
+                span = (span_end - start).days
+                offset = int(slot.integers(0, span + 1)) if span > 0 else 0
                 declined_on = date.fromordinal(start.toordinal() + offset)
                 # Issue #2868: never a refusal of a vaccine the patient is
-                # not eligible for (the draws above are kept either way).
+                # not eligible for.
                 if _coverage(cov, age_at, sex) > 0:
                     out.append(
                         ImmunizationRecord(
@@ -1132,6 +1179,7 @@ def generate_immunizations_for_country(
                         )
                     )
 
+    out = [r for r in out if r.occurrence_date <= as_of]
     out.sort(key=lambda r: r.occurrence_date)
     return out
 
@@ -1163,10 +1211,10 @@ def generate_pregnancy_tdap(
     """Return maternal-Tdap `ImmunizationRecord`s for each pregnancy on
     the patient whose 27-36-week gestational window has opened by ``as_of``.
 
-    Uses the same sub-RNG the schedule pass already exhausted; the caller
-    is responsible for scoping the rng so this function's draws don't
-    perturb pre-existing schedule-driven RNG state (per-patient sub-seed
-    upstream). Deterministic per patient / pregnancy period.
+    Draws one number from ``rng`` and each pregnancy then from its own
+    stream (``_slot_streams``, keyed by the last menstrual period), so
+    ``as_of`` only cuts the list (Issue #5163). Deterministic per patient /
+    pregnancy period.
 
     Gated by the country profile feature ``maternal_tdap`` (on for the US;
     JP has no equivalent universal maternal pertussis-booster policy,
@@ -1183,6 +1231,7 @@ def generate_pregnancy_tdap(
     if not state_periods:
         return []
     out: list = []
+    stream = _slot_streams(rng)
     for period in state_periods:
         if getattr(period, "state_type", "") != "pregnancy":
             continue
@@ -1196,13 +1245,12 @@ def generate_pregnancy_tdap(
         # 27-36 week window measured from LMP.
         win_start = date.fromordinal(lmp.toordinal() + _MATERNAL_TDAP_GA_MIN_DAYS)
         win_end = date.fromordinal(lmp.toordinal() + _MATERNAL_TDAP_GA_MAX_DAYS)
-        # Clamp to what has actually happened by as_of.
-        eff_end = min(win_end, as_of)
-        if win_start > eff_end:
+        if win_start > as_of:
             continue
-        if rng.random() < _MATERNAL_TDAP_COVERAGE_US:
-            span = (eff_end - win_start).days
-            offset = int(rng.integers(0, span + 1)) if span > 0 else 0
+        slot = stream(f"maternal-tdap|{lmp.isoformat()}")
+        if slot.random() < _MATERNAL_TDAP_COVERAGE_US:
+            span = (win_end - win_start).days
+            offset = int(slot.integers(0, span + 1))
             occ = date.fromordinal(win_start.toordinal() + offset)
             out.append(
                 ImmunizationRecord(
@@ -1212,10 +1260,10 @@ def generate_pregnancy_tdap(
                     lot_number=synthetic_lot_number(_MATERNAL_TDAP_CVX, occ),
                 )
             )
-        elif rng.random() < IMMUNIZATION_NOT_DONE_RECORDING_RATE:
+        elif slot.random() < IMMUNIZATION_NOT_DONE_RECORDING_RATE:
             # Small share documents the visit-side refusal / contraindication.
-            span = (eff_end - win_start).days
-            offset = int(rng.integers(0, span + 1)) if span > 0 else 0
+            span = (win_end - win_start).days
+            offset = int(slot.integers(0, span + 1))
             occ = date.fromordinal(win_start.toordinal() + offset)
             out.append(
                 ImmunizationRecord(
@@ -1224,4 +1272,4 @@ def generate_pregnancy_tdap(
                     status="not-done",
                 )
             )
-    return out
+    return [r for r in out if r.occurrence_date <= as_of]
