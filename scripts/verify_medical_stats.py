@@ -20,8 +20,11 @@ verdict of the median (see ``medical_stats_multiseed.py``). A band with few
 cases moves between seeds, so a checkpoint is judged on the median and the range.
 
 The drug-safety section counts a major or contraindicated pair only between
-MedicationRequests whose periods overlap (``authoredOn`` to the dispense
-validity end, else the dosage bounds end, else the expected supply duration).
+two different drugs whose MedicationRequest periods overlap (``authoredOn`` to
+the dispense validity end, else the dosage bounds end, else the expected supply
+duration). Two requests for the same drug (a loading dose and its maintenance
+order, a home medicine ordered again during a stay, one heparin dose per
+dialysis session) are one drug and are not a pair (Issue #4764).
 
 Requires the same bundle layout as `verify_bundle.py` (fhir_r4/*.ndjson).
 The simulation window is read from the cohort (``fhir_r4/_generator_metadata.json``,
@@ -1293,12 +1296,11 @@ try:
             period = _request_period(mr)
             if display and subject and period:
                 per_patient.setdefault(subject, []).append((display, period[0], period[1]))
-        # Two requests are a pair only while both are in force (their periods overlap): a
-        # recurring order of one drug (dialysis heparin, one request per visit) is not a
-        # concurrent order of that drug with itself, and a drug that ends when the other
-        # starts (a switch) is not given with it (Issue #4764).
+        # Two requests are a pair only while both are in force (their periods overlap), and only
+        # when they name two different drugs: a second request for the same drug (loading dose,
+        # home medicine ordered again) is not an interaction, and a drug that ends when the
+        # other starts (a switch) is not given with it (Issue #4764).
         pair_counts: Counter = Counter()
-        same_drug_pairs = 0
         for drugs in per_patient.values():
             drugs.sort(key=lambda d: d[1])
             for i, (a, a_start, a_end) in enumerate(drugs):
@@ -1307,15 +1309,16 @@ try:
                         break  # sorted by start: no later request overlaps either
                     if b_start == a_end or _b_end == a_start:
                         continue  # one ends as the other starts
+                    name_a = _canonical_name(a)
+                    if name_a is not None and name_a == _canonical_name(b_):
+                        continue  # the same drug twice
                     v = _check_pair(a, b_)
                     if v.severity in {"major", "contraindicated"}:
                         pair_counts[v.rule_id or "unknown"] += 1
-                        same_drug_pairs += _canonical_name(a) == _canonical_name(b_) != ""
         total = sum(pair_counts.values())
         print(f"  contraindicated_pair_count (major + contraindicated): {total} (target: 0)")
         if pair_counts:
             for rule_id, cnt in pair_counts.most_common():
                 print(f"    {rule_id}: {cnt}")
-            print(f"  of which the same drug twice (loading dose, home medicine ordered again): {same_drug_pairs}")
 except ImportError:
     print("\n[SKIP] clinosim.modules.drug_safety not importable — skip drug_safety metrics")

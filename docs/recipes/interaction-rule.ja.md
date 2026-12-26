@@ -45,7 +45,7 @@ pytest tests/unit/drug_safety tests/unit/modules/drug_safety tests/unit/modules/
 python scripts/verify_medical_stats.py <cohort_dir> US   # JP も。自分の branch の p=1000 コホートで
 ```
 
-`verify_medical_stats.py` は `contraindicated_pair_count (major + contraindicated)` を表示します。0 のままでなければなりません (gate はその組を skip するので、0 でなければ処方が gate を通り抜けたことになります)。「この患者で rule が働かなかった理由」を見るには、`clinosim simulate --decision-log drug_safety.gate` で実行して `decisions.log` を読みます ([テスト](../development/testing.ja.md) の「ルールが発火しないのはなぜか」)。corpus の fired counter は経路が走った確認になります。
+`verify_medical_stats.py` は `contraindicated_pair_count (major + contraindicated)` を表示します。数えるのは期間が重なる別々の 2 薬剤の組で (同じ薬の 2 件目の依頼は組にしません)、0 のままでなければなりません (gate はその組を skip するので、0 でなければ処方が gate を通り抜けたことになります)。「この患者で rule が働かなかった理由」を見るには、`clinosim simulate --decision-log drug_safety.gate` で実行して `decisions.log` を読みます ([テスト](../development/testing.ja.md) の「ルールが発火しないのはなぜか」)。corpus の fired counter は経路が走った確認になります。
 
 ## rule が引くべき出典
 

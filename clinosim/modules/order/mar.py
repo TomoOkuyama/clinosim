@@ -276,9 +276,13 @@ def generate_mar(
             ordered = getattr(order, "ordered_datetime", None) or admission_time
             if max(0, (ordered.date() - admission_time.date()).days) != day:
                 continue
-            given = max(ordered, dose_floor or admission_time) + timedelta(
-                minutes=first_dose_delay_min(patient.patient_id, order.order_id, "single")
-            )
+            earliest = max(ordered, dose_floor or admission_time)
+            given = earliest + timedelta(minutes=first_dose_delay_min(patient.patient_id, order.order_id, "single"))
+            # Issue #4764: a single dose with a stated end (the bolus phase of an infusion) is given when
+            # it is ordered if the usual delay would put it after that end.
+            if order.administer_until is not None and earliest < order.administer_until <= given:
+                count("mar.single_dose.given_before_stated_end")
+                given = earliest
             mars.append(
                 MedicationAdministration(
                     order_id=order.order_id,

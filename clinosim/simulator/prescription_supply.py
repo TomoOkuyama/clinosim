@@ -26,6 +26,8 @@ from typing import Any
 from clinosim.codes.drugs import drug_key
 from clinosim.fired_counters import count
 from clinosim.locale.loader import load_chronic_followup
+from clinosim.modules.order.dose_text import split_phases
+from clinosim.modules.order.engine import parse_dose_string
 
 __all__ = ["note_supply", "refill_margin_days", "supply_covers"]
 
@@ -58,6 +60,14 @@ def note_supply(ledger: Any, items: Iterable[Any], start: date, *, replace: bool
         )
 
 
+def _amount(dose: str) -> object:
+    """What a dose text is compared by: its amount and unit ("200mg PO daily" and "200mg" are the same
+    dose, Issue #4764), else the text itself (no amount, or a phased regimen)."""
+    parsed = parse_dose_string(dose) if split_phases(dose) is None else {}
+    quantity = parsed.get("dose_quantity")
+    return dose if quantity is None else (quantity, parsed.get("dose_unit"))
+
+
 def supply_covers(ledger: Any, drug_name: str, dose: str, visit_day: date) -> bool:
     """True when the patient's supply of ``drug_name`` (at ``dose``) still runs more than the refill
     margin past ``visit_day``: the visit does not write another prescription for it. A drug with no
@@ -66,6 +76,6 @@ def supply_covers(ledger: Any, drug_name: str, dose: str, visit_day: date) -> bo
     if held is None:
         return False
     end, written_dose = held
-    covered = written_dose == dose and (end - visit_day).days > refill_margin_days()
+    covered = _amount(written_dose) == _amount(dose) and (end - visit_day).days > refill_margin_days()
     count("outpatient_renewal.supply_covered", when=covered)
     return covered

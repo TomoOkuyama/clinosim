@@ -56,11 +56,22 @@ def test_recurring_single_doses_are_not_pairs(tmp_path: Path) -> None:
     assert _pair_count(tmp_path, reqs) == 0
 
 
+_TEN_DAYS = {"dispenseRequest": {"validityPeriod": {"start": "2025-07-01T00:00:00Z", "end": "2025-07-10T00:00:00Z"}}}
+
+
 def test_overlapping_orders_are_pairs(tmp_path: Path) -> None:
-    """Two heparin orders in force on the same days are one pair."""
-    window = {"dispenseRequest": {"validityPeriod": {"start": "2025-07-01T00:00:00Z", "end": "2025-07-10T00:00:00Z"}}}
+    """Heparin and enoxaparin orders in force on the same days are one pair."""
     reqs = [
-        _mr("a", "Heparin", "2025-07-01T00:00:00Z", **window),
-        _mr("b", "Heparin", "2025-07-05T00:00:00Z", **window),
+        _mr("a", "Heparin", "2025-07-01T00:00:00Z", **_TEN_DAYS),
+        _mr("b", "Enoxaparin", "2025-07-05T00:00:00Z", **_TEN_DAYS),
     ]
     assert _pair_count(tmp_path, reqs) == 1
+
+
+def test_the_same_drug_twice_is_not_a_pair(tmp_path: Path) -> None:
+    """A second order of a drug the patient already takes is one drug (Issue #4764)."""
+    reqs = [
+        _mr("a", "Heparin", "2025-07-01T00:00:00Z", **_TEN_DAYS),
+        _mr("b", "Heparin", "2025-07-05T00:00:00Z", **_TEN_DAYS),
+    ]
+    assert _pair_count(tmp_path, reqs) == 0

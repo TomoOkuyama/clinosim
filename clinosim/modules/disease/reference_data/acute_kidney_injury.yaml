@@ -347,17 +347,10 @@ drugs:
         route: IV
         indication: "pH < 7.1 or severe symptomatic acidosis"
 
-  escalation:
-    japan:
-      - procedure: "Hemodialysis"
-        type: "procedure"
-        dose: "3-4h session, 3x/week or continuous (CRRT)"
-        indication: "refractory_hyperkalemia, acidosis, volume_overload, uremia, or BUN > 100"
-    us:
-      - procedure: "Hemodialysis"
-        type: "procedure"
-        dose: "3-4h session or CRRT"
-        indication: "same"
+  # No dialysis is listed as an escalation, a course step or a plan of this file (Issue #4764): a dialysis
+  # session is recorded by the renal replacement model (modules/renal/reference_data/renal_replacement.yaml)
+  # from the measured potassium and total CO2, with its start and end. A listed order was recorded as a
+  # second, endless procedure (continuous therapy on a general ward, overlapping a session).
 
   discharge_oral:
     # Drug-catalog migration (liver-cardiac-renal group, META #1804): discharge_oral
@@ -454,10 +447,7 @@ course_archetypes:
         add_labs: ["ABG", "K_stat"]
       day_3: {}
     treatment_modifications:
-      day_3:
-        start:
-          japan: [{procedure: "Hemodialysis", detail: "3-4h, 3x/week"}]
-          us: [{procedure: "Hemodialysis", detail: "3-4h or CRRT if ICU"}]
+      day_3: {}
 
   gradual_deterioration:
     probability: 0.08
@@ -473,10 +463,7 @@ course_archetypes:
       day_5:
         add_labs: ["ABG", "Lactate"]
     treatment_modifications:
-      day_2:
-        start:
-          japan: [{procedure: "CRRT", detail: "continuous 24h"}]
-          us: [{procedure: "CRRT", detail: "continuous 24h"}]
+      day_2: {}
 
   sudden_deterioration:
     probability: 0.05
@@ -493,10 +480,8 @@ course_archetypes:
         start:
           japan:
             - {drug_id: calcium_gluconate, dose: "10mL 8.5% IV stat"}
-            - {procedure: "Emergent_hemodialysis", detail: "stat"}
           us:
             - {drug_id: calcium_gluconate, dose: "1g IV stat"}
-            - {procedure: "Emergent_hemodialysis", detail: "stat"}
 
 # Removed (Issue #4641): sepsis, prerenal_etiology: decided after the archetype is chosen or not held by the record at admission.
 archetype_modifiers:

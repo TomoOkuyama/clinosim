@@ -32,8 +32,8 @@ pytestmark = pytest.mark.unit
 
 _IDS = known_disease_ids()
 
-# Planned detections per protocol after the move (194 in all).
-_PLANNED_COUNT = 194
+# Planned detections per protocol after the move (193 in all).
+_PLANNED_COUNT = 193
 
 
 def _raw(disease_id: str) -> dict[str, Any]:

@@ -70,7 +70,6 @@ _REMAINING = {
     "brain_herniation": ("G93.5", "G93.5"),
     "burn_wound_infection": ("L08.9", "L08.9"),
     "cardioembolic_stroke": ("I63.40", "I63.4"),
-    "central_line_associated_bloodstream_infection": ("T80.211A", "T80.2"),
     "cerebral_herniation": ("G93.5", "G93.5"),
     "cholangitis": ("K83.09", "K83.0"),
     "chronic_thromboembolic_pulmonary_hypertension": ("I27.24", "I27.2"),
