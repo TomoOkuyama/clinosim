@@ -1,0 +1,34 @@
+# What it is: The SNOMED CT category (surgical, diagnostic or therapeutic) of the procedure types whose records
+#   carry no category of their own (outpatient sessions, imaging and endoscopy visits, chemotherapy, delivery).
+# Affects: Procedure.category in FHIR output (US and Japan). CIF is not changed.
+# Read by: clinosim/modules/output/fhir_r4/procedures/procedures.py
+# How to edit: Text edit only. The key is the CIF `procedure_type` exactly as recorded. `category` is a key of
+#   `procedure_category` in codes/data/snomed-maps.yaml (surgical, evaluation = diagnostic, therapeutic).
+#   `by_code` gives the category for a type whose procedure codes differ in category; a code not listed there
+#   takes `category`, and a type with no `category` then has none. A new procedure name in
+#   locale/shared/chronic_followup.yaml, chemo_regimens.yaml or sleep_study.yaml needs a row here.
+# Units: n/a (no numeric values).
+# Source: modelling choice of this simulator; the codes are the SNOMED CT procedure category concepts.
+# Terms: SNOMED CT = an international clinical vocabulary. CPAP = continuous positive airway pressure.
+metadata:
+  kind: reference
+  name: procedure-category
+  source: clinosim
+
+procedures:
+  Abdominal ultrasound: {category: evaluation}
+  CT of chest: {category: evaluation}
+  Colonoscopy: {category: evaluation}
+  Esophagogastroduodenoscopy: {category: evaluation}
+  Mammography: {category: evaluation}
+  Polysomnography: {category: evaluation}
+  CPAP therapy: {category: therapeutic}
+  Hemodialysis: {category: therapeutic}
+  bladder_instillation: {category: therapeutic}
+  chemotherapy_administration: {category: therapeutic}
+  chemotherapy_injection: {category: therapeutic}
+  radiation_therapy: {category: therapeutic}
+  cpr: {category: therapeutic}
+  pregnancy_termination: {category: surgical}
+  # A caesarean section (CPT 59510, K898) is surgery; a vaginal delivery is left without a category.
+  delivery: {by_code: {"59510": surgical, "K898": surgical}}

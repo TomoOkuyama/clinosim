@@ -4755,9 +4755,6 @@ fhir_text:
   procedure_reason_generic:
     ja: "入院時診断に基づく処置"
     en: "Procedure indicated by encounter diagnosis"
-  body_site_unspecified:
-    ja: "処置部位不明"
-    en: "Body site not specified"
   # Arterial access site of a PCI (Issue #3549); Procedure has no element for it.
   access_site:
     ja: "アクセス部位: {access}"

@@ -421,6 +421,7 @@ These rules are common to every resolver in §4, in both layers.
 5. **A missing English entry** is a data bug, and a test detects it. A missing non-English entry falls back to English (rule 1).
 5a. **An intentionally empty entry is not missing.** A language slot present with `""` (for example Japanese `list_sep.sentence_gap`, because Japanese has no space after a full stop) returns `""` for that language. Only an absent slot (or a non-string value) falls back to English. Every resolver of §4 that reads a language map selects the value through `locale.localized` (`localized_or_none` when the caller must tell empty from missing); a truthiness test on the requested-language slot is not allowed. `tests/unit/locale/test_empty_phrase_3339.py` pins both cases.
 6. **Free text with no table entry** stays in English: the free-text resolvers (§4.3) return their input unchanged.
+7. **Measured hold reasons and dose notation in the FHIR output.** A hold reason that is a bare measured value or threshold ("K 5.8 mmol/L", "SBP < 90") has no table entry; the FHIR adapter words it with `measured_hold_reason(reason, country)` and writes dose units in chart notation with `dose_text_notation(text, country)` (`mcg` as `μg`, no trailing `.0`). The rules are per-language data in `clinosim/modules/output/fhir_r4/reference_data/emitted-text-notation.yaml`; a language without rules keeps the text. Guard: `tests/unit/output/test_adapter_low_gaps_4765.py`.
 
 ## 7. Extending
 

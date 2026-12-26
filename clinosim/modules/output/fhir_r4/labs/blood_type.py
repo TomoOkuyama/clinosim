@@ -325,6 +325,14 @@ def _typed_stay_resources(ctx: BundleContext, order: Any, abo_snomed: str, rh_sn
         "performer": [{"reference": "Organization/hospital-main"}],
         "result": [{"reference": f"Observation/{o['id']}"} for o in out],
     }
+    # The conclusion restates the results, one "name: value" per line.
+    stated = [
+        f"{o['code']['text']}: {o['valueCodeableConcept']['text']}"
+        for o in out
+        if o["valueCodeableConcept"].get("text")
+    ]
+    if stated:
+        report["conclusion"] = "\n".join(stated)
     if when:
         report["effectiveDateTime"] = when
         report["issued"] = issued

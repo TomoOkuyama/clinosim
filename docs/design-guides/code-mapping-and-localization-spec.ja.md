@@ -420,6 +420,7 @@ clinosim が全国共通で出すコードが US Core の value set に無い場
 5. **英語のエントリが欠けている**のはデータのバグで、テストで検出する。英語以外のエントリが欠けている場合は英語にフォールバックする (規則 1)。
 5a. **意図的に空のエントリは「欠落」ではない**: 言語スロットが `""` で存在する場合 (例: 日本語の `list_sep.sentence_gap`。句点の後に空白を入れないため) は、その言語では `""` を返す。英語にフォールバックするのはスロットが無い (または文字列でない) 場合だけ。§4 の言語マップを読む解決関数はすべて `locale.localized` (空と欠落を区別したい呼び出し側は `localized_or_none`) で値を選ぶ。要求言語のスロットを真偽値で判定してはいけない。両方の場合を `tests/unit/locale/test_empty_phrase_3339.py` が固定する。
 6. **表にない自由文字列**は英語のまま残す。自由文字列用の解決関数 (§4.3) は入力をそのまま返す。
+7. **FHIR 出力での測定値の保留理由と用量表記。** 測定値やしきい値だけの保留理由 ("K 5.8 mmol/L"、"SBP < 90") は表に項目がないため、FHIR アダプタが `measured_hold_reason(reason, country)` で言葉にし、用量の単位は `dose_text_notation(text, country)` でカルテ表記にする (`mcg` は `μg`、末尾の `.0` は付けない)。規則は言語ごとのデータとして `clinosim/modules/output/fhir_r4/reference_data/emitted-text-notation.yaml` に置き、規則のない言語は原文のまま。ガード: `tests/unit/output/test_adapter_low_gaps_4765.py`。
 
 ## 7. 拡張の手順
 

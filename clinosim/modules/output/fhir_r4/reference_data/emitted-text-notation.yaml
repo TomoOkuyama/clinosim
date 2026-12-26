@@ -1,0 +1,28 @@
+# What it is: Rewrites that put machine dose strings and bare measured hold reasons into the chart notation of
+#   the output language.
+# Affects: MedicationRequest.dosageInstruction.text, MedicationAdministration.dosage.text and the statusReason
+#   text of a held dose, in the languages listed (Japanese). CIF and narratives are not changed.
+# Read by: clinosim/modules/output/fhir_r4/lib/text_notation.py
+# How to edit: Text edit only. Each rule is a regular expression `match` and its replacement `as` (`\1` = the first
+#   group). `dose_text` rules are all applied, in order. A `hold_reason` rule applies to a whole reason that has
+#   no entry in locale/shared/medication_hold_reasons.yaml. Wording of a potassium reason must hold for any
+#   value: the record states the latest potassium, which may already be back in range.
+# Units: n/a (the rules rewrite how a unit is written and never change a number's value).
+# Source: modelling choice of this simulator (Japanese chart notation).
+# Terms: mcg = microgram, written μg in Japanese. u / units = 単位. SBP = systolic blood pressure.
+metadata:
+  kind: reference
+  name: emitted-text-notation
+  source: clinosim
+
+dose_text:
+  ja:
+    - {match: '(?<=\d)\.0(?![0-9])', as: ''}
+    - {match: '(?<![A-Za-z])mcg(?![A-Za-z])', as: 'μg'}
+    - {match: '(\d)\s*(?:units|unit|U|u)(?![A-Za-z])', as: '\1単位'}
+    - {match: '(\d)\s+(mg|g|mL|μg)(?![A-Za-z])', as: '\1\2'}
+
+hold_reason:
+  ja:
+    - {match: 'K (\d+(?:\.\d+)?) mmol/L', as: '血清カリウム値による投与見合わせ (直近 K \1 mmol/L)'}
+    - {match: 'SBP < (\d+)', as: '血圧低値 (収縮期血圧 \1 mmHg 未満)'}

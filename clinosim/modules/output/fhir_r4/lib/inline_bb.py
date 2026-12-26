@@ -27,7 +27,6 @@ from clinosim.codes.snomed import snomed_for_phrase
 from clinosim.countries import lang_for
 from clinosim.fired_counters import count
 from clinosim.locale.free_text import localize_procedure_name
-from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.immunization.visits import IMMUNIZATION_VISIT_DX, vaccination_visit_reason_codes
 from clinosim.modules.order.stop_marker import is_stop_marker
@@ -875,21 +874,12 @@ def _bb_procedures(ctx: BundleContext) -> list[dict]:
             ctx.country,
             problem_codes=problem_codes_for_coding(_extract_chronic_codes(ctx.patient_data or {}), ctx.first_seen),
         )
-        # CY7-18 (Chain-7): text-only bodySite fallback for order-derived
-        # Procedures — the Order carries display_name but not a SNOMED site
-        # code, so text is defensible.
         # Issue #3680: a wound-care Procedure of an ED visit whose protocol
-        # codes the wound site (a laceration) carries that site.
+        # codes the wound site (a laceration) carries that site; the Order
+        # names no site otherwise, so there is no bodySite.
         _wound_site = _visit_wound_site(ctx.record, enc_id)
-        procedure_res["bodySite"] = (
-            [dual_slot_concept("snomed-ct", _wound_site, _lang)]
-            if _wound_site
-            else [
-                {
-                    "text": t("fhir_text.body_site_unspecified", _lang),
-                }
-            ]
-        )
+        if _wound_site:
+            procedure_res["bodySite"] = [dual_slot_concept("snomed-ct", _wound_site, _lang)]
         # CY7-19 (Chain-7): outcome default = Successful for completed status.
         procedure_res["outcome"] = dual_slot_concept("snomed-ct", "385669000", _cat_lang, fallback_display="Successful")
         out.append(procedure_res)

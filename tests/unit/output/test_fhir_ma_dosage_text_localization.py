@@ -36,9 +36,9 @@ def _admin(country: str, dose: str = "5.0mg DAILY") -> dict:
 @pytest.mark.parametrize(
     ("dose", "expected"),
     [
-        ("5.0mg DAILY", "5.0mg 1日1回"),
-        ("1.0g Q8H", "1.0g 8時間毎"),
-        ("1000.0mg Q6H", "1000.0mg 6時間毎"),
+        ("5.0mg DAILY", "5mg 1日1回"),
+        ("1.0g Q8H", "1g 8時間毎"),
+        ("1000.0mg Q6H", "1000mg 6時間毎"),
         ("250mg TID", "250mg 1日3回"),
     ],
 )

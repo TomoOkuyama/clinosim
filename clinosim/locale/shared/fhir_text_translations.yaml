@@ -53,6 +53,8 @@ route:
   PERCUTANEOUS: {ja: 経皮}  # Issue #3005 (BCG)
   TRANSDERMAL: {ja: 経皮}  # Issue #4692: nicotine patch
   INTRAVESICAL: {ja: 膀胱内注入}  # Issue #3033: BCG intravesical instillation
+  NASAL: {ja: 点鼻}
+  IT: {ja: 髄腔内}
 
 frequency:
   DAILY: {ja: 1日1回}
