@@ -256,7 +256,10 @@ class HeldMedication:
     again and ``outcome`` says how (Issue #4288): ``"resumed"`` when an
     outpatient visit restarted it by the holding protocol's ``resume`` rule
     (``disease.discharge_holds.resumption_due``), ``"prescribed"`` when a
-    later discharge prescription carries it. ``admitted_on`` is the first day
+    later discharge prescription carries it, and ``"replaced"`` when it is not
+    restarted because the patient takes a drug that must not be combined with it
+    (``simulator.held_replacement``, Issue #4764: the drug is then not taken
+    again, and ``ended_on`` is the day that was decided). ``admitted_on`` is the first day
     of the stay, the day the rule counts from (the bleed, for an intracerebral
     hemorrhage). A later year's profile does not derive a drug with an open
     hold again.

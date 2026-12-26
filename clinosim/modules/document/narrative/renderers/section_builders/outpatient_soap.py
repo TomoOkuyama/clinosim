@@ -1754,7 +1754,7 @@ def _compose_safety_hold_lines(ctx: NarrativeContext) -> list[str]:
             phrase = "outpatient_results.hold_resumed"
         elif key not in prescribed and key not in at_start:
             phrase = "outpatient_results.hold_continued"
-            if record is not None and _stays_stopped(record):
+            if record is not None and (_stays_stopped(record) or _replaced_by(record, when)):
                 phrase = "outpatient_results.hold_stopped"
         else:
             continue
@@ -1791,6 +1791,12 @@ def _stays_stopped(hold: Any) -> bool:
 
     rule = resume_rule(hold)
     return rule is not None and rule.when == RESUME_WHEN_NEVER
+
+
+def _replaced_by(hold: Any, when: Any) -> bool:
+    """Issue #4764: the hold had ended as ``replaced`` by ``when``: the drug is not restarted."""
+    ended = str(_o(hold, "ended_on", None) or "")[:10]
+    return _o(hold, "outcome", "") == "replaced" and when is not None and ended <= when.date().isoformat()
 
 
 def _renal_recovery_basis(ctx: NarrativeContext, hold: Any, day: Any, lang: str) -> str:
