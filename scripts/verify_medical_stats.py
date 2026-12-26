@@ -42,8 +42,11 @@ population rate are judged per simulated resident: acute events and deaths per r
 window length; births and deaths inside the window are not tracked), and for the US also depression per
 resident adult and office visits per resident adult-year. The age mix of the residents is
 ``age_distribution`` of ``clinosim/locale/<country>/demographics.yaml``. Without the manifest these rows fall
-back to the patients of the cohort and say so. A death of a resident who has no record at all is not in the
-numerator (5 % of US and 16 % of Japanese resident deaths on seeds 42-46 at 1000 residents).
+back to the patients of the cohort and say so. A resident who never had an encounter has no record, so their
+death is in no output resource. The run's log (``simulator.log`` in the cohort, written by ``clinosim simulate``)
+counts the deaths of all residents; with it the mortality row judges all of them and prints the recorded ones
+beside it, and without it the row judges the recorded deaths and says so (on seeds 42-46 at 1000 residents, 3 of
+57 US and 8 of 53 Japanese resident deaths are in no record).
 
 A row ending in ``[no recorded source]`` is judged against a range for which this file names no publication.
 The hospital-cohort ranges of chronic prevalence are targets of the generator's own configuration, not sources.
@@ -393,6 +396,15 @@ def _poisson_range(mean):
 _NAMCS_2019_PER_PERSON = ((25, 1.989), (45, 3.749), (65, 6.618), (75, 7.764))
 
 
+# NAMCS samples office-based physicians, not hospital outpatient departments (OPD), which NHAMCS covered. Every
+# AMB encounter of the generator belongs to a department of its one hospital and none is marked office-based or
+# OPD, so the generated visits stand for both (Issue #5076). No OPD rate by age was readable as an HTML page; the
+# all-ages rate is 30.0 OPD visits per 100 people in 2007 ("NCHS Dataline",
+# https://pmc.ncbi.nlm.nih.gov/articles/PMC3056046/). It is printed beside the judged row and not added to the
+# band: it is of another year than the NAMCS 2019 rates and has no age split.
+_NHAMCS_2007_OPD_PER_PERSON = 0.300
+
+
 def _namcs_rate(age):
     """Office visits per person per year at this age. No rate under 15 is recorded here: those ages take the
     15-24 rate."""
@@ -427,6 +439,21 @@ def _weighted_median_age(weights):
         if cum >= half:
             return age
     return None
+
+
+def _all_resident_deaths():
+    """Deaths in the window of all simulated residents, with or without a record: hospital plus community of the
+    last ``deaths_by_place`` event in the cohort's ``simulator.log``, or None without that log."""
+    path = OUT / "simulator.log"
+    if not path.exists():
+        return None
+    deaths = None
+    with path.open(encoding="utf-8") as f:
+        for line in f:
+            if '"deaths_by_place"' in line:
+                event = json.loads(line)
+                deaths = event["hospital"] + event["community"]
+    return deaths
 
 
 def _resident_count():
@@ -1041,10 +1068,10 @@ if COUNTRY == "US" and EVENT_PY:
 print("\n--- Mortality (per 1000 per year) ---")
 mort = (n_deceased / PY_ALL * 1000) if PY_ALL else 0
 # The patients are the residents who had an encounter, an older and sicker group than the whole population, so
-# their death rate differs from the population rate by design. The judged row is therefore the deaths with a
-# record per simulated resident-year against the project's own life table at the residents' ages (Issue #5076);
-# the life table at the patients' ages is printed next to it. Without the simulated population size both sides
-# are the patients.
+# their death rate differs from the population rate by design. The judged row is therefore the deaths per
+# simulated resident-year against the project's own life table at the residents' ages (Issue #5076): the deaths of
+# all residents when the cohort holds its simulator.log, else only those with a record. The life table at the
+# patients' ages is printed next to it. Without the simulated population size both sides are the patients.
 _expected = 0.0
 _expected_res = 0.0
 try:
@@ -1066,16 +1093,30 @@ except ImportError:
 lo, hi = b["mortality_per_1000_yr"]
 judged, deaths_note = mort, f"  (deceased n={n_deceased})"
 reference = _expected / PY_ALL * 1000 if PY_ALL else 0
+all_deaths = _all_resident_deaths() if RES_PY else None
 if RES_PY and _expected_res:
-    judged = n_deceased / RES_PY * 1000
     reference = _expected_res * 1000
-    deaths_note = f"  (deceased n={n_deceased} per {RES_PY:.0f} resident-years)"
+    if all_deaths is None:
+        judged = n_deceased / RES_PY * 1000
+        deaths_note = (
+            f"  (deaths with a record n={n_deceased} per {RES_PY:.0f} resident-years; no simulator.log, so deaths "
+            "without a record are not counted)"
+        )
+    else:
+        judged = all_deaths / RES_PY * 1000
+        deaths_note = f"  (deaths of all residents n={all_deaths} per {RES_PY:.0f} resident-years)"
 if reference:
     # Issue #5148: the band is the life-table rate at those ages, 0.7 to 1.3 times (about the spread of 20
     # deaths, a Poisson count, around its mean). The crude general-population bands of BENCH (US 7-11, CDC NCHS
     # FastStats 903.4 per 100,000 in 2024; JP 9-13) are the fallback when no life table can be read.
     lo, hi = round(reference * MORTALITY_BAND[0], 2), round(reference * MORTALITY_BAND[1], 2)
 print(band("mortality_all_cause", judged, lo, hi, "/1000/yr") + deaths_note)
+if all_deaths is not None:
+    print(
+        f"  [   ] {'mortality_recorded':44s} = {n_deceased / RES_PY * 1000:>8.2f}/1000/yr  "
+        f"(deaths with a record n={n_deceased}; {max(0, all_deaths - n_deceased)} of {all_deaths} residents who died "
+        "never had an encounter and are in no record; informational, no band)"
+    )
 if PY_ALL and _expected:
     if RES_PY:
         print(
@@ -1141,6 +1182,12 @@ if COUNTRY == "US":
         )
         + f"  ({_unit_note}; NAMCS at these ages {_expected_visits:.2f}; excludes {amb_adult_vax} companion-vax "
         "encounters)"
+    )
+    _with_opd = _expected_visits + _NHAMCS_2007_OPD_PER_PERSON
+    print(
+        f"  [   ] {'namcs_plus_opd_expected':44s} = {_with_opd:>8.2f}/yr  "
+        f"(NAMCS 2019 at these ages plus NHAMCS 2007 OPD {_NHAMCS_2007_OPD_PER_PERSON:.2f}, all ages; "
+        f"observed / expected = {_judged / _with_opd:.2f}; informational, no band)"
     )
     if RES_ADULTS:
         print(

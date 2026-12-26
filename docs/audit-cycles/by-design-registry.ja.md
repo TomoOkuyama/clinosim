@@ -510,6 +510,30 @@
 
 ---
 
+### us-ambulatory-visits-include-hospital-outpatient-care
+
+- **id**: `us-ambulatory-visits-include-hospital-outpatient-care`
+- **observation**: `scripts/verify_medical_stats.py` は US の成人 1 人あたり外来受診を診療所の受診 (NAMCS) だけと比べるが、生成される受診は病院の診療科への受診である。
+- **by_design_reason**: 生成器の病院は 1 つで、受診に診療所・病院外来の区別を持たないため、`AMB` の encounter は両方を表す。NAMCS は病院の外来部門を調査しない。年齢別の外来部門の受診率は HTML のページでは読めなかった。全年齢の率は 2007 年に 100 人あたり 30.0 回 (NCHS Dataline、https://pmc.ncbi.nlm.nih.gov/articles/PMC3056046/)。NAMCS 2019 の率と年が違うため、判定行の横に表示し、範囲には足さない。
+- **signature**: 比較に残る差は成人 1 人あたり年 0.30 回 (全年齢、2007 年)。足した期待値は 3.88、足さない値は 3.58、生成値は 3.59 (シード 42-46 の平均)。
+- **established**: 2026-12-27
+- **established_pr**: Issue #5076 の pull request
+- **revalidation_check**: US `-p 1000`、シード 42-46、2025-07-01 〜 2026-06-30 で `namcs_amb_per_adult_yr` と `namcs_plus_opd_expected` を読む。
+
+---
+
+### deaths-of-residents-without-an-encounter-have-no-record
+
+- **id**: `deaths-of-residents-without-an-encounter-have-no-record`
+- **observation**: `Patient.deceasedDateTime` の死亡は、住民あたりで生命表の期待より少ない。
+- **by_design_reason**: レコードは受診のあった住民にしかない。一度も受診していない住民の院外死亡はシミュレートされる (`simulator.log` の `deaths_by_place` に数えられる) が、どの出力リソースにも現れない。病院の記録システムが、診たことのない人を持たないのと同じ。
+- **signature**: `deaths_by_place` の `hospital + community` は住民の年齢構成の生命表と合い、出力の死亡患者数との差がレコードのない死亡である。全死亡は US で生命表の 0.98 倍 (シード 42-46: 57 件、うち 3 件はレコードなし)、JP で 0.93 倍 (シード 42-56: 195 件、うち 27 件はレコードなし)。
+- **established**: 2026-12-27
+- **established_pr**: Issue #5076 の pull request
+- **revalidation_check**: `-p 1000`、2025-07-01 〜 2026-06-30 の複数シードで `scripts/verify_medical_stats.py` の `mortality_all_cause` と `mortality_recorded` を読む。
+
+---
+
 ## Non-Entries (真のバグ、Registry 対象外)
 
 以下は **登録禁止**。監査中に検出した場合は cycle 問題として登録し fix する。
@@ -572,3 +596,4 @@
 - 2026-12-26 (Issue #4765): `jp-nocoded-marketed-drug-no-fitting-product` を追加。合計 **32 entries** (うち 1 retired)。
 - 2026-12-26 (Issue #4764): `medication-amount-not-stated-by-record` と `jp-microbiology-observation-without-loinc` を追加。合計 **34 entries** (うち 1 retired)。
 - 2026-12-26 (Issue #4764): `treatment-preference-observation-before-window` を追加。合計 **35 entries** (うち 1 retired)。
+- 2026-12-27 (Issue #5076): `us-ambulatory-visits-include-hospital-outpatient-care` と `deaths-of-residents-without-an-encounter-have-no-record` を追加。合計 **37 entries** (うち 1 retired)。
