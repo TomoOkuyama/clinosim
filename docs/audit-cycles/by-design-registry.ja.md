@@ -448,6 +448,26 @@
 - **established_pr**: #2004 (issue) — this PR (`docs/patient-emit-requires-encounter` branch).
 - **revalidation_check**: (a) `set(Encounter.subject) == set(Patient ids)`; (b) `Patient.ndjson` に含まれる catchment id を数え、5 年 window で非受診者比率が 1 桁 % に収まることを確認; (c) `deceasedDateTime` を持つ Patient を数え、死亡者が除去されず存在することを確認。
 
+### discharge-prescription-over-running-community-supply
+
+- **id**: `discharge-prescription-over-running-community-supply`
+- **observation**: 退院処方 (`MedicationRequest` id `rxdc-*`) に、外来処方 (`rxopd-*`) の残薬がまだある薬剤が含まれ、同じ薬剤の 2 つの支給が数日重なる。
+- **by_design_reason**: 退院時の処方一覧は、入院前から変わらない常用薬も含め、退院後に自宅で服用する薬を示すため、残薬の有無にかかわらず出し直す。入院で元の支給は中断しており、新しい一覧が前の処方に置き換わる。外来の更新規則 (Issue #4785) は受診間の更新についての規則で、退院の手順には適用しない (Issue #4764)。
+- **signature**: 重なる組はすべて、同じ患者・同じ薬剤の `rxopd-*` の支給期間 (`authoredOn` + `expectedSupplyDuration`) の途中で書かれた `rxdc-*` である。外来更新どうし (`rxopd-*` / `rxopd-*`) の重複は対象外 = 真のバグ。
+- **established**: 2026-12-26 (Issue #4764)
+- **established_pr**: Issue #4764 の pull request (`l4764`)
+- **revalidation_check**: US と JP のコホート (p=500 seed=42、1 年) で組を数え、すべてが signature に一致することを確認する (登録時は退院処方 US 101 件中 6 件、JP 134 件中 19 件)。
+
+### ckd-g-category-restated-from-egfr
+
+- **id**: `ckd-g-category-restated-from-egfr`
+- **observation**: 同じ患者の記録の間で CKD のステージが変わり、軽い G 区分になることもある (例: G2 から G1、G3b から G3a)。
+- **by_design_reason**: eGFR が 90 日を超えて同じ区分に留まると、ステージを検査値から書き直す (KDIGO 2024 の慢性性、`longitudinal/reference_data/stage_from_labs.yaml`)。方向はどちらもあり、severity score も書き直したステージに合わせる。測定 eGFR に応じて G 区分はどちらにも動きうる (Issues #3273, #4549, #4764)。
+- **signature**: 変化はそれぞれ、慢性性の期間にわたり新しい区分にある eGFR (またはクレアチニンから計算した eGFR) の結果を伴う。その結果が無いまま前のステージに戻る場合は対象外 = 真のバグ。
+- **established**: 2026-12-26 (Issue #4764)
+- **established_pr**: Issue #4764 の pull request (`l4764`)
+- **revalidation_check**: ステージの並びが向きを変える (軽くなった後に重くなる、またはその逆) 患者を列挙し、裏づける eGFR が無いものが無いことを確認する。
+
 ---
 
 ## Non-Entries (真のバグ、Registry 対象外)
@@ -508,3 +528,4 @@
 - 2026-10-27 (Issue #2005): `s118-prior-admit-cache-encounter-start-before-window` を追加。US `s=342 p=10000 2021-10-27..2026-10-27` の aggregate QA で window 開始前の `period.start` を持つ Encounter 142/234,425 件 (0.06%) を検出し、prior-admit cache の意図した出力と確認。
 - 2026-10-27 (Issue #2004): `s118-patient-emit-requires-encounter` を追加。`Patient.ndjson` が `-p 10000` に対し 9,832 件である件を調査し、window 内に 1 回以上 encounter がある住民のみカルテを持つ (住民 9,206 人 + 新生児 626 人) こと、死亡者は `deceasedDateTime` 付きで残ることを確認。
 - 2026-11-09 (doc–code drift review): `s118-prior-admit-cache-encounter-start-before-window` → RETIRED。引用先コード (`_load_prev_admission_cache` / `_replay_cached_admission_queue`) は window 前の入院を emit しない — 前者は `--cache-dir` の memoize cache、後者は検査 / 画像キュー加算の再適用 — うえ、forward loop は window 外イベントを落とす。window 前の `period.start` は今後真のバグとして扱う。合計 **29 entries** (うち 1 retired)。
+- 2026-12-26 (Issue #4764): `discharge-prescription-over-running-community-supply` と `ckd-g-category-restated-from-egfr` を追加。合計 **31 entries** (うち 1 retired)。

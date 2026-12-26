@@ -417,6 +417,13 @@ def draw_chronic_stage(code: str, severity: str, rng: np.random.Generator) -> st
     return _generate_stage(code, severity, rng)
 
 
+def stage_severity_score(code_base: str, stage: str) -> float | None:
+    """The severity score the activation gives a ``code_base`` problem at
+    ``stage`` (``stage_severity.yaml``), None when the code or stage has none
+    (Issue #4764: a restated stage takes its score with it)."""
+    return STAGE_SEVERITY.get(code_base, {}).get(stage)
+
+
 def _diabetes_stage_at_year(person: Any, as_of_year: int | None) -> str:
     """``"HbA1c x.x%"`` of the person's snapshot for ``as_of_year``
     (``_snapshot_for_year``); ``""`` when the person has no HbA1c latent there."""
@@ -473,6 +480,8 @@ def _derive_chronic_conditions(
     reduce the main orchestrator's size; the body is unchanged from
     the pre-refactor inline loop.
     """
+    from clinosim.modules.longitudinal import record_fixed_stage
+
     conditions: list[ChronicCondition] = []
     for code in person.chronic_conditions:
         # Random onset year (1-14 yrs before the anchor) and random month/day
@@ -503,10 +512,21 @@ def _derive_chronic_conditions(
             # source of truth and the stage is read from the person's history;
             # nothing is drawn for it.
             engine_owns = any(code_base in snap.chronic_stages for snap in (person.longitudinal_history or []))
+            # Issue #4764: hypertension has no yearly ladder. Its stage is
+            # drawn here once, then stated by the history like a ladder stage,
+            # so the history and every later activation agree with this one.
+            # The draw is taken either way, so no stream depends on which.
+            fixed_stage = _generate_stage(code, sev, rng) if code_base == "I10" else ""
             if engine_owns:
                 stage = _stage_at_year(person, code_base, as_of_year)
             else:
-                stage = _generate_stage(code, sev, rng)
+                stage = fixed_stage or _generate_stage(code, sev, rng)
+                record_fixed_stage(
+                    person.longitudinal_history or [],
+                    code_base,
+                    stage,
+                    from_year=person.chronic_first_year.get(code, person.chronic_tracked_from),
+                )
         # Phase 2 longitudinal: no mirror-write to person.disease_stages
         # anymore — the engine is single source of truth, read via
         # state_at / _stage_at_year. The field itself is retired in

@@ -354,11 +354,18 @@ rules:
   # injury and cardiac risk. Random-sample review flagged 3-NSAID
   # stacking on an ED low-back-pain visit (Ketorolac IV + Ibuprofen PO
   # + chronic Celecoxib PO). This rule fires on any nsaid × nsaid pair;
-  # the activator dedup and ED-order gate treat it as skip. Aspirin
-  # baby-dose (81 mg) for cardio-protection with a topical NSAID is a
-  # documented exception in some guidelines but is not modeled here as
-  # a whitelist — clinical impact of dropping the second NSAID is
-  # minimal (patient still has the first one plus acetaminophen/etc.).
+  # the activator dedup and ED-order gate treat it as skip.
+  # Issue #4764: celecoxib beside aspirin is exempt. clinosim prescribes
+  # aspirin as an antiplatelet (low dose, or the loading dose of an acute
+  # coronary syndrome / stroke), not as an analgesic, and the US celecoxib
+  # label (CELEBREX, openFDA set id 2d6675e4-5859-4be2-8037-a20ce9f707aa,
+  # effective 2024-11-22, read 2026-12-26) allows that combination: section 7
+  # advises against *analgesic* doses of aspirin only and states celecoxib is
+  # not a substitute for low-dose aspirin for cardiovascular protection, and
+  # section 5.2 asks for closer monitoring for GI bleeding when low-dose
+  # aspirin for cardiac prophylaxis is given with it. Before, the home
+  # medication derivation refused the aspirin while the discharge prescription
+  # added it, so the record both refused and listed it.
   - id: nsaid-stacking
     lhs: nsaid
     rhs: nsaid
@@ -368,6 +375,13 @@ rules:
       ja: "NSAID の重複投与は鎮痛効果を上乗せせず (受容体飽和)、消化管出血・腎障害・心血管イベントリスクを多重化。単剤またはアセトアミノフェン等に切替。"
     substitution_hint: pain_management
     source: "ACR 2020 knee OA guideline; JOA 変形性膝関節症診療ガイドライン 2023"
+    exempt:
+      - lhs: antiplatelet.cox_inhibitor
+        rhs: nsaid.cox2_selective
+        source: "CELEBREX US label, sections 5.2 and 7 (low-dose aspirin for cardiac prophylaxis)"
+      - lhs: nsaid.cox2_selective
+        rhs: antiplatelet.cox_inhibitor
+        source: "CELEBREX US label, sections 5.2 and 7 (low-dose aspirin for cardiac prophylaxis)"
 
   # Issue #2253: drugs that raise serum lithium. The FDA lithium label
   # (section 7) recommends more frequent serum-lithium monitoring and dose

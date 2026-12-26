@@ -10,7 +10,9 @@ A resulted potassium at or above ``treat_threshold_mmol_l``
 rest of the stay, holds the drugs in ``hold_while_high_classes`` (digoxin)
 while the potassium stays at or above the threshold, and places the country's
 treatment order set (calcium, insulin, the dextrose given with it, a potassium
-binder) as one-time doses. A held dose's reason is the latest potassium
+binder) as one-time doses. A dose of a ``hold_classes`` drug is held to
+discharge, so its reason stays the potassium that started the hold (Issue
+#4764); a ``hold_while_high_classes`` dose's reason is the latest potassium
 resulted before it (Issue #3232). A potassium supplement (potassium chloride)
 is held while the latest potassium before the dose is at or above the lower
 ``potassium_supplement_hold`` level and until a first potassium has resulted
@@ -161,8 +163,9 @@ class PotassiumHold:
     supplement hold (Issue #4758).
 
     ``history`` (Issue #3232): the stay's potassium results ``(resulted at,
-    value)`` in time order, so each dose is judged and explained by the
-    latest potassium before it; empty, the triggering value stands in."""
+    value)`` in time order, so a dose held only while the potassium is high (and
+    a potassium supplement) is judged and explained by the latest potassium
+    before it; empty, the triggering value stands in."""
 
     since: datetime | None
     value: float
@@ -184,7 +187,8 @@ class PotassiumHold:
         return latest
 
     def reason_at(self, at: datetime) -> str:
-        """The hold reason of a dose scheduled at ``at``: the latest potassium."""
+        """The hold reason of a ``hold_while_high_classes`` dose scheduled at ``at``:
+        the latest potassium (a ``hold_classes`` dose states :attr:`reason`)."""
         return _reason(self.latest_at(at))
 
     def high_at(self, at: datetime) -> bool:

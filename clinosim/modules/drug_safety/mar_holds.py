@@ -116,10 +116,13 @@ def mar_hold_reason(drug: str, scheduled: datetime, holds: MarHolds, flags: MarH
             count("mar_hold.vasoactive")
             reason = vasoactive
     potassium = holds.potassium
-    if potassium is not None and (
-        (flags.potassium and potassium.holds_from(scheduled))
-        or (flags.potassium_while_high and potassium.high_at(scheduled))
-    ):
+    # The reason names the potassium the hold rests on: the triggering value for a
+    # drug held to discharge (Issue #4764), the latest value for one held only
+    # while the potassium stays high.
+    if potassium is not None and flags.potassium and potassium.holds_from(scheduled):
+        count("mar_hold.potassium")
+        reason = potassium.reason
+    elif potassium is not None and flags.potassium_while_high and potassium.high_at(scheduled):
         count("mar_hold.potassium")
         reason = potassium.reason_at(scheduled)
     if potassium is not None and flags.potassium_supplement:

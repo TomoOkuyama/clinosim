@@ -1,7 +1,8 @@
 """Issue #3232: the hyperkalemia response records the dextrose given with the
 insulin as its own administration, holds digoxin while the potassium is at or
-above the treatment threshold, and writes the hold reason from the latest
-potassium resulted before each dose (not the first triggering value)."""
+above the treatment threshold, and explains a digoxin dose with the latest
+potassium resulted before it; a dose held to discharge keeps the triggering
+value (Issue #4764)."""
 
 from __future__ import annotations
 
@@ -117,7 +118,7 @@ def test_digoxin_is_held_only_while_the_potassium_is_high() -> None:
     assert all(m.status != "held" for m in _mar([digoxin], 2, results))
 
 
-def test_the_hold_reason_follows_the_latest_potassium() -> None:
+def test_a_hold_to_discharge_keeps_the_triggering_potassium() -> None:
     results = [
         _k(8.3, datetime(2026, 3, 2, 6, 30)),
         _k(5.4, datetime(2026, 3, 3, 6, 30)),
@@ -125,7 +126,7 @@ def test_the_hold_reason_follows_the_latest_potassium() -> None:
     ]
     candesartan = _order("ORD-CAN", "Candesartan 8mg")
     reasons = {d: {m.hold_reason for m in _mar([candesartan], d, results)} for d in (1, 2, 3)}
-    assert reasons == {1: {"K 8.3 mmol/L"}, 2: {"K 5.4 mmol/L"}, 3: {"K 4.9 mmol/L"}}
+    assert reasons == {1: {"K 8.3 mmol/L"}, 2: {"K 8.3 mmol/L"}, 3: {"K 8.3 mmol/L"}}
 
 
 @pytest.mark.parametrize(

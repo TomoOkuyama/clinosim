@@ -21,8 +21,11 @@ from clinosim.modules.longitudinal import (
     latent_at,              # (person, when, name) -> float | None (Issue #4550)
     initial_snapshot,       # (person, year, init_rng, *, country) -> 初回 YearSnapshot
     yearsnapshot_from_dict, # dict -> YearSnapshot (deserialise helper)
+    record_fixed_stage,     # (history, code_base, stage, *, from_year): ladder を持たない stage を記録する
 )
 ```
+
+本態性高血圧には年次の ladder が無い (Issue #4764)。stage は 1 回だけ引き (活性化、または実行中に加わった code は `seed_missing_stages`)、その問題が最初にリストに載った年以降の snapshot に書き、`advance_one_year` が後の年へ引き継ぐ。
 
 `patterns/` (`ar1.py` / `markov.py` / `event.py`、`PATTERN_REGISTRY` で dispatch)、`loader.py` (yaml → `AttributeSpec`)、`med_lookup.py` (event の `emits_meds` 薬剤名 → `chronic_medications.yaml` 由来の `HomeMedication`)、`snapshot.py` (`clinosim.types.longitudinal` で定義された `YearSnapshot` dataclass と deserialiser の再 export) は内部実装で、3 つの entry 関数が安定した契約。
 
@@ -78,7 +81,7 @@ clinosim/modules/longitudinal/
     event.py       event firing
 ```
 
-`audit.py` は存在しない。属性 yaml は `clinosim/locale/shared/longitudinal/` 配下にあり、`reference_data/stage_from_labs.yaml` が `stage_refresh.py` の検査から stage への規則 (eGFR からの KDIGO 2024 CKD G 分類、eGFR の計算元となる creatinine 検査と単位、HbA1c stage の書式) を持つ。`stage_refresh` enricher (POST_RECORDS、order 900、乱数を引かない) は各 record の `chronic_conditions[].stage` を、その record の終了時点で分かっている stage の検査結果から書き直す。HbA1c の stage は最新の HbA1c から、CKD の stage は `chronicity_days` (90。KDIGO 2024: CKD は「少なくとも 3 か月持続する」異常) を超える期間にわたる eGFR 結果だけから書き直し、その record の AKI 経過 (`renal.aki_response.aki_course`) が活動中に採取した結果は除く。より悪い (またはより良い) stage にするには期間内のすべての結果がその stage にあることを要する (Issue #4549)。該当する検査が無い、または期間が足りない record はエンジンの stage のままとする。
+`audit.py` は存在しない。属性 yaml は `clinosim/locale/shared/longitudinal/` 配下にあり、`reference_data/stage_from_labs.yaml` が `stage_refresh.py` の検査から stage への規則 (eGFR からの KDIGO 2024 CKD G 分類、eGFR の計算元となる creatinine 検査と単位、HbA1c stage の書式) を持つ。`stage_refresh` enricher (POST_RECORDS、order 900、乱数を引かない) は各 record の `chronic_conditions[].stage` を、その record の終了時点で分かっている stage の検査結果から書き直す。HbA1c の stage は最新の HbA1c から、CKD の stage は `chronicity_days` (90。KDIGO 2024: CKD は「少なくとも 3 か月持続する」異常) を超える期間にわたる eGFR 結果だけから書き直し、その record の AKI 経過 (`renal.aki_response.aki_course`) が活動中に採取した結果は除く。より悪い (またはより良い) stage にするには期間内のすべての結果がその stage にあることを要する (Issue #4549)。後の record は前の record が記した stage から始めるので、期間が混在しても元の stage に戻らず、`severity_score` も書き直した stage に合わせる (Issue #4764)。該当する検査が無い、または期間が足りない record はエンジンの stage のままとする。
 
 ## Enricher 配線
 

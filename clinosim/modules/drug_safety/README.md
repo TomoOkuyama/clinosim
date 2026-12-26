@@ -48,8 +48,10 @@ drug-vs-age/sex (`check_demographic_gate`) and drug-vs-recorded-allergy
   acted on, Issue #3452) >= 6.0 mmol/L holds every ACE inhibitor, ARB and potassium-sparing
   diuretic dose scheduled from that result to discharge, and digoxin while
   the latest potassium stays >= 6.0 mmol/L (MAR status `held`, reason
-  `K <value> mmol/L` of the latest potassium before the dose, shown as
-  `Held: ...` / `休薬: ...` in the progress-note plan; Issue #3232) and
+  `K <value> mmol/L`, shown as `Held: ...` / `休薬: ...` in the progress-note
+  plan: an ACE inhibitor, ARB or potassium-sparing diuretic dose states the
+  potassium that started the hold, Issue #4764; a digoxin dose the latest
+  potassium before it, Issue #3232) and
   places the country's treatment order set (calcium gluconate, regular
   insulin, 50% dextrose 50 mL, a potassium binder) as one-time doses on the first day a result reaches the
   threshold; while it stays there on consecutive days only the binder is
