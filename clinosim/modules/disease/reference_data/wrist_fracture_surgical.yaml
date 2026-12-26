@@ -210,6 +210,11 @@ procedure:
   procedure_code_us: "25607"   # CPT: ORIF distal radius
   typical_duration_minutes: {mean: 75, sd: 20, min: 45, max: 120}
   anesthesia: "regional (brachial plexus block) or general"
+  # Share of these operations done under the plexus block: 37 of 127 patients (29.1%) in one Swiss university
+  # hospital's surgical fixations of unstable distal radius fractures, 2020-2021 (Halvachizadeh S et al.,
+  # Patient Saf Surg 2025;19, doi:10.1186/s13037-024-00423-x; abstract read). Used for both countries: a
+  # single-centre figure, not a Japanese or US rate.
+  regional_anesthesia_probability: 0.29
   estimated_blood_loss_ml: {mean: 30, sd: 20, min: 5, max: 100}
   approach:
     "ORIF with volar locking plate": "volar approach (modified Henry) to distal radius"

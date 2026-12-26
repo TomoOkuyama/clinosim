@@ -213,7 +213,11 @@ class ProcedureOverride(BaseModel):
     # that names the codes instead of ``procedure_code_jp`` / ``_us``.
     procedure_mapping_key: str | None = None
     typical_duration_minutes: NormalBand | None = None
-    anesthesia: str | None = None
+    # What the operation may be done under. A closed list, so a file cannot
+    # name a type that ``simulate_surgery`` does not generate (Issue #5196).
+    anesthesia: Literal["general", "spinal or general", "regional (brachial plexus block) or general"] | None = None
+    # Share done under regional anesthesia; stated exactly where ``anesthesia`` allows it.
+    regional_anesthesia_probability: Probability | None = None
     estimated_blood_loss_ml: NormalBand | None = None
     # Operative-day pain floor (Issue #2080).
     postoperative_pain_level: Probability | None = None
@@ -221,6 +225,12 @@ class ProcedureOverride(BaseModel):
     approach: str | dict[str, str] | None = None
     implants: list[str] | None = None
     time_to_surgery: Annotated[dict[str, TimeToSurgery], AfterValidator(_legacy_slot_keys)] | None = None
+
+    @model_validator(mode="after")
+    def _share_where_regional(self) -> ProcedureOverride:
+        if (self.anesthesia or "").startswith("regional") != (self.regional_anesthesia_probability is not None):
+            raise ValueError("regional_anesthesia_probability is stated exactly when anesthesia allows regional")
+        return self
 
 
 NoSurgery = Literal["none"]

@@ -147,6 +147,8 @@ def simulate_surgery(
     anesthesia = proc_data.get("anesthesia", "spinal or general")
     if "spinal" in anesthesia:
         anesthesia_type = "spinal" if rng.random() < surgery.spinal_anesthesia_probability else "general"
+    elif "regional" in anesthesia:
+        anesthesia_type = "regional" if rng.random() < proc_data["regional_anesthesia_probability"] else "general"
     else:
         anesthesia_type = "general"
 

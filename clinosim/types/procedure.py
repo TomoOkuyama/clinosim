@@ -57,7 +57,7 @@ class ProcedureRecord:
     # Anesthesia. Empty / None means not recorded (Issue #3257): each
     # constructor sets the anesthesia of its procedure (procedure catalog or
     # the generator's YAML); only the surgical path assesses an ASA class.
-    anesthesia_type: str = ""  # "general" | "spinal" | "local" | "sedation" | "none"
+    anesthesia_type: str = ""  # "general" | "spinal" | "regional" | "local" | "sedation" | "none"
     asa_class: int | None = None
 
     # Findings
