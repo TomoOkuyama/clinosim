@@ -39,6 +39,8 @@ metadata:
   kind: reference
   name: course_time_scale
   source: clinosim
+  sources:
+  - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice of this simulator"}
 
 min_scale: 1.0   # lowest scale allowed (1.0 = authored speed)
 max_scale: 4.0   # highest scale allowed (keeps one-day steps meaningful)
