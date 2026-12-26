@@ -150,13 +150,15 @@ def test_health_checkup_module_across_a_new_year(tmp_path: Path, monkeypatch: py
     assert_same_dataset(long_dir, dataset)
 
 
-def test_chain_of_three(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Three runs, 2025-03-31 then 2025-06-17 then 2025-08-31, applied in order equal one run to 2025-08-31."""
+@pytest.mark.parametrize("country", ["US", "JP"])
+def test_chain_of_three(country: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Saved at 2024-12-31 and resumed three times in a row (the second end is not a month end) to 2025-12-31,
+    the deltas applied in order equal one run to 2025-12-31 (Issue #5132)."""
     long_dir, home, dataset = tmp_path / "long", tmp_path / "H", tmp_path / "dataset"
-    _run(monkeypatch, "US", 100, "2025-01-01", "2025-08-31", long_dir)
-    _first_run(monkeypatch, "US", 100, "2025-01-01", "2025-03-31", home, dataset)
-    _resume(monkeypatch, home, "2025-06-17", dataset)
-    _resume(monkeypatch, home, "2025-08-31", dataset)
+    _run(monkeypatch, country, 100, "2024-01-01", "2025-12-31", long_dir)
+    _first_run(monkeypatch, country, 100, "2024-01-01", "2024-12-31", home, dataset)
+    for end in ("2025-03-31", "2025-07-17", "2025-12-31"):
+        _resume(monkeypatch, home, end, dataset)
     assert_same_dataset(long_dir, dataset)
 
 
