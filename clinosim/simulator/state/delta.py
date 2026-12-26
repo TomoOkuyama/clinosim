@@ -317,18 +317,12 @@ def write_record_delta(
 
 
 def ledger_from_output(output: Path, formats: Sequence[str], run: Path) -> None:
-    """Complete the ledger in ``run`` (the export's owners) with the digests of a full output directory."""
+    """Complete the ledger in ``run`` with the digests of the records and CSV headers of a full output directory.
+
+    The export stored the digests of the FHIR resources as it wrote them.
+    """
     output = Path(output)
     with Ledger(Path(run) / LEDGER_FILE) as current:
-        if "fhir-r4" in formats:
-            manifest = json.loads((output / "fhir_r4" / "manifest.json").read_text(encoding="utf-8"))
-            for entry in manifest.get("output", []):
-                rtype = entry["type"]
-                with open(output / "fhir_r4" / f"{rtype}.ndjson", encoding="utf-8") as f:
-                    for line in f:
-                        if line.strip():
-                            resource = json.loads(line)
-                            current.set_resource_digest(rtype, resource["id"], resource_hash(resource))
         for key, (patient, digest) in record_hashes(output, formats).items():
             current.set_record(key, patient, digest)
         for name, header in _csv_headers(output).items():
