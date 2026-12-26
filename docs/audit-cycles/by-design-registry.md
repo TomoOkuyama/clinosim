@@ -392,6 +392,26 @@ Each entry has six fields:
 - **established_pr**: Issue #4765 pull request (`l4764b`)
 - **revalidation_check**: For each `NOCODED` drug and dose, confirm `jp_product_for_dose` returns `None`, or that the drug is in the list of (b). Last counted on a JP cohort (`-p 500 -s 42`, 2025-07-01 to 2026-06-30): 48 `MedicationRequest` (32 by (a), 16 by (b)) and 60 `MedicationAdministration` (52 by (a), 8 by (b)).
 
+### medication-amount-not-stated-by-record
+
+- **id**: `medication-amount-not-stated-by-record`
+- **observation**: Some medication resources have no `dosage.method`, no `dispenseRequest.quantity` or no coded dose.
+- **by_design_reason**: The record holds the route, not a method of administration, so `dosage.method` is not stated. `dispenseRequest.quantity` is the prescribed dose times the whole doses in the supply duration; for a medicine taken as needed, for drops and ointment (which are not dispensed as a count), or without a supply duration or a countable schedule, the record gives no amount to dispense. A dose instruction with no number (diclofenac, external use once) has no coded dose.
+- **signature**: No `method` on any dosage; no `quantity` where the dosage has `asNeededBoolean`, its dose unit is `[drp]` or `cm`, it has no dose, no plain timing or the request has no `expectedSupplyDuration`; no `doseAndRate` / `dose` where the instruction text states no number. A missing `quantity` or coded dose outside these cases is a real bug.
+- **established**: 2026-12-26
+- **established_pr**: Issue #4764 pull request (`l4764c`)
+- **revalidation_check**: Count on a cohort (`-p 500 -s 42`, 2025-07-01 to 2026-06-30). Last counted: `quantity` on 2,549 of 2,816 US and 4,055 of 5,014 JP `MedicationRequest` with a supply duration; no `MedicationRequest` or `MedicationAdministration` without a coded dose.
+
+### jp-microbiology-observation-without-loinc
+
+- **id**: `jp-microbiology-observation-without-loinc`
+- **observation**: A JP culture or susceptibility `Observation` carries a JLAC10 coding (6B010 / 6C010) and no LOINC coding.
+- **by_design_reason**: LOINC is not used in Japanese laboratory practice; the rule of `clinosim/locale/jp/code_mapping_loinc.yaml` drops it from a laboratory result that has another coding.
+- **signature**: JP `mb-org-*` / `mb-sus-*` Observations with a JLAC10 coding only. A US one without LOINC, or a JP one without any coding, is a real bug.
+- **established**: 2026-12-26
+- **established_pr**: Issue #4764 pull request (`l4764c`)
+- **revalidation_check**: Every JP `mb-*` Observation without LOINC has a JLAC10 coding; every US one has LOINC. Last counted (same cohorts): JP 44 without LOINC, US 0 of 14.
+
 ---
 
 ## Non-Entries (real bugs, out of scope for this registry)
@@ -430,3 +450,4 @@ The following are **not eligible for registration**. If detected during audit, r
 - 2026-11-09 (doc–code drift review): `s118-prior-admit-cache-encounter-start-before-window` → RETIRED. The cited code (`_load_prev_admission_cache` / `_replay_cached_admission_queue`) does not emit pre-window admissions — the former is the `--cache-dir` memoize cache, the latter replays lab / imaging queue increments — and the forward loop drops out-of-window events. A pre-window `period.start` is now treated as a real bug. Total **29 entries** (1 retired).
 - 2026-12-26 (Issue #4764): added `discharge-prescription-over-running-community-supply` and `ckd-g-category-restated-from-egfr`. Total **31 entries** (1 retired).
 - 2026-12-26 (Issue #4765): added `jp-nocoded-marketed-drug-no-fitting-product`. Total **32 entries** (1 retired).
+- 2026-12-26 (Issue #4764): added `medication-amount-not-stated-by-record` and `jp-microbiology-observation-without-loinc`. Total **34 entries** (1 retired).

@@ -478,6 +478,26 @@
 - **established_pr**: Issue #4765 の pull request (`l4764b`)
 - **revalidation_check**: `NOCODED` の薬と用量ごとに `jp_product_for_dose` が `None` であること、または (b) の薬であることを確認する。直近の計数 (JP `-p 500 -s 42`、2025-07-01 〜 2026-06-30): `MedicationRequest` 48 件 ((a) 32、(b) 16)、`MedicationAdministration` 60 件 ((a) 52、(b) 8)。
 
+### medication-amount-not-stated-by-record
+
+- **id**: `medication-amount-not-stated-by-record`
+- **observation**: 一部の薬剤リソースに `dosage.method`、`dispenseRequest.quantity`、コード化した用量が無い。
+- **by_design_reason**: 記録が持つのは投与経路であり投与手技ではないので、`dosage.method` は出さない。`dispenseRequest.quantity` は処方した 1 回量 × 供給日数内の回数。頓用、点眼・軟膏 (個数として調剤しない)、供給日数や数えられる用法が無い処方は、調剤量が記録から決まらない。数値の無い指示 (ジクロフェナク外用 1 回) はコード化した用量を持たない。
+- **signature**: どの dosage にも `method` が無い。`quantity` が無いのは、`asNeededBoolean` がある、用量単位が `[drp]` か `cm`、用量や単純な timing が無い、`expectedSupplyDuration` が無い、のいずれか。`doseAndRate` / `dose` が無いのは指示文に数値が無い場合。これ以外の欠落は真のバグ。
+- **established**: 2026-12-26
+- **established_pr**: Issue #4764 の pull request (`l4764c`)
+- **revalidation_check**: コホート (`-p 500 -s 42`、2025-07-01 〜 2026-06-30) で数える。直近: 供給日数のある `MedicationRequest` のうち `quantity` は US 2,549/2,816、JP 4,055/5,014。コード化した用量の無い `MedicationRequest` / `MedicationAdministration` は 0。
+
+### jp-microbiology-observation-without-loinc
+
+- **id**: `jp-microbiology-observation-without-loinc`
+- **observation**: JP の培養・感受性 `Observation` は JLAC10 の coding (6B010 / 6C010) を持ち、LOINC を持たない。
+- **by_design_reason**: 日本の検査の実務では LOINC を使わない。`clinosim/locale/jp/code_mapping_loinc.yaml` の規則が、他の coding がある検査結果から LOINC を落とす。
+- **signature**: JLAC10 の coding だけを持つ JP の `mb-org-*` / `mb-sus-*`。US で LOINC が無いもの、JP で coding が一つも無いものは真のバグ。
+- **established**: 2026-12-26
+- **established_pr**: Issue #4764 の pull request (`l4764c`)
+- **revalidation_check**: LOINC の無い JP の `mb-*` は全て JLAC10 の coding を持ち、US は全て LOINC を持つ。直近 (同じコホート): LOINC の無い JP は 44 件、US は 14 件中 0 件。
+
 ---
 
 ## Non-Entries (真のバグ、Registry 対象外)
@@ -540,3 +560,4 @@
 - 2026-11-09 (doc–code drift review): `s118-prior-admit-cache-encounter-start-before-window` → RETIRED。引用先コード (`_load_prev_admission_cache` / `_replay_cached_admission_queue`) は window 前の入院を emit しない — 前者は `--cache-dir` の memoize cache、後者は検査 / 画像キュー加算の再適用 — うえ、forward loop は window 外イベントを落とす。window 前の `period.start` は今後真のバグとして扱う。合計 **29 entries** (うち 1 retired)。
 - 2026-12-26 (Issue #4764): `discharge-prescription-over-running-community-supply` と `ckd-g-category-restated-from-egfr` を追加。合計 **31 entries** (うち 1 retired)。
 - 2026-12-26 (Issue #4765): `jp-nocoded-marketed-drug-no-fitting-product` を追加。合計 **32 entries** (うち 1 retired)。
+- 2026-12-26 (Issue #4764): `medication-amount-not-stated-by-record` と `jp-microbiology-observation-without-loinc` を追加。合計 **34 entries** (うち 1 retired)。
