@@ -18,6 +18,9 @@ pytestmark = pytest.mark.unit
 _ADM = datetime(2025, 10, 1, 9, 0)
 _DISCHARGE = _ADM + timedelta(days=3)
 _SWITCH = datetime(2025, 10, 22)
+_COMPLETED = SimpleNamespace(
+    encounter_id="E1", encounter_type="inpatient", status="completed", discharge_datetime=_DISCHARGE
+)
 
 
 def _order(order_id: str, **fields: object) -> Order:
@@ -46,18 +49,11 @@ def _phases() -> tuple[Order, Order]:
     return first, later
 
 
-def _stay() -> SimpleNamespace:
-    """A completed inpatient stay E1."""
-    return SimpleNamespace(
-        encounter_id="E1", encounter_type="inpatient", status="completed", discharge_datetime=_DISCHARGE
-    )
-
-
 def test_the_later_phase_is_removed_and_the_running_one_ends_at_discharge() -> None:
     first, later = _phases()
     orders = [first, later]
     given = SimpleNamespace(order_id="O1", actual_datetime=_DISCHARGE - timedelta(hours=1), scheduled_datetime=None)
-    close_orders_at_discharge([_stay()], orders, [given])
+    close_orders_at_discharge([_COMPLETED], orders, [given])
     assert orders == [first]
     assert first.administer_until == _DISCHARGE and first.end_datetime == _DISCHARGE
 
@@ -65,7 +61,7 @@ def test_the_later_phase_is_removed_and_the_running_one_ends_at_discharge() -> N
 def test_an_order_written_after_the_discharge_is_removed() -> None:
     late = _order("O2", ordered_datetime=_DISCHARGE + timedelta(hours=2))
     orders = [late]
-    close_orders_at_discharge([_stay()], orders, [])
+    close_orders_at_discharge([_COMPLETED], orders, [])
     assert orders == []
 
 
@@ -82,5 +78,5 @@ def test_a_phase_already_reached_adds_nothing() -> None:
 def test_a_stopped_order_states_no_end_after_it_stopped() -> None:
     stopped_at = _ADM + timedelta(days=1)
     order = _order("O3", status=OrderStatus.STOPPED, administer_until=_SWITCH, end_datetime=stopped_at)
-    close_orders_at_discharge([_stay()], [order], [])
+    close_orders_at_discharge([_COMPLETED], [order], [])
     assert order.administer_until == stopped_at
