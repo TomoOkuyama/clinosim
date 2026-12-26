@@ -216,6 +216,7 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。
 | `--dry-run DIR` | off | Bundle を番号付き JSON として `DIR` に書き出し、何も送信しない |
 | `--timeout SEC`, `--max-retries N` | 120, 5 | リクエストのタイムアウト。429/502/503/504 や接続断での Bundle ごとの再試行回数 |
 | `--continue-on-error` | off | Bundle が失敗しても続行 |
+| `--delete-after-load` | off | すべてロードできた後に、ロードした `fhir_r4/` と隣の `cif/`・`csv/` を削除する (`state/` は削除しない) |
 
 終了コード 0 は全エントリが受理されたときだけです。既定値は `clinosim/config/fhir_load.yaml` にあります。
 

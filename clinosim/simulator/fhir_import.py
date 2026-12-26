@@ -260,5 +260,8 @@ def import_cohort(
             fl._record_errors(summary, "the server reported no outcome for this file", s)
         elif summary.failed and not errors:
             fl._record_errors(summary, f"the server reported {stored} of {summary.sent} resources as stored", s)
+        if s.verify_responses and stored > summary.sent:
+            fl._record_errors(summary, f"the server stored {stored} resources, the local file has {summary.sent}", s)
+            ok = False
         ok = ok and not summary.failed and not errors
     return summaries, ok

@@ -1,7 +1,8 @@
 # Load a generated cohort into a real FHIR server with `clinosim load` (Issues #5124 and #5126).
 #
 # Starts a pinned HAPI FHIR image as a service, generates a small US and a small JP cohort, loads each with
-# `clinosim load`, and checks that `<type>?_summary=count` on the server equals the line count of every NDJSON file. The US cohort is then loaded into a third, empty server with `--method import` (Bulk Data
+# `clinosim load`, and checks that `<type>?_summary=count` on the server equals the line count of every NDJSON file.
+# It then applies a delta with deletions to the US server, and checks --delete-after-load on a copy of the JP output. The US cohort is then loaded into a third, empty server with `--method import` (Bulk Data
 # `$import`), the files served from the runner, and the counts are checked again.
 # It catches a change that breaks loading (a reference the server cannot take, a Bundle shape the server rejects)
 # and keeps the server settings in docs/fhir-server-ingestion.md ("Server configuration notes") verified.
@@ -90,7 +91,7 @@ jobs:
       - name: Generate the cohorts (p=50 seed=42)
         run: |
           clinosim simulate --country US -p 50 -s 42 --format fhir-r4 -o cohort/us
-          clinosim simulate --country JP -p 50 -s 42 --format fhir-r4 -o cohort/jp
+          clinosim simulate --country JP -p 50 -s 42 --format cif csv fhir-r4 -o cohort/jp
       - name: Dry run (Bundles written, nothing sent)
         run: |
           clinosim load cohort/us --dry-run bundles/us
@@ -103,8 +104,8 @@ jobs:
           status=0
           for f in "$2"/fhir_r4/*.ndjson; do
             rt=$(basename "$f" .ndjson)
-            expected=$(grep -c . "$f")
-            actual=$(curl -sf "$3/${rt}?_summary=count" | python3 -c 'import json,sys; print(json.load(sys.stdin)["total"])')
+            expected=$(grep -c . "$f" || true)
+            actual=$(curl -sf -H 'Cache-Control: no-cache' "$3/${rt}?_summary=count" | python3 -c 'import json,sys; print(json.load(sys.stdin)["total"])')
             echo "$1 ${rt}: ndjson=${expected} server=${actual}"
             if [ "$expected" != "$actual" ]; then echo "::error::$1 ${rt}: expected ${expected}, server has ${actual}"; status=1; fi
           done
@@ -118,6 +119,69 @@ jobs:
             bash compare-counts.sh "$loc" "cohort/${loc}" "$BASE" || status=1
           done
           exit $status
+      - name: Apply a delta with deletions and compare counts
+        run: |
+          set -euo pipefail
+          # A delta as a resumed run writes it: one patient and everything that refers to it (directly or not) is
+          # listed in _deleted.ndjson, with one id the server never had, and another patient is sent again.
+          cat > make-delta.py <<'EOF'
+          import json, pathlib, sys
+
+          src, out = pathlib.Path(sys.argv[1]) / "fhir_r4", pathlib.Path(sys.argv[2]) / "fhir_r4"
+          resources = {}
+          for path in sorted(src.glob("[!_]*.ndjson")):
+              for line in path.read_text(encoding="utf-8").splitlines():
+                  item = json.loads(line)
+                  resources[f"{item['resourceType']}/{item['id']}"] = line
+
+          def references(node):
+              if isinstance(node, dict):
+                  if isinstance(node.get("reference"), str):
+                      yield node["reference"]
+                  node = list(node.values())
+              if isinstance(node, list):
+                  for child in node:
+                      yield from references(child)
+
+          refs = {key: set(references(json.loads(line))) for key, line in resources.items()}
+          patients = sorted(k for k in resources if k.startswith("Patient/"))
+          gone = {patients[0]}
+          while True:
+              more = {k for k, targets in refs.items() if k not in gone and targets & gone}
+              if not more:
+                  break
+              gone |= more
+          kept = next(k for k in patients if k not in gone)
+          out.mkdir(parents=True)
+          (out / "Patient.ndjson").write_text(resources[kept] + "\n", encoding="utf-8")
+          manifest = {"request": "clinosim generate (country=US)", "output": [{"type": "Patient"}], "incremental": {}}
+          (out / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+          lines = [dict(zip(("resourceType", "id"), k.split("/"))) for k in [*sorted(gone), "Observation/never-there"]]
+          (out / "_deleted.ndjson").write_text("".join(json.dumps(x) + "\n" for x in lines), encoding="utf-8")
+          # What the server must hold afterwards, laid out like a cohort for compare-counts.sh.
+          expected = pathlib.Path(sys.argv[3]) / "fhir_r4"
+          expected.mkdir(parents=True)
+          for path in sorted(src.glob("[!_]*.ndjson")):
+              rest = [v for k, v in resources.items() if k.split("/")[0] == path.stem and k not in gone]
+              (expected / path.name).write_text("".join(v + "\n" for v in rest), encoding="utf-8")
+          print(f"delta: {len(gone)} resources of {patients[0]} to delete")
+          EOF
+          python3 -I make-delta.py cohort/us delta/us delta/expected
+          BASE=http://localhost:8080/fhir
+          cp -r delta/us delta/us-again
+          clinosim load delta/us --server "$BASE"
+          bash compare-counts.sh us-delta delta/expected "$BASE"
+          # The same delta again: every resource is already absent, which counts as deleted; then remove the files.
+          clinosim load delta/us-again --server "$BASE" --delete-after-load
+          bash compare-counts.sh us-delta-again delta/expected "$BASE"
+          test ! -e delta/us-again/fhir_r4
+      - name: Delete the output after a complete load
+        run: |
+          set -euo pipefail
+          cp -r cohort/jp cohort/jp-delete
+          clinosim load cohort/jp-delete --server http://localhost:8081/fhir --delete-after-load
+          left=$(find cohort/jp-delete/fhir_r4 cohort/jp-delete/cif cohort/jp-delete/csv -type f 2> /dev/null || true)
+          test -z "$left" || { echo "::error::left after --delete-after-load: $left"; exit 1; }
       - name: Load by $import and compare counts
         run: |
           set -euo pipefail

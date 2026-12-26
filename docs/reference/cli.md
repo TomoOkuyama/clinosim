@@ -204,7 +204,7 @@ day-N vs day-M append). Runs on already-exported FHIR directories.
 
 ## `clinosim load` — send FHIR NDJSON to a FHIR server
 
-Sends `<output dir>/fhir_r4/*.ndjson` to a FHIR R4 server as transaction Bundles of `PUT <type>/<id>` entries, in a load order where most references point at resources already loaded. Uses only the standard FHIR REST interface; see [Loading into a FHIR server](../fhir-server-ingestion.md).
+Sends `<output dir>/fhir_r4/*.ndjson` to a FHIR R4 server as transaction Bundles of `PUT <type>/<id>` entries, in a load order where most references point at resources already loaded; the resources a resumed run lists in `_deleted.ndjson` are then deleted. Uses only the standard FHIR REST interface; see [Loading into a FHIR server](../fhir-server-ingestion.md).
 
 | Option | Default | Description |
 |---|---|---|
@@ -220,6 +220,7 @@ Sends `<output dir>/fhir_r4/*.ndjson` to a FHIR R4 server as transaction Bundles
 | `--dry-run DIR` | off | Write the Bundles to `DIR` as numbered JSON files; send nothing |
 | `--timeout SEC`, `--max-retries N` | 120, 5 | Request timeout; retries per Bundle on 429/502/503/504 or a dropped connection |
 | `--continue-on-error` | off | Keep going after a failed Bundle |
+| `--delete-after-load` | off | After everything loaded, delete the loaded `fhir_r4/` and the `cif/` and `csv/` next to it (never `state/`) |
 
 Exit code 0 only when every entry was accepted. Defaults live in `clinosim/config/fhir_load.yaml`.
 
