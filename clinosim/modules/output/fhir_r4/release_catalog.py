@@ -142,6 +142,20 @@ def _vaccines(emit: Emit, country: str, lang: str) -> None:
             emit({"resourceType": "Immunization", "vaccineCode": _concept("yj", vaccine_yj(country, code), lang)})
         elif not records_vaccines_with_yj(country):
             emit({"resourceType": "Immunization", "vaccineCode": _concept("cvx", code, lang)})
+    _influenza_orders(emit, country, lang)
+
+
+def _influenza_orders(emit: Emit, country: str, lang: str) -> None:
+    """The medication resources of an influenza vaccine order, coded with the CVX of the product in use (US)."""
+    from clinosim.codes import system_key_for
+    from clinosim.modules.immunization.engine import load_schedule
+
+    vaccine = load_schedule(country).get("influenza")
+    if system_key_for("drug", country) != "rxnorm" or not vaccine:
+        return
+    for code in {str(vaccine["cvx"]), *(str(p["cvx"]) for p in vaccine.get("products") or [])}:
+        for resource_type in ("MedicationRequest", "MedicationAdministration", "MedicationDispense"):
+            emit({"resourceType": resource_type, "medicationCodeableConcept": _concept("cvx", code, lang)})
 
 
 def _allergens(emit: Emit, country: str, lang: str) -> None:
