@@ -216,7 +216,7 @@ family_history/    └── (no other module)
 hai/               └── modules: antibiotic, observation, physiology; lazy: clinical_course, device
                        L0: codes, datafiles, determinism, locale, seeding, types; also: audit, fired_counters
 health_checkup/    └── modules: document, observation, physiology; lazy: order, patient, population
-                       L0: codes, countries, datafiles, determinism, locale, seeding, types
+                       L0: age_bands, codes, countries, datafiles, determinism, locale, seeding, types
 healthcare_system/ └── (no other module)
                        L0: country_profile, types
 identity/          └── (no other module)

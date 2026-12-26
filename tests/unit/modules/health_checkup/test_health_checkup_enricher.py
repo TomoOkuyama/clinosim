@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date, timedelta
+
 import pytest
 
 from tests.factories import build_record
@@ -131,10 +133,14 @@ def _selected_adult_id() -> str:
     return "POP-000001"
 
 
-def _checkup_date_for(ctx) -> object:
-    from clinosim.modules.health_checkup.engine import _pick_checkup_date
+def _checkup_date_for() -> date:
+    """The date of the selected adult's checkup of the default run window (one fiscal year)."""
+    from clinosim.modules.health_checkup.engine import enrich_health_checkup
 
-    return _pick_checkup_date(ctx.config.snapshot_date)
+    records = [build_record(_selected_adult_id(), age=60)]
+    enrich_health_checkup(_make_ctx("JP", opt_in=True, records=records))
+    [checkup] = records[1:]
+    return checkup.encounters[0].admission_datetime.date()
 
 
 @pytest.mark.unit
@@ -144,15 +150,13 @@ def _checkup_date_for(ctx) -> object:
 )
 def test_health_checkup_none_on_or_after_profile_death(select_all, death_offset_days, expect_checkup):
     """Issue #2940: no checkup on or after the profile's death date (no registry)."""
-    from datetime import timedelta
-
     from clinosim.modules.health_checkup.engine import enrich_health_checkup
 
     record = build_record(_selected_adult_id(), age=60)
     records = [record]
     ctx = _make_ctx("JP", opt_in=True, records=records)
     if death_offset_days is not None:
-        record.patient.date_of_death = _checkup_date_for(ctx) + timedelta(days=death_offset_days)
+        record.patient.date_of_death = _checkup_date_for() + timedelta(days=death_offset_days)
     enrich_health_checkup(ctx)
     assert (len(records) == 2) is expect_checkup
 
@@ -161,7 +165,6 @@ def test_health_checkup_none_on_or_after_profile_death(select_all, death_offset_
 @pytest.mark.parametrize(("death_offset_days", "expect_checkup"), [(-30, False), (0, False), (30, True)])
 def test_health_checkup_uses_population_registry_death(select_all, death_offset_days, expect_checkup):
     """Issue #2940: with a population registry, the person's recorded death gates the checkup."""
-    from datetime import date, timedelta
     from types import SimpleNamespace
 
     from clinosim.modules.health_checkup.engine import enrich_health_checkup
@@ -172,7 +175,7 @@ def test_health_checkup_uses_population_registry_death(select_all, death_offset_
     records = [record]
     ctx = _make_ctx("JP", opt_in=True, records=records)
     person = PersonRecord(person_id=pid, household_id="H1", age=60, sex="M", date_of_birth=date(1960, 1, 1))
-    person.record_death(_checkup_date_for(ctx) + timedelta(days=death_offset_days), "community")
+    person.record_death(_checkup_date_for() + timedelta(days=death_offset_days), "community")
     ctx.population = SimpleNamespace(persons={pid: person})
     # The profile does not carry the death: the registry is the source of truth.
     assert record.patient.date_of_death is None

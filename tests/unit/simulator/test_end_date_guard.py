@@ -41,7 +41,7 @@ ALLOWED = {
     "clinosim/modules/antibiotic/audit.py": "the audit builds its own configs (a fixed snapshot or none)",
     # POST_RECORDS enrichers run after the view, as of the end date:
     "clinosim/modules/immunization/enricher.py": "POST_RECORDS: vaccination history as of the end date",
-    "clinosim/modules/health_checkup/engine.py": "POST_RECORDS: checkups as of the end date",
+    "clinosim/modules/health_checkup/engine.py": "POST_RECORDS: checkups dated in the run window, to the end date",
 }
 
 

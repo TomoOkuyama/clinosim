@@ -5,14 +5,13 @@
 Opt-in POST_RECORDS enricher that adds Japanese employer-provided
 annual health-checkup encounters (**事業者健診**, mandated by the
 Industrial Safety and Health Act 労働安全衛生法) to a JP cohort.
-Selects a 30 % subset of adult patients (age ≥ 40) with the patient's own enricher generator, emits one `CHECKUP` encounter per selected
-patient (dated 90 days before the simulation snapshot), five statutory
+A patient aged 40 or over on the checkup date attends with probability 30 % each fiscal year; each attended year gives one `CHECKUP` encounter, five statutory
 measurements
 (BMI, systolic BP, diastolic BP, HbA1c, LDL cholesterol), and a
 `HEALTH_CHECKUP_REPORT` `ClinicalDocument` stub whose narrative
 [`document.narrative`](../document/narrative/README.md) fills in
-during Stage 2 (AD-65 two-pass CIF). A selected patient who is not
-alive on the checkup date gets no checkup (Issue #2940). The checkup BMI
+during Stage 2 (AD-65 two-pass CIF). A patient who is not
+alive and present on the checkup date gets no checkup (Issue #2940). The checkup BMI
 is computed from the height and weight charted on the checkup encounter
 (`encounter_anthropometrics`, Issue #3167).
 
@@ -22,12 +21,11 @@ Off keeps the simulator's default acute-hospital shape unchanged.
 
 ## Scope
 
-- **In scope**: patient subset selection (age gate + the patient's
-  generator + alive-on-checkup-date gate), snapshot-anchored checkup-date pick (exactly 90 days
-  before the snapshot, falling back to 2026-12-31 when no snapshot is
-  set; one checkup per patient regardless of simulation length), age-tier checkup-type dispatch
+- **In scope**: the yearly attendance draw (one generator per patient and fiscal year;
+  age and alive gates on the checkup date), a checkup date that belongs to the person and
+  the year ("Checkup dates" below), age-tier checkup-type dispatch
   (40-64 → 事業者健診, 65-74 → 特定健診, 75+ → 広域連合健診 —
-  single-tier dispatch by age, not by insurance type), CHECKUP encounter build (`CHK-{patient_id}-001`,
+  single-tier dispatch by age, not by insurance type), CHECKUP encounter build (`CHK-{patient_id}-{fiscal year}`,
   09:00-11:00 the same day, department `health_checkup`), five LAB
   `Order`s sharing `panel_key="Checkup"` (→ 1 ServiceRequest + 1
   DiagnosticReport + 5 Observations), all appended as a new
@@ -43,6 +41,16 @@ Off keeps the simulator's default acute-hospital shape unchanged.
   insurance-based checkup-type refinement;
   non-JP cohorts.
 
+## Checkup dates (Issue #5171)
+
+A checkup date belongs to the person and the fiscal year (from 1 April), not to the run's end date: extending a run only adds checkups after the earlier end date.
+
+- The generator of the (patient, fiscal year) picks one clinic day (`locale.clinic_calendar`) of the season in `reference_data/checkup_schedule.yaml` (1 May to 31 December, a convention of this simulator).
+- A day before the start of the run gives no checkup; a day after the end date is not written.
+- A checkup is a visit of a patient of the hospital: when the drawn day is not after the first visit, the same draw picks among the season's clinic days after it.
+- A patient admitted on that day attends on the first clinic day of the season after the discharge.
+- Age (eligibility and checkup type), medications, alive-and-present, and the yearly HbA1c and LDL values are all read on the checkup date. The checkup record's profile is that of the latest visit by that date.
+
 ## Public API
 
 ```python
@@ -54,8 +62,8 @@ from clinosim.modules.health_checkup import (
 
 Internal helpers (in `engine.py`) — not part of the public surface
 but useful for tests: `_patient_selected(rng)`,
-`_pick_checkup_type(age)`, `_pick_checkup_date(snapshot_date)`,
-`_derive_checkup_values(patient, rng, *, charted_bmi)`, `_interp_for(lab_name, value)`, `checkup_lab_names()`,
+`_pick_checkup_type(age)`, `_checkup_date(draw, fiscal_year, country, *, window_start, first_visit, stays)`,
+`_derive_checkup_values(patient, rng, *, charted_bmi, when)`, `_interp_for(lab_name, value)`, `checkup_lab_names()`,
 `_build_checkup_encounter`, `_build_checkup_lab_results`,
 `_build_checkup_document_stub`, `_alive_on_checkup_date` (skips a
 patient who died before the checkup date — read from
@@ -68,20 +76,18 @@ thresholds (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 
 ## Determinism
 
-- **One generator per patient**, `derive_sub_seed(master_seed,
-  ENRICHER_SEED_OFFSETS["health_checkup"], patient_id)`. `_patient_selected`
-  draws one uniform from it and admits the patient below
-  `HEALTH_CHECKUP_SUBSET_RATE`; the checkup measurements and the attending
-  physician (`checkup_attending`) follow from the same generator. The same
-  options give the same patients and values. A test that needs a patient
-  selected sets the rate to 1.0.
+- **One generator per patient and fiscal year**, `derive_sub_seed(master_seed,
+  ENRICHER_SEED_OFFSETS["health_checkup"], f"{patient_id}|{fiscal_year}")`. It
+  draws, in order, the attendance (below `HEALTH_CHECKUP_SUBSET_RATE`), the
+  date, the measurements and the attending physician (`checkup_attending`). The
+  same options give the same result. A test that needs a patient selected sets
+  the rate to 1.0.
 - Sub-seed offset `0x4843` (`"HC"`) is registered in
   [`clinosim/seeding.py`](../../seeding.py) via
   `ENRICHER_SEED_OFFSETS["health_checkup"]` and is used for
   per-patient measurement noise on the five checkup labs; the main
   population RNG stream is not consumed (AD-16).
-- The checkup date is a deterministic offset from the snapshot date
-  (90 days before), not a random draw.
+- The checkup date follows from one uniform of the patient's and year's generator.
 
 ## Dependencies
 
@@ -155,6 +161,7 @@ clinosim/modules/health_checkup/
   engine.py                       enricher + patient selection + value derivation + record builders
   _checkup_thresholds.py          named threshold constants (Issue #637)
   reference_data/
+    checkup_schedule.yaml         start of the fiscal year and checkup season (Issue #5171)
     checkup_staffing.yaml         departments whose physicians perform checkups (Issue #3153)
 ```
 
@@ -196,7 +203,9 @@ Individual files:
 
 - [`tests/unit/modules/health_checkup/test_health_checkup_enricher.py`](../../../tests/unit/modules/health_checkup/test_health_checkup_enricher.py)
   — enricher gating (opt-in, JP-only, age ≥ 40), subset selection
-  determinism, five-measurement emission, snapshot-anchored date.
+  determinism, five-measurement emission.
+- [`tests/unit/modules/health_checkup/test_checkup_dates_5171.py`](../../../tests/unit/modules/health_checkup/test_checkup_dates_5171.py)
+  — checkup dates: independent of the end date, one per fiscal year, spread over clinic days, first visit, admission, age and death.
 - [`tests/unit/modules/health_checkup/test_health_checkup_personalization.py`](../../../tests/unit/modules/health_checkup/test_health_checkup_personalization.py)
   — per-patient value derivation (DM/non-DM branching, dyslipidemia
   lift, statin reduction).

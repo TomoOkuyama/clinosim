@@ -4,10 +4,12 @@ opt-in 制御:``SimulatorConfig.modules["health_checkup"]=True`` かつ
 country=JP のときのみ発火する。default OFF で急性期病院想定を保つ。
 
 サブセット選定:
-- 40 歳以上の成人患者から 30%(患者別 enricher sub-seed の生成器で判定、
-  ``HEALTH_CHECKUP_SUBSET_RATE`` で調整可)。同じオプションなら同じ患者が選ばれる。
-- 各患者につき年 1 回、simulation snapshot 手前の日付に 1 CHECKUP encounter。
-- 乱数は患者別 sub-seed の生成器 1 本 (対象判定 → 検査値 → 担当医の順)。
+- 健診日に 40 歳以上の患者が、年度ごとに 30% の確率で受診する
+  (``HEALTH_CHECKUP_SUBSET_RATE`` で調整可)。
+- 健診日は人と年度で決まる (Issue #5171): ``reference_data/checkup_schedule.yaml`` の実施期間内の
+  診療日。初回受診より前・入院中には置かない。期間の開始から終了日 (end date) までに入り、本人が
+  生存・在籍している場合だけ出力する。終了日を延ばしても、それ以前の健診は変わらない。
+- 乱数は (患者, 年度) ごとの sub-seed の生成器 1 本 (対象判定 → 日付 → 検査値 → 担当医の順)。
 
 生成物:
 - ``record.encounters`` に CHECKUP encounter(単日、退院同日)を append
@@ -22,6 +24,7 @@ Composition.section の text.div は narrative pass が入れる。
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, datetime, timedelta
 from functools import cache
 from typing import Any
@@ -30,8 +33,10 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim import determinism
+from clinosim.age_bands import age_in_years
 from clinosim.codes.valuesets import concept_group
 from clinosim.countries import lang_for
+from clinosim.locale.clinic_calendar import is_clinic_day
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.document.narrative.registry import document_loinc
@@ -111,7 +116,9 @@ def checkup_lab_names() -> list[str]:
     return list(load_panel_definitions()["Checkup"]["components"])
 
 
-def _derive_checkup_values(patient: Any, rng: np.random.Generator, *, charted_bmi: float) -> dict[str, float]:
+def _derive_checkup_values(
+    patient: Any, rng: np.random.Generator, *, charted_bmi: float, when: date | None = None
+) -> dict[str, float]:
     """患者プロファイルと chronic_conditions から健診 5 項目の実測値を導出。
 
     - BMI:健診 encounter で計測した身長・体重から算出した ``charted_bmi``
@@ -124,7 +131,9 @@ def _derive_checkup_values(patient: Any, rng: np.random.Generator, *, charted_bm
     - LDL:入院・外来の検査値と同じ脂質状態から ``patient_lipid_panel``
       (physiology) で真値を得る。スタチンの低下率も同じ (Issue #2928, #2941)。
 
-    RNG は per-patient sub-seed 由来(``derive_sub_seed``)、AD-16 準拠。
+    HbA1c と LDL の latent は健診日 ``when`` の年の値を読む (Issue #5171)。
+
+    RNG は (患者, 年度) の sub-seed 由来(``derive_sub_seed``)、AD-16 準拠。
     測定ノイズは grade 境界を跨がない小さめの値に留める。
     """
     from clinosim.modules.physiology.engine import (
@@ -161,7 +170,7 @@ def _derive_checkup_values(patient: Any, rng: np.random.Generator, *, charted_bm
         # present (test fixtures that bypass generate_population).
         from clinosim.modules.physiology.engine import hba1c_latent_at
 
-        _latent = hba1c_latent_at(patient, _o(patient, "checkup_date", None))
+        _latent = hba1c_latent_at(patient, when)
         if _latent is not None:
             hba1c_true = float(_latent)
         else:
@@ -190,36 +199,102 @@ def _derive_checkup_values(patient: Any, rng: np.random.Generator, *, charted_bm
     # スタチンの低下率) から真値を引き、健診の測定ノイズだけを乗せる。
     # 健診だけの年齢/性別モデルは同じ患者の外来 LDL と系統的にずれていた
     # (Issue #2941)。
-    ldl_base = patient_lipid_panel(patient, _o(patient, "checkup_date", None))["LDL"]
+    ldl_base = patient_lipid_panel(patient, when)["LDL"]
     ldl = float(np.clip(ldl_base + rng.normal(0.0, LDL_MEASUREMENT_NOISE_SD), LDL_PHYSIOLOGIC_MIN, LDL_PHYSIOLOGIC_MAX))
 
     return {"BMI": bmi, "SBP": sbp, "DBP": dbp, "HbA1c": hba1c, "LDL": ldl}
 
 
 def _patient_selected(rng: np.random.Generator) -> bool:
-    """患者ごとの生成器 ``rng`` (health_checkup の enricher sub-seed) から 30% サブセットに入るかを判定。"""
+    """(患者, 年度) の生成器 ``rng`` から、その年度に受診するか (30%) を判定。"""
     return float(rng.random()) < HEALTH_CHECKUP_SUBSET_RATE
 
 
-def _pick_checkup_date(snapshot_date: date | str | None) -> date:
-    """健診日を snapshot_date の 90 日前あたりに固定する(決定的)。
+class CheckupSeason(BaseModel):
+    """First and last month-day (``MM-DD``) of the checkup season."""
 
-    実務では年度末 3 月前後に法定健診を実施する事業所が多いため、
-    snapshot 手前の Q4 相当を default 位置とする。将来 sub-PR で
-    事業所別の実施月分布を導入可能。
+    model_config = ConfigDict(extra="forbid")
+    start: str = Field(pattern=r"^\d{2}-\d{2}$")
+    end: str = Field(pattern=r"^\d{2}-\d{2}$")
 
-    SimulatorConfig.snapshot_date は Pydantic により str 化されている
-    場合があるため、ISO 8601 文字列も受け付ける(YYYY-MM-DD)。
+
+class CheckupScheduleFile(BaseModel):
+    """Shape of ``reference_data/checkup_schedule.yaml`` (Issue #5171)."""
+
+    model_config = ConfigDict(extra="forbid")
+    fiscal_year_start: str = Field(pattern=r"^\d{2}-\d{2}$")
+    season: CheckupSeason
+
+
+@cache
+def _schedule() -> tuple[str, str, str]:
+    """(fiscal year start, season start, season end) as ``MM-DD`` text
+    (``reference_data/checkup_schedule.yaml``)."""
+    from pathlib import Path
+
+    from clinosim.datafiles import load_validated_yaml
+
+    raw = load_validated_yaml(
+        Path(__file__).resolve().parent / "reference_data" / "checkup_schedule.yaml", CheckupScheduleFile
+    )
+    return str(raw["fiscal_year_start"]), str(raw["season"]["start"]), str(raw["season"]["end"])
+
+
+@cache
+def _season_days(fiscal_year: int, country: str) -> tuple[date, ...]:
+    """The clinic days of the checkup season of ``fiscal_year``, in order."""
+    year_start, start, end = _schedule()
+
+    def day(month_day: str) -> date:
+        # A month-day before the fiscal year's first one falls in the next calendar year.
+        return date.fromisoformat(f"{fiscal_year + (month_day < year_start)}-{month_day}")
+
+    first, last = day(start), day(end)
+    span = (first + timedelta(days=n) for n in range((last - first).days + 1))
+    return tuple(d for d in span if is_clinic_day(d, country))
+
+
+def _checkup_date(
+    draw: float,
+    fiscal_year: int,
+    country: str,
+    *,
+    window_start: date,
+    first_visit: date | None,
+    stays: list[tuple[date, date | None]],
+) -> date | None:
+    """The day of a person's checkup of ``fiscal_year``, or ``None`` (Issue #5171).
+
+    ``draw`` (in [0, 1), from the person's and year's generator) picks one of the
+    season's clinic days; a day before ``window_start`` is outside the run. A
+    checkup is a visit of a patient of the hospital: when the drawn day is not
+    after ``first_visit``, the same draw picks among the season's clinic days
+    after it. A person admitted on that day (``stays``: admission and discharge
+    days, ``None`` while still admitted) attends on the first clinic day of the
+    season after the discharge. Nothing here depends on the end date: every
+    visit and stay read lies before the day returned.
     """
-    if snapshot_date is None:
-        snapshot_date = date(2026, 12, 31)
-    elif isinstance(snapshot_date, str):
-        # ISO 8601 の YYYY-MM-DD を date に変換
-        try:
-            snapshot_date = date.fromisoformat(snapshot_date.split("T")[0])
-        except ValueError:
-            snapshot_date = date(2026, 12, 31)
-    return snapshot_date - timedelta(days=90)
+    days = _season_days(fiscal_year, country)
+    day = days[int(draw * len(days))]
+    if day < window_start:
+        return None
+    if first_visit is not None and day <= first_visit:
+        later = [d for d in days if d > first_visit]
+        if not later:
+            return None
+        day = later[int(draw * len(later))]
+    for candidate in days[days.index(day) :]:
+        if not any(admitted <= candidate and (out is None or candidate <= out) for admitted, out in stays):
+            return candidate
+    return None
+
+
+def _run_window(config: Any) -> tuple[date, date]:
+    """First and last day of the run: the start of ``time_range`` and the
+    snapshot date (else the end of ``time_range``)."""
+    start, end = _o(config, "time_range")
+    snapshot = _o(config, "snapshot_date", None)
+    return date.fromisoformat(str(start)[:10]), date.fromisoformat(str(snapshot or end)[:10])
 
 
 def _alive_on_checkup_date(ctx: Any, patient_id: str, patient: Any, checkup_date: date) -> bool:
@@ -313,7 +388,7 @@ def _build_checkup_lab_results(
     admission = encounter.admission_datetime
     result_dt = datetime.combine(admission.date(), datetime.min.time().replace(hour=10))
     charted = encounter_anthropometrics(patient, encounter.encounter_id, admission, country)
-    values = _derive_checkup_values(patient, rng, charted_bmi=charted["bmi"])
+    values = _derive_checkup_values(patient, rng, charted_bmi=charted["bmi"], when=admission.date())
     results: list[OrderResult] = []
     for lab_name in checkup_lab_names():
         v = values[lab_name]
@@ -405,34 +480,63 @@ def checkup_attending(roster: Any, rng: np.random.Generator) -> str:
     return ""
 
 
+def _profile_on(records: list[Any], day: date, person: Any) -> Any:
+    """The patient's profile for a checkup on ``day``: that of the latest record
+    admitted by then (else of the first record), aged as on ``day``, with the
+    person's longitudinal history."""
+    dated = [(admitted, r) for r in records if (admitted := _admitted_on(r)) is not None and admitted <= day]
+    patient = _o(max(dated, key=lambda e: e[0])[1] if dated else records[0], "patient")
+    changes: dict[str, Any] = {}
+    dob = _o(patient, "date_of_birth", None)
+    if dob is not None and age_in_years(dob, day) != _o(patient, "age", None):
+        changes["age"] = age_in_years(dob, day)
+    history = _o(person, "longitudinal_history", None)
+    if history and history is not _o(patient, "longitudinal_history", None):
+        changes["longitudinal_history"] = history
+    return replace(patient, **changes) if changes else patient
+
+
+def _admitted_on(record: Any) -> date | None:
+    """The day of the visit the record is about (its first encounter), ``None``
+    without one. A visit a post-record step adds to a record (a vaccination) is
+    not counted: which of those exist can depend on the end date."""
+    encounters = _o(record, "encounters", None) or []
+    return encounters[0].admission_datetime.date() if encounters else None
+
+
+def _inpatient_stays(records: list[Any]) -> list[tuple[date, date | None]]:
+    """(admission day, discharge day or ``None``) of every inpatient encounter."""
+    return [
+        (e.admission_datetime.date(), e.discharge_datetime.date() if e.discharge_datetime else None)
+        for r in records
+        for e in _o(r, "encounters", None) or []
+        if e.encounter_type == EncounterType.INPATIENT
+    ]
+
+
 def enrich_health_checkup(ctx: Any) -> None:
     """POST_RECORDS enricher entry — 事業者健診 opt-in の CIF 拡張。
 
-    ctx.records の各 CIFPatientRecord に対して:
-      1. 40 歳以上かつ患者別 rng で引く 30% サブセットに入る場合のみ処理
-      2. CHECKUP encounter を record.encounters に append
-      3. 法定健診 5 項目を record.lab_results に append
-      4. HEALTH_CHECKUP_REPORT stub を record.documents に append
+    ctx.records の患者ごと・年度ごとに:
+      1. その年度の生成器で 30% の受診判定と健診日を引く (``_checkup_date``)
+      2. 健診日が期間内 (開始 〜 end date) で、生存・在籍し、40 歳以上の場合のみ
+      3. CHECKUP encounter・法定健診 5 項目・HEALTH_CHECKUP_REPORT stub を持つ
+         CIFPatientRecord を append
 
     enabled gate は register_builtin_enrichers 側で country=JP かつ
     config.module_enabled("health_checkup") == True を確認する。
     ここでは gate 突破後の処理のみ。
 
-    RNG(sub-PR-B 高度化):per-patient sub-seed を
-    ``derive_sub_seed(master, ENRICHER_SEED_OFFSETS["health_checkup"], patient_id)``
-    で導出。健診 5 項目の測定日変動を patient-scoped に決定的にサンプルする。
+    RNG: (患者, 年度) ごとの sub-seed を
+    ``derive_sub_seed(master, ENRICHER_SEED_OFFSETS["health_checkup"], f"{patient_id}|{fiscal_year}")``
+    で導出する (Issue #5171)。
     """
     master_seed = getattr(ctx, "master_seed", 42) or 42
     hc_offset = ENRICHER_SEED_OFFSETS["health_checkup"]
+    window_start, window_end = _run_window(ctx.config)
+    country = _o(ctx.config, "country", "")
+    lang = lang_for(country)
 
-    snapshot_date = _o(ctx.config, "snapshot_date", None)
-    if isinstance(snapshot_date, datetime):
-        snapshot_date = snapshot_date.date()
-    # _pick_checkup_date が str も許容するため、そのままでも動く。
-
-    lang = lang_for(_o(ctx.config, "country", ""))
-
-    # 患者 id ごとに 1 度だけ健診レコードを追加する(年 1 回想定)。
     # dataset.patients は encounter 種別ごとに record を分けているため、
     # 健診 encounter も新規 CIFPatientRecord として append する。narrative
     # pass は record.encounters[0] で spec applicability を判定するため、
@@ -442,30 +546,42 @@ def enrich_health_checkup(ctx: Any) -> None:
     # ことで narrative pass の walk が CHECKUP encounter を正しく認識する。
     from clinosim.types.output import CIFPatientRecord
 
-    seen_patient_ids: set[str] = set()
-    known_patients: dict[str, Any] = {}
+    records_of: dict[str, list[Any]] = {}
     for record in ctx.records:
         patient = _o(record, "patient", None)
-        if patient is None:
-            continue
         patient_id = _o(patient, "patient_id", "")
-        if patient_id and patient_id not in known_patients:
-            known_patients[patient_id] = patient
+        if patient_id:
+            records_of.setdefault(patient_id, []).append(record)
+    persons = _o(_o(ctx, "population", None), "persons", None) or {}
 
     new_records: list[Any] = []
-    for patient_id, patient in known_patients.items():
-        if patient_id in seen_patient_ids:
+    # The season of the fiscal year before the window's first calendar year can reach into the window.
+    due = [
+        (patient_id, fiscal_year)
+        for patient_id in records_of
+        for fiscal_year in range(window_start.year - 1, window_end.year + 1)
+    ]
+    for patient_id, fiscal_year in due:
+        # (患者, 年度) の sub-rng(AD-16):同 seed なら同じ受診判定・日付・検査値。
+        patient_rng = determinism.default_rng(derive_sub_seed(master_seed, hc_offset, f"{patient_id}|{fiscal_year}"))
+        if not _patient_selected(patient_rng):
             continue
+        records = records_of[patient_id]
+        visits = [day for r in records if (day := _admitted_on(r)) is not None]
+        checkup_date = _checkup_date(
+            float(patient_rng.random()),
+            fiscal_year,
+            country,
+            window_start=window_start,
+            first_visit=min(visits, default=None),
+            stays=_inpatient_stays(records),
+        )
+        if checkup_date is None or checkup_date > window_end:
+            continue
+        patient = _profile_on(records, checkup_date, persons.get(patient_id))
         age = _o(patient, "age", 0) or 0
         if age < HEALTH_CHECKUP_MIN_AGE:
             continue
-        # per-patient sub-rng(AD-16):同 seed+同 patient_id → 同 subset 判定・同 lab 値。
-        patient_rng = determinism.default_rng(derive_sub_seed(master_seed, hc_offset, patient_id))
-        if not _patient_selected(patient_rng):
-            continue
-        seen_patient_ids.add(patient_id)
-
-        checkup_date = _pick_checkup_date(snapshot_date)
         # Issue #2940: 死亡日当日以降の健診は作らない。
         if not _alive_on_checkup_date(ctx, patient_id, patient, checkup_date):
             continue
@@ -473,7 +589,7 @@ def enrich_health_checkup(ctx: Any) -> None:
         encounter = _build_checkup_encounter(
             patient_id,
             checkup_date,
-            1,
+            fiscal_year,
             checkup_type=checkup_type,
         )
         # Issue #3199: the checkup reads the medications in effect on its
