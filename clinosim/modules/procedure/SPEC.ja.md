@@ -23,7 +23,7 @@
 ## 仕様
 
 ### 手術 (`simulate_surgery`)
-プロトコルの `requires_surgery` がその入院の診断に対して成り立つとき `simulator/inpatient.py` が呼ぶ (`surgery_for_diagnosis`。プロトコルは `procedure.by_diagnosis` で診断ごとに術式を指定、または手術なしにできる)。手術室数は病院運営設定の `resource_capacity.operating_rooms` (既定 2)。プロトコルのキーが上書きしない限り、スカラーはすべて `_surgery_thresholds.py` にある。
+プロトコルの `requires_surgery` がその入院の診断に対して成り立つとき `simulator/inpatient.py` が呼ぶ (`surgery_for_diagnosis`。プロトコルは `procedure.by_diagnosis` で診断ごとに術式を指定、または手術なしにできる)。手術室数は病院運営設定の `resource_capacity.operating_rooms` (既定 2)。プロトコルのキーが上書きしない限り、値は `reference_data/procedure_parameters.yaml` にある (手術・ベッドサイド処置・リハビリ。`_parameters.py` が読み込む)。状態への影響の係数は `_surgery_thresholds.py` にある。
 - 手術までの時間: 正規分布の 1 回の抽出。`care_practice.yaml` の国の既定 (平均・SD・下限、時間単位。日本 48・24・12、米国 24・12・6)、またはプロトコルの `procedure.time_to_surgery.<country>` (`mean_hours`、`sd_hours`。宣言した平均の半分が下限より低ければ、下限はその値に下がる)。
 - 手術時間: 正規分布の抽出。プロトコルの `typical_duration_minutes`、なければ 90 分 (SD 30)。最低 30 分。
 - 麻酔: プロトコルの `anesthesia` の文 (既定 "spinal or general")。脊椎麻酔を許すなら確率 0.6 で脊椎麻酔、それ以外は全身麻酔。

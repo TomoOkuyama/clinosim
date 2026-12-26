@@ -1,0 +1,83 @@
+# What it is: The numbers that fill in a surgery record, place bedside procedures in a stay and schedule the
+#   rehabilitation after an operation.
+# Affects: Procedure records (operation duration, blood loss, anesthesia, ASA class, intra-operative
+#   complications, the time and length of bedside procedures) and the rehabilitation session records.
+# Read by: clinosim/modules/procedure/_parameters.py (load_procedure_parameters).
+# How to edit: Text edit only. Keep every key: a missing or unknown key stops the simulator at load. Write
+#   whole numbers without a decimal point and fractions with one, as they are now. A value in a disease file
+#   (its `procedure` block) or in the procedure catalog (`duration_minutes`) takes precedence over the
+#   defaults here.
+# Units: minutes, mL, hours, days; probabilities are fractions from 0 to 1.
+# Source: none. No published source was read for any value in this file; they are modelling choices of
+#   clinosim. A change should cite the figure it was read from, in `metadata.sources`.
+# Terms: EBL = estimated blood loss. ASA class = the anesthesiologists' grade of how ill a patient is before
+#   anesthesia (higher is sicker). Spinal anesthesia = an injection in the back that numbs the lower body.
+#   Bedside procedure = a procedure done on the ward, such as a catheter or a drain. Postoperative day = days
+#   after the operation (the day after it is day 1). More: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: procedure_parameters
+  source: clinosim
+
+surgery:
+  # Operation time (mean and standard deviation) when the disease file states none.
+  default_duration_minutes: {mean: 90, sd: 30}
+  # No operation is shorter than this.
+  minimum_duration_minutes: 30
+  # Blood loss (mean and standard deviation) when the disease file states none.
+  default_estimated_blood_loss_ml: {mean: 300, sd: 150}
+  # No operation loses less than this.
+  minimum_estimated_blood_loss_ml: 50
+  # Chance of spinal (rather than general) anesthesia when the disease file allows spinal. The same for every
+  # operation and country.
+  spinal_anesthesia_probability: 0.6
+  # ASA class of an operated patient. The patient starts at `base`, moves to `raised` with enough chronic
+  # conditions OR enough age, and to `highest` with enough chronic conditions AND enough age. A simplification:
+  # the number of conditions and the age stand in for the anesthesiologist's judgement.
+  asa_class:
+    base: 2
+    raised: 3
+    highest: 4
+    raised_at_conditions: 2
+    raised_at_age_years: 80
+    highest_at_conditions: 3
+    highest_at_age_years: 85
+  # Chance of each complication during the operation. Excessive bleeding also multiplies the blood loss.
+  intraoperative_complication_probability:
+    excessive_bleeding: 0.03
+    anesthesia_hypotension: 0.01
+
+bedside:
+  # The chance of each bedside procedure in procedure_rules.yaml is multiplied by this for the severity of the
+  # admission (the result is at most 1).
+  severity_multiplier:
+    severe: 1.3
+    moderate: 1.0
+    mild: 0.5
+  # When a procedure happens: hours after admission drawn from an exponential distribution with this mean,
+  # never earlier than `minimum`.
+  hours_after_admission:
+    minimum: 0.5
+    mean: 6.0
+  # How long a procedure takes when the procedure catalog states no time for its type.
+  default_duration_minutes: {mean: 30, sd: 10, minimum: 10}
+
+rehabilitation:
+  # Postoperative day of the first session.
+  start_postoperative_day: 1
+  # Time of day of each session (hour, 0 to 23).
+  session_start_hour: 10
+  # Chance that a day has no session (the first session is never skipped).
+  skip_day_probability: 0.1
+  # The activities practised change with the phase: `early` up to and including its day, then `mid` up to and
+  # including its day, then late.
+  phase_last_day:
+    early: 3
+    mid: 14
+  # Chance that the patient refuses a session.
+  refusal_probability: 0.05
+  # With a pain score (0 to 10) above this, participation is recorded as fair instead of good.
+  fair_participation_above_pain_score: 6
+  # After this postoperative day, progress is recorded as improved instead of stable.
+  improved_after_postoperative_day: 3

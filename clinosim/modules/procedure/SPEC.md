@@ -25,7 +25,7 @@ Generate the procedure records of a stay: one surgical operation for a protocol 
 ## Specification
 
 ### Surgery (`simulate_surgery`)
-Called by `simulator/inpatient.py` when the protocol's `requires_surgery` holds for the stay's diagnosis (`surgery_for_diagnosis`; a protocol may name the operation, or none, per diagnosis in `procedure.by_diagnosis`); the number of operating rooms comes from the hospital operations configuration (`resource_capacity.operating_rooms`, default 2). All scalars are in `_surgery_thresholds.py` unless a protocol key overrides them.
+Called by `simulator/inpatient.py` when the protocol's `requires_surgery` holds for the stay's diagnosis (`surgery_for_diagnosis`; a protocol may name the operation, or none, per diagnosis in `procedure.by_diagnosis`); the number of operating rooms comes from the hospital operations configuration (`resource_capacity.operating_rooms`, default 2). The values are in `reference_data/procedure_parameters.yaml` (surgery, bedside procedures and rehabilitation; loaded by `_parameters.py`) unless a protocol key overrides them; the state-impact coefficients are in `_surgery_thresholds.py`.
 - Time to surgery: one normal draw, the country default of `care_practice.yaml` (mean, SD and floor in hours: Japan 48, 24, 12; US 24, 12, 6) or the protocol's `procedure.time_to_surgery.<country>` (`mean_hours`, `sd_hours`; the floor drops to half the declared mean when that is lower).
 - Duration: normal draw, the protocol's `typical_duration_minutes` or 90 min (SD 30), at least 30 min.
 - Anesthesia: the protocol's `anesthesia` text (default "spinal or general"); when it allows spinal, spinal with probability 0.6, otherwise general.
