@@ -15,6 +15,7 @@ Each `*.yaml` file here is the rulebook for one hospital admission type (for exa
 | `state_based_discharge` | `false` keeps the patient for the sampled stay length instead of discharging when the body state is normal (for illnesses where recovery is not a body measurement). | true / false |
 | `readmission_eligible` | `false` for conditions such as fractures that do not cause a return admission. | true / false |
 | `admission_route` | `emergency` (through the ED) or `elective` (scheduled). | text |
+| `preoperative_result_reuse` | Admission tests an elective stay does not order again because the pre-operative visit resulted them: `valid_days` (how old a result may be on the admission day), `tests` (admission test name to visit test name), `source`. | mapping |
 | `icd_codes` | Diagnosis codes: `primary`, `by_chronic_prefix` (other code for people with a chronic disease), `variants` (alternative codes with weights). | ICD-10 code |
 | `implied_chronic_codes`, `sequela_code` | Chronic diseases the admission implies; the code of its lasting after-effect. | ICD-10 code |
 | `severity` | `distribution` (share of mild / moderate / severe, sums to 1) and `modifiers` (patient factors that shift the shares). | fractions |

@@ -235,7 +235,7 @@ forward ループとフェーズ (`phases/`、7 モジュール + `__init__.py`)
   phases/_ed_slot.py             EDSlotSampler / dispatch_ed_slot
   phases/_readmission.py         schedule_readmission / dispatch_readmission
   phases/_post_discharge.py      schedule_post_discharge / dispatch_post_discharge
-  phases/_preoperative.py        待機入院の前に行う外来の術前評価受診 (Issue #4681)
+  phases/_preoperative.py        待機入院の前に行う外来の術前評価受診、結果は入院で再利用 (Issue #4681, #4701)
   phases/_wound_followup.py      縫合した裂創の ED 受診後の創部確認・抜糸の受診 (Issue #4682)
 ```
 

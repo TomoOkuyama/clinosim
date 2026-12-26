@@ -919,6 +919,7 @@ def _admission_orders(
     encounter: Encounter,
     attending_id: str,
     country_key: str,
+    reused_tests: frozenset[str] = frozenset(),
 ) -> tuple[
     tuple[datetime, datetime] | None,
     list[Order],
@@ -958,6 +959,7 @@ def _admission_orders(
         ed_period=ed_period,
         # Issue #4048: a drug stepped down on the course clock.
         course_time_scale=course_time_scale(disease_id, severity),
+        reused_tests=reused_tests,
     )
 
     # Imaging orders from disease YAML imaging_orders[] (Tier 1 #2 PR1).
@@ -1316,6 +1318,7 @@ def _admit(
     secondary_protocol: DiseaseProtocol | None = None,
     readmission_number: int = 0,
     hospital_ops: dict | None = None,
+    reused_tests: frozenset[str] = frozenset(),
 ) -> _Admission:
     """Admission phase of an inpatient stay: everything before the daily loop.
 
@@ -1356,6 +1359,7 @@ def _admit(
         encounter=encounter,
         attending_id=attending_id,
         country_key=country_key,
+        reused_tests=reused_tests,
     )
     revascularization = _admission_revascularization(patient, disease_id, archetype, encounter, config, protocol)
     if revascularization is not None and not revascularization.angiography:
@@ -1863,8 +1867,12 @@ def _simulate_patient(
     hospital_ops: dict | None = None,
     population_death_date: date | None = None,
     force_alive_through_day: int | None = None,
+    reused_tests: frozenset[str] = frozenset(),
 ) -> CIFPatientRecord:
     """Simulate one patient's complete hospital encounter.
+
+    ``reused_tests`` are admission tests the pre-operative visit already resulted
+    (Issue #4701); they are not ordered at admission.
 
     ``population_death_date`` is the person's death date from the population
     (Issue #3633): a stay that runs up to it ends as an in-hospital death on
@@ -1887,6 +1895,7 @@ def _simulate_patient(
         secondary_protocol=secondary_protocol,
         readmission_number=readmission_number,
         hospital_ops=hospital_ops,
+        reused_tests=reused_tests,
     )
 
     # Daily simulation loop

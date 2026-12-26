@@ -746,6 +746,28 @@ disease_incidence:
     sex_ratio_female: 0.6
     event_type: trauma
     always_hospitalize: true
+  elective_knee_arthroplasty:
+    # Issue #4700: scheduled knee replacement among patients with knee
+    # osteoarthritis (M17). The numbers below are admissions per 100,000 M17
+    # patients per year from the named age (age_rates) and a factor applied to
+    # women (sex_ratio_female).
+    # Target, about 0.65 admissions per 1,000 population per year, from two
+    # sources read 2026-12-26:
+    # - NDB Open Data study (abstract, DOI 10.1186/s12891-023-06820-0): "The
+    #   annual arthroplasty numbers in 2017 were 146,189 for all joints, 82,304
+    #   for knees, 59,029 for hips, ..."; "The proportion of females was 70-90%
+    #   and the peak age was between the late 60s and late 70s for all joints."
+    # - 総務省統計局 人口推計 (平成29年10月1日現在): "総人口は1億2670万6千人".
+    #   82,304 / 126,706,000 = 0.65 per 1,000.
+    # The split over age bands and the female factor are modelling conventions
+    # fitted on this generator's M17 patients to give that total, about 80%
+    # women and a peak at 65-84. The count covers all knee replacements
+    # (total and partial); the simulator models them all as total replacement.
+    age_rates: {50: 130, 65: 320, 75: 255, 85: 75}
+    sex_ratio_female: 3.2
+    event_type: elective_admission
+    prerequisite_condition: M17
+    always_hospitalize: true
 
 # Monthly seasonal modifiers (1.0 = baseline)
 seasonal_modifiers:
