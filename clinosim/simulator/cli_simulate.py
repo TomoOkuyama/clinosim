@@ -597,7 +597,7 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
         finally:
             shutil.rmtree(work, ignore_errors=True)
     print(f"  State saved: {home.state_dir}")
-    _print_summary(dataset, args.output, whole_dataset=True)
+    _print_summary(dataset, args.output, whole_dataset=True, recomputed_only=not full)
 
 
 def export_delta(
