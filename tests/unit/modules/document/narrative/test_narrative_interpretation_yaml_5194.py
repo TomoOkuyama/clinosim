@@ -19,9 +19,11 @@ pytestmark = pytest.mark.unit
 @pytest.mark.parametrize(
     "change",
     [
-        lambda t: t.pop("hba1c"),
-        lambda t: t["bmi"].update(obese_from=20.0),
-        lambda t: t["hba1c"].update(diabetes_from=5.0),
+        lambda t: t["countries"]["jp"].pop("hba1c"),
+        lambda t: t["countries"].pop("us"),
+        lambda t: t["countries"]["us"]["bmi"].update(obese_from=20.0),
+        lambda t: t["countries"]["jp"]["bmi"].update(obese_grade_2_from=25.0),
+        lambda t: t["countries"]["jp"]["hba1c"].update(diabetes_from=5.0),
         lambda t: t["nutrition_care_plan"].update(protein_g_per_kg=0.0),
     ],
 )
@@ -43,3 +45,15 @@ def test_a_missing_file_fails(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -
     with pytest.raises(OSError):
         interpretation._interpretation()
     interpretation._interpretation.cache_clear()
+
+
+def test_each_country_has_its_own_obesity_and_prediabetes_cut_offs() -> None:
+    assert interpretation.interpretation_bands("US").bmi.obese_from == 30.0
+    assert interpretation.interpretation_bands("JP").bmi.obese_from == 25.0
+    assert interpretation.interpretation_bands("US").hba1c.borderline_from == 5.7
+    assert interpretation.interpretation_bands("JP").hba1c.borderline_from == 5.6
+
+
+@pytest.mark.parametrize(("bmi", "us", "jp"), [(24.9, "normal", "normal"), (25.0, "overweight", "obese")])
+def test_bmi_25_is_obese_in_japan_only(bmi: float, us: str, jp: str) -> None:
+    assert (interpretation.bmi_band(bmi, "US"), interpretation.bmi_band(bmi, "JP")) == (us, jp)

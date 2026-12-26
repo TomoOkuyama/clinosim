@@ -188,7 +188,7 @@ def test_discharge_evaluation_is_pending_placeholder() -> None:
 def test_bmi_band_boundaries() -> None:
     from clinosim.modules.document.narrative._narrative_interpretation_thresholds import bmi_band
 
-    assert [bmi_band(v) for v in (18.4, 18.5, 24.9, 25.0, 29.9, 30.0)] == [
+    assert [bmi_band(v, "US") for v in (18.4, 18.5, 24.9, 25.0, 29.9, 30.0)] == [
         "underweight",
         "normal",
         "normal",

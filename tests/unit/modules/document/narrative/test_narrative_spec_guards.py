@@ -35,7 +35,7 @@ def test_bmi_bands_only_through_bmi_band() -> None:
     ("bmi", "band"), [(18.4, "underweight"), (18.5, "normal"), (24.9, "normal"), (25.0, "overweight"), (30.0, "obese")]
 )
 def test_each_boundary_belongs_to_the_upper_band(bmi: float, band: str) -> None:
-    assert bmi_band(bmi) == band
+    assert bmi_band(bmi, "US") == band
 
 
 _BP_COMPARE = re.compile(r"(<|>|<=|>=)\s*NARRATIVE_BP_\w+|NARRATIVE_BP_\w+\s*(<|>|<=|>=)")

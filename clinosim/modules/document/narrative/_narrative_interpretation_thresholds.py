@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, cast
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
@@ -23,21 +23,17 @@ __all__ = [
     "ChronicControlTargets",
     "chronic_control_targets",
     "BmiBand",
-    "NARRATIVE_BMI_NORMAL_MAX_EXCLUSIVE",
-    "NARRATIVE_BMI_OBESITY_MILD_MAX_EXCLUSIVE",
-    "NARRATIVE_BMI_UNDERWEIGHT_MAX_EXCLUSIVE",
     "NARRATIVE_BP_HIGH_NORMAL_DBP_THRESHOLD",
     "NARRATIVE_BP_HIGH_NORMAL_SBP_THRESHOLD",
     "NARRATIVE_BP_HYPERTENSION_DBP_THRESHOLD",
     "NARRATIVE_BP_HYPERTENSION_SBP_THRESHOLD",
-    "NARRATIVE_HBA1C_BORDERLINE_THRESHOLD",
-    "NARRATIVE_HBA1C_DIABETES_THRESHOLD",
     "NARRATIVE_LDL_BORDERLINE_THRESHOLD",
     "NARRATIVE_LDL_ELEVATED_THRESHOLD",
     "NARRATIVE_LDL_HIGH_THRESHOLD",
     "NUTRITION_ENERGY_KCAL_PER_KG_MIDPOINT",
     "NUTRITION_PROTEIN_G_PER_KG_MIDPOINT",
     "bmi_band",
+    "interpretation_bands",
     "NotableLabFindingRule",
     "NotableLabRules",
     "notable_lab_rules",
@@ -60,15 +56,18 @@ class _Numbers(BaseModel):
 
 
 class _BmiBands(_Numbers):
-    """Lower boundaries of the BMI bands."""
+    """Lower boundaries of the BMI bands. A country without ``overweight_from`` calls a BMI obese directly."""
 
     normal_from: float = Field(gt=0)
-    overweight_from: float = Field(gt=0)
+    overweight_from: float | None = Field(default=None, gt=0)
     obese_from: float = Field(gt=0)
+    obese_grade_2_from: float | None = Field(default=None, gt=0)
 
     @model_validator(mode="after")
     def _ordered(self) -> _BmiBands:
-        if not self.normal_from < self.overweight_from < self.obese_from:
+        bounds = [self.normal_from, self.overweight_from, self.obese_from, self.obese_grade_2_from]
+        given = [b for b in bounds if b is not None]
+        if sorted(set(given)) != given:
             raise ValueError("narrative_interpretation.yaml: bmi boundaries must increase")
         return self
 
@@ -93,11 +92,22 @@ class _NutritionPlan(_Numbers):
     protein_g_per_kg: float = Field(gt=0)
 
 
-class _InterpretationFile(_Numbers):
-    """Shape of ``narrative_interpretation.yaml``."""
+class _CountryBands(_Numbers):
+    """The bands of one country."""
 
     bmi: _BmiBands
     hba1c: _Hba1cBands
+
+
+class _Countries(_Numbers):
+    us: _CountryBands
+    jp: _CountryBands
+
+
+class _InterpretationFile(_Numbers):
+    """Shape of ``narrative_interpretation.yaml``."""
+
+    countries: _Countries
     nutrition_care_plan: _NutritionPlan
 
 
@@ -107,33 +117,26 @@ def _interpretation() -> _InterpretationFile:
     return _InterpretationFile.model_validate(load_validated_yaml(_INTERPRETATION_YAML, _InterpretationFile))
 
 
-NARRATIVE_BMI_UNDERWEIGHT_MAX_EXCLUSIVE: float = _interpretation().bmi.normal_from
-"""BMI (kg/m²) below which the interpretation is underweight. Also the "high malnutrition risk" boundary of
-`build_ncp_nutrition_risk`."""
-
-NARRATIVE_BMI_NORMAL_MAX_EXCLUSIVE: float = _interpretation().bmi.overweight_from
-"""BMI (kg/m²) at or above which the interpretation leaves normal. Also the "overnutrition tendency" trigger of
-`build_ncp_nutrition_risk`."""
-
-NARRATIVE_BMI_OBESITY_MILD_MAX_EXCLUSIVE: float = _interpretation().bmi.obese_from
-"""BMI (kg/m²) at or above which the interpretation is obese."""
+def interpretation_bands(country: str) -> _CountryBands:
+    """The BMI and HbA1c bands of ``country`` (``narrative_interpretation.yaml``)."""
+    return cast(_CountryBands, getattr(_interpretation().countries, country_slot(country)))
 
 
 BmiBand = Literal["underweight", "normal", "overweight", "obese"]
 
 
-def bmi_band(bmi: float) -> BmiBand:
-    """WHO / 日本肥満学会 band of ``bmi`` (kg/m²), each boundary inclusive on
-    its upper band: 18.5 is normal, 25.0 overweight (肥満 1 度), 30.0 obese
-    (Issue #2528). Callers classify the value they display (rounded to one
-    decimal) so the printed number and its band agree."""
-    if bmi < NARRATIVE_BMI_UNDERWEIGHT_MAX_EXCLUSIVE:
+def bmi_band(bmi: float, country: str) -> BmiBand:
+    """Band of ``bmi`` (kg/m²) in ``country``, each boundary inclusive on its upper band: in the US 18.5 is normal,
+    25.0 overweight and 30.0 obese; in Japan 25.0 is already obese (Issue #2528). Callers classify the value they
+    display (rounded to one decimal) so the printed number and its band agree."""
+    bands = interpretation_bands(country).bmi
+    if bmi < bands.normal_from:
         return "underweight"
-    if bmi < NARRATIVE_BMI_NORMAL_MAX_EXCLUSIVE:
-        return "normal"
-    if bmi < NARRATIVE_BMI_OBESITY_MILD_MAX_EXCLUSIVE:
+    if bmi >= bands.obese_from:
+        return "obese"
+    if bands.overweight_from is not None and bmi >= bands.overweight_from:
         return "overweight"
-    return "obese"
+    return "normal"
 
 
 # ---------------------------------------------------------------------------
@@ -339,17 +342,6 @@ def notable_lab_rules() -> NotableLabRules:
     """The window, selection cap, per-analyte findings and KDIGO AKI criteria
     of a daily note's notable labs (``notable_labs.yaml``)."""
     return NotableLabRules.model_validate(load_validated_yaml(_NOTABLE_LABS_YAML, NotableLabRules))
-
-
-# ---------------------------------------------------------------------------
-# HbA1c interpretation — JDS diabetes diagnostic criteria
-# ---------------------------------------------------------------------------
-
-NARRATIVE_HBA1C_DIABETES_THRESHOLD: float = _interpretation().hba1c.diabetes_from
-"""HbA1c (%) at or above which the interpretation is 「糖尿病型」 (diabetic pattern)."""
-
-NARRATIVE_HBA1C_BORDERLINE_THRESHOLD: float = _interpretation().hba1c.borderline_from
-"""HbA1c (%) at or above which the interpretation is 「境界」 (borderline)."""
 
 
 # ---------------------------------------------------------------------------

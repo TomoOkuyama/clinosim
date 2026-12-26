@@ -90,7 +90,7 @@ def _nutrition_state(ctx: NarrativeContext) -> _NutritionState:
     spec = load_nutrition_care_plan()
     facts: list[str] = []
     bmi = _o(ctx.patient, "bmi", None)
-    band = bmi_band(round(float(bmi), 1)) if bmi is not None else "normal"
+    band = bmi_band(round(float(bmi), 1), country_code(ctx.locale)) if bmi is not None else "normal"
     if bmi is not None:
         facts.append("patient.bmi")
     chronic = _chronic_categories(ctx.patient)
@@ -316,7 +316,7 @@ def build_ncp_nutrition_risk(generator: TemplateNarrativeGenerator, ctx: Narrati
         return fallback, facts
     facts.append("patient.bmi")
     bmi_r = round(float(bmi), 1)
-    band = bmi_band(bmi_r)
+    band = bmi_band(bmi_r, country_code(ctx.locale))
     if band == "underweight":
         return t("nutrition.malnutrition_high_line", lang, bmi=bmi_r), facts
     if band != "normal":
@@ -353,7 +353,7 @@ def build_ncp_nutrition_assessment(
                 bmi = None
     if bmi is not None:
         bmi_r = round(bmi, 1)
-        parts.append(f"BMI {bmi_r:.1f} ({t(f'bmi_band.{bmi_band(bmi_r)}', lang)})")
+        parts.append(f"BMI {bmi_r:.1f} ({t(f'bmi_band.{bmi_band(bmi_r, country_code(ctx.locale))}', lang)})")
     # Nutrition-relevant chronic diseases
     conds = _o(patient, "chronic_conditions", []) or []
     codes = {(_o(c, "code", "") or (c if isinstance(c, str) else "")).split(".")[0].upper() for c in conds}

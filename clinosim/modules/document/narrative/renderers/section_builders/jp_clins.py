@@ -27,13 +27,12 @@ from clinosim.locale.loader import narrative_label as _label
 from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.document.narrative._narrative_interpretation_thresholds import (
-    NARRATIVE_HBA1C_BORDERLINE_THRESHOLD,
-    NARRATIVE_HBA1C_DIABETES_THRESHOLD,
     NARRATIVE_LDL_BORDERLINE_THRESHOLD,
     NARRATIVE_LDL_ELEVATED_THRESHOLD,
     NARRATIVE_LDL_HIGH_THRESHOLD,
     bmi_band,
     bp_band,
+    interpretation_bands,
 )
 from clinosim.modules.document.narrative._template_helpers import (
     _render_home_med_name,
@@ -517,12 +516,17 @@ def build_checkup_lab_results(generator: TemplateNarrativeGenerator, ctx: Narrat
     def _judge_bmi(v: float | None) -> tuple[str, dict, str]:
         if v is None:
             return ("checkup_lab_results.bmi_unmeasured", {}, "A")
+        # The checkup report is a Japanese document (JP eCheckup): Japanese bands, with obesity grade 2 apart.
+        bands = interpretation_bands("JP").bmi
+        band = bmi_band(v, "JP")
         key, grade = {
             "underweight": ("bmi_underweight", "B"),
             "normal": ("bmi_normal", "A"),
             "overweight": ("bmi_obesity_1", "B"),
-            "obese": ("bmi_obesity_2plus", "C"),
-        }[bmi_band(v)]
+            "obese": ("bmi_obesity_1", "B"),
+        }[band]
+        if band == "obese" and bands.obese_grade_2_from is not None and v >= bands.obese_grade_2_from:
+            key, grade = "bmi_obesity_2plus", "C"
         return (f"checkup_lab_results.{key}", {"v": v}, grade)
 
     def _judge_bp(sys_v: float | None, dia_v: float | None) -> tuple[str, dict, str]:
@@ -539,9 +543,10 @@ def build_checkup_lab_results(generator: TemplateNarrativeGenerator, ctx: Narrat
     def _judge_hba1c(v: float | None) -> tuple[str, dict, str]:
         if v is None:
             return ("checkup_lab_results.hba1c_unmeasured", {}, "A")
-        if v >= NARRATIVE_HBA1C_DIABETES_THRESHOLD:
+        bands = interpretation_bands("JP").hba1c
+        if v >= bands.diabetes_from:
             return ("checkup_lab_results.hba1c_diabetic", {"v": v}, "D")
-        if v >= NARRATIVE_HBA1C_BORDERLINE_THRESHOLD:
+        if v >= bands.borderline_from:
             return ("checkup_lab_results.hba1c_borderline", {"v": v}, "B")
         return ("checkup_lab_results.hba1c_reference", {"v": v}, "A")
 

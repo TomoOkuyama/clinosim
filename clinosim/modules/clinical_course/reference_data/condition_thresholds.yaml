@@ -25,7 +25,8 @@ immobility_default_days: 2
 long_duration_over_days: 7
 # "malnutrition": BMI below this.
 malnutrition_bmi_below: 18.5
-# "obesity": BMI of this or more.
+# "obesity": BMI of this or more. A statement about complication risk, the same for every country; the word the
+# notes print is separate and per country (document/reference_data/narrative_interpretation.yaml: 25 in Japan).
 obesity_bmi_from: 30.0
 # "multiple_comorbidities": this many chronic conditions or more.
 multiple_comorbidities_from: 3

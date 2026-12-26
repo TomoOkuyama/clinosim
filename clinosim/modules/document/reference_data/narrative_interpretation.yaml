@@ -7,26 +7,66 @@
 # How to edit: Text edit only. Keep every key: a missing or unknown key stops the simulator at load. Write every
 #   number with a decimal point. Each boundary belongs to the band above it.
 # Units: BMI in kg/m2; HbA1c in percent; energy in kcal and protein in grams per kg of body weight per day.
-# Source: none read for this file; these are the values the simulator already used. Earlier code comments named
-#   the WHO and Japan Society for the Study of Obesity BMI boundaries and the Japan Diabetes Society HbA1c
-#   criteria; none was re-read. A change should cite the figure it was read from, in `metadata.sources`.
+# Source: see metadata.sources. BMI for obesity: 25 or more in Japan (JASSO), 30 or more in the United States
+#   (NIDDK). HbA1c: 5.7 to 6.4 is prediabetes in the United States (NIDDK); in Japan 5.6 or more is the level at
+#   which a glucose tolerance test is considered, not a diagnosis, and it is written here as "borderline". The
+#   other numbers (BMI 18.5 and 25 to 30, HbA1c 6.5 and the nutrition estimates) have no source read for this file.
+# Note: the BMI of "obesity" as a risk factor of complications is another statement and stays 30 for both
+#   countries, in clinical_course/reference_data/condition_thresholds.yaml.
 # Terms: BMI = body mass index. HbA1c = average blood sugar of the last months. More: docs/reference/glossary.md.
 
 metadata:
   kind: reference
   name: narrative_interpretation
   source: clinosim
+  sources:
+  - id: jasso-2024
+    kind: paper
+    title: "Definition, criteria, and core concepts of guidelines for the management of obesity disease in Japan (Endocr J 2024)"
+    read_on: '2026-12-26'
+    url: https://pubmed.ncbi.nlm.nih.gov/38123337/
+  - id: niddk-overweight-obesity
+    kind: statistic
+    title: "NIDDK, Overweight & Obesity Statistics"
+    version: last reviewed September 2021
+    read_on: '2026-12-26'
+    url: https://www.niddk.nih.gov/health-information/health-statistics/overweight-obesity
+  - id: niddk-diabetes-tests
+    kind: other
+    title: "NIDDK, Diabetes Tests & Diagnosis"
+    version: last reviewed July 2022
+    read_on: '2026-12-26'
+    url: https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis
+  - id: jds-guideline-2019
+    kind: guideline
+    title: "Japanese Clinical Practice Guideline for Diabetes 2019 (J Diabetes Investig 2020)"
+    read_on: '2026-12-26'
+    url: https://pubmed.ncbi.nlm.nih.gov/33021749/
 
-bmi:
-  # Below this: underweight.
-  normal_from: 18.5
-  # From this: overweight (obesity grade 1 in Japan).
-  overweight_from: 25.0
-  # From this: obese.
-  obese_from: 30.0
-hba1c:
-  borderline_from: 5.6
-  diabetes_from: 6.5
+countries:
+  us:
+    bmi:
+      # Below this: underweight.
+      normal_from: 18.5
+      # From this: overweight.
+      overweight_from: 25.0
+      # From this: obese.
+      obese_from: 30.0
+    hba1c:
+      # From this: borderline (prediabetes). Only the Japanese checkup report writes the word today.
+      borderline_from: 5.7
+      diabetes_from: 6.5
+  jp:
+    # Japan has no "overweight" band: BMI 25 or more is already obesity.
+    bmi:
+      normal_from: 18.5
+      # From this: obese (obesity grade 1).
+      obese_from: 25.0
+      # From this: obesity grade 2 or higher (the checkup report words it apart).
+      obese_grade_2_from: 30.0
+    hba1c:
+      borderline_from: 5.6
+      diabetes_from: 6.5
 nutrition_care_plan:
   energy_kcal_per_kg: 27.5
   protein_g_per_kg: 1.1
