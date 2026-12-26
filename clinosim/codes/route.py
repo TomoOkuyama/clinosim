@@ -52,7 +52,7 @@ ROUTE_SNOMED: dict[str, dict[str, str]] = snomed_rows("route")
 #
 # Deliberately NOT aliased — these need a NEW canonical code and therefore per-code
 # authoritative verification (fhirserver / tx.fhir.org `$lookup`), never a guess:
-#   NASAL, NG, TRANSDERMAL, LOCAL, CATHETER, PROCEDURAL, PROCEDURE, EXTRACORPOREAL,
+#   NASAL, NG, LOCAL, CATHETER, PROCEDURAL, PROCEDURE, EXTRACORPOREAL,
 #   NON-PHARMACOLOGIC, OTHER, N/A
 # Aliasing any of them onto a nearby existing code would be a silent code substitution
 # (the class fixed for `SL` in #311). They keep the honest text-only form until verified.
@@ -75,7 +75,6 @@ ROUTE_TEXT_ONLY_BY_DESIGN: frozenset[str] = frozenset(
     {
         "NASAL",
         "NG",
-        "TRANSDERMAL",
         "LOCAL",
         "CATHETER",
         "PROCEDURAL",

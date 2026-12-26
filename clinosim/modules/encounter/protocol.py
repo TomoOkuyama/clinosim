@@ -5,7 +5,7 @@ from __future__ import annotations
 import calendar
 import re
 from collections.abc import Collection, Iterable, Mapping, Sequence
-from datetime import datetime
+from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
@@ -508,6 +508,23 @@ def prescription_dose(spec: Mapping[str, Any], name: str, country_key: str | Non
     return m.group(0) if m else ""
 
 
+class _Unavailable(BaseModel):
+    """The days a country cannot supply a drug: from ``from`` up to the day before ``until``, the first day it
+    is available again (Issue #4692: varenicline in Japan). ``source`` quotes where the dates come from."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    from_date: date = Field(alias="from")
+    until: date
+    source: str
+
+    @model_validator(mode="after")
+    def _order(self) -> _Unavailable:
+        if self.until <= self.from_date:
+            raise ValueError("locale_unavailable: until is not after from")
+        return self
+
+
 class _Prescription(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -524,6 +541,8 @@ class _Prescription(BaseModel):
     # three doses a day), keyed like ``locale_name``.
     locale_frequency: dict[str, str] = Field(default_factory=dict)
     locale_exclude: list[str] = Field(default_factory=list)
+    # Dates a country cannot supply the drug (Issue #4692), keyed like ``locale_name``.
+    locale_unavailable: dict[str, _Unavailable] = Field(default_factory=dict)
     # Country-specific dose (Issue #3594), keyed like ``locale_name``: a dose
     # quantity ("10mL") or a sig text ("1 drop in the affected eye").
     locale_dose: dict[str, str] = Field(default_factory=dict)
@@ -565,6 +584,25 @@ class ScreeningSchedule(BaseModel):
         return _closed_band(value)
 
 
+class ConditionFollowUp(BaseModel):
+    """The return visit of a calendar visit (Issue #4692): ``min_days`` to ``max_days`` after the visit
+    (the day drawn uniformly from a hash of the person, protocol and year), attended with probability
+    ``attendance``. ``source`` quotes where the window and the attendance come from."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    min_days: int = Field(ge=1)
+    max_days: int = Field(ge=1)
+    attendance: float = Field(ge=0.0, le=1.0)
+    source: str
+
+    @model_validator(mode="after")
+    def _window(self) -> ConditionFollowUp:
+        if self.max_days < self.min_days:
+            raise ValueError("condition_schedule.follow_up: max_days is below min_days")
+        return self
+
+
 class ConditionSchedule(BaseModel):
     """A calendar visit of a person who carries a fixed attribute (Issue #4679):
     a current smoker (``smoking_status``) or a person with a chronic condition
@@ -581,11 +619,31 @@ class ConditionSchedule(BaseModel):
     annual_probability: float = Field(ge=0.0, le=1.0)
     min_interval_days: int = Field(default=0, ge=0)
     source: str
+    # Issue #4694: a country's own yearly chance (keyed ``us`` / ``jp`` like ``locale_name``) and where it
+    # comes from; a country without an entry uses ``annual_probability``.
+    locale_annual_probability: dict[str, float] = Field(default_factory=dict)
+    locale_source: dict[str, str] = Field(default_factory=dict)
+    follow_up: ConditionFollowUp | None = None
+
+    def probability_for(self, country: str | None) -> float:
+        """The yearly chance of a person of ``country`` (``annual_probability`` when the country has none)."""
+        if country is not None:
+            from clinosim.countries import country_slot
+
+            own = self.locale_annual_probability.get(country_slot(country))
+            if own is not None:
+                return own
+        return self.annual_probability
 
     @model_validator(mode="after")
     def _one_trigger(self) -> ConditionSchedule:
         if (self.smoking_status is None) == (self.chronic_condition is None):
             raise ValueError("condition_schedule: name exactly one of smoking_status and chronic_condition")
+        for slot, value in self.locale_annual_probability.items():
+            if not 0.0 <= value <= 1.0:
+                raise ValueError(f"condition_schedule: locale_annual_probability[{slot}] is not between 0 and 1")
+            if slot not in self.locale_source:
+                raise ValueError(f"condition_schedule: locale_annual_probability[{slot}] has no locale_source")
         return self
 
 

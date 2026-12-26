@@ -1625,6 +1625,37 @@ def _procedural_sedation(
     return orders, mars
 
 
+def _protocol_visit_prescription(
+    patient: PatientProfile,
+    spec: dict,
+    encounter: Encounter,
+    protocol_id: str,
+    country: str,
+) -> PrescriptionRecord | None:
+    """The take-home prescription of a calendar protocol visit (Issue #4692): the protocol's
+    ``discharge_prescriptions`` through the gates of the ED take-home prescription
+    (``_ed_discharge_prescription``: probability draw, choose-one groups, allergy, drug-drug and
+    pregnancy checks). The draws come from a hash of the encounter, so no random stream moves; the return
+    visit of a calendar visit (``spec["return_visit"]``) writes none."""
+    from clinosim import determinism
+    from clinosim.modules.encounter.protocol import load_encounter_condition
+    from clinosim.simulator.emergency import _ed_discharge_prescription
+
+    if spec.get("return_visit"):
+        return None
+    protocol = load_encounter_condition(protocol_id)
+    if not protocol.get("discharge_prescriptions"):
+        return None
+    indications = [str(protocol["icd10_code"])] if protocol.get("icd10_code") else []
+    for chronic in patient.chronic_conditions:
+        code = getattr(chronic, "code", None) or getattr(chronic, "icd10_code", None)
+        if code:
+            indications.append(str(code))
+    seed_key = f"clinosim:protocol-visit-rx:v1|{encounter.encounter_id}"
+    rng = determinism.default_rng(determinism.sha_index(seed_key, 2**32))
+    return _ed_discharge_prescription(protocol, patient, encounter, indications, country, protocol_id, rng)
+
+
 def _simulate_outpatient_visit(
     patient: PatientProfile,
     visit_type: str,
@@ -1736,6 +1767,8 @@ def _simulate_outpatient_visit(
     finalize_encounter(
         encounter, admit_source=AdmitSource.OUTP, disposition=DischargeDisposition.HOME, priority=ActPriority.R
     )
+    if rx is None and visit_type == "protocol_visit":
+        rx = _protocol_visit_prescription(patient, spec, encounter, chronic_code, country)
 
     dx_code = _visit_diagnosis_code(chronic_code, post_discharge_disease, visit_type, patient)
     condition_event = ConditionEvent(

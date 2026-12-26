@@ -59,6 +59,7 @@ concepts:
   route_infiltration: {snomed: ["718329006"], text: {ja: 局所浸潤}}
   route_intra_articular: {snomed: ["12130007"], text: {ja: 関節内注}}
   route_percutaneous: {snomed: ["428191002"], text: {ja: 経皮}}
+  route_transdermal: {snomed: ["45890007"], text: {ja: 経皮}, jp: {system: jp-route-codes, code: "TD"}}
 
   # Condition severity (Japanese code: JP Core condition severity)
   severity_mild: {snomed: ["255604002"], text: {ja: 軽度}, jp: {system: jp-condition-severity, code: "MI"}}

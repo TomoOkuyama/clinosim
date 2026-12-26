@@ -16,7 +16,7 @@ that have a canonical SNOMED target already.
 
 Design: aliases map to EXISTING `ROUTE_SNOMED` keys. No new SNOMED code is introduced,
 so the authoritative-display guard in `test_fhir_route_snomed_display.py` keeps passing
-unchanged. Routes needing a *new* canonical code (`NASAL`, `NG`, `TRANSDERMAL`, the
+unchanged. Routes needing a *new* canonical code (`NASAL`, `NG`, the
 procedure-ish ones) are deliberately NOT aliased here — they require per-code
 authoritative verification.
 
@@ -82,8 +82,10 @@ def test_canonical_set_is_the_full_declared_route_vocabulary():
                                   INTRA-ARTICULAR → 12130007 for ED /
                                   outpatient procedure orders.
       * #3005                   — added PERCUTANEOUS → 428191002 for BCG.
+      * #4692                   — added TRANSDERMAL → 45890007 for the nicotine patch.
     """
     assert set(ROUTE_SNOMED) == {
+        "TRANSDERMAL",
         "PERCUTANEOUS",
         "INFILTRATION",
         "INTRA-ARTICULAR",

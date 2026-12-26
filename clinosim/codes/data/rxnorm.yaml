@@ -25,6 +25,12 @@ metadata:
   source: "NLM RxNorm; RXCUIs verifiable via NLM RxNav API"
   description: RxNorm (US NLM)
 codes:
+  '7407':  # Issue #4692: nicotine (RxNav name search and /rxcui/7407/historystatus, 2026-12-26: IN, Active)
+    en: nicotine
+    ja: ニコチン
+  '591622':  # Issue #4692: varenicline (RxNav /rxcui/591622/historystatus, 2026-12-26: IN, Active)
+    en: varenicline
+    ja: バレニクリン
   '52175':  # Issue #2150: was 10156 (RxNav: wrong / unknown code)
     en: losartan
     ja: ロサルタン

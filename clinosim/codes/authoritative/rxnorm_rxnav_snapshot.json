@@ -9049,6 +9049,18 @@
    "status": "Active",
    "name": "palonosetron",
    "tty": "IN"
+  },
+  {
+   "code": "7407",
+   "status": "Active",
+   "name": "nicotine",
+   "tty": "IN"
+  },
+  {
+   "code": "591622",
+   "status": "Active",
+   "name": "varenicline",
+   "tty": "IN"
   }
  ]
 }
