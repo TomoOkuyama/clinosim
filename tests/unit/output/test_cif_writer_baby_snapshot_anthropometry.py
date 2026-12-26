@@ -9,7 +9,7 @@ patches the stored CIF profile at write time with the growth-chart
 median at ``snapshot_date`` so direct consumers of the CIF JSON see a
 plausible age-matched profile.
 
-Scope: ``patient_id`` ending in ``"-BABY"`` only. Non-BABY patients
+Scope: patients with a ``mother_patient_id`` only. Other patients
 (adults, pre-sim pediatric) are untouched — the audit's CRITICAL
 finding is BABY-specific and non-BABY pediatric snapshot refresh is
 deferred to a separate PR.
@@ -41,6 +41,7 @@ def _baby_record(patient_id: str, dob: date, sex: str = "M") -> CIFPatientRecord
     return CIFPatientRecord(
         patient=PatientProfile(
             patient_id=patient_id,
+            mother_patient_id=patient_id.removesuffix("-BABY") if patient_id.endswith("-BABY") else "",
             age=0,
             sex=sex,
             date_of_birth=dob,
@@ -101,6 +102,7 @@ def test_direct_newborn_at_snapshot_zero_keeps_newborn_values():
     """
     patient_dict = {
         "patient_id": "POP-000054-BABY",
+        "mother_patient_id": "POP-000054",
         "sex": "M",
         "age": 0,
         "date_of_birth": "2026-01-01",
@@ -122,6 +124,7 @@ def test_direct_baby_two_years_later_lands_on_age_two_median():
     Growth-chart p50 at (US, male, 2): h=91, w=13.3, bmi≈16.1."""
     patient_dict = {
         "patient_id": "POP-000054-BABY",
+        "mother_patient_id": "POP-000054",
         "sex": "M",
         "age": 0,
         "date_of_birth": "2023-08-04",
@@ -143,6 +146,7 @@ def test_direct_jp_baby_at_three_years():
     h=93.4, w=13.5."""
     patient_dict = {
         "patient_id": "POP-000010-BABY",
+        "mother_patient_id": "POP-000010",
         "sex": "F",
         "age": 0,
         "date_of_birth": "2022-04-01",
@@ -180,6 +184,7 @@ def test_direct_missing_snapshot_date_no_op():
     reproject against."""
     patient_dict = {
         "patient_id": "POP-000054-BABY",
+        "mother_patient_id": "POP-000054",
         "sex": "M",
         "age": 0,
         "date_of_birth": "2023-08-04",
@@ -202,6 +207,7 @@ def test_direct_baby_aged_past_pediatric_upper_bound_updates_age_only():
     the direct-newborn and missing-snapshot cases already follow)."""
     patient_dict = {
         "patient_id": "POP-000054-BABY",
+        "mother_patient_id": "POP-000054",
         "sex": "M",
         "age": 0,
         "date_of_birth": "2003-01-01",

@@ -1177,6 +1177,7 @@ def activate_patient(
         baseline_chronic_medications=list(current_meds),
         # Issue #4243: the person's held medications (the same entries).
         held_medications=held_medications,
+        mother_patient_id=getattr(person, "mother_person_id", "") or "",
         # Issue #3037: shared with the person, so an onset dated on this
         # profile is the onset of every later profile.
         chronic_onset=person.chronic_onset,

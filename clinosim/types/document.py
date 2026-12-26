@@ -460,6 +460,11 @@ class NarrativeContext:
     # narrative states the readmission without describing that stay.
     is_readmission: bool = False
     readmission_number: int = 0
+    # === Issue #4764 (recurrent stroke) ===
+    # ``record.extensions["prior_stroke"]`` of a stroke admission after an earlier
+    # stroke: ``code`` and, when the earlier stay is in the record,
+    # ``admission_date`` / ``discharge_date``; empty otherwise.
+    prior_stroke: dict[str, str] = field(default_factory=dict)
     # === Issue #3245 (mixed-diagnosis admission) ===
     # The principal disease id of an admission whose condition event is
     # ``mixed`` (no single disease protocol): ``ground_truth_diseases[0]``, ""

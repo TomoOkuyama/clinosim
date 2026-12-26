@@ -485,6 +485,9 @@ class PatientProfile:
     # (``PersonRecord.held_medications``, the same entries); written to the
     # CIF only when not empty.
     held_medications: list[HeldMedication] = field(default_factory=list)
+    # Issue #4764: the patient id of the mother of a child born during the run
+    # (``PersonRecord.mother_person_id``); written to the CIF only when not empty.
+    mother_patient_id: str = ""
     smoking_status: str = "never"
     alcohol_use: str = "none"
 

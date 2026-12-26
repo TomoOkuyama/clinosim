@@ -127,7 +127,7 @@ items:
     skip_neonate: true
   - id: newborn_care
     source: patient.date_of_birth
-    rule: a newborn; the day of life, and that the feeding, voiding / stooling and umbilical-cord findings are not recorded (the record holds none; no intake, count or finding is stated)
+    rule: a newborn; the day of life only (the record holds no feeding, voiding, stooling or umbilical-cord finding, so none is stated or mentioned)
     fact: ctx.newborn.care
     skip_neonate: false
     only_neonate: true

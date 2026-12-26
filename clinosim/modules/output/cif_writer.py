@@ -30,7 +30,7 @@ def _apply_baby_snapshot_anthropometry(
     country: str,
     admission_datetime: datetime | None = None,
 ) -> None:
-    """Mid-sim-born pediatric patients (``POP-NNNNN-BABY``) have a
+    """Patients born during the run (``mother_patient_id``) have a
     ``PatientProfile`` initialised at delivery with newborn
     anthropometry (``height_cm=50 w=3.2 bmi=12.8 age=0``). Nothing
     advances those stored scalars as sim time moves forward, so a baby
@@ -49,7 +49,7 @@ def _apply_baby_snapshot_anthropometry(
     producing records like ``age=3, h=97.0, w=14.7`` on an encounter
     whose own admission_datetime landed in the DOB month.
 
-    Scope: ``patient_id`` ending in ``"-BABY"`` only — these are the
+    Scope: a patient with a ``mother_patient_id`` only — these are the
     perinatal.py mid-sim-birth records whose stored anthropometry is
     unambiguously frozen at birth. Pre-sim pediatric persons (sampled
     at generation time with per-patient variability) are intentionally
@@ -63,7 +63,7 @@ def _apply_baby_snapshot_anthropometry(
     (Issue #1759) when ``admission_datetime`` is within one day of DOB.
     """
     pid = patient_dict.get("patient_id") or ""
-    if not pid.endswith("-BABY"):
+    if not patient_dict.get("mother_patient_id"):
         return
     if not snapshot_date:
         return
@@ -178,6 +178,9 @@ def cif_record_dict(record: Any) -> dict[str, Any]:
     (record_dict.get("patient") or {}).pop("anticoagulant_choice", None)  # forced-scenario knob (Issue #4633)
     if not (record_dict.get("patient") or {}).get("held_medications"):
         (record_dict.get("patient") or {}).pop("held_medications", None)
+    # Issue #4764: likewise the mother link of a child born during the run.
+    if not (record_dict.get("patient") or {}).get("mother_patient_id"):
+        (record_dict.get("patient") or {}).pop("mother_patient_id", None)
     # Issue #4644: likewise the maintenance-dialysis marker, only when set.
     if not (record_dict.get("patient") or {}).get("maintenance_dialysis"):
         (record_dict.get("patient") or {}).pop("maintenance_dialysis", None)

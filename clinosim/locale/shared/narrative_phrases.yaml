@@ -1039,6 +1039,15 @@ hospital_course:
   procedure_with_date:
     ja: "{name}（{date}）"
     en: "{name} ({date})"
+  stroke_recurrence:
+    ja: "脳卒中の再発。前回は{name}（{admitted}入院、{discharged}退院）。"
+    en: "Recurrent stroke: the previous one was {name} (admitted {admitted}, discharged {discharged})."
+  stroke_recurrence_undated:
+    ja: "脳卒中の再発（脳卒中の既往あり）。"
+    en: "Recurrent stroke: the patient has had a stroke before."
+  previous_stroke_history:
+    ja: "{name}（{admitted}入院、{discharged}退院）"
+    en: "{name} (admitted {admitted}, discharged {discharged})"
   readmission:
     ja: "前回退院後の再入院。"
     en: "Readmission after a recent hospital discharge."
@@ -1463,8 +1472,8 @@ nursing_shift_items:
       en: "Fall risk: {level}; fall precautions continued."
   newborn:
     care:
-      ja: "日齢{day}。哺乳、排尿・排便、臍帯の所見は記録なし。"
-      en: "Day of life {day}. Feeding, voiding and stooling, and umbilical-cord findings not recorded."
+      ja: "日齢{day}。"
+      en: "Day of life {day}."
     birth_weight:
       ja: "出生体重 {kg} kg。"
       en: "Birth weight {kg} kg."

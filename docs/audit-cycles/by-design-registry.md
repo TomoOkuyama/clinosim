@@ -414,6 +414,18 @@ Each entry has six fields:
 
 ---
 
+### treatment-preference-observation-before-window
+
+- **id**: `treatment-preference-observation-before-window`
+- **observation**: Some treatment intervention preference `Observation`s (LOINC 75773-2, ids `txpref-*`) are dated years before the start of the run window, and before the patient's first `Encounter`.
+- **by_design_reason**: The preference is history: it is dated when the advance care planning behind it took place (the date of the same patient's advance directive record), not when the run window starts. A preference recorded earlier stays in force and belongs to the chart.
+- **signature**: `Observation.id` starting `txpref-` with an `effectiveDateTime` before the window start and no `encounter`. Any other Observation dated before the window, or a preference dated after the end of the window, is out of scope for this registry.
+- **established**: 2026-12-26
+- **established_pr**: Issue #4764 pull request
+- **revalidation_check**: US `-p 1000 -s 42`, 2025-07-01 to 2026-06-30: 181 of 189 `txpref-*` Observations are dated before the window (JP has none).
+
+---
+
 ## Non-Entries (real bugs, out of scope for this registry)
 
 The following are **not eligible for registration**. If detected during audit, register them as cycle issues and fix them.
@@ -451,3 +463,4 @@ The following are **not eligible for registration**. If detected during audit, r
 - 2026-12-26 (Issue #4764): added `discharge-prescription-over-running-community-supply` and `ckd-g-category-restated-from-egfr`. Total **31 entries** (1 retired).
 - 2026-12-26 (Issue #4765): added `jp-nocoded-marketed-drug-no-fitting-product`. Total **32 entries** (1 retired).
 - 2026-12-26 (Issue #4764): added `medication-amount-not-stated-by-record` and `jp-microbiology-observation-without-loinc`. Total **34 entries** (1 retired).
+- 2026-12-26 (Issue #4764): added `treatment-preference-observation-before-window`. Total **35 entries** (1 retired).

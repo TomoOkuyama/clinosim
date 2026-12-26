@@ -32,6 +32,7 @@ pytestmark = pytest.mark.unit
 def _newborn_dict(dob_iso: str) -> dict:
     return {
         "patient_id": "POP-000445-BABY",
+        "mother_patient_id": "POP-000445",
         "sex": "M",
         "age": 0,
         "date_of_birth": dob_iso,

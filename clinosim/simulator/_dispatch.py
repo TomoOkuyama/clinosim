@@ -26,7 +26,7 @@ from clinosim.modules.population.engine import LifeEvent
 from clinosim.modules.population.vital_status import defer_death_past_stay, known_death_date, record_hospital_death
 from clinosim.modules.triage.engine import ed_arrival
 from clinosim.seeding import PHASE_INPATIENT_SIM, derive_phase_rng
-from clinosim.simulator.helpers import _deactivate_to_layer1, _select_secondary_disease
+from clinosim.simulator.helpers import _deactivate_to_layer1, _select_secondary_disease, prior_stroke_of
 from clinosim.simulator.inpatient import _simulate_patient
 from clinosim.simulator.unknown_condition import _simulate_unknown_condition
 from clinosim.types.config import SimulatorConfig
@@ -565,6 +565,11 @@ def _dispatch_hospital_events(
             hospital_state.bed_occupancy = max(0.0, hospital_state.bed_occupancy - 1.0 / beds_total)
             state.concurrent_patients = max(0, state.concurrent_patients - 1)
             continue
+        # Issue #4764: a stroke after an earlier one is recorded as a recurrence.
+        if record.encounters:
+            prior = prior_stroke_of(person, disease_id, record.encounters[0].admission_datetime.date())
+            if prior:
+                record.extensions["prior_stroke"] = prior
         patient_records.append(record)
         _deactivate_to_layer1(person, record, disease_id, patient_cache=patient_cache)
         if record.encounters and record.encounters[0].discharge_datetime:

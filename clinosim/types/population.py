@@ -124,6 +124,9 @@ class PersonRecord:
     # kept off ``current_medications`` until the drug is a current medication
     # again (``HeldMedication.ended_on``); copied to every activated profile.
     held_medications: list[HeldMedication] = field(default_factory=list)
+    # Issue #4764: the person id of the mother of a child born during the run;
+    # "" for everyone of the initial population.
+    mother_person_id: str = ""
     # Occupation category (drives work-related injury risk); see PatientProfile.occupation
     occupation: str = "other"
     # Lifestyle attributes (set at generation time; drive disease risk multipliers)

@@ -16,6 +16,7 @@ def _baby(family: str = "Vega", given: str = "", phonetic: object = None) -> dic
         name["phonetic"] = phonetic
     return {
         "patient_id": "POP-000396-BABY",
+        "mother_patient_id": "POP-000396",
         "sex": "F",
         "date_of_birth": "2026-06-21",
         "name": name,

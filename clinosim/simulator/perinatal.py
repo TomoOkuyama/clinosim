@@ -234,26 +234,26 @@ def _sample_newborn_conditions(
     return persistent, perinatal
 
 
-def _newborn_patient_id(mother_id: str, birth_order: int = 1) -> str:
-    """Derive a stable newborn PatientId from the mother's ID.
+def _newborn_patient_id(mother_id: str, population_registry: Any = None) -> str:
+    """The patient id of the next baby of ``mother_id``.
 
-    Format (Issue #1758):
-      * ``birth_order == 1`` → ``<mother_id>-BABY`` (backward compat
-        with the pre-#1758 cohort snapshot and every ``endswith("-BABY")``
-        downstream hook).
-      * ``birth_order >= 2`` → ``<mother_id>-<N>-BABY`` (the ordinal is
-        a prefix before the ``-BABY`` suffix so the suffix invariant
-        — exercised by ``modules/output/cif_writer.py`` for growth-chart
-        anthropometry and by narrative baby-detection — stays satisfied).
+    A baby born into a population gets the next free ``POP-NNNNNN`` id after
+    the people already in it (Issue #4764), so its medical record number has
+    the same form as every other patient's and collides with none. Births are
+    registered in the order the forward simulation reaches them, which does
+    not depend on the end date, so a continued run assigns the same ids. The
+    link to the mother is ``PatientProfile.mother_patient_id``, not the id.
 
-    Birth-order is one-indexed. 0 or negative values are a caller bug
-    (never a legitimate parity) and raise ``ValueError``.
+    Without a population that holds the mother (a record built on its own) the
+    baby is not registered and the id is ``<mother_id>-BABY``.
     """
-    if birth_order < 1:
-        raise ValueError(f"_newborn_patient_id: birth_order must be >= 1 (got {birth_order})")
-    if birth_order == 1:
+    persons = getattr(population_registry, "persons", None)
+    if not persons or mother_id not in persons:
         return f"{mother_id}-BABY"
-    return f"{mother_id}-{birth_order}-BABY"
+    number = len(persons) + 1
+    while f"POP-{number:06d}" in persons:
+        number += 1
+    return f"POP-{number:06d}"
 
 
 NEWBORN_NAMING_WINDOW_DAYS: int = 14
@@ -339,7 +339,7 @@ def _build_newborn_patient(
     *,
     country: str,
     rng: np.random.Generator,
-    birth_order: int = 1,
+    newborn_id: str = "",
     father: Any | None = None,
     birth_code: str = "Z38.0",
 ) -> PatientProfile:
@@ -369,7 +369,7 @@ def _build_newborn_patient(
     )
     from clinosim.types.patient import Address, BaselineVitals, PersonName
 
-    newborn_id = _newborn_patient_id(mother.patient_id, birth_order=birth_order)
+    newborn_id = newborn_id or _newborn_patient_id(mother.patient_id)
     newborn_blood_type = derive_newborn_blood_type(
         rng,
         getattr(mother, "blood_type", "A") or "A",
@@ -418,6 +418,7 @@ def _build_newborn_patient(
     )
     return PatientProfile(
         patient_id=newborn_id,
+        mother_patient_id=mother.patient_id,
         household_id=mother.household_id,
         name=PersonName(
             family_name=mother.name.family_name,
@@ -1161,23 +1162,6 @@ def simulate_delivery_encounter(
             country_slot(country)
         ]
     )
-    # Issue #1758: disambiguate ``POP-NNN-BABY`` for multi-parity mothers.
-    # Count existing registered newborns on the shared registry whose id
-    # already matches the mother's -BABY pattern; the next delivery is
-    # one past that count. Without a registry (test fixtures invoking the
-    # builder in isolation) birth_order stays 1 — collisions only happen
-    # for multi-parity mothers running through the full population loop,
-    # which always carries a registry.
-    _birth_order = 1
-    if population_registry is not None and hasattr(population_registry, "persons"):
-        _mother_pid = patient.patient_id
-        _bare = f"{_mother_pid}-BABY"
-        _prefix = f"{_mother_pid}-"
-        for _existing_pid in population_registry.persons:
-            if _existing_pid == _bare or (
-                _existing_pid.startswith(_prefix) and _existing_pid.endswith("-BABY") and _existing_pid != _bare
-            ):
-                _birth_order += 1
     _father = None
     _mother_record = None
     if population_registry is not None:
@@ -1196,7 +1180,7 @@ def simulate_delivery_encounter(
         baby_sex,
         country=country,
         rng=rng,
-        birth_order=_birth_order,
+        newborn_id=_newborn_patient_id(patient.patient_id, population_registry),
         father=_father,
         birth_code=_birth_dx,
     )

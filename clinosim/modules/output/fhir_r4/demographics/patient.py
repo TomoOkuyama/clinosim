@@ -942,7 +942,7 @@ def _build_patient(
         if _profile.uses("us_core") and (_middle := middle_name(p, country)):
             # Issue #4829: a middle name is the second given name (FHIR HumanName.given order).
             us_name["given"] = [given, _middle]
-        if not given and str(p.get("patient_id", "")).endswith("-BABY"):
+        if not given and p.get("mother_patient_id"):
             # An unnamed newborn (Issue #1247) is "Baby <family>" in US usage.
             us_name["text"] = f"Baby {family}".strip()
         names.append(us_name)
