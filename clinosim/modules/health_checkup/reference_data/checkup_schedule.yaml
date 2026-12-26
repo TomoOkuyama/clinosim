@@ -1,16 +1,18 @@
-# What it is: When in the year the simulated health checkups (健診, a routine screening visit of a healthy
-#   person) are held: the month the Japanese fiscal year starts in and the season of that year in which
-#   checkups take place.
+# What it is: Who attends the simulated health checkups (健診, a routine screening visit of a healthy person)
+#   and when: the share of people who attend, the youngest age, the month the Japanese fiscal year starts in, the
+#   season of that year in which checkups take place and the clock times of a visit.
 # Affects: The date of each simulated health-checkup visit and of its checkup result report
 #   (健診結果報告書). A person who attends has one checkup per fiscal year, on a clinic day of the season.
 # Read by: clinosim/modules/health_checkup/engine.py.
 # How to edit: Text edit; keep the structure and quoting. The season must lie inside one fiscal year. The
 #   days a clinic is closed come from locale/jp/clinic_calendar.yaml and are not listed here.
-# Units: fiscal_year_start and the season ends are month-day text (MM-DD), both ends included.
+# Units: fiscal_year_start and the season ends are month-day text (MM-DD), both ends included; participation_rate
+#   is a fraction from 0 to 1; visit_times are clock times (HH:MM); visit_minutes is minutes.
 # Source: the fiscal year from 1 April is the Japanese government fiscal year (年度). The season is a
 #   modelling convention of this simulator, not a published distribution: no checkup is placed in April (the
 #   first month of the fiscal year, when checkup programmes are set up) or from January to March (the year
-#   end), and every clinic day in between is equally likely.
+#   end), and every clinic day in between is equally likely. No published source was read for
+#   participation_rate, min_age_years or the visit times; they are the values the simulator already used.
 # Terms: see docs/reference/glossary.md. 年度 = fiscal year. 健診結果報告書 = health checkup result report.
 #
 # History / Notes (issue #5171):
@@ -25,3 +27,16 @@ fiscal_year_start: "04-01"
 season:
   start: "05-01"
   end: "12-31"
+
+# Share of the eligible people who have a checkup in one fiscal year.
+participation_rate: 0.30
+# Youngest age (years, on the day of the checkup) that has one.
+min_age_years: 40
+# Steps of one visit: arrival, the tests ordered, the results, the report written.
+visit_times:
+  arrival: "09:00"
+  ordered: "09:30"
+  resulted: "10:00"
+  reported: "11:00"
+# Length of the visit, from arrival to leaving.
+visit_minutes: 120

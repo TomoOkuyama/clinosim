@@ -157,7 +157,7 @@ So after editing a locale file, a code table or free-form text, generate a patie
 
 Two things can make an edit have no effect. Both are known.
 
-- **Some clinical numbers still live in Python.** They cannot be edited as data. The groups are tracked in [#4753](https://github.com/TomoOkuyama/clinosim/issues/4753) (move them into validated YAML, planned after v0.8.0) and are listed in the table of the next section: vital-sign charting frequency, health-checkup rates, triage pain values, the surgery and rehabilitation formula coefficients, discharge and stay thresholds. For these, open a correction issue instead of editing.
+- **Some clinical numbers still live in Python.** They cannot be edited as data. The groups are tracked in [#4753](https://github.com/TomoOkuyama/clinosim/issues/4753) (move them into validated YAML, planned after v0.8.0) and are listed in the table of the next section: vital-sign charting frequency, triage pain values, the surgery and rehabilitation formula coefficients, discharge and stay thresholds. For these, open a correction issue instead of editing.
 - **Some locale files are not checked.** About 160 YAML files under `clinosim/locale/` have no schema yet (the list is `tests/unit/unvalidated_locale_yamls.txt`). A typo in a key of such a file is not an error: the value is silently not used. After editing one, generate a patient that should show the value (see above) and confirm that it appears. If it does not, it was not read.
 
 ## What lives in code and how to request a change
@@ -179,7 +179,6 @@ These clinical rules are Python constants or logic. They are not editable as dat
 | Triage pain model | `clinosim/modules/triage/_triage_thresholds.py` | |
 | Antithrombotic class sets, discharge reconciliation | `clinosim/simulator/antithrombotic_plan.py`, `clinosim/simulator/discharge_rx.py` | |
 | How a chronic stage becomes physiology | `clinosim/modules/patient/_patient_activator_thresholds.py` | |
-| Health-checkup rates and ages | `clinosim/modules/health_checkup/engine.py` | |
 | Delivery and perinatal complications | `clinosim/simulator/perinatal.py`, `clinosim/simulator/_perinatal_complications.py` | |
 | Country-specific lab and drug coding | `clinosim/countries/jp/lab_coding.py`, `drug_order_code.py`, `drug_system.py` | |
 

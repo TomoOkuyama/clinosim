@@ -69,7 +69,7 @@ but useful for tests: `_patient_selected(rng)`,
 patient who died before the checkup date — read from
 `PersonRecord.in_population_at` when the population registry is
 present, else from the profile's `date_of_death`).
-`HEALTH_CHECKUP_MIN_AGE = 40` is defined in `engine.py`; the age-tier
+The minimum age is `min_age_years` of `reference_data/checkup_schedule.yaml`; the age-tier
 thresholds (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 `CHECKUP_TYPE_REGIONAL_UNION_AGE_MIN = 75`) live in
 [`_checkup_thresholds.py`](_checkup_thresholds.py).
@@ -129,11 +129,12 @@ thresholds (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 
 ## Constants and configuration
 
-- Module-level constants (`engine.py`):
-  - `HEALTH_CHECKUP_SUBSET_RATE = 0.30` — deterministic subset
+- [`reference_data/checkup_schedule.yaml`](reference_data/checkup_schedule.yaml)
+  (with the fiscal year, season and visit times; Issue #5194):
+  - `participation_rate` (0.30, `HEALTH_CHECKUP_SUBSET_RATE`) — deterministic subset
     fraction. It is a calibration constant; the subset is not narrowed to
     patients with `employment_status` = employed.
-  - `HEALTH_CHECKUP_MIN_AGE = 40` — minimum age for eligibility.
+  - `min_age_years` (40, `HEALTH_CHECKUP_MIN_AGE`) — minimum age for eligibility.
 - Age-tier dispatch (`_pick_checkup_type`):
   - Ages 40-64 → `"occupational"` (事業者健診, 労安衛法定).
   - Ages 65-74 → `"specific"` (特定健診, 40-74 保険 base).
@@ -161,7 +162,7 @@ clinosim/modules/health_checkup/
   engine.py                       enricher + patient selection + value derivation + record builders
   _checkup_thresholds.py          named threshold constants (Issue #637)
   reference_data/
-    checkup_schedule.yaml         start of the fiscal year and checkup season (Issue #5171)
+    checkup_schedule.yaml         participation rate, minimum age, fiscal year, season and visit times
     checkup_staffing.yaml         departments whose physicians perform checkups (Issue #3153)
 ```
 
