@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from clinosim.simulator import cli
+from clinosim.simulator.state.checkpoint import read_checkpoint
 from clinosim.simulator.state.home import STATE_FILES
 from clinosim.simulator.state.ledger import LEDGER_FILE
 from tests.support.outputs import assert_same_outputs
@@ -54,6 +55,7 @@ def test_save_state_home_layout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
 def test_failed_first_run_leaves_no_state_and_a_retry_succeeds(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A first run whose export fails leaves no state (only the unreplaced state.new); a retry into the same HOME works.
 
+    The ledger is written during the export, so state.new holds a partial one that the checkpoint does not list yet.
     There is no earlier state in this test, so it does not cover a failed run keeping a previous state.
     """
     home = tmp_path / "H"
@@ -67,7 +69,8 @@ def test_failed_first_run_leaves_no_state_and_a_retry_succeeds(tmp_path: Path, m
         with pytest.raises(RuntimeError, match="export failed"):
             _simulate(monkeypatch, "--save-state", str(home))
     assert not (home / "state").exists()
-    assert sorted(p.name for p in (home / "state.new").iterdir()) == sorted(f for f in STATE_FILES if f != LEDGER_FILE)
+    assert sorted(p.name for p in (home / "state.new").iterdir()) == sorted(STATE_FILES)
+    assert LEDGER_FILE not in read_checkpoint(home / "state.new").files
     _simulate(monkeypatch, "--save-state", str(home))
     assert sorted(p.name for p in (home / "state").iterdir()) == sorted(STATE_FILES)
     assert not (home / "state.new").exists()
