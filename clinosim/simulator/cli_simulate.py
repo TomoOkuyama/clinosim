@@ -438,6 +438,11 @@ def _run_fresh(args: Any, parser: argparse.ArgumentParser, home: DatasetHome | N
     cache_dir_arg = getattr(args, "cache_dir", None)
     if cache_dir_arg:
         print(f"  Cache dir (F4 memoize): {cache_dir_arg}")
+    if home is not None:
+        try:
+            _require_outside_state(Path(args.output), home)  # before the log creates anything there
+        except StateError as e:
+            parser.error(str(e))
     decision_arg = _attach_logs(args)
     on_forward_done = None
     if home is not None:
@@ -518,6 +523,17 @@ def _require_delta_formats(formats: list[str], parser: argparse.ArgumentParser) 
             )
 
 
+def _require_outside_state(output: Path, home: DatasetHome) -> None:
+    """Refuse an output directory inside a directory of ``home`` that a run replaces or removes."""
+    root, target = home.root.resolve(), output.resolve()
+    if not target.is_relative_to(root) or target == root:
+        return
+    first = target.relative_to(root).parts[0]
+    states = {d.name for d in (home.state_dir, home.new_state_dir, home.prev_state_dir)}
+    if first in states or first.startswith(WORK_PREFIX):
+        raise StateError(f"{output}: the output directory is inside the state or work directories of {home.root}")
+
+
 def _require_free_output(output: Path, home: DatasetHome) -> None:
     """Refuse an output directory that is HOME itself or already holds delta files (logs at its root are fine)."""
     if output.resolve() == home.root.resolve():
@@ -549,6 +565,7 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
         )
         if args.output is None:
             args.output = str(home.delta_dir(settings.end))
+        _require_outside_state(Path(args.output), home)
         _require_free_output(Path(args.output), home)
         clear_leftover_new_state(home)
         clear_leftover_work(home)

@@ -129,7 +129,6 @@ Effect on ordinary runs: records near the end date change. Examples are a stay o
   - the counters `n_life_events` and `n_hospital_events`
   - `_PERINATAL_BASELINE_EMITTED`
   - the FHIR ledger (5.5)
-  - the narrative ledger (5.6)
 
   Objects that are regenerated from configuration are not saved. These are the roster (from `PHASE_ROSTER`), `hospital_ops`, protocols and loaded YAML.
 - **Format.** `pickle` with gzip. It is the only format that keeps object identity without writing a serializer for every dataclass. Loading a pickle runs code, so the docs state that a user should resume only from a state they produced themselves, and the loader checks the content hash in `checkpoint.json` first. Builder's call: a faster compressor if gzip dominates.
@@ -185,9 +184,9 @@ Builder's call: apply the view in the CIF writer or just before it. Either way, 
 
 ### 5.6 Narrative
 
-The template narrative is deterministic, but earlier notes change when later visits arrive (the "next visit" sentence). On resume, the narrative pass renders only the patients that have a new or changed record. The other patients' rendered documents are taken from the narrative ledger in the state. A rendered document that changes makes its FHIR resource change, and 5.5 picks that up.
+The template narrative is deterministic, but earlier notes change when later visits arrive (the "next visit" sentence). A resume runs the narrative pass over the affected patients only, with all of their records, and the delta holds the records whose files differ (5.5). The other patients' documents are neither rendered nor sent again. There is no separate narrative ledger: the digest of a record in the ledger covers its narrative files, and the ledger's per-patient counts give the narrative manifest of the whole cohort.
 
-The LLM narrative mode reuses its existing prompt cache. Unchanged prompts are not sent again.
+LLM narratives made with `clinosim narrate` are outside the resume. The delta holds template narratives, and applying it points the dataset back at the template version. An LLM version is brought up to date by running `narrate` again on the whole dataset and exporting it (see the guide); narrating the delta alone is not enough, because a note draws on the patient's other encounters. The prompt cache keeps unchanged prompts from being sent again.
 
 ### 5.7 Loader
 
@@ -323,7 +322,7 @@ The equivalence test `tests/integration/simulator/test_affected_recompute.py` is
 1. **End date independence (5.1, 5.4).** Queue-don't-drop, whole stays with the view, whole-year deaths, the look-back rule, the guard test, and the end-date independence test. It measures and reports how many records change on US and JP p=1000. MINOR.
 2. **State save and load (5.2, 5.10)**: the dataset home, the core and the patient store, `--save-state`, the round-trip test, and the size and memory measurement at p=100,000. No resume yet.
 3. **Resume (5.3)**: the loop's resume entry, skipping start-only work, and the post-loop passes on all records. Output is full. Equivalence test on full outputs.
-4. **Delta output (5.5, 5.6, 5.10)**: the ledgers, the next-change dates and links, recompute of affected patients only, the delta files for FHIR, CIF and CSV, `_deleted.ndjson`, the narrative ledger, the catalog from the delta, and `--full-recompute`. Equivalence test as in section 8; daily run time measured at p=100,000.
+4. **Delta output (5.5, 5.6, 5.10)**: the ledgers, the next-change dates and links, recompute of affected patients only, the delta files for FHIR, CIF and CSV, `_deleted.ndjson`, the narratives of the delta, the catalog from the delta, and `--full-recompute`. Equivalence test as in section 8; daily run time measured at p=100,000.
 5. **Loader and daily operation (5.7, 5.9)**: `--delete-after-load`, DELETE handling, the loaded ledger, the lock, the atomic state and the cron docs. Of these, the dataset home and the atomic state belong in PR 2 and PR 3.
 6. **Docs (section 6)**, if not already in each PR.
 

@@ -74,6 +74,17 @@ To bring a copy of an earlier output up to date, apply the deltas in the order o
 
 The narrative directories a record refers to are named by the `encounter_id` of each entry of its `documents` plus the `encounter_id` of its first encounter. The tests apply the deltas this way and compare the result with a single run (`tests/support/outputs.py`, `apply_delta`).
 
+### LLM narratives after a resume
+
+A resume writes template narratives only. If you made LLM narratives for your dataset with `clinosim narrate`, applying a delta undoes part of that without a message: `cif/narratives/current_version.txt` points to `template` again, the changed records lose their documents in the LLM version, and their FHIR resources in the delta hold template text. After applying the deltas, run `narrate` again on the whole dataset and export it, with your provider and version name:
+
+```bash
+clinosim narrate --cif-dir DATASET/cif --provider ollama --version-id ollama --set-current
+clinosim export-fhir --cif-dir DATASET/cif
+```
+
+Do not narrate the delta alone: a note draws on the patient's other encounters, and the delta holds the changed records only. With the prompt cache of the LLM configuration (`cache` in `config/llm_service.yaml`), unchanged prompts are not sent to the model again, as long as the cache is large enough for the dataset (`max_entries`) and you run the command from the same working directory.
+
 ### What deletions are
 
 A resource is deleted when the new run no longer exports its id. In the one case whose deletions were broken down by type (US, 100 people, 2025-02-28 to 2025-03-31: 203 Immunization and 3 Provenance, no deleted record) all of them were immunizations or their Provenance; the type breakdown at 1,000 people was not measured, only the totals in [Delta size](#delta-size). The cause: the vaccine history of a patient is generated from the patient's latest record, so when a patient gets a new record the whole history is drawn again, with other vaccines and dates and therefore other ids (the Provenance of those immunizations goes with them). It is not the same dose under a new id.
