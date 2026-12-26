@@ -700,3 +700,18 @@ class TestPanelConclusion:
         c = r["conclusion"]
         for abbrev in ("BUN 15", "CRP 0.4", "BNP 25", "HbA1c 5.6", "Na 140"):
             assert abbrev in c, f"expected abbreviation {abbrev!r} preserved"
+
+
+@pytest.mark.unit
+def test_a_panel_order_keeps_its_results_beside_earlier_single_tests():
+    """Issue #4764: single tests drawn earlier in the day do not take the place of the results of the
+    panel order, so the panel's request is in one report."""
+    from clinosim.modules.output.fhir_r4.labs.diagnostic_report import group_lab_orders
+
+    early = [_order(name, "2026-05-12T06:28:00", i) for i, name in enumerate(["K", "Na", "Creatinine"])]
+    panel = [
+        {**_order(name, "2026-05-12T10:40:00", i + 3), "panel_key": "BMP"}
+        for i, name in enumerate(["Na", "K", "Cl", "HCO3", "BUN", "Creatinine", "Glucose", "Ca"])
+    ]
+    (group,) = [g for g in group_lab_orders(early + panel, "ENC-001") if g.panel_name == "BMP"]
+    assert sorted(group.obs_idxs) == list(range(3, 11))

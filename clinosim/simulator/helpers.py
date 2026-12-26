@@ -18,8 +18,10 @@ selection) are defined here.
 
 from __future__ import annotations
 
+import dataclasses
 import functools
 from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -45,6 +47,7 @@ from clinosim.types.patient import (
     LACTATE_HOLD_REASON,
     RENAL_HOLD_REASON,
     RESUME_WHEN_RENAL_RECOVERED,
+    ChronicCondition,
     HeldMedication,
     HomeMedication,
     PatientProfile,
@@ -537,6 +540,7 @@ def _deactivate_to_layer1(
     """
     person.has_visited_hospital = True
     person.visit_count += 1
+    had_conditions = set(person.chronic_conditions)
 
     if record.encounters:
         enc = record.encounters[0]
@@ -714,6 +718,53 @@ def _deactivate_to_layer1(
     for key in matching_keys:
         patient_cache[key].current_medications = list(person.current_medications)
         patient_cache[key].held_medications = list(person.held_medications)
+    added = [code for code in person.chronic_conditions if code not in had_conditions]
+    if added and not record.deceased and admission_date and discharge_date:
+        _list_added_conditions(
+            person, added, admitted=admission_date, discharged=discharge_date, patient_cache=patient_cache
+        )
+
+
+def _list_added_conditions(
+    person: Any,
+    added: list[str],
+    *,
+    admitted: date,
+    discharged: date,
+    patient_cache: dict[tuple[str, int | None], PatientProfile],
+) -> None:
+    """Issue #4764: put the chronic conditions a stay added to the person on the
+    problem list of the profile the later records of the same year read.
+
+    The records already made hold the profile object itself, so a cached
+    profile that lacks a code is replaced by a copy that lists it, and no
+    record from before the discharge changes. A stroke sequela begins at the
+    discharge, any other added condition at the admission that diagnosed it;
+    the person keeps that onset, so the next year's profile states it too.
+    Draws nothing.
+    """
+    from clinosim.modules.patient.activator import chronic_stage_at_year
+
+    for code in added:
+        person.chronic_first_year.setdefault(code, discharged.year)
+        person.chronic_onset.setdefault(code, discharged if code in _sequela_codes() else admitted)
+    for key in [k for k in patient_cache if k[0] == person.person_id]:
+        profile = patient_cache[key]
+        listed = {condition.code for condition in profile.chronic_conditions}
+        missing = [code for code in added if code not in listed]
+        if not missing:
+            continue
+        conditions = list(profile.chronic_conditions)
+        for code in missing:
+            stage = chronic_stage_at_year(profile, code.split(".")[0], discharged.year)
+            conditions.append(ChronicCondition(code=code, onset_date=person.chronic_onset[code], stage=stage))
+            count("stay.condition.listed_after_discharge")
+        patient_cache[key] = dataclasses.replace(profile, chronic_conditions=conditions)
+
+
+def _sequela_codes() -> frozenset[str]:
+    """The sequela codes the disease protocols state (``sequela_code``)."""
+    return frozenset(p.sequela_code for p in load_all_disease_protocols().values() if p.sequela_code)
 
 
 def _select_secondary_disease(
