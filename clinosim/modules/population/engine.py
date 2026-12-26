@@ -162,6 +162,7 @@ from clinosim.modules.population.person_identity import (
     load_name_data,
     sample_given_name,
 )
+from clinosim.seeding import PHASE_ELECTIVE_BOOKING, derive_phase_rng
 from clinosim.types.population import (
     HospitalizationSummary,
     LifeEvent,
@@ -723,6 +724,136 @@ def _random_date_in_year(rng: np.random.Generator, year: int) -> date:
     return date(year, month, random_day_of_month(rng, year, month))
 
 
+ELECTIVE_ADMISSION_EVENT = "elective_admission"
+"""The ``event_type`` of a scheduled admission in ``disease_incidence``."""
+
+
+def _lifestyle_multipliers(person: PersonRecord, demo: dict) -> tuple[dict, dict]:
+    """The smoking and BMI-category rate multipliers (``{disease_id: multiplier}``) that apply to ``person``."""
+    lifestyle_lm = demo.get("lifestyle_risk_multipliers") or {}
+    bmi_lm_cfg = lifestyle_lm.get("bmi") or {}
+    thresholds = bmi_lm_cfg.get("thresholds") or {"overweight": BMI_OVERWEIGHT_THRESHOLD, "obese": BMI_OBESE_THRESHOLD}
+    category: str | None = None
+    if person.bmi >= float(thresholds.get("obese", BMI_OBESE_THRESHOLD)):
+        category = "obese"
+    elif person.bmi >= float(thresholds.get("overweight", BMI_OVERWEIGHT_THRESHOLD)):
+        category = "overweight"
+    smoking = (lifestyle_lm.get("smoking") or {}).get(person.smoking_status) or {}
+    return smoking, (bmi_lm_cfg.get(category) or {}) if category else {}
+
+
+def _sorted_age_rates(incidence: dict) -> dict[str, list[tuple[int, float]]]:
+    """Each disease's age-band rates as ``(band lower age, rate)`` pairs in age order.
+
+    Sorted once per call of the generator: sorting inside the per-person loop cost 12 s on a p=2000 five-year run
+    (2026-10-18)."""
+    tables: dict[str, list[tuple[int, float]]] = {}
+    for disease_id, spec in incidence.items():
+        age_rates = spec.get("age_rates", spec.get("age_rates_among_hf", {}))
+        if age_rates:
+            tables[disease_id] = sorted(((int(k), float(v)) for k, v in age_rates.items()), key=lambda x: x[0])
+    return tables
+
+
+def _disease_event(
+    person: PersonRecord,
+    disease_id: str,
+    disease_spec: dict,
+    sorted_age_rates: list[tuple[int, float]] | None,
+    lifestyle: tuple[dict, dict],
+    demo: dict,
+    year: int,
+    month: int,
+    rng: np.random.Generator,
+    inpatient_departments: frozenset[str] | None,
+) -> LifeEvent | None:
+    """One person's draw for one ``disease_incidence`` entry in one month: the event, or ``None``."""
+    seasonal = demo.get("seasonal_modifiers", {})
+    risk_mults = demo.get("disease_risk_multipliers", {})
+    smoking_mults, bmi_mults = lifestyle
+    if not sorted_age_rates:
+        return None
+
+    required_ward = disease_spec.get("requires_inpatient_ward")
+    if required_ward and required_ward not in (inpatient_departments or ()):
+        return None
+
+    # Prerequisite check (e.g., HF exacerbation requires I50)
+    prereq = disease_spec.get("prerequisite_condition")
+    if prereq:
+        prereqs = [prereq] if isinstance(prereq, str) else list(prereq)
+        if not any(p in person.chronic_conditions for p in prereqs):
+            return None
+
+    sex_ratio = disease_spec.get("sex_ratio_female", 1.0)
+    disease_seasonal = seasonal.get(disease_id, {})
+    disease_risk = risk_mults.get(disease_id, {})
+
+    rate = _disease_monthly_rate_from_locale(
+        person,
+        month,
+        sorted_age_rates,
+        sex_ratio,
+        disease_seasonal,
+        disease_risk,
+    )
+
+    # Prior hospitalization for the same disease increases recurrence risk
+    if hasattr(person, "hospitalization_history"):
+        prior_same = [h for h in person.hospitalization_history if h.disease_id == disease_id]
+        if prior_same:
+            rate *= PRIOR_HOSPITALIZATION_RECURRENCE_MULTIPLIER
+
+    # Occupation-based risk multiplier (work-related injuries etc.)
+    occ_mults = demo.get("occupation_risk_multipliers", {}).get(disease_id, {})
+    if occ_mults and hasattr(person, "occupation"):
+        # Default 0.2 for non-matching occupations: some residual risk
+        # (e.g., office worker helping in warehouse, domestic accident)
+        occ_mult = occ_mults.get(person.occupation, OCCUPATION_MISMATCH_FALLBACK_MULTIPLIER)
+        rate *= float(occ_mult)
+
+    # Lifestyle risk multipliers (smoking + BMI) — per-disease application
+    smoking_mult_lm = float(smoking_mults.get(disease_id, 1.0))
+    bmi_mult_lm = float(bmi_mults.get(disease_id, 1.0))
+    rate *= smoking_mult_lm * bmi_mult_lm
+
+    if rng.random() >= rate:
+        return None
+
+    # Severity from the disease-YAML distribution × comorbidity modifiers
+    # (FP-SEV-MODEL, c2). The continuous score feeds the hospitalization gate
+    # below and re-derives the same category via category_from_score.
+    _category, severity = sample_severity(load_disease_protocol(disease_id), person, rng)
+
+    # Hospitalization decision
+    event_type = disease_spec.get("event_type", "acute_disease_onset")
+    if disease_spec.get("always_hospitalize"):
+        requires_hospital = True
+    else:
+        threshold = person.care_seeking_threshold
+        # Age-based threshold modifier
+        age_mods = disease_spec.get("hospitalization_threshold_modifier_by_age", {})
+        if age_mods:
+            for age_str in sorted(age_mods.keys(), key=int, reverse=True):
+                if person.age >= int(age_str):
+                    threshold *= float(age_mods[age_str])
+                    break
+        # Flat modifier
+        flat_mod = disease_spec.get("hospitalization_threshold_modifier")
+        if flat_mod is not None:
+            threshold *= float(flat_mod)
+        requires_hospital = severity > threshold
+    return LifeEvent(
+        person_id=person.person_id,
+        event_type=event_type,
+        timestamp=date(year, month, random_day_of_month(rng, year, month)),
+        severity=severity,
+        disease_id=disease_id,
+        requires_hospital=requires_hospital,
+        condition_type="known_disease",
+    )
+
+
 def generate_monthly_events(
     registry: PopulationRegistry,
     year: int,
@@ -752,23 +883,8 @@ def generate_monthly_events(
     if demo is None:
         demo = _load_demographics(country)
     incidence = demo.get("disease_incidence", {})
-    seasonal = demo.get("seasonal_modifiers", {})
-    risk_mults = demo.get("disease_risk_multipliers", {})
 
-    # Perf (2026-10-18): the per-call ``sorted(age_rates.items(), key=int)``
-    # inside ``_disease_monthly_rate_from_locale`` cost 12s cumulative on
-    # a p=2000 5-year profile (3.2M calls × ~5µs sort of a 5-10 entry
-    # dict). Pre-sort once per disease here, outside the N_persons loop,
-    # so the per-call cost drops to a linear walk over an immutable list
-    # of ``(int age_lo, float base_rate)`` tuples.
-    sorted_age_rates_by_disease: dict[str, list[tuple[int, float]]] = {}
-    for _d_id, _d_spec in incidence.items():
-        _ar = _d_spec.get("age_rates", _d_spec.get("age_rates_among_hf", {}))
-        if _ar:
-            sorted_age_rates_by_disease[_d_id] = sorted(
-                ((int(k), float(v)) for k, v in _ar.items()),
-                key=lambda x: x[0],
-            )
+    sorted_age_rates_by_disease = _sorted_age_rates(incidence)
 
     for person in registry.persons.values():
         # Only persons in the population on this month's event date
@@ -777,108 +893,25 @@ def generate_monthly_events(
         if not person.in_population_at(event_date):
             continue
 
-        # Lifestyle risk multiplier prep — computed once per person, outside per-disease loop
-        lifestyle_lm = demo.get("lifestyle_risk_multipliers") or {}
-        smoking_lm = lifestyle_lm.get("smoking") or {}
-        bmi_lm_cfg = lifestyle_lm.get("bmi") or {}
-        bmi_thresh_lm = bmi_lm_cfg.get("thresholds") or {
-            "overweight": BMI_OVERWEIGHT_THRESHOLD,
-            "obese": BMI_OBESE_THRESHOLD,
-        }
-
-        bmi_cat_lm: str | None = None
-        if person.bmi >= float(bmi_thresh_lm.get("obese", BMI_OBESE_THRESHOLD)):
-            bmi_cat_lm = "obese"
-        elif person.bmi >= float(bmi_thresh_lm.get("overweight", BMI_OVERWEIGHT_THRESHOLD)):
-            bmi_cat_lm = "overweight"
-
-        # --- Data-driven disease event generation ---
+        lifestyle = _lifestyle_multipliers(person, demo)
         for disease_id, disease_spec in incidence.items():
-            sorted_age_rates = sorted_age_rates_by_disease.get(disease_id)
-            if not sorted_age_rates:
+            # A scheduled admission is booked ahead on its own stream (generate_elective_bookings).
+            if disease_spec.get("event_type") == ELECTIVE_ADMISSION_EVENT:
                 continue
-
-            required_ward = disease_spec.get("requires_inpatient_ward")
-            if required_ward and required_ward not in (inpatient_departments or ()):
-                continue
-
-            # Prerequisite check (e.g., HF exacerbation requires I50)
-            prereq = disease_spec.get("prerequisite_condition")
-            if prereq:
-                prereqs = [prereq] if isinstance(prereq, str) else list(prereq)
-                if not any(p in person.chronic_conditions for p in prereqs):
-                    continue
-
-            sex_ratio = disease_spec.get("sex_ratio_female", 1.0)
-            disease_seasonal = seasonal.get(disease_id, {})
-            disease_risk = risk_mults.get(disease_id, {})
-
-            rate = _disease_monthly_rate_from_locale(
+            event = _disease_event(
                 person,
+                disease_id,
+                disease_spec,
+                sorted_age_rates_by_disease.get(disease_id),
+                lifestyle,
+                demo,
+                year,
                 month,
-                sorted_age_rates,
-                sex_ratio,
-                disease_seasonal,
-                disease_risk,
+                rng,
+                inpatient_departments,
             )
-
-            # Prior hospitalization for the same disease increases recurrence risk
-            if hasattr(person, "hospitalization_history"):
-                prior_same = [h for h in person.hospitalization_history if h.disease_id == disease_id]
-                if prior_same:
-                    rate *= PRIOR_HOSPITALIZATION_RECURRENCE_MULTIPLIER
-
-            # Occupation-based risk multiplier (work-related injuries etc.)
-            occ_mults = demo.get("occupation_risk_multipliers", {}).get(disease_id, {})
-            if occ_mults and hasattr(person, "occupation"):
-                # Default 0.2 for non-matching occupations: some residual risk
-                # (e.g., office worker helping in warehouse, domestic accident)
-                occ_mult = occ_mults.get(person.occupation, OCCUPATION_MISMATCH_FALLBACK_MULTIPLIER)
-                rate *= float(occ_mult)
-
-            # Lifestyle risk multipliers (smoking + BMI) — per-disease application
-            smoking_mult_lm = float((smoking_lm.get(person.smoking_status) or {}).get(disease_id, 1.0))
-            bmi_mult_lm = float((bmi_lm_cfg.get(bmi_cat_lm) or {}).get(disease_id, 1.0)) if bmi_cat_lm else 1.0
-            rate *= smoking_mult_lm * bmi_mult_lm
-
-            if rng.random() >= rate:
-                continue
-
-            # Severity from the disease-YAML distribution × comorbidity modifiers
-            # (FP-SEV-MODEL, c2). The continuous score feeds the hospitalization gate
-            # below and re-derives the same category via category_from_score.
-            _category, severity = sample_severity(load_disease_protocol(disease_id), person, rng)
-
-            # Hospitalization decision
-            event_type = disease_spec.get("event_type", "acute_disease_onset")
-            if disease_spec.get("always_hospitalize"):
-                requires_hospital = True
-            else:
-                threshold = person.care_seeking_threshold
-                # Age-based threshold modifier
-                age_mods = disease_spec.get("hospitalization_threshold_modifier_by_age", {})
-                if age_mods:
-                    for age_str in sorted(age_mods.keys(), key=int, reverse=True):
-                        if person.age >= int(age_str):
-                            threshold *= float(age_mods[age_str])
-                            break
-                # Flat modifier
-                flat_mod = disease_spec.get("hospitalization_threshold_modifier")
-                if flat_mod is not None:
-                    threshold *= float(flat_mod)
-                requires_hospital = severity > threshold
-
-            events.append(
-                LifeEvent(
-                    person_id=person.person_id,
-                    event_type=event_type,
-                    timestamp=date(year, month, random_day_of_month(rng, year, month)),
-                    severity=severity,
-                    disease_id=disease_id,
-                    requires_hospital=requires_hospital,
-                    condition_type="known_disease",
-                )
-            )
+            if event is not None:
+                events.append(event)
 
         # --- Unknown-cause conditions ---
         unknown_cfg = demo.get("unknown_conditions", {})
@@ -905,22 +938,76 @@ def generate_monthly_events(
                     )
                 )
 
-    # --- Post-processing: upgrade some known_disease events to mixed ---
-    mixed_cfg = demo.get("mixed_conditions", {})
-    mixed_min_age = mixed_cfg.get("min_age", MIXED_CONDITIONS_MIN_AGE_DEFAULT)
-    mixed_min_chronic = mixed_cfg.get("min_chronic_conditions", MIXED_CONDITIONS_MIN_CHRONIC_DEFAULT)
-    mixed_probability = mixed_cfg.get("probability", MIXED_CONDITIONS_PROBABILITY_DEFAULT)
     for event in events:
-        if event.condition_type == "known_disease" and event.requires_hospital:
-            evt_person = registry.persons.get(event.person_id)
-            if (
-                evt_person
-                and evt_person.age >= mixed_min_age
-                and len(evt_person.chronic_conditions) >= mixed_min_chronic
-            ):
-                if rng.random() < mixed_probability:
-                    event.condition_type = "mixed"
+        _upgrade_to_mixed(event, registry, demo, rng)
 
+    return events
+
+
+def _upgrade_to_mixed(event: LifeEvent, registry: PopulationRegistry, demo: dict, rng: np.random.Generator) -> None:
+    """Turn a hospitalised known-disease event of an older, multimorbid person into a mixed condition by chance."""
+    mixed_cfg = demo.get("mixed_conditions", {})
+    if event.condition_type != "known_disease" or not event.requires_hospital:
+        return
+    person = registry.persons.get(event.person_id)
+    if (
+        person
+        and person.age >= mixed_cfg.get("min_age", MIXED_CONDITIONS_MIN_AGE_DEFAULT)
+        and len(person.chronic_conditions)
+        >= mixed_cfg.get("min_chronic_conditions", MIXED_CONDITIONS_MIN_CHRONIC_DEFAULT)
+        and rng.random() < mixed_cfg.get("probability", MIXED_CONDITIONS_PROBABILITY_DEFAULT)
+    ):
+        event.condition_type = "mixed"
+
+
+def generate_elective_bookings(
+    registry: PopulationRegistry,
+    year: int,
+    month: int,
+    master_seed: int,
+    country: str,
+    demo: dict | None = None,
+    inpatient_departments: frozenset[str] | None = None,
+) -> list[LifeEvent]:
+    """The scheduled admissions (``event_type: elective_admission``) of one month, booked before the month comes.
+
+    A scheduled admission has a visit up to six weeks before it, so it has to be known by then (Issue #5211). Each
+    person's draw for a disease and month has a stream of its own, so it does not depend on when it is made relative
+    to the other events. The person is taken as known at the booking; whether the admission then happens is decided
+    on its day.
+    """
+    if demo is None:
+        demo = _load_demographics(country)
+    incidence = {
+        disease_id: spec
+        for disease_id, spec in demo.get("disease_incidence", {}).items()
+        if spec.get("event_type") == ELECTIVE_ADMISSION_EVENT
+    }
+    rates = _sorted_age_rates(incidence)
+    event_date = date(year, month, EVENT_MID_OF_MONTH_DAY)
+    events: list[LifeEvent] = []
+    for person in registry.persons.values():
+        if not person.in_population_at(event_date):
+            continue
+        lifestyle = _lifestyle_multipliers(person, demo)
+        for disease_id, spec in incidence.items():
+            key = f"{person.person_id}|{disease_id}|{year:04d}-{month:02d}"
+            rng = derive_phase_rng(master_seed, PHASE_ELECTIVE_BOOKING, key)
+            event = _disease_event(
+                person,
+                disease_id,
+                spec,
+                rates.get(disease_id),
+                lifestyle,
+                demo,
+                year,
+                month,
+                rng,
+                inpatient_departments,
+            )
+            if event is not None:
+                _upgrade_to_mixed(event, registry, demo, rng)
+                events.append(event)
     return events
 
 

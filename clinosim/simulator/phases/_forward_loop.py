@@ -44,10 +44,14 @@ from typing import TYPE_CHECKING, Any
 from clinosim import log as sim_log
 from clinosim.modules.patient.medication_timeline import note_encounter_medications
 from clinosim.modules.population.aging import advance_population
-from clinosim.modules.population.engine import LifeEvent, generate_monthly_events
+from clinosim.modules.population.engine import LifeEvent, generate_elective_bookings, generate_monthly_events
 from clinosim.seeding import PHASE_LIFE_EVENT, derive_phase_rng
 from clinosim.simulator._dispatch import InpatientStayIndex, _dispatch_hospital_events, _DispatchState
-from clinosim.simulator.phases._preoperative import hold_preoperative_visit
+from clinosim.simulator.phases._preoperative import (
+    booked_visit_day,
+    hold_preoperative_visit,
+    resulted_before_admission,
+)
 from clinosim.types.encounter import EncounterType
 from clinosim.types.output import CIFPatientRecord
 
@@ -56,7 +60,19 @@ if TYPE_CHECKING:
 
 # Dispatch order of event kinds that share a timestamp: admissions lead,
 # so a death in hospital that day gates the rest.
-_KIND_ORDER = {"life": 0, "readmission": 1, "calendar": 2, "post_discharge": 3, "ed": 4, "wound_care": 5}
+_KIND_ORDER = {
+    "life": 0,
+    "readmission": 1,
+    "preoperative": 2,
+    "calendar": 3,
+    "post_discharge": 4,
+    "ed": 5,
+    "wound_care": 6,
+}
+
+#: A scheduled admission is booked this many months before its own month: its pre-operative visit is up to six weeks
+#: (the longest lead and the move back to a clinic day) before it (Issue #5211).
+_BOOKING_MONTHS_AHEAD = 2
 
 
 @dataclass
@@ -178,6 +194,11 @@ def _not_yet_enrolled(persons: dict[str, Any], known_persons: set[str]) -> list[
     return list(islice(reversed(persons), added))[::-1]
 
 
+def _months_ahead(year: int, month: int, n: int) -> tuple[int, int]:
+    total = year * 12 + month - 1 + n
+    return total // 12, total % 12 + 1
+
+
 def _month_last_day(year: int, month: int) -> date:
     import calendar
 
@@ -242,6 +263,24 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
                 if after_start(day):
                     queue.push(day, "calendar", (ev, visit_day) if visit_day else ev)
 
+    def queue_bookings(year: int, month: int) -> None:
+        booked = generate_elective_bookings(
+            ctx.population,
+            year,
+            month,
+            ctx.master_seed,
+            country=ctx.config.country,
+            inpatient_departments=ctx.inpatient_departments,
+        )
+        for ev in booked:
+            if not after_start(ev.timestamp):
+                continue
+            ctx.n_life_events += 1
+            queue.push(ev.timestamp, "life", ev)
+            day = booked_visit_day(ev.person_id, ev.timestamp, master_seed=ctx.master_seed, country=ctx.config.country)
+            if day is not None and after_start(day):
+                queue.push(day, "preoperative", ev)
+
     for i, (year, month) in enumerate(months):
         # A resumed first month that starts inside the month was drawn by the earlier run.
         drawn = not (resume_from is not None and i == 0 and resume_from.day != 1)
@@ -269,6 +308,12 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
                 if ev.requires_hospital:
                     queue.push(ev.timestamp, "life", ev)
 
+            # A fresh run books its first months at once; every later month books one more, so a resumed run,
+            # whose saved queue already holds the earlier bookings, books the same months as one long run.
+            first = resume_from is None and i == 0
+            for ahead in range(0 if first else _BOOKING_MONTHS_AHEAD, _BOOKING_MONTHS_AHEAD + 1):
+                queue_bookings(*_months_ahead(year, month, ahead))
+
             for slot in ed_sampler.slots_for_month(year, month):
                 if after_start(slot.when.date()):
                     queue.push(slot.when, "ed", slot)
@@ -282,6 +327,8 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
                 _dispatch_one_life_event(item.payload, ctx)
                 for record in ctx.patient_records[n_before:]:
                     queue_inpatient_followups(record, index_stay=not record.is_readmission)
+            elif item.kind == "preoperative":
+                hold_preoperative_visit(item.payload, ctx)
             elif item.kind == "readmission":
                 readmitted = dispatch_readmission(item.payload, ctx)
                 if readmitted is not None:
@@ -358,5 +405,5 @@ def _dispatch_one_life_event(event: LifeEvent, ctx: ForwardContext) -> None:
         inpatient_stays=ctx.inpatient_stays,
         # Issue #4681: an elective admission has a visit before it, held first so
         # the stay can reuse its results (Issue #4701).
-        before_stay=functools.partial(hold_preoperative_visit, ctx=ctx),
+        before_stay=functools.partial(resulted_before_admission, ctx=ctx),
     )

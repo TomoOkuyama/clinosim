@@ -37,26 +37,41 @@ def test_visit_day_is_deterministic() -> None:
 ELECTIVE = load_disease_protocol("elective_knee_arthroplasty")
 
 
-def _ctx(window_start: date) -> SimpleNamespace:
+def _ctx(window_start: date, records: list | None = None) -> SimpleNamespace:
     return SimpleNamespace(
         config=SimpleNamespace(country="US"),
         window=(window_start, date(2025, 1, 1)),
         master_seed=42,
-        patient_records=[],
+        patient_records=records or [],
     )
 
 
-def test_an_emergency_stay_has_no_visit() -> None:
+def test_an_emergency_stay_reuses_nothing() -> None:
     protocol = SimpleNamespace(admission_route="emergency")
     ctx = _ctx(date(2023, 1, 1))
-    assert pre.hold_preoperative_visit("p1", date(2024, 3, 10), protocol, ctx=ctx) == frozenset()
-    assert ctx.patient_records == []
+    assert pre.resulted_before_admission("p1", date(2024, 3, 10), protocol, ctx=ctx) == frozenset()
 
 
-def test_visit_before_the_window_start_is_not_held_and_nothing_is_reused() -> None:
-    ctx = _ctx(date(2024, 3, 1))  # admission 10 March: 14+ days back is before the window
-    assert pre.hold_preoperative_visit("p1", date(2024, 3, 10), ELECTIVE, ctx=ctx) == frozenset()
-    assert ctx.patient_records == []
+def test_the_admission_reuses_the_visit_of_its_own_booking_only() -> None:
+    admission = date(2024, 6, 3)
+    day = pre.booked_visit_day("p1", admission, master_seed=42, country="US")
+    assert day is not None and day < admission
+
+    def record(patient_id: str, visit_day: date, condition: str) -> SimpleNamespace:
+        stay = SimpleNamespace(admission_datetime=datetime(visit_day.year, visit_day.month, visit_day.day, 9))
+        return SimpleNamespace(
+            patient=SimpleNamespace(patient_id=patient_id),
+            condition_event=SimpleNamespace(visit_condition_id=condition),
+            encounters=[stay],
+            orders=_visit(visit_day, "WBC").orders,
+        )
+
+    own = record("p1", day, "preoperative_assessment")
+    ctx = _ctx(date(2024, 1, 1), [own])
+    assert pre.resulted_before_admission("p1", admission, ELECTIVE, ctx=ctx) == {"WBC"}
+    others = [record("p2", day, "preoperative_assessment"), record("p1", day, "E11.9")]
+    ctx = _ctx(date(2024, 1, 1), others)
+    assert pre.resulted_before_admission("p1", admission, ELECTIVE, ctx=ctx) == frozenset()
 
 
 def _visit(day: date, *tests: str, resulted: bool = True) -> SimpleNamespace:

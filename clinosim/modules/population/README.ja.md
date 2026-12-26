@@ -110,7 +110,8 @@ from clinosim.modules.population import (
 ```
 
 simulator が使う submodule の入口 (再 export なし、path で import):
-`aging.advance_population(registry, year, locale, *, window_start,
+`engine.generate_elective_bookings(registry, year, month, master_seed,
+country, ...)` (1 か月分の予定入院。その月より前に予約する)、`aging.advance_population(registry, year, locale, *, window_start,
 rng)`、
 `mortality.draw_community_death` / `annual_death_probability`、
 `vital_status.record_hospital_death` / `sync_profile_death_dates` /
@@ -234,7 +235,8 @@ JP は独自の `lifestyle_distribution` を持つ (Issue #4880: 現在喫煙は
   pipeline の頭。CLI が master seed を供給し、下流の enricher
   各々が master に対して自身のサブ seed を導出する (AD-16)。
   `generate_population` は master `rng` を直接使う。前進ループは
-  `generate_monthly_events` に月ごと、`generate_healthcare_calendar`
+  `generate_monthly_events` に月ごと (`generate_elective_bookings` は
+  master seed から人・疾患・月ごとに自分で導出する)、`generate_healthcare_calendar`
   に年ごと (新生児の残り期間 calendar は人ごと) の RNG を
   `clinosim.seeding.derive_phase_rng` から渡す。
 - **年次の加齢**: `aging.advance_population(registry, year, locale, *,

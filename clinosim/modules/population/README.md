@@ -121,7 +121,9 @@ from clinosim.modules.population import (
 ```
 
 Submodule entry points used by the simulator (imported by path, not
-re-exported): `aging.advance_population(registry, year, locale, *,
+re-exported): `engine.generate_elective_bookings(registry, year, month,
+master_seed, country, ...)`, the scheduled admissions of one month, booked
+ahead of it, `aging.advance_population(registry, year, locale, *,
 window_start, rng)`, `mortality.draw_community_death` /
 `annual_death_probability`, `vital_status.record_hospital_death` /
 `sync_profile_death_dates` / `death_counts_by_place`,
@@ -257,7 +259,8 @@ in `chronic_prevalence` are removed from the locale `demographics.yaml`.
   every downstream enricher derives its own sub-seed against that
   master (AD-16). `generate_population` uses the master `rng`
   directly; the forward loop passes `generate_monthly_events` a
-  per-month RNG and `generate_healthcare_calendar` a per-year RNG
+  per-month RNG (`generate_elective_bookings` derives its own from the master
+  seed per person, disease and month) and `generate_healthcare_calendar` a per-year RNG
   (per-person for a newborn's rest-of-year calendar), all from
   `clinosim.seeding.derive_phase_rng`.
 - **Yearly aging**: `aging.advance_population(registry, year, locale, *,

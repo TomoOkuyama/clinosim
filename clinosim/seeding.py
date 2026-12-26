@@ -216,6 +216,7 @@ PHASE_OUTPATIENT_CAL = 0x504F5054  # "POPT"
 PHASE_ED_VISIT = 0x50454456  # "PEDV"
 PHASE_DEATH_DEFERRAL = 0x50444546  # "PDEF"
 PHASE_ROSTER = 0x50524F53  # "PROS"
+PHASE_ELECTIVE_BOOKING = 0x50424F4B  # "PBOK"
 
 _PHASE_OFFSETS = {
     "life_event": PHASE_LIFE_EVENT,
@@ -225,6 +226,7 @@ _PHASE_OFFSETS = {
     "ed_visit": PHASE_ED_VISIT,
     "death_deferral": PHASE_DEATH_DEFERRAL,
     "roster": PHASE_ROSTER,
+    "elective_booking": PHASE_ELECTIVE_BOOKING,
 }
 
 assert len(set(_PHASE_OFFSETS.values())) == len(_PHASE_OFFSETS), f"phase offset collision: {_PHASE_OFFSETS!r}"
