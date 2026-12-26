@@ -16,13 +16,13 @@ from clinosim.simulator.engine import simulate_forward
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.encounter import EncounterType
 
-# (country, earlier end date, population). The US mid-year cases need 4000 because inpatient stays spanning those
-# dates are rare. Each population is the smallest tried (500, 1000, 2000, 4000) that has an inpatient stay spanning
-# the earlier end date, which the test needs.
+# (country, earlier end date, population). The test needs an inpatient stay spanning the earlier end date. The US
+# cases use 4000 because such stays are rare there, and one or two of them vanish with a small change to the
+# simulator. Each JP population is the smallest tried (500, 1000, 2000, 4000) that has one.
 CASES = [
     ("US", "2025-06-17", 4000),
     ("US", "2025-06-30", 4000),
-    ("US", "2025-12-31", 1000),
+    ("US", "2025-12-31", 4000),
     ("JP", "2025-06-17", 1000),
     ("JP", "2025-12-31", 1000),
 ]
