@@ -64,6 +64,8 @@
     "tests/integration/simulator/test_resume_equivalence.py::test_health_checkup_module_across_a_new_year": 228.5992329579999,
     "tests/integration/simulator/test_resume_equivalence.py::test_reference_case[JP]": 266.1884656720001,
     "tests/integration/simulator/test_resume_equivalence.py::test_reference_case[US]": 169.587153613,
+    "tests/integration/simulator/test_resume_equivalence_births_jp.py::test_births_on_both_sides[JP]": 740.28,
+    "tests/integration/simulator/test_resume_equivalence_births_us.py::test_births_on_both_sides[US]": 561.83,
     "tests/integration/simulator/test_resume_equivalence_chain.py::test_chain_of_three[JP]": 334.07544994599994,
     "tests/integration/simulator/test_resume_equivalence_chain.py::test_chain_of_three[US]": 166.90183196500016,
     "tests/integration/simulator/test_resume_equivalence_chain.py::test_resume_keeps_the_vaccination_history[JP]": 138.29949509299968,
