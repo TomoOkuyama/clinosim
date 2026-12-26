@@ -256,6 +256,8 @@ def group_lab_orders(
     """
     panels = load_panel_definitions()
 
+    # The panel each order was placed as part of ("" for a stand-alone order).
+    panel_of_idx: dict[int, str] = {}
     # Build: bucket -> lab_name -> [order-list idx]. Same analyte drawn
     # multiple times in a day (e.g. serial Cr) accumulates multiple idxs; the
     # first unconsumed idx per panel-component is used (see consume loop
@@ -301,6 +303,7 @@ def group_lab_orders(
         # Issue #3958: the Encounter of the order, by its effective time (ED = 0).
         key = (when, 0 if time_in_ed_window(ed_window, effective_raw) else 1)
         by_bucket[key][lab_name].append(idx)
+        panel_of_idx[idx] = str(_o(order, "panel_key", "") or "")
         effective_by_idx[idx] = dt_full
         # Track max full datetime per bucket. String compare is safe here since
         # `dt_full` is a normalized ISO-8601 form (both dataclass str() and
@@ -322,7 +325,10 @@ def group_lab_orders(
             obs_idxs: list[int] = []
             for comp in components:
                 idxs = by_bucket[bucket_key].get(comp, [])
-                for _idx in idxs:
+                # Another panel's order last, so an analyte two panels share
+                # (bicarbonate: blood gas and metabolic panel) is not crossed
+                # between their reports and each report rests on its own request.
+                for _idx in sorted(idxs, key=lambda i: panel_of_idx[i] != panel_name and panel_of_idx[i] in panels):
                     if _idx in consumed:
                         continue
                     obs_idxs.append(_idx)

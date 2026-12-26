@@ -62,6 +62,8 @@ module から直接 import する (Issue #545 rename)。
     `_JST_TZ_SUFFIX = "+09:00"` / `_UTC_TZ_SUFFIX = "Z"`。出力する
     タイムスタンプは秒未満を切り捨てる (`truncate_fraction`、丸めない、
     Issue #3698)。
+  - `text_notation.py` — 用量テキストと測定値の保留理由のカルテ表記
+    (`reference_data/emitted-text-notation.yaml`)。
   - `localization.py` — EN / JA テキスト localisation dispatch
     (`localize_drug_name`、`localize_fixed_label`、`code_lookup`、
     および free-text 翻訳器の再 export。翻訳器本体と

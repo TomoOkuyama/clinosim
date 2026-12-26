@@ -34,7 +34,11 @@ def test_held_dose_states_its_reason_in_the_cohort_language(country: str) -> Non
 
 
 def test_held_dose_without_table_text_keeps_the_measured_value_and_never_a_slug() -> None:
-    assert _ma("JP", hold_reason="K 6.1 mmol/L")["statusReason"] == [{"text": "K 6.1 mmol/L"}]
+    assert _ma("US", hold_reason="K 6.1 mmol/L")["statusReason"] == [{"text": "K 6.1 mmol/L"}]
+    # Japanese output words the measured value (Issue #4765).
+    assert _ma("JP", hold_reason="K 6.1 mmol/L")["statusReason"] == [
+        {"text": "血清カリウム値による投与見合わせ (直近 K 6.1 mmol/L)"}
+    ]
 
 
 def test_a_reason_with_english_text_only_falls_back_to_english(monkeypatch: pytest.MonkeyPatch) -> None:

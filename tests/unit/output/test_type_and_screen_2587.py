@@ -49,6 +49,8 @@ def test_a_typed_stay_bases_its_blood_group_results_on_the_order() -> None:
     report = next(r for r in out if r["resourceType"] == "DiagnosticReport")
     assert report["code"]["coding"][0]["code"] == "34532-2" and report["basedOn"] == [{"reference": sr}]
     assert len(report["result"]) == 3
+    # Issue #4764: the report states a conclusion, one line per result.
+    assert len(report["conclusion"].splitlines()) == 3
 
 
 def test_a_typing_from_history_is_not_a_new_laboratory_result() -> None:

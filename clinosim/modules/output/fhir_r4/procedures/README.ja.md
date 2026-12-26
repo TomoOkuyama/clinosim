@@ -17,7 +17,9 @@ FHIR taxonomy が Immunization を Procedure ファミリに配置している
 
 - **In scope**: `_build_procedure` (Procedure root builder — 手術
   / bedside / rehab dispatch、US は CPT、JP は厚労省 診療報酬 K-code
-  (`k-codes`)。registry wrapper `_bb_procedures` は
+  (`k-codes`)。部位の記録がない Procedure には `bodySite` を付けず、左右だけは
+  出さない。`category` は記録の `category_code`、なければ
+  `reference_data/procedure-category.yaml` が `procedure_type` に与える区分。registry wrapper `_bb_procedures` は
   [`../lib/inline_bb.py`](../lib/inline_bb.py));
   `procedure_type` が phrase に一致したときに `_build_procedure` が
   付与する副 SNOMED coding (これとは別に CIF の `target_vessel` (SNOMED CT の血管) と

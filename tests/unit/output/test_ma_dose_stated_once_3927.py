@@ -30,7 +30,7 @@ def _text(mar_dose: str, qty: float, unit: str, country: str = "US", route: str 
     [
         ("2.0ug/kg/min DRIP", 2.0, "ug/kg/min", "US", "2.0ug/kg/min DRIP"),
         ("1.0% ONCE", 1.0, "%", "US", "1.0% ONCE"),
-        ("18.0U/kg/h 持続", 18.0, "U/kg/h", "JP", "18.0U/kg/h 持続"),
+        ("18.0U/kg/h 持続", 18.0, "U/kg/h", "JP", "18単位/kg/h 持続"),
         ("2ug/kg/min DRIP", 2.0, "ug/kg/min", "US", "2ug/kg/min DRIP"),
         ("0.5ug/kg/min DRIP", 0.5, "ug/kg/min", "US", "0.5ug/kg/min DRIP"),
     ],
@@ -38,7 +38,7 @@ def _text(mar_dose: str, qty: float, unit: str, country: str = "US", route: str 
 def test_dose_not_repeated(mar_dose: str, qty: float, unit: str, country: str, expected: str) -> None:
     text = _text(mar_dose, qty, unit, country)
     assert re.sub(r"\s+", "", text) == re.sub(r"\s+", "", expected), text
-    nums = re.findall(r"\d+(?:\.\d+)?\s*(?:ug|U|%)", text)
+    nums = re.findall(r"\d+(?:\.\d+)?\s*(?:ug|U|単位|%)", text)
     assert len(nums) == 1, text
 
 

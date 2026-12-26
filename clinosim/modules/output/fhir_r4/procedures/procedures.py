@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from datetime import datetime
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from clinosim.codes import display as registry_display
@@ -19,6 +21,7 @@ from clinosim.codes import (
 from clinosim.codes.procedures import catalog_procedure_types, procedure_type_display
 from clinosim.codes.snomed import snomed_for, snomed_for_phrase
 from clinosim.countries import lang_for
+from clinosim.datafiles import load_data_yaml
 from clinosim.locale.free_text import localize_procedure_name
 from clinosim.locale.i18n import t
 from clinosim.locale.icd10_form import icd10_emit_code
@@ -52,6 +55,9 @@ from clinosim.modules.output.fhir_r4.procedures.implant_device import implant_de
 # string-parsing the (now opaque) id.
 PROCEDURE_KEY_SYSTEM = structural_key_system("procedure-key")
 
+_CATEGORY_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "procedure-category.yaml"
+_CODE_FIELDS = ("procedure_code", "procedure_code_us", "procedure_code_jp")
+
 # Issue #1766: a few call sites set ``ProcedureRecord.procedure_type`` to a
 # snake_case classifier key (``chemotherapy_administration``,
 # ``hearing_screen_aabr``, ``metabolic_screen_tandem_ms``,
@@ -64,6 +70,28 @@ PROCEDURE_KEY_SYSTEM = structural_key_system("procedure-key")
 # reaches ``coding[].display``. Specific acronyms (AABR, MS) retain
 # upper-case; everything else is simple ``.replace("_", " ").capitalize()``.
 _PROCEDURE_TYPE_ACRONYMS = ("aabr", "crp", "mri", "ms", "cpap", "ecg", "ekg", "us")
+
+
+@lru_cache(maxsize=1)
+def _category_table() -> dict[str, Any]:
+    """``reference_data/procedure-category.yaml``, keyed by CIF ``procedure_type``."""
+    return dict(load_data_yaml(_CATEGORY_FILE).get("procedures") or {})
+
+
+def procedure_category_code(proc: dict) -> str:
+    """The SNOMED CT category of a CIF procedure: the record's own ``category_code``,
+    else the category of its type (of its code, for a type listed ``by_code``);
+    "" when neither says."""
+    recorded = str(proc.get("category_code", "") or "")
+    if recorded:
+        return recorded
+    row = _category_table().get(str(proc.get("procedure_type", "") or "")) or {}
+    by_code = row.get("by_code") or {}
+    key = next(
+        (by_code[c] for c in (str(proc.get(f, "") or "") for f in _CODE_FIELDS) if c in by_code),
+        row.get("category") or "",
+    )
+    return (snomed_for("procedure_category", key) or "") if key else ""
 
 
 def _catalog_types() -> frozenset[str]:
@@ -321,7 +349,7 @@ def _build_procedure(
     }
 
     # category (SNOMED)
-    category_code = proc.get("category_code", "")
+    category_code = procedure_category_code(proc)
     if category_code:
         resource["category"] = dual_slot_concept("snomed-ct", category_code, lang)
 
@@ -436,23 +464,24 @@ def _build_procedure(
             record, country, encounter_id=enc_id, indication_code=_indication, problem_codes=problem_codes
         )
 
-    # bodySite (SNOMED)
+    # bodySite (SNOMED): only a site the record states; a procedure without one
+    # has no bodySite (no placeholder text).
+    body_sites: list[dict[str, Any]] = []
     body_site_code = proc.get("body_site_code", "")
     if body_site_code:
-        resource["bodySite"] = [dual_slot_concept("snomed-ct", body_site_code, lang)]
-    # CY7-18 (Chain-7): bodySite text-only fallback when the CIF record
-    # doesn't carry a SNOMED site code (bedside procedures often don't).
-    if not resource.get("bodySite"):
-        resource["bodySite"] = [{"text": t("fhir_text.body_site_unspecified", lang_for(country))}]
+        body_sites.append(dual_slot_concept("snomed-ct", body_site_code, lang))
 
     # Issue #3549: the treated vessel and the side are further bodySite
     # entries (the side as the SNOMED CT laterality qualifier concept), and
     # the arterial access site, which Procedure has no element for, a note.
+    # A side with no site to qualify is not stated.
     if proc.get("target_vessel"):
-        resource["bodySite"].append(dual_slot_concept("snomed-ct", str(proc["target_vessel"]), lang))
+        body_sites.append(dual_slot_concept("snomed-ct", str(proc["target_vessel"]), lang))
     side_code = snomed_for("laterality", str(proc.get("laterality", "") or ""))
-    if side_code:
-        resource["bodySite"].append(dual_slot_concept("snomed-ct", side_code, lang))
+    if side_code and body_sites:
+        body_sites.append(dual_slot_concept("snomed-ct", side_code, lang))
+    if body_sites:
+        resource["bodySite"] = body_sites
     access_code = str(proc.get("access_site", "") or "")
     if access_code:
         access = narrative_label(

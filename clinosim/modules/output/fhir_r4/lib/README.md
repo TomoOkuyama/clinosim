@@ -67,6 +67,8 @@ rename).
     `_JST_TZ_SUFFIX = "+09:00"` / `_UTC_TZ_SUFFIX = "Z"`. Emitted
     timestamps are truncated to whole seconds (`truncate_fraction`, never
     rounded; Issue #3698).
+  - `text_notation.py` — chart notation of dose text and measured hold
+    reasons, from `reference_data/emitted-text-notation.yaml`.
   - `localization.py` — EN / JA text localisation dispatch
     (`localize_drug_name`, `localize_fixed_label`, `code_lookup`,
     and re-exports of the free-text translator, which now lives in

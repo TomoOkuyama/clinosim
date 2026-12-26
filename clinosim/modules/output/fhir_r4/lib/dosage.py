@@ -27,6 +27,7 @@ from clinosim.modules.output.fhir_r4.lib.localization import (
     localize_dosage_terms,
     localize_dose_text,
 )
+from clinosim.modules.output.fhir_r4.lib.text_notation import dose_text_notation
 from clinosim.timeutil import parse_iso_datetime
 
 __all__ = [
@@ -709,7 +710,7 @@ def build_dosage_instruction(
     # when structured fields are absent.
     if dose_qty is None and not freq and not route:
         if authored_text:
-            return {"text": authored_text}
+            return {"text": dose_text_notation(authored_text, country)}
         return None
 
     dosage: dict[str, Any] = {}
@@ -860,6 +861,8 @@ def build_dosage_instruction(
         frequency=str(order.get("frequency") or ""),
     )
     apply_timed_infusion(dosage, order)
+    if dosage.get("text"):
+        dosage["text"] = dose_text_notation(dosage["text"], country)
 
     return dosage if dosage else None
 

@@ -68,6 +68,8 @@ from clinosim.modules.output.fhir_r4.lib.localization import (
     split_rate_adjustment_suffix,
 )
 from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
+from clinosim.modules.output.fhir_r4.lib.text_notation import dose_text_notation, measured_hold_reason
+from clinosim.timeutil import parse_iso_datetime
 from clinosim.types.encounter import ACUTE_COURSE, ACUTE_COURSE_MAX_DAYS
 
 # HL7 CodeSystem URIs for MedicationRequest classification (both callers
@@ -373,12 +375,22 @@ OUTPATIENT_RX_ID_PREFIX = "rxopd-"
 _SUPPLY_DURATION_CODE = "d"
 
 
+def _order_end(order: dict) -> str:
+    """When the order stops, as a FHIR dateTime: the earlier of its
+    ``end_datetime`` and ``administer_until`` (a phase replaced by the next one
+    stops there); "" when it has neither."""
+    from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
+
+    stamps = [to_fhir_datetime(order.get(key)) for key in ("end_datetime", "administer_until") if order.get(key)]
+    return min((x for x in stamps if x), key=lambda x: parse_iso_datetime(x) or datetime.max, default="")
+
+
 def _apply_order_end(resource: dict[str, Any], order: dict, authored: str) -> None:
     """Bound the dosage timing by the order's end (Issue #2606): an inpatient
     order closed at discharge states when it ran."""
     from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 
-    end_iso = to_fhir_datetime(order.get("end_datetime"))
+    end_iso = _order_end(order)
     if not end_iso:
         return
     # Issue #3002: the maintenance order written with a loading dose runs
@@ -1039,10 +1051,8 @@ def _build_mr_dispense_request(
     acute / 0 inpatient-ED), and `expectedSupplyDuration` for home-
     med / outpatient Rx windows (Issue #1175 JP-CLINS eCS fix).
     """
-    from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
-
     # Issue #2606: inpatient orders now carry a CIF end; emit it as a FHIR dateTime.
-    _end = to_fhir_datetime(order.get("end_datetime")) if order.get("end_datetime") else ""
+    _end = _order_end(order)
     disp: dict[str, Any] = {}
     if authored and _end:
         disp["validityPeriod"] = {"start": str(authored), "end": str(_end)}
@@ -1525,6 +1535,8 @@ def _build_discharge_rx_dosage(
     from clinosim.modules.output.fhir_r4.lib.dosage import augment_iv_dosage_with_rate as _augment_iv
 
     _augment_iv(dosage, dose_text=dose or "", route=route, display_name=drug_name or "")
+    if dosage.get("text"):
+        dosage["text"] = dose_text_notation(dosage["text"], country)
     return dosage
 
 
@@ -1796,7 +1808,7 @@ def _build_ma_dosage_block(
         dose_text = f"{dose_text} ({rate_note_localized})".strip() if dose_text.strip() else rate_note_localized
     # Issue #472: localize at the assignment only — `dose_text` itself stays English
     # because the continuous-infusion detection below (is_continuous_infusion) matches English markers.
-    dosage: dict[str, Any] = {"text": localize_dose_text(dose_text, lang_for(country))}
+    dosage: dict[str, Any] = {"text": dose_text_notation(localize_dose_text(dose_text, lang_for(country)), country)}
     from clinosim.modules.output.fhir_r4.lib.dosage import is_rate_unit
 
     if parsed.get("dose_quantity") is not None and is_rate_unit(str(parsed.get("dose_unit") or "")):
@@ -1854,13 +1866,14 @@ def _ma_status_reason(mar: dict, country: str) -> str:
     a held dose with no recorded reason). A held dose states its ``hold_reason``
     through the hold-reason table (a measured value such as "K 6.1 mmol/L", or
     a reason without a table entry, displays as stored: code-mapping spec
-    section 6 rule 6); a refused dose states its ``refusal_reason`` when the
+    section 6 rule 6; a measured value is then worded by
+    ``measured_hold_reason``); a refused dose states its ``refusal_reason`` when the
     CIF has one, else that the patient refused (Issue #4761)."""
     status = mar.get("status", "")
     lang = lang_for(country)
     if status == "held":
         reason = str(mar.get("hold_reason") or "")
-        return hold_reason_display(reason, lang) if reason else ""
+        return measured_hold_reason(hold_reason_display(reason, lang), country) if reason else ""
     if status == "refused":
         reason = str(mar.get("refusal_reason") or "")
         return hold_reason_display(reason, lang) if reason else t("medication_administration_fhir.refused_dose", lang)

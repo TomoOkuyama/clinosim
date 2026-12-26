@@ -24,7 +24,10 @@ FHIR resource-family taxonomy.
   [`../lib/inline_bb.py`](../lib/inline_bb.py));
   the extra `bodySite` entries `_build_procedure` adds from the CIF
   `target_vessel` (SNOMED CT vessel) and `laterality` (SNOMED CT
-  laterality qualifier) and the `note` for the `access_site` (Issue #3549);
+  laterality qualifier) and the `note` for the `access_site` (Issue #3549).
+  A procedure with no recorded site has no `bodySite`, and a side alone is not
+  stated. `category` is the record's `category_code`, else the one
+  `reference_data/procedure-category.yaml` gives its `procedure_type`;
   the secondary SNOMED coding `_build_procedure` attaches when
   `procedure_type` matches a phrase (`clinosim.codes.snomed.snomed_for_phrase`
   over `codes/data/procedure-phrase-to-snomed.yaml`, Issue #2363 —
