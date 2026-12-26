@@ -35,11 +35,6 @@
 #     referred to a regional hospital. It is a tiny clinic: only internal medicine, emergency and primary
 #     care; surgical and orthopedic cases are referred to a larger hospital.
 
-metadata:
-  kind: reference
-  sources:
-    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
-
 # Size label (small / medium / large) used to size the generated staff roster and organisation records (Issue #2128).
 hospital_scale: small
 
