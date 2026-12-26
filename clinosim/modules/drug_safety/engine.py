@@ -296,18 +296,18 @@ def limit_triple_antithrombotic(items: list[dict], home_medications: list[str]) 
         item["duration_days"] = int(plan.get("aspirin_days", 7))
 
 
-def aspirin_beside_doac(name: str, others: list[str]) -> SafetyVerdict | None:
-    """Issue #4765: the ``doac-plus-aspirin`` verdict of ``name`` beside ``others``
-    (the rest of a prescription and the home medications), None when ``name``
-    is not an aspirin that meets a DOAC there, or when a P2Y12 inhibitor is
-    among them: the pair then belongs to the antithrombotic plan after ACS or
-    PCI (``limit_triple_antithrombotic``). The discharge prescription and the
-    yearly home medications read it; each decides which aspirin it applies to."""
-    names = [n for n in [name, *others] if n]
-    if any("antiplatelet.p2y12" in resolve_classes(n) for n in names):
+def aspirin_beside_doac(name: str, taken: list[str], home: list[str] | None = None) -> SafetyVerdict | None:
+    """Issue #4765: the ``doac-plus-aspirin`` verdict of ``name`` beside a DOAC in
+    ``taken`` (a prescription, or the drugs a person takes), None when ``name``
+    is not an aspirin that meets one there, or when a P2Y12 inhibitor is in
+    ``taken`` or ``home``: the pair then belongs to the antithrombotic plan
+    after ACS or PCI (``limit_triple_antithrombotic``). The discharge
+    prescription and the yearly home medications read it; each decides which
+    aspirin it applies to."""
+    if any("antiplatelet.p2y12" in resolve_classes(n) for n in [name, *taken, *(home or [])] if n):
         return None
-    for other in names[1:]:
-        if "anticoagulant.doac" not in resolve_classes(other):
+    for other in taken:
+        if not other or "anticoagulant.doac" not in resolve_classes(other):
             continue
         verdict = check_pair(name, other)
         if verdict.rule_id == "doac-plus-aspirin":
