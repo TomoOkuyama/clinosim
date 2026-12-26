@@ -16,7 +16,8 @@ from clinosim.types.config import ForcedScenario, SimulatorConfig
 
 pytestmark = pytest.mark.integration
 
-_SEED = 42
+# a seed whose JP stays include discharges on a schedule day after the session time
+_SEED = 2
 _LONGEST = timedelta(minutes=300)
 
 
