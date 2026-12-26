@@ -49,6 +49,7 @@ class FhirR4Adapter:
             narrative_version=ctx.narrative_version,
             patients=ctx.patients,
             on_resource=ctx.on_resource,
+            on_written=ctx.on_written,
         )
 
 

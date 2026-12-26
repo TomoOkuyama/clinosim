@@ -13,7 +13,7 @@ from clinosim.simulator import cli
 from clinosim.simulator import cli_simulate as delta_cli
 from clinosim.simulator.state.checkpoint import StateError
 from clinosim.simulator.state.engine_state import check_restorable
-from clinosim.simulator.state.ledger import LEDGER_FILE, open_ledger
+from clinosim.simulator.state.ledger import LEDGER_FILE, open_ledger, resource_hash
 
 FIRST_END = "2025-02-28"
 RESUME_END = "2025-03-31"
@@ -71,6 +71,23 @@ def test_first_run_creates_ledger(first_home: Path) -> None:
     assert (first / "fhir_r4" / "manifest.json").is_file()
     assert "incremental" not in json.loads((first / "fhir_r4" / "manifest.json").read_text(encoding="utf-8"))
     assert (first / "csv").is_dir()
+
+
+@pytest.mark.parametrize("country", ["US", "JP"])
+def test_first_run_ledger_holds_the_digest_of_every_line(
+    country: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The digests stored while the resources are written are those of the lines of the output (Issue #5156)."""
+    home = tmp_path / "H"
+    args = ["--country", country, "-p", "60", "-s", "42", "--start", "2025-01-01", "--end", FIRST_END]
+    _main(monkeypatch, *args, "--format", "fhir-r4", "--save-state", str(home))
+    lines = {}
+    for path in (home / "deltas" / FIRST_END / "fhir_r4").glob("*.ndjson"):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            resource = json.loads(line)
+            lines[(path.stem, resource["id"])] = resource_hash(resource)
+    with open_ledger(home / "state") as ledger:
+        assert {(rtype, rid): digest for rtype, rid, _patient, digest in ledger.fhir_rows()} == lines
 
 
 def test_resume_writes_delta_files(first_home: Path, home: Path, monkeypatch: pytest.MonkeyPatch, capsys) -> None:

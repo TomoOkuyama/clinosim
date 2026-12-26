@@ -168,6 +168,7 @@ def convert_cif_to_fhir(
     narrative_version: str = "current",
     patients: Collection[str] | None = None,
     on_resource: Callable[[str, str, str], None] | None = None,
+    on_written: Callable[[str, str, dict], None] | None = None,
 ) -> None:
     """Read CIF structural data and write FHIR R4 Bulk Data Export NDJSON files.
 
@@ -193,6 +194,8 @@ def convert_cif_to_fhir(
             records refer to); None exports everyone.
         on_resource: called once per written resource with (resourceType, id,
             patient id of the record that emitted it; "" for the facility).
+        on_written: called once per written resource with (resourceType, id,
+            the resource as it is written), after ``on_resource``.
     """
     os.makedirs(output_dir, exist_ok=True)
 
@@ -272,6 +275,8 @@ def convert_cif_to_fhir(
         used_codes.observe(resource)
         if with_narrative:
             add_generated_narrative(resource)
+        if rid and on_written is not None:
+            on_written(rt, rid, resource)
         if rt not in writers:
             path = os.path.join(output_dir, f"{rt}.ndjson")
             writers[rt] = open(path, "w", encoding="utf-8")
