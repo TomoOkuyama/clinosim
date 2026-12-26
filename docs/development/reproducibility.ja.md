@@ -1,8 +1,9 @@
 # 再現性
 
-clinosim は所与の `(seed, config, country, start, end, population)`
-タプルに対して **byte-identical 出力** を MINOR release line 内で保証
-します — 壁時計 / git 依存メタデータ (`fhir_r4/manifest.json` /
+clinosim は **同じバージョンと同じオプションから同じデータ** を出力することを保証します。
+clinosim のバージョンと `(seed, config, country, start, end, population)`
+タプルが同じなら **byte-identical 出力** です。別のバージョン (PATCH リリースを含む) は
+別のデータを出力することがあります ([バージョニング](../getting-started/versioning.ja.md))。壁時計 / git 依存メタデータ (`fhir_r4/manifest.json` /
 `fhir_r4/_generator_metadata.json` / `cif/metadata.json` /
 narrative-pass `manifest.json`) は差分あり想定、
 それ以外は完全一致でなければなりません。

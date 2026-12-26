@@ -10,6 +10,12 @@ narrative text) for standard clinical documents, and the
 specialised `DocumentReference` builder for JP-eCheckup 事業者健診
 reports.
 
+A `DocumentReference` whose text a language model wrote (`clinosim narrate`
+with an LLM provider) carries `meta.tag`
+`urn:clinosim:narrative-generator|llm-<provider>` (Issue #4807). Template
+text, an LLM run's fallback included, carries none. `_generator_metadata.json`
+names the exported narrative version, its provider and models under `narrative`.
+
 Composition dispatch is **format-type driven**: only
 `ClinicalDocument` records with `format_type == "composition"` emit
 Compositions; the rest emit `DocumentReference`. JP-CLINS

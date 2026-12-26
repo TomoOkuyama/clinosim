@@ -297,6 +297,8 @@ clinosim dataset build jp-100 --output ./jp-100
 
 `-o, --output DIR` is required, and the directory is overwritten if it exists.
 
+`--allow-legacy` (JP presets, test harnesses only) builds without the JP-CLINS package, with legacy 5-digit JLAC10 codes that are not JP-CLINS compliant; do not use it to make data.
+
 ## `clinosim eval` — public 3-axis evaluation
 
 Score any generated cohort on structural / clinical / locale axes.

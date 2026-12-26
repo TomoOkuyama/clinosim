@@ -1,8 +1,10 @@
 # Reproducibility
 
-clinosim guarantees **byte-identical output** for a given
-`(seed, config, country, start, end, population)` tuple within a MINOR
-release line — wall-clock / git-dependent metadata (`fhir_r4/manifest.json`,
+clinosim guarantees that the **same version and the same options give the
+same data**: byte-identical output for a given clinosim version and
+`(seed, config, country, start, end, population)` tuple. Another version,
+a patch release included, may give other data
+([versioning](../getting-started/versioning.md)). Wall-clock / git-dependent metadata (`fhir_r4/manifest.json`,
 `fhir_r4/_generator_metadata.json`, `cif/metadata.json`, narrative-pass
 `manifest.json`) is expected to differ, everything else must match.
 

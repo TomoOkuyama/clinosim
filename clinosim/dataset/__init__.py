@@ -151,6 +151,13 @@ def add_dataset_subparser(sub: argparse._SubParsersAction) -> None:
         required=True,
         help="Output directory; overwritten if it exists.",
     )
+    build.add_argument(
+        "--allow-legacy",
+        action="store_true",
+        help="(JP presets, test harnesses only) Build without the JP-CLINS package, with legacy 5-digit JLAC10 "
+        "codes that are not JP-CLINS compliant. Without this flag such a build stops; fetch the package with "
+        "`clinosim terminology fetch --country jp`.",
+    )
 
 
 def dispatch_dataset(args: argparse.Namespace) -> int:
@@ -178,6 +185,8 @@ def dispatch_dataset(args: argparse.Namespace) -> int:
         # Rebuild the argv `clinosim simulate` would see, then reuse the main
         # CLI dispatcher so the simulate code path stays single-sourced.
         gen_argv = preset.as_simulate_args(args.output)
+        if args.allow_legacy:
+            gen_argv.append("--allow-legacy")
         print(
             f"clinosim dataset build: {preset.name} — "
             f"country={preset.country} population={preset.population} "
