@@ -217,9 +217,9 @@ facility/          └── (no other module)
 family_history/    └── (no other module)
                        L0: age_bands, countries, datafiles, determinism, seeding, types
 hai/               └── modules: antibiotic, observation, physiology; lazy: clinical_course, device
-                       L0: codes, datafiles, determinism, locale, seeding, types; also: audit, fired_counters
+                       L0: codes, datafiles, determinism, locale, seeding, types; also: audit, fired_counters, next_change
 health_checkup/    └── modules: document, observation, physiology; lazy: order, patient, population
-                       L0: age_bands, codes, countries, datafiles, determinism, locale, seeding, types
+                       L0: age_bands, codes, countries, datafiles, determinism, locale, seeding, types; also: next_change
 healthcare_system/ └── (no other module)
                        L0: country_profile, types
 identity/          └── (no other module)
@@ -227,7 +227,7 @@ identity/          └── (no other module)
 imaging/           └── modules: output; lazy: clinical_course, disease, document
                        L0: codes, datafiles, determinism, locale, reference_data, seeding, types; also: audit
 immunization/      └── modules: pediatric; lazy: document, encounter, observation, physiology, population, staff
-                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, seeding, types
+                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, seeding, types; also: next_change
 llm_service/       └── lazy: document
                        L0: codes, datafiles, types
 longitudinal/      └── lazy: drug_safety, observation, patient, physiology, population, renal
@@ -243,9 +243,9 @@ nursing/           └── lazy: staff
 observation/       └── modules: disease, order, physiology; lazy: clinical_course
                        L0: age_bands, codes, countries, datafiles, determinism, locale, seeding, timeutil, types; also: fired_counters
 order/             └── modules: disease, drug_safety, facility, imaging, observation, output, renal, staff; lazy: population
-                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, timeutil, types; also: audit, fired_counters
+                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, timeutil, types; also: audit, fired_counters, next_change
 output/            └── modules: allergy, clinical_course, code_status, diagnosis, disease, document, identity, imaging, immunization, newborn, observation, order, patient, pediatric, population, sdoh, staff, triage; lazy: encounter, family_history
-                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, log, reference_data, timeutil, types; also: fired_counters
+                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, log, reference_data, timeutil, types; also: fired_counters, next_change
 patient/           └── modules: population; lazy: disease, drug_safety, longitudinal, observation
                        L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, seeding, timeutil, types; also: fired_counters
 pediatric/         └── lazy: immunization, physiology, population
@@ -253,7 +253,7 @@ pediatric/         └── lazy: immunization, physiology, population
 physiology/        └── modules: observation, order; lazy: longitudinal
                        L0: codes, countries, country_profile, datafiles, determinism, types; also: fired_counters
 population/        └── modules: allergy, disease, encounter, immunization; lazy: identity, longitudinal, pediatric
-                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, log, seeding, types; also: fired_counters
+                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, log, seeding, types; also: fired_counters, next_change
 procedure/         └── modules: disease, encounter; lazy: document, imaging
                        L0: codes, countries, datafiles, determinism, locale, types; also: fired_counters
 prophylaxis/       └── modules: order; lazy: drug_safety, population, renal
