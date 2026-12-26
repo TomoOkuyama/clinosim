@@ -8,11 +8,13 @@
       "ctx.vitals.shift",
       "ctx.icu_transferred_day",
       "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.desaturation",
       "ctx.medications.shift.not_given",
       "ctx.intake_output_records.previous_day",
       "ctx.devices.shift",
       "ctx.orders.diet.shift",
       "ctx.adl_assessments.shift",
+      "ctx.procedures.surgical_site",
       "ctx.medications.today",
       "ctx.day_index"
     ],
@@ -25,6 +27,6 @@
       "shift": "night"
     },
     "sections": {},
-    "text": "[Nursing Shift Note - night shift] Day 5\nRecorded by: Stacy French\nPatient status: BP 77/56, HR 112, SpO2 100%, T 37.2°C.\nMeds administered: Heparin, Norepinephrine 0.05ug/kg/min IV drip, Dobutamine 2ug/kg/min IV drip.\nIn the ICU (transferred on hospital day 1).\nchest pain reported, NRS peak 4, latest 0.\nNitroglycerin dose held: on vasopressor or inotrope infusion.\nPrevious day (6/18) fluid balance: intake 1136 mL, output 972 mL (urine 50 mL), net +164 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nDiet: Soft diet, feeding needs partial help, oral intake the previous day 536 mL.\nADL: Barthel Index 50/100 (moderate assistance); mobility uses a wheelchair, toileting needs partial help. Assistance provided as needed."
+    "text": "[Nursing Shift Note - night shift] Day 5\nRecorded by: Stacy French\nPatient status: BP 60/44, HR 121, SpO2 95%, T 36.8°C.\nMeds administered: Heparin, Norepinephrine 0.05ug/kg/min IV drip, Dobutamine 2ug/kg/min IV drip.\nIn the ICU (transferred on hospital day 1).\nchest pain reported, NRS peak 5, latest 1.\nSpO2 fell to 93% at 05:57; no oxygen given, observation continued.\nNitroglycerin dose held: on vasopressor or inotrope infusion.\nPrevious day (6/18) fluid balance: intake 973 mL, output 910 mL (urine 156 mL), net +63 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nDiet: Soft diet, feeding needs partial help, oral intake the previous day 373 mL.\nADL: Barthel Index 45/100 (moderate assistance); mobility uses a wheelchair, toileting needs partial help. Assistance provided as needed.\nPost-operative day 3 (Coronary artery bypass graft using an arterial graft). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
   }
 }
