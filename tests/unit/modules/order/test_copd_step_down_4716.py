@@ -17,6 +17,8 @@ from clinosim.modules.order.antibiotic_step_down import (
     step_down_courses,
     step_down_orders,
 )
+from clinosim.simulator.engine import run_forced
+from clinosim.types.config import ForcedScenario, SimulatorConfig
 from clinosim.types.encounter import Order, OrderStatus, OrderType, VitalSignRecord
 
 pytestmark = pytest.mark.unit
@@ -84,3 +86,26 @@ def test_the_limits_are_the_strict_ones_of_the_review(kw: dict) -> None:
         "copd_oral_switch", [VitalSignRecord(timestamp=at, **{**base, **kw})], _DAY3, oral_intake=True
     )
     assert not antibiotic_step_down_rules().criteria["copd_oral_switch"].room_air
+
+
+def test_the_oral_days_given_and_prescribed_add_up_to_the_course() -> None:
+    """The dose given on the discharge day counts: the prescription holds only the days left after it."""
+    dataset = run_forced(
+        ForcedScenario(disease_id="copd_exacerbation", country="JP", count=60, archetype="dip_then_recovery"),
+        SimulatorConfig(country="JP", random_seed=42),
+    )
+    checked = 0
+    for record in dataset.patients:
+        oral = {o.order_id for o in record.orders if o.order_id.endswith("-STEPDOWN")}
+        resumed = any("-RESUMED-" in o.order_id for o in record.orders)
+        if not oral or resumed or record.discharge_prescription is None:
+            continue
+        days = {m.scheduled_datetime.date() for m in record.medication_administrations if m.order_id in oral}
+        prescribed = sum(
+            item["duration_days"]
+            for item in record.discharge_prescription.items
+            if item.get("drug_id") == "amoxicillin_clavulanate"
+        )
+        assert len(days) + prescribed == 5, record.patient.patient_id
+        checked += 1
+    assert checked

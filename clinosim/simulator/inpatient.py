@@ -1555,6 +1555,8 @@ def _record_discharge(
             planned_discharge, admission_time + timedelta(days=int(admission.los_cfg.get("min", 0)))
         )
 
+    from clinosim.simulator.medication_pipeline import doses_before_discharge, missed_single_doses
+
     discharge_rx = _finalize_discharge(
         patient=patient,
         disease_id=disease_id,
@@ -1577,14 +1579,14 @@ def _record_discharge(
         discharge_barthel=all_adl[-1].barthel_score if all_adl else None,
         discharge_time=planned_discharge,
         lab_results=all_lab_results,
-        administrations=all_mars,
+        # Issue #4716: with the doses of the discharge day, so a course begun in hospital is not prescribed
+        # again for a day it was already given on.
+        administrations=all_mars + doses_before_discharge(loop_result.discharge_day_mars, planned_discharge),
         bleed_hold=loop_result.bleed_hold,
     )
 
     # Issue #4430: the doses of the discharge day up to the discharge (the day
     # loop charted that calendar day whole; none after a death).
-    from clinosim.simulator.medication_pipeline import doses_before_discharge, missed_single_doses
-
     all_mars = all_mars + doses_before_discharge(loop_result.discharge_day_mars, planned_discharge)
     # Issue #3043: a one-time order the daily MAR never reached is still given
     # before discharge.
