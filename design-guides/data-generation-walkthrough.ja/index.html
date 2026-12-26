@@ -3986,7 +3986,7 @@
    (JP 150、US 380)で、集団の増減に追従する。</li>
 <li><strong>Dispatch</strong>: その月の日付のキュー済みイベントを日付順に simulate する(同日は入院が先)。
    dispatch は新たなイベントを積む: index 入院と再入院は退院後フォローアップを、index 入院は
-   発火した再入院 (と、条件を満たす自宅退院後の外来リハビリセッション) を、予定入院はその前の術前外来を積み、<strong>分娩は新生児を登録</strong>する。新生児は出生入院の退院翌日に集団へ加わり
+   発火した再入院 (と、条件を満たす自宅退院後の外来リハビリセッション) を、予定入院は 2 か月先に予約してその術前外来を受診日に積み、<strong>分娩は新生児を登録</strong>する。新生児は出生入院の退院翌日に集団へ加わり
    (<code>PersonRecord.enrolled_from</code>)、その年の残りのカレンダーを得る。</li>
 </ol>
 <p><strong>ライフサイクル.</strong> 死亡はすべて — 院内(入院の dispatch 時に記録)も地域も —
@@ -4084,9 +4084,9 @@ hospital encounter に変換される。これにより疫学が人口レベル�
 </tr>
 <tr>
 <td><code>protocol_visit</code> (<code>preoperative_assessment</code>)</td>
-<td>カレンダーでは抽選しない。forward loop が予定入院 (protocol の <code>admission_route: elective</code> の疾患) を dispatch した時点で、入院日の 14〜30 日前、抽選日以前で直近の外来診療日に 1 回受診する。window 開始前・入院中・その日に母集団にいない人では行わない (Issue #4681)</td>
+<td>カレンダーでは抽選しない。forward loop が予定入院 (<code>event_type: elective_admission</code>) を 2 か月先に予約し (<code>generate_elective_bookings</code>)、受診日に積む。protocol が <code>admission_route: elective</code> の疾患では、入院日の 14〜30 日前、抽選日以前で直近の外来診療日に 1 回受診する。window 開始前・入院中・その日に母集団にいない人では行わない (Issue #4681)</td>
 <td><code>modules/encounter/reference_data/preoperative_assessment.yaml</code> の <code>preadmission_schedule</code> (<code>min_lead_days</code>、<code>max_lead_days</code>、<code>attendance</code>、引用した出典付き)</td>
-<td><code>simulator/phases/_preoperative.py::dispatch_preoperative_visit</code>。以降は他の <code>protocol_visit</code> と同じ dispatch で protocol 自身の検査を実施する</td>
+<td><code>simulator/phases/_preoperative.py::hold_preoperative_visit</code>。以降は他の <code>protocol_visit</code> と同じ dispatch で protocol 自身の検査を実施する</td>
 </tr>
 </tbody>
 </table>
