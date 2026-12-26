@@ -4757,7 +4757,7 @@ day-N vs day-M append). Runs on already-exported FHIR directories.</p>
 </tbody>
 </table>
 <h2 id="clinosim-load--send-fhir-ndjson-to-a-fhir-server"><code>clinosim load</code> — send FHIR NDJSON to a FHIR server<a class="headerlink" href="#clinosim-load--send-fhir-ndjson-to-a-fhir-server" title="Permanent link">&para;</a></h2>
-<p>Sends <code>&lt;output dir&gt;/fhir_r4/*.ndjson</code> to a FHIR R4 server as transaction Bundles of <code>PUT &lt;type&gt;/&lt;id&gt;</code> entries, in a load order where most references point at resources already loaded. Uses only the standard FHIR REST interface; see <a href="../../fhir-server-ingestion/">Loading into a FHIR server</a>.</p>
+<p>Sends <code>&lt;output dir&gt;/fhir_r4/*.ndjson</code> to a FHIR R4 server as transaction Bundles of <code>PUT &lt;type&gt;/&lt;id&gt;</code> entries, in a load order where most references point at resources already loaded; the resources a resumed run lists in <code>_deleted.ndjson</code> are then deleted. Uses only the standard FHIR REST interface; see <a href="../../fhir-server-ingestion/">Loading into a FHIR server</a>.</p>
 <table>
 <thead>
 <tr>
@@ -4826,6 +4826,11 @@ day-N vs day-M append). Runs on already-exported FHIR directories.</p>
 <td><code>--continue-on-error</code></td>
 <td>off</td>
 <td>Keep going after a failed Bundle</td>
+</tr>
+<tr>
+<td><code>--delete-after-load</code></td>
+<td>off</td>
+<td>After everything loaded, delete the loaded <code>fhir_r4/</code> and the <code>cif/</code> and <code>csv/</code> next to it (never <code>state/</code>)</td>
 </tr>
 </tbody>
 </table>

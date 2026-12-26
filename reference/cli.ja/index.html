@@ -4558,6 +4558,11 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 <td>off</td>
 <td>Bundle が失敗しても続行</td>
 </tr>
+<tr>
+<td><code>--delete-after-load</code></td>
+<td>off</td>
+<td>すべてロードできた後に、ロードした <code>fhir_r4/</code> と隣の <code>cif/</code>・<code>csv/</code> を削除する (<code>state/</code> は削除しない)</td>
+</tr>
 </tbody>
 </table>
 <p>終了コード 0 は全エントリが受理されたときだけです。既定値は <code>clinosim/config/fhir_load.yaml</code> にあります。</p>
