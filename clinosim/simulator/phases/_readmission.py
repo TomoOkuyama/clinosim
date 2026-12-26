@@ -22,7 +22,7 @@ from clinosim.modules.population.vital_status import defer_death_past_stay, know
 from clinosim.seeding import PHASE_INPATIENT_SIM, PHASE_READMISSION, derive_phase_rng
 from clinosim.simulator._setup import _activate_cached_person
 from clinosim.simulator.discharge_gate import _evaluate_readmission
-from clinosim.simulator.helpers import _deactivate_to_layer1
+from clinosim.simulator.helpers import _deactivate_to_layer1, note_prior_stroke
 from clinosim.simulator.inpatient import _simulate_patient
 from clinosim.types.output import CIFPatientRecord
 
@@ -112,6 +112,7 @@ def dispatch_readmission(re_event: LifeEvent, ctx: ForwardContext) -> CIFPatient
     if post_hoc is not None:
         _merge_disease_into_active_encounter(post_hoc, re_event.disease_id, record.encounters[0].admission_datetime)
         return None
+    note_prior_stroke(person, re_event.disease_id, record)  # Issue #4764: a recurrent stroke
     ctx.patient_records.append(record)
     _deactivate_to_layer1(person, record, re_event.disease_id, patient_cache=ctx.patient_cache)
     record_hospital_death(person, record)

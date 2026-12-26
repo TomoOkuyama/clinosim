@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from types import SimpleNamespace
 
 import pytest
 
 from clinosim.modules.document.narrative._hospital_course import previous_stroke_name, stroke_recurrence_sentence
-from clinosim.simulator.helpers import prior_stroke_of
+from clinosim.simulator.helpers import note_prior_stroke, prior_stroke_of
 
 pytestmark = pytest.mark.unit
 
@@ -41,6 +41,14 @@ def test_a_sequela_without_a_stay_has_no_dates() -> None:
 def test_a_first_stroke_and_another_disease_record_nothing() -> None:
     assert prior_stroke_of(_person("bacterial_pneumonia"), "cerebral_infarction", date(2026, 4, 24)) == {}
     assert prior_stroke_of(_person("cerebral_infarction"), "bacterial_pneumonia", date(2026, 4, 24)) == {}
+
+
+@pytest.mark.parametrize(("disease", "expected"), [("cerebral_infarction", _PRIOR), ("bacterial_pneumonia", None)])
+def test_the_record_keeps_the_earlier_stroke(disease: str, expected: dict[str, str] | None) -> None:
+    admitted = SimpleNamespace(admission_datetime=datetime(2026, 4, 24, 14, 38))
+    record = SimpleNamespace(encounters=[admitted], extensions={})
+    note_prior_stroke(_person("cerebral_infarction"), disease, record)
+    assert record.extensions.get("prior_stroke") == expected
 
 
 def _ctx(prior: dict[str, str], lang: str) -> SimpleNamespace:
