@@ -22,10 +22,12 @@ _PHRASE = re.compile(
     re.IGNORECASE,
 )
 
-# Parsed without clinosim.datafiles (configuration and prompt templates), so a
-# metadata block would reach the program; the comment is their only mark.
+# Configuration and prompt templates, checked or parsed as a whole (the hospital
+# files against their strict model), so a metadata block does not belong in them;
+# the comment is their only mark.
 _PARSED_DIRECTLY = (
     "config/determinism.yaml",
+    "config/hospital_",
     "config/us.yaml",
     "config/japan.yaml",
     "config/llm_service",
