@@ -1757,6 +1757,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#loading-the-deltas-into-a-fhir-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Loading the deltas into a FHIR server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#daily-operation-from-cron" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Daily operation from cron
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#running-more-than-once-and-disk-use" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4032,6 +4054,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#loading-the-deltas-into-a-fhir-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Loading the deltas into a FHIR server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#daily-operation-from-cron" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Daily operation from cron
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#running-more-than-once-and-disk-use" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4129,6 +4173,9 @@
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  state/                 the saved state (checkpoint.json, core.pkl.gz, queue.pkl.gz, patients.sqlite, ledger.sqlite)
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  state.prev/            the state the last replacement set aside
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  deltas/&lt;end date&gt;/     the outputs of the run (cif/, fhir_r4/, ...), for example deltas/2025-03-31/
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  deltas/latest          a symbolic link to the newest delta
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  loaded.json            the newest delta each FHIR server has loaded (written by clinosim load)
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  lock                   locked while a run or a load works on the home
 </span></code></pre></div>
 <p>Without <code>-o</code>, the outputs go to <code>HOME/deltas/&lt;end date&gt;/</code>, where the end date is the <code>--end</code> of the run. With <code>-o</code>, they go there and only the state goes to <code>HOME</code>. The outputs of the first run (<code>--save-state</code>) are the full output and byte-identical to those of the same run without <code>--save-state</code>, except for the fields that hold a wall-clock time. The first run also writes <code>HOME/state/ledger.sqlite</code>, which records, per patient, a hash of every FHIR resource and every CIF record it wrote, and what each patient adds to the cohort summary and the run totals; a resume compares its output with that ledger to decide what is new, changed or gone. A state saved without a ledger is refused by <code>--resume</code> before anything is written.</p>
 <h2 id="resuming">Resuming<a class="headerlink" href="#resuming" title="Permanent link">&para;</a></h2>
@@ -4193,8 +4240,40 @@
 <h2 id="how-the-state-is-replaced">How the state is replaced<a class="headerlink" href="#how-the-state-is-replaced" title="Permanent link">&para;</a></h2>
 <p>The state is written to <code>HOME/state.new/</code> while the run is in progress. Only after the narrative pass and every export have finished is <code>HOME/state.new/</code> renamed to <code>HOME/state/</code>, and the state it replaces is kept as <code>HOME/state.prev/</code>. A run that fails leaves <code>HOME/state/</code> as it was; the next run with the same HOME clears the leftover <code>HOME/state.new/</code> first.</p>
 <p>The replacement is two renames (<code>HOME/state/</code> to <code>HOME/state.prev/</code>, then <code>HOME/state.new/</code> to <code>HOME/state/</code>). If the process is killed between them, <code>HOME/state.prev/</code> exists but <code>HOME/state/</code> does not, and the next resume says that HOME holds no saved state. To recover, rename <code>HOME/state.prev/</code> back to <code>HOME/state/</code>.</p>
+<h2 id="loading-the-deltas-into-a-fhir-server">Loading the deltas into a FHIR server<a class="headerlink" href="#loading-the-deltas-into-a-fhir-server" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>clinosim<span class="w"> </span>load<span class="w"> </span>HOME/deltas/latest<span class="w"> </span>--server<span class="w"> </span>http://localhost:8080/fhir<span class="w"> </span>--delete-after-load
+</span></code></pre></div>
+<p>A run computes its delta against the state it last wrote, whether or not anything loaded the earlier ones. What a server has is recorded in <code>HOME/loaded.json</code>, one end date per server URL (without user name and password), when every upsert and delete of a delta succeeded. When you load a delta, <code>clinosim load</code> first loads, oldest first, every earlier delta the server does not have yet, so a day whose load failed is caught up by the next one. The first load of a home must therefore be able to reach the full output of the first run.</p>
+<ul>
+<li>A load that was interrupted is repeated whole; repeating it changes nothing on the server that already has it.</li>
+<li>A delta older than the one already loaded is refused (exit code 2), and so is a delta whose base the server does not have and <code>HOME/deltas/</code> no longer holds. Keep the deltas until they are loaded; <code>--delete-after-load</code> removes each one only after it is recorded.</li>
+<li>A delta that was already loaded and deleted is "nothing to do" (exit code 0).</li>
+<li><code>--types</code> and <code>--dry-run</code> are not recorded. <code>--method import</code> loads one delta at a time: it refuses when more than one is pending.</li>
+<li>A delta written with <code>-o</code> is recorded when you load it itself; as the base of a later delta it must be in <code>HOME/deltas/&lt;end date&gt;/</code>.</li>
+<li>Each output of a home has <code>dataset.json</code> beside <code>fhir_r4/</code>, which names the home. A server address that changes is a new server to the ledger; edit the URL in <code>HOME/loaded.json</code> if it is the same server.</li>
+</ul>
+<h2 id="daily-operation-from-cron">Daily operation from cron<a class="headerlink" href="#daily-operation-from-cron" title="Permanent link">&para;</a></h2>
+<p>Create the home and load it once:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-p<span class="w"> </span><span class="m">1000</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--start<span class="w"> </span><span class="m">2025</span>-01-01<span class="w"> </span>--format<span class="w"> </span>fhir-r4<span class="w"> </span>--save-state<span class="w"> </span>/srv/clinosim/home
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>clinosim<span class="w"> </span>load<span class="w"> </span>/srv/clinosim/home/deltas/latest<span class="w"> </span>--server<span class="w"> </span>http://localhost:8080/fhir<span class="w"> </span>--delete-after-load
+</span></code></pre></div>
+<p>Then run this script every day. It generates the days up to yesterday and loads them; once a week it also recomputes every patient as a check (see <a href="#which-patients-a-resume-recomputes">Which patients a resume recomputes</a>):</p>
+<div class="highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="ch">#!/bin/sh</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">set</span><span class="w"> </span>-e
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nv">home</span><span class="o">=</span><span class="si">${</span><span class="nv">CLINOSIM_HOME</span><span class="k">:-</span><span class="p">/srv/clinosim/home</span><span class="si">}</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nv">server</span><span class="o">=</span><span class="si">${</span><span class="nv">FHIR_SERVER</span><span class="k">:-</span><span class="nv">http</span><span class="p">://localhost:</span><span class="nv">8080</span><span class="p">/fhir</span><span class="si">}</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nv">full</span><span class="o">=</span><span class="s2">""</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>+%u<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">7</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">full</span><span class="o">=</span><span class="s2">"--full-recompute"</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>--resume<span class="w"> </span><span class="s2">"</span><span class="nv">$home</span><span class="s2">"</span><span class="w"> </span><span class="nv">$full</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>clinosim<span class="w"> </span>load<span class="w"> </span><span class="s2">"</span><span class="nv">$home</span><span class="s2">/deltas/latest"</span><span class="w"> </span>--server<span class="w"> </span><span class="s2">"</span><span class="nv">$server</span><span class="s2">"</span><span class="w"> </span>--delete-after-load
+</span></code></pre></div>
+<p>A crontab line that runs it at 02:30 and keeps a log:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>30 2 * * * /srv/clinosim/daily.sh &gt;&gt; /srv/clinosim/daily.log 2&gt;&amp;1
+</span></code></pre></div>
+<p>Cron has a short <code>PATH</code>: give the full path of <code>clinosim</code> or set <code>PATH</code> in the script. A server that needs a token takes <code>--bearer-token-env VAR</code>.</p>
+<p>Exit codes: 0 means done or nothing to do (the home already ends yesterday; the latest delta is already loaded). Anything else is a failure and the last good state is kept: <code>simulate</code> exits 2 when it refuses (another run holds the lock, another version wrote the state); <code>load</code> exits 1 when a resource was not accepted and 2 when it refuses. A failed load needs no repair: the next successful one catches up.</p>
 <h2 id="running-more-than-once-and-disk-use">Running more than once, and disk use<a class="headerlink" href="#running-more-than-once-and-disk-use" title="Permanent link">&para;</a></h2>
-<p>Do not start two runs (<code>--save-state</code> or <code>--resume</code>) on one HOME at the same time. There is no lock yet: the second run deletes the first run's <code>HOME/state.new/</code>, the first run then fails when it replaces the state, and both write into the same <code>HOME/deltas/&lt;end&gt;/</code>. A lock comes in a later release.</p>
+<p>Only one <code>simulate</code> or <code>load</code> works on a HOME at a time: a second one exits with code 2 and says so. The lock is an operating-system lock on <code>HOME/lock</code>, released when its process ends, so a killed run blocks nothing.</p>
 <p>A delta is small (see <a href="#delta-size">Delta size</a>), so the disk use grows slowly with every resume. During the run the working directory <code>HOME/work-*</code> holds the whole-period output of the recomputed patients (of everybody with <code>--full-recompute</code>), so HOME needs room for it; it is removed when the run ends. Older <code>HOME/deltas/&lt;date&gt;/</code> directories can be deleted safely as far as the state goes (it does not refer to them), but a consumer that follows the deltas needs all of them since the first run. <code>HOME/state.prev/</code> keeps one extra copy of the state. The ledger is read and written row by row, so the memory the comparison needs hardly depends on the number of resources written.</p>
 <p>A first run refuses a HOME that already holds <code>HOME/state/</code> ("HOME already holds a saved state; choose another HOME"); to continue it, use <code>--resume</code>.</p>
 <h2 id="which-versions-can-use-a-state">Which versions can use a state<a class="headerlink" href="#which-versions-can-use-a-state" title="Permanent link">&para;</a></h2>

@@ -3827,6 +3827,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#差分を-fhir-サーバにロードする" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        差分を FHIR サーバにロードする
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cron-で毎日実行する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cron で毎日実行する
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#重複実行とディスク使用量" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3924,6 +3946,9 @@
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  state/                 保存された状態 (checkpoint.json, core.pkl.gz, queue.pkl.gz, patients.sqlite, ledger.sqlite)
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  state.prev/            直前の置き換えで退避された状態
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  deltas/&lt;終了日&gt;/       実行の出力 (cif/, fhir_r4/ など)。例: deltas/2025-03-31/
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  deltas/latest          最新の差分へのシンボリックリンク
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>  loaded.json            各 FHIR サーバがロードした最新の差分 (clinosim load が書く)
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>  lock                   実行やロードがこの home を使っている間ロックされる
 </span></code></pre></div>
 <p><code>-o</code> を指定しない場合、出力は <code>HOME/deltas/&lt;終了日&gt;/</code> に書かれます。終了日はその実行の <code>--end</code> です。<code>-o</code> を指定した場合は出力がそちらに書かれ、状態だけが <code>HOME</code> に保存されます。最初の実行 (<code>--save-state</code>) の出力は全体の出力で、<code>--save-state</code> なしの同じ実行と、実時間を持つ項目を除いてバイト単位で一致します。最初の実行は <code>HOME/state/ledger.sqlite</code> も書き、書き出したすべての FHIR リソースと CIF レコードのハッシュと、各患者がコホートサマリと実行の合計に加える分を、患者ごとに記録します。再開はこの台帳と自分の出力を比べて、新規・変更・消えたものを決めます。台帳のない状態は、<code>--resume</code> が何も書き出す前に拒否します。</p>
 <h2 id="再開する">再開する<a class="headerlink" href="#再開する" title="Permanent link">&para;</a></h2>
@@ -3987,8 +4012,40 @@
 <h2 id="状態の置き換え方">状態の置き換え方<a class="headerlink" href="#状態の置き換え方" title="Permanent link">&para;</a></h2>
 <p>実行中、状態は <code>HOME/state.new/</code> に書かれます。narrative パスとすべてのエクスポートが終わってはじめて、<code>HOME/state.new/</code> が <code>HOME/state/</code> に名前変更され、置き換えられた状態は <code>HOME/state.prev/</code> として残ります。実行が失敗した場合、<code>HOME/state/</code> は元のままです。同じ HOME での次の実行は、まず残った <code>HOME/state.new/</code> を片付けます。</p>
 <p>置き換えは 2 回の名前変更です (<code>HOME/state/</code> を <code>HOME/state.prev/</code> へ、続いて <code>HOME/state.new/</code> を <code>HOME/state/</code> へ)。この 2 回の間でプロセスが強制終了されると、<code>HOME/state.prev/</code> はあるのに <code>HOME/state/</code> がない状態になり、次の再開は「HOME に保存された状態がない」と答えます。復旧するには、<code>HOME/state.prev/</code> を <code>HOME/state/</code> に名前変更して戻します。</p>
+<h2 id="差分を-fhir-サーバにロードする">差分を FHIR サーバにロードする<a class="headerlink" href="#差分を-fhir-サーバにロードする" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>clinosim<span class="w"> </span>load<span class="w"> </span>HOME/deltas/latest<span class="w"> </span>--server<span class="w"> </span>http://localhost:8080/fhir<span class="w"> </span>--delete-after-load
+</span></code></pre></div>
+<p>実行は、以前の差分がロードされたかどうかに関わらず、最後に書いた状態に対して差分を計算します。サーバが持っているものは <code>HOME/loaded.json</code> に、サーバ URL (ユーザ名とパスワードを除く) ごとの終了日 1 件として記録します。記録するのは、差分のすべての upsert と削除が成功した場合です。差分をロードすると、<code>clinosim load</code> はサーバがまだ持っていない以前の差分を古い順にすべて先にロードするので、ロードに失敗した日は次のロードで追いつきます。そのため home の最初のロードは、最初の実行の全体出力まで遡れる必要があります。</p>
+<ul>
+<li>中断されたロードは全体をやり直します。すでに反映されたサーバに繰り返しても何も変わりません。</li>
+<li>ロード済みより古い差分は拒否します (終了コード 2)。サーバに無く <code>HOME/deltas/</code> にも残っていないものを基にする差分も拒否します。差分はロードするまで残してください。<code>--delete-after-load</code> は記録した後にだけ削除します。</li>
+<li>ロード済みで削除済みの差分は「することなし」です (終了コード 0)。</li>
+<li><code>--types</code> と <code>--dry-run</code> は記録しません。<code>--method import</code> は差分を 1 つずつロードします。未ロードが複数ある場合は拒否します。</li>
+<li><code>-o</code> で書いた差分は、それ自体をロードすると記録されます。後の差分の基にする場合は <code>HOME/deltas/&lt;終了日&gt;/</code> に必要です。</li>
+<li>home の各出力は <code>fhir_r4/</code> の横に home を示す <code>dataset.json</code> を持ちます。サーバのアドレスが変わると台帳上は新しいサーバになります。同じサーバなら <code>HOME/loaded.json</code> の URL を書き換えてください。</li>
+</ul>
+<h2 id="cron-で毎日実行する">cron で毎日実行する<a class="headerlink" href="#cron-で毎日実行する" title="Permanent link">&para;</a></h2>
+<p>home を作り、一度ロードします:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-p<span class="w"> </span><span class="m">1000</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--start<span class="w"> </span><span class="m">2025</span>-01-01<span class="w"> </span>--format<span class="w"> </span>fhir-r4<span class="w"> </span>--save-state<span class="w"> </span>/srv/clinosim/home
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>clinosim<span class="w"> </span>load<span class="w"> </span>/srv/clinosim/home/deltas/latest<span class="w"> </span>--server<span class="w"> </span>http://localhost:8080/fhir<span class="w"> </span>--delete-after-load
+</span></code></pre></div>
+<p>次のスクリプトを毎日実行します。昨日までの日を生成してロードし、週に一度は確認として全患者を再計算します (<a href="#再開が再計算する患者">再開が再計算する患者</a> を参照):</p>
+<div class="highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="ch">#!/bin/sh</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">set</span><span class="w"> </span>-e
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nv">home</span><span class="o">=</span><span class="si">${</span><span class="nv">CLINOSIM_HOME</span><span class="k">:-</span><span class="p">/srv/clinosim/home</span><span class="si">}</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nv">server</span><span class="o">=</span><span class="si">${</span><span class="nv">FHIR_SERVER</span><span class="k">:-</span><span class="nv">http</span><span class="p">://localhost:</span><span class="nv">8080</span><span class="p">/fhir</span><span class="si">}</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nv">full</span><span class="o">=</span><span class="s2">""</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>+%u<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">7</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">full</span><span class="o">=</span><span class="s2">"--full-recompute"</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>--resume<span class="w"> </span><span class="s2">"</span><span class="nv">$home</span><span class="s2">"</span><span class="w"> </span><span class="nv">$full</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>clinosim<span class="w"> </span>load<span class="w"> </span><span class="s2">"</span><span class="nv">$home</span><span class="s2">/deltas/latest"</span><span class="w"> </span>--server<span class="w"> </span><span class="s2">"</span><span class="nv">$server</span><span class="s2">"</span><span class="w"> </span>--delete-after-load
+</span></code></pre></div>
+<p>02:30 に実行してログを残す crontab の行:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>30 2 * * * /srv/clinosim/daily.sh &gt;&gt; /srv/clinosim/daily.log 2&gt;&amp;1
+</span></code></pre></div>
+<p>cron の <code>PATH</code> は短いので、<code>clinosim</code> はフルパスで書くか、スクリプトで <code>PATH</code> を設定してください。トークンが必要なサーバには <code>--bearer-token-env VAR</code> を使います。</p>
+<p>終了コード: 0 は完了、またはすることなし (home がすでに昨日で終わっている、最新の差分がロード済み) です。それ以外は失敗で、最後の正常な状態が保たれます。<code>simulate</code> は拒否するとき (他の実行がロックを持っている、状態を別のバージョンが書いた) に 2 で終わります。<code>load</code> はリソースが受け付けられなかったとき 1、拒否するとき 2 で終わります。失敗したロードの修復は不要で、次に成功したロードが追いつきます。</p>
 <h2 id="重複実行とディスク使用量">重複実行とディスク使用量<a class="headerlink" href="#重複実行とディスク使用量" title="Permanent link">&para;</a></h2>
-<p>同じ HOME で 2 つの実行 (<code>--save-state</code> または <code>--resume</code>) を同時に始めないでください。ロックはまだありません。2 つめの実行は 1 つめの <code>HOME/state.new/</code> を削除してしまい、1 つめは状態を置き換える段階で失敗し、どちらも同じ <code>HOME/deltas/&lt;終了日&gt;/</code> に書き込みます。ロックは後のリリースで追加します。</p>
+<p>1 つの HOME を使える <code>simulate</code> と <code>load</code> は同時に 1 つだけです。2 つめは、その旨を表示して終了コード 2 で終わります。ロックは <code>HOME/lock</code> に対する OS のロックで、プロセスが終了すると解放されるため、強制終了された実行が後を妨げることはありません。</p>
 <p>差分は小さい (<a href="#差分のサイズ">差分のサイズ</a> を参照) ので、ディスク使用量は再開のたびにわずかずつ増えます。実行中は作業ディレクトリ <code>HOME/work-*</code> が再計算する患者 (<code>--full-recompute</code> では全員) の全期間分の出力を持つので、HOME にはその分の空きが必要です。作業ディレクトリは実行の終了時に削除されます。古い <code>HOME/deltas/&lt;日付&gt;/</code> ディレクトリは、状態がそれらを参照していないという点では安全に削除できますが、差分をたどる利用者は最初の実行からすべての差分を必要とします。<code>HOME/state.prev/</code> には状態のコピーがもう 1 つ残ります。台帳は行単位で読み書きするので、台帳を比べる処理のメモリ使用量は、書き出したリソースの数にほとんど依存しません。</p>
 <p>最初の実行は、すでに <code>HOME/state/</code> がある HOME を拒否します (「HOME already holds a saved state; choose another HOME」)。続けるには <code>--resume</code> を使います。</p>
 <h2 id="状態を使えるバージョン">状態を使えるバージョン<a class="headerlink" href="#状態を使えるバージョン" title="Permanent link">&para;</a></h2>
