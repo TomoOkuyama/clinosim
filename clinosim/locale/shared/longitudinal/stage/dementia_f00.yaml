@@ -28,6 +28,11 @@
 #   preclinical). Cholinesterase-inhibitor / memantine effect is NOT
 #   modelled as a per-patient modifier here. CDR 3 is terminal.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: dementia_stage_f00
 pattern: markov
 depends_on: []

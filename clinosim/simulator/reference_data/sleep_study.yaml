@@ -31,6 +31,8 @@ metadata:
   kind: reference
   name: sleep_study
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 analyte: AHI   # name of the lab result
 # chronic_followup.yaml procedure (SNOMED code) the result belongs to.

@@ -34,6 +34,11 @@
 #   screening in cirrhosis.
 #   Progression — HCC natural history is faster than most solid tumors.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: liver_cancer_stage_c22
 pattern: markov
 depends_on: []

@@ -32,6 +32,8 @@ metadata:
   kind: protocol
   name: elderly_fall
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: elderly_fall
 # Issue #5086: the visit is coded with the bruise the fall caused (the protocol's discharge advice reads "no

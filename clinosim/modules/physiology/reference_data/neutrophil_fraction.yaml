@@ -32,6 +32,8 @@ metadata:
   kind: reference
   name: neutrophil_fraction
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 baseline: 0.65  # share of white cells that are neutrophils without inflammation
 inflammation_slope: 0.15  # added to the share at full inflammation (inflammation_level 1)

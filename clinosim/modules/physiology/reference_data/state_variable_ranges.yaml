@@ -47,6 +47,8 @@ metadata:
   source: >-
     clinosim/modules/physiology/engine.py (_VARIABLE_RANGES) prior to
     hardcoded-review Phase A12.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 variables:
   inflammation_level:   {min: 0.0, max: 1.0}

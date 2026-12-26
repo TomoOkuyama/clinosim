@@ -119,6 +119,8 @@ metadata:
     references are issued by NLM RxNorm (US), MHLW YJ (JP), and MEDIS
     HOT7 (JP). Each code pointer must resolve against its authority
     table — unresolved pointers fail an integrity test at CI time.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Order route → route class used to pick a JP YJ product (Issue #2347).
 # Matched case-insensitively; an unknown route has no class.

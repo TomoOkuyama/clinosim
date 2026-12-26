@@ -36,6 +36,11 @@
 #   prandial insulin) and Lipid 2nd-line (PCSK9) escalations are
 #   separate events deferred to follow-up PRs under META #1762.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: htn_escalate_fourth_agent_i10
 pattern: event
 depends_on: [sbp]

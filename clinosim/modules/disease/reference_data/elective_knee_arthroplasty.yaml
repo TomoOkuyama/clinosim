@@ -16,6 +16,8 @@ metadata:
   kind: protocol
   name: elective_knee_arthroplasty
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 disease_id: elective_knee_arthroplasty
 chief_complaint:

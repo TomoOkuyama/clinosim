@@ -36,6 +36,8 @@ metadata:
   source: >-
     Clinical convention for daily progress-note plans (life-sustaining and
     time-critical therapy first); Issue #3247.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Priority order, highest first: a drug takes the first tier it matches.
 tiers:

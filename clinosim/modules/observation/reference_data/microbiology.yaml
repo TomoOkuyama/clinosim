@@ -40,6 +40,8 @@ metadata:
   kind: reference
   name: microbiology
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Specimen types: key -> { snomed (specimen type), test_loinc (culture test), culture_orders }.
 # culture_orders (Issue #2585): canonical names of the lab orders that request

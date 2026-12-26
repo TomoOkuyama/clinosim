@@ -44,6 +44,8 @@ metadata:
   kind: reference
   name: prn_bronchodilator_trigger
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 spo2_below_pct: 90   # percent: a reading below this counts as respiratory distress
 respiratory_rate_at_least: 24   # breaths per minute: this rate or faster counts as respiratory distress

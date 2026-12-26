@@ -22,6 +22,8 @@ metadata:
   kind: reference
   name: population_genetics
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Fraction of the population that is RhD positive (about 85% in the US
 # population); drives the person Rh factor and, through Hardy-Weinberg, the

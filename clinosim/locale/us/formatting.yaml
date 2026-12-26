@@ -11,6 +11,11 @@
 # Notes:
 #   US formatting rules
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 date_format: "MM/dd/yyyy"           # 06/15/2024
 time_format: "12h"                  # 2:30 PM
 datetime_format: "MM/dd/yyyy h:mm a" # 06/15/2024 2:30 PM

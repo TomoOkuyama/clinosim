@@ -27,6 +27,8 @@ metadata:
   description: >
     Order names on the imaging work-up list that are bedside examinations,
     not imaging studies (Issues #2789 / #2796).
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 examinations:
   - Slit_lamp_exam      # slit-lamp examination of the eye (order name as written in the protocols)

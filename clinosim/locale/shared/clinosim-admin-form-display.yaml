@@ -58,6 +58,8 @@ metadata:
     EN → JA display mapping for drug / substance narrative display
     variants whose JA carries a route / formulation / class qualifier
     that the base drug_id's generic JA does not. Not a FHIR CodeSystem.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 displays:
   # --- Administration-route decorations ---

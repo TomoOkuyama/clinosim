@@ -36,6 +36,8 @@ metadata:
   kind: reference
   name: medication_effect_reversal
   source: "FDA labels of KCENTRA (openFDA set id eee1afb8-324c-42e4-8bf0-f0c9da5e6d42) and phytonadione injectable emulsion (openFDA set id 02a39690-38e6-42e9-9897-391c2df9e07e)"
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 reversed_by:
   # Warfarin:

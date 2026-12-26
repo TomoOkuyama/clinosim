@@ -49,6 +49,8 @@ metadata:
   kind: reference
   name: vasoactive_weaning
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 map_target_mmhg: 65   # mean arterial pressure at or above which the patient counts as stable
 stable_hours: 24   # hours of recorded pressures that must all be at or above the target

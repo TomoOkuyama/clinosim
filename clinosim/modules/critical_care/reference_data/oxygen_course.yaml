@@ -41,6 +41,8 @@ metadata:
   kind: reference
   name: oxygen_course
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 wean_hours: 12
 wean_margin_spo2: 1.0

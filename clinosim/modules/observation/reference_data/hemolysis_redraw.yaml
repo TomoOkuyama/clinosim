@@ -37,6 +37,8 @@ metadata:
   kind: reference
   name: hemolysis_redraw
   source: "none verified; repeat-before-acting on a hemolyzed specimen is a modelling choice (see header)"
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 labs:   # analytes that are redrawn when hemolysed (canonical lab names)
   - K

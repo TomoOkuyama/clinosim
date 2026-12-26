@@ -10,6 +10,8 @@ metadata:
   kind: protocol
   name: deep_vein_thrombosis
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 disease_id: deep_vein_thrombosis
 causes_vte: true   # DVT — same mechanism as PE (D-dimer model)

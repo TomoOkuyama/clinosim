@@ -46,6 +46,8 @@ metadata:
   kind: reference
   name: cardiac_reports
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # The diseases whose stay is read as an acute MI (ST-T pattern of the ECG,
 # culprit lesion of the angiogram), as is any stay coded I21 (Issue #4501).

@@ -102,6 +102,8 @@ metadata:
   kind: reference
   name: renal_replacement
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 procedure_type: dialysis_acute  # procedure id recorded for a session
 potassium_lab: K

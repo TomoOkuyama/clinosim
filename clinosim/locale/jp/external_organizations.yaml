@@ -59,6 +59,11 @@
 #   * order-stable — sampling is a deterministic modulo on this list;
 #     appending is safe, inserting in the middle rotates assignments
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 external_hospitals:
   - id: ext-hosp-yamada-clinic
     name: 山田内科クリニック

@@ -53,6 +53,7 @@ metadata:
       title: "ClinicalTrials.gov NCT07000981 study description (Morse Fall Scale total 0 to 125)"
       url: https://clinicaltrials.gov/study/NCT07000981
       read_on: "2026-12-26"
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 news2:
   min_age_years: 16          # youngest patient who gets a NEWS2 score (adult instrument)

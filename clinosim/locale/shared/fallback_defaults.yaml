@@ -41,6 +41,8 @@ metadata:
     clinosim/locale/loader.py (_FALLBACK_NAMES, _FALLBACK_FORMATTING,
     _FALLBACK_DEMOGRAPHICS, _FALLBACK_ENCOUNTER_DISPOSITION) prior to
     hardcoded-review Phase A14.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 names:
   surnames:

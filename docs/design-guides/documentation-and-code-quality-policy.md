@@ -149,7 +149,7 @@ One comment policy covers the YAML data files and the Python source. The aim is 
 | `Read by:` | The module or loader that reads it (for maintainers). |
 | `How to edit:` | Safe-edit rules; the file is edited as text only. |
 | `Units:` | The unit of every numeric value, or `n/a` when the file has no numeric value. |
-| `Source:` | The `metadata.sources` entry, a named authority, or "modelling choice of this simulator". |
+| `Source:` | The `metadata.sources` entry, a named authority, or "modelling choice of this simulator". A data file whose comments say "modelling choice" or "convention of this simulator" about a value (all of its values or some) also has a `metadata.sources` entry of kind `modelling_choice`. |
 | `Terms:` | Each term or abbreviation used, with a plain meaning, or a pointer to [`docs/reference/glossary.md`](../reference/glossary.md) plus the few terms specific to this file (`n/a` allowed for a tiny file). |
 
 Maintainer history (issue numbers, decision ids, source notes) is kept, below the seven labels, under `History:` or `Notes:`; its content is never deleted, but it is rewritten to be self-contained (next paragraph).

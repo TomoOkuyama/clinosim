@@ -10,6 +10,8 @@ metadata:
   kind: reference
   name: volume_gated_orders
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # The gates a protocol drug entry may name with `only_if`.
 gates:

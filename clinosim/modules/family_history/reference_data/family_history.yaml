@@ -24,6 +24,8 @@ metadata:
   kind: reference
   name: family_history
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Issue #2764: the relationship codes (HL7 v3-RoleCode MTH / FTH / NSIB) and
 # their displays live in clinosim/codes/data/hl7-v3-rolecode.yaml.

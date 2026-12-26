@@ -39,6 +39,8 @@ metadata:
   kind: reference
   name: disease_exam
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # The consciousness clause, from the AVPU level of the quoted reading. A note
 # without a reading states no level.

@@ -27,6 +27,8 @@ metadata:
   name: display-provenance
   schema_version: 1
   source: "modelling choice of this simulator, checked against the snapshots and packages named in each entry"
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 labels:
   en:
     head: ["Source", "Where the text comes from", "English texts", "Japanese texts"]

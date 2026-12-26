@@ -29,6 +29,8 @@ metadata:
   kind: display-table
   name: narrative_imaging
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 imaging:
   abdominal_ultrasound: {en: abdominal ultrasound, ja: 腹部エコー}

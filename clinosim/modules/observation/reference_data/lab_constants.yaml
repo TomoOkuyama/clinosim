@@ -51,6 +51,8 @@ metadata:
   kind: reference
   name: lab_constants
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 biological_cv:   # fraction: 0.006 = 0.6 % day-to-day variation of one person's sodium
   Na: 0.006

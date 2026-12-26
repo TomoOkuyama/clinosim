@@ -148,7 +148,7 @@ YAML データファイルと Python ソースに、1 つのコメント方針�
 | `Read by:` | 読み込むモジュール / ローダ (メンテナ向け)。 |
 | `How to edit:` | 安全な編集のルール。編集はテキストのみ。 |
 | `Units:` | 全数値の単位。数値がなければ `n/a`。 |
-| `Source:` | `metadata.sources` の項目、名前を挙げた権威、または "modelling choice of this simulator"。 |
+| `Source:` | `metadata.sources` の項目、名前を挙げた権威、または "modelling choice of this simulator"。値の全部または一部についてコメントが "modelling choice" や "convention of this simulator" と述べるデータファイルは、kind が `modelling_choice` の `metadata.sources` の項目も持つ。 |
 | `Terms:` | 使う用語・略語の平易な意味、または [`docs/reference/glossary.ja.md`](../reference/glossary.ja.md) への参照とそのファイル固有の用語 (小さなファイルは `n/a` 可)。 |
 
 メンテナの履歴 (Issue 番号、決定 ID、出典メモ) は、7 ラベルの下の `History:` または `Notes:` に残す。内容は削除しないが、次の段落に従って自己完結した文に書き直す。

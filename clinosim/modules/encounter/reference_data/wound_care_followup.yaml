@@ -25,6 +25,8 @@ metadata:
   kind: protocol
   name: wound_care_followup
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: wound_care_followup
 # Issue #4682: Z48.02 "Encounter for removal of sutures" (ICD-10-CM; NLM Clinical

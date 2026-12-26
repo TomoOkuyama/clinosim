@@ -32,6 +32,11 @@
 #   (dead) is handled by the forward community-mortality draw
 #   (`clinosim/modules/population/mortality.py`, Issue #2167).
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: stroke_sequela_stage_i69_3
 pattern: markov
 depends_on: []

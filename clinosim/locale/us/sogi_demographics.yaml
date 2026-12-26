@@ -82,6 +82,7 @@ metadata:
       version: "9.0.0"
       read_on: 2026-12-12
       url: https://tx.fhir.org
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # --- Individual sex (Federal administrative sex) -------------------------------------------------------
 # The sex stored for the patient (M or F) is stated as the US Core "individual sex" value; no share is

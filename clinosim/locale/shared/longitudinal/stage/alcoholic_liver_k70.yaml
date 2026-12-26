@@ -29,6 +29,11 @@
 #   conditioning on continued alcohol use, HCC surveillance, or transplant
 #   availability. Child-Pugh C is terminal.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: alcoholic_liver_stage_k70
 pattern: markov
 depends_on: []

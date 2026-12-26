@@ -29,6 +29,8 @@ metadata:
   kind: reference
   name: diagnosis_rules
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Outpatient visit diagnosis, used when neither the encounter's own condition file (its `icd10_code`) nor the
 # patient's chronic condition gives one (Issues #1186, #1189). Each named visit purpose gets its code so that the

@@ -59,6 +59,8 @@ metadata:
   kind: catalog
   name: clinosim-procedure-catalog
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Tissue a resection removes and sends to histopathology, per procedure type
 # (Issue #3284), as `specimen_type` keys of codes/data/snomed-maps.yaml (SNOMED

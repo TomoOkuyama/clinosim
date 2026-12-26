@@ -26,6 +26,8 @@ metadata:
   kind: protocol
   name: shoulder_dislocation
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: shoulder_dislocation
 icd10_code: "S43.006A"

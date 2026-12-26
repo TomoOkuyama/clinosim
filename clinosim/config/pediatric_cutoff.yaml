@@ -20,6 +20,8 @@ metadata:
   kind: reference
   name: pediatric_cutoff
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # The one pediatric cut-off: a patient is a child strictly below this age in
 # completed years (the child's last year is 17) and an adult from it on.

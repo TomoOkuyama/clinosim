@@ -37,6 +37,11 @@
 #     file and adjust resource_capacity and staffing (hospital_small.yaml and hospital_large.yaml are
 #     ready-made variants).
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 # Size label (small / medium / large) used to size the generated staff roster and organisation records (Issue #2128).
 hospital_scale: medium
 

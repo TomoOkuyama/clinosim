@@ -26,6 +26,8 @@ metadata:
   source: >-
     clinosim/modules/document/audit.py (KNOWN_JA_ONLY_FALLBACK_SECTIONS
     frozenset) prior to hardcoded-review Phase A2.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Section slugs excluded from the check.
 sections:

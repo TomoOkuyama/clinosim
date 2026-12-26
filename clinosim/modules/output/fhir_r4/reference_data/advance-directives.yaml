@@ -53,6 +53,7 @@ metadata:
       version: "2016"
       read_on: 2026-12-12
       url: https://www.sciencedaily.com/releases/2016/07/160713101629.htm
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # The general advance directive: a living will, a health care power of attorney or
 # both, written by the patient before the first contact with this hospital. Only

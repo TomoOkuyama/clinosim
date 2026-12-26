@@ -55,6 +55,8 @@ metadata:
   kind: reference
   name: maintenance_iv_fluid
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 oral_diets:
   - soft_diet

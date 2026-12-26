@@ -40,6 +40,8 @@ metadata:
     clinosim/simulator/engine.py (_HEALTH_SCREENING_VISIT_REASON,
     _HEALTH_SCREENING_VISIT_REASON_FALLBACK) prior to hardcoded-review
     Phase A7.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 screenings:
   annual_health_screening:

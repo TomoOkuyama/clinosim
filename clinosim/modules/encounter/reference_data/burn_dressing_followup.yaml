@@ -26,6 +26,8 @@ metadata:
   kind: protocol
   name: burn_dressing_followup
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: burn_dressing_followup
 # Z48.00 "Encounter for change or removal of nonsurgical wound dressing" (CDC ICD-10-CM FY2027

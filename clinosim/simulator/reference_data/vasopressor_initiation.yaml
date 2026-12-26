@@ -52,6 +52,8 @@ metadata:
   kind: reference
   name: vasopressor_initiation
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 min_low_readings: 2   # low pressure readings of one day needed to start the drip
 fluid_resuscitation_hours: 3   # hours after the first IV fluid order before a low reading counts as unresponsive to fluid

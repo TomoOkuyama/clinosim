@@ -10,6 +10,8 @@ metadata:
   kind: protocol
   name: liver_cirrhosis_decompensated
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 disease_id: liver_cirrhosis_decompensated
 # Clinical properties read by core code (disease/traits.py, Issue #4499).

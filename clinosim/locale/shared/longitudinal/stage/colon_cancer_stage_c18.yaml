@@ -25,6 +25,11 @@
 #   I→II:  0.12/yr   II→III: 0.08/yr   III→IV: 0.06/yr
 #   IV absorbing
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: colon_cancer_stage_c18
 pattern: markov
 depends_on: []

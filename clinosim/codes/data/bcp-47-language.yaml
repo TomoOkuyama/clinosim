@@ -23,6 +23,8 @@ metadata:
   name: IETF BCP 47 Language Tag
   uri: "urn:ietf:bcp:47"
   source: "IETF BCP 47"
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 codes:
   # `en` is the IETF BCP-47 canonical display (space before the paren),
   # required by HL7's base validator + US Core v9 against the

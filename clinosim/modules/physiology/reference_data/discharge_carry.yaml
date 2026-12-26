@@ -62,6 +62,8 @@ metadata:
   source: >-
     Issue #4544 (design docs/superpowers/specs/2026-11-28-modular-hooks-design.md
     §7.2 item 5). half_life_days: modelling choices of this simulator.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 axes:
   renal_function:

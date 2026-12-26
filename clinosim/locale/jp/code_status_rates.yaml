@@ -13,6 +13,11 @@
 # Terms: Code status = the patient's resuscitation preference. DNR / DNAR = do not (attempt)
 #   resuscitation. DNI = do not intubate. ICU = intensive care unit. See docs/reference/glossary.md.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 # Code status 4-tier weights [full_code, dnr, dnr_dni, comfort] by context x age band (JP).
 # Higher Full Code default (DNAR culture; comfort-care documented differently).
 weights:

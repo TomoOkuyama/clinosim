@@ -41,6 +41,8 @@ metadata:
   kind: reference
   name: bedside_procedure_codes
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 procedure_note_codes:
   # === D: Diagnostic bedside procedures (検査) ===

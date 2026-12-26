@@ -25,6 +25,8 @@ metadata:
   kind: reference
   name: los_benchmarks
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 us:
   median_los: {expected: 4.5, range: [3, 7]}

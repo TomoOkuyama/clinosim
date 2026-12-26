@@ -35,6 +35,8 @@ metadata:
   kind: reference
   name: progress_course
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Procedure types the Assessment counts as "day N after the procedure"
 # ("処置後N日目") rather than as an operation ("術後N日目"). A surgical

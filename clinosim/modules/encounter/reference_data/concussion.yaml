@@ -27,6 +27,8 @@ metadata:
   kind: protocol
   name: concussion
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: concussion
 icd10_code: "S06.0X0A"  # concussion WITHOUT loss of consciousness — the complaint must not claim LOC

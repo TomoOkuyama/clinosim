@@ -20,6 +20,11 @@
 #   Japan address data — Tokyo metropolitan area (bedroom communities)
 #   Source: 日本郵便 郵便番号データ (KEN_ALL.CSV と照合済み、上の Source を参照)
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 state: "東京都"  # default prefecture
 country: "JP"
 

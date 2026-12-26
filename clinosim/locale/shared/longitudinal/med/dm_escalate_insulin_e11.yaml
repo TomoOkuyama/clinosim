@@ -31,6 +31,11 @@
 #   ships as the representative long-acting basal; detemir / degludec
 #   alternatives are a possible per-country variant.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: dm_escalate_insulin_e11
 pattern: event
 depends_on: [hba1c]

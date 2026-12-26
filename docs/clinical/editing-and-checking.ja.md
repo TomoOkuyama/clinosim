@@ -56,7 +56,7 @@
 | フィールド | 必須 | 意味 |
 |---|---|---|
 | `id` | はい | ファイル内で重複しない短いラベル |
-| `kind` | はい | `guideline`、`label`、`statistic`、`paper`、`terminology`、`other` のいずれか |
+| `kind` | はい | `guideline`、`label`、`statistic`、`paper`、`terminology`、`modelling_choice` (外部の出典がない)、`other` のいずれか |
 | `title` | はい | 文書の題名と発行元 |
 | `version` | いいえ | 版、年、バージョン |
 | `read_on` | いいえ | 読んだ日 (`2026-12-10`) |
@@ -98,7 +98,7 @@ metadata:
 
 ### 外部の出典がない値は「モデリング上の選択」と明記する
 
-公表された出典がない数値もあります。シミュレーションに値が必要なために存在するもの (確率表の重み、レジメンの来院間隔など) です。これを表す専用のフィールドは今のところなく、このガイドも新設しません。現在のデータファイルでの慣行は、値のそばに、出典のないモデリング上の選択であることを書くコメントです (複数のファイルが "a modelling choice" や "a modelling assumption" と書いています)。同じようにしてください。
+公表された出典がない数値もあります。シミュレーションに値が必要なために存在するもの (確率表の重み、レジメンの来院間隔など) です。データファイルは値のそばのコメントでそのことを述べます ("a modelling choice" や "a modelling assumption")。そのようなコメントを持つファイルは、kind が `modelling_choice` の `metadata.sources` の項目も持ち、一覧できるようになっています (`python scripts/check_yaml_headers.py --modelling-choices`)。同じようにしてください。
 
 - 値のそばに、たとえば `# modelling choice, no external source` というコメントを書き、その値がなぜ妥当かを添えます。
 - 作り物の引用を `metadata.sources` に入れたり、`source: clinosim` のようなプレースホルダを残したりしないでください。

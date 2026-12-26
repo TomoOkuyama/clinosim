@@ -26,6 +26,8 @@ metadata:
   kind: reference
   name: care_level
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 levels: ["independent", "support1", "support2", "care1", "care2", "care3", "care4", "care5"]
 age_bands: ["0-64", "65-74", "75-84", "85-120"]

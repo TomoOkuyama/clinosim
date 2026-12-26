@@ -28,6 +28,11 @@
 #   is slower than alcoholic. The progression table encodes the
 #   post-cirrhosis trajectory, which is etiology-agnostic.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: fibrosis_liver_stage_k74
 pattern: markov
 depends_on: []

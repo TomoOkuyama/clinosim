@@ -27,6 +27,8 @@ metadata:
     clinosim/modules/document/narrative/template_generator.py
     (6 inline `_pick_med_containing(en_hints=..., ja_hints=...)`
     call sites) prior to hardcoded-audit Finding 12.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 classes:
   hypertension:

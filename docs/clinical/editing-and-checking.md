@@ -51,12 +51,12 @@ An ED or outpatient condition file, for example `clinosim/modules/encounter/refe
 
 ## Citing sources
 
-Use one convention for every new edit: a structured `sources` list inside the file's `metadata`. It is defined by `DataSource` in `clinosim/datafiles.py`, which accepts exactly these fields:
+Use one convention for every new edit: a structured `sources` list inside the file's `metadata`. It is defined by `DataSource` in `clinosim/datafiles.py`, which accepts exactly these fields (a value that no source supports is recorded with kind `modelling_choice`, and the comment beside it says so):
 
 | Field | Required | Meaning |
 |---|---|---|
 | `id` | yes | Short label, unique within the file |
-| `kind` | yes | One of `guideline`, `label`, `statistic`, `paper`, `terminology`, `other` |
+| `kind` | yes | One of `guideline`, `label`, `statistic`, `paper`, `terminology`, `modelling_choice` (no external source), `other` |
 | `title` | yes | Title of the document, with the issuing body |
 | `version` | no | Edition, year or version |
 | `read_on` | no | Date you read it (`2026-12-10`) |
@@ -98,7 +98,7 @@ Do not carry a US value into the Japanese slot, or the reverse, because the othe
 
 ### A value with no external source is a modelling choice: say so
 
-Some numbers have no published source. They exist because the simulation needs a value (a weight in a probability table, the spacing of a regimen's visits). There is no dedicated field for this yet, and this guide does not add one. The current practice in the data files is a comment beside the value that says it is a modelling choice with no source (several files use the words "a modelling choice" or "a modelling assumption"). Do the same:
+Some numbers have no published source. They exist because the simulation needs a value (a weight in a probability table, the spacing of a regimen's visits). The data files say so in a comment beside the value (the words "a modelling choice" or "a modelling assumption"), and a file with such a comment also lists a `metadata.sources` entry of kind `modelling_choice`, so that these files can be found (`python scripts/check_yaml_headers.py --modelling-choices`). Do the same:
 
 - Write the comment next to the value, for example `# modelling choice, no external source`, and say why the value is plausible.
 - Do not put a made-up citation in `metadata.sources` and do not leave a placeholder such as `source: clinosim`.

@@ -40,6 +40,8 @@ metadata:
   kind: reference
   name: progress_vitals
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Subjective trend words (Issue #3235). The thresholds are findings of
 # observation/reference_data/clinical_findings.yaml (Issue #4502), named by

@@ -64,6 +64,8 @@ metadata:
   kind: reference
   name: chronic_followup
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 I10:  # Hypertension
   # Interval raised from 1 → 4 months (Issue #943, 2026-08-30). Real-world JP

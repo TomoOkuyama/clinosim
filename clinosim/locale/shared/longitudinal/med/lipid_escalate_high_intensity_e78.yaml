@@ -47,6 +47,11 @@
 #   20 mg is a high-intensity statin (equivalent to Atorvastatin 40 mg per
 #   STELLAR).
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 attribute_id: lipid_escalate_high_intensity_e78
 pattern: event
 depends_on: [ldl]

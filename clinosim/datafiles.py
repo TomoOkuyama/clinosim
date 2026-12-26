@@ -67,7 +67,8 @@ class DataSource(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: str
-    kind: Literal["guideline", "label", "statistic", "paper", "terminology", "other"]
+    #: ``modelling_choice``: no external source; the simulator's authors chose the values.
+    kind: Literal["guideline", "label", "statistic", "paper", "terminology", "modelling_choice", "other"]
     title: str
     version: str | None = None
     read_on: datetime.date | None = None

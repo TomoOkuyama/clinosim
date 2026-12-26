@@ -35,6 +35,8 @@ metadata:
   kind: reference
   name: view_labels
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 views:  # key = view name as used in modalities.yaml; en / ja = display name per output language
   # Plain radiographs

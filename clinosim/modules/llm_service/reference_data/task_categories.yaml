@@ -28,6 +28,8 @@ metadata:
   source: >-
     clinosim/modules/llm_service/engine.py (TASK_CATEGORY) prior to
     hardcoded-review Phase A10.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 categories:
   diagnostic_reasoning: judgment

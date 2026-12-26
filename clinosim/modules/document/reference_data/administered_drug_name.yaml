@@ -21,6 +21,8 @@ metadata:
   kind: reference
   name: administered_drug_name
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # A clause of the order text that is a monitoring goal, not part of the drug
 # and its dose: cut from the text where it matches (regex, case-insensitive).

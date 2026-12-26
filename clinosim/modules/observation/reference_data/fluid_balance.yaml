@@ -42,6 +42,8 @@ metadata:
   kind: reference
   name: fluid_balance
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Volumes in the reference tables scale with body weight relative to this adult.
 reference_weight_kg: 70.0

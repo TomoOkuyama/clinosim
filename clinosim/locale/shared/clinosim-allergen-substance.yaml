@@ -48,6 +48,8 @@ metadata:
     EN → JA display mapping for free-text allergen and substance names.
     Not a FHIR CodeSystem — this catalog exists only for display
     localization at FHIR narrative emit time.
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 substances:
   # --- Drug class allergens (medication category) ---

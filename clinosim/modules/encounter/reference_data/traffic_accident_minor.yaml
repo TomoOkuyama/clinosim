@@ -32,6 +32,8 @@ metadata:
   kind: protocol
   name: traffic_accident_minor
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: traffic_accident_minor
 # Issue #5086: the visit is coded with the injury (the neck, or the lower back, that the note describes) and

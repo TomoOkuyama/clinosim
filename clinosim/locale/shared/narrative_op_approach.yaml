@@ -29,6 +29,8 @@ metadata:
   kind: translation-table
   name: narrative_op_approach
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 op_approach:
   anterior approach: {ja: 前方アプローチ, phrase: true}

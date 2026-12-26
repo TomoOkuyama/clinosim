@@ -25,5 +25,7 @@ metadata:
   kind: reference
   name: outpatient_order_timing
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 max_fraction_of_visit: 0.4   # fraction of the visit length at which an order is placed when the visit is shorter than 10 minutes

@@ -33,6 +33,11 @@
 #   are shifted upward, but the qualitative shape (short return / long
 #   intake) is the same.
 
+metadata:
+  kind: reference
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 visit_types:
   chronic_followup:      # Established-patient follow-up (99212/99213)
     min: 8
