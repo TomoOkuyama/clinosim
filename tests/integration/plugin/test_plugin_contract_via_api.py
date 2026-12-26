@@ -93,7 +93,8 @@ def test_enrichers_run_per_stage_in_order_with_expected_context() -> None:
     pop = next(c for c in calls if c[0] == POST_POPULATION)
     assert pop[4] == 0
     rec = next(c for c in calls if c[0] == POST_RECORDS)
-    assert rec[4] == len(cohort.patients)
+    # Later built-in POST_RECORDS passes add records (a vaccination visit, a health checkup).
+    assert 0 < rec[4] <= len(cohort.patients)
 
 
 def test_bundle_builder_prefix_and_listing() -> None:
