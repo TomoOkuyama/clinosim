@@ -92,6 +92,8 @@ thresholds (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 ## Dependencies
 
 - `clinosim.modules._shared` — `get_attr_or_key`.
+- `clinosim.modules.immunization.visits` — `VAX_ENCOUNTER_PREFIX` (the record of a
+  synthesised vaccination visit is told apart by it).
 - `clinosim.modules.health_checkup._checkup_thresholds` — every
   physiologic bound, measurement-noise SD, interpretation cutoff,
   reference range, and age tier used by the value-derivation

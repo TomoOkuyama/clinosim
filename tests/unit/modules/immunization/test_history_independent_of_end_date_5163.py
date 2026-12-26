@@ -158,7 +158,12 @@ def _history(country: str, timelines: list[dict], end: date) -> dict[str, list]:
         country=country, snapshot_date=end.isoformat(), time_range=(SIM_START.isoformat(), end.isoformat())
     )
     enrich_immunizations(SimpleNamespace(config=config, master_seed=7, records=records, roster=_Roster()))
-    return {r.patient.patient_id: r.immunizations for r in records}
+    # A record carries the doses known by its own date (Issue #5177): the history is their union.
+    history: dict[str, dict] = {}
+    for r in records:
+        for d in r.immunizations:
+            history.setdefault(r.patient.patient_id, {})[(d.vaccine_cvx, d.occurrence_date, d.dose_number)] = d
+    return {r.patient.patient_id: list(history.get(r.patient.patient_id, {}).values()) for r in records}
 
 
 def _doses_up_to(history: list, day: date) -> list[tuple]:

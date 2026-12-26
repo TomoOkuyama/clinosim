@@ -43,6 +43,7 @@ from clinosim.modules.immunization.engine import (
     synthetic_lot_number,
 )
 from clinosim.modules.immunization.visits import (
+    VaccinationVisit,
     bind_to_vaccination_visits_for_country,
     flu_season_months,
     is_flu_visit_candidate,
@@ -51,6 +52,7 @@ from clinosim.modules.immunization.visits import (
 from clinosim.modules.pediatric.calendar import is_acute_illness_condition
 from clinosim.next_change import report
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
+from clinosim.types.clinical import ClinicalDiagnosis
 from clinosim.types.encounter import (
     Encounter,
     EncounterStatus,
@@ -58,6 +60,7 @@ from clinosim.types.encounter import (
     ImmunizationRecord,
     VitalSignRecord,
 )
+from clinosim.types.output import CIFPatientRecord
 
 _PRECAUTIONS_PATH = Path(__file__).parent / "reference_data" / "vaccination_precautions.yaml"
 _FALLBACK_FEBRILE_CELSIUS = 38.0
@@ -339,6 +342,74 @@ def _give_stay_doses_by_ward_nurse(imm_recs: list, encounters: list, roster: Any
         nurses = sorted(m.staff_id for m in scoped_nurses(roster, ward=ward_dept[0], department=ward_dept[1]))
         if nurses:
             _set(imm, "administered_by", nurses[sum(ord(c) for c in pid) % len(nurses)])
+
+
+def _record_day(rec: Any) -> date | None:
+    """The date of the visit ``rec`` is about: its first encounter's discharge,
+    else admission; ``None`` without a dated encounter."""
+    encs = _get(rec, "encounters", []) or []
+    if not encs:
+        return None
+    when = _get(encs[0], "discharge_datetime", None) or _get(encs[0], "admission_datetime", None)
+    return when.date() if isinstance(when, datetime) else None
+
+
+def _doses_of_record(rec: Any, imm_recs: list, sim_start: date | None) -> list:
+    """The doses ``rec`` carries (Issue #5177): those dated up to the record's
+    own date and those given at one of its encounters, so a dose given later
+    does not change an earlier record. The doses dated before the simulated
+    period are the history taken at the first contact, so every record carries
+    them. A record without a dated encounter carries the whole list."""
+    day = _record_day(rec)
+    if day is None:
+        return list(imm_recs)
+    if sim_start is not None:
+        day = max(day, sim_start - timedelta(days=1))
+    own = {str(_get(e, "encounter_id", "") or "") for e in _get(rec, "encounters", []) or []} - {""}
+    return [i for i in imm_recs if _get(i, "occurrence_date", day) <= day or _get(i, "encounter_id", "") in own]
+
+
+def _visit_gives_nothing(rec: Any, visits: list[VaccinationVisit], imm_recs: list) -> bool:
+    """Whether ``rec`` is the record of a vaccination visit at which no dose is
+    given or declined (Issue #5185): every due dose was given before it, so the
+    visit is not part of the output. The doses dated up to the visit do not
+    depend on the end date (Issue #5163), so neither does the answer."""
+    encs = _get(rec, "encounters", []) or []
+    if len(encs) != 1:
+        return False
+    eid = str(_get(encs[0], "encounter_id", "") or "")
+    if eid not in {v.encounter_id for v in visits}:
+        return False
+    return not any(_get(i, "encounter_id", "") == eid for i in imm_recs)
+
+
+def _profile_at(records: list, day: date) -> Any:
+    """The patient profile of the latest of ``records`` whose visit is dated up
+    to ``day``, else of the earliest one: what a record added for a visit on
+    ``day`` can know, whenever the run ends."""
+    dated = sorted(((d, n) for n, r in enumerate(records) if (d := _record_day(r)) is not None))
+    if not dated:
+        return _get(records[0], "patient")
+    known = [n for d, n in dated if d <= day]
+    return _get(records[known[-1] if known else dated[0][1]], "patient")
+
+
+def _vaccination_visit_record(patient: Any, encounter: Encounter, vitals: VitalSignRecord | None) -> CIFPatientRecord:
+    """The CIF record of a synthesised vaccination visit (Issue #5177): a visit
+    is its own record, so adding one leaves the patient's other records as
+    they are."""
+    code, system = encounter.admission_diagnosis_code, encounter.admission_diagnosis_system
+    return CIFPatientRecord(
+        patient=patient,
+        encounters=[encounter],
+        vital_signs=[vitals] if vitals is not None else [],
+        clinical_diagnosis=ClinicalDiagnosis(
+            admission_diagnosis_code=code,
+            admission_diagnosis_system=system,
+            discharge_diagnosis_code=code,
+            discharge_diagnosis_system=system,
+        ),
+    )
 
 
 def _order_stay_doses(rec: Any, imm_recs: list, country: str) -> None:
@@ -903,13 +974,12 @@ def enrich_immunizations(ctx) -> None:
     _lot_cvx = lot_cvx_by_cvx(schedule)
     _acute_visits = frozenset(acute_visit_encounter_ids(ctx.records))
     # Issue #1245: a patient with N record files (per-encounter CIF sharding)
-    # produced N copies of every synth VAX encounter — `generate_immunizations`
-    # is deterministic per patient (same imm list on every call), so each
-    # record's iteration synthesized and appended the identical companion
-    # encounter. Track VAX encounter_ids we've already hosted per patient and
-    # skip re-append on later iterations; the imm's encounter_id is still
-    # linked so downstream (Immunization.encounter reference) resolves.
-    _vax_hosted_by_patient: dict[str, set[str]] = {}
+    # yields the same companion visit on every iteration (the dose list is
+    # deterministic per patient); each visit is added once, as its own record.
+    _vax_added: set[str] = set()
+    vax_records: list[CIFPatientRecord] = []
+    # Records of vaccination visits that give nothing (Issue #5185).
+    empty_visits: list[Any] = []
     for rec in ctx.records:
         patient = _get(rec, "patient")
         pid = _get(patient, "patient_id", "") if patient else ""
@@ -1003,8 +1073,7 @@ def enrich_immunizations(ctx) -> None:
         if roster is not None and hasattr(roster, "members"):
             _give_stay_doses_by_ward_nurse(recs, pool, roster, pid)
         # Companion synthesis for the residual in-window orphans.
-        rec_encounters = _get(rec, "encounters", []) or []
-        hosted = _vax_hosted_by_patient.setdefault(pid, set())
+        new_visits: list[tuple[date, Encounter]] = []
         for imm in recs:
             if _get(imm, "encounter_id", "") or "":
                 continue  # already aligned
@@ -1016,9 +1085,8 @@ def enrich_immunizations(ctx) -> None:
             if sim_start is not None and occ < sim_start:
                 _set(imm, "primary_source", False)
                 continue
-            # In-window orphan: emit companion encounter. The FIRST record
-            # we visit for this patient hosts the encounter; later records
-            # only link the imm to it (no cross-record duplicate append).
+            # In-window orphan: emit companion encounter. Every record of the
+            # patient links the dose to it; it is added once.
             _attending = _pick_primary_care_physician(pid, primary_care_physician_ids)
             synth = _synthesize_vaccination_encounter(
                 imm,
@@ -1027,17 +1095,26 @@ def enrich_immunizations(ctx) -> None:
                 attending_physician_id=_attending,
                 other_encounters=[e for e in pool if not str(_get(e, "encounter_id", "") or "").startswith("ENC-VAX-")],
             )
-            if synth.encounter_id not in hosted:
-                rec_encounters.append(synth)
-                hosted.add(synth.encounter_id)
-                # Issue #3464: the visit's pre-vaccination check.
-                _vit = _synthesize_vaccination_vitals(patient, synth, ctx.master_seed, _default_nurse)
-                if _vit is not None:
-                    _set(rec, "vital_signs", [*(_get(rec, "vital_signs", []) or []), _vit])
+            if synth.encounter_id not in _vax_added:
+                _vax_added.add(synth.encounter_id)
+                new_visits.append((occ, synth))
             _set(imm, "encounter_id", synth.encounter_id)
-        _set(rec, "encounters", rec_encounters)
-        _set(rec, "immunizations", recs)
-        _order_stay_doses(rec, recs, country_upper)
+        for occ, synth in new_visits:
+            visit_patient = _profile_at(_records_by_patient.get(pid, [rec]), occ)
+            # Issue #3464: the visit's pre-vaccination check.
+            _vit = _synthesize_vaccination_vitals(visit_patient, synth, ctx.master_seed, _default_nurse)
+            visit_record = _vaccination_visit_record(visit_patient, synth, _vit)
+            visit_record.immunizations = _doses_of_record(visit_record, recs, sim_start)
+            vax_records.append(visit_record)
+        if _visit_gives_nothing(rec, visits_by_patient.get(pid, []), recs):
+            empty_visits.append(rec)
+        own_doses = _doses_of_record(rec, recs, sim_start)
+        _set(rec, "immunizations", own_doses)
+        _order_stay_doses(rec, own_doses, country_upper)
+    if empty_visits:
+        dropped = {id(r) for r in empty_visits}
+        ctx.records[:] = [r for r in ctx.records if id(r) not in dropped]
+    ctx.records.extend(vax_records)
     # Issue #1228: dispatch document stubs for the companion vaccination
     # encounters just appended. `document_enricher` normally runs at
     # POST_ENCOUNTER (before this POST_RECORDS enricher), so any encounter
@@ -1045,11 +1122,7 @@ def enrich_immunizations(ctx) -> None:
     # encounters that already carry a document), so this re-invoke only
     # emits stubs for the new ENC-VAX-* encounters; existing IMP / ED /
     # outpatient documents stay byte-identical.
-    if any(
-        (str(_get(e, "encounter_id", "") or "")).startswith("ENC-VAX-")
-        for rec in ctx.records
-        for e in (_get(rec, "encounters", []) or [])
-    ):
+    if vax_records:
         from clinosim.modules.document.engine import document_enricher
 
         document_enricher(ctx)

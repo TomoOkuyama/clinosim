@@ -99,6 +99,8 @@ the returned labs are merged into the visit's `visit_labs`.
 - `clinosim.locale.i18n` — `t`; `clinosim.locale.localized` —
   `language_slot`, `localized_field`.
 - `clinosim.modules._shared` — `get_attr_or_key`.
+- `clinosim.modules.immunization.visits` — `VAX_ENCOUNTER_PREFIX` (the record of a
+  synthesised vaccination visit is told apart by it).
 - `clinosim.modules.observation.engine` — `canonical_lab_name`,
   `generate_lab_result`, `get_lab_unit`, `is_qualitative_test`,
   `determine_flag` (the single lab-emission surface).

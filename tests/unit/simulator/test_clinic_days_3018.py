@@ -72,8 +72,10 @@ def test_an_orphan_vaccination_due_on_a_sunday_is_given_on_monday(monkeypatch) -
     ctx.config = _StubConfig(country="US", time_range=("2025-09-08", "2026-09-07"))
     ctx.records = [_mk_record("pt-x", [])]
     enrich_immunizations(ctx)
-    [imm] = ctx.records[0].immunizations
-    [enc] = [e for e in ctx.records[0].encounters if e.encounter_id == imm.encounter_id]
+    # The companion visit is a record of its own (Issue #5177).
+    _, visit = ctx.records
+    [imm] = visit.immunizations
+    [enc] = [e for e in visit.encounters if e.encounter_id == imm.encounter_id]
     assert imm.occurrence_date == date(2026, 3, 16)
     assert enc.admission_datetime.date() == date(2026, 3, 16)
 

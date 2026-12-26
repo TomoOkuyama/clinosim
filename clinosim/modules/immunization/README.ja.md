@@ -198,9 +198,19 @@ CVX 35) の投与済み記録ごとに、投与日付・指示の encounter に�
 紐付かず simulation window 開始 (`config.time_range[0]`) より前の接種は
 `primary_source=False` とし未紐付けのまま残す。window 内の orphan には
 外来 `ENC-VAX-*` encounter (department `primary_care`、入院時診断 `Z23`、
-attending は primary-care 医師 roster から決定論選出) を合成し、患者
-あたり 1 回だけ host する。`ENC-VAX-*` が存在すれば
+attending は primary-care 医師 roster から決定論選出) を合成する。この受診は
+それ自体が 1 つの CIF レコードで、受診・バイタルサイン・レコードが持つ接種を含み、
+患者プロファイルは受診日以前の最新レコードのもの (Issue #5177)。追加があれば
 `document.engine.document_enricher` を再実行して文書 stub を付与する。
+
+**何も接種しない予防接種受診** (受けるべき接種が受診前にすべて済んでいて、接種も
+拒否も記録しないもの) は、そのレコードごと出力に含めない (Issue #5185)。
+
+**レコードが持つ接種** (Issue #5177): レコード自身の日付 (最初の encounter の退院日、
+なければ入院日) 以前の接種と、そのレコードの encounter で行った接種。simulation window
+より前の接種は全レコードが持つ。したがって後日の接種は過去のレコードを変えない。FHIR
+出力は各接種を 1 回だけ書く (resource id は患者・ワクチン・日付から決まる)。
+`immunizations.csv` はレコードと接種の組ごとに 1 行。
 
 合成した `ENC-VAX-*` encounter は `duration_minutes` (15、`reference_data/vaccination_visit.yaml`、Issue #3656) の長さを持ち、接種前の確認と接種はその期間に入る。FHIR builder は、主 encounter の期間外に測定したバイタルセットを、その時刻を期間に含むレコード内の別の外来 encounter に付ける (`ed_reattribution.vital_sign_encounter_id`)。受診は接種日の `start_hour` (10:00) に始まるが、同日に患者の別 encounter と重なる場合は、その encounter の終了時刻 (重なりが続けば繰り返し) から始まる。それが `clinic_close_hour` を過ぎるときは `clinic_open_hour` 以降の最初の空き枠に置く (`vaccination_visit_start`、RNG なし、Issue #4781)。
 

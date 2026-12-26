@@ -99,15 +99,16 @@ def test_vax_encounter_gets_document_stub_when_appended(monkeypatch) -> None:
 
     enrich_immunizations(ctx)
 
-    rec = ctx.records[0]
-    vax_encs = [e for e in rec.encounters if e.encounter_id.startswith("ENC-VAX-")]
-    assert len(vax_encs) == 1
-    vax_id = vax_encs[0].encounter_id
+    # The companion visit is a record of its own (Issue #5177).
+    rec, vax_rec = ctx.records
+    [vax_enc] = vax_rec.encounters
+    vax_id = vax_enc.encounter_id
+    assert vax_id.startswith("ENC-VAX-")
 
     # A document stub for the VAX encounter must now exist.
-    vax_docs = [d for d in rec.documents if d.encounter_id == vax_id]
+    vax_docs = [d for d in vax_rec.documents if d.encounter_id == vax_id]
     assert len(vax_docs) >= 1, (
-        f"expected document stub for {vax_id}, got docs={[d.encounter_id for d in rec.documents]}"
+        f"expected document stub for {vax_id}, got docs={[d.encounter_id for d in vax_rec.documents]}"
     )
 
     # The existing document is still there, byte-identical (idempotency).

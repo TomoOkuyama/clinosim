@@ -356,7 +356,7 @@ def test_enricher_binds_the_flu_dose_to_the_visit_and_synthesises_no_encounter(m
     monkeypatch.setattr("clinosim.modules.document.engine.document_enricher", lambda ctx: None)
     enrich_immunizations(_Ctx(records=records))
 
-    in_window = [r for r in records[0].immunizations if r.occurrence_date >= date(2023, 1, 1)]
+    in_window = [r for rec in records for r in rec.immunizations if r.occurrence_date >= date(2023, 1, 1)]
     by_visit = {r.encounter_id: r.occurrence_date for r in in_window if r.occurrence_date.month >= 6}
     assert by_visit == {f"ENC-FLU-{y}": date(y, 11, 3) for y in (2023, 2024, 2025)}
     for rec in records:
