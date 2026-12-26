@@ -4,7 +4,9 @@ country: JP
 severity: severe
 archetype: dip_then_recovery
 count: 1
-random_seed: 42
+# A HAI is drawn only for a line placed in an ICU stay, so the seed is one whose stay reaches the ICU
+# (seed 42 does not); tests/unit/simulator/test_clabsi_profile_holds_one_4765.py keeps that true.
+random_seed: 1
 hospital_scale: large
 
 patient_overrides:

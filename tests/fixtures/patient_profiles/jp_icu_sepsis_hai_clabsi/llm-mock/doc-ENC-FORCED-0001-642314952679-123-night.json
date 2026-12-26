@@ -1,0 +1,26 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-642314952679-123-night",
+  "encounter_id": "ENC-FORCED-0001-642314952679",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-07-14T08:00:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 29,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "night"
+    },
+    "sections": {},
+    "text": "【看護記録(深夜)】 入院 30 日目\n記録者: 白井 聡太\n患者状態: BP 120/78, HR 75, SpO2 97%, T 35.0°C。\n疼痛あり、NRS 2。\n前日 (7/13) の水分出納: 摂取 1066 mL、排出 1364 mL (うち尿 576 mL)、バランス -298 mL。\n食事: 常食、摂食は自立、前日の経口摂取量 966 mL。\nADL: Barthel 指数 95/100 (自立)、移動は自立、排泄は自立。必要な介助を実施。"
+  }
+}

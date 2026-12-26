@@ -1,0 +1,48 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-642314952679-16",
+  "encounter_id": "ENC-FORCED-0001-642314952679",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_14",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-29T20:41:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 14,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: 敗血症（A41.9）（入院15日目）。合併症 急性腎障害 (入院2日目発症)、ICU せん妄 (入院8日目発症)、クロストリジウム・ディフィシル腸炎 (入院9日目発症) を認識、対応継続中。直近24時間の検査所見: WBC 10880 /uL [H] (前値 10844)、CRP 2.59 mg/dL [H] (前値 2.59)、pH 7.31 [L] (前値 7.29)、クレアチニン 1.77 mg/dL [H] (前値 2.00)、PT-INR 1.3 [H] (前値 1.4)、HCO3 15.2 mmol/L [L] (前値 16.3)、ほか異常値 1 項目。",
+      "objective": "BP 124/80 mmHg, HR 74 回/分, RR 17 回/分, SpO2 98% (RA), T 36.6°C。身体所見: 前日と著変なし",
+      "plan": "薬物療法継続: ミカファンギン 100mg 静注 1日1回、フィダキソマイシン 200mg 経口 1日2回 10日間、ヘパリン。食事: 常食。",
+      "subjective": "入院15日目。治療継続中、症状は概ね安定。"
+    },
+    "text": "S（主観） 入院15日目。治療継続中、症状は概ね安定。\nO（客観） BP 124/80 mmHg, HR 74 回/分, RR 17 回/分, SpO2 98% (RA), T 36.6°C。身体所見: 前日と著変なし\nA（評価） 主病態: 敗血症（A41.9）（入院15日目）。合併症 急性腎障害 (入院2日目発症)、ICU せん妄 (入院8日目発症)、クロストリジウム・ディフィシル腸炎 (入院9日目発症) を認識、対応継続中。直近24時間の検査所見: WBC 10880 /uL [H] (前値 10844)、CRP 2.59 mg/dL [H] (前値 2.59)、pH 7.31 [L] (前値 7.29)、クレアチニン 1.77 mg/dL [H] (前値 2.00)、PT-INR 1.3 [H] (前値 1.4)、HCO3 15.2 mmol/L [L] (前値 16.3)、ほか異常値 1 項目。\nP（計画） 薬物療法継続: ミカファンギン 100mg 静注 1日1回、フィダキソマイシン 200mg 経口 1日2回 10日間、ヘパリン。食事: 常食。"
+  }
+}

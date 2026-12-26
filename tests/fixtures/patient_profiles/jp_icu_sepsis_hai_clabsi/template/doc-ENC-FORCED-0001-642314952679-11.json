@@ -1,0 +1,49 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-642314952679-11",
+  "encounter_id": "ENC-FORCED-0001-642314952679",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_9",
+      "ctx.complications_events:pe_consciousness_delirium",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-24T20:41:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 9,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: 敗血症（A41.9）（入院10日目）。合併症 急性腎障害 (入院2日目発症)、ICU せん妄 (入院8日目発症)、クロストリジウム・ディフィシル腸炎 (入院9日目発症) を認識、対応継続中。バイタルサインは前日より改善傾向 (意識レベル低下は消失)。主要検査は改善傾向 (CRP 20.78 → 11.25 mg/dL、クレアチニン 2.81 → 2.33 mg/dL)。直近24時間の検査所見: pH 7.28 [L] (前値 7.31)、CRP 11.25 mg/dL [H] (前値 20.78)、WBC 12937 /uL [H] (前値 12711)、クレアチニン 2.33 mg/dL [H] (前値 2.81)、PaO2 100.5 mmHg [H] (前値 95)、PT-INR 1.3 [H] (前値 1.4)、ほか異常値 2 項目。",
+      "objective": "BP 120/78 mmHg, HR 78 回/分, RR 20 回/分, SpO2 99% (RA), T 36.4°C。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。循環器、呼吸器、腹部、神経: 前日と著変なし",
+      "plan": "薬物療法継続: ミカファンギン 100mg 静注 1日1回、フィダキソマイシン 200mg 経口 1日2回 10日間、ヘパリン。食事を常食へ変更。",
+      "subjective": "入院10日目。治療継続中、症状は概ね安定。"
+    },
+    "text": "S（主観） 入院10日目。治療継続中、症状は概ね安定。\nO（客観） BP 120/78 mmHg, HR 78 回/分, RR 20 回/分, SpO2 99% (RA), T 36.4°C。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。循環器、呼吸器、腹部、神経: 前日と著変なし\nA（評価） 主病態: 敗血症（A41.9）（入院10日目）。合併症 急性腎障害 (入院2日目発症)、ICU せん妄 (入院8日目発症)、クロストリジウム・ディフィシル腸炎 (入院9日目発症) を認識、対応継続中。バイタルサインは前日より改善傾向 (意識レベル低下は消失)。主要検査は改善傾向 (CRP 20.78 → 11.25 mg/dL、クレアチニン 2.81 → 2.33 mg/dL)。直近24時間の検査所見: pH 7.28 [L] (前値 7.31)、CRP 11.25 mg/dL [H] (前値 20.78)、WBC 12937 /uL [H] (前値 12711)、クレアチニン 2.33 mg/dL [H] (前値 2.81)、PaO2 100.5 mmHg [H] (前値 95)、PT-INR 1.3 [H] (前値 1.4)、ほか異常値 2 項目。\nP（計画） 薬物療法継続: ミカファンギン 100mg 静注 1日1回、フィダキソマイシン 200mg 経口 1日2回 10日間、ヘパリン。食事を常食へ変更。"
+  }
+}

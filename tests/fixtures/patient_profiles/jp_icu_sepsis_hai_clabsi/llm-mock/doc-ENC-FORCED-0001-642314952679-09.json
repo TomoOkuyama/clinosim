@@ -1,0 +1,48 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-642314952679-09",
+  "encounter_id": "ENC-FORCED-0001-642314952679",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_7",
+      "ctx.vitals.consciousness_level:pe_consciousness",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-22T20:41:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 7,
+      "generator": "llm",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "[Mock LLM response #9 — assessment]",
+      "objective": "BP 119/76 mmHg, HR 78 回/分, RR 18 回/分, SpO2 100% (RA), T 36.2°C。一般状態: 傾眠傾向、呼びかけで開眼 (JCS I-2)。循環器: 整、心雑音なし。呼吸器: 呼吸音清明。腹部: 平坦、軟。神経: 神経学的異常なし",
+      "plan": "[Mock LLM response #9 — plan]",
+      "subjective": "[Mock LLM response #9 — subjective]"
+    },
+    "text": "S（主観） [Mock LLM response #9 — subjective]\nO（客観） BP 119/76 mmHg, HR 78 回/分, RR 18 回/分, SpO2 100% (RA), T 36.2°C。一般状態: 傾眠傾向、呼びかけで開眼 (JCS I-2)。循環器: 整、心雑音なし。呼吸器: 呼吸音清明。腹部: 平坦、軟。神経: 神経学的異常なし\nA（評価） [Mock LLM response #9 — assessment]\nP（計画） [Mock LLM response #9 — plan]"
+  }
+}

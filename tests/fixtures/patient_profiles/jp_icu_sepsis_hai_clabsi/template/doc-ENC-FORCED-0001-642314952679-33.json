@@ -1,0 +1,48 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-642314952679-33",
+  "encounter_id": "ENC-FORCED-0001-642314952679",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_31",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-07-16T20:41:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 31,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: 敗血症（A41.9）（入院32日目）。合併症 急性腎障害 (入院2日目発症)、ICU せん妄 (入院8日目発症)、クロストリジウム・ディフィシル腸炎 (入院9日目発症) を認識、対応継続中。主要検査は改善傾向 (ALT 33 → 19 U/L、クレアチニン 1.86 → 1.54 mg/dL)。直近24時間の検査所見: WBC 9725 /uL [H] (前値 10483)、CRP 2.59 mg/dL [H] (前値 2.58)、pH 7.31 [L] (前値 7.30)、クレアチニン 1.54 mg/dL [H] (前値 1.86)、PaO2 102.2 mmHg [H] (前値 96.3)、HCO3 15.6 mmol/L [L] (前値 15.8)、ほか異常値 1 項目。",
+      "objective": "BP 122/82 mmHg, HR 73 回/分, RR 17 回/分, SpO2 100% (RA), T 36.5°C。身体所見: 前日と著変なし",
+      "plan": "薬物療法継続: ミカファンギン 100mg 静注 1日1回、ヘパリン。食事: 常食。",
+      "subjective": "入院32日目。全身状態安定、経過観察継続。"
+    },
+    "text": "S（主観） 入院32日目。全身状態安定、経過観察継続。\nO（客観） BP 122/82 mmHg, HR 73 回/分, RR 17 回/分, SpO2 100% (RA), T 36.5°C。身体所見: 前日と著変なし\nA（評価） 主病態: 敗血症（A41.9）（入院32日目）。合併症 急性腎障害 (入院2日目発症)、ICU せん妄 (入院8日目発症)、クロストリジウム・ディフィシル腸炎 (入院9日目発症) を認識、対応継続中。主要検査は改善傾向 (ALT 33 → 19 U/L、クレアチニン 1.86 → 1.54 mg/dL)。直近24時間の検査所見: WBC 9725 /uL [H] (前値 10483)、CRP 2.59 mg/dL [H] (前値 2.58)、pH 7.31 [L] (前値 7.30)、クレアチニン 1.54 mg/dL [H] (前値 1.86)、PaO2 102.2 mmHg [H] (前値 96.3)、HCO3 15.6 mmol/L [L] (前値 15.8)、ほか異常値 1 項目。\nP（計画） 薬物療法継続: ミカファンギン 100mg 静注 1日1回、ヘパリン。食事: 常食。"
+  }
+}

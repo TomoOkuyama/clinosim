@@ -1,0 +1,48 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-642314952679-15",
+  "encounter_id": "ENC-FORCED-0001-642314952679",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_13",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-28T20:41:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 13,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: 敗血症（A41.9）（入院14日目）。合併症 急性腎障害 (入院2日目発症)、ICU せん妄 (入院8日目発症)、クロストリジウム・ディフィシル腸炎 (入院9日目発症) を認識、対応継続中。直近24時間の検査所見: pH 7.29 [L] (前値 7.32)、WBC 10844 /uL [H] (前値 9777)、CRP 2.59 mg/dL [H] (前値 3.12)、クレアチニン 2.00 mg/dL [H] (前値 1.94)、HCO3 16.3 mmol/L [L] (前値 15.1)、PaCO2 33.5 mmHg [L] (前値 34.1)、ほか異常値 1 項目。",
+      "objective": "BP 127/80 mmHg, HR 75 回/分, RR 17 回/分, SpO2 97% (RA), T 36.2°C。身体所見: 前日と著変なし",
+      "plan": "薬物療法継続: ミカファンギン 100mg 静注 1日1回、フィダキソマイシン 200mg 経口 1日2回 10日間、ヘパリン。食事: 常食。",
+      "subjective": "入院14日目。夜間良眠、日中の活動性維持。"
+    },
+    "text": "S（主観） 入院14日目。夜間良眠、日中の活動性維持。\nO（客観） BP 127/80 mmHg, HR 75 回/分, RR 17 回/分, SpO2 97% (RA), T 36.2°C。身体所見: 前日と著変なし\nA（評価） 主病態: 敗血症（A41.9）（入院14日目）。合併症 急性腎障害 (入院2日目発症)、ICU せん妄 (入院8日目発症)、クロストリジウム・ディフィシル腸炎 (入院9日目発症) を認識、対応継続中。直近24時間の検査所見: pH 7.29 [L] (前値 7.32)、WBC 10844 /uL [H] (前値 9777)、CRP 2.59 mg/dL [H] (前値 3.12)、クレアチニン 2.00 mg/dL [H] (前値 1.94)、HCO3 16.3 mmol/L [L] (前値 15.1)、PaCO2 33.5 mmHg [L] (前値 34.1)、ほか異常値 1 項目。\nP（計画） 薬物療法継続: ミカファンギン 100mg 静注 1日1回、フィダキソマイシン 200mg 経口 1日2回 10日間、ヘパリン。食事: 常食。"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-642314952679-40-day",
+  "encounter_id": "ENC-FORCED-0001-642314952679",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.icu_transferred_day",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.vitals.shift.desaturation",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-16T16:00:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 1,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "【看護記録(日勤)】 入院 2 日目\n記録者: 白井 聡太\n患者状態: BP 72/50, HR 141, SpO2 93%, T 38.9°C、酸素投与: 鼻カニューラ 1.5 L/分。\n与薬: バンコマイシン 15mg/kg 静注 12時間毎、ファモチジン 10mg 静注 12時間毎 7日間、ノルアドレナリン 0.05 μg/kg/分、アセトアミノフェン 1000mg 静注 6時間毎 頓用（38.5℃以上の発熱時）、ヘパリン。\nICU管理中（入院1日目にICUへ転棟）。\n疼痛あり、NRS 最大 7、最終 2。\n39.5°Cの発熱あり、アセトアミノフェン投与後 39.1°Cに低下、発熱は持続。\n14:05 SpO2 92%に低下、鼻カニューラ 1.5 L/分投与下で管理。\n前日 (6/15) の水分出納: 摂取 2223 mL、排出 746 mL (うち尿 50 mL)、バランス +1477 mL。\n尿道留置カテーテル留置中。固定状況、尿の流出と性状の観察を継続。\n中心静脈カテーテル留置中。刺入部の状態と固定の観察を継続。\n酸素: 鼻カニューラ 1.5 L/分。装着状態の観察を継続。\n絶食中。\nADL: Barthel 指数 35/100 (重度介助)、移動は車椅子、排泄は一部介助。必要な介助を実施。"
+  }
+}

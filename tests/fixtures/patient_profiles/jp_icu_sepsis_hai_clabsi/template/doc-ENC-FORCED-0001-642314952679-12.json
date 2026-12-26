@@ -1,0 +1,48 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-642314952679-12",
+  "encounter_id": "ENC-FORCED-0001-642314952679",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_10",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-25T20:41:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 10,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: 敗血症（A41.9）（入院11日目）。合併症 急性腎障害 (入院2日目発症)、ICU せん妄 (入院8日目発症)、クロストリジウム・ディフィシル腸炎 (入院9日目発症) を認識、対応継続中。主要検査は改善傾向 (CRP 11.25 → 7.23 mg/dL)。直近24時間の検査所見: pH 7.32 [L] (前値 7.28)、CRP 7.23 mg/dL [H] (前値 11.25)、WBC 10980 /uL [H] (前値 12937)、クレアチニン 2.04 mg/dL [H] (前値 2.33)、HCO3 15.4 mmol/L [L] (前値 16.5)、PT-INR 1.3 [H] (前値 1.3)。",
+      "objective": "BP 129/82 mmHg, HR 73 回/分, RR 17 回/分, SpO2 99% (RA), T 36.4°C。身体所見: 前日と著変なし",
+      "plan": "薬物療法継続: ミカファンギン 100mg 静注 1日1回、フィダキソマイシン 200mg 経口 1日2回 10日間、ヘパリン。食事: 常食。",
+      "subjective": "入院11日目。自覚症状に著変なし。"
+    },
+    "text": "S（主観） 入院11日目。自覚症状に著変なし。\nO（客観） BP 129/82 mmHg, HR 73 回/分, RR 17 回/分, SpO2 99% (RA), T 36.4°C。身体所見: 前日と著変なし\nA（評価） 主病態: 敗血症（A41.9）（入院11日目）。合併症 急性腎障害 (入院2日目発症)、ICU せん妄 (入院8日目発症)、クロストリジウム・ディフィシル腸炎 (入院9日目発症) を認識、対応継続中。主要検査は改善傾向 (CRP 11.25 → 7.23 mg/dL)。直近24時間の検査所見: pH 7.32 [L] (前値 7.28)、CRP 7.23 mg/dL [H] (前値 11.25)、WBC 10980 /uL [H] (前値 12937)、クレアチニン 2.04 mg/dL [H] (前値 2.33)、HCO3 15.4 mmol/L [L] (前値 16.5)、PT-INR 1.3 [H] (前値 1.3)。\nP（計画） 薬物療法継続: ミカファンギン 100mg 静注 1日1回、フィダキソマイシン 200mg 経口 1日2回 10日間、ヘパリン。食事: 常食。"
+  }
+}
