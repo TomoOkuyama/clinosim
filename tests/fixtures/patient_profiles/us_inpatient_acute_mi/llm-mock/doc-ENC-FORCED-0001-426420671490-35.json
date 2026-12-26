@@ -8,12 +8,13 @@
       "ctx.medications",
       "ctx.vitals",
       "ctx.procedures",
+      "ctx.rehab_sessions",
       "ctx.intake_output_records",
       "ctx.disease_protocol.disease_id",
       "ctx.disease_protocol.disease_id",
       "ctx.adl_assessments@authored"
     ],
-    "generated_at": "2024-06-23T12:56:00Z",
+    "generated_at": "2024-06-23T11:56:00Z",
     "generator": "llm-mock",
     "generator_metadata": {
       "generator": "template",
@@ -22,7 +23,7 @@
     "sections": {
       "admission_status": "Hospital stay: 8 days. Admission reason: Chest pain, diaphoresis, dyspnea. Discharge criteria met.",
       "discharge_readiness": "Discharge readiness: Discharge Barthel 70/100.",
-      "nursing_interventions_provided": "Medication administration: 146 doses (6 drugs); Vital-sign monitoring: 140 sets; Procedures: Urinary catheter insertion, Central venous catheter insertion, Transthoracic echocardiography, Percutaneous coronary intervention (PCI); Cumulative IN 10200 mL / OUT 8448 mL (net +1752 mL); Education: Explain that chest pain or palpitations should be reported at once by call bell.",
+      "nursing_interventions_provided": "Medication administration: 146 doses (6 drugs); Vital-sign monitoring: 174 sets; Oxygen therapy: observed on 32 sets of vital signs; Procedures: Coronary artery bypass graft (CABG), Urinary catheter insertion, Central venous catheter insertion, Transthoracic echocardiography; Rehabilitation: 5 sessions; Cumulative IN 10719 mL / OUT 8078 mL (net +2641 mL); Education: Explain that chest pain or palpitations should be reported at once by call bell.",
       "patient_education": "Patient education: continuing prescribed drugs (e.g. antiplatelets) and watching for bleeding; cardiac rehabilitation and pacing of activity; calling emergency services if chest pain recurs."
     },
     "text": ""

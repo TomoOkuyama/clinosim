@@ -7,9 +7,11 @@
       "ctx.author_practitioner_id",
       "ctx.vitals.shift",
       "ctx.vitals.shift.pain",
+      "ctx.medications.shift.not_given",
       "ctx.intake_output_records.previous_day",
       "ctx.orders.diet.shift",
       "ctx.adl_assessments.shift",
+      "ctx.procedures.surgical_site",
       "ctx.medications.today",
       "ctx.day_index"
     ],
@@ -22,6 +24,6 @@
       "shift": "day"
     },
     "sections": {},
-    "text": "[Nursing Shift Note - day shift] Day 7\nRecorded by: Stacy French\nPatient status: BP 102/70, HR 103, SpO2 98%, T 36.4°C.\nMeds administered: Aspirin, Heparin, Nitroglycerin.\nNo pain reported (NRS 0).\nPrevious day (6/20) fluid balance: intake 1454 mL, output 918 mL (urine 50 mL), net +536 mL.\nDiet: Regular diet, feeding needs partial help, oral intake the previous day 733 mL.\nADL: Barthel Index 50/100 (moderate assistance); mobility uses a wheelchair, toileting needs partial help. Assistance provided as needed."
+    "text": "[Nursing Shift Note - day shift] Day 7\nRecorded by: Stacy French\nPatient status: BP 99/71, HR 111, SpO2 98%, T 37.4°C.\nMeds administered: Aspirin, Heparin, Norepinephrine 0.05ug/kg/min IV drip, Dobutamine 2ug/kg/min IV drip.\nchest pain reported, NRS 2.\nNitroglycerin dose held: on vasopressor or inotrope infusion.\nPrevious day (6/20) fluid balance: intake 1474 mL, output 804 mL (urine 50 mL), net +670 mL.\nDiet: Soft diet, feeding needs partial help, oral intake the previous day 754 mL.\nADL: Barthel Index 45/100 (moderate assistance); mobility uses a wheelchair, toileting needs partial help. Assistance provided as needed.\nPost-operative day 5 (Coronary artery bypass graft using an arterial graft). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
   }
 }

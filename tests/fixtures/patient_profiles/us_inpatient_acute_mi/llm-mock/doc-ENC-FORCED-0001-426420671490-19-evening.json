@@ -8,12 +8,14 @@
       "ctx.vitals.shift",
       "ctx.icu_transferred_day",
       "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
       "ctx.vitals.shift.consciousness",
       "ctx.medications.shift.not_given",
       "ctx.intake_output_records.previous_day",
       "ctx.devices.shift",
       "ctx.orders.diet.shift",
       "ctx.adl_assessments.shift",
+      "ctx.procedures.surgical_site",
       "ctx.medications.today",
       "ctx.day_index"
     ],
@@ -26,6 +28,6 @@
       "shift": "evening"
     },
     "sections": {},
-    "text": "[Nursing Shift Note - evening shift] Day 3\nRecorded by: Stacy French\nPatient status: BP 60/36, HR 124, SpO2 99%, T 37.3°C.\nMeds administered: Heparin, Norepinephrine 0.05ug/kg/min IV drip.\nIn the ICU (transferred on hospital day 1).\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nLevel of consciousness remains decreased (AVPU U).\nNitroglycerin dose held: on vasopressor or inotrope infusion.\nTicagrelor oral dose held: nil by mouth, level of consciousness reduced (oral dose held).\nPrevious day (6/16) fluid balance: intake 790 mL, output 1008 mL (urine 50 mL), net -218 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness."
+    "text": "[Nursing Shift Note - evening shift] Day 3\nRecorded by: Stacy French\nPatient status: BP 61/31, HR 126, SpO2 99%, T 38.0°C.\nMeds administered: Heparin, Norepinephrine 0.05ug/kg/min IV drip.\nIn the ICU (transferred on hospital day 1).\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nFever 38.1°C; observation continued.\nLevel of consciousness remains decreased (AVPU P).\nNitroglycerin dose held: on vasopressor or inotrope infusion.\nTicagrelor oral dose held: nil by mouth, level of consciousness reduced (oral dose held).\nPrevious day (6/16) fluid balance: intake 1551 mL, output 974 mL (urine 220 mL), net +577 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness.\nPost-operative day 1 (Coronary artery bypass graft using an arterial graft). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
   }
 }
