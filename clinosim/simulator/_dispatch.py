@@ -89,16 +89,21 @@ class InpatientStayIndex:
         self._by_patient: dict[str, list[CIFPatientRecord]] = {}
         self._seen = 0
 
+    def records_of(self, patient_records: list[CIFPatientRecord], person_id: str) -> list[CIFPatientRecord]:
+        """The patient's inpatient records in the order of ``patient_records``: all that the stay and overlap checks
+        below look at, without scanning every record of the run (Issue #5156)."""
+        for record in patient_records[self._seen :]:
+            if record.encounters and record.encounters[0].encounter_type == EncounterType.INPATIENT:
+                self._by_patient.setdefault(record.patient.patient_id, []).append(record)
+        self._seen = len(patient_records)
+        return self._by_patient.get(person_id, [])
+
     def active_at(
         self, patient_records: list[CIFPatientRecord], person_id: str, when: datetime
     ) -> CIFPatientRecord | None:
         """The patient's inpatient record whose stay covers ``when``
         (``_find_active_inpatient_record`` semantics), or ``None``."""
-        for record in patient_records[self._seen :]:
-            if record.encounters and record.encounters[0].encounter_type == EncounterType.INPATIENT:
-                self._by_patient.setdefault(record.patient.patient_id, []).append(record)
-        self._seen = len(patient_records)
-        stays = self._by_patient.get(person_id, [])
+        stays = self.records_of(patient_records, person_id)
         active = _find_active_inpatient_record(stays, person_id, when)
         if active is not None:
             return active
@@ -426,6 +431,7 @@ def _dispatch_hospital_events(
     master_seed: int,
     demo: dict[str, Any],
     before_stay: Callable[[str, date, Any], frozenset[str]] | None = None,
+    inpatient_stays: InpatientStayIndex | None = None,
 ) -> None:
     """Dispatch a chunk of hospital-admit life events through the
     full inpatient / unknown-condition pipeline.
@@ -443,6 +449,8 @@ def _dispatch_hospital_events(
     before it (Issue #4701).
     """
     from clinosim.simulator.engine import _activate_cached_person
+
+    stays = inpatient_stays if inpatient_stays is not None else InpatientStayIndex()
 
     for event in events:
         event_time = datetime(event.timestamp.year, event.timestamp.month, event.timestamp.day, 12, 0)
@@ -472,7 +480,9 @@ def _dispatch_hospital_events(
         )
         disease_id = event.disease_id
 
-        _active = _find_active_inpatient_record(patient_records, event.person_id, event_time)
+        _active = _find_active_inpatient_record(
+            stays.records_of(patient_records, event.person_id), event.person_id, event_time
+        )
         if _active is not None:
             _merge_disease_into_active_encounter(_active, disease_id, event_time)
             hospital_state.bed_occupancy = max(0.0, hospital_state.bed_occupancy - 1.0 / beds_total)
@@ -499,7 +509,9 @@ def _dispatch_hospital_events(
                     config=config,
                 )
             if record:
-                _post_hoc_overlap = _handle_overlap_via_merge(patient_records, record, disease_id)
+                _post_hoc_overlap = _handle_overlap_via_merge(
+                    stays.records_of(patient_records, event.person_id), record, disease_id
+                )
                 if _post_hoc_overlap is not None:
                     hospital_state.bed_occupancy = max(0.0, hospital_state.bed_occupancy - 1.0 / beds_total)
                     state.concurrent_patients = max(0, state.concurrent_patients - 1)
@@ -547,7 +559,7 @@ def _dispatch_hospital_events(
                 population_death_date=known_death_date(person),
                 reused_tests=reused,
             )
-        _post_hoc_overlap = _verify_no_actual_overlap(patient_records, record)
+        _post_hoc_overlap = _verify_no_actual_overlap(stays.records_of(patient_records, event.person_id), record)
         if _post_hoc_overlap is not None:
             _merge_disease_into_active_encounter(_post_hoc_overlap, disease_id, record.encounters[0].admission_datetime)
             hospital_state.bed_occupancy = max(0.0, hospital_state.bed_occupancy - 1.0 / beds_total)

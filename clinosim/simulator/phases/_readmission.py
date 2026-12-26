@@ -75,7 +75,9 @@ def dispatch_readmission(re_event: LifeEvent, ctx: ForwardContext) -> CIFPatient
     if not protocol:
         return None
     re_time = datetime(re_event.timestamp.year, re_event.timestamp.month, re_event.timestamp.day, 12, 0)
-    overlap = _find_overlapping_inpatient_record(ctx.patient_records, re_event.person_id, re_time)
+    overlap = _find_overlapping_inpatient_record(
+        ctx.inpatient_stays.records_of(ctx.patient_records, re_event.person_id), re_event.person_id, re_time
+    )
     if overlap is not None:
         _merge_disease_into_active_encounter(overlap, re_event.disease_id, re_time)
         return None
@@ -104,7 +106,9 @@ def dispatch_readmission(re_event: LifeEvent, ctx: ForwardContext) -> CIFPatient
         hospital_ops=ctx.hospital_ops,
         population_death_date=known_death_date(person),
     )
-    post_hoc = _verify_no_actual_overlap(ctx.patient_records, record)
+    post_hoc = _verify_no_actual_overlap(
+        ctx.inpatient_stays.records_of(ctx.patient_records, record.patient.patient_id), record
+    )
     if post_hoc is not None:
         _merge_disease_into_active_encounter(post_hoc, re_event.disease_id, record.encounters[0].admission_datetime)
         return None

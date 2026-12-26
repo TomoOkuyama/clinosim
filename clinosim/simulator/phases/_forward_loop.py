@@ -343,6 +343,7 @@ def _dispatch_one_life_event(event: LifeEvent, ctx: ForwardContext) -> None:
         config=ctx.config,
         master_seed=ctx.master_seed,
         demo=ctx.demo,
+        inpatient_stays=ctx.inpatient_stays,
         # Issue #4681: an elective admission has a visit before it, held first so
         # the stay can reuse its results (Issue #4701).
         before_stay=functools.partial(hold_preoperative_visit, ctx=ctx),
