@@ -29,7 +29,8 @@ def _forced_stay(on_dialysis: bool, monkeypatch: pytest.MonkeyPatch):
         patient_overrides={"age": 70, "chronic_conditions": ["N18.5"]},
         force_alive_through_day=14,
     )
-    return run_forced(scenario, SimulatorConfig(country="US", random_seed=42)).patients[0]
+    # a seed whose stay is treated with piperacillin/tazobactam, the drug with the supplemental dose
+    return run_forced(scenario, SimulatorConfig(country="US", random_seed=2)).patients[0]
 
 
 def test_the_stay_has_a_session_on_each_schedule_day_and_the_supplemental_dose(monkeypatch) -> None:
