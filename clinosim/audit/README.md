@@ -123,6 +123,7 @@ clinosim/audit/
   engine.py             AuditEngine — (module × axis) matrix orchestrator
   cli.py                `clinosim audit run` / `smoke` / `list` subcommands
   reporter.py           Markdown report (render_markdown / write_markdown)
+  reference_data/       jp_language_allowlist.yaml (Latin-only notation correct in a Japanese record)
   axes/                 built-in axis runners
     __init__.py
     structural.py       structural integrity checks

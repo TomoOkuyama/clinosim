@@ -468,6 +468,16 @@
 - **established_pr**: Issue #4764 の pull request (`l4764`)
 - **revalidation_check**: ステージの並びが向きを変える (軽くなった後に重くなる、またはその逆) 患者を列挙し、裏づける eGFR が無いものが無いことを確認する。
 
+### jp-nocoded-marketed-drug-no-fitting-product
+
+- **id**: `jp-nocoded-marketed-drug-no-fitting-product`
+- **observation**: 日本で販売されている薬の JP-CLINS `MedicationRequest` / `MedicationAdministration` が YJ code を持たず、eCS の `NOCODED` slice になる (例: アセトアミノフェン 184mg、カペシタビン 2266mg、アモキシシリン 252mg (45mg/kg)、トリアムシノロンアセトニドの関節内投与)。
+- **by_design_reason**: YJ code は 1 製品を指し、規格 (含量) が決まる。builder は記載用量がその整数個になる製品を選び (`clinosim.codes.drugs.jp_product_for_dose`、規格は `clinosim/codes/data/yj_strengths.yaml`)、合う製品が無ければ別規格の製品を付けず `NOCODED` にして薬剤名を `text` に残す (Issue #4297)。体重あたり・体表面積あたりの用量が典型。`clinosim/codes/data/drugs.yaml` にその薬・投与経路の YJ code が無い場合も、厚労省のリストで読んでいないコードは出力しないので `NOCODED` になる。
+- **signature**: 次のいずれか。(a) 薬が `yj_strengths.yaml` にあり、記載用量が質量で、その経路のカタログ製品と用量に対して `jp_product_for_dose` が `None` を返す (確認済み: アセトアミノフェン、アモキシシリン、カペシタビン、セチリジン、イブプロフェン、ニトログリセリン舌下)。(b) 薬がトリアムシノロンアセトニド (関節内)、リドカイン (外用)、フマル酸第一鉄、炭酸カルシウム/ビタミンD のいずれかで、その使い方の YJ 製品がカタログに無い。どちらにも当たらない `NOCODED` は真のバグ。
+- **established**: 2026-12-26
+- **established_pr**: Issue #4765 の pull request (`l4764b`)
+- **revalidation_check**: `NOCODED` の薬と用量ごとに `jp_product_for_dose` が `None` であること、または (b) の薬であることを確認する。直近の計数 (JP `-p 500 -s 42`、2025-07-01 〜 2026-06-30): `MedicationRequest` 48 件 ((a) 32、(b) 16)、`MedicationAdministration` 60 件 ((a) 52、(b) 8)。
+
 ---
 
 ## Non-Entries (真のバグ、Registry 対象外)
@@ -529,3 +539,4 @@
 - 2026-10-27 (Issue #2004): `s118-patient-emit-requires-encounter` を追加。`Patient.ndjson` が `-p 10000` に対し 9,832 件である件を調査し、window 内に 1 回以上 encounter がある住民のみカルテを持つ (住民 9,206 人 + 新生児 626 人) こと、死亡者は `deceasedDateTime` 付きで残ることを確認。
 - 2026-11-09 (doc–code drift review): `s118-prior-admit-cache-encounter-start-before-window` → RETIRED。引用先コード (`_load_prev_admission_cache` / `_replay_cached_admission_queue`) は window 前の入院を emit しない — 前者は `--cache-dir` の memoize cache、後者は検査 / 画像キュー加算の再適用 — うえ、forward loop は window 外イベントを落とす。window 前の `period.start` は今後真のバグとして扱う。合計 **29 entries** (うち 1 retired)。
 - 2026-12-26 (Issue #4764): `discharge-prescription-over-running-community-supply` と `ckd-g-category-restated-from-egfr` を追加。合計 **31 entries** (うち 1 retired)。
+- 2026-12-26 (Issue #4765): `jp-nocoded-marketed-drug-no-fitting-product` を追加。合計 **32 entries** (うち 1 retired)。

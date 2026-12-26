@@ -382,6 +382,16 @@ Each entry has six fields:
 - **established_pr**: Issue #4764 pull request (`l4764`)
 - **revalidation_check**: List the patients whose stage sequence changes direction (milder then worse, or the reverse); there should be none without eGFR results that justify it.
 
+### jp-nocoded-marketed-drug-no-fitting-product
+
+- **id**: `jp-nocoded-marketed-drug-no-fitting-product`
+- **observation**: A JP-CLINS `MedicationRequest` or `MedicationAdministration` of a drug that is marketed in Japan carries the eCS `NOCODED` slice instead of a YJ code (for example acetaminophen 184mg, capecitabine 2266mg, amoxicillin 252mg (45mg/kg), intra-articular triamcinolone acetonide).
+- **by_design_reason**: A YJ code names one product and so fixes its strength. The builder picks the product of which the stated dose is a whole number of units (`clinosim.codes.drugs.jp_product_for_dose`, strengths in `clinosim/codes/data/yj_strengths.yaml`); when no listed product fits, it states `NOCODED` and keeps the drug name in `text`, never a product of another strength (Issue #4297). Weight-based and body-surface-area doses are the usual case. A drug or route for which `clinosim/codes/data/drugs.yaml` holds no YJ code is also `NOCODED`, because no code that has not been read in the MHLW list is emitted.
+- **signature**: One of the two. (a) The drug is listed in `yj_strengths.yaml`, the stated dose is an amount of mass, and `jp_product_for_dose` returns `None` for the catalog product of that route and dose (seen: acetaminophen, amoxicillin, capecitabine, cetirizine, ibuprofen, sublingual nitroglycerin). (b) The drug is one of triamcinolone acetonide (intra-articular), lidocaine (external use), ferrous fumarate, or calcium carbonate / cholecalciferol, which have no YJ product for that use in the catalog. A `NOCODED` resource that meets neither is a real bug.
+- **established**: 2026-12-26
+- **established_pr**: Issue #4765 pull request (`l4764b`)
+- **revalidation_check**: For each `NOCODED` drug and dose, confirm `jp_product_for_dose` returns `None`, or that the drug is in the list of (b). Last counted on a JP cohort (`-p 500 -s 42`, 2025-07-01 to 2026-06-30): 48 `MedicationRequest` (32 by (a), 16 by (b)) and 60 `MedicationAdministration` (52 by (a), 8 by (b)).
+
 ---
 
 ## Non-Entries (real bugs, out of scope for this registry)
@@ -419,3 +429,4 @@ The following are **not eligible for registration**. If detected during audit, r
 - 2026-10-27 (Issue #2004): added `s118-patient-emit-requires-encounter`. Aggregate QA flagged `Patient.ndjson` at 9,832 against `-p 10000`; confirmed that only residents with at least one encounter in the window get a chart (9,206 residents + 626 newborns), and deceased patients remain emitted with `deceasedDateTime`. Total **29 entries**.
 - 2026-11-09 (doc–code drift review): `s118-prior-admit-cache-encounter-start-before-window` → RETIRED. The cited code (`_load_prev_admission_cache` / `_replay_cached_admission_queue`) does not emit pre-window admissions — the former is the `--cache-dir` memoize cache, the latter replays lab / imaging queue increments — and the forward loop drops out-of-window events. A pre-window `period.start` is now treated as a real bug. Total **29 entries** (1 retired).
 - 2026-12-26 (Issue #4764): added `discharge-prescription-over-running-community-supply` and `ckd-g-category-restated-from-egfr`. Total **31 entries** (1 retired).
+- 2026-12-26 (Issue #4765): added `jp-nocoded-marketed-drug-no-fitting-product`. Total **32 entries** (1 retired).

@@ -36,8 +36,8 @@ Registered checks:
   min_mar_per_event + NHSN resistance band metadata (nhsn_r_bands key) +
   narrow_rate_bands (narrowing rate, per-hai_type aggregate) +
   hai_empty_susceptibilities_max_rate. The clinical axis enforces all
-  three gates (R-rate + empty-rate + narrow-rate) with n<30 → WARN
-  guards.
+  three gates (R-rate + empty-rate + narrow-rate). Fewer than 5 events
+  → not evaluated (INFO); 5 or more but fewer than 30 → WARN.
 - lift_firing_proof (_build_combined_proof): the merged proof of three parts.
     regimen: CAUTI ceftriaxone — 8 equality_checks.
     antibiogram: CLABSI S. aureus susceptibility chain — 3 checks.

@@ -30,6 +30,7 @@
 - [ ] `US FHIR validate` と `JP FHIR validate` が green (リリースコミットで走っていなければ手動実行する)。
 - [ ] リリースコミットで生成した US と JP の新しいコホートを `clinosim eval` ([eval](../eval.ja.md)) で採点し、前回タグより下がった軸がない (下がった場合は理由を説明する)。
 - [ ] 新しいコホートに対してコホート全体のデータ品質レビュー (構造、時系列、因果、経年、ロケール、用語、narrative、文書密度) と、層化抽出した患者単位のレビューを行う。確認された問題はすべて Issue 化し、リリースを止めるかどうかを判定する。
+- [ ] 入院の Observation 密度は、合計 1 本でなくカテゴリ (`Observation.category`) 別に確認する (合計は在院日数に比例し、大半がバイタルと看護スコアになる)。class `IMP` の `Encounter` ごとに各カテゴリの Observation を数えて在院日数 (最小 1) で割り、コホートごとに入院全体の中央値を比べる: `vital-signs` 15〜50、`survey` (看護・臨床スコア) 5〜20、`laboratory` 1〜8。どの入院にも `vital-signs` と `survey` がある。参考値 (`-p 500 -s 42`、2025-07-01〜2026-06-30、2026-12-26 計数): US は入院 27 件で、在院 1 日あたりの中央値 33.1 / 13.4 / 2.4、1 入院あたり 94 / 45 / 9 (合計 148)。JP は入院 35 件で、1 日あたり 23.9 / 10.2 / 4.2、1 入院あたり 269 / 90 / 47 (合計 456)。
 - [ ] 決定性: リリースコミットで同じオプションのコホートを 2 回生成し、生成時刻を記録するファイル (`cif/metadata.json`、narrative の manifest、`fhir_r4/_generator_metadata.json`、`fhir_r4/manifest.json`) 以外がバイト単位で一致する。
 - [ ] 前回タグ以降に直した Issue を新しいコホートで再確認する (報告された違反件数が 0 になったか、理由を説明できる)。
 - [ ] 両コホートで `python scripts/verify_medical_stats.py <cohort_dir> <US|JP>` を実行し、有病率・在院日数・死亡率・イベント発生率が目標範囲内にあり、動いた指標はすべて CHANGELOG の項目で説明できる。症例数の少ない帯 (敗血症・肺炎) はシードごとに動くため、複数シードで判定する。`python scripts/verify_medical_stats.py --multi <US|JP> <dir_seed_42> <dir_seed_7> <dir_seed_123>` は各帯の最小・中央値・最大と、中央値の OK / OK-HC / OUT を表示する。

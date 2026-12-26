@@ -122,6 +122,7 @@ clinosim/audit/
   engine.py             AuditEngine — (module × axis) 行列オーケストレータ
   cli.py                `clinosim audit run` / `smoke` / `list` サブコマンド
   reporter.py           Markdown レポート (render_markdown / write_markdown)
+  reference_data/       jp_language_allowlist.yaml (日本語カルテで正しいラテン文字表記)
   axes/                 組み込み axis runner
     __init__.py
     structural.py       構造整合性チェック

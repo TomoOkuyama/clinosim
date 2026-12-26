@@ -47,8 +47,9 @@ HAI cascade.
   `lift_firing_proof` that reproduces the closed-form delta the
   runtime would produce, plus canonical-constants + structural-obs-codes checks
   and a clinical-acceptance cohort gate (CAUTI WBC delta ≥ 1500,
-  CRP delta ≥ 25; CLABSI / VAP each ≥ 3000 / ≥ 50, small cohorts
-  → WARN).
+  CRP delta ≥ 25; CLABSI / VAP each ≥ 3000 / ≥ 50). The gate
+  counts events (encounters with the infection), not results: below 5
+  events it reports INFO and neither warns nor fails.
 - **Out of scope**: device line-day generation
   ([`device`](../device/README.md)); empirical / narrowing
   antibiotic regimen construction

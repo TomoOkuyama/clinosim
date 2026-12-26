@@ -88,8 +88,9 @@ def test_the_stored_totals_reproduce_the_counts_before_the_format_change() -> No
     # is read from one shared value, Issue #4505; 159 since inline dict-or-attribute
     # reads with a numeric default call ``get_attr_or_key``; country branches 4 since
     # the other 19 read the country profile or ``optional_country_yaml``, Issue #4820;
-    # numeric literals 156 since module values moved to validated YAML, Issue #5194).
-    assert cds.load_baseline()["totals"] == {"country_branches": 4, "numeric_literals": 156}
+    # numeric literals 156 since module values moved to validated YAML, Issue #5194;
+    # 154 since the clinical audit axis names its minimum event count, Issue #4764).
+    assert cds.load_baseline()["totals"] == {"country_branches": 4, "numeric_literals": 154}
     assert cds.totals(cds.current_scan()) == cds.load_baseline()["totals"]
 
 
