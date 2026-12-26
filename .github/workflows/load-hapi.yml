@@ -169,7 +169,8 @@ jobs:
           python3 -I make-delta.py cohort/us delta/us delta/expected
           BASE=http://localhost:8080/fhir
           cp -r delta/us delta/us-again
-          clinosim load delta/us --server "$BASE"
+          # Small Bundles: resources that refer to each other then fall into different Bundles.
+          clinosim load delta/us --server "$BASE" --batch-size 10
           bash compare-counts.sh us-delta delta/expected "$BASE"
           # The same delta again: every resource is already absent, which counts as deleted; then remove the files.
           clinosim load delta/us-again --server "$BASE" --delete-after-load
