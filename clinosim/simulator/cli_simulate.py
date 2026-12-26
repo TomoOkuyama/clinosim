@@ -9,7 +9,9 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 from collections.abc import Callable, Collection
+from contextlib import nullcontext
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -43,10 +45,13 @@ from clinosim.simulator.state.home import (
     clear_leftover_new_state,
     clear_leftover_work,
     commit_state,
+    lock_home,
+    point_latest,
     prepare_fresh,
     prepare_resume,
 )
 from clinosim.simulator.state.ledger import changed_patients, create_ledger, keep_next_changes, merge_ledger
+from clinosim.simulator.state.loaded import stamp_output
 from clinosim.simulator.state.resume import ResumeSettings, resolve_resume
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.output import CIFDataset
@@ -385,10 +390,19 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
         parser.error("--resume cannot be combined with --cache-dir")
     if resume_arg is None and getattr(args, "full_recompute", False):
         parser.error("--full-recompute needs --resume")
-    if resume_arg is not None:
-        _run_resume(args, parser, DatasetHome(Path(resume_arg)))
-    else:
-        _run_fresh(args, parser, DatasetHome(Path(save_state_arg)) if save_state_arg is not None else None)
+    root = resume_arg if resume_arg is not None else save_state_arg
+    home = DatasetHome(Path(root)) if root is not None else None
+    # A resume of a directory that does not exist is refused below without creating it.
+    lock = home is not None and (save_state_arg is not None or home.root.is_dir())
+    try:
+        with lock_home(home) if home is not None and lock else nullcontext():
+            if resume_arg is not None:
+                assert home is not None
+                _run_resume(args, parser, home)
+            else:
+                _run_fresh(args, parser, home)
+    except StateError as e:
+        parser.error(str(e))
 
 
 def _run_fresh(args: Any, parser: argparse.ArgumentParser, home: DatasetHome | None) -> None:
@@ -460,7 +474,9 @@ def _run_fresh(args: Any, parser: argparse.ArgumentParser, home: DatasetHome | N
         patients = [r.patient.patient_id for r in dataset.patients]
         add_contributions(Path(args.output), home.new_state_dir, patients, narrative, changes)
         add_ledger_to_state(home.new_state_dir)
+        stamp_output(Path(args.output), home, base_end=None, end=end)
         commit_state(home)  # only now, with every output written, does the new state replace the old
+        point_latest(home, Path(args.output))
         print(f"  State saved: {home.state_dir}")
     _print_summary(dataset, args.output)
 
@@ -548,6 +564,7 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
         print(f"  Hospital config: {hospital_ops}")
     decision_arg = _attach_logs(args)
     new_state_dir = home.new_state_dir
+    started = time.monotonic()
 
     def on_forward_done(forward: Any) -> None:
         """Save the state the forward loop left into ``HOME/state.new``, with the extended end chain."""
@@ -597,12 +614,21 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
                 patients=None if full else selected[0].patients,
                 affected=selected[0],
                 changes=changes,
-                commit=lambda: commit_state(home),  # the new state replaces the old only once every output is written
+                commit=lambda: _commit_resume(home, Path(args.output), settings),
             )
         finally:
             shutil.rmtree(work, ignore_errors=True)
     print(f"  State saved: {home.state_dir}")
     _print_summary(dataset, args.output, whole_dataset=True, recomputed_only=not full)
+    elapsed = time.monotonic() - started
+    print(f"clinosim resume: {settings.saved_end.isoformat()} -> {settings.end.isoformat()} done in {elapsed:.0f} s")
+
+
+def _commit_resume(home: DatasetHome, output: Path, settings: ResumeSettings) -> None:
+    """Name the home in the delta, replace the state (only now, with every output written) and move ``latest``."""
+    stamp_output(output, home, base_end=settings.saved_end.isoformat(), end=settings.end.isoformat())
+    commit_state(home)
+    point_latest(home, output)
 
 
 def export_delta(

@@ -219,20 +219,20 @@ The main use is a daily cron job that generates the next day and loads it, every
 - **Atomic state.** A run writes the new state to `HOME/state.new/` and renames it over `HOME/state/` only after every output is written. The previous state is kept as `HOME/state.prev/`. A run that fails or is killed leaves the last good state untouched, and the next cron run simply starts again from it.
 - **Missed days catch up.** `--end` defaults to yesterday, so a run after a missed day covers every day since the saved end.
 - **Re-runs are harmless.** If the saved end is already yesterday (or the given `--end`), the run does nothing, says so and exits 0.
-- **A failed load is caught up, not lost.** The state keeps two ledgers:
-  - the *generated* ledger: what the last generation produced;
-  - the *loaded* ledger: what the server has acknowledged.
-  
-  `clinosim load` updates the loaded ledger when every resource of a delta has loaded without error. It updates it only then, and only when the delta came from a `HOME`; it locates the ledger through the delta's manifest. Each delta is computed against the **loaded** ledger. So after a failed load, the next day's delta contains everything the server has not yet received, and the server converges to the long-run data. The same holds for the CIF and CSV deltas.
-  
-  The loader also refuses to load a delta older than one already loaded. Loading deltas out of order would move the server back in time.
-- **No overlap.** A lock file in `HOME` stops a second run (or a load) while one is running. The second run exits with a clear message and a non-zero code.
+- **A failed load is caught up, not lost** (settled in step 5, Issue #5205). Generation does not know what was loaded: every delta is computed against the last written state, whether or not anything loads it. The **loaded ledger** is `HOME/loaded.json`, one end date per server: the newest delta whose resources that server has all acknowledged. `clinosim load` of a later delta first loads every delta after that date, oldest first, then the one named, and moves the date forward after each one that loaded without error. The server therefore converges to the long-run data.
+  - Its cost is in proportion to the deltas not yet loaded, never to the history: the ledger is one date per server, and the pending deltas are found by following each `base_end` back to `HOME/deltas/<base_end>/`.
+  - A load that was killed after the server accepted data and before the date was written is repeated whole. A `PUT` of the same content and a `DELETE` of an absent resource change nothing.
+  - An output belongs to a home through `<output>/dataset.json` (`home`: the home relative to the output directory, `base_end`, `end`). It is not in the FHIR manifest, so that `fhir_r4/` stays byte-identical to a run without a home. A delta written with `-o` is found by that entry when it is loaded itself; as a base of a later one it must be in `HOME/deltas/<end>/`.
+  - The loader refuses a delta older than the one already loaded (it would move the server back in time), and a delta whose base the server does not have and HOME cannot supply.
+  - With `--delete-after-load` each delta is deleted after its date is recorded.
+  - A first version of this section computed each delta against the loaded ledger instead. It was dropped: it needs a second copy of the digests of the whole history and the content of resources of patients a resume does not export, and it changes what a home that never loads writes.
+- **No overlap.** A lock on `HOME/lock` (an operating-system file lock, released when its process ends, so a killed run blocks nothing) stops a second run (or a load) while one is running. The second run exits with a clear message and a non-zero code.
 - **Exit codes and logs** suitable for cron:
   - 0 = done or nothing to do;
   - non-zero = failed, with the last good state kept.
   
-  One summary line per run gives the dates, the counts of new, changed and deleted items, and the elapsed time.
-- **Docs** give a cron example: `simulate --resume HOME && load HOME/deltas/latest/fhir_r4 --server ... --delete-after-load`, with `HOME/deltas/latest` a symlink to the newest delta.
+  A resume prints the counts of new, changed and deleted items on one line and ends with one line of the dates and the elapsed time.
+- **Docs** give a cron example: `simulate --resume HOME && load HOME/deltas/latest --server ... --delete-after-load`, with `HOME/deltas/latest` a symlink to the newest delta (`docs/reference/incremental-generation.md`).
 - **Daily cost** is the subject of 5.10: it must not grow with the length of the history.
 
 ### 5.10 No population limit
