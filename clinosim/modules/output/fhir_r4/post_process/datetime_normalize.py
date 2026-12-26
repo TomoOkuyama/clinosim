@@ -166,17 +166,20 @@ def _normalize_dt_and_fill_practitioner_display(resource, country: str, roster_m
                     if display:
                         node["display"] = display
             # Datetime / instant / period normalization.
+            # The type is tested first: most values are plain strings and numbers (Issue #5156).
             for k, v in list(node.items()):
-                if k in _INSTANT_FIELDS and isinstance(v, str):
-                    node[k] = _normalize_dt(v, country, want_instant=True)
-                elif k in _DATETIME_FIELDS and isinstance(v, str):
-                    node[k] = _normalize_dt(v, country)
-                elif _is_period_key(k) and isinstance(v, dict):
-                    for pk in _PERIOD_FIELDS:
-                        if pk in v:
-                            v[pk] = _normalize_dt(v[pk], country)
+                if isinstance(v, str):
+                    if k in _INSTANT_FIELDS:
+                        node[k] = _normalize_dt(v, country, want_instant=True)
+                    elif k in _DATETIME_FIELDS:
+                        node[k] = _normalize_dt(v, country)
+                elif isinstance(v, dict):
+                    if _is_period_key(k):
+                        for pk in _PERIOD_FIELDS:
+                            if pk in v:
+                                v[pk] = _normalize_dt(v[pk], country)
                     _walk(v)
-                elif isinstance(v, (dict, list)):
+                elif isinstance(v, list):
                     _walk(v)
         elif isinstance(node, list):
             for item in node:
