@@ -6,8 +6,9 @@ only what it needs and so that no single pickle holds the whole run:
 * ``core.pkl.gz``: the population, hospital state, dispatch state, ED sampler state, known persons, counters and
   the table of named shared objects.
 * ``patients.sqlite``: table ``units`` with one gzip-pickled unit per patient (records, profiles, day spans and
-  the newborn tracker entry of that patient), each with its SHA-256 and a digest of its layout; table ``classes``
-  lists the classes the units hold.
+  the newborn tracker entry of that patient), each with its SHA-256, a digest of its layout and the ids of the other
+  persons whose objects it refers to; table ``counts`` holds the length of each of the run's lists, so that a new
+  entry gets its position without the other units; table ``classes`` lists the classes the units hold.
 * ``queue.pkl.gz``: the pending event heap, with records written as record keys.
 
 References that cross a file are written as persistent ids:
@@ -27,6 +28,9 @@ So is any other mutable object that two of the files reach: it has no stable nam
 
 :func:`save_state` writes everything. :func:`save_state_partial` rewrites only the units it is given, in a new
 directory, so the state it starts from stays as it was until the caller replaces it.
+
+:func:`open_state` reads the core and the queue and leaves the units in the store: :class:`StateUnits` reads the unit of
+a patient when it is asked for, and checks its hash then. :func:`load_state` reads every unit at once.
 """
 
 from __future__ import annotations
@@ -48,7 +52,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
-from clinosim.modules.newborn import perinatal_baseline_snapshot
+from clinosim.modules.newborn import mark_perinatal_baseline_emitted, perinatal_baseline_snapshot
 from clinosim.simulator._dispatch import _DispatchState
 from clinosim.simulator.phases._forward_loop import ForwardContext
 from clinosim.simulator.state.checkpoint import (
@@ -91,6 +95,8 @@ class EngineState:
     shared: dict[tuple, Any] = field(default_factory=dict)
     # The unit index digest of the saved directory these objects were loaded from or saved to.
     source: str | None = None
+    # Of a state opened with its units left in the store: what reads them.
+    loader: StateUnits | None = None
 
 
 @dataclass
@@ -170,6 +176,7 @@ class _Pickler(pickle.Pickler):
         self._owner = owner
         self._forbid = forbid_patients
         self._types: dict[type, int] = {}
+        self.linked: set[str] = set()  # persons other than the unit's own that the unit refers to
 
     def persistent_id(self, obj: Any) -> tuple | None:
         """Return the reference for a shared object, collect its class, refuse records or profiles out of place."""
@@ -189,6 +196,8 @@ class _Pickler(pickle.Pickler):
             if ref is None and key in self._found:
                 ref = self._names.use(obj)  # type: ignore[union-attr]
         if ref is not None:
+            if self._owner is not None and ref[0] in ("person", "shared") and ref[1] != self._owner:
+                self.linked.add(ref[1])
             return ref
         if kind:
             who = _owner(obj, kind)
@@ -293,14 +302,14 @@ def _dump_file(
         guard.add(writer, pickler)
 
 
-def _dumps(obj: Any, names: _Names, classes: set[str], guard: _Guard, *, owner: str) -> bytes:
-    """Pickle one patient unit and return the gzip bytes (deterministic: mtime 0)."""
+def _dumps(obj: Any, names: _Names, classes: set[str], guard: _Guard, *, owner: str) -> tuple[bytes, list[str]]:
+    """Pickle one patient unit; the gzip bytes (deterministic: mtime 0) and the other persons it refers to."""
     buf = io.BytesIO()
     with _gzip_writer(buf) as stream:
         pickler = _Pickler(stream, {}, names, classes, owner=owner, forbid_patients=False)
         pickler.dump(obj)
         guard.add(f"the unit of patient {owner}", pickler)
-    return buf.getvalue()
+    return buf.getvalue(), sorted(pickler.linked)
 
 
 def _loads(data: bytes, resolve: Any) -> Any:
@@ -409,7 +418,7 @@ def _record_keys(records: list[CIFPatientRecord]) -> list[tuple[str, str, int]]:
     return keys
 
 
-def _resolver(population: Any, shared: dict[tuple, Any], **queue_objects: dict) -> Any:
+def _resolver(population: Any, shared: dict[tuple, Any], **queue_objects: Any) -> Any:
     """A ``persistent_load`` function for persons and named objects, plus records and profiles when given."""
     persons = population.persons
     records = queue_objects.get("records", {})
@@ -437,29 +446,69 @@ def _resolver(population: Any, shared: dict[tuple, Any], **queue_objects: dict) 
 
 
 def _units(state: EngineState) -> dict[str, dict[str, Any]]:
-    """Group records, profiles, day spans and tracker entries by patient id (sorted by id)."""
+    """Group records, profiles, day spans and tracker entries by patient id (sorted by id).
+
+    Every entry carries its position in the run's list: the stored one for an entry read from the store, the next free
+    one, in list order, for a new entry.
+    """
     units: dict[str, dict[str, Any]] = {}
+    loader = state.loader
 
     def unit(pid: str) -> dict[str, Any]:
         """The unit of ``pid``, created on first use."""
         return units.setdefault(pid, {"records": [], "profiles": [], "day_spans": [], "perinatal": None})
 
-    for i, record in enumerate(state.patient_records):
+    def positions(what: str, keys: Iterable[Any]) -> Iterator[int]:
+        """The position of each entry of one list."""
+        stored = loader.positions[what] if loader else {}
+        free = loader.counts[what] if loader else 0
+        for key in keys:
+            at = stored.get(key)
+            if at is None:
+                at, free = free, free + 1
+            yield at
+
+    records = state.patient_records
+    for i, record in zip(positions("records", map(id, records)), records, strict=True):
         unit(record.patient.patient_id)["records"].append((i, record))
-    for i, (key, profile) in enumerate(state.patient_cache.items()):
+    for i, (key, profile) in zip(positions("profiles", state.patient_cache), state.patient_cache.items(), strict=True):
         unit(key[0])["profiles"].append((i, key, profile))
-    for i, (span_key, spans) in enumerate(state.visit_day_spans.items()):
+    spans_by_day = state.visit_day_spans
+    for i, (span_key, spans) in zip(positions("day_spans", spans_by_day), spans_by_day.items(), strict=True):
         unit(span_key[0])["day_spans"].append((i, span_key, spans))
-    for i, (pid, codes) in enumerate(state.perinatal_emitted.items()):
+    tracked = state.perinatal_emitted
+    for i, (pid, codes) in zip(positions("perinatal", tracked), tracked.items(), strict=True):
         unit(pid)["perinatal"] = (i, codes)
+    if loader is not None:
+        for pid in units.keys() & loader.stored.keys() - loader.loaded:
+            raise StateError(f"unit of patient {pid}: entries were added to it without it being loaded")
     return dict(sorted(units.items()))
 
 
-def _layout(unit: dict[str, Any], keys: list[tuple[str, str, int]]) -> str:
+def _counts(state: EngineState) -> dict[str, int]:
+    """The length of each of the run's lists, the units left in the store included."""
+    loader = state.loader
+    now = {
+        "records": (state.patient_records, id),
+        "profiles": (state.patient_cache, None),
+        "day_spans": (state.visit_day_spans, None),
+        "perinatal": (state.perinatal_emitted, None),
+    }
+    if loader is None:
+        return {what: len(items) for what, (items, _) in now.items()}
+    out = {}
+    for what, (items, key) in now.items():
+        stored = loader.positions[what]
+        out[what] = loader.counts[what] + sum(1 for item in items if (key(item) if key else item) not in stored)
+    return out
+
+
+def _layout(unit: dict[str, Any]) -> str:
     """A digest of which entries a unit holds and where they sit in the run's lists (not of their content)."""
     perinatal = unit["perinatal"]
     what = [
-        [(i, keys[i]) for i, _ in unit["records"]],
+        # A record's key counts its patient's records only, so the unit's own records give it.
+        [(i, key) for (i, _), key in zip(unit["records"], _record_keys([r for _, r in unit["records"]]), strict=True)],
         [(i, key) for i, key, _ in unit["profiles"]],
         [(i, key, len(spans)) for i, key, spans in unit["day_spans"]],
         None if perinatal is None else (perinatal[0], sorted(perinatal[1])),
@@ -471,7 +520,6 @@ def _write_units(
     db: sqlite3.Connection,
     units: dict[str, dict[str, Any]],
     patient_ids: Iterable[str],
-    keys: list[tuple[str, str, int]],
     names: _Names,
     guard: _Guard,
 ) -> None:
@@ -479,10 +527,10 @@ def _write_units(
     classes: set[str] = set()
     for pid in patient_ids:
         unit = units[pid]
-        data = _dumps(unit, names, classes, guard, owner=pid)
+        data, linked = _dumps(unit, names, classes, guard, owner=pid)
         db.execute(
-            "INSERT OR REPLACE INTO units (patient_id, data, sha256, layout) VALUES (?, ?, ?, ?)",
-            (pid, data, hashlib.sha256(data).hexdigest(), _layout(unit, keys)),
+            "INSERT OR REPLACE INTO units (patient_id, data, sha256, layout, persons) VALUES (?, ?, ?, ?, ?)",
+            (pid, data, hashlib.sha256(data).hexdigest(), _layout(unit), json.dumps(linked)),
         )
     db.executemany("INSERT OR IGNORE INTO classes VALUES (?)", [(name,) for name in sorted(classes)])
 
@@ -548,6 +596,8 @@ def _read_classes(db: sqlite3.Connection) -> list[str]:
 
 def save_state(state: EngineState, directory: Path) -> SaveResult:
     """Write the core, every per-patient unit and the queue into ``directory`` (new or empty)."""
+    if state.loader is not None and state.loader.stored.keys() - state.loader.loaded:
+        raise StateError("a full save needs every unit loaded")
     _check_empty(directory)
     units = _units(state)
     keys = _record_keys(state.patient_records)
@@ -558,10 +608,12 @@ def save_state(state: EngineState, directory: Path) -> SaveResult:
         db.execute("PRAGMA journal_mode=OFF")
         db.execute(
             "CREATE TABLE units (patient_id TEXT PRIMARY KEY, data BLOB NOT NULL, sha256 TEXT NOT NULL, "
-            "layout TEXT NOT NULL)"
+            "layout TEXT NOT NULL, persons TEXT NOT NULL)"
         )
         db.execute("CREATE TABLE classes (name TEXT PRIMARY KEY)")
-        _write_units(db, units, units, keys, names, guard)
+        db.execute("CREATE TABLE counts (name TEXT PRIMARY KEY, n INTEGER NOT NULL)")
+        db.executemany("INSERT INTO counts VALUES (?, ?)", _counts(state).items())
+        _write_units(db, units, units, names, guard)
         db.commit()
         index, classes = _read_index(db), _read_classes(db)
     finally:
@@ -595,12 +647,15 @@ def save_state_partial(state: EngineState, source: Path, directory: Path, patien
         unknown = [pid for pid in listed if pid not in units and pid not in layouts]
         if unknown:
             raise StateError(f"unit of patient {unknown[0]}: listed to be saved, but there is no such patient")
-        for pid in sorted((set(units) | set(layouts)) - set(listed)):
-            if pid not in units or layouts.get(pid) != _layout(units[pid], keys):
+        # A unit left in the store was not read, so nothing of it changed.
+        held = set(layouts) if state.loader is None else set(layouts) & state.loader.loaded
+        for pid in sorted((set(units) | held) - set(listed)):
+            if pid not in units or layouts.get(pid) != _layout(units[pid]):
                 raise StateError(f"unit of patient {pid}: it changed but is not listed to be saved")
         # One transaction: the rows of the listed patients are replaced together.
         db.executemany("DELETE FROM units WHERE patient_id = ?", [(pid,) for pid in listed if pid not in units])
-        _write_units(db, units, [pid for pid in listed if pid in units], keys, names, guard)
+        _write_units(db, units, [pid for pid in listed if pid in units], names, guard)
+        db.executemany("INSERT OR REPLACE INTO counts VALUES (?, ?)", _counts(state).items())
         db.commit()
         index, classes = _read_index(db), _read_classes(db)
     finally:
@@ -608,82 +663,179 @@ def save_state_partial(state: EngineState, source: Path, directory: Path, patien
     return _finish_save(state, directory, keys, names, guard, index, classes)
 
 
-def _by_position(items: list[tuple], what: str) -> list[tuple]:
-    """Order ``(position, ...)`` entries by position and check the positions are 0..n-1."""
-    items.sort(key=lambda item: item[0])
-    for expected, item in enumerate(items):
-        if item[0] != expected:
-            raise StateError(f"the saved {what} positions are not contiguous (missing {expected})")
-    return items
+def content_digest(unit: tuple[list, list, list, list]) -> bytes:
+    """A digest of what one patient's records, profiles, day spans and tracker entry hold, in memory."""
+    return hashlib.sha256(pickle.dumps(unit, protocol=_PROTOCOL)).digest()
 
 
-def load_state(directory: Path) -> EngineState:
-    """Read the state back, rebuilding every list and dict in its saved order (the caller verified the files)."""
+def _reorder(mapping: dict[Any, Any], stored: dict[Any, int], end: int) -> None:
+    """Order ``mapping`` in place: the stored keys by position, then the others in the order they had."""
+    items = sorted(mapping.items(), key=lambda item: stored.get(item[0], end))
+    mapping.clear()
+    mapping.update(items)
+
+
+class StateUnits:
+    """The units of an opened state, read into the state's lists when they are asked for.
+
+    ``requested`` are the patients the run asked for with :meth:`request`: the only ones whose unit it may change, and
+    the ones whose units a partial save writes again.
+    """
+
+    def __init__(self, state: EngineState, directory: Path) -> None:
+        """Read the index of the store in ``directory``; no unit yet."""
+        self.state = state
+        self._db = sqlite3.connect(f"{(directory / PATIENT_STORE).resolve().as_uri()}?mode=ro", uri=True)
+        # patient id -> (data hash, layout)
+        self.stored: dict[str, tuple[str, str]] = {}
+        # person id -> the patients whose unit refers to objects of that person
+        self.linked: dict[str, set[str]] = {}
+        for pid, saved, layout, persons in self._db.execute(
+            "SELECT patient_id, sha256, layout, persons FROM units ORDER BY patient_id"
+        ):
+            self.stored[pid] = (saved, layout)
+            for person in json.loads(persons):
+                self.linked.setdefault(person, set()).add(pid)
+        self.counts: dict[str, int] = dict(self._db.execute("SELECT name, n FROM counts"))
+        self.positions: dict[str, dict[Any, int]] = {
+            "records": {},
+            "profiles": {},
+            "day_spans": {},
+            "perinatal": {},
+        }
+        self.loaded: set[str] = set()
+        self.requested: set[str] = set()
+        self.digests: dict[str, bytes] = {}  # content_digest of each unit as it was read
+        self._records: dict[str, list] = {}
+        self._resolve = _resolver(state.population, state.shared)
+
+    def request(self, patient_id: str) -> None:
+        """The run is about to work with ``patient_id``: read their unit and remember that they were asked for."""
+        self.requested.add(patient_id)
+        self.load(patient_id)
+
+    def load(self, patient_id: str) -> None:
+        """Read the unit of ``patient_id`` into the state's lists, once; a patient without a unit has none to read."""
+        if patient_id in self.loaded or patient_id not in self.stored:
+            return
+        row = self._db.execute("SELECT data FROM units WHERE patient_id = ?", (patient_id,)).fetchone()
+        if row is None:
+            raise StateError(f"unit of patient {patient_id}: listed in the index, not in the store")
+        check_unit_data(patient_id, row[0], self.stored[patient_id][0])
+        unit = _loads(row[0], self._resolve)
+        state, positions = self.state, self.positions
+        records, profiles, spans, codes = [], [], [], []
+        for i, record in unit["records"]:
+            positions["records"][id(record)] = i
+            records.append(record)
+        state.patient_records.extend(records)
+        self._records[patient_id] = records
+        for i, key, profile in unit["profiles"]:
+            positions["profiles"][key] = i
+            state.patient_cache[key] = profile
+            profiles.append((key, profile))
+        for i, span_key, value in unit["day_spans"]:
+            positions["day_spans"][span_key] = i
+            state.visit_day_spans[span_key] = value
+            spans.append((span_key, value))
+        if unit["perinatal"] is not None:
+            positions["perinatal"][patient_id] = unit["perinatal"][0]
+            state.perinatal_emitted[patient_id] = unit["perinatal"][1]
+            for code in unit["perinatal"][1]:
+                mark_perinatal_baseline_emitted(patient_id, code)
+            codes = sorted(unit["perinatal"][1])
+        self.loaded.add(patient_id)
+        self.digests[patient_id] = content_digest((records, profiles, spans, codes))
+
+    def load_all(self) -> None:
+        """Read every unit and put the lists in their saved order, checking that no position is missing."""
+        for pid in self.stored:
+            self.load(pid)
+        self.order()
+        for what, stored in self.positions.items():
+            found = sorted(stored.values())
+            if found != list(range(self.counts[what])):
+                raise StateError(f"the saved {what.replace('_', ' ')} positions are not contiguous")
+
+    def order(self) -> None:
+        """Put the lists read so far in the run's order: stored entries by position, then the new ones as added."""
+        state, positions = self.state, self.positions
+        end = 1 << 62  # a new entry sorts after every stored one and keeps its order among the new ones
+        state.patient_records.sort(key=lambda r: positions["records"].get(id(r), end))
+        for name, mapping in (
+            ("profiles", state.patient_cache),
+            ("day_spans", state.visit_day_spans),
+            ("perinatal", state.perinatal_emitted),
+        ):
+            _reorder(mapping, positions[name], end)
+
+    def record(self, key: tuple[str, str, int]) -> Any:
+        """The record a queued event refers to; its patient's unit is read, not asked for."""
+        self.load(key[0])
+        records = self._records.get(key[0], [])
+        return dict(zip(_record_keys(records), records, strict=True))[key]
+
+    def profile(self, key: tuple[str, int | None]) -> Any:
+        """The profile a queued event refers to; its patient's unit is read, not asked for."""
+        self.load(key[0])
+        return self.state.patient_cache[key]
+
+
+class _Lookup:
+    """A mapping over a function, for the references of the queue."""
+
+    def __init__(self, get: Any) -> None:
+        self._get = get
+
+    def __getitem__(self, key: Any) -> Any:
+        return self._get(key)
+
+
+def open_state(directory: Path) -> EngineState:
+    """Read the core and the queue of a saved state (the caller verified those files); units stay in the store until
+    ``state.loader`` reads them. Reading the queue asks for the patients its events refer to."""
     core = _load_file(directory / CORE_FILE, _resolver_none)
     population = core["population"]
     shared = dict(core["shared"])
-    resolve = _resolver(population, shared)
-
-    records: list[tuple] = []
-    profiles: list[tuple] = []
-    spans: list[tuple] = []
-    perinatal: list[tuple] = []
-    index: list[tuple[str, str, str]] = []
-    db = sqlite3.connect(directory / PATIENT_STORE)
-    try:
-        for pid, data, saved, layout in db.execute(
-            "SELECT patient_id, data, sha256, layout FROM units ORDER BY patient_id"
-        ):
-            check_unit_data(pid, data, saved)
-            index.append((pid, saved, layout))
-            unit = _loads(data, resolve)
-            records.extend(unit["records"])
-            profiles.extend(unit["profiles"])
-            spans.extend(unit["day_spans"])
-            if unit["perinatal"] is not None:
-                perinatal.append((unit["perinatal"][0], pid, unit["perinatal"][1]))
-    finally:
-        db.close()
-
-    record_list = [r for _, r in _by_position(records, "record")]
-    profile_rows = _by_position(profiles, "profile")
-    span_rows = _by_position(spans, "visit day span")
-    perinatal_rows = _by_position(perinatal, "newborn tracker")
-    patient_cache = {key: profile for _, key, profile in profile_rows}
-
-    queue = _load_file(
-        directory / QUEUE_FILE,
-        _resolver(
-            population,
-            shared,
-            records=dict(zip(_record_keys(record_list), record_list, strict=True)),
-            profiles=patient_cache,
-        ),
-    )
-    heap = queue["heap"]
-    next_seq = queue["next_seq"]
-    if heap and next_seq <= max(entry[3] for entry in heap):
-        raise StateError(
-            f"the saved event queue is corrupt: next sequence number {next_seq} is not above "
-            f"the largest in the heap ({max(entry[3] for entry in heap)})"
-        )
-    return EngineState(
+    state = EngineState(
         population=population,
         hospital_state=core["hospital_state"],
         dispatch_state=core["dispatch_state"],
-        queue_heap=heap,
-        queue_next_seq=next_seq,
+        queue_heap=[],
+        queue_next_seq=0,
         ed_sampler_state=core["ed_sampler_state"],
         known_persons=core["known_persons"],
         n_life_events=core["n_life_events"],
         n_hospital_events=core["n_hospital_events"],
-        patient_records=record_list,
-        patient_cache=patient_cache,
-        visit_day_spans={key: value for _, key, value in span_rows},
-        perinatal_emitted={pid: codes for _, pid, codes in perinatal_rows},
+        patient_records=[],
+        patient_cache={},
+        visit_day_spans={},
+        perinatal_emitted={},
         shared=shared,
-        source=unit_index_digest(index),
     )
+    loader = state.loader = StateUnits(state, directory)
+    state.source = unit_index_digest((pid, *row) for pid, row in loader.stored.items())
+    queue = _load_file(
+        directory / QUEUE_FILE,
+        _resolver(population, shared, records=_Lookup(loader.record), profiles=_Lookup(loader.profile)),
+    )
+    state.queue_heap, state.queue_next_seq = queue["heap"], queue["next_seq"]
+    if state.queue_heap and state.queue_next_seq <= max(entry[3] for entry in state.queue_heap):
+        raise StateError(
+            f"the saved event queue is corrupt: next sequence number {state.queue_next_seq} is not above "
+            f"the largest in the heap ({max(entry[3] for entry in state.queue_heap)})"
+        )
+    return state
+
+
+def load_state(directory: Path) -> EngineState:
+    """Read the whole state back, every list and dict in its saved order (the caller verified the files)."""
+    state = open_state(directory)
+    loader = state.loader
+    assert loader is not None
+    loader.load_all()
+    state.loader = None
+    return state
 
 
 def _resolver_none(pid: Any) -> Any:
@@ -698,7 +850,10 @@ __all__ = [
     "EngineState",
     "SaveResult",
     "capture_state",
+    "StateUnits",
+    "content_digest",
     "load_state",
+    "open_state",
     "save_state",
     "save_state_partial",
 ]

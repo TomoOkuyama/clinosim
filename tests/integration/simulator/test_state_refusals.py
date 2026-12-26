@@ -67,8 +67,8 @@ def test_damaged_state_file_is_refused_before_loading(name: str, copy: Path, mon
     def fail(*args: object, **kwargs: object) -> None:
         pytest.fail("a state file was loaded before the checks passed")
 
-    monkeypatch.setattr(store_module, "load_state", fail)
-    monkeypatch.setattr(engine_state_module, "load_state", fail)
+    monkeypatch.setattr(store_module, "open_state", fail)
+    monkeypatch.setattr(engine_state_module, "open_state", fail)
     monkeypatch.setattr(store_module, "_load_file", fail)
     monkeypatch.setattr(store_module, "_loads", fail)
     monkeypatch.setattr(store_module._Unpickler, "load", fail)
@@ -89,8 +89,8 @@ def test_terminology_change_refused_before_loading(copy: Path, monkeypatch: pyte
     def fail(*args: object, **kwargs: object) -> None:
         pytest.fail("a state file was loaded before the terminology check")
 
-    monkeypatch.setattr(engine_state_module, "load_state", fail)
-    monkeypatch.setattr(store_module, "load_state", fail)
+    monkeypatch.setattr(engine_state_module, "open_state", fail)
+    monkeypatch.setattr(store_module, "open_state", fail)
     monkeypatch.setattr(store_module._Unpickler, "load", fail)
     with pytest.raises(StateError, match="terminology snomed"):
         restore_forward_result(copy)

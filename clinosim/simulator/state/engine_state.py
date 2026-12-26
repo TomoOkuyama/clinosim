@@ -41,7 +41,7 @@ from clinosim.simulator.state.ledger import (
     check_ledger_readable,
 )
 from clinosim.simulator.state.resume import check_terminology
-from clinosim.simulator.state.store import capture_state, load_state, save_state, save_state_partial
+from clinosim.simulator.state.store import capture_state, open_state, save_state, save_state_partial
 from clinosim.types.config import SimulatorConfig
 
 
@@ -68,12 +68,16 @@ def save_engine_state(
     if previous is None or forward.touched is None:
         result = save_state(state, directory)
     else:
+        state.loader = forward.units
         units = {r.patient.patient_id for r in state.patient_records}
         units.update(key[0] for key in state.patient_cache)
         units.update(key[0] for key in state.visit_day_spans)
         units.update(state.perinatal_emitted)
-        # A touched person without a unit is in the core only; a unit that lost all entries is refused by the save.
-        result = save_state_partial(state, previous, directory, forward.touched & units)
+        # The units the forward loop asked for and the new ones: the only ones it can have changed. A unit that lost
+        # all its entries is refused by the save.
+        new = units - (set() if forward.units is None else set(forward.units.stored))
+        asked = units if forward.units is None else forward.units.requested
+        result = save_state_partial(state, previous, directory, (units & asked) | new)
     checkpoint = Checkpoint(
         schema=CHECKPOINT_SCHEMA,
         clinosim_version=clinosim.__version__,
@@ -96,7 +100,7 @@ def save_engine_state(
 
 
 def _check_restorable(
-    directory: Path, hospital_config_path: str | None, end: date | None
+    directory: Path, hospital_config_path: str | None, end: date | None, every_unit: bool
 ) -> tuple[Checkpoint, SimulatorConfig, _ConfigSetup]:
     """The refusals before any state file is loaded, in their one order; returns the checkpoint, the config and setup.
 
@@ -107,7 +111,7 @@ def _check_restorable(
     """
     checkpoint = read_checkpoint(directory)
     check_build(checkpoint)
-    verify_files(checkpoint, directory)
+    verify_files(checkpoint, directory, units=every_unit)
     check_classes(checkpoint)
     check_terminology(checkpoint)
     config = SimulatorConfig.model_validate(checkpoint.config)
@@ -129,13 +133,15 @@ def _check_restorable(
     return checkpoint, config, setup
 
 
-def check_restorable(directory: Path, *, hospital_config_path: str | None = None) -> Checkpoint:
+def check_restorable(
+    directory: Path, *, hospital_config_path: str | None = None, every_unit: bool = True
+) -> Checkpoint:
     """Run every refusal of :func:`restore_forward_result` without loading any state file; returns the checkpoint.
 
     Lets a caller stop on a state it cannot restore before it writes anything. A state without a ledger is refused
     too: a resume needs it to write the delta. The ledger is only opened to check its tables, not loaded.
     """
-    checkpoint = _check_restorable(directory, hospital_config_path, None)[0]
+    checkpoint = _check_restorable(directory, hospital_config_path, None, every_unit)[0]
     if LEDGER_FILE not in checkpoint.files:
         raise StateError(NO_LEDGER_MESSAGE)
     check_ledger_readable(directory)
@@ -153,7 +159,7 @@ def add_ledger_to_state(state_dir: Path) -> None:
 
 
 def restore_forward_result(
-    directory: Path, *, hospital_config_path: str | None = None, end: date | None = None
+    directory: Path, *, hospital_config_path: str | None = None, end: date | None = None, on_demand: bool = False
 ) -> ForwardResult:
     """Load a saved state as a ``ForwardResult`` that :func:`finish_run` can finish.
 
@@ -161,12 +167,19 @@ def restore_forward_result(
     ``snapshot_date=end``; the window end, stop day and vital-status date follow from it. Everything else stays as
     saved.
 
+    With ``on_demand`` the patients' units stay in the store: ``ForwardResult.units`` reads them when the forward loop
+    or the caller asks, and a damaged unit is refused then.
+
     Refuses (:class:`StateError`) as :func:`check_restorable` does, before reading any state file as objects.
     """
-    _, config, setup = _check_restorable(directory, hospital_config_path, end)
+    _, config, setup = _check_restorable(directory, hospital_config_path, end, not on_demand)
 
-    state = load_state(directory)
-    restore_perinatal_baseline(state.perinatal_emitted)
+    restore_perinatal_baseline({})
+    state = open_state(directory)
+    units = state.loader
+    assert units is not None
+    if not on_demand:
+        units.load_all()
     ctx = ForwardContext(
         config=config,
         master_seed=config.random_seed,
@@ -193,6 +206,7 @@ def restore_forward_result(
         n_life_events=state.n_life_events,
         n_hospital_events=state.n_hospital_events,
     )
+    ctx.load_patient = units.request
     ctx.queue = EventQueue.restore(state.queue_heap, state.queue_next_seq)
     ctx.ed_sampler = EDSlotSampler(ctx)
     ctx.ed_sampler.restore_state(state.ed_sampler_state)
@@ -206,4 +220,5 @@ def restore_forward_result(
         roster=setup.roster,
         state_names=state.shared,
         state_source=state.source,
+        units=units,
     )

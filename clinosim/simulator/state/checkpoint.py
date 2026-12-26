@@ -24,7 +24,8 @@ import clinosim
 CHECKPOINT_FILE = "checkpoint.json"
 UNIT_STORE_FILE = "patients.sqlite"
 # 2: stable names for the objects units share with the core, records by key in the queue, a hash per unit (#5172).
-CHECKPOINT_SCHEMA = 2
+# 3: the unit store holds the length of each list and the persons a unit refers to, so units load on demand (#5201).
+CHECKPOINT_SCHEMA = 3
 
 
 class StateError(Exception):
@@ -229,11 +230,12 @@ def check_unit_data(patient_id: str, data: bytes, saved: str) -> None:
         raise StateError(f"file {UNIT_STORE_FILE}, unit of patient {patient_id}: saved hash {saved}, current {current}")
 
 
-def verify_unit_store(path: Path, digest: str) -> None:
+def verify_unit_store(path: Path, digest: str, *, data: bool = True) -> None:
     """Check every unit of the patient store against its own hash, then the unit index against ``digest``.
 
     A damaged unit is refused naming its patient; an added, removed or re-hashed unit fails the index digest.
-    Nothing is unpickled.
+    Nothing is unpickled. Without ``data`` only the index is checked and no unit is read; whoever reads a unit checks it
+    then (:func:`check_unit_data`).
     """
     if not path.is_file():
         raise StateError(f"file {path.name}: saved, now missing")
@@ -241,10 +243,12 @@ def verify_unit_store(path: Path, digest: str) -> None:
     try:
         db = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
         try:
-            for pid, data, saved, layout in db.execute(
-                "SELECT patient_id, data, sha256, layout FROM units ORDER BY patient_id"
+            column = "data" if data else "NULL"
+            for pid, blob, saved, layout in db.execute(
+                f"SELECT patient_id, {column}, sha256, layout FROM units ORDER BY patient_id"
             ):
-                check_unit_data(pid, data, saved)
+                if data:
+                    check_unit_data(pid, blob, saved)
                 index.append((pid, saved, layout))
         finally:
             db.close()
@@ -255,8 +259,11 @@ def verify_unit_store(path: Path, digest: str) -> None:
         raise StateError(f"file {path.name}: saved unit index {digest}, current {current}")
 
 
-def verify_files(checkpoint: Checkpoint, directory: Path) -> None:
-    """Check every listed file and every stored unit has its recorded hash; raises :class:`StateError`."""
+def verify_files(checkpoint: Checkpoint, directory: Path, *, units: bool = True) -> None:
+    """Check every listed file and every stored unit has its recorded hash; raises :class:`StateError`.
+
+    Without ``units`` the units are not read, only their index is checked.
+    """
     for name, saved in sorted(checkpoint.files.items()):
         path = directory / name
         if not path.is_file():
@@ -265,4 +272,4 @@ def verify_files(checkpoint: Checkpoint, directory: Path) -> None:
         if current != saved:
             raise StateError(f"file {name}: saved hash {saved}, current {current}")
     if checkpoint.units_digest:
-        verify_unit_store(directory / UNIT_STORE_FILE, checkpoint.units_digest)
+        verify_unit_store(directory / UNIT_STORE_FILE, checkpoint.units_digest, data=units)
