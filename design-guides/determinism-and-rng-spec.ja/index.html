@@ -3988,6 +3988,10 @@
 <td>enricher の乱数列は対象の実体をキーにするので、入院の後に走る enricher が共有カーソルを要さない。</td>
 </tr>
 <tr>
+<td>予防接種歴の接種枠ごとの stream (患者の enricher stream の 1 回の draw と枠 — ワクチンとシーズン、系列の回、間隔年、妊娠 — から <code>derive_sub_seed</code>)</td>
+<td>終了日より前に入る枠の数は run の長さで変わる。共有 stream だと同じ患者の過去の接種歴が別のものになる (終了日の規則 §1.7)。</td>
+</tr>
+<tr>
 <td><code>rng.spawn(len(persons))</code> による人物ごとの乱数列</td>
 <td>一人の乱数はその人自身の乱数列から引く。</td>
 </tr>

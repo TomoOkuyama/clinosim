@@ -4152,6 +4152,10 @@
 <td>An enricher's stream is keyed by the entity it enriches, so enrichers that run after the stay need no shared cursor.</td>
 </tr>
 <tr>
+<td>Per-slot streams of the immunization history (<code>derive_sub_seed</code> of one draw of the patient's enricher stream and the slot: vaccine and season, series dose, interval year, pregnancy)</td>
+<td>The number of slots before the end date differs between a run and a longer one; a shared stream would give the same patient another past history (the end-date rule, §1.7).</td>
+</tr>
+<tr>
 <td><code>rng.spawn(len(persons))</code> per-person streams</td>
 <td>One person's draws come from the person's own stream.</td>
 </tr>

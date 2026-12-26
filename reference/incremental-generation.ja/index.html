@@ -3933,12 +3933,12 @@
 <p>差分があるのは <code>cif</code>・<code>csv</code>・<code>fhir-r4</code> の形式だけです。<code>--save-state</code> と <code>--resume</code> は、それ以外の <code>--format</code> (たとえばサードパーティのアダプタが登録したもの) を、生成も書き出しも行う前に、形式名と対応する形式を示して終了ステータス 2 で拒否します。</p>
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>HOME/deltas/&lt;終了日&gt;/
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  fhir_r4/&lt;Type&gt;.ndjson            その種別の新規・変更されたリソース (該当がない種別はファイルなし)
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  fhir_r4/_deleted.ndjson          もう出力されないリソースごとに {"resourceType": ..., "id": ...} を 1 行
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  fhir_r4/_deleted.ndjson          もう出力されないリソースごとに {"resourceType": ..., "id": ...} を 1 行 (該当がなければファイルなし)
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  fhir_r4/manifest.json            通常のマニフェスト (差分のファイルだけを列挙) に "incremental" を追加
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  fhir_r4/_generator_metadata.json
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  catalog/codes-used.ndjson        差分に含まれるリソースだけから作った使用コードのカタログ
 </span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  cif/structural/patients/&lt;レコード&gt;.json     新規・変更されたレコード
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  cif/structural/_deleted_records.txt         なくなったレコードのキーを 1 行ずつ
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  cif/structural/_deleted_records.txt         なくなったレコードのキーを 1 行ずつ (該当がなければファイルなし)
 </span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  cif/narratives/&lt;版&gt;/documents/&lt;エンカウンター&gt;/   それらのレコードのナラティブ文書
 </span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  cif/metadata.json, cif/hospital.json, cif/narratives/current_version.txt, cif/narratives/&lt;版&gt;/manifest.json   新しい終了日時点のもの
 </span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>  csv/&lt;表&gt;.csv                     新規・変更されたレコードの行 (全表、ヘッダ付き)
