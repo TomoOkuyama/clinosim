@@ -43,7 +43,7 @@ from clinosim.modules.output import (
     available_builders,          # () -> list of registered builders
 )
 from clinosim.modules.output.adapter import (
-    OutputContext,               # dataclass (country, narrative_version, options, patients, on_resource, on_written)
+    OutputContext,               # dataclass (country, narrative_version, options, patients, on_resource)
     OutputAdapter,               # runtime_checkable Protocol (format_id, description, subdir, convert)
     get_adapter,                 # (format_id) -> OutputAdapter (raises KeyError with available list)
     available_formats,           # () -> [(format_id, description), ...]
@@ -128,8 +128,7 @@ forward-compatible for format-specific settings but currently unused.
   writer, the CSV and FHIR converters and the narrative pass take the
   same argument, and give those patients the output of a full export)
   and `on_resource` (called with `(type, id, patient id)` for each
-  resource written; `""` for a resource of no patient); `on_written` is called
-  with `(type, id, resource)` once the resource is in the form it is written in.
+  resource written; `""` for a resource of no patient).
 - **FHIR builder registry**
   (`register_bundle_builder` / `available_builders`) — the AD-56
   plug-in surface for adding a new FHIR resource. Builders are

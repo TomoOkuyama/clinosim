@@ -50,13 +50,7 @@ from clinosim.simulator.state.home import (
     prepare_fresh,
     prepare_resume,
 )
-from clinosim.simulator.state.ledger import (
-    changed_patients,
-    create_ledger,
-    keep_next_changes,
-    merge_ledger,
-    resource_hash,
-)
+from clinosim.simulator.state.ledger import changed_patients, create_ledger, keep_next_changes, merge_ledger
 from clinosim.simulator.state.loaded import stamp_output
 from clinosim.simulator.state.resume import ResumeSettings, resolve_resume
 from clinosim.types.config import SimulatorConfig
@@ -313,13 +307,11 @@ def _write_outputs(
     config: SimulatorConfig | None,
     decision_arg: str | None,
     on_resource: Callable[[str, str, str], None] | None = None,
-    on_written: Callable[[str, str, dict], None] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Write the CIF, the cohort summary, the template narratives and the format exports of a finished run.
 
     ``config`` (a fresh run's) also gets the F4 cache manifest; a resume passes ``None`` and writes none.
-    ``on_resource`` is told which patient each exported resource belongs to, and ``on_written`` is given each resource
-    as it is written. Returns the narrative pass's
+    ``on_resource`` is told which patient each exported resource belongs to. Returns the narrative pass's
     per-patient counts.
     """
     if decision_arg is not None:
@@ -360,7 +352,7 @@ def _write_outputs(
 
     # Format exports via the adapter registry (AD-58). Add a format = register an adapter.
     # DocumentReference resources are emitted from record.documents (Stage 1 enricher).
-    _run_exports(formats, cif_dir, output, country, on_resource=on_resource, on_written=on_written)
+    _run_exports(formats, cif_dir, output, country, on_resource=on_resource)
     return _narrative_pass.patient_counts
 
 
@@ -481,15 +473,7 @@ def _run_fresh(args: Any, parser: argparse.ArgumentParser, home: DatasetHome | N
             _write_outputs(dataset, **outputs)
         else:
             with create_ledger(home.new_state_dir) as ledger:
-                # The digest of each resource is stored as it is written, so the output is not read back (Issue #5156).
-                narrative = _write_outputs(
-                    dataset,
-                    **outputs,
-                    on_resource=ledger.own_resource,
-                    on_written=lambda rtype, rid, resource: ledger.set_resource_digest(
-                        rtype, rid, resource_hash(resource)
-                    ),
-                )
+                narrative = _write_outputs(dataset, **outputs, on_resource=ledger.own_resource)
     if home is not None:
         ledger_from_output(Path(args.output), args.format, home.new_state_dir)
         patients = [r.patient.patient_id for r in dataset.patients]

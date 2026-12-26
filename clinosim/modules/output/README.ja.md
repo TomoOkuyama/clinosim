@@ -41,7 +41,7 @@ from clinosim.modules.output import (
     available_builders,          # () -> 登録済み builder list
 )
 from clinosim.modules.output.adapter import (
-    OutputContext,               # dataclass (country, narrative_version, options, patients, on_resource, on_written)
+    OutputContext,               # dataclass (country, narrative_version, options, patients, on_resource)
     OutputAdapter,               # runtime_checkable Protocol (format_id, description, subdir, convert)
     get_adapter,                 # (format_id) -> OutputAdapter (未知 format は available list 付き KeyError)
     available_formats,           # () -> [(format_id, description), ...]
@@ -120,7 +120,7 @@ CSV の全ての表の全ての行に `record_id` 列がある (`patient_id` の
   `cif/narratives/current_version.txt` を解決、fallback `"template"`。
   CLI では `export-fhir --narrative-version` から流れる)、`options`
   (format 別自由 dict)。
-  `patients` は指定した患者だけを書き出します (CIF writer、CSV / FHIR の変換、narrative pass も同じ引数を持ち、その患者には全体の書き出しと同じ出力を与えます)。`on_resource` は書き出した各リソースについて `(type, id, 患者 id)` で呼ばれます (患者に属さないリソースは `""`)。`on_written` は、書き出す形になったリソースについて `(type, id, resource)` で呼ばれます。
+  `patients` は指定した患者だけを書き出します (CIF writer、CSV / FHIR の変換、narrative pass も同じ引数を持ち、その患者には全体の書き出しと同じ出力を与えます)。`on_resource` は書き出した各リソースについて `(type, id, 患者 id)` で呼ばれます (患者に属さないリソースは `""`)。
 - **FHIR builder registry**
   (`register_bundle_builder` / `available_builders`) — 新 FHIR
   resource 追加のための AD-56 plug-in 面。builder は
