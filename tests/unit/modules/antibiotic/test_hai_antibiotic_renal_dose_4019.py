@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 
 from clinosim.modules.antibiotic import ANTIBIOTIC_LOINC_LOOKUP
-from clinosim.modules.antibiotic._narrow_dose_defaults import NARROW_DOSE_DEFAULTS
+from clinosim.modules.antibiotic._narrow_dose_defaults import load_narrow_dose_table, narrow_regimen
 from clinosim.modules.antibiotic.engine import load_hai_empirical
 from clinosim.modules.antibiotic.enricher import enrich_antibiotic
 from clinosim.modules.order.engine import enrich_medication_order, protocol_medication_orders
@@ -257,7 +257,7 @@ _PAIRS = [
 def test_protocol_and_hai_paths_give_the_same_regimen(patient_factory, drug, country, crcl) -> None:
     hai, _ = _hai_orders(patient_factory, drug, crcl, country)
     dose, frequency = (
-        NARROW_DOSE_DEFAULTS[drug]
+        narrow_regimen(drug)
         if _NARROWED_TO[drug] is not None
         else next((d["dose"], d["frequency"]) for d in load_hai_empirical()["clabsi"]["drugs"] if d["drug_key"] == drug)
     )
@@ -271,7 +271,7 @@ def test_hai_drug_bands_are_given_within_a_day() -> None:
     """The HAI administrations are spaced by a per-day count: every renal band
     of a drug the HAI path orders is given at least once a day."""
     hai_drugs = {d["drug_key"] for cfg in load_hai_empirical().values() for d in cfg["drugs"]} | set(
-        NARROW_DOSE_DEFAULTS
+        load_narrow_dose_table()["narrow_dose"]
     )
     for drug in hai_drugs:
         for rule in _rules().drugs.get(drug, {}).values():

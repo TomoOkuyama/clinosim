@@ -40,7 +40,7 @@ N `MedicationAdministration` records that the existing
   FHIR MedicationRequest / MedicationAdministration serialisation
   ([`output/fhir_r4/medications/`](../output/fhir_r4/medications/README.md));
   narrow-target dose / frequency defaults themselves — those live
-  in [`_narrow_dose_defaults.py`](_narrow_dose_defaults.py).
+  in [`reference_data/narrow_dose.yaml`](reference_data/narrow_dose.yaml).
 
 ## Public API
 
@@ -149,9 +149,10 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
     `hai_antibiogram.yaml` + `ANTIBIOTIC_DRUGS`, and requires a ladder
     entry for every (HAI type, organism) in the antibiogram
     (reverse coverage).
-- **Narrow-target dose defaults** ([`_narrow_dose_defaults.py`](_narrow_dose_defaults.py),
-  Issue #637) — per-drug (dose_string, frequency) pair returned by
-  `_narrow_dose_frequency` in the enricher.
+- **Narrow-target dose defaults**
+  ([`reference_data/narrow_dose.yaml`](reference_data/narrow_dose.yaml), loaded by
+  [`_narrow_dose_defaults.py`](_narrow_dose_defaults.py)) — per-drug dose and
+  frequency returned by `_narrow_dose_frequency` in the enricher.
 - **FHIR ID prefixes** (`engine.py`) — `ABX_REGIMEN_ID_PREFIX`,
   `ABX_ORDER_REQ_PREFIX`, `ABX_ORDER_ID_PREFIX` (narrowed regimens use
   `abx-{hai_id}-{slug}` and carry their intent in
@@ -175,10 +176,11 @@ clinosim/modules/antibiotic/
   engine.py                          build_regimens + generate_mar_doses + narrow_* helpers + loaders + validators
   enricher.py                        POST_ENCOUNTER enrich_antibiotic (Pass 1 empirical + Pass 2 narrowing)
   audit.py                           AD-60 audit plug-in — lift_firing_proof (empirical + antibiogram + narrow)
-  _narrow_dose_defaults.py           narrow-target dose + frequency defaults (Issue #637)
+  _narrow_dose_defaults.py           loader of reference_data/narrow_dose.yaml (Issue #5170)
   reference_data/
     hai_empirical.yaml               IDSA empirical regimen per HAI type
     narrow_ladder.yaml               per (HAI type × organism) narrow ladder
+    narrow_dose.yaml                 default dose + frequency of each narrowed antibiotic
 ```
 
 ## Enricher wiring

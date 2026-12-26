@@ -197,7 +197,7 @@
 #     order (clinosim/modules/antibiotic, empirical and narrowed regimens) are
 #     dosed by this same rule when they are ordered, and their administrations
 #     follow it. Cefepime is ordered only there (1 g every 8 hours, the narrowed
-#     regimen of `_narrow_dose_defaults.py`).
+#     regimen of `narrow_dose.yaml`).
 #   - US cefepime: openFDA drug label "Cefepime" (WG Critical Care, set id
 #     5fd857e5-591f-44ca-80cf-fd903660b03c, effective 2026-06-23; the same
 #     table in Baxter be5f8ca6-7232-423a-a2d5-cccb7abe7921, 2026-06-25, and

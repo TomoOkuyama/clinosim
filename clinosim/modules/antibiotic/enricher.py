@@ -29,10 +29,7 @@ from clinosim.modules._shared import get_attr_or_key as _get
 from clinosim.modules._shared import get_or_create_container
 from clinosim.modules._shared import set_attr_or_key as _set
 from clinosim.modules.antibiotic import ANTIBIOTIC_DRUGS
-from clinosim.modules.antibiotic._narrow_dose_defaults import (
-    DEFAULT_NARROW_REGIMEN,
-    NARROW_DOSE_DEFAULTS,
-)
+from clinosim.modules.antibiotic._narrow_dose_defaults import narrow_regimen
 from clinosim.modules.antibiotic.engine import (
     ABX_ORDER_REQ_PREFIX,
     ABX_REGIMEN_ID_PREFIX,
@@ -263,9 +260,9 @@ def _narrow_dose_frequency(drug_key: str) -> tuple[str, str]:
     The regimen for normal renal function; the order is dosed for the
     creatinine clearance by ``_apply_renal_dose``. Frequencies match
     ``hai_empirical.yaml`` conventions. The drug table and
-    fallback are single-sourced in ``_narrow_dose_defaults.py``.
+    fallback are data in ``reference_data/narrow_dose.yaml``.
     """
-    return NARROW_DOSE_DEFAULTS.get(drug_key, DEFAULT_NARROW_REGIMEN)
+    return narrow_regimen(drug_key)
 
 
 def _apply_pass2(rec, roster: Any, country: str) -> None:

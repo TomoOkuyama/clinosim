@@ -397,6 +397,9 @@ _.interventions  # nursing/engine.py _NursingFocus
 _.sensory_by_avpu  # observation/_reference_models.py _Braden
 _.history_age_without_stay_answer  # observation/_reference_models.py _Morse
 
+# ----- clinosim/modules/antibiotic/_narrow_dose_defaults.py (narrow_dose.yaml, Issue #5170) -----
+_.default_regimen  # antibiotic/_narrow_dose_defaults.py _NarrowDoseFile
+
 # ----- clinosim/modules/allergy/engine.py (Pydantic BaseModel, Issue #2567) -----
 # Schema fields of the YAML validation models; callers read the raw dict.
 _.boost_category  # allergy/engine.py AllergenConfig

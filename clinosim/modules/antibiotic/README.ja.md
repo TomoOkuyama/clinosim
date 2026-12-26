@@ -38,7 +38,7 @@ N 件になるため、新 builder は不要。
   FHIR MedicationRequest / MedicationAdministration serialization
   ([`output/fhir_r4/medications/`](../output/fhir_r4/medications/README.ja.md))、
   narrow-target 用量 / 頻度 default — これは
-  [`_narrow_dose_defaults.py`](_narrow_dose_defaults.py) が所有。
+  [`reference_data/narrow_dose.yaml`](reference_data/narrow_dose.yaml) のデータ。
 
 ## Public API
 
@@ -140,9 +140,10 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
     + `ANTIBIOTIC_DRUGS` と cross-validate し、antibiogram の全
     (HAI type, organism) に ladder entry があることも要求
     (reverse coverage)。
-- **Narrow-target 用量 default** ([`_narrow_dose_defaults.py`](_narrow_dose_defaults.py)、
-  Issue #637) — enricher の `_narrow_dose_frequency` が返す薬剤別
-  (dose_string, frequency) pair。
+- **Narrow-target 用量 default**
+  ([`reference_data/narrow_dose.yaml`](reference_data/narrow_dose.yaml)、
+  [`_narrow_dose_defaults.py`](_narrow_dose_defaults.py) が読み込む) — enricher の
+  `_narrow_dose_frequency` が返す薬剤別の用量と頻度。
 - **FHIR ID prefix** (`engine.py`) — `ABX_REGIMEN_ID_PREFIX`,
   `ABX_ORDER_REQ_PREFIX`, `ABX_ORDER_ID_PREFIX` (narrowed regimen は
   `abx-{hai_id}-{slug}` で、intent は `medication_intent="narrowed"`
@@ -165,10 +166,11 @@ clinosim/modules/antibiotic/
   engine.py                          build_regimens + generate_mar_doses + narrow_* helper + loader + validator
   enricher.py                        POST_ENCOUNTER enrich_antibiotic (Pass 1 empirical + Pass 2 narrowing)
   audit.py                           AD-60 audit plug-in — lift_firing_proof (empirical + antibiogram + narrow)
-  _narrow_dose_defaults.py           narrow-target 用量 + 頻度 default (Issue #637)
+  _narrow_dose_defaults.py           reference_data/narrow_dose.yaml の loader (Issue #5170)
   reference_data/
     hai_empirical.yaml               HAI type 別 IDSA empirical regimen
     narrow_ladder.yaml               per (HAI type × organism) narrow ladder
+    narrow_dose.yaml                 絞り込み後の抗菌薬の既定用量と頻度
 ```
 
 ## Enricher 配線
