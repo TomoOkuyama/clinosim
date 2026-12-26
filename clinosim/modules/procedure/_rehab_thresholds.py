@@ -1,89 +1,20 @@
-"""Constants of the post-operative rehabilitation sessions (a daily physiotherapy schedule from
-post-operative day 1 to discharge): phase cut-offs, pain-model parameters and participation
-sampling. The session length per country is in the care-practice locale file. They set the
-rehabilitation sessions of generated stays.
+"""Coefficients of the pain model of the post-operative rehabilitation sessions.
 
-``generate_rehab_sessions`` in ``clinosim/modules/procedure/engine.py``
-simulates a daily PT schedule from post-op day 1 through discharge.
-The phase cutoffs, pain-model parameters, and
-participation sampling constants are lifted here per policy §5; the
-per-country session length is in ``locale/<cc>/care_practice.yaml``
-(Issue #3142).
-
-Byte-diff verification: swapping the inline literals for these named
-constants MUST NOT change any RNG-consuming call. ``rng.choice`` /
-``rng.normal`` / ``rng.random`` all consume identical bytes whether
-the parameters come from literals or module-scope constants.
-
-See Issue #637.
+``generate_rehab_sessions`` in ``clinosim/modules/procedure/engine.py`` draws one pain score per session from
+these. The schedule, phase, participation and progress values are data in
+``reference_data/procedure_parameters.yaml`` (Issue #5186); the session length per country is in
+``locale/<cc>/care_practice.yaml`` (Issue #3142).
 """
 
 from __future__ import annotations
 
 __all__ = [
-    "REHAB_IMPROVED_MIN_POD",
     "REHAB_PAIN_BASE_SCORE",
     "REHAB_PAIN_DECAY_PER_POD",
-    "REHAB_PAIN_FAIR_PARTICIPATION_THRESHOLD",
     "REHAB_PAIN_MAX_SCORE",
     "REHAB_PAIN_MIN_SCORE",
     "REHAB_PAIN_STD",
-    "REHAB_PHASE_EARLY_MAX_POD",
-    "REHAB_PHASE_MID_MAX_POD",
-    "REHAB_REFUSAL_PROBABILITY",
-    "REHAB_SESSION_START_HOUR",
-    "REHAB_SKIP_DAY_PROBABILITY",
-    "REHAB_START_POD",
 ]
-
-
-# ---------------------------------------------------------------------------
-# Session scheduling
-# ---------------------------------------------------------------------------
-
-REHAB_START_POD: int = 1
-"""Post-op day (POD) on which rehabilitation begins.
-
-Standard convention: PT starts POD 1 (the day after surgery) for
-uncomplicated post-op patients. Earlier mobilization protocols
-(POD 0 same-day PT) exist but are not modeled today."""
-
-REHAB_SESSION_START_HOUR: int = 10
-"""Hour-of-day at which each daily rehab session is scheduled.
-
-Empirical tuning for the synthetic simulator: 10:00 fits the typical
-mid-morning PT visit window after nursing rounds and breakfast, before
-lunch — matches both US and JP inpatient PT norms."""
-
-
-REHAB_SKIP_DAY_PROBABILITY: float = 0.1
-"""Per-day probability that a scheduled rehab session is skipped.
-
-Empirical tuning for the synthetic simulator: 10% approximates the
-combined rate of weekend reductions, holiday closures, and patient
-fatigue / medical hold days that prevent PT from running on any given
-POD."""
-
-
-# ---------------------------------------------------------------------------
-# Phase boundaries — determine which activity menu is sampled
-# ---------------------------------------------------------------------------
-
-REHAB_PHASE_EARLY_MAX_POD: int = 3
-"""Maximum POD (inclusive) that falls in the ``early`` rehab phase.
-
-Empirical tuning for the synthetic simulator: PODs 1-3 for
-bed-mobility / sit-up / stand-with-assist activities, matching the
-typical post-op day-1-to-3 mobilization ladder before walker
-ambulation begins."""
-
-REHAB_PHASE_MID_MAX_POD: int = 14
-"""Maximum POD (inclusive) that falls in the ``mid`` rehab phase.
-
-Empirical tuning for the synthetic simulator: PODs 4-14 for
-walker-ambulation / stair-practice / transfer-training activities.
-PODs beyond 14 fall into the ``late`` phase with independent
-ambulation and ADL practice."""
 
 
 # ---------------------------------------------------------------------------
@@ -117,31 +48,3 @@ REHAB_PAIN_MIN_SCORE: int = 0
 
 REHAB_PAIN_MAX_SCORE: int = 10
 """Maximum allowed integer pain score (NRS ceiling)."""
-
-
-# ---------------------------------------------------------------------------
-# Participation and progress
-# ---------------------------------------------------------------------------
-
-REHAB_PAIN_FAIR_PARTICIPATION_THRESHOLD: int = 6
-"""Pain score strictly above which participation drops from ``good`` to
-``fair``.
-
-Empirical tuning for the synthetic simulator: NRS 7+ is the widely-used
-threshold for "severe pain requiring intervention", above which PT
-participation is meaningfully impaired even with encouragement."""
-
-REHAB_REFUSAL_PROBABILITY: float = 0.05
-"""Per-session probability that a patient refuses rehabilitation.
-
-Empirical tuning for the synthetic simulator: 5% reflects the small
-fraction of sessions declined for reasons other than pain (fatigue,
-low mood, competing procedures)."""
-
-REHAB_IMPROVED_MIN_POD: int = 3
-"""Post-op day strictly above which functional progress is reported as
-``improved`` rather than ``stable``.
-
-Empirical tuning for the synthetic simulator: PODs 1-3 are typically
-too early to observe meaningful functional improvement in PT notes;
-from POD 4 onward the daily gains become documentable."""

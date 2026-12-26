@@ -29,54 +29,21 @@ from clinosim.fired_counters import count
 from clinosim.locale.loader import load_care_practice, load_code_mapping
 from clinosim.modules.disease import known_disease_ids
 from clinosim.modules.encounter import known_condition_ids
-from clinosim.modules.procedure._bedside_thresholds import (
-    BEDSIDE_DURATION_MEAN_MIN,
-    BEDSIDE_DURATION_MIN_MIN,
-    BEDSIDE_DURATION_STD_MIN,
-    BEDSIDE_HOURS_OFFSET_EXPONENTIAL_MEAN,
-    BEDSIDE_HOURS_OFFSET_MIN,
-    BEDSIDE_SEVERITY_MILD_MULTIPLIER,
-    BEDSIDE_SEVERITY_MODERATE_MULTIPLIER,
-    BEDSIDE_SEVERITY_MULTIPLIER_FALLBACK,
-    BEDSIDE_SEVERITY_SEVERE_MULTIPLIER,
-)
+from clinosim.modules.procedure._bedside_thresholds import BEDSIDE_SEVERITY_MULTIPLIER_FALLBACK
+from clinosim.modules.procedure._parameters import load_procedure_parameters
 from clinosim.modules.procedure._rehab_thresholds import (
-    REHAB_IMPROVED_MIN_POD,
     REHAB_PAIN_BASE_SCORE,
     REHAB_PAIN_DECAY_PER_POD,
-    REHAB_PAIN_FAIR_PARTICIPATION_THRESHOLD,
     REHAB_PAIN_MAX_SCORE,
     REHAB_PAIN_MIN_SCORE,
     REHAB_PAIN_STD,
-    REHAB_PHASE_EARLY_MAX_POD,
-    REHAB_PHASE_MID_MAX_POD,
-    REHAB_REFUSAL_PROBABILITY,
-    REHAB_SESSION_START_HOUR,
-    REHAB_SKIP_DAY_PROBABILITY,
-    REHAB_START_POD,
 )
 from clinosim.modules.procedure._surgery_thresholds import (
-    ASA_AGE_HIGH_THRESHOLD,
-    ASA_AGE_LOW_THRESHOLD,
-    ASA_BASE_CLASS,
-    ASA_COMORBIDITY_HIGH_THRESHOLD,
-    ASA_COMORBIDITY_LOW_THRESHOLD,
-    ASA_HIGH_CLASS,
-    ASA_LOW_CLASS,
-    DEFAULT_EBL_MEAN_ML,
-    DEFAULT_EBL_STD_ML,
-    DEFAULT_SURGERY_DURATION_MEAN_MIN,
-    DEFAULT_SURGERY_DURATION_STD_MIN,
     EBL_ANEMIA_LIFT_DIVISOR,
     EBL_ANEMIA_LIFT_THRESHOLD_ML,
     EBL_MAJOR_BLEED_PERFUSION_PENALTY,
     EBL_MAJOR_BLEED_THRESHOLD_ML,
-    EBL_MIN_ML,
-    INTRAOP_ANESTHESIA_HYPOTENSION_PROBABILITY,
     INTRAOP_EBL_BLEEDING_MULTIPLIER,
-    INTRAOP_EXCESSIVE_BLEEDING_PROBABILITY,
-    SPINAL_ANESTHESIA_PROBABILITY_WHEN_ALLOWED,
-    SURGERY_DURATION_MIN_MIN,
     SURGERY_INFLAMMATION_LIFT,
     SURGERY_VOLUME_LIFT,
 )
@@ -161,17 +128,17 @@ def simulate_surgery(
 
     surgery_start = admission_time + timedelta(hours=hours_to_surgery)
 
+    surgery = load_procedure_parameters().surgery
+
     # Duration
-    dur_config = proc_data.get(
-        "typical_duration_minutes",
-        {"mean": DEFAULT_SURGERY_DURATION_MEAN_MIN, "sd": DEFAULT_SURGERY_DURATION_STD_MIN},
-    )
+    default_duration = surgery.default_duration_minutes
+    dur_config = proc_data.get("typical_duration_minutes", {})
     duration = int(
         max(
-            SURGERY_DURATION_MIN_MIN,
+            surgery.minimum_duration_minutes,
             rng.normal(
-                dur_config.get("mean", DEFAULT_SURGERY_DURATION_MEAN_MIN),
-                dur_config.get("sd", DEFAULT_SURGERY_DURATION_STD_MIN),
+                dur_config.get("mean", default_duration.mean),
+                dur_config.get("sd", default_duration.sd),
             ),
         )
     )
@@ -179,34 +146,36 @@ def simulate_surgery(
     # Anesthesia
     anesthesia = proc_data.get("anesthesia", "spinal or general")
     if "spinal" in anesthesia:
-        anesthesia_type = "spinal" if rng.random() < SPINAL_ANESTHESIA_PROBABILITY_WHEN_ALLOWED else "general"
+        anesthesia_type = "spinal" if rng.random() < surgery.spinal_anesthesia_probability else "general"
     else:
         anesthesia_type = "general"
 
     # ASA class
     age = patient.age if hasattr(patient, "age") else 75
     n_conditions = len(patient.chronic_conditions) if hasattr(patient, "chronic_conditions") else 1
-    asa = ASA_BASE_CLASS
-    if n_conditions >= ASA_COMORBIDITY_LOW_THRESHOLD or age >= ASA_AGE_LOW_THRESHOLD:
-        asa = ASA_LOW_CLASS
-    if n_conditions >= ASA_COMORBIDITY_HIGH_THRESHOLD and age >= ASA_AGE_HIGH_THRESHOLD:
-        asa = ASA_HIGH_CLASS
+    ladder = surgery.asa_class
+    asa = ladder.base
+    if n_conditions >= ladder.raised_at_conditions or age >= ladder.raised_at_age_years:
+        asa = ladder.raised
+    if n_conditions >= ladder.highest_at_conditions and age >= ladder.highest_at_age_years:
+        asa = ladder.highest
 
     # EBL
-    ebl_config = proc_data.get("estimated_blood_loss_ml", {"mean": DEFAULT_EBL_MEAN_ML, "sd": DEFAULT_EBL_STD_ML})
+    default_ebl = surgery.default_estimated_blood_loss_ml
+    ebl_config = proc_data.get("estimated_blood_loss_ml", {})
     ebl = int(
         max(
-            EBL_MIN_ML,
-            rng.normal(ebl_config.get("mean", DEFAULT_EBL_MEAN_ML), ebl_config.get("sd", DEFAULT_EBL_STD_ML)),
+            surgery.minimum_estimated_blood_loss_ml,
+            rng.normal(ebl_config.get("mean", default_ebl.mean), ebl_config.get("sd", default_ebl.sd)),
         )
     )
 
     # Intraop complications
     intraop_comps = []
-    if rng.random() < INTRAOP_EXCESSIVE_BLEEDING_PROBABILITY:
+    if rng.random() < surgery.intraoperative_complication_probability.excessive_bleeding:
         intraop_comps.append("excessive_bleeding")
         ebl = int(ebl * INTRAOP_EBL_BLEEDING_MULTIPLIER)
-    if rng.random() < INTRAOP_ANESTHESIA_HYPOTENSION_PROBABILITY:
+    if rng.random() < surgery.intraoperative_complication_probability.anesthesia_hypotension:
         intraop_comps.append("anesthesia_hypotension")
 
     # Procedure type
@@ -568,7 +537,7 @@ def _bedside_mean_duration(proc_type: str) -> int:
     """The mean duration (minutes) of a bedside procedure type: the catalog's
     (Issue #3550), else the default. No random draw."""
     spec = procedure_duration(proc_type)
-    return int(spec.mean) if spec else int(BEDSIDE_DURATION_MEAN_MIN)
+    return int(spec.mean) if spec else load_procedure_parameters().bedside.default_duration_minutes.mean
 
 
 def _bedside_duration(proc_type: str, rng: np.random.Generator) -> int:
@@ -577,10 +546,9 @@ def _bedside_duration(proc_type: str, rng: np.random.Generator) -> int:
     its bounds. The draw count is the same for every type, so the stream
     position does not depend on the catalog values."""
     spec = procedure_duration(proc_type)
+    default = load_procedure_parameters().bedside.default_duration_minutes
     mean, sd, floor, cap = (
-        (spec.mean, spec.sd, spec.min, spec.max)
-        if spec
-        else (BEDSIDE_DURATION_MEAN_MIN, BEDSIDE_DURATION_STD_MIN, BEDSIDE_DURATION_MIN_MIN, None)
+        (spec.mean, spec.sd, spec.min, spec.max) if spec else (default.mean, default.sd, default.minimum, None)
     )
     value = max(floor, rng.normal(mean, sd))
     return int(min(cap, value) if cap is not None else value)
@@ -802,11 +770,9 @@ def generate_bedside_procedures(
     Every record is performed by ``performer_id`` (the encounter's attending;
     Issue #3257).
     """
-    severity_mult = {
-        "severe": BEDSIDE_SEVERITY_SEVERE_MULTIPLIER,
-        "moderate": BEDSIDE_SEVERITY_MODERATE_MULTIPLIER,
-        "mild": BEDSIDE_SEVERITY_MILD_MULTIPLIER,
-    }.get(severity, BEDSIDE_SEVERITY_MULTIPLIER_FALLBACK)
+    bedside = load_procedure_parameters().bedside
+    timing = bedside.hours_after_admission
+    severity_mult = bedside.severity_multiplier.model_dump().get(severity, BEDSIDE_SEVERITY_MULTIPLIER_FALLBACK)
     proc_lookup = {p[0]: p for p in _BEDSIDE_PROCEDURES}
 
     triggered: dict[str, float] = {}  # procedure_type → max probability
@@ -836,7 +802,7 @@ def generate_bedside_procedures(
         # Names not stored — FHIR adapter resolves via code_lookup (AD-30)
 
         # Timing: most bedside procedures happen within first 24h
-        hours_offset = max(BEDSIDE_HOURS_OFFSET_MIN, float(rng.exponential(BEDSIDE_HOURS_OFFSET_EXPONENTIAL_MEAN)))
+        hours_offset = max(timing.minimum, float(rng.exponential(timing.mean)))
         proc_time = admission_time + timedelta(hours=hours_offset)
         duration = _bedside_duration(proc_type, rng)
 
@@ -880,10 +846,7 @@ def generate_bedside_procedures(
             if not code:
                 continue
 
-            hours_offset = max(
-                BEDSIDE_HOURS_OFFSET_MIN,
-                float(rng.exponential(BEDSIDE_HOURS_OFFSET_EXPONENTIAL_MEAN)),
-            )
+            hours_offset = max(timing.minimum, float(rng.exponential(timing.mean)))
             proc_time = admission_time + timedelta(hours=hours_offset)
             duration = _bedside_duration(proc_type, rng)
 
@@ -924,8 +887,8 @@ def generate_rehab_sessions(
     is an input, so no draw is added to ``rng``."""
     sessions: list[RehabSession] = []
 
-    # Rehab starts POD 1 (day after surgery)
-    start_day = REHAB_START_POD
+    rehab = load_procedure_parameters().rehabilitation
+    start_day = rehab.start_postoperative_day
     duration = load_care_practice(country).rehab_session_minutes  # Issue #3142
 
     activities_by_phase = {
@@ -938,13 +901,13 @@ def generate_rehab_sessions(
         # Skip some days randomly (weekend reduction, patient fatigue); the first
         # post-operative day is never skipped, so an operated stay always starts
         # its rehabilitation (Issue #4728).
-        if rng.random() < REHAB_SKIP_DAY_PROBABILITY and sessions:
+        if rng.random() < rehab.skip_day_probability and sessions:
             continue
 
         # Determine phase
-        if day_offset <= REHAB_PHASE_EARLY_MAX_POD:
+        if day_offset <= rehab.phase_last_day.early:
             phase = "early"
-        elif day_offset <= REHAB_PHASE_MID_MAX_POD:
+        elif day_offset <= rehab.phase_last_day.mid:
             phase = "mid"
         else:
             phase = "late"
@@ -964,12 +927,12 @@ def generate_rehab_sessions(
         )
 
         participation = "good"
-        if pain > REHAB_PAIN_FAIR_PARTICIPATION_THRESHOLD:
+        if pain > rehab.fair_participation_above_pain_score:
             participation = "fair"
-        if rng.random() < REHAB_REFUSAL_PROBABILITY:
+        if rng.random() < rehab.refusal_probability:
             participation = "refused"
 
-        progress = "improved" if day_offset > REHAB_IMPROVED_MIN_POD else "stable"
+        progress = "improved" if day_offset > rehab.improved_after_postoperative_day else "stable"
         if participation == "refused":
             progress = "unable_to_assess"
 
@@ -979,7 +942,7 @@ def generate_rehab_sessions(
             encounter_id=encounter_id,
             therapy_type="PT",
             therapist_id=therapist_id,
-            session_date=surgery_date + timedelta(days=day_offset, hours=REHAB_SESSION_START_HOUR),
+            session_date=surgery_date + timedelta(days=day_offset, hours=rehab.session_start_hour),
             duration_minutes=duration,
             day_post_op=day_offset,
             activities=activities,

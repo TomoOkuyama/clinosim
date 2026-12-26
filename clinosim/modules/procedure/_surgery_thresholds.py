@@ -1,186 +1,29 @@
-"""Constants of the surgical procedure model: per-procedure duration and estimated blood loss
-defaults, the ASA (anesthesia risk) class ladder by age and comorbidity, intra-operative
-complication rates, the hip-fracture implant split and the post-operative physiological impact.
-They set the surgery records of generated stays.
+"""Coefficients of the physiological impact of an operation: the intra-operative bleeding multiplier and the
+changes of the patient state after surgery.
 
-The ``simulate_surgery`` function in ``modules/procedure/engine.py``
-composes each surgical procedure record from a set of scalars — per-procedure
-duration + EBL defaults, ASA-class age/comorbidity ladder, intraop
-complication rates, hip-fracture implant split, and post-op
-physiologic state impacts.
-
-Every scalar is lifted here per policy §5, grouped into six families
-for readability:
-
-1. **Duration and EBL fallbacks** — defaults when the disease
-   protocol does not carry ``typical_duration_minutes`` /
-   ``estimated_blood_loss_ml`` blocks.
-2. **Anesthesia mode** — spinal-vs-general probability when both are
-   allowed.
-3. **ASA classification ladder** — age / comorbidity thresholds and
-   the corresponding ASA class jumps.
-4. **Intraop complication rates** — excessive bleeding, anesthesia
-   hypotension.
-5. **Hip-fracture surgery split** — ORIF vs hemiarthroplasty and
-   the ORIF implant sub-split.
-6. **Post-op state-impact deltas** — anemia lift (per-mL), volume
-   status, inflammation, and the perfusion penalty for major blood
-   loss.
-
-The country time-to-surgery defaults are in
-``locale/<cc>/care_practice.yaml`` (Issue #3142).
-
-Byte-diff verification: swapping the inline literals for these named
-constants MUST NOT change any RNG-consuming call. ``rng.normal`` /
-``rng.random`` produce bit-identical draws whether their arguments
-come from literals or module-scope floats.
-
-See Issue #637.
+The tunable values of a surgery record (default duration and blood loss, anesthesia, ASA class, complication
+rates) are data in ``reference_data/procedure_parameters.yaml`` (Issue #5186). The hip-fracture procedure split
+is ``procedure.alternatives`` of ``disease/reference_data/hip_fracture.yaml`` (Issue #4501).
 """
 
 from __future__ import annotations
 
 __all__ = [
-    "ASA_AGE_HIGH_THRESHOLD",
-    "ASA_AGE_LOW_THRESHOLD",
-    "ASA_BASE_CLASS",
-    "ASA_COMORBIDITY_HIGH_THRESHOLD",
-    "ASA_COMORBIDITY_LOW_THRESHOLD",
-    "ASA_HIGH_CLASS",
-    "ASA_LOW_CLASS",
-    "DEFAULT_EBL_MEAN_ML",
-    "DEFAULT_EBL_STD_ML",
-    "DEFAULT_SURGERY_DURATION_MEAN_MIN",
-    "DEFAULT_SURGERY_DURATION_STD_MIN",
     "EBL_ANEMIA_LIFT_DIVISOR",
     "EBL_ANEMIA_LIFT_THRESHOLD_ML",
     "EBL_MAJOR_BLEED_PERFUSION_PENALTY",
     "EBL_MAJOR_BLEED_THRESHOLD_ML",
-    "EBL_MIN_ML",
-    "INTRAOP_ANESTHESIA_HYPOTENSION_PROBABILITY",
     "INTRAOP_EBL_BLEEDING_MULTIPLIER",
-    "INTRAOP_EXCESSIVE_BLEEDING_PROBABILITY",
-    "SPINAL_ANESTHESIA_PROBABILITY_WHEN_ALLOWED",
-    "SURGERY_DURATION_MIN_MIN",
     "SURGERY_INFLAMMATION_LIFT",
     "SURGERY_VOLUME_LIFT",
 ]
 
-
-# ---------------------------------------------------------------------------
-# Family 1: duration and EBL fallbacks
-# ---------------------------------------------------------------------------
-
-DEFAULT_SURGERY_DURATION_MEAN_MIN: int = 90
-"""Fallback mean surgery duration (minutes) when the disease protocol
-does not carry a ``typical_duration_minutes`` block. 90 min matches
-typical hip-fracture ORIF / hemiarthroplasty duration and is a
-reasonable centre for the general-surgery fallback."""
-
-DEFAULT_SURGERY_DURATION_STD_MIN: int = 30
-"""Fallback standard deviation for the surgery-duration draw."""
-
-SURGERY_DURATION_MIN_MIN: int = 30
-"""Minimum surgery duration floor. Anything shorter than 30 min is
-implausible for an inpatient procedure — includes prep + anesthesia
-induction + closure."""
-
-DEFAULT_EBL_MEAN_ML: int = 300
-"""Fallback mean estimated blood loss (mL) when the disease protocol
-does not carry an ``estimated_blood_loss_ml`` block. 300 mL is a
-reasonable centre for hip surgery + general orthopedic /
-gastrointestinal procedures."""
-
-DEFAULT_EBL_STD_ML: int = 150
-"""Fallback standard deviation for the EBL draw."""
-
-EBL_MIN_ML: int = 50
-"""Minimum EBL floor. Even a "dry" procedure has some capillary
-bleeding — pinning to 0 mL creates unrealistic post-op labs."""
-
-
-# ---------------------------------------------------------------------------
-# Family 2: anesthesia mode
-# ---------------------------------------------------------------------------
-
-SPINAL_ANESTHESIA_PROBABILITY_WHEN_ALLOWED: float = 0.6
-"""Probability of choosing spinal (vs general) anesthesia when the
-protocol's ``anesthesia`` field allows both. 60 % matches the
-observed preference for spinal in hip-fracture surgery at Japanese
-acute-care centres (reduced post-op delirium, better hemodynamic
-control in elderly patients)."""
-
-
-# ---------------------------------------------------------------------------
-# Family 3: ASA classification ladder
-# ---------------------------------------------------------------------------
-
-ASA_BASE_CLASS: int = 2
-"""Baseline ASA physical status class for a synthetic inpatient
-surgery candidate. ASA 2 ("mild systemic disease") is the modal
-class for the population that reaches an OR — younger / healthier
-patients (ASA 1) rarely need inpatient surgery, so this is the
-starting point before the comorbidity / age ladder promotes."""
-
-ASA_LOW_CLASS: int = 3
-"""ASA class assigned when the patient hits the low-threshold
-(2+ comorbidities OR age >= 80). ASA 3 = "severe systemic disease"."""
-
-ASA_HIGH_CLASS: int = 4
-"""ASA class assigned when the patient hits the high-threshold
-(3+ comorbidities AND age >= 85). ASA 4 = "severe systemic disease
-that is a constant threat to life"."""
-
-ASA_COMORBIDITY_LOW_THRESHOLD: int = 2
-"""Chronic-condition count at or above which ASA class jumps from
-:data:`ASA_BASE_CLASS` to :data:`ASA_LOW_CLASS` (paired with
-:data:`ASA_AGE_LOW_THRESHOLD` via OR)."""
-
-ASA_AGE_LOW_THRESHOLD: int = 80
-"""Age (years) at or above which ASA class jumps from
-:data:`ASA_BASE_CLASS` to :data:`ASA_LOW_CLASS` (paired with
-:data:`ASA_COMORBIDITY_LOW_THRESHOLD` via OR)."""
-
-ASA_COMORBIDITY_HIGH_THRESHOLD: int = 3
-"""Chronic-condition count at or above which ASA class jumps to
-:data:`ASA_HIGH_CLASS` (paired with :data:`ASA_AGE_HIGH_THRESHOLD`
-via AND)."""
-
-ASA_AGE_HIGH_THRESHOLD: int = 85
-"""Age (years) at or above which ASA class jumps to
-:data:`ASA_HIGH_CLASS` (paired with
-:data:`ASA_COMORBIDITY_HIGH_THRESHOLD` via AND)."""
-
-
-# ---------------------------------------------------------------------------
-# Family 4: intraop complication rates
-# ---------------------------------------------------------------------------
-
-INTRAOP_EXCESSIVE_BLEEDING_PROBABILITY: float = 0.03
-"""Probability of an "excessive bleeding" intraop complication.
-3 % matches published rates for orthopedic + general-surgery
-excessive-bleeding events (any single-modality > 2× expected EBL)."""
 
 INTRAOP_EBL_BLEEDING_MULTIPLIER: int = 2
 """EBL multiplier applied when the excessive-bleeding complication
 fires. Doubles the sampled EBL to reflect the extra intraop blood
 loss beyond the base distribution."""
 
-INTRAOP_ANESTHESIA_HYPOTENSION_PROBABILITY: float = 0.01
-"""Probability of an "anesthesia-induced hypotension" intraop
-complication. 1 % matches published rates for BP < 80/45 during
-induction in the surgical-inpatient population."""
-
-
-# ---------------------------------------------------------------------------
-# Family 5: hip-fracture surgery split — moved to the ``procedure.alternatives``
-# of ``disease/reference_data/hip_fracture.yaml`` (Issue #4501).
-# ---------------------------------------------------------------------------
-
-
-# ---------------------------------------------------------------------------
-# Family 6: post-op state-impact deltas
-# ---------------------------------------------------------------------------
 
 EBL_ANEMIA_LIFT_THRESHOLD_ML: int = 200
 """EBL (mL) threshold at or above which the anemia-level lift fires.

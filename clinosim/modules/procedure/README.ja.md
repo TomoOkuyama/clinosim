@@ -159,7 +159,7 @@ catalog の麻酔と、呼び出し側の `performer_id` (encounter の担当医
 - ベッドサイド処置の所要時間 (Issue #3550) は従来どおり処置ごとに
   `rng.normal` 1 回。カタログの `duration_minutes: {mean, sd, min, max}` は
   値だけを変え、stream 位置は従来の単一既定値のときと同じ。
-- 合併症サンプリングは `_surgery_thresholds` の確率で gate された
+- 合併症サンプリングは `procedure_parameters.yaml` の確率で gate された
   `rng.random()`。outcome 導出は合併症リストからの決定論的 mapping
   (無し → success、有り → partial)。
 
@@ -170,13 +170,11 @@ catalog の麻酔と、呼び出し側の `performer_id` (encounter の担当医
   `clinosim.codes.procedures.bedside_procedures` (処置 catalog)。
 - `clinosim.datafiles` — `load_data_yaml` (`procedure_rules.yaml`)。
   `clinosim.locale.loader.load_code_mapping`。
-- `clinosim.modules.procedure._bedside_thresholds` — bedside 処置
-  確率 + time-offset 範囲 (Issue #637)。
-- `clinosim.modules.procedure._rehab_thresholds` — session
-  duration, phase cutoff, 疼痛モデル param, modality 確率
-  (Issue #637)。
-- `clinosim.modules.procedure._surgery_thresholds` — 手術 timing,
-  duration / EBL 既定値, ASA, 術中合併症, state-impact 定数 (Issue #637)。
+- `clinosim.modules.procedure._parameters` — `reference_data/procedure_parameters.yaml`
+  の loader (Issue #5186)。
+- `clinosim.modules.procedure._bedside_thresholds` /
+  `_rehab_thresholds` / `_surgery_thresholds` — 未知の重症度の
+  fallback multiplier、リハビリ疼痛モデルの係数、手術の状態影響の係数。
 - `clinosim.types.procedure` — `ProcedureRecord`, `RehabSession`。
 - `numpy`, `pydantic` (`_Rule`, `_ProcedureRulesConfig`)。
 - `clinosim.modules.disease` — `stroke_lesion_side`（関数内の遅延 import）。
@@ -187,19 +185,19 @@ catalog の麻酔と、呼び出し側の `performer_id` (encounter の担当医
 
 ## 定数と設定
 
-- **Bedside threshold** ([`_bedside_thresholds.py`](_bedside_thresholds.py)、
-  Issue #637): 重症度 multiplier、入院後時刻 offset (floor + 指数分布
-  平均)、duration (floor / mean / SD)。処置ごとの base 確率は data
-  (下記 `reference_data/procedure_rules.yaml`)。
-- **Rehab threshold** ([`_rehab_thresholds.py`](_rehab_thresholds.py)、
-  Issue #637): 開始 POD、session 時刻、JP / US session 時間、skip-day
-  確率、phase cutoff (early ≤ POD 3 / mid ≤ POD 14 / late)、疼痛
-  モデル (base、POD ごと decay、SD、clamp)、参加 / 拒否閾値。
-- **Surgery threshold** ([`_surgery_thresholds.py`](_surgery_thresholds.py)、
-  Issue #637): JP / US 手術までの時間 mean / SD / floor、duration・EBL
-  既定値 (protocol の `procedure` block が上書き)、脊椎麻酔確率、ASA
-  class 閾値、術中合併症確率、術後 state-impact delta (大腿骨骨折術式の配分は
-  `hip_fracture.yaml` の `procedure.alternatives`、Issue #4501)。
+- **処置パラメータ** ([`reference_data/procedure_parameters.yaml`](reference_data/procedure_parameters.yaml)、
+  Issue #5186): 手術時間と出血量の既定値 (protocol の `procedure` block が
+  上書き) とその下限、脊椎麻酔の確率、ASA クラスの段階、術中合併症の確率。
+  ベッドサイド処置の重症度 multiplier、時期、既定の所要時間。リハビリの
+  開始日、実施時刻、休みと拒否の確率、phase の境界、参加状況と進捗の
+  区切り。`_parameters.py` のモデルが読込時に検証する。手術までの時間の
+  既定値と国ごとのセッション時間は `locale/<cc>/care_practice.yaml`。
+- **Python に残る係数**: `_surgery_thresholds.py` (出血の multiplier、
+  術後の状態影響 delta)、`_rehab_thresholds.py` (疼痛モデル)、
+  `_bedside_thresholds.py` (未知の重症度ラベルの multiplier)。処置ごとの
+  base 確率は data (下記 `reference_data/procedure_rules.yaml`)。大腿骨
+  骨折術式の配分は `hip_fracture.yaml` の `procedure.alternatives`
+  (Issue #4501)。
 - **処置 rule** ([`reference_data/procedure_rules.yaml`](reference_data/procedure_rules.yaml)、
   Issue #2525): `bedside_rules` (encounter RNG から draw →
   `_PROCEDURE_RULES`) と `isolated_rules` (Issue #939 の処置。同じく
@@ -219,8 +217,8 @@ catalog の麻酔と、呼び出し側の `performer_id` (encounter の担当医
   側 (laterality) 修飾概念を、アクセス部位は `note` に出す。
 - **ベッドサイド処置の所要時間** (Issue #3550):
   `codes/data/clinosim-procedure-catalog.yaml` の処置別 `duration_minutes`
-  (公表値ではなくモデリング上の選択)。無い種別は `_bedside_thresholds`
-  の既定値のまま。
+  (公表値ではなくモデリング上の選択)。無い種別は
+  `procedure_parameters.yaml` の `bedside.default_duration_minutes` のまま。
 - 本モジュールは他に、渡された disease protocol と
   `clinosim/codes/data/` の SNOMED metadata yaml・処置 catalog を読む。
 
@@ -230,12 +228,14 @@ catalog の麻酔と、呼び出し側の `performer_id` (encounter の担当医
 clinosim/modules/procedure/
   __init__.py                        5 symbol を再 export
   engine.py                          simulate_surgery + generate_bedside_procedures + generate_rehab_sessions + build_intubation_procedure
-  _bedside_thresholds.py             bedside 処置確率 + timing (Issue #637)
-  _rehab_thresholds.py               rehab session shape + 疼痛モデル (Issue #637)
-  _surgery_thresholds.py             surgery timing / duration / state-impact (Issue #637)
+  _parameters.py                     reference_data/procedure_parameters.yaml の loader と schema (Issue #5186)
+  _bedside_thresholds.py             未知の重症度ラベルの multiplier
+  _rehab_thresholds.py               rehab 疼痛モデルの係数
+  _surgery_thresholds.py             手術の状態影響の係数
   details.py                         (encounter, 処置種別) ごとの左右 / PCI 血管・アクセス部位 / 中心静脈の挿入静脈、読込時に検証 (Issue #3549)
   reference_data/
     procedure_rules.yaml             bedside_rules + isolated_rules (疾患 → 処置 base 確率、Issue #2525)
+    procedure_parameters.yaml        手術・ベッドサイド処置・リハビリの値 (Issue #5186)
     procedure_details.yaml           左右、PCI 血管・アクセス部位、中心静脈の挿入静脈の重み (Issue #3549)
   SPEC.md                            拡張設計参考 (runtime data ではない)
 ```

@@ -182,7 +182,7 @@ plan; a type without one gets the `general` plan.
   changes the value, so the stream position is the same as with the old
   single default.
 - Complication sampling uses `rng.random()` gated by
-  `_surgery_thresholds` probabilities; outcome derivation is a
+  `procedure_parameters.yaml` probabilities; outcome derivation is a
   deterministic mapping from the sampled complication list (none →
   success, otherwise partial).
 
@@ -193,14 +193,12 @@ plan; a type without one gets the `general` plan.
   `clinosim.codes.procedures.bedside_procedures` (procedure catalog).
 - `clinosim.datafiles` — `load_data_yaml` (`procedure_rules.yaml`);
   `clinosim.locale.loader.load_code_mapping`.
-- `clinosim.modules.procedure._bedside_thresholds` — bedside
-  procedure probabilities + time-offset ranges (Issue #637).
-- `clinosim.modules.procedure._rehab_thresholds` — session
-  duration, phase cutoffs, pain-model params, modality
-  probabilities (Issue #637).
-- `clinosim.modules.procedure._surgery_thresholds` — surgery
-  timing, duration / EBL defaults, ASA, intra-op complication and
-  state-impact constants (Issue #637).
+- `clinosim.modules.procedure._parameters` — loader of
+  `reference_data/procedure_parameters.yaml` (Issue #5186).
+- `clinosim.modules.procedure._bedside_thresholds` /
+  `_rehab_thresholds` / `_surgery_thresholds` — the fallback
+  multiplier of an unknown severity, the rehabilitation pain-model
+  coefficients and the state-impact coefficients of surgery.
 - `clinosim.types.procedure` — `ProcedureRecord`, `RehabSession`.
 - `numpy`, `pydantic` (`_Rule`, `_ProcedureRulesConfig`).
 - `clinosim.modules.disease` — `stroke_lesion_side` (lazy, in-function import).
@@ -211,23 +209,23 @@ plan; a type without one gets the `general` plan.
 
 ## Constants and configuration
 
-- **Bedside thresholds** ([`_bedside_thresholds.py`](_bedside_thresholds.py),
-  Issue #637): severity multipliers for probability scaling,
-  post-admission hour-offset (floor + exponential mean), and
-  duration (floor / mean / SD). Per-procedure base probabilities are
-  data: see `reference_data/procedure_rules.yaml` below.
-- **Rehab thresholds** ([`_rehab_thresholds.py`](_rehab_thresholds.py),
-  Issue #637): start POD, session hour, JP / US session duration,
-  skip-day probability, phase cutoffs (early ≤ POD 3 / mid ≤ POD 14 /
-  late), pain model (base, per-POD decay, SD, clamp), participation /
-  refusal thresholds.
-- **Surgery thresholds** ([`_surgery_thresholds.py`](_surgery_thresholds.py),
-  Issue #637): JP / US time-to-surgery mean / SD / floor, default
-  duration and EBL (overridden by the protocol `procedure` block),
-  spinal-anesthesia probability, ASA class thresholds, intra-op
-  complication probabilities, post-op state-impact deltas (the
-  hip-fracture procedure split is `procedure.alternatives` of
-  `hip_fracture.yaml`, Issue #4501).
+- **Procedure parameters** ([`reference_data/procedure_parameters.yaml`](reference_data/procedure_parameters.yaml),
+  Issue #5186): default operation time and blood loss (the protocol
+  `procedure` block overrides them) with their floors, spinal-anesthesia
+  probability, ASA class ladder, intra-operative complication
+  probabilities; severity multipliers, timing and default duration of
+  bedside procedures; rehabilitation start day, session hour, skip and
+  refusal probabilities, phase boundaries and participation / progress
+  cut-offs. Checked at load by the models in `_parameters.py`. The
+  time-to-surgery defaults and the session length per country are in
+  `locale/<cc>/care_practice.yaml`.
+- **Coefficients in Python**: `_surgery_thresholds.py` (bleeding
+  multiplier, post-op state-impact deltas), `_rehab_thresholds.py` (pain
+  model) and `_bedside_thresholds.py` (multiplier of an unknown
+  severity label). Per-procedure base probabilities are data: see
+  `reference_data/procedure_rules.yaml` below. The hip-fracture
+  procedure split is `procedure.alternatives` of `hip_fracture.yaml`
+  (Issue #4501).
 - **Procedure rules** ([`reference_data/procedure_rules.yaml`](reference_data/procedure_rules.yaml),
   Issue #2525): `bedside_rules` (drawn from the encounter RNG →
   `_PROCEDURE_RULES`) and `isolated_rules` (the Issue #939 interventions, also
@@ -249,8 +247,8 @@ plan; a type without one gets the `general` plan.
   SNOMED laterality qualifier; the access site is a `note`.
 - **Bedside durations** (Issue #3550): per-type `duration_minutes` in
   `codes/data/clinosim-procedure-catalog.yaml` (modelling choices, not
-  published figures); a type without one keeps the `_bedside_thresholds`
-  defaults.
+  published figures); a type without one keeps the
+  `bedside.default_duration_minutes` of `procedure_parameters.yaml`.
 - The module also reads the disease protocol passed in, the SNOMED
   metadata yaml and the procedure catalog under `clinosim/codes/data/`.
 
@@ -260,12 +258,14 @@ plan; a type without one gets the `general` plan.
 clinosim/modules/procedure/
   __init__.py                        re-exports 5 symbols
   engine.py                          simulate_surgery + generate_bedside_procedures + generate_rehab_sessions + build_intubation_procedure
-  _bedside_thresholds.py             bedside proc probability + timing (Issue #637)
-  _rehab_thresholds.py               rehab session shape + pain model (Issue #637)
-  _surgery_thresholds.py             surgery timing / duration / state-impact (Issue #637)
+  _parameters.py                     loader + schema of reference_data/procedure_parameters.yaml (Issue #5186)
+  _bedside_thresholds.py             multiplier of an unknown severity label
+  _rehab_thresholds.py               rehab pain-model coefficients
+  _surgery_thresholds.py             surgery state-impact coefficients
   details.py                         side / PCI vessel + access site / central-line vein per (encounter, procedure type), validated at load (Issue #3549)
   reference_data/
     procedure_rules.yaml             bedside_rules + isolated_rules (disease → procedure base probability, Issue #2525)
+    procedure_parameters.yaml        surgery, bedside-procedure and rehabilitation values (Issue #5186)
     procedure_details.yaml           side, PCI vessel / access-site and central-line vein weights (Issue #3549)
   SPEC.md                            extended design reference (not runtime)
 ```
