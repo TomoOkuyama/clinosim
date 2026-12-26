@@ -240,8 +240,9 @@ Inpatient response to a potassium result (Issue #2981), read by
   discharge (`acei`, `arb`, `diuretic.k_sparing`).
 - `hold_while_high_classes` — catalog classes whose doses are held only
   while the latest potassium before the dose is at or above the threshold
-  (`cardiac_glycoside`, Issue #3232). A held dose's reason is the latest
-  potassium resulted before it.
+  (`cardiac_glycoside`, Issue #3232), and each such dose states the latest
+  potassium resulted before it. A `hold_classes` dose states the potassium
+  that started the hold (Issue #4764).
 - `treatment.<US|JP>` — one-time orders: `drug_id` (catalog), `dose` (the
   parseable order dose, e.g. `1 g IV`) and `dose_text.{en,ja}` (the
   localised instruction); `ongoing: true` (the binder) repeats the entry

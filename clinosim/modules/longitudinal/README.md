@@ -21,8 +21,11 @@ from clinosim.modules.longitudinal import (
     latent_at,              # (person, when, name) -> float | None (Issue #4550)
     initial_snapshot,       # (person, year, init_rng, *, country) -> first YearSnapshot
     yearsnapshot_from_dict, # dict -> YearSnapshot (deserialisation helper)
+    record_fixed_stage,     # (history, code_base, stage, *, from_year): state a stage no ladder walks
 )
 ```
+
+Essential hypertension has no yearly ladder (Issue #4764): its stage is drawn once (by the activation, or by `seed_missing_stages` for a code added mid-run), written into the snapshots from the year the problem is first on the list, and carried into later years by `advance_one_year`.
 
 Internals under `patterns/` (`ar1.py`, `markov.py`, `event.py`, dispatched through `PATTERN_REGISTRY`), `loader.py` (yaml → `AttributeSpec`), `med_lookup.py` (event `emits_meds` drug name → `HomeMedication` from `chronic_medications.yaml`), and `snapshot.py` (re-export of the `YearSnapshot` dataclass + deserialiser defined in `clinosim.types.longitudinal`) are not part of the public surface — the engine's three entry points are the stable contract.
 
@@ -79,7 +82,7 @@ clinosim/modules/longitudinal/
     event.py       event firing
 ```
 
-The module has no `audit.py`; its attribute yaml lives under `clinosim/locale/shared/longitudinal/`, and `reference_data/stage_from_labs.yaml` holds the lab-to-stage rules of `stage_refresh.py` (KDIGO 2024 CKD G categories from the eGFR, the creatinine lab and unit an eGFR is calculated from, the HbA1c stage format). The `stage_refresh` enricher (POST_RECORDS, order 900, no random draw) rewrites `chronic_conditions[].stage` of each record from the results of the stage's lab known by the end of the record: an HbA1c stage from the latest HbA1c; a CKD stage only from eGFR results spanning more than `chronicity_days` (90, KDIGO 2024: CKD is an abnormality "present for a minimum of 3 months"), excluding results drawn while the record's AKI course (`renal.aki_response.aki_course`) is active — a worse (or better) stage needs every result of the window to be in it (Issue #4549); a record with no such lab, or too short a window, keeps the engine's stage.
+The module has no `audit.py`; its attribute yaml lives under `clinosim/locale/shared/longitudinal/`, and `reference_data/stage_from_labs.yaml` holds the lab-to-stage rules of `stage_refresh.py` (KDIGO 2024 CKD G categories from the eGFR, the creatinine lab and unit an eGFR is calculated from, the HbA1c stage format). The `stage_refresh` enricher (POST_RECORDS, order 900, no random draw) rewrites `chronic_conditions[].stage` of each record from the results of the stage's lab known by the end of the record: an HbA1c stage from the latest HbA1c; a CKD stage only from eGFR results spanning more than `chronicity_days` (90, KDIGO 2024: CKD is an abnormality "present for a minimum of 3 months"), excluding results drawn while the record's AKI course (`renal.aki_response.aki_course`) is active — a worse (or better) stage needs every result of the window to be in it (Issue #4549); a later record starts from the stage the earlier one stated, so a mixed window does not take it back, and `severity_score` follows the restated stage (Issue #4764); a record with no such lab, or too short a window, keeps the engine's stage.
 
 ## Enricher wiring
 

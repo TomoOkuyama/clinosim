@@ -224,7 +224,10 @@ def sim_start(config: Any) -> date | None:
         return None
     if len(time_range) < 2:
         return None
+    start = str(time_range[0])[:10]
     try:
-        return date.fromisoformat(str(time_range[0])[:10])
+        # A month-only start ("YYYY-MM") is the first day of that month, as
+        # the simulator reads it.
+        return date.fromisoformat(f"{start}-01" if len(start) == 7 else start)
     except ValueError:
         return None

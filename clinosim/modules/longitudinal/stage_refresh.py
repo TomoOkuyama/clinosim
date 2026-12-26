@@ -216,6 +216,37 @@ def _aki_course(record: Any, creatinine_lab: str) -> Any:
     return aki_course(results)
 
 
+def _held_ckd_stage(
+    condition: Any, egfr: list[tuple[datetime, float]], end: datetime, held: dict[str, tuple[str, str]]
+) -> str:
+    """The CKD stage of a record ending at ``end`` (Issue #4764). It starts from
+    the stage the previous record of the patient stated, unless the record
+    arrived with another stage (the yearly ladder moved it), and changes only
+    when the eGFR window of :func:`chronic_ckd_stage` restates it, so a mixed
+    window does not take a restated stage back to the earlier one. ``held``
+    (per code) is updated."""
+    code = str(get_attr_or_key(condition, "code", "") or "")
+    arrived = str(get_attr_or_key(condition, "stage", "") or "")
+    previous = held.get(code)
+    current = previous[1] if previous is not None and previous[0] == arrived else arrived
+    stage = chronic_ckd_stage(egfr, end, current) or current
+    held[code] = (arrived, stage)
+    return stage
+
+
+def _with_stage(condition: Any, stage: str) -> Any:
+    """A copy of ``condition`` stating ``stage``, with the severity score of that
+    stage, as the activation derives it (Issue #4764: the score must not keep
+    describing the earlier stage)."""
+    from clinosim.modules.patient.activator import stage_severity_score
+
+    base = str(get_attr_or_key(condition, "code", "") or "").split(".")[0]
+    score = stage_severity_score(base, stage)
+    if score is None:
+        return dataclasses.replace(condition, stage=stage)
+    return dataclasses.replace(condition, stage=stage, severity_score=score)
+
+
 def refresh_stages_from_labs(ctx: Any) -> None:
     """Post-records enricher: restate each record's staged conditions from the
     lab results of the patient known by the end of the record (the CKD stage
@@ -268,6 +299,9 @@ def refresh_stages_from_labs(ctx: Any) -> None:
         # the same time wins (Issue #3466).
         measured_at = {r[0] for r in measured}
         chronic = [(t, v) for t, v, acute in (*measured, *(r for r in derived if r[0] not in measured_at)) if not acute]
+        # Issue #4764: per code, (stage the record arrived with, stage stated for
+        # it), so a later record starts from what the earlier one stated.
+        held: dict[str, tuple[str, str]] = {}
         for record in records:
             end = _record_end(record)
             latest_hba1c = max((r for r in hba1c if r[0] <= end), default=None, key=lambda r: r[0])
@@ -276,12 +310,13 @@ def refresh_stages_from_labs(ctx: Any) -> None:
             conditions = list(get_attr_or_key(patient, "chronic_conditions", []) or [])
             changed = False
             for i, cond in enumerate(conditions):
-                ckd_stage = None
+                stage: str | None
                 if str(get_attr_or_key(cond, "code", "") or "").upper().startswith(rules.ckd.icd_base):
-                    ckd_stage = chronic_ckd_stage(chronic, end, str(get_attr_or_key(cond, "stage", "") or ""))
-                stage = restated_stage(cond, known, ckd_stage=ckd_stage)
+                    stage = _held_ckd_stage(cond, chronic, end, held)
+                else:
+                    stage = restated_stage(cond, known)
                 if stage is not None and stage != get_attr_or_key(cond, "stage", ""):
-                    conditions[i] = dataclasses.replace(cond, stage=stage)
+                    conditions[i] = _with_stage(cond, stage)
                     changed = True
             if changed:
                 record.patient = dataclasses.replace(patient, chronic_conditions=conditions)

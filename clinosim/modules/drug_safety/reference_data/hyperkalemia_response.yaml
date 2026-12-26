@@ -48,7 +48,10 @@
 #     and until a first potassium has resulted (Issue #4758); it is given again
 #     once the potassium falls below the level. This hold starts from any
 #     potassium result, not only one at the treatment threshold;
-#   - the hold reason is the latest potassium resulted before the dose;
+#   - the hold reason of a `hold_classes` dose is the potassium that started
+#     the hold (the hold runs to discharge, Issue #4764); that of a
+#     `hold_while_high_classes` or potassium supplement dose is the latest
+#     potassium resulted before the dose;
 #   - an outpatient visit's renewal prescription leaves out every drug in
 #     `hold_classes` while the potassium it reads is at or above
 #     `treat_threshold_mmol_l`, and the visit rechecks the potassium; the drugs

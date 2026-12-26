@@ -115,7 +115,8 @@ def _expected(drug: str, vaso: str, k: str, aki: str, lactate: str) -> tuple[str
         reason = vasoactive_hold_rules().reason
         counts["mar_hold.vasoactive"] = 1
     if ("potassium" in applies and k in ("high", "fallen")) or ("potassium_while_high" in applies and k == "high"):
-        reason = "K 6.5 mmol/L" if k == "high" else "K 5.0 mmol/L"
+        # A hold to discharge states its triggering value (Issue #4764).
+        reason = "K 6.5 mmol/L"
         counts["mar_hold.potassium"] = 1
     if aki == "active" and "aki" in applies:
         reason = aki_response_rules().reason

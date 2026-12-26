@@ -519,6 +519,9 @@ def advance_one_year(
             if spec.body.icd_base in snap.chronic_stages:
                 continue
             _apply_pattern(spec, snap, year_rng, prev_snapshot=prev, multiplier=1.0, person=person, country=country)
+    # Issue #4764: a stage no yearly ladder walks keeps being stated.
+    if _FIXED_STAGE_CODE in prev.chronic_stages:
+        snap.chronic_stages[_FIXED_STAGE_CODE] = prev.chronic_stages[_FIXED_STAGE_CODE]
     person.longitudinal_history.append(snap)
     return snap
 
@@ -611,10 +614,23 @@ def seed_missing_stages(
         from clinosim.modules.patient.activator import draw_chronic_stage
 
         rng = determinism.default_rng(longitudinal_stage_seed(person_id, _FIXED_STAGE_CODE))
-        snap.chronic_stages[_FIXED_STAGE_CODE] = written[_FIXED_STAGE_CODE] = draw_chronic_stage(
-            _FIXED_STAGE_CODE, "moderate", rng
-        )
+        written[_FIXED_STAGE_CODE] = draw_chronic_stage(_FIXED_STAGE_CODE, "moderate", rng)
+        record_fixed_stage(history, _FIXED_STAGE_CODE, written[_FIXED_STAGE_CODE], from_year=snap.year)
     return written
+
+
+def record_fixed_stage(history: list[YearSnapshot], code_base: str, stage: str, *, from_year: int | None) -> None:
+    """State ``stage`` in every snapshot of ``history`` from ``from_year`` on (all
+    when None) that holds none, for a staged problem no yearly ladder walks
+    (essential hypertension, Issue #4764): the history then agrees with the
+    chronic condition in every year the problem is on the list.
+    :func:`advance_one_year` carries it into later years. Another code is left
+    alone. Draws nothing."""
+    if code_base != _FIXED_STAGE_CODE:
+        return
+    for snap in history:
+        if from_year is None or snap.year >= from_year:
+            snap.chronic_stages.setdefault(code_base, stage)
 
 
 def state_at(

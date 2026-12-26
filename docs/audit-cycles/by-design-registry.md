@@ -362,6 +362,26 @@ Each entry has six fields:
 - **established_pr**: #2004 (issue) — this PR (`docs/patient-emit-requires-encounter` branch).
 - **revalidation_check**: (a) `set(Encounter.subject) == set(Patient ids)`; (b) count catchment ids present in `Patient.ndjson` and confirm the non-visitor share stays in single digits for a 5-year window; (c) count Patients with `deceasedDateTime` and confirm deaths are present rather than removed.
 
+### discharge-prescription-over-running-community-supply
+
+- **id**: `discharge-prescription-over-running-community-supply`
+- **observation**: A discharge prescription (`MedicationRequest` id `rxdc-*`) names a drug for which the patient's community prescription (`rxopd-*`) still has supply left, so two supplies of the same drug overlap for some days.
+- **by_design_reason**: A discharge medication list states what the patient takes at home after the stay, including the home drugs that did not change, so it re-issues them whether or not supply is left at home. The admission interrupted that supply, and the list replaces the earlier one. The outpatient renewal rule (Issue #4785) is about renewals between visits and does not apply to the discharge step (Issue #4764).
+- **signature**: Every overlapping pair has the `rxdc-*` request written during the supply period (`authoredOn` + `expectedSupplyDuration`) of an `rxopd-*` request of the same patient and drug. Two overlapping outpatient renewals (`rxopd-*` / `rxopd-*`) are out of scope = a real bug.
+- **established**: 2026-12-26 (Issue #4764)
+- **established_pr**: Issue #4764 pull request (`l4764`)
+- **revalidation_check**: On a US and a JP cohort (p=500 seed=42, one year) count the pairs; every one matches the signature (6 of 101 US and 19 of 134 JP discharge requests at registration).
+
+### ckd-g-category-restated-from-egfr
+
+- **id**: `ckd-g-category-restated-from-egfr`
+- **observation**: The CKD stage of a patient's records changes between records, sometimes to a milder G category (for example G2 to G1, G3b to G3a).
+- **by_design_reason**: The stage is restated from the eGFR results once they have held one category for more than 90 days (KDIGO 2024 chronicity, `longitudinal/reference_data/stage_from_labs.yaml`), in either direction; the severity score follows the restated stage. A G category can move either way with the measured eGFR (Issues #3273, #4549, #4764).
+- **signature**: Each change follows eGFR (or creatinine-derived eGFR) results in the new category over the chronicity window. A return to the earlier stage without such results is out of scope = a real bug.
+- **established**: 2026-12-26 (Issue #4764)
+- **established_pr**: Issue #4764 pull request (`l4764`)
+- **revalidation_check**: List the patients whose stage sequence changes direction (milder then worse, or the reverse); there should be none without eGFR results that justify it.
+
 ---
 
 ## Non-Entries (real bugs, out of scope for this registry)
@@ -398,3 +418,4 @@ The following are **not eligible for registration**. If detected during audit, r
 - 2026-10-27 (Issue #2005): added `s118-prior-admit-cache-encounter-start-before-window`. Aggregate QA on US `s=342 p=10000 2021-10-27..2026-10-27` flagged 142/234,425 Encounters (0.06%) with `period.start` before the window-open date. Confirmed as the intended output of the prior-admit cache (`clinosim/simulator/_setup.py::_load_prev_admission_cache` + `clinosim/simulator/_dispatch.py::_replay_cached_admission_queue`), which preserves the true admission date of patients already admitted at window-open. Total **28 entries**.
 - 2026-10-27 (Issue #2004): added `s118-patient-emit-requires-encounter`. Aggregate QA flagged `Patient.ndjson` at 9,832 against `-p 10000`; confirmed that only residents with at least one encounter in the window get a chart (9,206 residents + 626 newborns), and deceased patients remain emitted with `deceasedDateTime`. Total **29 entries**.
 - 2026-11-09 (doc–code drift review): `s118-prior-admit-cache-encounter-start-before-window` → RETIRED. The cited code (`_load_prev_admission_cache` / `_replay_cached_admission_queue`) does not emit pre-window admissions — the former is the `--cache-dir` memoize cache, the latter replays lab / imaging queue increments — and the forward loop drops out-of-window events. A pre-window `period.start` is now treated as a real bug. Total **29 entries** (1 retired).
+- 2026-12-26 (Issue #4764): added `discharge-prescription-over-running-community-supply` and `ckd-g-category-restated-from-egfr`. Total **31 entries** (1 retired).
