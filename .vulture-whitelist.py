@@ -228,6 +228,7 @@ _.height_cm  # types/patient.py:133
 _.weight_kg  # types/patient.py:134
 _.employment_status  # types/patient.py:143
 _.health_literacy  # types/patient.py:156
+_.mother_patient_id  # types/patient.py (read through the CIF dict: cif_writer, FHIR Patient)
 
 # types/population.py
 _.discharge_diagnoses  # types/population.py:33
