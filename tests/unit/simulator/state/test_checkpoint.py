@@ -34,6 +34,7 @@ def _make(**over: object) -> Checkpoint:
         terminology={"x": "y"},
         files={},
         classes=[],
+        units_digest="",
         class_fingerprint=cp.class_fingerprint([]),
     )
     base.update(over)
@@ -55,6 +56,14 @@ def test_schema_mismatch_refused(tmp_path: Path) -> None:
     data["schema"] = 99
     path.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(StateError, match="schema"):
+        cp.read_checkpoint(tmp_path)
+
+
+def test_old_state_layout_refused(tmp_path: Path) -> None:
+    """A state of the first layout says so and how to start again."""
+    path = tmp_path / CHECKPOINT_FILE
+    path.write_text(json.dumps({"schema": 1}), encoding="utf-8")
+    with pytest.raises(StateError, match="older state layout.*--save-state"):
         cp.read_checkpoint(tmp_path)
 
 

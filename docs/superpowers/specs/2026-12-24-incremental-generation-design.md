@@ -247,9 +247,17 @@ Both grow with population times history length, so a daily run at 1,000,000 peop
   - the patient's FHIR, CIF and CSV ledger entries;
   - the patient's rendered narrative documents.
 
-  The units are stored in a key-value store on disk; builder's call, for example SQLite with one row per patient. References from a unit to objects in the core, such as a profile's `visit_ledger` shared with its person, are written as persistent references with `pickle`'s `persistent_id` and `persistent_load`, so identity survives across the split.
+  The units are stored in SQLite, one row per patient. References from a unit to objects in the core, such as a profile's `visit_ledger` shared with its person, are written as persistent references with `pickle`'s `persistent_id` and `persistent_load`, so identity survives across the split.
 
   A record created during the run lives in memory until the run saves it into its patient's unit. Event-queue payloads that reference records, such as `post_discharge`, store the record key and are resolved through the store.
+
+**Stable names, hashes and partial save** (settled in #5172, `simulator/state/store.py`).
+- A person is referenced by id. Every other object of the core that a unit or the queue holds (visit ledger, longitudinal history, identity, chronic onsets, allergies, home, held and ledger medications, state periods, and whatever is added to a person later) gets a name `(person id, field, number)` the first time it is referenced. The core stores the table of names together with the objects, so a name does not depend on a position in a list and stays valid when the person drops the object. A full save keeps only the names in use; a partial save keeps all of them.
+- A mutable object that two of core, queue and units reach without a name fails the save ("has no stable name"): pickle would otherwise copy it silently. Records and profiles are never shared across patients.
+- A record key is `(patient id, first encounter id, number among that patient's records with that id)`. Records are only appended, so keys do not change.
+- Each unit has a SHA-256 and a digest of its layout; `checkpoint.json` records the digest of the unit index. A damaged unit is refused naming the patient, before anything is unpickled. The checkpoint schema is 2; a schema 1 state is refused.
+- `save_state_partial` writes into a new directory: it copies the unit store, replaces the given units in one transaction and writes the core and queue whole. The source directory is only read, and replacing `state/` by rename (5.9) stays the commit point, so a killed save leaves the previous state. It refuses a unit that gained, lost or moved an entry without being listed; a change inside an entry is the caller's responsibility to list (the dirty marks of the affected-patient step). Copying the store is still proportional to its size; it involves no unpickling or compression.
+- Nothing calls the partial save yet. A caller must keep the name table of the loaded `EngineState` (`shared`, `source`) up to the save.
 
 **Affected patients.** A daily run recomputes post-loop passes, narrative and export only for affected patients. A patient is affected when:
 1. the patient got a new record in the run, or

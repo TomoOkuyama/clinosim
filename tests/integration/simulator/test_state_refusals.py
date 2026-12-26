@@ -139,7 +139,7 @@ def test_hospital_config_mismatch_refused(saved: Path) -> None:
 
 
 def test_checkpoint_fields_filled(saved: Path) -> None:
-    """The checkpoint carries the end date, formats, the three state files and the classes."""
+    """The checkpoint carries the end date, formats, the state files, the unit index digest and the classes."""
     from clinosim.simulator.state.checkpoint import read_checkpoint
 
     cp = read_checkpoint(saved)
@@ -148,5 +148,6 @@ def test_checkpoint_fields_filled(saved: Path) -> None:
     assert cp.formats == ["fhir-r4"]
     assert cp.first_start == "2025-01-01"
     assert cp.catchment_population > 0
-    assert sorted(cp.files) == sorted([CORE_FILE, QUEUE_FILE, PATIENT_STORE])
+    assert sorted(cp.files) == sorted([CORE_FILE, QUEUE_FILE])
+    assert cp.units_digest  # the patient store has a hash per unit and this digest of their index
     assert cp.classes

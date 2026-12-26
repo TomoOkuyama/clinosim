@@ -72,6 +72,7 @@ def save_engine_state(
         formats=list(formats),
         terminology=terminology_identity(config.country),
         files=result.files,
+        units_digest=result.units_digest,
         classes=result.classes,
         class_fingerprint=class_fingerprint(result.classes),
     )
@@ -84,9 +85,10 @@ def _check_restorable(
 ) -> tuple[Checkpoint, SimulatorConfig, _ConfigSetup]:
     """The refusals before any state file is loaded, in their one order; returns the checkpoint, the config and setup.
 
-    The checkpoint must be from this version and commit, every file must match its recorded hash (checked before any
-    class named in the checkpoint is imported), the class layout and the installed terminology must be the saved
-    ones, and the hospital configuration must be the one saved. Raises :class:`StateError`.
+    The checkpoint must be from this version and commit, every file and every unit must match its
+    recorded hash (checked before any class named in the checkpoint is imported), the class layout and the installed
+    terminology must be the saved ones, and the hospital configuration must be the one saved. Raises
+    :class:`StateError`.
     """
     checkpoint = read_checkpoint(directory)
     check_build(checkpoint)

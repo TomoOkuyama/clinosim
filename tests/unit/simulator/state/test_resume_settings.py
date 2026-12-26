@@ -37,6 +37,7 @@ def _checkpoint(**over: Any) -> Checkpoint:
         formats=["fhir-r4", "cif"],
         terminology={"snomed": "a"},
         files={},
+        units_digest="",
         classes=[],
         class_fingerprint=class_fingerprint([]),
     )

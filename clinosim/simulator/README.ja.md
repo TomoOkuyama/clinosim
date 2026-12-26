@@ -386,7 +386,7 @@ archetype の日の `complication_treatment` が治療する合併症を記録�
 
 ## 保存状態 (`state/`)
 
-`clinosim/simulator/state/` は forward ループと仕上げの手順の間のエンジン状態を保存・復元します。`checkpoint.py` (clinosim のバージョンとコミット、設定、終了日を記すチェックポイントファイル)、`store.py` (状態を core、キュー、患者ごとの保存単位に分けて保存)、`engine_state.py` (forward ループが残した状態を保存する `save_engine_state`)、`home.py` (データセットホーム `HOME/state`、`HOME/state.new`、`HOME/state.prev`、`HOME/deltas/<end>` と状態の置き換え) から成ります。`clinosim simulate --save-state HOME` がこれらを使います。`clinosim simulate --resume HOME` はその状態を復元して保存された終了日の翌日から実行を続け、結果は全期間を 1 回で実行した場合と同じになります。詳細は [増分生成](../../docs/reference/incremental-generation.ja.md) を参照してください。
+`clinosim/simulator/state/` は forward ループと仕上げの手順の間のエンジン状態を保存・復元します。`checkpoint.py` (clinosim のバージョンとコミット、設定、終了日を記すチェックポイントファイル)、`store.py` (状態を core、キュー、患者ごとの保存単位に分けて保存。単位は core と共有するオブジェクトを患者・フィールド・番号の名前で、キューはレコードをレコードキーで指し、単位ごとにハッシュを持ち、`save_state_partial` は指定した単位だけを新しいディレクトリに書き直す)、`engine_state.py` (forward ループが残した状態を保存する `save_engine_state`)、`home.py` (データセットホーム `HOME/state`、`HOME/state.new`、`HOME/state.prev`、`HOME/deltas/<end>` と状態の置き換え) から成ります。`clinosim simulate --save-state HOME` がこれらを使います。`clinosim simulate --resume HOME` はその状態を復元して保存された終了日の翌日から実行を続け、結果は全期間を 1 回で実行した場合と同じになります。詳細は [増分生成](../../docs/reference/incremental-generation.ja.md) を参照してください。
 
 ## テスト
 
