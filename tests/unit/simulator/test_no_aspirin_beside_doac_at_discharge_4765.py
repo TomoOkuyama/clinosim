@@ -11,11 +11,13 @@ from clinosim.simulator.discharge_rx import _drop_aspirin_beside_doac
 pytestmark = pytest.mark.unit
 
 
-def _state(*drugs: str, home: tuple[str, ...] = ()) -> SimpleNamespace:
-    """A draft prescription of ``drugs`` for a patient who takes ``home``."""
+def _state(*drugs: str, course: str = "", ordered: tuple[str, ...] = ()) -> SimpleNamespace:
+    """A draft prescription of ``drugs`` (aspirin with ``course``) after a stay that ordered ``ordered``."""
+    items = [{"drug_name": d, "drug_name_ja": d} | ({"course": course} if d == "Aspirin" else {}) for d in drugs]
     return SimpleNamespace(
-        items=[{"drug_name": d, "drug_name_ja": d} for d in drugs],
-        home_meds=[SimpleNamespace(drug_name=d) for d in home],
+        items=items,
+        home_meds=[],
+        ordered_drugs=list(ordered),
         encounter_id="E1",
         taken=frozenset(),
         pending_holds=[],
@@ -27,13 +29,26 @@ def _names(state: SimpleNamespace) -> list[str]:
     return [item["drug_name"] for item in state.items]
 
 
-def test_aspirin_comes_off_beside_a_doac() -> None:
-    state = _state("Aspirin", "Apixaban", "Amlodipine")
+@pytest.mark.parametrize(
+    "state",
+    [
+        _state("Aspirin", "Apixaban", course="acute"),
+        _state("Aspirin", "Apixaban", ordered=("Aspirin", "DISCONTINUE: Aspirin")),
+    ],
+)
+def test_prophylaxis_or_discontinued_aspirin_comes_off_beside_a_doac(state: SimpleNamespace) -> None:
     _drop_aspirin_beside_doac(state)
-    assert _names(state) == ["Apixaban", "Amlodipine"]
+    assert _names(state) == ["Apixaban"]
 
 
-@pytest.mark.parametrize("state", [_state("Aspirin", "Apixaban", "Clopidogrel"), _state("Aspirin", "Amlodipine")])
-def test_aspirin_stays_with_a_p2y12_or_without_a_doac(state: SimpleNamespace) -> None:
+@pytest.mark.parametrize(
+    "state",
+    [
+        _state("Aspirin", "Apixaban"),
+        _state("Aspirin", "Apixaban", "Clopidogrel", course="acute"),
+        _state("Aspirin", "Amlodipine", course="acute"),
+    ],
+)
+def test_aspirin_stays_otherwise(state: SimpleNamespace) -> None:
     _drop_aspirin_beside_doac(state)
     assert "Aspirin" in _names(state)

@@ -1200,11 +1200,13 @@ def _add_complication_continuation(state: _DischargeDraft) -> None:
 
 
 def _drop_aspirin_beside_doac(state: _DischargeDraft) -> None:
-    """Issue #4765: aspirin does not leave beside a DOAC (rule ``doac-plus-aspirin``, which keeps the DOAC):
-    the aspirin of a protocol (the VTE prophylaxis after an arthroplasty) or of the home list comes off and
-    the hold is logged. With a P2Y12 inhibitor on the prescription or at home the aspirin is part of the
-    antithrombotic plan after ACS or PCI (``limit_triple_antithrombotic``) and is left as it is."""
+    """Issue #4765: aspirin does not leave beside a DOAC (rule ``doac-plus-aspirin``) when it is a bounded
+    course (the VTE prophylaxis after an arthroplasty, which a DOAC already covers) or the stay discontinued
+    it (the anticoagulant was started in its place); the hold is logged. With a P2Y12 inhibitor on the
+    prescription or at home it is part of the antithrombotic plan after ACS or PCI and stays; a long-term
+    secondary-prevention aspirin the stay left running stays too (Issue #1334)."""
     from clinosim.modules import drug_safety
+    from clinosim.modules.order.stop_marker import is_stop_marker
 
     names = [str(it.get("drug_name", "")) for it in state.items]
     at_home = [m.drug_name for m in state.home_meds if m.drug_name]
@@ -1213,9 +1215,13 @@ def _drop_aspirin_beside_doac(state: _DischargeDraft) -> None:
     doacs = [n for n in names if "anticoagulant.doac" in set(drug_classes(n))]
     if not doacs:
         return
+    stopped = {drug_key(n.split(":", 1)[-1].strip()) for n in state.ordered_drugs if is_stop_marker(n)}
     for item in list(state.items):
-        verdict = drug_safety.check_pair(str(item.get("drug_name", "")), doacs[0])
+        name = str(item.get("drug_name", ""))
+        verdict = drug_safety.check_pair(name, doacs[0])
         if verdict.rule_id != "doac-plus-aspirin":
+            continue
+        if item.get("course") != ACUTE_COURSE and drug_key(name) not in stopped:
             continue
         state.items.remove(item)
         count("discharge.reconcile.aspirin_left_off_beside_doac")
