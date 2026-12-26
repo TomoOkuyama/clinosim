@@ -34,6 +34,15 @@ def dose_text_notation(text: str, country: str) -> str:
     return text
 
 
+def administration_text_notation(text: str, country: str) -> str:
+    """``text`` (the dosage text of one administration) in chart notation: the dose-unit rules, then the rules
+    for one administration ("500mg" -> "500mg 1回")."""
+    text = dose_text_notation(text, country)
+    for rule in _rules("administration_text", country):
+        text = re.sub(rule["match"], rule["as"], text)
+    return text
+
+
 def measured_hold_reason(reason: str, country: str) -> str:
     """A hold reason that is a bare measured value or threshold ("K 5.8 mmol/L",
     "SBP < 90") worded in the output language; any other reason as given."""

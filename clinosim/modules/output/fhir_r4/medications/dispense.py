@@ -38,7 +38,6 @@ does not change this one's fills.
 from __future__ import annotations
 
 import copy
-import math
 import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -58,6 +57,7 @@ from clinosim.locale.i18n import t
 from clinosim.modules.output.fhir_r4.lib.common import system_coding
 from clinosim.modules.output.fhir_r4.lib.ids import derive_opaque_id, structural_key_system, wrap_as_identifier
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
+from clinosim.modules.output.fhir_r4.lib.supply import supply_quantity
 from clinosim.modules.output.fhir_r4.medications.medications import DISCHARGE_RX_ID_PREFIX, OUTPATIENT_RX_ID_PREFIX
 from clinosim.next_change import report
 from clinosim.timeutil import parse_iso_date, parse_iso_datetime
@@ -85,11 +85,6 @@ _ADHERENCE_NONE = "715036001"
 _SNOMED = "snomed-ct"
 # SNOMED CT "Patient (person)": the source of the adherence statement is the patient.
 _INFORMATION_SOURCE_PATIENT = "116154003"
-
-# Days in one unit of Timing.repeat.periodUnit. A month is taken as 30 days so that a
-# 30-day supply of a monthly medicine is exactly one dose.
-_PERIOD_UNIT_DAYS = {"d": 1.0, "wk": 7.0, "mo": 30.0}
-_PLAIN_REPEAT_KEYS = frozenset({"frequency", "period", "periodUnit"})
 
 
 class _Pharmacy(BaseModel):
@@ -182,33 +177,6 @@ def _supply_days(mr: dict) -> int | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
         return None
     return int(value)
-
-
-def _whole_or_float(value: float) -> int | float:
-    rounded = round(value, 3)
-    return int(rounded) if rounded == int(rounded) else rounded
-
-
-def _quantity(mr: dict, days: int | None) -> dict[str, Any] | None:
-    """The amount to dispense: the prescribed dose times the whole doses in ``days``
-    days, in the dose's unit; ``None`` when the dosage gives no exact count."""
-    if days is None:
-        return None
-    dosage = (mr.get("dosageInstruction") or [{}])[0]
-    dose = ((dosage.get("doseAndRate") or [{}])[0] or {}).get("doseQuantity") or {}
-    repeat = (dosage.get("timing") or {}).get("repeat") or {}
-    value = dose.get("value")
-    if not isinstance(value, (int, float)) or value <= 0 or not (set(repeat) <= _PLAIN_REPEAT_KEYS):
-        return None
-    frequency, period = repeat.get("frequency"), repeat.get("period")
-    unit_days = _PERIOD_UNIT_DAYS.get(str(repeat.get("periodUnit")))
-    if not frequency or not period or unit_days is None or not dose.get("unit"):
-        return None
-    doses = math.floor(frequency * days / (period * unit_days))
-    if doses < 1:
-        return None
-    out = {k: dose[k] for k in ("system", "unit", "code") if k in dose}
-    return {"value": _whole_or_float(value * doses), **out}
 
 
 def _is_chronic(mr: dict) -> bool:
@@ -338,7 +306,7 @@ def _dispense(
     resource["performer"] = [{"actor": {"reference": pharmacy}}]
     resource["authorizingPrescription"] = [{"reference": f"MedicationRequest/{mr_id}"}]
     resource["type"] = {"coding": [system_coding("hl7-v3-actcode", "FF" if first else "RF", lang)]}
-    quantity = _quantity(mr, days)
+    quantity = supply_quantity(mr, days)
     if quantity:
         resource["quantity"] = quantity
     if days is not None:

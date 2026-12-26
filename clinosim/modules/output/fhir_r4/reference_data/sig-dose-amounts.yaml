@@ -1,0 +1,22 @@
+# What it is: The amounts that a dose instruction states in words, such as "1 drop in the affected eye" or
+#   "1 cm ribbon each eye", so that the amount can be written as a coded quantity too.
+# Affects: dosageInstruction.doseAndRate of MedicationRequest and dosage.dose of MedicationAdministration for
+#   eye drops and ointments. The instruction text and the CIF are not changed.
+# Read by: clinosim/modules/output/fhir_r4/lib/sig_dose.py
+# How to edit: Text edit only. Each rule is a regular expression `match` on the English dose instruction whose
+#   first group is the number, the UCUM `code` of the unit and the word shown for it per language. Add a rule
+#   only when the text itself states the number; an instruction with no number ("external use, once") stays
+#   without a coded dose.
+# Units: [drp] = drop (UCUM), cm = centimetre of ointment squeezed from the tube.
+# Source: modelling choice of this simulator; unit codes are from UCUM (https://ucum.org/ucum).
+# Terms: ribbon = the strip of ointment squeezed from a tube.
+metadata:
+  kind: reference
+  name: sig-dose-amounts
+  source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
+amounts:
+  - {match: '^(\d+(?:\.\d+)?) drops?\b', code: '[drp]', unit: {en: drop, ja: 滴}}
+  - {match: '^(\d+(?:\.\d+)?) cm ribbon\b', code: cm, unit: {en: cm, ja: cm}}

@@ -27,6 +27,7 @@ from clinosim.modules.output.fhir_r4.lib.localization import (
     localize_dosage_terms,
     localize_dose_text,
 )
+from clinosim.modules.output.fhir_r4.lib.sig_dose import sig_dose_quantity
 from clinosim.modules.output.fhir_r4.lib.text_notation import dose_text_notation
 from clinosim.timeutil import parse_iso_datetime
 
@@ -708,9 +709,14 @@ def build_dosage_instruction(
     # BUT if the author provided an explicit country-scoped instruction (via
     # `dose_text_{ja,en}` — Issue #476), emit it as a text-only dosage even
     # when structured fields are absent.
+    # Issue #4764: a sig that states its amount in words ("1 cm ribbon each eye") is coded too.
+    stated = sig_dose_quantity(dose_text_en, country) if dose_qty is None else None
     if dose_qty is None and not freq and not route:
         if authored_text:
-            return {"text": dose_text_notation(authored_text, country)}
+            text_only: dict[str, Any] = {"text": dose_text_notation(authored_text, country)}
+            if stated:
+                text_only["doseAndRate"] = [{"doseQuantity": stated}]
+            return text_only
         return None
 
     dosage: dict[str, Any] = {}
@@ -742,6 +748,8 @@ def build_dosage_instruction(
         else:
             dosage["doseAndRate"] = [{_field: ucum_quantity(dose_qty, dose_unit)}]
             parts.append(_written)
+    elif stated:
+        dosage["doseAndRate"] = [{"doseQuantity": stated}]
 
     # Route
     if route_concept:

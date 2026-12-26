@@ -100,9 +100,8 @@ groups:
       - "γ-GTP"
 
   drug_amounts:
-    description: A bare amount of a drug (500mg, 200mg/m2, 1% 2mL). "50 mcg" or "10.0mL" are not accepted.
+    description: A bare amount of a drug (500mg, 200mg/m2, 1% 2mL). "50 mcg" or "10.0mL" are not accepted. An administration reads "500mg 1回", so it is not listed.
     slots:
-      - "MedicationAdministration|dosage.text"
       - "MedicationRequest|dosageInstruction.text"
       - "MedicationStatement|dosage.text"
     patterns:
