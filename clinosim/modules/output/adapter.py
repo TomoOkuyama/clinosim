@@ -26,8 +26,7 @@ class OutputContext:
     unknown keys are to be ignored), ``patients`` (export these patients only; ``None``:
     everyone) and ``on_resource`` (an adapter that writes resources with ids calls it with
     ``(type, id, patient id)`` for each, the patient id being ``""`` for a resource of no
-    patient), and calls ``on_written`` with ``(type, id, resource)`` once the resource is in the form it writes it in.
-    New fields are added with defaults only.
+    patient). New fields are added with defaults only.
     """
 
     country: str = "US"
@@ -40,7 +39,6 @@ class OutputContext:
     options: dict[str, object] = field(default_factory=dict)
     patients: Collection[str] | None = None
     on_resource: Callable[[str, str, str], None] | None = None
-    on_written: Callable[[str, str, dict], None] | None = None
 
 
 @runtime_checkable
