@@ -52,6 +52,7 @@
       "numeric_literals::_jp_japanese_displays_on_condition::ord(ch) < 128": 1,
       "numeric_literals::_jp_japanese_displays_on_condition::ratio < 0.05": 1,
       "numeric_literals::_load_nursing_loincs::len(result) == 3": 1,
+      "numeric_literals::_months_between::month == 12": 1,
       "numeric_literals::_normalize_dt::len(v) == 10": 1,
       "numeric_literals::_normalize_dt::len(v) >= 6": 1,
       "numeric_literals::_npi_luhn_check_digit::len(base9) == 9": 1,
@@ -81,6 +82,7 @@
       "numeric_literals::_sample_occupation::age < 6": 1,
       "numeric_literals::_sample_parent_donated_allele::quantile < 0.5": 1,
       "numeric_literals::_seed_person_extras::person.age >= 18": 1,
+      "numeric_literals::_setup_from_config::len(str(config.time_range[1])) == 7": 1,
       "numeric_literals::_specialty_period_slot::month <= 6": 1,
       "numeric_literals::_stay_phase::frac <= 0.34": 1,
       "numeric_literals::_stay_phase::frac <= 0.66": 1,
@@ -112,9 +114,7 @@
       "numeric_literals::build_risk_assessments::morse < 45": 1,
       "numeric_literals::build_rp_basic_movement::day_post_op <= 14": 1,
       "numeric_literals::build_rp_basic_movement::day_post_op <= 3": 1,
-      "numeric_literals::build_severity_modifier_registry::float(getattr(person, 'bmi', 0.0)) >= 30.0": 1,
       "numeric_literals::build_severity_modifier_registry::int(getattr(person, 'age', 999)) < 5": 1,
-      "numeric_literals::build_severity_modifier_registry::len(getattr(person, 'chronic_conditions', []) or []) >= 3": 1,
       "numeric_literals::calculate_imaging_result_time::weekday >= 5": 1,
       "numeric_literals::calculate_lab_result_time::weekday >= 5": 1,
       "numeric_literals::category_from_score::score >= 0.3": 1,
@@ -139,15 +139,12 @@
       "numeric_literals::mortality_state_multiplier::peak_oxygenation >= 0.5": 1,
       "numeric_literals::mortality_state_multiplier::peak_oxygenation >= 0.7": 1,
       "numeric_literals::my_number_check_digit::n <= 6": 1,
-      "numeric_literals::resolve_context_condition::day - start > 7": 1,
       "numeric_literals::resolve_imaging_procedure_code_key::len(views) >= 3": 1,
       "numeric_literals::run::n_c < 5": 1,
       "numeric_literals::run::n_w < 5": 1,
       "numeric_literals::run::pct < 100.0": 1,
       "numeric_literals::run::total < 30": 2,
       "numeric_literals::run::total_count < 30": 1,
-      "numeric_literals::run_beta::_dm == 12": 1,
-      "numeric_literals::run_beta::len(str(config.time_range[1])) == 7": 1,
       "numeric_literals::simulate_delivery_encounter::float(rng.random()) < 0.514": 1,
       "numeric_literals::to_fhir_datetime::len(s) >= 11": 1,
       "numeric_literals::to_fhir_deceased_datetime::len(s) == 10": 1,
@@ -158,6 +155,6 @@
   },
   "totals": {
     "country_branches": 4,
-    "numeric_literals": 159
+    "numeric_literals": 156
   }
 }

@@ -170,7 +170,8 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
 - **`_narrative_interpretation_thresholds.py`** — every scalar the
   template generator uses when narrativising a lab or vital value
   (`"BP is slightly elevated"` vs `"markedly elevated"`) is lifted
-  here with a clinical citation (Issue #637 sweep).
+  here (Issue #637 sweep). The BMI, HbA1c and nutrition numbers are data in
+  `../reference_data/narrative_interpretation.yaml` (Issue #5194).
 - **`_hedging.py`** — hedging-phrase pool with the "SCENARIO-derived
   (未確定) information" contract: the template MUST hedge on values
   it did not observe directly.

@@ -18,7 +18,7 @@
 
 | ファイル | 内容 |
 |---|---|
-| `modalities.yaml` | 装置の種類ごとの画像枚数、部位ごとの標準 view、レポート確定までの分数。 |
+| `modalities.yaml` | 装置の種類ごとの画像枚数、部位ごとの標準 view、レポート確定までの分数、2 件のオーダーを 1 回の撮影とみなす時間の幅 (分)。 |
 | `body_sites.yaml` | 部位の SNOMED CT コードと、検査の種類ごとの手技コード。 |
 | `view_labels.yaml` | 各 view の英語・日本語の表示名。 |
 | `exam_region_patterns.yaml` | 部位や目的を含むオーダー名のパターン (例: CT 肺動脈造影)。 |

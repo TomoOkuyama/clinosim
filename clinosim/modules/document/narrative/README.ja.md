@@ -160,7 +160,8 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
 - **`_narrative_interpretation_thresholds.py`** — template generator
   が lab / vital 値を narrativise する際に使う全 scalar
   (`"BP is slightly elevated"` vs `"markedly elevated"`) を臨床引用
-  付きで lift 済み (Issue #637 sweep)。
+  付きで lift 済み (Issue #637 sweep)。BMI・HbA1c・栄養の数値は
+  `../reference_data/narrative_interpretation.yaml` のデータ (Issue #5194)。
 - **`_hedging.py`** — 「SCENARIO 由来 (未確定) 情報」契約の hedging
   phrase pool: 直接観測していない値は必ず hedge する。
 - **Document-type spec YAML** —

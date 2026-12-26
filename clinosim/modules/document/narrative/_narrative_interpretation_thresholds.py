@@ -1,27 +1,9 @@
-"""The clinical cut-offs that turn lab and vital-sign numbers into the interpretation words of the notes (for example
-normal, borderline, hypertension, diabetes range).
+"""The cut-offs that turn lab and vital-sign numbers into the interpretation words of the notes.
 
-They are the published values of the Japanese specific health checkup, the hypertension and atherosclerosis
-guidelines and the diabetes diagnostic criteria, named in each constant's docstring, so they change only with the
-guideline.
-
-Lifts previously-inline clinical cutoffs from
-:mod:`clinosim.modules.document.narrative.template_generator`. These
-values are consumed by the narrative-generation helpers that translate
-raw lab / vital numbers into human-readable Japanese / English
-interpretations (「基準内」/「境界」/「高血圧」/「糖尿病型」/…).
-
-All values are grounded in the JP 特定健診 / 高血圧治療ガイドライン
-2019 / 動脈硬化性疾患予防ガイドライン 2022 / JDS DM diagnostic criteria
-— documented in each constant's docstring. Not empirical simulator
-tuning: these ARE the published clinical thresholds and must not be
-adjusted without a matching guideline update.
-
-Byte-diff verification: the narrative-generation code path is
-deterministic given a fixed set of lab values; the constant
-substitution preserves the branch decisions bit-identically.
-
-Background: see Issue #637 for the discussion behind this module.
+The BMI, HbA1c and nutrition numbers are data in ``reference_data/narrative_interpretation.yaml`` (Issue #5194);
+the blood-pressure and LDL bands are per country in ``reference_data/chronic_control_targets.yaml``, the notable
+lab and progress-vital rules in ``notable_labs.yaml`` and ``progress_vitals.yaml``. This module loads and checks
+those files.
 """
 
 from __future__ import annotations
@@ -68,26 +50,73 @@ __all__ = [
 # BMI interpretation — JP 日本肥満学会 / WHO categories
 # ---------------------------------------------------------------------------
 
-NARRATIVE_BMI_UNDERWEIGHT_MAX_EXCLUSIVE: float = 18.5
-"""BMI (kg/m²) below which the interpretation is 「低体重」
-(underweight). Matches the WHO underweight cutoff (< 18.5).
+_INTERPRETATION_YAML = Path(__file__).resolve().parents[1] / "reference_data" / "narrative_interpretation.yaml"
 
-Also used by `build_ncp_nutrition_risk` as the "high malnutrition
-risk" boundary — same clinical semantics."""
 
-NARRATIVE_BMI_NORMAL_MAX_EXCLUSIVE: float = 25.0
-"""BMI (kg/m²) at or above which the interpretation moves out of
-「標準」 (normal). Matches the JP 日本肥満学会 obesity category-1
-boundary and the WHO overweight boundary (both = 25.0).
+class _Numbers(BaseModel):
+    """No unknown key, no type coercion, read-only."""
 
-Also used by `build_ncp_nutrition_risk` as the "overnutrition
-tendency" trigger — same clinical semantics."""
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
-NARRATIVE_BMI_OBESITY_MILD_MAX_EXCLUSIVE: float = 30.0
-"""BMI (kg/m²) at or above which the interpretation moves out of
-「肥満 1 度」 into 「肥満 2 度以上」. Matches the JP 日本肥満学会
-obesity category-2 boundary and the WHO obesity class-I upper
-boundary (both = 30.0)."""
+
+class _BmiBands(_Numbers):
+    """Lower boundaries of the BMI bands."""
+
+    normal_from: float = Field(gt=0)
+    overweight_from: float = Field(gt=0)
+    obese_from: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _ordered(self) -> _BmiBands:
+        if not self.normal_from < self.overweight_from < self.obese_from:
+            raise ValueError("narrative_interpretation.yaml: bmi boundaries must increase")
+        return self
+
+
+class _Hba1cBands(_Numbers):
+    """Lower boundaries of the HbA1c bands."""
+
+    borderline_from: float = Field(gt=0)
+    diabetes_from: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _ordered(self) -> _Hba1cBands:
+        if not self.borderline_from < self.diabetes_from:
+            raise ValueError("narrative_interpretation.yaml: hba1c boundaries must increase")
+        return self
+
+
+class _NutritionPlan(_Numbers):
+    """Starting estimates of a nutrition care plan, per kg of body weight and day."""
+
+    energy_kcal_per_kg: float = Field(gt=0)
+    protein_g_per_kg: float = Field(gt=0)
+
+
+class _InterpretationFile(_Numbers):
+    """Shape of ``narrative_interpretation.yaml``."""
+
+    bmi: _BmiBands
+    hba1c: _Hba1cBands
+    nutrition_care_plan: _NutritionPlan
+
+
+@lru_cache(maxsize=1)
+def _interpretation() -> _InterpretationFile:
+    """The checked content of ``narrative_interpretation.yaml``."""
+    return _InterpretationFile.model_validate(load_validated_yaml(_INTERPRETATION_YAML, _InterpretationFile))
+
+
+NARRATIVE_BMI_UNDERWEIGHT_MAX_EXCLUSIVE: float = _interpretation().bmi.normal_from
+"""BMI (kg/m²) below which the interpretation is underweight. Also the "high malnutrition risk" boundary of
+`build_ncp_nutrition_risk`."""
+
+NARRATIVE_BMI_NORMAL_MAX_EXCLUSIVE: float = _interpretation().bmi.overweight_from
+"""BMI (kg/m²) at or above which the interpretation leaves normal. Also the "overnutrition tendency" trigger of
+`build_ncp_nutrition_risk`."""
+
+NARRATIVE_BMI_OBESITY_MILD_MAX_EXCLUSIVE: float = _interpretation().bmi.obese_from
+"""BMI (kg/m²) at or above which the interpretation is obese."""
 
 
 BmiBand = Literal["underweight", "normal", "overweight", "obese"]
@@ -316,15 +345,11 @@ def notable_lab_rules() -> NotableLabRules:
 # HbA1c interpretation — JDS diabetes diagnostic criteria
 # ---------------------------------------------------------------------------
 
-NARRATIVE_HBA1C_DIABETES_THRESHOLD: float = 6.5
-"""HbA1c (%) at or above which the interpretation is 「糖尿病型」
-(diabetic-pattern). Matches the JDS + ADA diabetes diagnostic
-threshold (HbA1c ≥ 6.5%)."""
+NARRATIVE_HBA1C_DIABETES_THRESHOLD: float = _interpretation().hba1c.diabetes_from
+"""HbA1c (%) at or above which the interpretation is 「糖尿病型」 (diabetic pattern)."""
 
-NARRATIVE_HBA1C_BORDERLINE_THRESHOLD: float = 5.6
-"""HbA1c (%) at or above which the interpretation is 「境界」
-(borderline). Matches the JP 特定健診 prediabetes threshold
-(HbA1c ≥ 5.6%, aligned to the ADA prediabetes range 5.7-6.4%)."""
+NARRATIVE_HBA1C_BORDERLINE_THRESHOLD: float = _interpretation().hba1c.borderline_from
+"""HbA1c (%) at or above which the interpretation is 「境界」 (borderline)."""
 
 
 # ---------------------------------------------------------------------------
@@ -351,16 +376,11 @@ mild-elevation boundary (120-139)."""
 # Nutrition care plan energy + protein estimation
 # ---------------------------------------------------------------------------
 
-NUTRITION_ENERGY_KCAL_PER_KG_MIDPOINT: float = 27.5
-"""Energy (kcal/kg body-weight/day) midpoint used in the initial
-nutrition-care-plan estimate. 25-30 kcal/kg/day is the standard
-initial-planning range; 27.5 is the midpoint (design spec §3c)."""
+NUTRITION_ENERGY_KCAL_PER_KG_MIDPOINT: float = _interpretation().nutrition_care_plan.energy_kcal_per_kg
+"""Energy (kcal/kg body weight/day) of the initial nutrition care plan estimate."""
 
-NUTRITION_PROTEIN_G_PER_KG_MIDPOINT: float = 1.1
-"""Protein (g/kg body-weight/day) midpoint used in the initial
-nutrition-care-plan estimate. 1.0-1.2 g/kg/day is the standard
-initial-planning range for a general adult inpatient; 1.1 is the
-midpoint (design spec §3c)."""
+NUTRITION_PROTEIN_G_PER_KG_MIDPOINT: float = _interpretation().nutrition_care_plan.protein_g_per_kg
+"""Protein (g/kg body weight/day) of the initial nutrition care plan estimate."""
 
 
 class _ProgressVitalsTrend(BaseModel):

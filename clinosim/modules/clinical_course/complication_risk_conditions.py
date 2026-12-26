@@ -52,6 +52,7 @@ from clinosim.modules.clinical_course.modifier_conditions import (
     PERSON_CONDITIONS,
     STAY_COUNT,
     evaluate_person_condition,
+    load_condition_thresholds,
     person_count_comparison,
     person_history_condition,
 )
@@ -75,30 +76,20 @@ PATIENT_CONDITIONS: frozenset[str] = patient_condition_names()
 internal value sets in ``codes/data/valuesets.yaml``, the same table the
 severity modifiers use (Issue #2285)."""
 
-IMMOBILITY_DEFAULT_DAYS: int = 2
-"""Bare ``immobility``: bed-bound beyond the first two hospital days (same as
-``immobility_days > 2``, the most common explicit form in the YAMLs)."""
+_THRESHOLDS = load_condition_thresholds()
 
-MALNUTRITION_BMI_MAX: float = 18.5
-"""``malnutrition`` / ``baseline_malnutrition``: BMI below the WHO underweight cut-off."""
+IMMOBILITY_DEFAULT_DAYS: int = _THRESHOLDS.immobility_default_days
+"""Bare ``immobility``: bed-bound beyond this many hospital days (``condition_thresholds.yaml``)."""
+
+MALNUTRITION_BMI_MAX: float = _THRESHOLDS.malnutrition_bmi_below
+"""``malnutrition`` / ``baseline_malnutrition``: BMI below this (``condition_thresholds.yaml``)."""
 
 STATE_ALIASES: dict[str, tuple[str, str, float]] = {
-    "altered_consciousness": ("consciousness_impairment", ">=", 0.25),
-    "reduced_consciousness": ("consciousness_impairment", ">=", 0.25),
-    "decreased_consciousness": ("consciousness_impairment", ">=", 0.25),
-    "GCS_below_10": ("consciousness_impairment", ">=", 0.5),
-    "hypoxemia_severe": ("oxygenation_impairment", ">=", 0.35),
-    "severe_dehydration": ("volume_status", "<=", -0.4),
-    "volume_depleted": ("volume_status", "<=", -0.2),
-    "renal_impairment": ("renal_function", "<", 0.6),
-    "severe_inflammation": ("inflammation_level", ">", 0.6),
-    "cardiogenic_shock": ("perfusion_status", "<", 0.3),
-    "hyperglycemia": ("glucose_status", ">", 0.3),
+    name: (alias.variable, alias.operator, alias.value) for name, alias in _THRESHOLDS.state_aliases.items()
 }
-"""Named conditions resolved from the day's physiological state. Consciousness
-thresholds match the AVPU cut-offs (V at 0.25, P at 0.5)."""
+"""Named conditions resolved from the day's physiological state (``condition_thresholds.yaml``)."""
 
-SEVERITY_ALIASES: frozenset[str] = frozenset({"severe_DKA"})
+SEVERITY_ALIASES: frozenset[str] = frozenset(_THRESHOLDS.severity_aliases)
 """Named conditions equivalent to ``severity_severe`` for the owning disease."""
 
 CONTEXT_CONDITIONS: frozenset[str] = frozenset(
@@ -252,30 +243,15 @@ class ComplicationContext:
 # Drug classes used by context risk factors, as catalog selectors
 # (codes/data/drugs.yaml; Issue #2372): a medication counts when its catalog
 # drug_id is one of ``drugs`` or it has one of ``classes`` (with dotted
-# ancestors), unless it also has one of ``exclude_classes``. Replaces the
-# upper-case name-substring tuples.
+# ancestors), unless it also has one of ``exclude_classes``. The lists are data
+# (condition_thresholds.yaml).
 DRUG_CLASSES: dict[str, dict[str, tuple[str, ...]]] = {
-    "opioid": {"classes": ("opioid",)},
-    # Analgesic NSAIDs; low-dose aspirin is an antiplatelet, not an NSAID exposure.
-    "nsaid": {"classes": ("nsaid",), "exclude_classes": ("antiplatelet",)},
-    "fluoroquinolone": {"classes": ("antibiotic.fluoroquinolone",)},
-    "clindamycin": {"drugs": ("clindamycin",)},
-    # VTE prophylaxis / treatment; nafamostat anticoagulates a dialysis circuit only.
-    "anticoagulant": {"classes": ("anticoagulant",), "exclude_classes": ("anticoagulant.serine_protease",)},
-    "therapeutic_anticoagulant": {"classes": ("anticoagulant.doac", "anticoagulant.vka")},
-    "heparin": {"drugs": ("heparin",)},
-    "steroid": {"classes": ("corticosteroid",)},
-    "ppi": {"classes": ("ppi",)},
-    "benzodiazepine": {"classes": ("benzodiazepine",)},
-    "antiplatelet": {"classes": ("antiplatelet",)},
-    "aspirin": {"classes": ("antiplatelet.cox_inhibitor",)},
-    "p2y12_inhibitor": {"classes": ("antiplatelet.p2y12",)},
-    "thrombolytic": {"classes": ("thrombolytic",)},
-    "beta_blocker": {"classes": ("beta_blocker",)},
-    "calcium_channel_blocker": {"classes": ("ccb",)},
-    "diuretic": {"classes": ("diuretic",)},
-    "ace_inhibitor": {"classes": ("acei",)},
-    "antibiotic": {"classes": ("antibiotic",)},
+    name: {
+        key: tuple(values)
+        for key, values in (("drugs", c.drugs), ("classes", c.classes), ("exclude_classes", c.exclude_classes))
+        if values
+    }
+    for name, c in _THRESHOLDS.drug_classes.items()
 }
 
 
@@ -286,8 +262,6 @@ def in_drug_class(name: str, drug_class: str) -> bool:
         return False
     return not set(sel.get("exclude_classes", ())) & set(drug_classes(name))
 
-
-"""Drug-name substrings per class for medication-exposure risk factors."""
 
 # condition -> (kind, argument)
 CONTEXT_RESOLVED: dict[str, tuple[str, str]] = {
@@ -323,6 +297,12 @@ CONTEXT_RESOLVED: dict[str, tuple[str, str]] = {
 }
 """Context conditions resolved from :class:`ComplicationContext` (Issue #2101)."""
 
+_MISSING_CLASSES = sorted(
+    {arg for kind, arg in CONTEXT_RESOLVED.values() if kind in ("drug", "no_drug", "home_drug")} - set(DRUG_CLASSES)
+)
+if _MISSING_CLASSES:
+    raise ValueError(f"condition_thresholds.yaml: drug_classes lacks {_MISSING_CLASSES}")
+
 
 def resolve_context_condition(condition: str, ctx: ComplicationContext | None, day: int) -> bool:
     """Evaluate a :data:`CONTEXT_RESOLVED` condition; False without context."""
@@ -333,7 +313,7 @@ def resolve_context_condition(condition: str, ctx: ComplicationContext | None, d
         start = getattr(ctx, arg)
         if start is None:
             return False
-        return day >= start if kind == "since" else day - start > 7
+        return day >= start if kind == "since" else day - start > _THRESHOLDS.long_duration_over_days
     if kind in ("drug", "no_drug", "home_drug"):
         names = ctx.home_medications if kind == "home_drug" else ctx.medications | ctx.home_medications
         present = any(in_drug_class(name, arg) for name in names)

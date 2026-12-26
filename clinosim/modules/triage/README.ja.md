@@ -168,8 +168,9 @@ clinosim/modules/triage/
   engine.py                          triage_enricher + pick_* helper + loader + TriageProtocols model
   audit.py                           AD-60 audit plug-in (triage tier canonical constants + firing proof)
   arrival_vitals.py                  ed_arrival_vitals: ED トリアージ看護師が来院時に記録するバイタルセット (Issue #4003)
-  _triage_thresholds.py              ED の疼痛スコアモデル定数 + バイタル測定 offset (Issue #4003)
+  _triage_thresholds.py              ED の疼痛スコアモデル定数 + ed_arrival.yaml の loader (Issue #4003)
   reference_data/
+    ed_arrival.yaml                  来院から最初のバイタル測定までの分数
     triage_protocols.yaml            (system × severity) 別 tier + arrival weight
 ```
 

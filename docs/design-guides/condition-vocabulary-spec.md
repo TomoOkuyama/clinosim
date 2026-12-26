@@ -70,6 +70,6 @@ A new vocabulary is a new registry (`PredicateRegistry`) or a new `used_in` key 
 
 | Gap | Where |
 |---|---|
-| The thresholds behind named state conditions (`STATE_ALIASES`, for example `renal_impairment` = `renal_function < 0.6`) and behind the device names (`hypoxia`: `perfusion_status < 0.4` or `oxygenation_impairment >= 0.6`; `high_respiratory_demand`: `respiratory_fraction > 0.7`) are Python constants, not one YAML vocabulary. | `clinosim/modules/clinical_course/complication_risk_conditions.py`, `clinosim/modules/device/engine.py` |
+| The thresholds behind named state conditions (`STATE_ALIASES`, for example `renal_impairment` = `renal_function < 0.6`) and behind the device names (`hypoxia`: `perfusion_status < 0.4` or `oxygenation_impairment >= 0.6`; `high_respiratory_demand`: `respiratory_fraction > 0.7`) are not one YAML vocabulary: the first are data in `clinical_course/reference_data/condition_thresholds.yaml`, the second are Python code in the device engine. | `clinosim/modules/clinical_course/complication_risk_conditions.py`, `clinosim/modules/device/engine.py` |
 | `high_respiratory_demand` is computed and recorded in a device's placement indication, but no `devices.yaml` criterion names it. | `clinosim/modules/device/engine.py::_evaluate_indications` |
 | The `planned` names evaluate False: 112 risk-factor names (144 entries), 29 severity-modifier names (34 entries) wait for the stay or scenario context that would evaluate them; the archetype modifiers have none (Issue #4641). | `planned_risk_factor_report`, the report of §3 |

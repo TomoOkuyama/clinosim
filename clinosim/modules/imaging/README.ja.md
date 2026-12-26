@@ -187,7 +187,7 @@ impression (`{side}` 置換後を含む) は異常読影)。どの template も�
   `IMAGING_CATEGORY_SNOMED`、`IMAGING_CATEGORY_V2_0074`、
   `DICOM_UID_SYSTEM`、`DICOM_WADO_RS_CONNECTION_TYPE` は FHIR builder が
   所有し `audit.py` が import。
-- **統合** (`engine.py`): `_SERIES_AS_STUDIES_WINDOW_MIN = 60`、
+- **統合** (`engine.py`): `same_scan_window_minutes` (60、`reference_data/modalities.yaml`)、
   `_CONSOLIDATABLE_MODALITIES = {CT, MR, US, XA}` (CR は統合しない —
   同一勤務帯の portable 撮影は正当)。
 - **Inference whitelist** (`inference.py`): pattern は substring

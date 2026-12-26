@@ -1,0 +1,35 @@
+# What it is: Which oxygen device a patient gets and at what flow, and the oxygen saturation the treatment
+#   aims for.
+# Affects: The oxygen therapy orders, their flow rates and devices, and the oxygen saturation recorded while on
+#   oxygen.
+# Read by: clinosim/modules/critical_care/_oxygen_therapy_thresholds.py.
+# How to edit: Text edit only. Keep every key: a missing or unknown key stops the simulator at load. Write every
+#   number with a decimal point. A flow range is [lowest, highest] and one flow is drawn from it.
+# Units: flow in litres per minute (L/min); saturation (SpO2) in percent.
+# Source: none read for this file; these are the values the simulator already used. Earlier code comments named
+#   the GOLD and BTS guidelines for the COPD target of 88-92 % and the ward target of 94-98 %; neither was
+#   re-read. A change should cite the figure it was read from, in `metadata.sources`.
+# Terms: SpO2 = oxygen saturation measured by a finger sensor. Nasal cannula = thin tubes in the nose. Simple
+#   mask / non-rebreather = masks for higher flows. COPD = chronic obstructive pulmonary disease.
+#   More: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: oxygen_therapy
+  source: clinosim
+
+# Marked lack of oxygen (severe hypoxemia).
+severe:
+  flow_lpm: [6.0, 10.0]
+  # From this flow a non-rebreather mask is used instead of a simple mask.
+  non_rebreather_from_lpm: 8.0
+# Milder lack of oxygen.
+moderate:
+  flow_lpm: [2.0, 5.0]
+  # Up to this flow a nasal cannula is used; above it a simple mask.
+  nasal_cannula_up_to_lpm: 4.0
+# COPD: oxygen starts only below this saturation.
+copd_start_below_spo2: 88.0
+# Highest saturation recorded on oxygen (the flow is turned down above it).
+spo2_cap: 98.0
+copd_spo2_cap: 94.0

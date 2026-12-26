@@ -1,0 +1,32 @@
+# What it is: The numbers behind words in the generated notes: when a body mass index is called underweight,
+#   overweight or obese, when an HbA1c is called borderline or diabetic, and the energy and protein a nutrition
+#   care plan starts from.
+# Affects: The interpretation words of the notes and the estimates in nutrition care plans. Blood pressure and
+#   LDL cholesterol bands are per country in chronic_control_targets.yaml.
+# Read by: clinosim/modules/document/narrative/_narrative_interpretation_thresholds.py.
+# How to edit: Text edit only. Keep every key: a missing or unknown key stops the simulator at load. Write every
+#   number with a decimal point. Each boundary belongs to the band above it.
+# Units: BMI in kg/m2; HbA1c in percent; energy in kcal and protein in grams per kg of body weight per day.
+# Source: none read for this file; these are the values the simulator already used. Earlier code comments named
+#   the WHO and Japan Society for the Study of Obesity BMI boundaries and the Japan Diabetes Society HbA1c
+#   criteria; none was re-read. A change should cite the figure it was read from, in `metadata.sources`.
+# Terms: BMI = body mass index. HbA1c = average blood sugar of the last months. More: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: narrative_interpretation
+  source: clinosim
+
+bmi:
+  # Below this: underweight.
+  normal_from: 18.5
+  # From this: overweight (obesity grade 1 in Japan).
+  overweight_from: 25.0
+  # From this: obese.
+  obese_from: 30.0
+hba1c:
+  borderline_from: 5.6
+  diabetes_from: 6.5
+nutrition_care_plan:
+  energy_kcal_per_kg: 27.5
+  protein_g_per_kg: 1.1

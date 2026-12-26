@@ -247,6 +247,7 @@ clinosim/modules/document/
     hospital_course.yaml             discharge-summary hospital course: treatment list caps, abnormal-result treatments, medication-change cap (narrative/_hospital_course.py)
     referral_recipients.yaml         external hospitals a referral letter is addressed to, and the transfer dispositions
     notable_labs.yaml                abnormal-lab selection rules a note cites (narrative/_notable_labs.py, lab_timeseries.select_notable_labs)
+    narrative_interpretation.yaml    BMI and HbA1c boundaries of the interpretation words, nutrition plan estimates per kg
     chronic_control_targets.yaml     per-country chronic-control targets (BP, LDL) read by narrative/_narrative_interpretation_thresholds.chronic_control_targets
   narrative/                         narrative subpackage (Stage 2 pipeline) — see narrative/README.md
 ```

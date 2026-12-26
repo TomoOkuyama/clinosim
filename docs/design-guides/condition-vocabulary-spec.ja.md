@@ -70,6 +70,6 @@
 
 | 未対応 | 場所 |
 |---|---|
-| 名前付きの状態の条件の閾値 (`STATE_ALIASES`。例: `renal_impairment` = `renal_function < 0.6`) とデバイスの名前の閾値 (`hypoxia`: `perfusion_status < 0.4` または `oxygenation_impairment >= 0.6`、`high_respiratory_demand`: `respiratory_fraction > 0.7`) は Python の定数で、一つの YAML の語彙になっていない。 | `clinosim/modules/clinical_course/complication_risk_conditions.py`、`clinosim/modules/device/engine.py` |
+| 名前付きの状態の条件の閾値 (`STATE_ALIASES`。例: `renal_impairment` = `renal_function < 0.6`) とデバイスの名前の閾値 (`hypoxia`: `perfusion_status < 0.4` または `oxygenation_impairment >= 0.6`、`high_respiratory_demand`: `respiratory_fraction > 0.7`) は一つの YAML の語彙になっていない。前者は `clinical_course/reference_data/condition_thresholds.yaml` のデータ、後者は device engine の Python コードである。 | `clinosim/modules/clinical_course/complication_risk_conditions.py`、`clinosim/modules/device/engine.py` |
 | `high_respiratory_demand` は算出されデバイスの留置理由に記録されるが、`devices.yaml` のどの条件もこの名前を使わない。 | `clinosim/modules/device/engine.py::_evaluate_indications` |
 | `planned` の名前は False と評価される: 危険因子 112 名 (144 件)、重症度の修飾因子 29 名 (34 件) が、評価に必要な入院やシナリオの文脈を待っている。アーキタイプの修飾因子には無い (Issue #4641)。 | `planned_risk_factor_report`、§3 のレポート |

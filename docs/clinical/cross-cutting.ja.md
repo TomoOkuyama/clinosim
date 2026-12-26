@@ -110,7 +110,7 @@
 | 言語モデル用のプロンプト | `clinosim/modules/llm_service/prompts/en/narrative_seed.yaml`、`clinosim/modules/llm_service/prompts/ja/narrative_seed.yaml` | プロンプトの本文。日本語のプロンプトは日本語で、英語のものは英語で書く |
 | 日本の国のプロファイル | [`docs/jp-clins.ja.md`](../jp-clins.ja.md) | JP-CLINS の対応範囲 |
 
-記録が異常値をどう呼ぶか (「上昇」「著明」など) と、一部のセクションの文の骨格はコードにあります。`clinosim/modules/document/narrative/_narrative_interpretation_thresholds.py` と `clinosim/modules/document/narrative/renderers/section_builders/` です。仕様は [`docs/design-guides/narrative-and-document-generation-spec.ja.md`](../design-guides/narrative-and-document-generation-spec.ja.md) です。
+記録の文言の基準になる BMI・HbA1c・栄養の数値は `clinosim/modules/document/reference_data/narrative_interpretation.yaml`、血圧と LDL の区分は `chronic_control_targets.yaml` にあります。一部のセクションの文の骨格はコードにあります (`clinosim/modules/document/narrative/renderers/section_builders/`)。仕様は [`docs/design-guides/narrative-and-document-generation-spec.ja.md`](../design-guides/narrative-and-document-generation-spec.ja.md) です。
 
 ## 診断コードと表示名
 

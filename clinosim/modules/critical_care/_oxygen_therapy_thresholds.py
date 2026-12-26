@@ -1,25 +1,17 @@
-"""Thresholds that select the oxygen device (nasal cannula, simple mask or non-rebreather mask) from
-the patient's oxygen saturation band, with a bounded random flow rate per band. They set the oxygen
-therapy orders and flow rates in the generated data.
+"""Oxygen device selection and saturation targets.
 
-``clinosim/modules/critical_care/oxygen_therapy.py::o2_for`` dispatches an
-oxygen-therapy device (nasal cannula / simple mask / non-rebreather)
-based on the patient's SpO2 severity band. Each band samples a flow
-rate from a bounded uniform distribution and picks the device from
-a flow-based cutoff.
-
-Every scalar of the function is held here
-per policy §5.
-
-Byte-diff verification: swapping the inline literals for these named
-constants MUST NOT change any RNG-consuming call. ``rng.uniform``
-consumes identical bytes whether its arguments come from literals or
-module-scope constants.
-
-See Issue #637.
+The device ladder, flow ranges and saturation targets are data in ``reference_data/oxygen_therapy.yaml``; this
+module loads and checks that file. The two coefficients of the saturation response formula stay here.
 """
 
 from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from clinosim.datafiles import load_validated_yaml
 
 __all__ = [
     "O2_COPD_SPO2_CAP",
@@ -35,71 +27,64 @@ __all__ = [
     "SPO2_TARGET_COPD",
 ]
 
-
-# ---------------------------------------------------------------------------
-# Severe hypoxemia (SpO2 < SPO2_SEVERE_HYPOXEMIA from vitals thresholds)
-# ---------------------------------------------------------------------------
-
-O2_SEVERE_FLOW_LPM_MIN: float = 6.0
-"""Minimum oxygen flow (L/min) sampled for severe hypoxemia.
-
-Empirical tuning for the synthetic simulator: 6 L/min is the lower
-bound of the high-flow range used when nasal cannula is insufficient
-— consistent with standard escalation from moderate to severe
-hypoxia treatment."""
-
-O2_SEVERE_FLOW_LPM_MAX: float = 10.0
-"""Maximum oxygen flow (L/min) sampled for severe hypoxemia.
-
-Empirical tuning for the synthetic simulator: 10 L/min is the upper
-bound of the mask-based delivery range; higher flows require
-non-rebreather with reservoir (still delivered via mask, up to 15
-L/min max clinically)."""
-
-O2_NON_REBREATHER_FLOW_MIN_LPM: float = 8.0
-"""Flow rate (L/min) at or above which the device escalates from
-simple mask to non-rebreather.
-
-Empirical tuning for the synthetic simulator: 8 L/min is a
-mid-range cutoff — a simple mask can effectively deliver 5-10 L/min,
-but at ≥8 L/min a non-rebreather with reservoir is the more common
-clinical choice to avoid rebreathing CO2 accumulation."""
+_OXYGEN_YAML = Path(__file__).resolve().parent / "reference_data" / "oxygen_therapy.yaml"
 
 
-# ---------------------------------------------------------------------------
-# Moderate hypoxemia (SpO2 in [SPO2_SEVERE, SPO2_HYPOXEMIA_TRIGGER))
-# ---------------------------------------------------------------------------
+class _Block(BaseModel):
+    """No unknown key, no type coercion, read-only."""
 
-O2_MODERATE_FLOW_LPM_MIN: float = 2.0
-"""Minimum oxygen flow (L/min) sampled for moderate hypoxemia.
-
-Empirical tuning for the synthetic simulator: 2 L/min is the standard
-starting nasal-cannula rate for supplemental oxygen."""
-
-O2_MODERATE_FLOW_LPM_MAX: float = 5.0
-"""Maximum oxygen flow (L/min) sampled for moderate hypoxemia.
-
-Empirical tuning for the synthetic simulator: 5 L/min is the upper
-limit of nasal-cannula comfort before switching to a mask; matches
-the standard 1-6 L/min NC range clinicians use."""
-
-O2_NASAL_CANNULA_FLOW_MAX_LPM: float = 4.0
-"""Flow rate (L/min) at or below which the device stays as nasal
-cannula rather than escalating to simple mask.
-
-Empirical tuning for the synthetic simulator: 4 L/min is a
-conservative NC comfort cutoff — patients requiring >4 L/min tend
-to be more comfortable with a simple mask, especially in JP practice
-where nasal-cannula humidification is less routine."""
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
 
-# ---------------------------------------------------------------------------
-# Targets and response (Issue #2083)
-# ---------------------------------------------------------------------------
+class _Band(_Block):
+    """The flow range of one hypoxemia band."""
 
-SPO2_TARGET_COPD: float = 88.0
-"""Oxygen trigger for COPD exacerbation: titrate to 88-92% (GOLD / BTS) to
-avoid hypercapnia, so oxygen starts below 88% rather than 92%."""
+    flow_lpm: list[float] = Field(min_length=2, max_length=2)
+
+    @model_validator(mode="after")
+    def _ordered(self) -> _Band:
+        if not 0 < self.flow_lpm[0] <= self.flow_lpm[1]:
+            raise ValueError("oxygen_therapy.yaml: flow_lpm must be [low, high] with 0 < low <= high")
+        return self
+
+
+class _SevereBand(_Band):
+    """Severe hypoxemia."""
+
+    non_rebreather_from_lpm: float = Field(gt=0)
+
+
+class _ModerateBand(_Band):
+    """Moderate hypoxemia."""
+
+    nasal_cannula_up_to_lpm: float = Field(gt=0)
+
+
+class _OxygenTherapyFile(_Block):
+    """Shape of ``oxygen_therapy.yaml``."""
+
+    severe: _SevereBand
+    moderate: _ModerateBand
+    copd_start_below_spo2: float = Field(gt=0, le=100)
+    spo2_cap: float = Field(gt=0, le=100)
+    copd_spo2_cap: float = Field(gt=0, le=100)
+
+
+@lru_cache(maxsize=1)
+def _load() -> _OxygenTherapyFile:
+    """The checked content of ``oxygen_therapy.yaml``."""
+    return _OxygenTherapyFile.model_validate(load_validated_yaml(_OXYGEN_YAML, _OxygenTherapyFile))
+
+
+O2_SEVERE_FLOW_LPM_MIN: float = _load().severe.flow_lpm[0]
+O2_SEVERE_FLOW_LPM_MAX: float = _load().severe.flow_lpm[1]
+O2_NON_REBREATHER_FLOW_MIN_LPM: float = _load().severe.non_rebreather_from_lpm
+O2_MODERATE_FLOW_LPM_MIN: float = _load().moderate.flow_lpm[0]
+O2_MODERATE_FLOW_LPM_MAX: float = _load().moderate.flow_lpm[1]
+O2_NASAL_CANNULA_FLOW_MAX_LPM: float = _load().moderate.nasal_cannula_up_to_lpm
+SPO2_TARGET_COPD: float = _load().copd_start_below_spo2
+O2_SPO2_CAP: float = _load().spo2_cap
+O2_COPD_SPO2_CAP: float = _load().copd_spo2_cap
 
 O2_SPO2_GAIN_PER_LPM: float = 1.5
 """SpO2 rise (points) per L/min of supplemental oxygen in responsive
@@ -109,11 +94,3 @@ O2_SPO2_GAIN_PER_LPM: float = 1.5
 O2_REFRACTORY_SHUNT_FACTOR: float = 0.7
 """Fraction of the oxygen response lost at full ``oxygenation_impairment``
 (shunt physiology: ARDS / severe pneumonia respond poorly to oxygen)."""
-
-O2_SPO2_CAP: float = 98.0
-"""Highest SpO2 recorded on supplemental oxygen: flow is titrated down once
-above the 94-98% target range (BTS)."""
-
-O2_COPD_SPO2_CAP: float = 94.0
-"""COPD patients are titrated down once above the 88-92% target band; a
-recorded SpO2 above ~94% on oxygen is not sustained."""

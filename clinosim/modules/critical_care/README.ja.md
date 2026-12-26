@@ -107,8 +107,10 @@ seed を導出せず、seed offset も登録しない。乱数を引くのは `o
   `ICU_DISTRIBUTIVE_SHOCK_INFLAMMATION`, `ICU_DISTRIBUTIVE_SHOCK_PERFUSION_MAX`,
   `ICU_HIGH_FLOW_OXYGENATION`)。`simulator/_daily_loop_thresholds.py` から値を変えずに移した。
   `AIRWAY_ESCALATION_HOUR` (日次ループが判定を記録する時刻) はループ側に残る。
-- [`_oxygen_therapy_thresholds.py`](_oxygen_therapy_thresholds.py) — 酸素ディスパッチャの
-  デバイス選択の定数。
+- [`reference_data/oxygen_therapy.yaml`](reference_data/oxygen_therapy.yaml) — 1 測定ごとの酸素
+  ディスパッチャの流量の範囲、デバイスの区切り、SpO2 の目標 (Issue #5194)。
+  [`_oxygen_therapy_thresholds.py`](_oxygen_therapy_thresholds.py) が読み込む (SpO2 の応答の
+  2 つの係数もここにある)。
 
 ## ディレクトリ構造
 
@@ -121,9 +123,10 @@ clinosim/modules/critical_care/
   discharge_holds.py                人工呼吸と昇圧薬・強心薬の退院基準 (Issue #4142)
   oxygen_therapy.py                 o2_target, o2_for, spo2_on_oxygen: 1 測定の酸素療法 (Issue #4188)
   _critical_care_thresholds.py      判定の 6 定数
-  _oxygen_therapy_thresholds.py     酸素デバイス選択の閾値
+  _oxygen_therapy_thresholds.py     oxygen_therapy.yaml の loader と応答の係数
   reference_data/
     oxygen_course.yaml              離脱・増減量・人工呼吸・NIV の規則
+    oxygen_therapy.yaml             デバイスの段階・流量の範囲・SpO2 の目標
     icu_step_down.yaml              ICU 水準の支持の基準と退室の規則
   SPEC.md                           設計リファレンス (実行時には読まない)
 ```

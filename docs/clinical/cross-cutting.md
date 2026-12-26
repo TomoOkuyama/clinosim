@@ -110,7 +110,7 @@ The list of document types (13 for the United States, 18 for Japan), their codes
 | Language-model prompts | `clinosim/modules/llm_service/prompts/en/narrative_seed.yaml`, `clinosim/modules/llm_service/prompts/ja/narrative_seed.yaml` | Prompt text; write the Japanese prompt in Japanese, the English one in English |
 | Japanese national profile | [`docs/jp-clins.md`](../jp-clins.md) | Coverage of JP-CLINS |
 
-The words a note uses for abnormal values ("elevated", "markedly") and the sentence skeletons of some sections are in code: `clinosim/modules/document/narrative/_narrative_interpretation_thresholds.py` and `clinosim/modules/document/narrative/renderers/section_builders/`. Specification: [`docs/design-guides/narrative-and-document-generation-spec.md`](../design-guides/narrative-and-document-generation-spec.md).
+The BMI, HbA1c and nutrition numbers behind note wording are in `clinosim/modules/document/reference_data/narrative_interpretation.yaml`, and the blood-pressure and LDL bands in `chronic_control_targets.yaml`. The sentence skeletons of some sections are in code: `clinosim/modules/document/narrative/renderers/section_builders/`. Specification: [`docs/design-guides/narrative-and-document-generation-spec.md`](../design-guides/narrative-and-document-generation-spec.md).
 
 ## Diagnosis codes and display texts
 

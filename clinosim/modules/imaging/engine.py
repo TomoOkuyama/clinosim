@@ -263,6 +263,8 @@ class ImagingModalities(BaseModel):
     modalities: dict[str, _Modality] = Field(min_length=1)
     # Issue #2999: read time of a study whose modality could not be inferred.
     stub_report_read_minutes: list[_Number]
+    # Issue #918: orders of one modality and body site this close together are one scan.
+    same_scan_window_minutes: StrictInt = Field(ge=0)
 
     @field_validator("stub_report_read_minutes")
     @classmethod
@@ -447,6 +449,11 @@ def _load_modalities_yaml() -> dict[str, Any]:
 def load_modalities() -> dict[str, Any]:
     """Load modalities.yaml + validate. Cached singleton."""
     return _load_modalities_yaml()["modalities"]
+
+
+def same_scan_window_minutes() -> int:
+    """Window (minutes) within which orders of one modality and body site are one scan."""
+    return int(_load_modalities_yaml()["same_scan_window_minutes"])
 
 
 def stub_report_read_minutes() -> list[_Number]:
@@ -679,7 +686,7 @@ RADIOLOGY_REPORT_ID_PREFIX = "imgrpt-"
 # Issue #918: series-as-studies consolidation (same physical scan window).
 #
 # Multiple imaging Orders on the same encounter for the same (modality,
-# body_site) that fire within ``_SERIES_AS_STUDIES_WINDOW_MIN`` minutes of
+# body_site) that fire within ``same_scan_window_minutes`` (modalities.yaml) of
 # each other represent a single physical scan whose series were fanned
 # out into separate Orders by overlapping specs (disease protocol +
 # admission block + ED workup). FHIR ``ImagingStudy`` = one DICOM Study
@@ -695,7 +702,6 @@ RADIOLOGY_REPORT_ID_PREFIX = "imgrpt-"
 # consolidated. Plain radiography (``CR``) legitimately repeats within
 # a shift on ICU / pneumonia patients (daily portable film) and is left
 # unconsolidated by design.
-_SERIES_AS_STUDIES_WINDOW_MIN: int = 60
 _CONSOLIDATABLE_MODALITIES: frozenset[str] = frozenset({"CT", "MR", "US", "XA"})
 
 
@@ -1150,7 +1156,7 @@ def imaging_enricher(ctx: Any) -> None:
 
             # Issue #918: series-as-studies consolidation. Skip when a
             # prior study on the same encounter already covers this
-            # (modality, body_site) within the ``_SERIES_AS_STUDIES_WINDOW_MIN``
+            # (modality, body_site) within the ``same_scan_window_minutes``
             # window — these represent the same physical scan whose series
             # were fanned out into separate Orders by overlapping protocol
             # sources. Gated to CT/MR/US/XA — plain radiography (CR) is
@@ -1163,7 +1169,7 @@ def imaging_enricher(ctx: Any) -> None:
                     and prev.body_site_snomed == body_site_snomed
                     and prev.started_datetime is not None
                     and abs((_stub_started - prev.started_datetime).total_seconds()) / 60.0
-                    <= _SERIES_AS_STUDIES_WINDOW_MIN
+                    <= same_scan_window_minutes()
                     for prev in studies
                 )
                 if _series_dup:

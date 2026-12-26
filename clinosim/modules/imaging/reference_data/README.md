@@ -18,7 +18,7 @@ All files are edited as text only (never load and re-dump them, which would lose
 
 | File | What it holds |
 |---|---|
-| `modalities.yaml` | Machine types: image counts, default views per body site, report read time in minutes. |
+| `modalities.yaml` | Machine types: image counts, default views per body site, report read time and the window in which two orders are one scan, in minutes. |
 | `body_sites.yaml` | Body sites: SNOMED CT code and the procedure codes of each kind of study. |
 | `view_labels.yaml` | English and Japanese display names of every view. |
 | `exam_region_patterns.yaml` | Order-name patterns that name a region or a reason (for example `CT pulmonary angiography`). |
