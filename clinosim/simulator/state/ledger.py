@@ -52,10 +52,11 @@ _SCHEMA = (
     "CREATE TABLE IF NOT EXISTS patients (patient TEXT PRIMARY KEY, contribution TEXT NOT NULL, next_change TEXT) "
     "WITHOUT ROWID",
     "CREATE TABLE IF NOT EXISTS csv_tables (name TEXT PRIMARY KEY, header TEXT NOT NULL) WITHOUT ROWID",
+    "CREATE INDEX IF NOT EXISTS fhir_patient ON fhir (patient)",
+    "CREATE INDEX IF NOT EXISTS records_patient ON records (patient)",
 )
 # The tables with rows per patient, and the key that orders each.
 _TABLES = ("fhir", "records", "patients")
-_ORDER = {"fhir": "type, id", "records": "key", "patients": "patient", "csv_tables": "name"}
 
 
 def resource_hash(resource: dict) -> bytes:
@@ -141,17 +142,19 @@ class Ledger:
         text = json.dumps(contribution, sort_keys=True, ensure_ascii=False)
         self.db.execute("INSERT OR REPLACE INTO patients VALUES (?, ?, ?)", (patient, text, next_change))
 
-    def next_changes(self, end: date) -> tuple[set[str], set[str]]:
-        """The patients whose next change date is on or before ``end``, and all patients whose date was collected."""
+    def next_changes(self, end: date) -> tuple[set[str], set[str], set[str]]:
+        """The patients whose next change date is on or before ``end``, those whose date was collected, and all."""
         due: set[str] = set()
         dated: set[str] = set()
+        known: set[str] = set()
         for patient, day in self.db.execute("SELECT patient, next_change FROM patients"):
+            known.add(patient)
             if day is None:
                 continue
             dated.add(patient)
             if day and day <= end.isoformat():
                 due.add(patient)
-        return due, dated
+        return due, dated, known
 
     def contributions(self) -> Iterator[dict[str, Any]]:
         """The contribution of every patient, ordered by patient id."""
@@ -250,29 +253,21 @@ def merge_ledger(previous: Path, current: Path, directory: Path, patients: Colle
 
     With every patient exported (``patients`` is ``None``) that is the run's ledger itself. With a subset it is the
     ledger in ``previous`` with the rows of ``patients`` replaced, and the shared resources the run wrote added or
-    updated, in one transaction. The file is written row by row in key order, so two ledgers with the same rows are the
-    same bytes however they were put together.
+    updated, in one transaction. Only those rows are written; two ledgers with the same rows need not be the same bytes.
     """
     target = Path(directory) / LEDGER_FILE
-    merged = Path(current) / LEDGER_FILE
-    if patients is not None:
-        merged = Path(current) / f"merged-{LEDGER_FILE}"
-        shutil.copyfile(Path(previous) / LEDGER_FILE, merged)
-        with Ledger(merged) as ledger:
-            db = ledger.db
-            db.execute("ATTACH DATABASE ? AS run", (str(Path(current) / LEDGER_FILE),))
-            _select(db, patients)
-            for table in _TABLES:
-                db.execute(f"DELETE FROM main.{table} WHERE patient IN (SELECT patient FROM selected)")
-                db.execute(f"INSERT OR REPLACE INTO main.{table} SELECT * FROM run.{table}")
-            db.execute("INSERT OR REPLACE INTO main.csv_tables SELECT * FROM run.csv_tables")
-            db.commit()
-    target.unlink(missing_ok=True)
+    if patients is None:
+        shutil.copyfile(Path(current) / LEDGER_FILE, target)
+        return
+    shutil.copyfile(Path(previous) / LEDGER_FILE, target)
     with Ledger(target) as ledger:
         db = ledger.db
-        db.execute("ATTACH DATABASE ? AS source", (str(merged),))
-        for table, order in _ORDER.items():
-            db.execute(f"INSERT INTO main.{table} SELECT * FROM source.{table} ORDER BY {order}")
+        db.execute("ATTACH DATABASE ? AS run", (str(Path(current) / LEDGER_FILE),))
+        _select(db, patients)
+        for table in _TABLES:
+            db.execute(f"DELETE FROM main.{table} WHERE patient IN (SELECT patient FROM selected)")
+            db.execute(f"INSERT OR REPLACE INTO main.{table} SELECT * FROM run.{table}")
+        db.execute("INSERT OR REPLACE INTO main.csv_tables SELECT * FROM run.csv_tables")
         db.commit()
 
 

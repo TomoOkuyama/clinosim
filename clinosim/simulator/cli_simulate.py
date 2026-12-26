@@ -526,7 +526,11 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
     hospital_ops = getattr(args, "hospital_config", None)
     try:
         # Every refusal that needs no run comes before anything is written (the log, state.new, the outputs).
-        check_restorable(home.state_dir, hospital_config_path=hospital_ops)
+        check_restorable(
+            home.state_dir,
+            hospital_config_path=hospital_ops,
+            every_unit=bool(getattr(args, "full_recompute", False)),
+        )
         if args.output is None:
             args.output = str(home.delta_dir(settings.end))
         _require_free_output(Path(args.output), home)
@@ -576,6 +580,7 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
                 hospital_config_path=hospital_ops,
                 on_forward_done=on_forward_done,
                 select_patients=select_patients,
+                on_demand=not full,
             )
         except StateError as e:
             parser.error(str(e))

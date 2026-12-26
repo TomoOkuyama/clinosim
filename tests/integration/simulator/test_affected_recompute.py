@@ -1,17 +1,20 @@
 """A resume of the affected patients alone equals a full recompute, and both equal one long run (Issue #5192).
 
 One saved run is resumed from end date to end date. Every step is run twice from the same state, by default and with
-``--full-recompute``: the delta and the saved state must be the same bytes, and the full recompute must find no patient
-that changed outside the affected set. The deltas applied in turn give the dataset of the long run.
+``--full-recompute``: the delta and the saved state must be the same bytes (the ledger, updated row by row, the same
+rows), and the full recompute must find no patient that changed outside the affected set.
+The deltas applied in turn give the dataset of the long run.
 """
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import functools
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 from pathlib import Path
@@ -19,12 +22,13 @@ from pathlib import Path
 import pytest
 
 from clinosim.simulator import cli, cli_simulate
-from clinosim.simulator.state.store import load_state
+from clinosim.simulator.state.store import StateUnits, load_state
 from clinosim.types.config import SimulatorConfig
 from tests.support.object_graph import assert_same_graph
 from tests.support.outputs import apply_delta, assert_same_dataset, assert_same_outputs
 
-STATE_FILES = ("checkpoint.json", "core.pkl.gz", "queue.pkl.gz", "patients.sqlite", "ledger.sqlite")
+# Compared byte for byte; the ledger and the checkpoint, which holds its hash, are compared by content.
+STATE_FILES = ("core.pkl.gz", "queue.pkl.gz", "patients.sqlite")
 FORMATS = ["--format", "fhir-r4", "csv"]
 # Daily ends around 1 January, a month, days with a stay open (US from 27 January, JP from 5 February), the Japanese
 # fiscal year end and ordinary days.
@@ -77,6 +81,20 @@ def _open_stays(dataset: Path) -> int:
     return count
 
 
+def _ledger_rows(state: Path) -> list[str]:
+    """Every row of the ledger, in an order that does not depend on how the file was written."""
+    with contextlib.closing(sqlite3.connect(state / "ledger.sqlite")) as db:
+        return sorted(db.iterdump())
+
+
+def _checkpoint(state: Path, *unstable: str) -> dict:
+    """The checkpoint without the hashes of the ledger and of the ``unstable`` files."""
+    checkpoint = json.loads((state / "checkpoint.json").read_text(encoding="utf-8"))
+    for name in ("ledger.sqlite", *unstable):
+        del checkpoint["files"][name]
+    return checkpoint
+
+
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_default_resume_equals_full_recompute_and_one_run(
     country: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -101,6 +119,8 @@ def test_default_resume_equals_full_recompute_and_one_run(
             assert_same_outputs(mine, full, (sub,))
         for name in STATE_FILES:
             assert (home / "state" / name).read_bytes() == (other / "state" / name).read_bytes(), (end, name)
+        assert _ledger_rows(home / "state") == _ledger_rows(other / "state"), end
+        assert _checkpoint(home / "state") == _checkpoint(other / "state"), end
         apply_delta(dataset, mine)
         open_stays += _open_stays(dataset)
     assert partial >= 4, "the series must exercise resumes that leave patients out"
@@ -132,11 +152,43 @@ def test_resumes_in_separate_processes_save_the_same_state(tmp_path: Path, monke
     for sub in ("cif", "csv", "fhir_r4"):
         assert_same_outputs(mine, full, (sub,))
     assert_same_graph(_loaded(home / "state"), _loaded(other / "state"))
-    assert (home / "state" / "ledger.sqlite").read_bytes() == (other / "state" / "ledger.sqlite").read_bytes()
-    checkpoints = [json.loads((d / "state" / "checkpoint.json").read_text(encoding="utf-8")) for d in (home, other)]
-    for checkpoint in checkpoints:
-        del checkpoint["files"]["core.pkl.gz"], checkpoint["files"]["queue.pkl.gz"]
-    assert checkpoints[0] == checkpoints[1]
+    assert _ledger_rows(home / "state") == _ledger_rows(other / "state")
+    unstable = ("core.pkl.gz", "queue.pkl.gz")
+    assert _checkpoint(home / "state", *unstable) == _checkpoint(other / "state", *unstable)
+
+
+def test_a_resume_reads_only_the_units_it_needs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A unit the resume has no use for is not read: damage to it goes unnoticed then, and is refused by the full
+    recompute that reads every unit."""
+    home, probe = tmp_path / "H", tmp_path / "P"
+    _main(monkeypatch, *_options("US", 150), "--end", "2025-01-31", "--save-state", str(home))
+    shutil.copytree(home, probe)
+    real = StateUnits.load
+    read: set[str] = set()
+
+    def noting(units: StateUnits, patient_id: str) -> None:
+        read.add(patient_id)
+        real(units, patient_id)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(StateUnits, "load", noting)
+        _main(monkeypatch, "--resume", str(probe), "--end", "2025-02-01")
+    with contextlib.closing(sqlite3.connect(home / "state" / "patients.sqlite")) as db:
+        unread = [pid for (pid,) in db.execute("SELECT patient_id FROM units ORDER BY patient_id") if pid not in read]
+        assert len(unread) > 10, "a one-day resume must leave units unread"
+        db.execute("UPDATE units SET data = x'00' WHERE patient_id = ?", (unread[0],))
+        db.commit()
+
+    refused = tmp_path / "F"
+    shutil.copytree(home, refused)
+    _main(monkeypatch, "--resume", str(home), "--end", "2025-02-01")
+    assert_same_outputs(home / "deltas" / "2025-02-01", probe / "deltas" / "2025-02-01", ("csv",))
+    capsys.readouterr()
+    with pytest.raises(SystemExit):
+        _main(monkeypatch, "--resume", str(refused), "--end", "2025-02-01", "--full-recompute")
+    assert f"unit of patient {unread[0]}" in capsys.readouterr().err
 
 
 def test_leaving_one_affected_patient_out_is_detected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

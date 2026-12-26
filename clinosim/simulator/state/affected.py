@@ -8,10 +8,11 @@ A patient is affected when
   or
 * the ledger holds no next change date for them: a patient it does not know, or one whose dates were not collected.
 
-The first rule compares a digest of each patient's objects before and after the loop. This is the one place that
-marks a patient as touched: no step of the simulation has to keep a list, and a step added later is covered as long as
-what it changes is in the state. An object that only looks different (rebuilt with equal content) costs a recompute and
-nothing else.
+The first rule compares digests taken before and after the loop: of every person, and of the records, profiles, day
+spans and tracker entry of each patient whose unit was read, at the time it was read. A unit left in the store cannot
+have been changed; its output can still change through objects it shares with a person, so a changed person marks
+every patient whose unit refers to them. No step of the simulation has to keep a list of what it changes. An object
+that only looks different (rebuilt with equal content) costs a recompute and nothing else.
 """
 
 from __future__ import annotations
@@ -19,13 +20,15 @@ from __future__ import annotations
 import hashlib
 import pickle
 from collections.abc import Collection
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 from clinosim.modules.newborn import perinatal_baseline_snapshot
+from clinosim.simulator.state.checkpoint import StateError
 from clinosim.simulator.state.ledger import open_ledger
+from clinosim.simulator.state.store import StateUnits, content_digest
 
 # Why a patient is recomputed; a patient counts under the first of these that applies.
 STATE_CHANGED = "state_changed"
@@ -34,24 +37,25 @@ NO_NEXT_CHANGE_DATE = "no_next_change_date"
 REASONS = (STATE_CHANGED, NEXT_CHANGE_DATE, NO_NEXT_CHANGE_DATE)
 
 
-@dataclass
-class Fingerprints:
-    """A digest per patient of everything the state holds about them, and the patients that have a saved unit."""
+def person_digests(population: Any) -> dict[str, bytes]:
+    """A digest of every person. Two digests are comparable only within one process."""
+    return {
+        pid: hashlib.sha256(pickle.dumps(person, protocol=5)).digest() for pid, person in population.persons.items()
+    }
 
-    digests: dict[str, bytes] = field(default_factory=dict)
-    units: set[str] = field(default_factory=set)
 
+def touched_patients(before: dict[str, bytes], ctx: Any, units: StateUnits) -> set[str]:
+    """The patients whose state the forward loop changed; ``before`` is :func:`person_digests` taken before it.
 
-def patient_fingerprints(ctx: Any) -> Fingerprints:
-    """Digest of every patient of the forward context ``ctx``: person, records, profiles, day spans, tracker entry.
-
-    The objects of one patient are serialised together, so it also sees a change of which objects they share. Two
-    digests are comparable only within one process, between objects that were not reloaded in between.
+    Raises :class:`StateError` if a unit was changed that the loop had not asked for (only detectable when it was read,
+    as a full recompute reads them all): the partial save would lose that change.
     """
-    parts: dict[str, tuple[list, list, list]] = {}
+    after = person_digests(ctx.population)
+    changed_persons = {p for p in before.keys() | after.keys() if before.get(p) != after.get(p)}
+    parts: dict[str, tuple[list, list, list, list]] = {}
 
-    def of(patient_id: str) -> tuple[list, list, list]:
-        return parts.setdefault(patient_id, ([], [], []))
+    def of(patient_id: str) -> tuple[list, list, list, list]:
+        return parts.setdefault(patient_id, ([], [], [], []))
 
     for record in ctx.patient_records:
         of(record.patient.patient_id)[0].append(record)
@@ -59,20 +63,25 @@ def patient_fingerprints(ctx: Any) -> Fingerprints:
         of(key[0])[1].append((key, profile))
     for span_key, spans in ctx.visit_day_spans.items():
         of(span_key[0])[2].append((span_key, spans))
-    tracker = perinatal_baseline_snapshot()
-    out = Fingerprints(units=set(parts) | set(tracker))
-    persons = ctx.population.persons
-    for patient_id in persons.keys() | out.units:
-        records, profiles, spans = parts.get(patient_id, ([], [], []))
-        content = (persons.get(patient_id), records, profiles, spans, sorted(tracker.get(patient_id, ())))
-        out.digests[patient_id] = hashlib.sha256(pickle.dumps(content, protocol=5)).digest()
-    return out
+    for patient_id, codes in perinatal_baseline_snapshot().items():
+        of(patient_id)[3].extend(sorted(codes))
 
-
-def touched_patients(before: Fingerprints, after: Fingerprints) -> set[str]:
-    """The patients that are new, gone or different in ``after``."""
-    keys = before.digests.keys() | after.digests.keys()
-    return {p for p in keys if before.digests.get(p) != after.digests.get(p)}
+    touched = set(changed_persons)
+    for patient_id, content in parts.items():
+        saved = units.digests.get(patient_id)
+        if saved is None:
+            touched.add(patient_id)  # a new patient
+        elif patient_id in units.requested and content_digest(content) != saved:
+            touched.add(patient_id)
+    for person in changed_persons:
+        touched |= units.linked.get(person, set())
+    for patient_id in units.loaded - units.requested - touched:
+        if content_digest(parts.get(patient_id, ([], [], [], []))) != units.digests[patient_id]:
+            raise StateError(
+                f"the resumed days changed the data of patient {patient_id} without reading it first; "
+                "this is a defect in clinosim"
+            )
+    return touched
 
 
 @dataclass
@@ -93,12 +102,14 @@ def affected_patients(
 ) -> Affected:
     """The affected patients of a resume to ``end``.
 
-    ``touched`` are the patients the forward loop changed, ``record_patients`` those that have a record now and
-    ``previous`` the state directory holding the ledger of the run before.
+    ``touched`` are the patients the forward loop changed, ``record_patients`` those with a record among the ones read
+    or added (every other patient with a record is in the ledger) and ``previous`` the state directory holding the
+    ledger of the run before.
     """
     patients = set(record_patients)
     with open_ledger(previous) as ledger:
-        due, dated = ledger.next_changes(end)
+        due, dated, known = ledger.next_changes(end)
+    patients |= known
     reasons = {STATE_CHANGED: patients & set(touched)}
     reasons[NEXT_CHANGE_DATE] = (patients & due) - reasons[STATE_CHANGED]
     reasons[NO_NEXT_CHANGE_DATE] = patients - dated - reasons[STATE_CHANGED] - reasons[NEXT_CHANGE_DATE]

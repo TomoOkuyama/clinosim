@@ -35,7 +35,7 @@ import functools
 import heapq
 import math
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
@@ -150,6 +150,19 @@ class ForwardContext:
     # pass can continue from them.
     queue: EventQueue | None = None
     ed_sampler: EDSlotSampler | None = None
+    # Of a resumed run that reads patients on demand: called with a person before any event of theirs is dispatched, so
+    # that their records, profiles and visit times are in the lists above.
+    load_patient: Callable[[str], None] | None = None
+
+
+def _person_of(item: QueuedEvent) -> str:
+    """The person a queued event belongs to. An event works with this person's data and with new patients only."""
+    payload = item.payload
+    if item.kind == "post_discharge":
+        return str(payload[0].patient.patient_id)
+    if type(payload) is tuple:  # a calendar event with its visit day; an ED slot is a named tuple, not this
+        payload = payload[0]
+    return str(payload.person_id)
 
 
 def _month_last_day(year: int, month: int) -> date:
@@ -249,6 +262,8 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
                     queue.push(slot.when, "ed", slot)
 
         for item in queue.pop_through(min(_month_last_day(year, month), ctx.stop_day)):
+            if ctx.load_patient is not None:
+                ctx.load_patient(_person_of(item))
             n_before = len(ctx.patient_records)
             if item.kind == "life":
                 ctx.n_hospital_events += 1

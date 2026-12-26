@@ -144,6 +144,7 @@ class ForwardResult:
     state_names: dict[tuple, Any] = dataclasses.field(default_factory=dict)
     state_source: str | None = None
     touched: set[str] | None = None
+    units: Any = None  # ``state.store.StateUnits``: the units of the patients, read on demand
 
 
 @dataclasses.dataclass
@@ -275,28 +276,38 @@ def run_resume(
     hospital_config_path: str | None = None,
     on_forward_done: Callable[[ForwardResult], None] | None = None,
     select_patients: Callable[[ForwardResult], Collection[str] | None] | None = None,
+    on_demand: bool = False,
 ) -> CIFDataset:
     """Restore a saved state, continue it from the day after its saved end to ``end``, and finish the run.
 
     ``on_forward_done`` is called after the forward loop and before the finishing steps, as in :func:`run_beta`.
     ``forward.touched`` then names the patients the resumed loop changed. ``select_patients`` is called after
-    ``on_forward_done`` and returns the patients to finish (``None``, and the default: everyone). Raises
-    :class:`ValueError` when ``end`` is not after the saved end.
+    ``on_forward_done`` and returns the patients to finish (``None``, and the default: everyone).
+
+    With ``on_demand`` only the units of the patients the run works with are read, and ``select_patients`` must name the
+    patients to finish. Raises :class:`ValueError` when ``end`` is not after the saved end.
     """
-    from clinosim.simulator.state.affected import patient_fingerprints, touched_patients
+    from clinosim.simulator.state.affected import person_digests, touched_patients
     from clinosim.simulator.state.checkpoint import read_checkpoint
     from clinosim.simulator.state.engine_state import restore_forward_result
 
     saved_end = date.fromisoformat(read_checkpoint(state_dir).end)
     if end <= saved_end:
         raise ValueError(f"end {end} is not after the saved end {saved_end}")
-    forward = restore_forward_result(state_dir, hospital_config_path=hospital_config_path, end=end)
-    before = patient_fingerprints(forward.ctx)
+    forward = restore_forward_result(state_dir, hospital_config_path=hospital_config_path, end=end, on_demand=on_demand)
+    before = person_digests(forward.ctx.population)
     resume_forward(forward, saved_end + timedelta(days=1))
-    forward.touched = touched_patients(before, patient_fingerprints(forward.ctx))
+    forward.touched = touched_patients(before, forward.ctx, forward.units)
     if on_forward_done is not None:
         on_forward_done(forward)
-    return finish_run(forward, select_patients(forward) if select_patients is not None else None)
+    patients = select_patients(forward) if select_patients is not None else None
+    if on_demand:
+        if patients is None:
+            raise ValueError("a run that reads units on demand needs the patients to finish")
+        for patient_id in sorted(patients):
+            forward.units.load(patient_id)
+    forward.units.order()
+    return finish_run(forward, patients)
 
 
 def simulate_forward(
