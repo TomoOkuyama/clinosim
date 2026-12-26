@@ -1719,6 +1719,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#llm-narratives-after-a-resume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LLM narratives after a resume
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#what-deletions-are" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4016,6 +4027,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#llm-narratives-after-a-resume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LLM narratives after a resume
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#what-deletions-are" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4222,6 +4244,12 @@
 <li>CSV: for each table, drop the rows whose <code>record_id</code> is listed in <code>csv/_replaced_records.csv</code>, then append the rows of the delta table.</li>
 </ol>
 <p>The narrative directories a record refers to are named by the <code>encounter_id</code> of each entry of its <code>documents</code> plus the <code>encounter_id</code> of its first encounter. The tests apply the deltas this way and compare the result with a single run (<code>tests/support/outputs.py</code>, <code>apply_delta</code>).</p>
+<h3 id="llm-narratives-after-a-resume">LLM narratives after a resume<a class="headerlink" href="#llm-narratives-after-a-resume" title="Permanent link">&para;</a></h3>
+<p>A resume writes template narratives only. If you made LLM narratives for your dataset with <code>clinosim narrate</code>, applying a delta undoes part of that without a message: <code>cif/narratives/current_version.txt</code> points to <code>template</code> again, the changed records lose their documents in the LLM version, and their FHIR resources in the delta hold template text. After applying the deltas, run <code>narrate</code> again on the whole dataset and export it, with your provider and version name:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>clinosim<span class="w"> </span>narrate<span class="w"> </span>--cif-dir<span class="w"> </span>DATASET/cif<span class="w"> </span>--provider<span class="w"> </span>ollama<span class="w"> </span>--version-id<span class="w"> </span>ollama<span class="w"> </span>--set-current
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>clinosim<span class="w"> </span>export-fhir<span class="w"> </span>--cif-dir<span class="w"> </span>DATASET/cif
+</span></code></pre></div>
+<p>Do not narrate the delta alone: a note draws on the patient's other encounters, and the delta holds the changed records only. With the prompt cache of the LLM configuration (<code>cache</code> in <code>config/llm_service.yaml</code>), unchanged prompts are not sent to the model again, as long as the cache is large enough for the dataset (<code>max_entries</code>) and you run the command from the same working directory.</p>
 <h3 id="what-deletions-are">What deletions are<a class="headerlink" href="#what-deletions-are" title="Permanent link">&para;</a></h3>
 <p>A resource is deleted when the new run no longer exports its id. In the one case whose deletions were broken down by type (US, 100 people, 2025-02-28 to 2025-03-31: 203 Immunization and 3 Provenance, no deleted record) all of them were immunizations or their Provenance; the type breakdown at 1,000 people was not measured, only the totals in <a href="#delta-size">Delta size</a>. The cause: the vaccine history of a patient is generated from the patient's latest record, so when a patient gets a new record the whole history is drawn again, with other vaccines and dates and therefore other ids (the Provenance of those immunizations goes with them). It is not the same dose under a new id.</p>
 <h2 id="which-patients-a-resume-recomputes">Which patients a resume recomputes<a class="headerlink" href="#which-patients-a-resume-recomputes" title="Permanent link">&para;</a></h2>
@@ -4234,14 +4262,14 @@
 <p>The other patients' records are not finished or exported again, and their state units are not written again. A patient's unit is read only when the resume needs it (an event of theirs falls in the added days, a pending follow-up refers to them, or their output is recomputed); the unit store and the ledger are copied and only the rows of the recomputed patients are written. The population itself, the event queue and the pending follow-ups' units are read on every resume. On some days most or all patients are affected: the first resume into a new year (every adult gets the year's history entry), and 1 January (US) or 1 April (JP), when insurance coverage changes status.</p>
 <p><code>--full-recompute</code> recomputes everybody. It writes the same delta and the same state, and it additionally reports every patient whose output changed although the patient was not in the affected set; such a patient is a defect in the rule above. It costs about as much as a run that exports the whole period, so run it from time to time (for example weekly) rather than daily. The one other difference: only a full recompute deletes a resource that belongs to no patient (an organization, a practitioner) once nothing refers to it any more.</p>
 <p><code>cif/recompute.json</code> of a delta (copied into <code>incremental.recompute</code> of the FHIR manifest) records the run:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"affected"</span><span class="p">,</span><span class="w"> </span><span class="nt">"recomputed"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"total_patients"</span><span class="p">:</span><span class="w"> </span><span class="mi">78</span><span class="p">,</span><span class="w"> </span><span class="nt">"affected"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"state_changed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"next_change_date"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"no_next_change_date"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">}}</span>
+<div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"affected"</span><span class="p">,</span><span class="w"> </span><span class="nt">"recomputed"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"total_patients"</span><span class="p">:</span><span class="w"> </span><span class="mi">78</span><span class="p">,</span><span class="w"> </span><span class="nt">"affected"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"state_changed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"next_change_date"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"no_next_change_date"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">}}</span>
 </span></code></pre></div>
 <p>With <code>--full-recompute</code>, <code>mode</code> is <code>full</code>, <code>affected</code> counts what the rule would have selected, and <code>changed_outside_affected</code> lists the patient ids the rule missed (normally empty).</p>
 <h2 id="how-the-state-is-replaced">How the state is replaced<a class="headerlink" href="#how-the-state-is-replaced" title="Permanent link">&para;</a></h2>
 <p>The state is written to <code>HOME/state.new/</code> while the run is in progress. Only after the narrative pass and every export have finished is <code>HOME/state.new/</code> renamed to <code>HOME/state/</code>, and the state it replaces is kept as <code>HOME/state.prev/</code>. A run that fails leaves <code>HOME/state/</code> as it was; the next run with the same HOME clears the leftover <code>HOME/state.new/</code> first.</p>
 <p>The replacement is two renames (<code>HOME/state/</code> to <code>HOME/state.prev/</code>, then <code>HOME/state.new/</code> to <code>HOME/state/</code>). If the process is killed between them, <code>HOME/state.prev/</code> exists but <code>HOME/state/</code> does not, and the next resume says that HOME holds no saved state. To recover, rename <code>HOME/state.prev/</code> back to <code>HOME/state/</code>.</p>
 <h2 id="loading-the-deltas-into-a-fhir-server">Loading the deltas into a FHIR server<a class="headerlink" href="#loading-the-deltas-into-a-fhir-server" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>clinosim<span class="w"> </span>load<span class="w"> </span>HOME/deltas/latest<span class="w"> </span>--server<span class="w"> </span>http://localhost:8080/fhir<span class="w"> </span>--delete-after-load
+<div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>clinosim<span class="w"> </span>load<span class="w"> </span>HOME/deltas/latest<span class="w"> </span>--server<span class="w"> </span>http://localhost:8080/fhir<span class="w"> </span>--delete-after-load
 </span></code></pre></div>
 <p>A run computes its delta against the state it last wrote, whether or not anything loaded the earlier ones. What a server has is recorded in <code>HOME/loaded.json</code>, one end date per server URL (without user name and password), when every upsert and delete of a delta succeeded. When you load a delta, <code>clinosim load</code> first loads, oldest first, every earlier delta the server does not have yet, so a day whose load failed is caught up by the next one. The first load of a home must therefore be able to reach the full output of the first run.</p>
 <ul>
@@ -4254,21 +4282,21 @@
 </ul>
 <h2 id="daily-operation-from-cron">Daily operation from cron<a class="headerlink" href="#daily-operation-from-cron" title="Permanent link">&para;</a></h2>
 <p>Create the home and load it once:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-p<span class="w"> </span><span class="m">1000</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--start<span class="w"> </span><span class="m">2025</span>-01-01<span class="w"> </span>--format<span class="w"> </span>fhir-r4<span class="w"> </span>--save-state<span class="w"> </span>/srv/clinosim/home
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>clinosim<span class="w"> </span>load<span class="w"> </span>/srv/clinosim/home/deltas/latest<span class="w"> </span>--server<span class="w"> </span>http://localhost:8080/fhir<span class="w"> </span>--delete-after-load
+<div class="highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-p<span class="w"> </span><span class="m">1000</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--start<span class="w"> </span><span class="m">2025</span>-01-01<span class="w"> </span>--format<span class="w"> </span>fhir-r4<span class="w"> </span>--save-state<span class="w"> </span>/srv/clinosim/home
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>clinosim<span class="w"> </span>load<span class="w"> </span>/srv/clinosim/home/deltas/latest<span class="w"> </span>--server<span class="w"> </span>http://localhost:8080/fhir<span class="w"> </span>--delete-after-load
 </span></code></pre></div>
 <p>Then run this script every day. It generates the days up to yesterday and loads them; once a week it also recomputes every patient as a check (see <a href="#which-patients-a-resume-recomputes">Which patients a resume recomputes</a>):</p>
-<div class="highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="ch">#!/bin/sh</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">set</span><span class="w"> </span>-e
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nv">home</span><span class="o">=</span><span class="si">${</span><span class="nv">CLINOSIM_HOME</span><span class="k">:-</span><span class="p">/srv/clinosim/home</span><span class="si">}</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nv">server</span><span class="o">=</span><span class="si">${</span><span class="nv">FHIR_SERVER</span><span class="k">:-</span><span class="nv">http</span><span class="p">://localhost:</span><span class="nv">8080</span><span class="p">/fhir</span><span class="si">}</span>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="nv">full</span><span class="o">=</span><span class="s2">""</span>
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>+%u<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">7</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">full</span><span class="o">=</span><span class="s2">"--full-recompute"</span>
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>--resume<span class="w"> </span><span class="s2">"</span><span class="nv">$home</span><span class="s2">"</span><span class="w"> </span><span class="nv">$full</span>
-</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>clinosim<span class="w"> </span>load<span class="w"> </span><span class="s2">"</span><span class="nv">$home</span><span class="s2">/deltas/latest"</span><span class="w"> </span>--server<span class="w"> </span><span class="s2">"</span><span class="nv">$server</span><span class="s2">"</span><span class="w"> </span>--delete-after-load
+<div class="highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="ch">#!/bin/sh</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">set</span><span class="w"> </span>-e
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nv">home</span><span class="o">=</span><span class="si">${</span><span class="nv">CLINOSIM_HOME</span><span class="k">:-</span><span class="p">/srv/clinosim/home</span><span class="si">}</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nv">server</span><span class="o">=</span><span class="si">${</span><span class="nv">FHIR_SERVER</span><span class="k">:-</span><span class="nv">http</span><span class="p">://localhost:</span><span class="nv">8080</span><span class="p">/fhir</span><span class="si">}</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nv">full</span><span class="o">=</span><span class="s2">""</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>date<span class="w"> </span>+%u<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">7</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">full</span><span class="o">=</span><span class="s2">"--full-recompute"</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>--resume<span class="w"> </span><span class="s2">"</span><span class="nv">$home</span><span class="s2">"</span><span class="w"> </span><span class="nv">$full</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>clinosim<span class="w"> </span>load<span class="w"> </span><span class="s2">"</span><span class="nv">$home</span><span class="s2">/deltas/latest"</span><span class="w"> </span>--server<span class="w"> </span><span class="s2">"</span><span class="nv">$server</span><span class="s2">"</span><span class="w"> </span>--delete-after-load
 </span></code></pre></div>
 <p>A crontab line that runs it at 02:30 and keeps a log:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>30 2 * * * /srv/clinosim/daily.sh &gt;&gt; /srv/clinosim/daily.log 2&gt;&amp;1
+<div class="highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>30 2 * * * /srv/clinosim/daily.sh &gt;&gt; /srv/clinosim/daily.log 2&gt;&amp;1
 </span></code></pre></div>
 <p>Cron has a short <code>PATH</code>: give the full path of <code>clinosim</code> or set <code>PATH</code> in the script. A server that needs a token takes <code>--bearer-token-env VAR</code>.</p>
 <p>Exit codes: 0 means done or nothing to do (the home already ends yesterday; the latest delta is already loaded). Anything else is a failure and the last good state is kept: <code>simulate</code> exits 2 when it refuses (another run holds the lock, another version wrote the state); <code>load</code> exits 1 when a resource was not accepted and 2 when it refuses. A failed load needs no repair: the next successful one catches up.</p>
