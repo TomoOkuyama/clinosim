@@ -4,7 +4,8 @@ ordered and, once the drug-safety gate accepts it, the intravenous course ends a
 first given at its next dose slot. It sets the antibiotic orders and administrations of generated
 stays.
 
-A ``drugs.first_line`` entry of a disease protocol may carry ``step_down_criteria`` (a criteria
+A ``drugs.first_line`` entry of a disease protocol, or a ``drugs.antibiotics_if_infectious`` entry
+(a course that a course archetype starts), may carry ``step_down_criteria`` (a criteria
 set of ``reference_data/antibiotic_step_down.yaml``) and ``step_down`` (the ``drug_id`` of a
 ``drugs.discharge_oral`` entry of the same country); a companion IV antibiotic of the same
 regimen carries ``stop_with_step_down`` (it ends with the course, without an oral drug of its
@@ -124,17 +125,32 @@ def criteria_met(
     return all(_reading_meets(v, rules.criteria[criteria_key]) for v in recent)
 
 
-def _entries(drugs: Mapping[str, Any], country: str) -> list[dict[str, Any]]:
-    block = (
-        (drugs.get("first_line") or {}).get(country.lower(), []) if isinstance(drugs.get("first_line"), dict) else []
-    )
-    if isinstance(block, dict):
-        block = [block]
-    return [e for e in block if isinstance(e, dict)]
+#: The drug blocks whose entries may name a step-down, each with where its IV course comes from:
+#: the admission orders (``first_line``) or a course archetype's start (the reference list
+#: ``antibiotics_if_infectious``, Issue #4716).
+_STEP_DOWN_BLOCKS = ("first_line", "antibiotics_if_infectious")
+
+
+def _entries(drugs: Mapping[str, Any], country: str, block_name: str) -> list[dict[str, Any]]:
+    block = drugs.get(block_name)
+    entries = block.get(country.lower(), []) if isinstance(block, dict) else []
+    if isinstance(entries, dict):
+        entries = [entries]
+    return [e for e in entries if isinstance(e, dict)]
+
+
+def _course_prefix(block_name: str, encounter_id: str) -> str:
+    """The order-id prefix of the courses a block's entries stand for."""
+    if block_name == "first_line":
+        return f"ORD-{encounter_id}-ADM-"
+    # Imported here: that module imports the criteria of this one.
+    from clinosim.modules.order.archetype_antibiotic_course import archetype_antibiotic_course_rules
+
+    return f"ORD-{encounter_id}{archetype_antibiotic_course_rules().id_marker}"
 
 
 def _admission_order_of(order: Order, by_id: Mapping[str, Order], prefix: str) -> bool:
-    """Whether ``order`` is an admission order or follows one through ``prior_order_id`` (a renal
+    """Whether ``order`` is an order with the id ``prefix`` (an admission order) or follows one through ``prior_order_id`` (a renal
     dose change replaces a running order and keeps the link)."""
     seen: set[str] = set()
     while order.order_id not in seen:
@@ -150,7 +166,7 @@ def _admission_order_of(order: Order, by_id: Mapping[str, Order], prefix: str) -
 
 def _running_iv_of(orders: list[Order], drug_id: str, prefix: str, at: datetime) -> Order | None:
     """The IV order that still gives ``drug_id`` (the latest of its course, no stop marker after
-    it) when it is the admission course: not ended (``administer_until``), not single-dose, and not
+    it) when it is a course with the id ``prefix``: not ended (``administer_until``), not single-dose, and not
     replaced by a class switch before ``at`` (an escalation: the supersede pass ends it after the stay)."""
     running = running_order(orders, drug_id)
     if (
@@ -170,22 +186,23 @@ def _running_iv_of(orders: list[Order], drug_id: str, prefix: str, at: datetime)
 def step_down_courses(
     orders: Iterable[Order], drugs: Mapping[str, Any], country: str, encounter_id: str, at: datetime
 ) -> tuple[list[tuple[Order, dict[str, Any]]], list[Order]]:
-    """The running IV courses of the admission that await a criteria-driven step-down:
+    """The running IV courses of the stay that await a criteria-driven step-down (the admission
+    orders of ``first_line`` entries and the courses a course archetype started of
+    ``antibiotics_if_infectious`` entries):
     ``(order, its protocol entry)`` for each entry with ``step_down_criteria`` and ``step_down``,
     and the running orders of an entry with ``stop_with_step_down`` (the same regimen's other
     IV antibiotic). A course is the latest order of its drug that no stop marker ended (a
     stopped or escalated antibiotic is not stepped down) at ``at``; none once the oral drug was ordered."""
     orders = list(orders)
-    prefix = f"ORD-{encounter_id}-ADM-"
     courses: list[tuple[Order, dict[str, Any]]] = []
     companions: list[Order] = []
-    for entry in _entries(drugs, country):
+    for block_name, entry in ((b, e) for b in _STEP_DOWN_BLOCKS for e in _entries(drugs, country, b)):
         wants_oral = bool(entry.get("step_down_criteria") and entry.get("step_down"))
         if not (wants_oral or entry.get("stop_with_step_down")):
             continue
         if wants_oral and any(is_step_down_order(o) and o.drug_id == entry["step_down"] for o in orders):
             continue
-        running = _running_iv_of(orders, str(entry.get("drug_id")), prefix, at)
+        running = _running_iv_of(orders, str(entry.get("drug_id")), _course_prefix(block_name, encounter_id), at)
         if running is None:
             continue
         if wants_oral:

@@ -357,20 +357,27 @@ def _validate_criteria_step_down(where: str, entry: dict[str, Any], siblings: li
 
 
 def validate_first_line_step_down(disease_id: str, drugs: dict[str, Any]) -> None:
-    """Fail loudly on a ``drugs.first_line`` entry whose ``step_down`` (Issue
+    """Fail loudly on a ``drugs.first_line`` (or ``antibiotics_if_infectious``) entry whose ``step_down`` (Issue
     #4113) names no oral ``drugs.discharge_oral`` entry with ``duration_days``
     of its country, or that states no ``duration_days`` of its own (the
     switch follows the stated end of the course)."""
     from clinosim.modules.order.step_down import step_down_entry
 
-    block = drugs.get("first_line") if isinstance(drugs, dict) else None
-    if not isinstance(block, dict):
+    if not isinstance(drugs, dict):
         return
-    for country, entries in block.items():
+    # Issue #4716: an ``antibiotics_if_infectious`` entry names the step-down of a course a course
+    # archetype starts.
+    slots = [
+        (name, country, entries)
+        for name in ("first_line", "antibiotics_if_infectious")
+        if isinstance(drugs.get(name), dict)
+        for country, entries in drugs[name].items()
+    ]
+    for name, country, entries in slots:
         for entry in [entries] if isinstance(entries, dict) else entries if isinstance(entries, list) else []:
             if not isinstance(entry, dict):
                 continue
-            where = f"disease {disease_id!r}: drugs.first_line.{country} {entry.get('drug_id')!r}"
+            where = f"disease {disease_id!r}: drugs.{name}.{country} {entry.get('drug_id')!r}"
             if entry.get("step_down_criteria") or entry.get("stop_with_step_down"):
                 _validate_criteria_step_down(where, entry, entries if isinstance(entries, list) else [entries])
             if not entry.get("step_down"):

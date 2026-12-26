@@ -1,5 +1,5 @@
 # What it is: The rules for switching a hospital patient from an intravenous (IV) antibiotic to the tablet
-#   form of the antibiotic once the patient is stable, with five named sets of stability criteria
+#   form of the antibiotic once the patient is stable, with six named sets of stability criteria
 #   (vital-sign limits).
 # Affects: When the IV antibiotic course of a hospital stay ends and the oral drug is first given, and
 #   therefore the medication orders, administrations and the length of the oral course continued on the
@@ -137,8 +137,22 @@
 # * The oral course length is the `duration_days` of the protocol's `discharge_oral` entry (the
 #   existing authored course), counted from the first oral dose; the guidelines' total
 #   durations (CAP: a minimum of 5 days; cUTI: 7 days) are not re-derived here.
-# * The infection guidelines of the Japanese societies (JAID/JSC, JRS) were not read, so the
-#   Japanese protocols use the same criteria sets as the US ones.
+# * COPD exacerbation (Issue #4716): Cantón R et al., "Decalogue for the selection of oral
+#   antibiotics for lower respiratory tract infections", Rev Esp Quimioter 2022;35:16-29 (full text
+#   read at pmc.ncbi.nlm.nih.gov/articles/PMC8790641), a Spanish expert review and not a guideline:
+#   "The criteria that patients must meet to proceed with the switch to oral formulation are: heart
+#   rate <100 bpm, respiratory rate <24 rpm, axillary temperature below 37.2°C, systolic blood
+#   pressure >90 mmHg, oxygen saturation >90%, good level of consciousness and tolerance to the
+#   oral route". copd_oral_switch writes these strict limits at the resolution of the readings
+#   (temperature and saturation to one decimal, the others whole numbers). It asks for no room air
+#   (the review does not, and a patient on home oxygen would never switch). No GOLD or IDSA/ATS COPD
+#   switch criterion was read.
+# * The same review's Table 4 pairs IV ceftriaxone with oral cefditoren, not with amoxicillin-
+#   clavulanate: the oral drug of the COPD protocol (amoxicillin-clavulanate, its authored
+#   discharge_oral entry, a beta-lactam like ceftriaxone) is a modelling choice of this simulator.
+# * The infection guidelines of the Japanese societies (JAID/JSC, JRS) were not read, and no
+#   Japanese COPD switch source was read, so the Japanese protocols use the same criteria sets as
+#   the US ones.
 
 metadata:
   kind: reference
@@ -151,6 +165,13 @@ min_hospital_day: 1
 observation_hours: 24
 
 criteria:
+  copd_oral_switch:
+    temperature_max_celsius: 37.1
+    heart_rate_max: 99
+    respiratory_rate_max: 23
+    systolic_bp_min: 91
+    spo2_min: 90.1
+    alert_required: true
   cap_clinical_stability:
     temperature_max_celsius: 37.8
     heart_rate_max: 100
