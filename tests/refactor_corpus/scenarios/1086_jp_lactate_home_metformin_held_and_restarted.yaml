@@ -13,7 +13,7 @@ countries: [JP]
 disease: bacterial_pneumonia
 severity: severe
 archetype: gradual_deterioration
-patient: {age: 68, sex: F, chronic_conditions: [E11.9]}
+patient: {age: 78, sex: F, chronic_conditions: [E11.9]}
 # An acute kidney injury forced on day 2 (force_complications) gives the high final lactate and the AKI hold.
 force_complications: [{name: acute_kidney_injury, day: 4}]
 followup_condition: E11.9

@@ -7,8 +7,6 @@
       "ctx.author_practitioner_id",
       "ctx.vitals.shift",
       "ctx.vitals.shift.pain",
-      "ctx.vitals.shift.desaturation",
-      "ctx.medications.shift.not_given",
       "ctx.intake_output_records.previous_day",
       "ctx.orders.diet.shift",
       "ctx.adl_assessments.shift",
@@ -25,6 +23,6 @@
       "shift": "evening"
     },
     "sections": {},
-    "text": "[Nursing Shift Note - evening shift] Day 7\nRecorded by: Stacy French\nPatient status: BP 99/73, HR 113, SpO2 99%, T 37.3°C.\nMeds administered: Ticagrelor, Heparin, Norepinephrine 0.05ug/kg/min IV drip, Dobutamine 2ug/kg/min IV drip.\nchest pain reported, NRS 1.\nSpO2 fell to 94% at 17:54; no oxygen given, observation continued.\nNitroglycerin dose held: on vasopressor or inotrope infusion.\nPrevious day (6/20) fluid balance: intake 1474 mL, output 804 mL (urine 50 mL), net +670 mL.\nDiet: Soft diet, feeding needs partial help, oral intake the previous day 754 mL.\nADL: Barthel Index 65/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed.\nPost-operative day 5 (Coronary artery bypass graft using an arterial graft). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
+    "text": "[Nursing Shift Note - evening shift] Day 7\nRecorded by: Stacy French\nPatient status: BP 102/76, HR 104, SpO2 100%, T 35.9°C.\nMeds administered: Ticagrelor, Heparin, Nitroglycerin.\nchest pain reported, NRS 1.\nPrevious day (6/20) fluid balance: intake 1172 mL, output 933 mL (urine 50 mL), net +239 mL.\nDiet: Regular diet, feeding needs partial help, oral intake the previous day 694 mL.\nADL: Barthel Index 70/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed.\nPost-operative day 5 (Coronary artery bypass graft using an arterial graft). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
   }
 }

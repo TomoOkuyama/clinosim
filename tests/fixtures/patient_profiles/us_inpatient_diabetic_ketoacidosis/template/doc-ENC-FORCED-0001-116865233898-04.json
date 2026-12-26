@@ -40,11 +40,11 @@
       }
     },
     "sections": {
-      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 3. Vital signs improving compared with the previous day (hypotension resolved). Abnormal vital signs still present but improving (tachycardia 120 → 107). Notable labs (past 24 h): pH 7.30 [L] (prior 7.00), HCO3 19.5 mmol/L [L] (prior 5.3), PaCO2 34.5 mmHg [L] (prior 19.8), glucose 455 mg/dL [H] (prior 667).",
-      "objective": "BP 99/76 mmHg, HR 107 bpm, RR 18 /min, SpO2 100% (RA), T 36.1°C (past 24 h: HR max 120 bpm, RR max 22 /min)",
-      "plan": "Started: Insulin Glargine. Continue current medications: Enoxaparin. Held: Potassium Chloride (K 6.1 mmol/L). Stopped: Insulin, Regular, Human, Normal Saline. Diet changed to Regular diet. Discharge planning in progress (home).",
-      "subjective": "Hospital day 3. Tolerating ADL retraining; independence improving."
+      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 3. Vital signs improving compared with the previous day (hypotension resolved). Abnormal vital signs still present but improving (tachycardia 123 → 110). Notable labs (past 24 h): glucose 530 mg/dL [critical] (prior 667), pH 7.24 [L] (prior 7.00), HCO3 14.5 mmol/L [L] (prior 5.3), PaCO2 29.2 mmHg [L] (prior 19.8).",
+      "objective": "BP 98/76 mmHg, HR 110 bpm, RR 20 /min, SpO2 100% (RA), T 36.1°C (past 24 h: HR max 123 bpm, RR max 23 /min)",
+      "plan": "Continue current medications: Enoxaparin, Insulin, Regular, Human. Held: Potassium Chloride (K 6.1 mmol/L). Stopped: Normal Saline. Diet changed to Regular diet.",
+      "subjective": "Hospital day 3. Appetite adequate; no acute discomfort reported."
     },
-    "text": "S: Hospital day 3. Tolerating ADL retraining; independence improving.\nO: BP 99/76 mmHg, HR 107 bpm, RR 18 /min, SpO2 100% (RA), T 36.1°C (past 24 h: HR max 120 bpm, RR max 22 /min)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 3. Vital signs improving compared with the previous day (hypotension resolved). Abnormal vital signs still present but improving (tachycardia 120 → 107). Notable labs (past 24 h): pH 7.30 [L] (prior 7.00), HCO3 19.5 mmol/L [L] (prior 5.3), PaCO2 34.5 mmHg [L] (prior 19.8), glucose 455 mg/dL [H] (prior 667).\nP: Started: Insulin Glargine. Continue current medications: Enoxaparin. Held: Potassium Chloride (K 6.1 mmol/L). Stopped: Insulin, Regular, Human, Normal Saline. Diet changed to Regular diet. Discharge planning in progress (home)."
+    "text": "S: Hospital day 3. Appetite adequate; no acute discomfort reported.\nO: BP 98/76 mmHg, HR 110 bpm, RR 20 /min, SpO2 100% (RA), T 36.1°C (past 24 h: HR max 123 bpm, RR max 23 /min)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 3. Vital signs improving compared with the previous day (hypotension resolved). Abnormal vital signs still present but improving (tachycardia 123 → 110). Notable labs (past 24 h): glucose 530 mg/dL [critical] (prior 667), pH 7.24 [L] (prior 7.00), HCO3 14.5 mmol/L [L] (prior 5.3), PaCO2 29.2 mmHg [L] (prior 19.8).\nP: Continue current medications: Enoxaparin, Insulin, Regular, Human. Held: Potassium Chloride (K 6.1 mmol/L). Stopped: Normal Saline. Diet changed to Regular diet."
   }
 }

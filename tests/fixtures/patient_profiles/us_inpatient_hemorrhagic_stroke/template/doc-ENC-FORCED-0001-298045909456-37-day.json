@@ -1,0 +1,25 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-37-day",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-23T16:00:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 8,
+      "generator": "template",
+      "lang": "en",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - day shift] Day 9\nRecorded by: Stacy French\nPatient status: no vital record.\nMeds administered: Nicardipine.\nPrevious day (6/22) fluid balance: intake 1631 mL, output 1487 mL (urine 742 mL), net +144 mL.\nDiet: Regular diet, feeding independent, oral intake the previous day 1391 mL.\nADL: Barthel Index 75/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
+  }
+}

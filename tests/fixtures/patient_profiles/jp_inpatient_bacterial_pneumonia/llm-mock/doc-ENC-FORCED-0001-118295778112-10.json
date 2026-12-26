@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-118295778112-10",
+  "encounter_id": "ENC-FORCED-0001-118295778112",
+  "narrative": {
+    "facts_used": [
+      "ctx.diagnoses[0].admission_diagnosis_code",
+      "ctx.encounter.admission_datetime",
+      "ctx.diagnoses",
+      "ctx.encounter.chief_complaint_ja",
+      "chief_complaint_variants.bacterial_pneumonia[0]",
+      "disease_protocol.narrative.hpi_template.onset_pattern.moderate",
+      "disease_protocol.narrative.hpi_template.trigger_options[0]",
+      "ctx.patient.demographics",
+      "ctx.encounter.chief_complaint",
+      "ctx.patient.chronic_conditions",
+      "ctx.medications",
+      "ctx.complications_events",
+      "ctx.microbiology",
+      "ctx.discharge_medications",
+      "ctx.vitals",
+      "ctx.encounter.discharge_disposition",
+      "ctx.los_days",
+      "ctx.encounter.discharge_datetime",
+      "ctx.diagnoses",
+      "ctx.working_diagnoses",
+      "ctx.discharge_medications",
+      "discharge_instructions.baseline",
+      "discharge_instructions.disease_specific.bacterial_pneumonia"
+    ],
+    "generated_at": "2024-06-23T16:15:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "llm",
+      "lang": "ja"
+    },
+    "sections": {
+      "admission_details": "2024-06-15に入院した。",
+      "admission_diagnoses": "1. 肺炎（J18.9）",
+      "admission_reason": "肺炎のため入院となった。",
+      "chief_complaint": "発熱・咳嗽・呼吸困難",
+      "discharge_details": "2024-06-23自宅退院となった。",
+      "discharge_diagnoses": "細菌性肺炎（J15.5）。副病名: 深部静脈血栓症（I82.9）。",
+      "discharge_instructions": "[Mock LLM response #10 — discharge_instructions]",
+      "discharge_medications": "エドキサバン 30mg 経口 1日1回 30日分",
+      "hospital_course": "[Mock LLM response #10 — hospital_course]",
+      "present_illness": "[Mock LLM response #10 — present_illness]"
+    },
+    "text": ""
+  }
+}

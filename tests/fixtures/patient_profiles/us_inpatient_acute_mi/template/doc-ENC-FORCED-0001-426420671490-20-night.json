@@ -8,9 +8,7 @@
       "ctx.vitals.shift",
       "ctx.icu_transferred_day",
       "ctx.vitals.shift.pain",
-      "ctx.vitals.shift.fever",
       "ctx.vitals.shift.desaturation",
-      "ctx.vitals.shift.consciousness",
       "ctx.medications.shift.not_given",
       "ctx.intake_output_records.previous_day",
       "ctx.devices.shift",
@@ -29,6 +27,6 @@
       "shift": "night"
     },
     "sections": {},
-    "text": "[Nursing Shift Note - night shift] Day 4\nRecorded by: Stacy French\nPatient status: BP 62/33, HR 124, SpO2 100%, T 37.5°C.\nMeds administered: Heparin, Norepinephrine 0.05ug/kg/min IV drip.\nIn the ICU (transferred on hospital day 1).\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nFever 38.2°C; observation continued.\nSpO2 fell to 92% at 06:59; no oxygen given, observation continued.\nLevel of consciousness remains decreased (AVPU P).\nNitroglycerin dose held: on vasopressor or inotrope infusion.\nPrevious day (6/17) fluid balance: intake 1035 mL, output 1046 mL (urine 50 mL), net -11 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness.\nPost-operative day 2 (Coronary artery bypass graft using an arterial graft). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
+    "text": "[Nursing Shift Note - night shift] Day 4\nRecorded by: Stacy French\nPatient status: BP 62/48, HR 118, SpO2 100%, T 37.0°C.\nMeds administered: Heparin, Norepinephrine 0.05ug/kg/min IV drip.\nIn the ICU (transferred on hospital day 1).\nchest pain reported, NRS peak 3, latest 2.\nSpO2 fell to 93% at 06:59; no oxygen given, observation continued.\nNitroglycerin dose held: on vasopressor or inotrope infusion.\nPrevious day (6/17) fluid balance: intake 1035 mL, output 1046 mL (urine 50 mL), net -11 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nDiet: Soft diet, feeding needs partial help, oral intake the previous day 555 mL.\nADL: Barthel Index 50/100 (moderate assistance); mobility uses a wheelchair, toileting needs partial help. Assistance provided as needed.\nPost-operative day 2 (Coronary artery bypass graft using an arterial graft). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
   }
 }

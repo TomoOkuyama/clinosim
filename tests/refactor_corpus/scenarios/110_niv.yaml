@@ -1,6 +1,8 @@
 id: niv
 disease: copd_exacerbation
 severity: severe
+# The dipping course: on the severity's own drawn course this seed's US stay no longer reaches the NIV start (Issue #5193).
+archetype: dip_then_recovery
 patient: {age: 75, sex: M}
 force_complications: [{name: respiratory_failure_requiring_niv, day: 1}]
 expect:

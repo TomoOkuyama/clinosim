@@ -40,11 +40,11 @@
       }
     },
     "sections": {
-      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 8. Vital signs improving compared with the previous day (tachypnea improved, not yet sustained). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): WBC 9743 /uL [H] (prior 11387), glucose 119 mg/dL [H] (prior 127).",
-      "objective": "BP 112/78 mmHg, HR 106 bpm, RR 17 /min, SpO2 95% (RA), T 37.8°C (past 24 h: HR max 111 bpm, RR max 21 /min)",
-      "plan": "Continue current medications: Nicardipine. Diet: Soft diet.",
-      "subjective": "Hospital day 8. Appetite adequate; no acute discomfort reported."
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 8. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 105 mg/dL [H] (prior 116).",
+      "objective": "BP 117/83 mmHg, HR 104 bpm, RR 16 /min, SpO2 98% (RA), T 36.6°C (past 24 h: HR max 105 bpm)",
+      "plan": "Continue current medications: Nicardipine. Diet changed to Regular diet. Discharge planning in progress (home).",
+      "subjective": "Hospital day 8. Worsening headache (NRS 0 → 4)."
     },
-    "text": "S: Hospital day 8. Appetite adequate; no acute discomfort reported.\nO: BP 112/78 mmHg, HR 106 bpm, RR 17 /min, SpO2 95% (RA), T 37.8°C (past 24 h: HR max 111 bpm, RR max 21 /min)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 8. Vital signs improving compared with the previous day (tachypnea improved, not yet sustained). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): WBC 9743 /uL [H] (prior 11387), glucose 119 mg/dL [H] (prior 127).\nP: Continue current medications: Nicardipine. Diet: Soft diet."
+    "text": "S: Hospital day 8. Worsening headache (NRS 0 → 4).\nO: BP 117/83 mmHg, HR 104 bpm, RR 16 /min, SpO2 98% (RA), T 36.6°C (past 24 h: HR max 105 bpm)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 8. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 105 mg/dL [H] (prior 116).\nP: Continue current medications: Nicardipine. Diet changed to Regular diet. Discharge planning in progress (home)."
   }
 }

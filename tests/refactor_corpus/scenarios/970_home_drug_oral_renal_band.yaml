@@ -8,11 +8,12 @@
 # The band's lowered dose is covered by the unit tests: the larger cohort that
 # reaches it (the 28th US patient) also holds a Japanese patient (the 24th)
 # whose blood culture is reported after death, a record defect of its own.
-# Seed 42.
+# Seed 42. 60 stays since Issue #5193, which changed every scaled course: the first 23 US stays no longer reach a
+# withheld home drug.
 id: home_drug_oral_renal_band
 disease: bacterial_pneumonia
 severity: moderate
-count: 23
+count: 60
 patient: {age: 90, sex: F, chronic_conditions: [N18.5, F10, I48]}
 expect:
   US:

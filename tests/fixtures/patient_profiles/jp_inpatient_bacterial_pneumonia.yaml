@@ -5,7 +5,8 @@ country: JP
 severity: moderate
 archetype: smooth_recovery
 count: 1
-random_seed: 1
+# seed 2: with seed 1 this patient dies on the first day, which leaves no progress notes or discharge summary
+random_seed: 2
 hospital_scale: medium
 
 patient_overrides:

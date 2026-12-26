@@ -1,0 +1,19 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-118295778112-ED-37",
+  "encounter_id": "ENC-FORCED-0001-118295778112",
+  "narrative": {
+    "facts_used": [
+      "encounter.triage_data",
+      "ctx.vitals[0]",
+      "ctx.allergies"
+    ],
+    "generated_at": "2024-06-15T14:15:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "ja"
+    },
+    "sections": {},
+    "text": "トリアージレベル: JTAS レベル3\n来院形態: 独歩来院\n主訴: 発熱・咳嗽・呼吸困難\nトリアージ時バイタルサイン: BP 149/60 mmHg, HR 115/min, T 38.9°C, SpO2 92% (RA), RR 17/min, 疼痛 NRS 0/10\nアレルギー: 薬物アレルギーなし（NKDA）"
+  }
+}

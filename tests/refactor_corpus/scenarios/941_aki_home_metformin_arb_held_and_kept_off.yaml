@@ -13,8 +13,9 @@ id: aki_home_metformin_arb_held_and_kept_off
 kind: stay_followup
 disease: acute_kidney_injury
 severity: moderate
-archetype: smooth_recovery
-patient: {age: 70, sex: M, chronic_conditions: [E11.9, I10, M17.9]}
+# A slower course and age 68: on a smooth recovery the US injury now resolves before the discharge (Issue #5193).
+archetype: gradual_deterioration
+patient: {age: 68, sex: M, chronic_conditions: [E11.9, I10, M17.9]}
 force_complications: [{name: bleeding_uremic_platelet_dysfunction, day: 5}, {name: uremic_encephalopathy, day: 13}]
 followup_condition: E11.9
 post_discharge_days: 14
