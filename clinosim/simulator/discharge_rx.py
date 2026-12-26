@@ -1210,16 +1210,11 @@ def _drop_aspirin_beside_doac(state: _DischargeDraft) -> None:
 
     names = [str(it.get("drug_name", "")) for it in state.items]
     at_home = [m.drug_name for m in state.home_meds if m.drug_name]
-    if any("antiplatelet.p2y12" in set(drug_classes(n)) for n in [*names, *at_home] if n):
-        return
-    doacs = [n for n in names if "anticoagulant.doac" in set(drug_classes(n))]
-    if not doacs:
-        return
     stopped = {drug_key(n.split(":", 1)[-1].strip()) for n in state.ordered_drugs if is_stop_marker(n)}
     for item in list(state.items):
         name = str(item.get("drug_name", ""))
-        verdict = drug_safety.check_pair(name, doacs[0])
-        if verdict.rule_id != "doac-plus-aspirin":
+        verdict = drug_safety.aspirin_beside_doac(name, names, at_home)
+        if verdict is None:
             continue
         if item.get("course") != ACUTE_COURSE and drug_key(name) not in stopped:
             continue
