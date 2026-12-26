@@ -37,8 +37,9 @@ from clinosim.modules.drug_safety import limit_triple_antithrombotic
 from clinosim.modules.drug_safety.hyperkalemia import note_discharge_potassium
 from clinosim.modules.order.dose_text import phased_dose_on, remaining_phase_text, split_phases
 from clinosim.modules.order.entry_dose import resolve_entry_dose
-from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
+from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, creatinine_resulted_by
 from clinosim.simulator._parameters import load_outpatient_visit
+from clinosim.simulator.held_replacement import log_pair_skip, waiting_hold
 from clinosim.types.complication_discharge import ComplicationDischargeEffects
 from clinosim.types.encounter import ACUTE_COURSE, OrderStatus, OrderType, PrescriptionRecord
 from clinosim.types.patient import PatientProfile
@@ -538,6 +539,22 @@ def _renal_list_hold(state: _DischargeDraft, drug_name: str) -> bool:
     return renal_list_hold(key, state.country_key, _value)
 
 
+def _waits_with_held_pair(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
+    """Issue #4764: True (and logged) when ``drug_name`` waits for the renal recovery a held drug of the same
+    exclusive pair waits for (``held_replacement.waiting_hold``), read at the stay's last creatinine."""
+    holds = state.patient.held_medications
+    if not holds:
+        return False
+    at = state.discharge_time or state.admission_time
+    creatinine = creatinine_resulted_by(state.renal.results, at) if state.renal else None
+    waiting = waiting_hold(drug_name, holds, state.patient.current_medications, creatinine)
+    if waiting is None:
+        return False
+    log_pair_skip(state.patient, drug_name, drug_name_ja, waiting[1], state.encounter_id, at)
+    count("discharge.held_pair.not_started")
+    return True
+
+
 def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: bool = False) -> None:
     """Renal-check + dedup + narrow drug_safety triple-antithrombotic
     gate + append. Shared by exclusive & independent paths.
@@ -614,6 +631,8 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
     if _potassium_hold(state, drug_name, drug_name_ja or drug_name):
         return
     if _protocol_hold(state, drug_name, drug_name_ja or drug_name):
+        return
+    if _waits_with_held_pair(state, drug_name, drug_name_ja or drug_name):
         return
     key = _dedup_key(drug_name)
     if key in state.seen_dedup_keys:

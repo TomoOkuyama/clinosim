@@ -2,7 +2,8 @@
 discharge prescription and no MedicationRequest states it.
 
 One statement is built per hold: an open hold is `on-hold` with the hold date and reason in the country's language,
-and a hold that ended (the drug was restarted at a visit or on a later prescription) is `active` again. No random
+a hold that ended because the drug was restarted at a visit or on a later prescription is `active` again, and one
+that ended because another drug replaced it is `stopped`. No random
 numbers are drawn.
 
 A home medication a discharge held (``PersonRecord.held_medications``,
@@ -23,6 +24,9 @@ randomness.
   ``effectivePeriod.start`` the day it is taken again and a note that states
   the hold it closed. ``statusReason`` is not used for it (the R4 definition
   limits it to the "exception" statuses).
+* A hold that ended as ``replaced`` (Issue #4764: the patient takes a drug that
+  must not be combined with it) is ``stopped``, from the hold date to the day
+  that was decided.
 
 The statement is emitted once, from the record of the stay that held the drug
 (``context`` is that Encounter). The US statement is base R4 (US Core 9.0.0
@@ -63,6 +67,9 @@ HELD_MEDICATION_KEY_SYSTEM = structural_key_system("held-medication-key")
 
 STATUS_ON_HOLD = "on-hold"
 STATUS_ACTIVE = "active"
+STATUS_STOPPED = "stopped"
+# ``HeldMedication.outcome`` of a hold that ended without the drug being taken again (Issue #4764).
+OUTCOME_REPLACED = "replaced"
 
 
 def held_medication_reason_text(hold: Any, lang: str) -> str:
@@ -124,7 +131,18 @@ def _build_held_medication_statement(
         "context": encounter_ref(encounter_id),
     }
     reason = held_medication_reason_text(hold, lang)
-    if ended_on:
+    if ended_on and str(get_attr_or_key(hold, "outcome", "") or "") == OUTCOME_REPLACED:
+        # Issue #4764: not restarted; another medicine that must not be combined with it is taken instead.
+        resource["status"] = STATUS_STOPPED
+        resource["effectivePeriod"] = {"start": held_on, "end": ended_on}
+        resource["dateAsserted"] = ended_on
+        if reason:
+            resource["statusReason"] = [{"text": reason}]
+        resource["note"] = [
+            {"text": t("fhir_emit_text.held_medication_replaced_note", lang, held_on=held_on, reason=reason)}
+        ]
+        count("held_medication.statement.stopped")
+    elif ended_on:
         resource["status"] = STATUS_ACTIVE
         resource["effectivePeriod"] = {"start": ended_on}
         resource["dateAsserted"] = ended_on

@@ -4980,6 +4980,9 @@ fhir_emit_text:
   held_medication_resumed_note:
     ja: "{held_on}から保留({reason})。再び服用。"
     en: "Held from {held_on} ({reason}); taken again."
+  held_medication_replaced_note:
+    ja: "{held_on}から保留({reason})。併用できない別の薬を服用中のため再開しない。"
+    en: "Held from {held_on} ({reason}); not restarted, as a medicine that must not be combined with it is now taken."
   usage_uncoded:
     ja: "用法未指定"
     en: "Usage not specified"

@@ -65,6 +65,7 @@ from clinosim.simulator.encounter_setup import (
     extend_visit_to_procedures,
     finalize_encounter,
 )
+from clinosim.simulator.held_replacement import end_as_replaced, replacing_verdict
 from clinosim.simulator.medication_pipeline import allergy_blocked
 from clinosim.simulator.outpatient_oncology import chemo_cycle, radiation_therapy, visit_marrow_suppression
 from clinosim.simulator.outpatient_order_timing import outpatient_order_time
@@ -658,7 +659,9 @@ def _resume_held_medications(
     this visit (``disease.discharge_holds.resumption_due``, the holding
     protocol's ``resume`` rule): the drug with its home regimen becomes a
     current medication again, so the renewal prescription carries it, and the
-    hold ends on the visit day with the outcome ``resumed``. A drug the
+    hold ends on the visit day with the outcome ``resumed``. A drug that must
+    not be combined with one the patient takes now is not restarted: the hold
+    ends with the outcome ``replaced`` (``held_replacement``, Issue #4764). A drug the
     patient's active allergies rule out, or one whose class
     (``held_drug_keys``) the patient takes already, is not restarted (the
     hold stays open).
@@ -709,6 +712,9 @@ def _resume_held_medications(
         if held_drug_keys(hold) & taking:
             # Another drug of the held class is taken already: no second one.
             count("held_medication.resume.class_already_taken")
+            continue
+        if (other := replacing_verdict(med.drug_name, patient.current_medications)) is not None:
+            end_as_replaced(hold, other, patient, encounter.encounter_id, decided_at)  # Issue #4764
             continue
         restarted.append(dataclasses.replace(med, dose=dose))
         patient.current_medications = [*patient.current_medications, restarted[-1]]
@@ -879,6 +885,9 @@ def _restart_renal_holds(
             continue
         if drug_safety.pregnancy_skip_verdict(med.drug_name, patient, visit_date) is not None:
             count("held_medication.resume.pregnancy_blocked")  # Issue #5083
+            continue
+        if (other := replacing_verdict(med.drug_name, patient.current_medications)) is not None:
+            end_as_replaced(hold, other, patient, encounter.encounter_id, decided_at)  # Issue #4764
             continue
         restarted.append(dataclasses.replace(med, dose=dose))
         patient.current_medications = [*patient.current_medications, restarted[-1]]

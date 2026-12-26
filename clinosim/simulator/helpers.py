@@ -36,6 +36,7 @@ from clinosim.modules.disease.protocol import (
 )
 from clinosim.modules.physiology.discharge_carry import carried_offsets, discharge_state
 from clinosim.modules.population.engine import HospitalizationSummary, LifeEvent
+from clinosim.simulator.held_replacement import end_as_replaced, held_for_the_kidneys, replacing_verdict
 from clinosim.simulator.prescription_supply import note_supply
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.output import CIFPatientRecord
@@ -318,7 +319,9 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
     held at discharge, after ``person.current_medications`` took the discharge
     prescription. An open hold whose drug, or another drug of the class it
     covers (``held_drug_keys``, Issue #4288), is a current medication again
-    ends on the discharge date (outcome ``prescribed``); a home medication the
+    ends on the discharge date (outcome ``prescribed``); one that waits for the kidneys while the
+    patient now takes a drug that must not be combined with it ends with the outcome ``replaced``
+    (Issue #4764); a home medication the
     protocol held off this prescription (``disease.discharge_holds.held_home_medications``) is
     recorded as held, unless an open hold already names the drug. A disease id
     without a protocol file holds nothing. A home medication the discharge
@@ -349,6 +352,13 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
             hold.ended_on = held_on
             hold.outcome = "prescribed"
             count("held_medication.ended.prescribed")
+    # Issue #4764: a discharge that starts the other drug of an exclusive pair ends a hold that waits for the
+    # kidneys; the discharge prescription started it only once they had recovered (``waiting_hold``).
+    for hold in person.held_medications:
+        if hold.ended_on is not None or not held_for_the_kidneys(hold):
+            continue
+        if (other := replacing_verdict(hold.medication.drug_name, person.current_medications)) is not None:
+            end_as_replaced(hold, other, record.patient, enc.encounter_id, enc.discharge_datetime)
     open_keys = {drug_key(h.medication.drug_name) for h in person.held_medications if h.ended_on is None}
     prescribed = [str(it.get("drug_name") or "") for it in rx.items if isinstance(it, dict)]
     from clinosim.modules.disease import known_disease_ids
