@@ -18,6 +18,8 @@ metadata:
   kind: reference
   name: jp_language_allowlist
   source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 groups:
   lab_and_score_abbreviations:
