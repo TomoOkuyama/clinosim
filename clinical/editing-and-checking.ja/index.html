@@ -4276,7 +4276,7 @@
 <h2 id="既知の注意点-すべての臨床数値がデータになっているわけではない">既知の注意点: すべての臨床数値がデータになっているわけではない<a class="headerlink" href="#既知の注意点-すべての臨床数値がデータになっているわけではない" title="Permanent link">&para;</a></h2>
 <p>編集が効かない原因になるものが 2 つあります。どちらも既知です。</p>
 <ul>
-<li><strong>一部の臨床数値はまだ Python にあります。</strong> データとして編集できません。該当グループは <a href="https://github.com/TomoOkuyama/clinosim/issues/4753">#4753</a> で追跡されており (検証付き YAML への移行。v0.8.0 より後の予定)、次の節の表に載っています。名前付き条件 (<code>CKD</code>、<code>age_over_75</code>) の基準値、酸素デバイスの段階、バイタルサイン記録の頻度、健診の率、トリアージの疼痛値、手術とリハビリの計算式の係数、退院と在院の閾値、記録文の「上昇」「著明」の基準です。これらは編集せず、訂正 issue を起こしてください。</li>
+<li><strong>一部の臨床数値はまだ Python にあります。</strong> データとして編集できません。該当グループは <a href="https://github.com/TomoOkuyama/clinosim/issues/4753">#4753</a> で追跡されており (検証付き YAML への移行。v0.8.0 より後の予定)、次の節の表に載っています。バイタルサイン記録の頻度、トリアージの疼痛値、手術とリハビリの計算式の係数、退院と在院の閾値です。これらは編集せず、訂正 issue を起こしてください。</li>
 <li><strong>一部の locale ファイルは検査されません。</strong> <code>clinosim/locale/</code> 下の約 160 の YAML にはまだスキーマがありません (一覧は <code>tests/unit/unvalidated_locale_yamls.txt</code>)。そのようなファイルのキーの誤記はエラーにならず、値が黙って使われないだけです。編集後は、その値を表示するはずの患者を生成して (上記参照)、値が現れることを確認してください。現れなければ、読まれていません。</li>
 </ul>
 <h2 id="コードにあるものと変更の依頼方法">コードにあるものと、変更の依頼方法<a class="headerlink" href="#コードにあるものと変更の依頼方法" title="Permanent link">&para;</a></h2>
@@ -4301,9 +4301,9 @@
 <td>新しい疾患では、この一覧を <code>impression_templates.yaml</code> と併せて編集する</td>
 </tr>
 <tr>
-<td>疾患ファイル内の条件名の意味 (<code>CKD</code>、<code>immunosuppressed</code>、<code>age_over_75</code>、低栄養の BMI、薬効分類)</td>
+<td>疾患ファイルで使える条件名 (<code>CKD</code>、<code>immunosuppressed</code>、<code>age_over_75</code>) とその判定方法</td>
 <td><code>clinosim/modules/clinical_course/complication_risk_conditions.py</code>、<code>modifier_conditions.py</code></td>
-<td>条件名の背後にあるカットオフと薬効分類の一覧</td>
+<td>条件名の背後にあるカットオフと薬効分類は <code>clinosim/modules/clinical_course/reference_data/condition_thresholds.yaml</code> のデータ</td>
 </tr>
 <tr>
 <td>合併症の <code>actions</code> の項目が行うこと (ICU 転棟、気道、非侵襲的換気、オーダー中止)</td>
@@ -4336,11 +4336,6 @@
 <td>手術・ベッドサイド処置・リハビリのほかの値は <code>clinosim/modules/procedure/reference_data/procedure_parameters.yaml</code> のデータ</td>
 </tr>
 <tr>
-<td>酸素投与デバイスの段階</td>
-<td><code>clinosim/modules/critical_care/_oxygen_therapy_thresholds.py</code></td>
-<td></td>
-</tr>
-<tr>
 <td>気道、ショック、ICU への段階的対応</td>
 <td><code>clinosim/modules/critical_care/escalation.py</code>、<code>_critical_care_thresholds.py</code></td>
 <td></td>
@@ -4358,16 +4353,6 @@
 <tr>
 <td>慢性疾患の病期が生理状態になる仕組み</td>
 <td><code>clinosim/modules/patient/_patient_activator_thresholds.py</code></td>
-<td></td>
-</tr>
-<tr>
-<td>健診の割合と年齢</td>
-<td><code>clinosim/modules/health_checkup/engine.py</code></td>
-<td></td>
-</tr>
-<tr>
-<td>記録が「上昇」「著明」と呼ぶ基準</td>
-<td><code>clinosim/modules/document/narrative/_narrative_interpretation_thresholds.py</code></td>
 <td></td>
 </tr>
 <tr>

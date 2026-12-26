@@ -4008,7 +4008,7 @@
 </thead>
 <tbody>
 <tr>
-<td>名前付きの状態の条件の閾値 (<code>STATE_ALIASES</code>。例: <code>renal_impairment</code> = <code>renal_function &lt; 0.6</code>) とデバイスの名前の閾値 (<code>hypoxia</code>: <code>perfusion_status &lt; 0.4</code> または <code>oxygenation_impairment &gt;= 0.6</code>、<code>high_respiratory_demand</code>: <code>respiratory_fraction &gt; 0.7</code>) は Python の定数で、一つの YAML の語彙になっていない。</td>
+<td>名前付きの状態の条件の閾値 (<code>STATE_ALIASES</code>。例: <code>renal_impairment</code> = <code>renal_function &lt; 0.6</code>) とデバイスの名前の閾値 (<code>hypoxia</code>: <code>perfusion_status &lt; 0.4</code> または <code>oxygenation_impairment &gt;= 0.6</code>、<code>high_respiratory_demand</code>: <code>respiratory_fraction &gt; 0.7</code>) は一つの YAML の語彙になっていない。前者は <code>clinical_course/reference_data/condition_thresholds.yaml</code> のデータ、後者は device engine の Python コードである。</td>
 <td><code>clinosim/modules/clinical_course/complication_risk_conditions.py</code>、<code>clinosim/modules/device/engine.py</code></td>
 </tr>
 <tr>

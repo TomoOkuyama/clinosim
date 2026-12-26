@@ -4476,7 +4476,7 @@
 <h2 id="known-caveats-not-every-clinical-number-is-data-yet">Known caveats: not every clinical number is data yet<a class="headerlink" href="#known-caveats-not-every-clinical-number-is-data-yet" title="Permanent link">&para;</a></h2>
 <p>Two things can make an edit have no effect. Both are known.</p>
 <ul>
-<li><strong>Some clinical numbers still live in Python.</strong> They cannot be edited as data. The groups are tracked in <a href="https://github.com/TomoOkuyama/clinosim/issues/4753">#4753</a> (move them into validated YAML, planned after v0.8.0) and are listed in the table of the next section: the cut-offs behind named conditions (<code>CKD</code>, <code>age_over_75</code>), the oxygen device ladder, vital-sign charting frequency, health-checkup rates, triage pain values, the surgery and rehabilitation formula coefficients, discharge and stay thresholds, and the words "elevated" and "markedly" in notes. For these, open a correction issue instead of editing.</li>
+<li><strong>Some clinical numbers still live in Python.</strong> They cannot be edited as data. The groups are tracked in <a href="https://github.com/TomoOkuyama/clinosim/issues/4753">#4753</a> (move them into validated YAML, planned after v0.8.0) and are listed in the table of the next section: vital-sign charting frequency, triage pain values, the surgery and rehabilitation formula coefficients, discharge and stay thresholds. For these, open a correction issue instead of editing.</li>
 <li><strong>Some locale files are not checked.</strong> About 160 YAML files under <code>clinosim/locale/</code> have no schema yet (the list is <code>tests/unit/unvalidated_locale_yamls.txt</code>). A typo in a key of such a file is not an error: the value is silently not used. After editing one, generate a patient that should show the value (see above) and confirm that it appears. If it does not, it was not read.</li>
 </ul>
 <h2 id="what-lives-in-code-and-how-to-request-a-change">What lives in code and how to request a change<a class="headerlink" href="#what-lives-in-code-and-how-to-request-a-change" title="Permanent link">&para;</a></h2>
@@ -4501,9 +4501,9 @@
 <td>A new disease needs this list edited together with <code>impression_templates.yaml</code></td>
 </tr>
 <tr>
-<td>Meaning of named conditions in a disease file (<code>CKD</code>, <code>immunosuppressed</code>, <code>age_over_75</code>, malnutrition BMI, drug classes)</td>
+<td>Which condition names a disease file may use (<code>CKD</code>, <code>immunosuppressed</code>, <code>age_over_75</code>) and how each is decided</td>
 <td><code>clinosim/modules/clinical_course/complication_risk_conditions.py</code>, <code>modifier_conditions.py</code></td>
-<td>The cut-offs and class lists behind the condition names</td>
+<td>The cut-offs and drug classes behind the names are data in <code>clinosim/modules/clinical_course/reference_data/condition_thresholds.yaml</code></td>
 </tr>
 <tr>
 <td>What a complication <code>actions</code> entry does (ICU transfer, airway, non-invasive ventilation, stop orders)</td>
@@ -4536,11 +4536,6 @@
 <td>The other surgery, bedside-procedure and rehabilitation values are data in <code>clinosim/modules/procedure/reference_data/procedure_parameters.yaml</code></td>
 </tr>
 <tr>
-<td>Oxygen device ladder</td>
-<td><code>clinosim/modules/critical_care/_oxygen_therapy_thresholds.py</code></td>
-<td></td>
-</tr>
-<tr>
 <td>Airway, shock and ICU escalation</td>
 <td><code>clinosim/modules/critical_care/escalation.py</code>, <code>_critical_care_thresholds.py</code></td>
 <td></td>
@@ -4558,16 +4553,6 @@
 <tr>
 <td>How a chronic stage becomes physiology</td>
 <td><code>clinosim/modules/patient/_patient_activator_thresholds.py</code></td>
-<td></td>
-</tr>
-<tr>
-<td>Health-checkup rates and ages</td>
-<td><code>clinosim/modules/health_checkup/engine.py</code></td>
-<td></td>
-</tr>
-<tr>
-<td>What a note calls "elevated" or "markedly"</td>
-<td><code>clinosim/modules/document/narrative/_narrative_interpretation_thresholds.py</code></td>
 <td></td>
 </tr>
 <tr>

@@ -4133,7 +4133,7 @@
 </thead>
 <tbody>
 <tr>
-<td>The thresholds behind named state conditions (<code>STATE_ALIASES</code>, for example <code>renal_impairment</code> = <code>renal_function &lt; 0.6</code>) and behind the device names (<code>hypoxia</code>: <code>perfusion_status &lt; 0.4</code> or <code>oxygenation_impairment &gt;= 0.6</code>; <code>high_respiratory_demand</code>: <code>respiratory_fraction &gt; 0.7</code>) are Python constants, not one YAML vocabulary.</td>
+<td>The thresholds behind named state conditions (<code>STATE_ALIASES</code>, for example <code>renal_impairment</code> = <code>renal_function &lt; 0.6</code>) and behind the device names (<code>hypoxia</code>: <code>perfusion_status &lt; 0.4</code> or <code>oxygenation_impairment &gt;= 0.6</code>; <code>high_respiratory_demand</code>: <code>respiratory_fraction &gt; 0.7</code>) are not one YAML vocabulary: the first are data in <code>clinical_course/reference_data/condition_thresholds.yaml</code>, the second are Python code in the device engine.</td>
 <td><code>clinosim/modules/clinical_course/complication_risk_conditions.py</code>, <code>clinosim/modules/device/engine.py</code></td>
 </tr>
 <tr>
