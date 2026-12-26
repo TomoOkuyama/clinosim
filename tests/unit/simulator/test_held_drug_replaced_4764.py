@@ -11,6 +11,7 @@ from datetime import date, datetime
 
 import pytest
 
+from clinosim.modules.document.narrative.renderers.section_builders.outpatient_soap import _replaced_by
 from clinosim.modules.output.fhir_r4.medications.held_statement import _build_held_medication_statement
 from clinosim.simulator.held_replacement import replacing_verdict, waiting_hold
 from clinosim.simulator.helpers import _note_held_medications
@@ -70,6 +71,11 @@ def test_a_visit_does_not_restart_the_other_drug_of_an_exclusive_pair(patient_fa
         statement = _build_held_medication_statement(hold, patient.patient_id, "US")
         assert statement["status"] == "stopped"
         assert statement["effectivePeriod"] == {"start": "2025-01-17", "end": VISIT.date().isoformat()}
+        # Records share the hold object, as for a resumed one: what is read as of a day before the decision
+        # still states the hold as open.
+        earlier = _build_held_medication_statement(hold, patient.patient_id, "US", snapshot_date="2025-02-01")
+        assert earlier["status"] == "on-hold" and "end" not in earlier["effectivePeriod"]
+        assert not _replaced_by(hold, datetime(2025, 2, 1))
     else:
         assert names == ["Amlodipine", "Candesartan"] and hold.outcome == "resumed"
 
@@ -86,6 +92,9 @@ def test_the_other_drug_waits_for_the_same_renal_recovery(creatinine, waits) -> 
     # A drug of no exclusive pair with the held one, and a drug already taken, do not wait.
     assert waiting_hold("Amlodipine", [_hold()], [], creatinine) is None
     assert waiting_hold("Enalapril", [_hold()], [ENALAPRIL], creatinine) is None
+    # The held drug itself waits too, with no pair to log.
+    held = waiting_hold("Candesartan", [_hold()], [], creatinine)
+    assert (held is not None and held[1] is None) is waits
 
 
 def test_a_discharge_that_starts_the_other_drug_ends_the_hold() -> None:

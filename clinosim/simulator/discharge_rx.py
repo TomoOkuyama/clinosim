@@ -539,9 +539,10 @@ def _renal_list_hold(state: _DischargeDraft, drug_name: str) -> bool:
     return renal_list_hold(key, state.country_key, _value)
 
 
-def _waits_with_held_pair(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
-    """Issue #4764: True (and logged) when ``drug_name`` waits for the renal recovery a held drug of the same
-    exclusive pair waits for (``held_replacement.waiting_hold``), read at the stay's last creatinine."""
+def _waits_for_recovery(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
+    """Issue #4764: True when ``drug_name`` waits for a renal recovery the stay's last creatinine does not show: it
+    is a held drug, or the other drug of an exclusive pair with one (``held_replacement.waiting_hold``). The second
+    is logged as a skip; the first is already stated by its hold."""
     holds = state.patient.held_medications
     if not holds:
         return False
@@ -550,8 +551,9 @@ def _waits_with_held_pair(state: _DischargeDraft, drug_name: str, drug_name_ja: 
     waiting = waiting_hold(drug_name, holds, state.patient.current_medications, creatinine)
     if waiting is None:
         return False
-    log_pair_skip(state.patient, drug_name, drug_name_ja, waiting[1], state.encounter_id, at)
-    count("discharge.held_pair.not_started")
+    if waiting[1] is not None:
+        log_pair_skip(state.patient, drug_name, drug_name_ja, waiting[1], state.encounter_id, at)
+    count("discharge.held.waits_for_recovery")
     return True
 
 
@@ -632,7 +634,7 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
         return
     if _protocol_hold(state, drug_name, drug_name_ja or drug_name):
         return
-    if _waits_with_held_pair(state, drug_name, drug_name_ja or drug_name):
+    if _waits_for_recovery(state, drug_name, drug_name_ja or drug_name):
         return
     key = _dedup_key(drug_name)
     if key in state.seen_dedup_keys:
@@ -919,6 +921,8 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
         course_left = _course_days_left(state, med)
         if course_left is not None and course_left <= 0:
             continue  # Issue #4762: a bounded course that ends by discharge is not continued
+        if _waits_for_recovery(state, drug_name, med.drug_name_ja or drug_name):
+            continue  # Issue #4764: held for the kidneys and not recovered yet
         if _dedup_key(drug_name) not in _current_keys and any(
             _ds.reconciliation_drops_candidate(v, drug_name)
             for v in _ds.check_candidate_against_active(drug_name, _current_names)
