@@ -26,6 +26,7 @@ from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
 from clinosim.locale.icd10_form import icd10_emit_code
 from clinosim.locale.loader import load_addresses, load_code_mapping, load_reference_ranges
+from clinosim.locale.snomed_policy import snomed_wording
 from clinosim.modules.output.fhir_r4.lib.reference_data import (
     _JP_CONDITION_SEVERITY_CS,
     _SEVERITY_SNOMED,
@@ -90,6 +91,13 @@ def system_coding(system_key: str, code: str, lang: str, *, fallback_display: st
     return coding
 
 
+def _default_label(system_key: str, code: str, lang: str) -> str | None:
+    """The ``text`` of a coded concept: clinosim's own wording of a SNOMED CT concept where it has one
+    (Issue #4954), else the registry display in ``lang``."""
+    own = snomed_wording(code, lang) if system_key == "snomed-ct" else ""
+    return own or registry_display(system_key, code, lang)
+
+
 def dual_slot_concept(
     system_key: str,
     code: str,
@@ -104,11 +112,12 @@ def dual_slot_concept(
     ``coding.display`` is the English canonical display and ``text`` carries
     the label in ``lang``; for other systems ``coding.display`` is the display
     in ``lang`` (then English). ``text`` defaults to the registry display in
-    ``lang``; ``fallback_display`` is used for the coding when the registry has
+    ``lang`` (for SNOMED CT, ``locale/shared/snomed_text_wording.yaml`` first);
+    ``fallback_display`` is used for the coding when the registry has
     no display. Absent displays are omitted rather than echoing the code.
     """
     concept: dict[str, Any] = {"coding": [system_coding(system_key, code, lang, fallback_display=fallback_display)]}
-    label = text if text is not None else registry_display(system_key, code, lang)
+    label = text if text is not None else _default_label(system_key, code, lang)
     if label:
         concept["text"] = label
     return concept
