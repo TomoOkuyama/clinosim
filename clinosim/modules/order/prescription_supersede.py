@@ -37,6 +37,7 @@ from typing import Any
 
 from clinosim.codes.drugs import drug_ref
 from clinosim.modules._shared import get_attr_or_key as _get
+from clinosim.next_change import report
 from clinosim.timeutil import parse_iso_date
 from clinosim.types.encounter import ACUTE_COURSE
 
@@ -126,4 +127,6 @@ def _close_by_supply(item: dict, issued: date, patient: Any, run_end: date | Non
         return {"status": "stopped", "end_date": dod.isoformat()}
     if supply_end is not None and run_end is not None and supply_end <= run_end:
         return {"status": "completed", "end_date": supply_end.isoformat()}
+    if supply_end is not None and run_end is not None:
+        report(str(_get(patient, "patient_id", "") or ""), supply_end)  # closed once the end date reaches it
     return {}

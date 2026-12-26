@@ -56,6 +56,7 @@ from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import derive_opaque_id, structural_key_system, wrap_as_identifier
+from clinosim.next_change import report
 
 __all__ = [
     "CARE_PLAN_ID_PREFIX",
@@ -115,6 +116,7 @@ def _is_plan_encounter(enc: Any, record: dict[str, Any], ctx: BundleContext) -> 
         return ""
     snapshot = getattr(ctx, "snapshot_date", None)
     if snapshot and discharge[:10] > str(snapshot)[:10]:
+        report(ctx.patient_id, discharge)
         return ""
     return "discharge"
 
@@ -213,6 +215,8 @@ def _build_care_plan(
 
     snapshot = getattr(ctx, "snapshot_date", None)
     ended = bool(end) and not (snapshot and str(end)[:10] > str(snapshot)[:10])
+    if end and not ended:
+        report(patient_id, str(end))
     date = to_fhir_datetime(start)[:10]
     title = t(
         "care_plan_fhir.title_discharge" if kind == "discharge" else "care_plan_fhir.title_chronic", lang, date=date

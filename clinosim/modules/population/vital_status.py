@@ -26,6 +26,7 @@ from collections.abc import Iterable
 from datetime import date, datetime, timedelta
 
 from clinosim.codes.hl7_encounter import DischargeDisposition
+from clinosim.next_change import report
 from clinosim.types.output import CIFPatientRecord
 from clinosim.types.population import PersonRecord
 
@@ -137,6 +138,7 @@ def sync_profile_death_dates(
         death_dt = person.death_datetime
         # A death after the cutoff is not yet known to the record.
         if dod is not None and as_of is not None and dod > as_of:
+            report(record.patient.patient_id, dod)
             dod = death_dt = None
         record.patient.date_of_death = dod
         record.patient.death_datetime = death_dt

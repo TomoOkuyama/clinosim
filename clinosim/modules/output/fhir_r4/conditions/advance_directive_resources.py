@@ -45,6 +45,7 @@ from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.fhir_time import tz_suffix_for_country
 from clinosim.modules.output.fhir_r4.lib.ids import derive_opaque_id, structural_key_system, wrap_as_identifier
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
+from clinosim.next_change import report
 
 __all__ = [
     "ADI_DOCUMENT_ID_PREFIX",
@@ -352,6 +353,8 @@ def _bb_portable_medical_orders(ctx: BundleContext) -> list[dict]:
     discharge = str(_o(encounters[0], "discharge_datetime", "") or "")
     key = f"pmo-{encounter_id}"
     finished = bool(discharge) and (not ctx.snapshot_date or discharge[:10] <= ctx.snapshot_date)
+    if discharge and not finished:
+        report(ctx.patient_id, discharge)
     answer = table.stances[plan.order.stance].cpr_order_loinc_answer
     resource: dict[str, Any] = {
         "resourceType": "ServiceRequest",

@@ -49,6 +49,7 @@ from clinosim.modules.immunization.visits import (
     vaccination_visits_by_patient,
 )
 from clinosim.modules.pediatric.calendar import is_acute_illness_condition
+from clinosim.next_change import report
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
 from clinosim.types.encounter import (
     Encounter,
@@ -305,6 +306,19 @@ def _as_of(ctx, rec) -> date:
         "any record is processed, so this indicates a caller/test setup gap, "
         "not a real simulation path."
     )
+
+
+def _report_next_dose(patient: Any, pid: str, history: list, as_of: date) -> None:
+    """Report the next change date of the history: the first dose after ``as_of``, which a later end date shows.
+
+    A dead patient gets none. When the schedule holds no later dose, one can still be further away than it is drawn
+    (a ten-year booster), so the patient is looked at again before the drawn schedule ends.
+    """
+    dod = _get(patient, "date_of_death", None)
+    if isinstance(dod, date) and dod <= as_of:
+        return
+    later = [d for i in history if isinstance(d := _get(i, "occurrence_date", None), date) and d > as_of]
+    report(pid, min(later, default=as_of + timedelta(days=_SCHEDULE_LOOKAHEAD_DAYS - 366)))
 
 
 def _give_stay_doses_by_ward_nurse(imm_recs: list, encounters: list, roster: Any, pid: str) -> None:
@@ -980,12 +994,10 @@ def enrich_immunizations(ctx) -> None:
         # A scheduled tetanus-containing dose soon after an ED dose is not
         # given (Issue #3685); then the history ends at ``as_of``.
         _scheduled = [i for i in recs if i not in _ed_doses]
+        _history = drop_wound_covered_doses(_scheduled, _ed_doses) + _ed_doses
+        _report_next_dose(patient, pid, _history, as_of)
         recs = sorted(
-            [
-                i
-                for i in drop_wound_covered_doses(_scheduled, _ed_doses) + _ed_doses
-                if _get(i, "occurrence_date", as_of) <= as_of
-            ],
+            [i for i in _history if _get(i, "occurrence_date", as_of) <= as_of],
             key=lambda i: _get(i, "occurrence_date", date.min),
         )
         if roster is not None and hasattr(roster, "members"):
