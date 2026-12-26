@@ -33,11 +33,15 @@ from clinosim.locale.loader import hold_reason_display, load_code_mapping, map_d
 from clinosim.locale.localized import localized, localized_field
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.diagnosis.nonspecific_codes import is_visit_reason_zcode
+from clinosim.modules.immunization.engine import load_schedule, parse_schedule_date, product_cvx
 from clinosim.modules.order.absolute_dose import is_continuous_infusion
+from clinosim.modules.order.dose_text import split_phases
+from clinosim.modules.order.engine import parse_dose_string
+from clinosim.modules.order.frequency import frequency_in_text, resolve_timing_repeat
 from clinosim.modules.order.stop_marker import STOP_REASONS, is_stop_marker_lenient, is_stop_order_id
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
-from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept
+from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept, system_coding
 from clinosim.modules.output.fhir_r4.lib.dosage import (
     _parse_dose_for_mar,
     build_dosage_instruction,
@@ -1104,6 +1108,48 @@ def _build_mr_notes(order: dict, is_stop_order: bool) -> list[dict[str, Any]]:
     return notes
 
 
+def _apply_influenza_vaccine_cvx(resource: dict[str, Any], country: str) -> None:
+    """Code an influenza vaccine order of a US record with the CVX of the product in use on its date (Issue #4764).
+
+    The order names no product, and the drug catalog holds no vaccine of that name; the immunization schedule does.
+    """
+    if system_key_for("drug", country) != "rxnorm":
+        return
+    concept = resource.get("medicationCodeableConcept") or {}
+    if concept.get("coding") or not str(concept.get("text", "")).lower().startswith("influenza"):
+        return
+    given = str(resource.get("authoredOn") or resource.get("effectiveDateTime") or "")[:10]
+    if not given:
+        given = str((resource.get("effectivePeriod") or {}).get("start", ""))[:10]
+    vaccine = load_schedule(_country_code(country)).get("influenza")
+    if not vaccine or not given:
+        return
+    cvx = product_cvx(vaccine, parse_schedule_date(given))
+    concept["coding"] = [system_coding("cvx", cvx, "en")]
+
+
+def _phased_dosages(dosage: dict[str, Any], dose: str, country: str) -> list[dict[str, Any]]:
+    """One ``dosageInstruction`` per phase of a phased dose text ("15mg PO BID x14 days, then 20mg PO daily"),
+    each with the dose, frequency and length of its phase (Issue #4764); ``[dosage]`` for any other text."""
+    phases = split_phases(dose)
+    if phases is None:
+        return [dosage]
+    out: list[dict[str, Any]] = []
+    for number, phase in enumerate(phases, start=1):
+        parsed = parse_dose_string(phase.text)
+        repeat, _ = resolve_timing_repeat(frequency_in_text(phase.text), None)
+        if not repeat or parsed.get("dose_quantity") is None:
+            return [dosage]
+        entry = {key: value for key, value in dosage.items() if key not in ("doseAndRate", "timing")}
+        entry["sequence"] = number
+        entry["doseAndRate"] = [{"doseQuantity": ucum_quantity(parsed["dose_quantity"], parsed["dose_unit"])}]
+        if phase.length is not None:
+            repeat = {**repeat, "boundsDuration": ucum_quantity(phase.length.days, "d")}
+        entry["timing"] = {"repeat": repeat}
+        out.append(entry)
+    return out
+
+
 def _apply_rxnorm_scd(resource: dict[str, Any], country: str) -> None:
     """Issue #2614: put the RxNorm SCD of the dose given first in the US
     ``medicationCodeableConcept.coding``, ahead of the ingredient code.
@@ -1416,6 +1462,7 @@ def _build_medication_request(
 
     _apply_rxnorm_scd(resource, country)
     _apply_yj_product_by_dose(resource, country)
+    _apply_influenza_vaccine_cvx(resource, country)
     _state_supply_quantity(resource)
     return resource
 
@@ -1717,7 +1764,7 @@ def _build_discharge_medication_request(
     # resources so eCS min=1 is not violated.
     dosage = _build_discharge_rx_dosage(item, dose, route, drug_name, rate_adjustment_note, country, body=body)
     if dosage:
-        resource["dosageInstruction"] = [dosage]
+        resource["dosageInstruction"] = _phased_dosages(dosage, dose, country)
     # Issue #4293: the entry's instruction (the INR target of warfarin) is the
     # prescription's note, in the output language, as the order's note is.
     _instruction = localized_field(item, "instruction", lang_for(country_code))
@@ -1726,6 +1773,7 @@ def _build_discharge_medication_request(
 
     _apply_rxnorm_scd(resource, country)
     _apply_yj_product_by_dose(resource, country)
+    _apply_influenza_vaccine_cvx(resource, country)
     _state_supply_quantity(resource)
     return resource
 
@@ -2185,5 +2233,5 @@ def _build_medication_admin(
 
     _apply_rxnorm_scd(resource, country)
     _apply_yj_product_by_dose(resource, country)
-    _state_supply_quantity(resource)
+    _apply_influenza_vaccine_cvx(resource, country)
     return resource

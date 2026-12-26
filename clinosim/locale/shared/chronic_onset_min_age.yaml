@@ -49,7 +49,10 @@ codes:
   I48: 20   # Atrial fibrillation — very rare in kids
 
   # === Respiratory ===
-  J44: 30   # COPD — smoking-related, adult
+  # COPD: "Most people who have COPD are at least 40 years old when their symptoms begin" (MedlinePlus,
+  # https://medlineplus.gov/copd.html, read 2026-12-26). The younger causes (alpha-1 antitrypsin deficiency)
+  # are not modelled.
+  J44: 40
   J45: 2    # Asthma — commonly diagnosed from age 2 (before that = wheeze, not asthma dx)
 
   # === Renal ===

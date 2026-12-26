@@ -1228,6 +1228,7 @@ else:
 # Issue #1066 (drug_safety): contraindicated pair count in FHIR MRs
 # ---------------------------------------------------------------------------
 try:
+    from clinosim.modules.drug_safety.classifier import canonical_name as _canonical_name
     from clinosim.modules.drug_safety.engine import check_pair as _check_pair
 
     print("\n--- Drug safety (Issue #1066) ---")
@@ -1294,21 +1295,27 @@ try:
                 per_patient.setdefault(subject, []).append((display, period[0], period[1]))
         # Two requests are a pair only while both are in force (their periods overlap): a
         # recurring order of one drug (dialysis heparin, one request per visit) is not a
-        # concurrent order of that drug with itself.
+        # concurrent order of that drug with itself, and a drug that ends when the other
+        # starts (a switch) is not given with it (Issue #4764).
         pair_counts: Counter = Counter()
+        same_drug_pairs = 0
         for drugs in per_patient.values():
             drugs.sort(key=lambda d: d[1])
             for i, (a, a_start, a_end) in enumerate(drugs):
                 for b_, b_start, _b_end in drugs[i + 1 :]:
                     if b_start > a_end:
                         break  # sorted by start: no later request overlaps either
+                    if b_start == a_end or _b_end == a_start:
+                        continue  # one ends as the other starts
                     v = _check_pair(a, b_)
                     if v.severity in {"major", "contraindicated"}:
                         pair_counts[v.rule_id or "unknown"] += 1
+                        same_drug_pairs += _canonical_name(a) == _canonical_name(b_) != ""
         total = sum(pair_counts.values())
         print(f"  contraindicated_pair_count (major + contraindicated): {total} (target: 0)")
         if pair_counts:
             for rule_id, cnt in pair_counts.most_common():
                 print(f"    {rule_id}: {cnt}")
+            print(f"  of which the same drug twice (loading dose, home medicine ordered again): {same_drug_pairs}")
 except ImportError:
     print("\n[SKIP] clinosim.modules.drug_safety not importable — skip drug_safety metrics")
