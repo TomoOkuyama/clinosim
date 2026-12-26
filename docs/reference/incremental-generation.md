@@ -11,7 +11,7 @@ HOME/
   deltas/<end date>/     the outputs of the run (cif/, fhir_r4/, ...), for example deltas/2025-03-31/
 ```
 
-Without `-o`, the outputs go to `HOME/deltas/<end date>/`, where the end date is the `--end` of the run. With `-o`, they go there and only the state goes to `HOME`. The outputs of the first run (`--save-state`) are the full output and byte-identical to those of the same run without `--save-state`, except for the fields that hold a wall-clock time. The first run also writes `HOME/state/ledger.sqlite`, which records a hash of every FHIR resource and every CIF record it wrote; a resume compares its output with that ledger to decide what is new, changed or gone. A state saved without a ledger is refused by `--resume` before anything is written.
+Without `-o`, the outputs go to `HOME/deltas/<end date>/`, where the end date is the `--end` of the run. With `-o`, they go there and only the state goes to `HOME`. The outputs of the first run (`--save-state`) are the full output and byte-identical to those of the same run without `--save-state`, except for the fields that hold a wall-clock time. The first run also writes `HOME/state/ledger.sqlite`, which records, per patient, a hash of every FHIR resource and every CIF record it wrote, and what each patient adds to the cohort summary and the run totals; a resume compares its output with that ledger to decide what is new, changed or gone. A state saved without a ledger is refused by `--resume` before anything is written.
 
 ## Resuming
 
@@ -46,6 +46,7 @@ HOME/deltas/<end>/
   cif/structural/_deleted_records.txt       one record key per line, for the records that are gone (no file when there is none)
   cif/narratives/<version>/documents/<encounter>/   the narrative documents of those records
   cif/metadata.json, cif/hospital.json, cif/narratives/current_version.txt, cif/narratives/<version>/manifest.json   as of the new end
+  summary/cohort-summary.json      the cohort summary of the whole dataset as of the new end
   csv/<table>.csv                  the rows of the new and changed records (every table, with its header)
   csv/_replaced_records.csv        record_id column: the changed and deleted records
 ```
@@ -63,7 +64,7 @@ Records are decided the same way: a CIF record counts as changed when its struct
 To bring a copy of an earlier output up to date, apply the deltas in the order of their end dates (a consumer that skips one cannot apply the later ones). For each delta:
 
 1. FHIR: for each `fhir_r4/<Type>.ndjson` of the delta, replace the resource with the same `(resourceType, id)` or add it; then remove every resource named in `fhir_r4/_deleted.ndjson`.
-2. CIF: for each file in `cif/structural/patients/`, replace or add the record of the same name. For a changed record, its new narrative directories replace the old ones whole: delete the directory of each encounter id the old record referred to, then copy the new directories; an old directory is deleted only when no remaining record that did not change refers to it. For each key in `cif/structural/_deleted_records.txt`, delete the record file and the narrative directories it referred to, but only those that no remaining record refers to: the directories of a companion vaccination or ED-bridge encounter can be shared by two records of one patient. Take `metadata.json`, `hospital.json`, `narratives/current_version.txt` and the narrative manifest from the delta.
+2. CIF: for each file in `cif/structural/patients/`, replace or add the record of the same name. For a changed record, its new narrative directories replace the old ones whole: delete the directory of each encounter id the old record referred to, then copy the new directories; an old directory is deleted only when no remaining record that did not change refers to it. For each key in `cif/structural/_deleted_records.txt`, delete the record file and the narrative directories it referred to, but only those that no remaining record refers to: the directories of a companion vaccination or ED-bridge encounter can be shared by two records of one patient. Take `metadata.json`, `hospital.json`, `narratives/current_version.txt` and the narrative manifest from the delta, and `summary/cohort-summary.json`.
 3. CSV: for each table, drop the rows whose `record_id` is listed in `csv/_replaced_records.csv`, then append the rows of the delta table.
 
 The narrative directories a record refers to are named by the `encounter_id` of each entry of its `documents` plus the `encounter_id` of its first encounter. The tests apply the deltas this way and compare the result with a single run (`tests/support/outputs.py`, `apply_delta`).
@@ -82,7 +83,7 @@ The replacement is two renames (`HOME/state/` to `HOME/state.prev/`, then `HOME/
 
 Do not start two runs (`--save-state` or `--resume`) on one HOME at the same time. There is no lock yet: the second run deletes the first run's `HOME/state.new/`, the first run then fails when it replaces the state, and both write into the same `HOME/deltas/<end>/`. A lock comes in a later release.
 
-A delta is small (see [Delta size](#delta-size)), so the disk use grows slowly with every resume. During the run the working directory `HOME/work-*` holds one full output of the whole period, so HOME needs room for it; it is removed when the run ends. Older `HOME/deltas/<date>/` directories can be deleted safely as far as the state goes (it does not refer to them), but a consumer that follows the deltas needs all of them since the first run. `HOME/state.prev/` keeps one extra copy of the state. In this release the ledger is loaded into memory during a resume, so memory use grows linearly with the number of resources and records written; a per-patient ledger comes in a later release.
+A delta is small (see [Delta size](#delta-size)), so the disk use grows slowly with every resume. During the run the working directory `HOME/work-*` holds one full output of the whole period, so HOME needs room for it; it is removed when the run ends. Older `HOME/deltas/<date>/` directories can be deleted safely as far as the state goes (it does not refer to them), but a consumer that follows the deltas needs all of them since the first run. `HOME/state.prev/` keeps one extra copy of the state. The ledger is read and written row by row, so the memory the comparison needs hardly depends on the number of resources written.
 
 A first run refuses a HOME that already holds `HOME/state/` ("HOME already holds a saved state; choose another HOME"); to continue it, use `--resume`.
 

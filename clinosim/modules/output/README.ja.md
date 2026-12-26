@@ -41,7 +41,7 @@ from clinosim.modules.output import (
     available_builders,          # () -> 登録済み builder list
 )
 from clinosim.modules.output.adapter import (
-    OutputContext,               # dataclass (country, narrative_version, options)
+    OutputContext,               # dataclass (country, narrative_version, options, patients, on_resource)
     OutputAdapter,               # runtime_checkable Protocol (format_id, description, subdir, convert)
     get_adapter,                 # (format_id) -> OutputAdapter (未知 format は available list 付き KeyError)
     available_formats,           # () -> [(format_id, description), ...]
@@ -51,11 +51,11 @@ from clinosim.modules.output.adapter import (
 from clinosim.modules.output.adapters_builtin import CsvAdapter, FhirR4Adapter
 
 # CIF writer + reader
-from clinosim.modules.output.cif_writer import write_cif                # (dataset, output_dir) -> None
+from clinosim.modules.output.cif_writer import write_cif                # (dataset, output_dir, patients=None) -> None
 from clinosim.modules.output.cif_reader import CIFReader, resolve_current_narrative_dir
 from clinosim.modules.output.cohort_summary import (   # summary/cohort-summary.json (CIF から計算)
     build_cohort_summary,        # (records, *, country, period_start, period_end, snapshot_date) -> dict
-    write_cohort_summary,        # (cif_dir) -> path; cif/metadata.json の "cohort_summary" も設定
+    write_cohort_summary,        # (cif_dir, contributions=None) -> path; cif/metadata.json の "cohort_summary" も設定
 )
 
 # Narrative 向け extractor
@@ -120,6 +120,7 @@ CSV の全ての表の全ての行に `record_id` 列がある (`patient_id` の
   `cif/narratives/current_version.txt` を解決、fallback `"template"`。
   CLI では `export-fhir --narrative-version` から流れる)、`options`
   (format 別自由 dict)。
+  `patients` は指定した患者だけを書き出します (CIF writer、CSV / FHIR の変換、narrative pass も同じ引数を持ち、その患者には全体の書き出しと同じ出力を与えます)。`on_resource` は書き出した各リソースについて `(type, id, 患者 id)` で呼ばれます (患者に属さないリソースは `""`)。
 - **FHIR builder registry**
   (`register_bundle_builder` / `available_builders`) — 新 FHIR
   resource 追加のための AD-56 plug-in 面。builder は

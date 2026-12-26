@@ -171,6 +171,10 @@ Builder's call: apply the view in the CIF writer or just before it. Either way, 
   - Ids in the ledger that the new export no longer contains go to `fhir_r4/_deleted.ndjson`, one `{"resourceType": ..., "id": ...}` per line.
   - The ledger is then replaced.
 - The first run (with `--save-state`) writes the full output and creates the ledger.
+- **The ledger is per patient** (settled in step 4). It is one SQLite file of the state (`ledger.sqlite`), separate from the unit store: the units are written when the forward loop stops, the ledger only after the export. Its rows are `fhir(type, id, patient, digest)`, `records(key, patient, digest)` and `patients(patient, contribution)`, read and written row by row, with 32-byte digests.
+- **Exporting a subset** (settled in step 4). The finishing steps, the narrative pass and the CIF, CSV and FHIR writers take a set of patients and give them exactly the output of a full export. A subset is always whole patients. No finishing step reads another patient's records today (the maternal history of a newborn is in the baby's own birth record). The run's ledger replaces the rows of those patients in the previous ledger, in one transaction on a copy in `state.new/`, and only their resources and records can be reported as deleted.
+- **Resources of no patient.** `Organization`, `Location`, `Practitioner`, `PractitionerRole` and the facility's devices belong to no patient, whichever patient's record emitted them; their content does not depend on which one did. A subset run adds or updates them and never deletes them, because a patient it did not export may still refer to them. A full export (the default, and `--full-recompute`) deletes the ones nobody refers to any more. Every other resource belongs to the patient whose record emitted it.
+- **Cohort totals.** The cohort summary, the record and patient totals and the narrative manifest counts of a subset run are added up from the stored per-patient contributions. The delta carries `summary/cohort-summary.json`.
 - `manifest.json` gains `"incremental": {"base_end": ..., "end": ..., "new": n, "changed": n, "deleted": n}`.
 - The used-codes catalog is computed from the delta resources.
 - **CIF and CSV are incremental too** (maintainer's direction, 2026-12-24), at the granularity of a CIF record (one `structural/patients/<record key>.json` file, one care episode). A record can change after it was first written (a stay that was open at the previous end, a death, a status), so pure appending would leave stale rows; the delta therefore replaces whole records:
@@ -246,7 +250,7 @@ Both grow with population times history length, so a daily run at 1,000,000 peop
   - `hospital_state`, `dispatch_state`, the event queue, the ED sampler state and the counters.
 - **patient partitions**, loaded only when needed. One unit per patient holds:
   - the patient's profiles and records;
-  - the patient's FHIR, CIF and CSV ledger entries;
+  - the patient's FHIR, CIF and CSV ledger entries (kept in `ledger.sqlite`, keyed by patient; see 5.5);
   - the patient's rendered narrative documents.
 
   The units are stored in SQLite, one row per patient. References from a unit to objects in the core, such as a profile's `visit_ledger` shared with its person, are written as persistent references with `pickle`'s `persistent_id` and `persistent_load`, so identity survives across the split.
