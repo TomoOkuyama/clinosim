@@ -221,7 +221,7 @@ Individual files:
 - [`tests/unit/modules/physiology/test_derive_lab_values_hai.py`](../../../tests/unit/modules/physiology/test_derive_lab_values_hai.py)
   — lab-lift closed-form vs `derive_lab_values` parity.
 - [`tests/unit/modules/hai/test_forced_scenario_hai.py`](../../../tests/unit/modules/hai/test_forced_scenario_hai.py)
-  — `ForcedScenario.force_hai_event` deterministic injection.
+  — `ForcedScenario.force_hai_event` deterministic injection. A forced run whose stays record no infection of that type raises `ValueError` (no matching device placed in an ICU stay for two days or more).
 - [`tests/unit/codes/test_hai_codes_coverage.py`](../../../tests/unit/codes/test_hai_codes_coverage.py)
   — ICD / SNOMED coverage.
 - [`tests/integration/test_hai_susceptibility_chain.py`](../../../tests/integration/test_hai_susceptibility_chain.py)

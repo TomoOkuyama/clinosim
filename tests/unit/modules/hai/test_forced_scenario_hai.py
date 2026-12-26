@@ -412,7 +412,9 @@ def test_run_forced_auto_injects_force_hai_event_into_config(monkeypatch):
         },
     )
     config = SimulatorConfig(country="US", random_seed=42)
-    run_forced(scenario, config=config)
+    # This stay never reaches the ICU, so the run ends with the error of a forced infection no stay recorded.
+    with pytest.raises(ValueError, match="force_hai_event"):
+        run_forced(scenario, config=config)
 
     assert any(scenario in c for c in captured_configs), (
         "run_forced did not inject force_hai_event scenario into "
