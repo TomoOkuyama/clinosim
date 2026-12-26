@@ -150,6 +150,9 @@ codes:
   '92920':
     en: Coronary angioplasty (PCI) of one major artery
     ja: 経皮的冠動脈形成術（PCI）
+  '33533':
+    en: Coronary artery bypass graft using an arterial graft
+    ja: 冠動脈バイパス移植術（動脈グラフト使用）
   '33208':
     en: Dual-chamber pacemaker implantation
     ja: 恒久的ペースメーカー移植術（心房・心室リード）

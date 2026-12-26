@@ -66,13 +66,9 @@ def _run_cohort(
 class TestIssue939DispatchRates:
     """Baseline probability × severity multiplier hits its expected rate."""
 
-    def test_acute_mi_triggers_pci(self):
-        # Moderate severity: multiplier = 1.0, so ~85% base_prob is undiluted.
-        hits = _run_cohort("acute_mi", severity="moderate")
-        pci = hits.get("coronary_pci", 0)
-        # 500 draws @ p=0.85 → mean 425, sd sqrt(500*0.85*0.15) ≈ 8.
-        # ±3σ window keeps flakes rare while catching regressions to 0.
-        assert 400 <= pci <= 450, f"PCI hits {pci} outside [400,450]"
+    def test_acute_mi_stent_is_not_drawn_here(self):
+        # Issue #4699: revascularisation.yaml decides the stent and bypass of an acute MI stay.
+        assert "coronary_pci" not in _run_cohort("acute_mi", severity="moderate")
 
     def test_heart_failure_triggers_pacemaker(self):
         hits = _run_cohort("heart_failure_exacerbation", severity="moderate")
@@ -109,7 +105,6 @@ class TestIssue939CodesAndCatalog:
     @pytest.mark.parametrize(
         ("disease_id", "proc_type", "jp_code", "us_code"),
         [
-            ("acute_mi", "coronary_pci", "K546", "92920"),
             ("heart_failure_exacerbation", "pacemaker_implant", "K597", "33208"),
             ("hemorrhagic_stroke", "craniotomy_hematoma_evacuation", "K1643", "61313"),
             ("ileus", "ileus_tube_placement", "J034", "44500"),

@@ -35,7 +35,7 @@
 - 出血量と ASA クラスを記録するのは手術だけで、ほかの `ProcedureRecord` では未設定のまま。
 
 ### ベッドサイドとインターベンションの手技 (`generate_bedside_procedures`)
-`reference_data/procedure_rules.yaml` の規則 (`bedside_rules` は疾患 ID で照合。`isolated_rules` は PCI・ペースメーカー・開頭術・イレウス管・腸切除で、2 番目のループで抽出) が、候補の手技ごとに基準確率を与える。一致した規則の最大値に重症度 (重症 1.3、中等症 1.0、軽症 0.5、上限 1) を掛け、1 回抽出する。発生した手技は入院の `max(0.5, Exp(平均 6))` 時間後に置き、所要時間は正規分布 (カタログの `duration_minutes`、既定 30 分・SD 10・最低 10)。コード・名称・麻酔はカタログから、実施者はその encounter の主治医。その国のコードがない手技も記録するが、isolated のインターベンションはコードがなければ発生させない。
+`reference_data/procedure_rules.yaml` の規則 (`bedside_rules` は疾患 ID で照合。`isolated_rules` はペースメーカー・開頭術・イレウス管・腸切除で、2 番目のループで抽出。急性心筋梗塞のステント・バイパスはここではなく `revascularization.yaml` が決める) が、候補の手技ごとに基準確率を与える。一致した規則の最大値に重症度 (重症 1.3、中等症 1.0、軽症 0.5、上限 1) を掛け、1 回抽出する。発生した手技は入院の `max(0.5, Exp(平均 6))` 時間後に置き、所要時間は正規分布 (カタログの `duration_minutes`、既定 30 分・SD 10・最低 10)。コード・名称・麻酔はカタログから、実施者はその encounter の主治医。その国のコードがない手技も記録するが、isolated のインターベンションはコードがなければ発生させない。
 
 ### 気管挿管 (`build_intubation_procedure`)
 気道の閾値を越えたとき daily loop が作る。CPT 31500 / K コード J044、鎮静、カタログの平均所要時間、乱数は引かない。

@@ -84,6 +84,8 @@ class _Course(BaseModel):
 
     protocol: str
     participation: float = Field(ge=0, le=1)
+    participation_with_procedure: float | None = Field(default=None, ge=0, le=1)
+    procedure_types: list[str] = Field(default_factory=list)
 
 
 class RehabCoursesFile(BaseModel):
@@ -130,7 +132,9 @@ def _pick_band(bands: list[Any], rng: np.random.Generator) -> Any:
     return bands[-1]
 
 
-def course_days(rng: np.random.Generator, disease_id: str, discharge: date, country: str) -> list[date]:
+def course_days(
+    rng: np.random.Generator, disease_id: str, discharge: date, country: str, procedure_types: set[str] | None = None
+) -> list[date]:
     """The session days of the course after a stay of ``disease_id`` discharged
     on ``discharge``; empty when the patient does not take part. The first
     session is the first of the drawn weekday pattern on or after the drawn
@@ -138,7 +142,13 @@ def course_days(rng: np.random.Generator, disease_id: str, discharge: date, coun
     country's day limit of the course."""
     rules = _rules()
     course = rules.courses.get(disease_id)
-    if course is None or rng.random() >= course.participation:
+    if course is None:
+        return []
+    share = course.participation
+    # Issue #4699: a stay with one of the course's procedures attends more often.
+    if course.participation_with_procedure is not None and set(course.procedure_types) & (procedure_types or set()):
+        share = course.participation_with_procedure
+    if rng.random() >= share:
         return []
     spec = rules.protocols[course.protocol]
     delay_band = _pick_band(spec.start_delay_bands, rng)
@@ -190,7 +200,9 @@ def rehab_visit_events(record: Any, country: str, master_seed: int) -> list[Life
             encounter_type="outpatient",
             protocol_source=protocol,
         )
-        for day in course_days(rng, disease_id, enc.discharge_datetime.date(), country)
+        for day in course_days(
+            rng, disease_id, enc.discharge_datetime.date(), country, {p.procedure_type for p in record.procedures}
+        )
     ]
 
 

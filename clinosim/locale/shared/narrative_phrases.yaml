@@ -4502,6 +4502,21 @@ cardiac_report:
   cag_culprit_lcx:
     ja: "左回旋枝 #13 に 90% 狭窄を認め、責任病変と判断。他枝に有意狭窄なし。"
     en: "90% stenosis of the left circumflex artery (#13), the culprit lesion; no significant stenosis elsewhere."
+  cag_culprit_left_main:
+    ja: "左冠動脈主幹部 #5 に 90% 狭窄を認め、責任病変と判断。他枝に有意狭窄なし。"
+    en: "90% stenosis of the left main coronary artery (#5), the culprit lesion; no significant stenosis elsewhere."
+  cag_multivessel:
+    ja: "左前下行枝 #6 に 90%、左回旋枝 #13 に 90%、右冠動脈 #2 に 75% の狭窄を認める。"
+    en: "90% stenosis of the left anterior descending artery (#6), 90% of the left circumflex (#13) and 75% of the right coronary artery (#2)."
+  cag_impression_multivessel:
+    ja: "多枝病変、冠動脈バイパス術の適応。"
+    en: "Multivessel coronary disease; indication for coronary artery bypass grafting."
+  cag_medical:
+    ja: "末梢枝に高度狭窄を認める。主要冠動脈の近位部に有意狭窄なし。"
+    en: "Severe stenosis of a distal branch; no significant stenosis of the proximal main coronary arteries."
+  cag_impression_medical:
+    ja: "血行再建の適応なし、薬物治療を継続する方針。"
+    en: "No lesion for revascularisation; continue medical therapy."
   cag_impression_culprit:
     ja: "責任病変を同定、経皮的冠動脈インターベンションの適応。"
     en: "Culprit lesion identified; indication for percutaneous coronary intervention."

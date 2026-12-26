@@ -255,7 +255,7 @@ physiology/        └── modules: observation, order; lazy: longitudinal
 population/        └── modules: allergy, disease, encounter, immunization; lazy: identity, longitudinal, pediatric
                        L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, log, seeding, types; also: fired_counters
 procedure/         └── modules: disease, encounter; lazy: document, imaging
-                       L0: codes, countries, datafiles, locale, types; also: fired_counters
+                       L0: codes, countries, datafiles, determinism, locale, types; also: fired_counters
 prophylaxis/       └── modules: order; lazy: drug_safety, population, renal
                        L0: age_bands, codes, datafiles, locale, types; also: fired_counters
 renal/             └── modules: observation, order, procedure; lazy: drug_safety, physiology, population

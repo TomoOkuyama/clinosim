@@ -79,6 +79,14 @@ coronary_angiography:
     I21.2: lcx
     I21.4: lcx
     I21: lad
+  # The lesion named for the artery a stent procedure of the stay treated (keys: snomed-maps coronary_vessel).
+  # A stay with a stent reports that artery; a stay before a bypass reports multivessel disease, and a stay
+  # treated with drugs only reports no lesion to revascularise (Issue #4699).
+  lesion_by_vessel:
+    left_anterior_descending: lad
+    right_coronary_artery: rca
+    left_circumflex: lcx
+    left_main: left_main
 
 # Echocardiography (Issue #3451). A transthoracic echo of a stay whose disease
 # is listed here is read for the left-ventricular ejection fraction (LVEF) and

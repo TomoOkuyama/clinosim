@@ -94,6 +94,9 @@ sections:
   # myocardial infarction stay (procedure_rules.yaml: acute_mi), so the acute-myocardial-infarction line is the one the
   # record states.
   K546: [{code: "150374910"}]
+  # The master splits a bypass by the number of anastomoses and by the use of a heart-lung machine. clinosim records
+  # neither; the two-or-three-anastomosis line with the machine is the plain reading of a bypass, so it is the default.
+  K552: [{code: "150146010"}]
   # The master splits pacemaker implantation by the electrode (心筋電極 / 経静脈電極 / リードレス). clinosim records no
   # electrode; the transvenous electrode is the plain reading of a modern implantation, so it is the default line.
   K597: [{code: "150140210"}]

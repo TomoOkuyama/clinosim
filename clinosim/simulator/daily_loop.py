@@ -456,6 +456,8 @@ class _Stay:
     # Issue #4728: hospital-day offset (calendar days after the admission date) of the first post-operative
     # rehabilitation session of the stay; the stay ends on a later date. None for a stay with no rehabilitation.
     rehab_first_day: int | None = None
+    # Issue #4699: (hospital day, state impacts) of an operation decided at admission but done later (a bypass).
+    operation_impacts: tuple | None = None
     # The run's master seed: the outpatient dialysis session of the admission day
     # starts at a minute drawn from it (Issue #4662).
     master_seed: int = 0
@@ -616,6 +618,9 @@ def _advance_state(stay: _Stay, run: _Run, day: int) -> None:
     if stay.symptom_floor:
         apply_symptom_floor(run.state, stay.symptom_floor)
     apply_postoperative_pain(run.state, day, stay.surgery)
+    if stay.operation_impacts is not None and day == stay.operation_impacts[0]:
+        for var, delta in stay.operation_impacts[1].items():
+            apply_state_delta(run.state, var, delta)
     advance_holds(run.state, run.sustained)
     run.state_history.append(deepcopy(run.state))
 
@@ -2962,6 +2967,7 @@ def _run_daily_loop(
     population_death_date: date | None = None,
     alive_through_day: int | None = None,
     rehab_first_day: int | None = None,
+    operation_impacts: tuple | None = None,
     master_seed: int,
 ) -> DailyLoopResult:
     """Run the day-by-day simulation loop. Returns all generated data.
@@ -3005,6 +3011,7 @@ def _run_daily_loop(
         population_death_date=population_death_date,
         alive_through_day=alive_through_day,
         rehab_first_day=rehab_first_day,
+        operation_impacts=operation_impacts,
         master_seed=master_seed,
     )
     run = _Run(
