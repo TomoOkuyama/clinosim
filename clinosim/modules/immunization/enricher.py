@@ -896,10 +896,14 @@ def _sim_window_start(ctx) -> date | None:
         return None
     if len(seq) < 1:
         return None
-    # A month (``YYYY-MM``, which the engine accepts) starts on its first day.
     bound = str(seq[0])
     try:
-        return date.fromisoformat(f"{bound}-01" if len(bound) == 7 else bound[:10])
+        return date.fromisoformat(bound[:10])
+    except ValueError:
+        pass
+    try:
+        # A month, which the engine accepts too, starts on its first day.
+        return datetime.strptime(bound, "%Y-%m").date()
     except ValueError:
         return None
 
