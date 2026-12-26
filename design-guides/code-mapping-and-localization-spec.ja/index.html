@@ -5113,6 +5113,7 @@
 <li><strong>英語のエントリが欠けている</strong>のはデータのバグで、テストで検出する。英語以外のエントリが欠けている場合は英語にフォールバックする (規則 1)。
 5a. <strong>意図的に空のエントリは「欠落」ではない</strong>: 言語スロットが <code>""</code> で存在する場合 (例: 日本語の <code>list_sep.sentence_gap</code>。句点の後に空白を入れないため) は、その言語では <code>""</code> を返す。英語にフォールバックするのはスロットが無い (または文字列でない) 場合だけ。§4 の言語マップを読む解決関数はすべて <code>locale.localized</code> (空と欠落を区別したい呼び出し側は <code>localized_or_none</code>) で値を選ぶ。要求言語のスロットを真偽値で判定してはいけない。両方の場合を <code>tests/unit/locale/test_empty_phrase_3339.py</code> が固定する。</li>
 <li><strong>表にない自由文字列</strong>は英語のまま残す。自由文字列用の解決関数 (§4.3) は入力をそのまま返す。</li>
+<li><strong>FHIR 出力での測定値の保留理由と用量表記。</strong> 測定値やしきい値だけの保留理由 ("K 5.8 mmol/L"、"SBP &lt; 90") は表に項目がないため、FHIR アダプタが <code>measured_hold_reason(reason, country)</code> で言葉にし、用量の単位は <code>dose_text_notation(text, country)</code> でカルテ表記にする (<code>mcg</code> は <code>μg</code>、末尾の <code>.0</code> は付けない)。規則は言語ごとのデータとして <code>clinosim/modules/output/fhir_r4/reference_data/emitted-text-notation.yaml</code> に置き、規則のない言語は原文のまま。ガード: <code>tests/unit/output/test_adapter_low_gaps_4765.py</code>。</li>
 </ol>
 <h2 id="7-拡張の手順">7. 拡張の手順<a class="headerlink" href="#7-拡張の手順" title="Permanent link">&para;</a></h2>
 <h3 id="71-新しいコード体系権威">7.1 新しいコード体系・権威<a class="headerlink" href="#71-新しいコード体系権威" title="Permanent link">&para;</a></h3>
