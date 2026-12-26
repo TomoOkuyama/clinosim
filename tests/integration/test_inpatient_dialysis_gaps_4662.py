@@ -16,12 +16,14 @@ from clinosim.types.config import ForcedScenario, SimulatorConfig
 
 pytestmark = pytest.mark.integration
 
-# a seed whose JP stays include discharges on a schedule day after the session time
-_SEED = 2
+_SEED = 42
+# whether a stay ends on a schedule day after the session time depends on the drawn course, so the stays of
+# further seeds are added until the case is reached; every stay of every seed is checked
+_SEEDS = (42, 2, 1, 3)
 _LONGEST = timedelta(minutes=300)
 
 
-def _stays(monkeypatch: pytest.MonkeyPatch, country: str = "US"):
+def _stays(monkeypatch: pytest.MonkeyPatch, country: str = "US", seed: int = _SEED):
     def _mark(person, conditions, country_code):
         person.maintenance_dialysis = True
         return True
@@ -35,38 +37,41 @@ def _stays(monkeypatch: pytest.MonkeyPatch, country: str = "US"):
             force_alive_through_day=alive,
             count=3,
         )
-        yield from run_forced(scenario, SimulatorConfig(country=country, random_seed=_SEED)).patients
+        yield from run_forced(scenario, SimulatorConfig(country=country, random_seed=seed)).patients
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_every_schedule_day_of_the_span_has_exactly_one_session(monkeypatch, country) -> None:
     discharge_day_sessions = 0
-    for record in _stays(monkeypatch, country):
-        enc = record.encounters[0]
-        adm, dc = enc.admission_datetime, enc.discharge_datetime
-        pid = record.patient.patient_id
-        schedule = set(session_days(pid, adm.year)) | set(session_days(pid, dc.year))
-        sessions = [p for p in record.procedures if p.procedure_type == "dialysis_acute"]
-        by_day: dict = {}
-        for p in sessions:
-            by_day.setdefault(p.start_datetime.date(), []).append(p)
-            assert adm <= p.start_datetime < p.end_datetime <= dc
-        assert all(len(v) == 1 for k, v in by_day.items() if k in schedule)
-        day = adm.date()
-        while day <= dc.date():
-            if day in schedule:
-                start = outpatient_session_start(_SEED, pid, day)
-                if day == adm.date():
-                    replaced = adm <= start + _LONGEST
-                elif day == dc.date():
-                    replaced = dc > start
-                else:
-                    replaced = True
-                assert len(by_day.get(day, [])) == (1 if replaced else 0), (pid, day, adm, dc)
-                if day == dc.date() and replaced:
-                    discharge_day_sessions += 1
-                    assert by_day[day][0].end_datetime < dc
-            day += timedelta(days=1)
+    for seed in _SEEDS:
+        for record in _stays(monkeypatch, country, seed):
+            enc = record.encounters[0]
+            adm, dc = enc.admission_datetime, enc.discharge_datetime
+            pid = record.patient.patient_id
+            schedule = set(session_days(pid, adm.year)) | set(session_days(pid, dc.year))
+            sessions = [p for p in record.procedures if p.procedure_type == "dialysis_acute"]
+            by_day: dict = {}
+            for p in sessions:
+                by_day.setdefault(p.start_datetime.date(), []).append(p)
+                assert adm <= p.start_datetime < p.end_datetime <= dc
+            assert all(len(v) == 1 for k, v in by_day.items() if k in schedule)
+            day = adm.date()
+            while day <= dc.date():
+                if day in schedule:
+                    start = outpatient_session_start(seed, pid, day)
+                    if day == adm.date():
+                        replaced = adm <= start + _LONGEST
+                    elif day == dc.date():
+                        replaced = dc > start
+                    else:
+                        replaced = True
+                    assert len(by_day.get(day, [])) == (1 if replaced else 0), (pid, day, adm, dc)
+                    if day == dc.date() and replaced:
+                        discharge_day_sessions += 1
+                        assert by_day[day][0].end_datetime < dc
+                day += timedelta(days=1)
+        if discharge_day_sessions >= 3:
+            break
     assert discharge_day_sessions >= 3  # the stays do end on schedule days
 
 
