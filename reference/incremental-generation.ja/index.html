@@ -3967,8 +3967,9 @@
 <p>最初の実行は、すでに <code>HOME/state/</code> がある HOME を拒否します (「HOME already holds a saved state; choose another HOME」)。続けるには <code>--resume</code> を使います。</p>
 <h2 id="状態を使えるバージョン">状態を使えるバージョン<a class="headerlink" href="#状態を使えるバージョン" title="Permanent link">&para;</a></h2>
 <p>保存された状態は、それを書いた clinosim のバージョンとコミットでのみ有効です。チェックポイントが両方を記録しており、別のバージョンやコミットが書いた状態は、読まずに拒否されます。コミットを比較するのは、保存時と現在の両方でソースのコミットが分かる場合だけです。git なしでインストールした clinosim (たとえば wheel) はコミットを記録しないため、その場合はバージョンだけを比較します。</p>
+<p>保存される状態のレイアウトには独自の番号 (<code>checkpoint.json</code> の <code>schema</code>) があります。古いレイアウトの状態は、その旨のメッセージを出して拒否されます。新しい HOME に <code>--save-state</code> でやり直してください。</p>
 <h2 id="信頼について">信頼について<a class="headerlink" href="#信頼について" title="Permanent link">&para;</a></h2>
-<p>状態は pickle です。自分で作成した状態だけを読み込んでください。pickle は読み込み時にコードを実行しうるため、他人の状態は決して読み込まないでください。チェックポイントに記録された内容ハッシュを pickle の読み込み前に検査し、一致しない状態は拒否されます。</p>
+<p>状態は pickle です。自分で作成した状態だけを読み込んでください。pickle は読み込み時にコードを実行しうるため、他人の状態は決して読み込まないでください。チェックポイントに記録された内容ハッシュを pickle の読み込み前に検査し、一致しない状態は拒否されます。患者ストア (<code>patients.sqlite</code>) は患者ごとの保存単位それぞれにハッシュを持ち、チェックポイントはその索引のダイジェストを記録するため、壊れた単位は患者を名指しして拒否されます。</p>
 <p>このハッシュは整合性の確認 (壊れたファイルや途中までしかコピーされていないファイルの検出) であり、認証ではありません。<code>checkpoint.json</code> 自体には署名がないため、HOME に書き込める人は、状態ファイルとハッシュをまとめて差し替えられ、差し替えた状態も検査を通ります。守りになるのはハッシュではなく、HOME に書き込めるのが自分だけであることです。</p>
 <h2 id="オプションの併用">オプションの併用<a class="headerlink" href="#オプションの併用" title="Permanent link">&para;</a></h2>
 <p><code>--save-state</code> は <code>--cache-dir</code> と、<code>--resume</code> は <code>--save-state</code> や <code>--cache-dir</code> と併用できません。両方のオプション名を示すエラーで停止します。</p>
