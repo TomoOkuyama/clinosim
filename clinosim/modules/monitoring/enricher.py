@@ -44,6 +44,7 @@ from clinosim.codes.drugs import drug_display
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import language_slot, localized_field
 from clinosim.modules._shared import get_attr_or_key as _get
+from clinosim.modules.immunization.visits import VAX_ENCOUNTER_PREFIX
 from clinosim.modules.monitoring.mapping import load_monitoring_timing
 from clinosim.modules.observation.engine import (
     canonical_lab_name,
@@ -216,8 +217,15 @@ def _relate_egfr_on_the_day(record: Any, patient: Any, country: str, day_of: dat
 
 
 def _pick_target_encounter(record: Any) -> Any | None:
-    """Return the first outpatient encounter, else the first encounter, else None."""
-    encounters = _get(record, "encounters", []) or []
+    """Return the first outpatient encounter, else the first encounter, else None.
+
+    A synthesised vaccination visit draws no monitoring lab (Issue #5177): it is
+    the act of vaccinating, and which of them exist can depend on the end date."""
+    encounters = [
+        e
+        for e in _get(record, "encounters", []) or []
+        if not str(_get(e, "encounter_id", "") or "").startswith(VAX_ENCOUNTER_PREFIX)
+    ]
     if not encounters:
         return None
     for e in encounters:

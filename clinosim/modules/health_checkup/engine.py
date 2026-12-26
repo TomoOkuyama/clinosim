@@ -65,6 +65,7 @@ from clinosim.modules.health_checkup._checkup_thresholds import (
     SBP_PHYSIOLOGIC_MIN,
     SBP_VITALS_FALLBACK,
 )
+from clinosim.modules.immunization.visits import VAX_ENCOUNTER_PREFIX
 from clinosim.modules.observation.engine import get_lab_unit
 from clinosim.modules.physiology.engine import patient_lipid_panel
 from clinosim.next_change import report
@@ -516,9 +517,11 @@ def _profile_on(records: list[Any], day: date, person: Any) -> Any:
 
 def _admitted_on(record: Any) -> date | None:
     """The day of the visit the record is about (its first encounter), ``None``
-    without one. A visit a post-record step adds to a record (a vaccination) is
-    not counted: which of those exist can depend on the end date."""
+    without one. The record of a visit a post-record step adds (a vaccination)
+    is not counted: which of those exist can depend on the end date."""
     encounters = _o(record, "encounters", None) or []
+    if encounters and str(encounters[0].encounter_id).startswith(VAX_ENCOUNTER_PREFIX):
+        return None
     return encounters[0].admission_datetime.date() if encounters else None
 
 

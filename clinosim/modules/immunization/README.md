@@ -234,9 +234,22 @@ A dose still unbound and dated before the simulation window start
 unlinked. An in-window orphan gets a synthesised outpatient
 `ENC-VAX-*` encounter (department `primary_care`, admission diagnosis
 `Z23`, attending picked deterministically from the primary-care
-physician roster), hosted once per patient. When any `ENC-VAX-*`
-encounter exists, `document.engine.document_enricher` is re-invoked so
-those encounters get their document stubs.
+physician roster). Each such visit is a CIF record of its own, holding the
+visit, its vital signs and the doses the record carries, with the patient
+profile of the latest record dated up to the visit (Issue #5177). When any is
+added, `document.engine.document_enricher` is re-invoked so those visits get
+their document stubs.
+
+**A vaccination visit that gives nothing** (every due dose was given before
+it, so there is neither a dose nor a refusal to record) is left out of the
+output with its record (Issue #5185).
+
+**Which doses a record carries** (Issue #5177): those dated up to the record's
+own date (its first encounter's discharge, else admission) and those given at
+one of its encounters; every record also carries the doses dated before the
+simulation window. A dose given later therefore does not change an earlier
+record. The FHIR export writes each dose once (the resource id is derived from
+patient, vaccine and date); `immunizations.csv` has one row per record and dose.
 
 A synthesised `ENC-VAX-*` encounter lasts `duration_minutes` (15, `reference_data/vaccination_visit.yaml`; Issue #3656), so its pre-vaccination check and the dose fall inside its period; the FHIR builder gives a vital-sign set taken outside the primary encounter's period the record's other outpatient encounter whose period holds it (`ed_reattribution.vital_sign_encounter_id`). It starts at `start_hour` (10:00) of the dose date unless that overlaps another encounter of the patient: then it starts when that encounter ends (repeated), or, if that would end after `clinic_close_hour`, at the first free slot from `clinic_open_hour` (`vaccination_visit_start`, no RNG; Issue #4781).
 

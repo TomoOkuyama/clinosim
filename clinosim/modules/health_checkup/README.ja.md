@@ -87,6 +87,8 @@ tier 閾値 (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 ## 依存
 
 - `clinosim.modules._shared` — `get_attr_or_key`。
+- `clinosim.modules.immunization.visits` — `VAX_ENCOUNTER_PREFIX` (合成した予防接種受診の
+  レコードを見分ける)。
 - `clinosim.modules.health_checkup._checkup_thresholds` — value 導出
   pipeline が使う全 physiologic bound / 測定ノイズ SD / 解釈 cutoff
   / reference range / 年齢 tier (Issue #637 sweep、`engine.py` の

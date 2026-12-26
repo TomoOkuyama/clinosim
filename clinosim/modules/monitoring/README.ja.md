@@ -95,6 +95,8 @@ lab を visit の `visit_labs` に merge する。
 - `clinosim.locale.i18n` — `t`; `clinosim.locale.localized` —
   `language_slot`, `localized_field`。
 - `clinosim.modules._shared` — `get_attr_or_key`。
+- `clinosim.modules.immunization.visits` — `VAX_ENCOUNTER_PREFIX` (合成した予防接種受診の
+  レコードを見分ける)。
 - `clinosim.modules.observation.engine` — `canonical_lab_name`,
   `generate_lab_result`, `get_lab_unit`, `is_qualitative_test`,
   `determine_flag` (単一の lab-emission surface)。

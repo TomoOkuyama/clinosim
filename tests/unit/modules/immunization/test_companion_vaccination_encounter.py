@@ -141,14 +141,14 @@ def test_in_window_orphan_gets_companion_encounter(monkeypatch) -> None:
 
     enrich_immunizations(ctx)
 
-    rec = ctx.records[0]
-    assert len(rec.immunizations) == 1
-    imm = rec.immunizations[0]
+    # The companion visit is a record of its own (Issue #5177): the stay's record is not touched.
+    stay, visit = ctx.records
+    assert stay.encounters == [inp_enc] and stay.immunizations == []
+    [imm] = visit.immunizations
     assert imm.encounter_id.startswith("ENC-VAX-pt-x-")
-    # Companion encounter appended to rec.encounters.
-    synth = [e for e in rec.encounters if e.encounter_id.startswith("ENC-VAX-")]
-    assert len(synth) == 1
-    assert synth[0].encounter_id == imm.encounter_id
+    [synth] = visit.encounters
+    assert synth.encounter_id == imm.encounter_id
+    assert visit.clinical_diagnosis.admission_diagnosis_code == "Z23"
     assert imm.primary_source is True  # in-window: recorded from real (simulated) visit
 
 
