@@ -413,8 +413,8 @@ def get_daily_directive(
     """Get the StateChangeDirective for a given day and archetype.
 
     ``time_scale`` (``course_time_scale``, Issue #3931) runs the authored course that many times faster:
-    the trajectory is read at ``day * time_scale`` and each delta is multiplied by it, so the total change
-    is kept in a shorter course. 1.0 is the authored speed.
+    one day takes the authored changes of the next ``time_scale`` authored days (``_authored_change``), so
+    the total change is kept in a shorter course. 1.0 is the authored speed.
 
     Individual variation is applied through:
     1. Amplitude: immune_reactivity modulates inflammation swings
@@ -458,7 +458,7 @@ def get_daily_directive(
         if var_name in trajectory_data:
             traj = trajectory_data[var_name]
             int_traj = {int(k): v for k, v in traj.items()}
-            delta = _interpolate(int_traj, effective_day * time_scale) * time_scale
+            delta = _authored_change(int_traj, effective_day * time_scale, time_scale)
 
             # --- Amplitude modulation ---
             # Immune reactivity: high → bigger inflammation swings (both up and down)
@@ -718,6 +718,23 @@ def _apply_treatment_response(
     if day < acting_from:
         return delta
     return min(delta, rules.resolution_inflammation_delta * time_scale)
+
+
+def _authored_change(trajectory: dict[int, float], start: float, span: float) -> float:
+    """The change the authored course makes over ``span`` authored days from authored day ``start`` (Issue #5193).
+
+    The authored delta of day ``n`` (``_interpolate`` at ``n``) applies over ``[n, n + 1)``; this sums the part of
+    each day inside ``[start, start + span)``. Consecutive windows therefore add up to the authored total, so a
+    compressed course neither skips nor multiplies a day's change. A span of one day is ``_interpolate`` itself
+    (the trajectory is linear between its whole-numbered points)."""
+    if span == 1.0:
+        return _interpolate(trajectory, start)
+    total = 0.0
+    day, end = math.floor(start), start + span
+    while day < end:
+        total += _interpolate(trajectory, day) * (min(end, day + 1) - max(start, day))
+        day += 1
+    return total
 
 
 def _interpolate(trajectory: dict[int, float], day: int | float) -> float:

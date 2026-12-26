@@ -87,7 +87,7 @@
 
 ## 疾患と重症度ごとの経過の速さ (Issue #3931)
 
-`course_archetypes` の軌跡と日々の自然回復は、日本の在院日数 (`target_los.japan`) で記述されている。そこには、回復した患者を慣行で留める日が含まれる。患者が臨床的に安定するのは米国の目標在院日数のあたりである (米国の診療は安定した時点で退院させる)。そこで `reference_data/course_time_scale.yaml` が疾患と重症度ごとに、経過が記述より何倍速く進むかを持つ: `target_los.japan の平均 / target_los.us の平均` を `min_scale` / `max_scale` で挟んだ値。尺度はどの国でも同じ (テストが表をその比と等しく保つ)。`course_time_scale(disease_id, severity)` がそれを返し (なければ 1.0)、`get_daily_directive` は軌跡を `day * scale` で読んで各変化に尺度を掛け、`natural_recovery_directive` は炎症・体液量・症状軸の回復に尺度を掛ける。したがって経過の総変化は保たれ、期間だけが短くなる。貧血軸の骨髄の回復は拡縮しない。桁の目安: Halm ら、JAMA 1998;279:1452-7、市中肺炎の臨床的安定までの時間の中央値は 3 日 (最も寛容な定義) から 7 日 (最も保守的な定義)。
+`course_archetypes` の軌跡と日々の自然回復は、日本の在院日数 (`target_los.japan`) で記述されている。そこには、回復した患者を慣行で留める日が含まれる。患者が臨床的に安定するのは米国の目標在院日数のあたりである (米国の診療は安定した時点で退院させる)。そこで `reference_data/course_time_scale.yaml` が疾患と重症度ごとに、経過が記述より何倍速く進むかを持つ: `target_los.japan の平均 / target_los.us の平均` を `min_scale` / `max_scale` で挟んだ値。尺度はどの国でも同じ (テストが表をその比と等しく保つ)。`course_time_scale(disease_id, severity)` がそれを返し (なければ 1.0)、`get_daily_directive` は各日に `day * scale` から `scale` 日分の記述上の変化の合計を与え、`natural_recovery_directive` は炎症・体液量・症状軸の回復に尺度を掛ける。したがって経過の総変化は保たれ、期間だけが短くなる。貧血軸の骨髄の回復は拡縮しない。桁の目安: Halm ら、JAMA 1998;279:1452-7、市中肺炎の臨床的安定までの時間の中央値は 3 日 (最も寛容な定義) から 7 日 (最も保守的な定義)。
 
 国の診療慣行は別である。`locale/<cc>/care_practice.yaml` の `hold_stable_patient_to_sampled_target` (日本は true) は、臨床的に安定した患者を、その入院で抽出した目標在院日数まで留める。退院のゲート (発熱・灌流・昇圧薬の離脱・腎機能) は、どちらの国でも不安定な患者を留める。
 

@@ -19,8 +19,8 @@
 #
 # The scale is therefore calibrated once per disease and severity, and is the same in every country: it is
 # `target_los.japan mean / target_los.us mean` of the protocol (bounded by `min_scale` / `max_scale`, rounded to
-# two decimals; a test keeps the table equal to that ratio). Each daily trajectory delta is taken at the
-# compressed day and multiplied by the scale, so the total change over the course is kept and only its duration
+# two decimals; a test keeps the table equal to that ratio). Each simulated day takes the authored changes of the
+# next `scale` authored days, summed (Issue #5193), so the total change over the course is kept and only its duration
 # shortens; the marrow recovery of the anemia axis is not a course speed and is not scaled. A disease or severity
 # absent from the table runs at the authored speed.
 #
