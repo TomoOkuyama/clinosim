@@ -97,7 +97,7 @@ from clinosim.modules.document.narrative.renderers.section_builders.hpi import (
 | `clinosim/simulator/phases/_readmission.py` | `schedule_readmission`、`dispatch_readmission` |
 | `clinosim/simulator/phases/_ed_slot.py` | `EDSlotSampler`、`dispatch_ed_slot` |
 | `clinosim/simulator/phases/_forward_loop.py` | `ForwardContext`、`EventQueue`、`run_forward_loop` |
-| `clinosim/simulator/phases/_preoperative.py` | `preoperative_visit_day`、`elective_admission_day`、`dispatch_preoperative_visit` |
+| `clinosim/simulator/phases/_preoperative.py` | `preoperative_visit_day`、`booked_visit_day`、`hold_preoperative_visit`、`resulted_before_admission` |
 | `clinosim/simulator/phases/_wound_followup.py` | `WoundFollowup`、`schedule_wound_followup`、`dispatch_wound_followup` |
 
 phase はメインループの後に走るものではない。各 phase は

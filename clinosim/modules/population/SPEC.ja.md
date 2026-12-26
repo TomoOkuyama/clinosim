@@ -146,7 +146,7 @@ forward loop (`clinosim/simulator/phases/_forward_loop.py`) が以下の関数�
 
 ### 月ごとのイベント (`generate_monthly_events`)
 
-月の 15 日に人口に属している (`in_population_at`) 全員について、locale の `disease_incidence` の各項目で次を行う。
+月の 15 日に人口に属している (`in_population_at`) 全員について、locale の `disease_incidence` の各項目で次を行う。`event_type: elective_admission` (予定入院) の項目はここでは抽選しない。`generate_elective_bookings(registry, year, month, master_seed, country, ...)` が同じ手順を人・疾患・月ごとの専用 stream で抽選し、forward loop が 2 か月先に予約する。これにより、入院前の術前評価受診をその日になった時点で行える (Issue #5211)。
 
 1. 病院に無い入院病棟 (`requires_inpatient_ward`) を要する項目、または前提疾患 (`prerequisite_condition`、列挙されたコードのどれか 1 つ) を持たない人は飛ばす。
 2. 月間の率は `age_rate / 100000 / 12`。`age_rate` は、本人が下限年齢に達している最も高い `age_rates` の帯の値で、女性には `sex_ratio_female`、その月の `seasonal_modifiers`、本人が持つ各慢性疾患コードの `disease_risk_multipliers` を掛ける。

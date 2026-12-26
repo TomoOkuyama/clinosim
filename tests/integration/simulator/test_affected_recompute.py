@@ -30,13 +30,14 @@ from tests.support.outputs import apply_delta, assert_same_dataset, assert_same_
 # Compared byte for byte; the ledger and the checkpoint, which holds its hash, are compared by content.
 STATE_FILES = ("core.pkl.gz", "queue.pkl.gz", "patients.sqlite")
 FORMATS = ["--format", "fhir-r4", "csv"]
-# Daily ends around 1 January, a month, days with a stay open (US from 27 January, JP from 5 February), the Japanese
+# Daily ends around 1 January, a month, days with a stay open (US on 20 January), the Japanese
 # fiscal year end and ordinary days.
 ENDS = (
     "2024-12-30",
     "2024-12-31",
     "2025-01-01",
     "2025-01-02",
+    "2025-01-20",
     "2025-02-02",
     "2025-02-07",
     "2025-02-08",
@@ -95,6 +96,10 @@ def _checkpoint(state: Path, *unstable: str) -> dict:
     return checkpoint
 
 
+# a population whose series has a stay open at one of the end dates
+_POPULATION = {"US": 400, "JP": 150}
+
+
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_default_resume_equals_full_recompute_and_one_run(
     country: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -102,7 +107,7 @@ def test_default_resume_equals_full_recompute_and_one_run(
     home, other, dataset, long_dir = (tmp_path / n for n in ("H", "F", "dataset", "long"))
     if country == "JP":
         _with_checkups(monkeypatch)
-    _main(monkeypatch, *_options(country, 150), "--end", ENDS[0], "--save-state", str(home))
+    _main(monkeypatch, *_options(country, _POPULATION[country]), "--end", ENDS[0], "--save-state", str(home))
     shutil.copytree(home / "deltas" / ENDS[0], dataset)
     partial, open_stays = 0, _open_stays(dataset)
     for end in ENDS[1:]:
@@ -126,7 +131,7 @@ def test_default_resume_equals_full_recompute_and_one_run(
     assert partial >= 4, "the series must exercise resumes that leave patients out"
     assert open_stays, "the series must exercise a stay open at an end date"
 
-    _main(monkeypatch, *_options(country, 150), "--end", ENDS[-1], "-o", str(long_dir))
+    _main(monkeypatch, *_options(country, _POPULATION[country]), "--end", ENDS[-1], "-o", str(long_dir))
     assert_same_dataset(long_dir, dataset)
 
 

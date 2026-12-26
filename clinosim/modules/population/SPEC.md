@@ -145,7 +145,7 @@ The annual probability of a community death is `q = qx(age, sex) * SMR_i / mean(
 
 ### Monthly events (`generate_monthly_events`)
 
-For every person in the population on the 15th of the month (`in_population_at`), and for every entry of the locale `disease_incidence`:
+For every person in the population on the 15th of the month (`in_population_at`), and for every entry of the locale `disease_incidence`. An entry with `event_type: elective_admission` (a scheduled admission) is not drawn here: `generate_elective_bookings(registry, year, month, master_seed, country, ...)` draws it by the same steps on a stream of its own per person, disease and month, and the forward loop books it two months ahead, so that the pre-operative visit before it can be held on its own day (Issue #5211).
 
 1. skip the entry when it needs an inpatient ward the hospital lacks (`requires_inpatient_ward`) or a prerequisite condition (`prerequisite_condition`, any one of the listed codes) the person lacks;
 2. the monthly rate is `age_rate / 100000 / 12`, where `age_rate` is the value of the highest `age_rates` band whose lower age the person has reached, times `sex_ratio_female` for a woman, times the month's `seasonal_modifiers`, times the `disease_risk_multipliers` of each chronic code the person has;

@@ -115,19 +115,24 @@ def _pick_open_stay_day(cif: Path) -> date:
     )
 
 
+# a population with a day that meets the conditions of _pick_open_stay_day
+_OPEN_STAY_POPULATION = {"US": 600, "JP": 300}
+
+
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_end_inside_open_stay(
     country: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Saved on a day inside an open inpatient stay and a pregnancy (not a month end) and resumed equals one run."""
     long_dir, home, dataset = tmp_path / "long", tmp_path / "H", tmp_path / "dataset"
-    _run(monkeypatch, country, 300, "2025-01-01", "2025-09-30", long_dir)
+    population = _OPEN_STAY_POPULATION[country]
+    _run(monkeypatch, country, population, "2025-01-01", "2025-09-30", long_dir)
     day = _pick_open_stay_day(long_dir / "cif")
     with capsys.disabled():
         print(
             f"\n[{country}] first end {day}: inside an open inpatient stay, not a month end, inside a pregnancy period"
         )
-    _first_run(monkeypatch, country, 300, "2025-01-01", day.isoformat(), home, dataset)
+    _first_run(monkeypatch, country, population, "2025-01-01", day.isoformat(), home, dataset)
     _resume(monkeypatch, home, "2025-09-30", dataset)
     assert_same_dataset(long_dir, dataset)
 
