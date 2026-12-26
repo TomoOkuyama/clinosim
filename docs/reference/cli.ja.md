@@ -207,7 +207,9 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。
 | `OUTPUT_DIR` | **必須** | 実行の出力ディレクトリ |
 | `--server URL` | `--dry-run` 以外で必須 | FHIR ベース URL |
 | `--batch-size N` | 200 | Bundle あたりのリソース数 |
-| `--method transaction\|batch` | `transaction` | Bundle の種類 |
+| `--method transaction\|batch\|import` | `transaction` | Bundle の種類。`import` は Bulk Data `$import` を使う |
+| `--source-base-url URL` | `import` で必須 | サーバが `<type>.ndjson` を取得する URL |
+| `--import-timeout SEC` | 3600 | import ジョブを待つ秒数 |
 | `--header "Name: value"` | なし | 追加の HTTP ヘッダ。繰り返し指定可。値は表示しない |
 | `--bearer-token-env VAR` | なし | bearer トークンを保持する環境変数 |
 | `--types A,B` | 存在する全型 | ロードするリソース型 |

@@ -73,7 +73,9 @@ The command prints one line per resource type (sent, succeeded, failed, with the
 |---|---|---|
 | `--server URL` | required unless `--dry-run` | FHIR base URL |
 | `--batch-size N` | 200 | Resources per Bundle |
-| `--method transaction\|batch` | `transaction` | `transaction` is accepted or rejected as a whole; `batch` lets each entry succeed or fail on its own |
+| `--method transaction\|batch\|import` | `transaction` | `transaction` is accepted or rejected as a whole; `batch` lets each entry succeed or fail on its own; `import` uses the Bulk Data `$import` operation (see **Larger cohort** below) |
+| `--source-base-url URL` | required with `--method import` | URL under which the server fetches `<type>.ndjson` |
+| `--import-timeout SEC` | 3600 | Seconds to wait for the import job to finish |
 | `--header "Name: value"` | none | Extra HTTP header; repeatable |
 | `--bearer-token-env VAR` | none | Read a bearer token from the environment variable `VAR` (keeps it out of shell history) |
 | `--types A,B` | all present | Load only these resource types |
@@ -229,53 +231,29 @@ is loaded, all references resolve.
 
 **Larger cohort — `$import`:**
 
-Bulk Data `$import` reads the NDJSON files directly and keeps the `id`
-in each line, so references resolve the same way as with `PUT`. List
-one `input` per file; the example below shows two of them — generate the
-full list from `manifest.json` (for example
-`jq '[.output[] | {name: "input", part: [{name: "type", valueCode: .type}, {name: "url", valueUri: ("http://host.docker.internal:9000/" + .url)}]}]' jp-100/fhir_r4/manifest.json`).
+With the Bulk Data `$import` operation the server fetches the NDJSON files itself and keeps the `id` in each line, so references resolve the same way as with `PUT`. `clinosim load --method import` sends one kick-off that names a URL per resource type (`--source-base-url` plus `/<type>.ndjson`), polls the status URL the server returns, and prints the outcome per type. Nothing else is sent: no resource content leaves through this command.
+
+1\. Make the files reachable by the server. Serve the `fhir_r4/` folder over HTTP, or upload it to object storage, keeping the file names. HAPI FHIR refuses a file whose `Content-Type` is not NDJSON, JSON or plain text, and a plain `python3 -m http.server` sends `.ndjson` as `application/octet-stream`, so set the type (run this in a second terminal; it listens on all interfaces, so stop it after the load):
 
 ```bash
-# 1. Serve the NDJSON files over HTTP so the FHIR server can fetch them.
-#    (In production, use an object store like S3 with pre-signed URLs.)
-python3 -m http.server 9000 --directory jp-100/fhir_r4 &
-
-# 2. Kick off the import.
-curl -sSf -X POST \
-    -H 'Content-Type: application/fhir+json' \
-    -H 'Prefer: respond-async' \
-    -H 'X-Provenance: {"resourceType":"Provenance","recorded":"2026-07-12T00:00:00Z","reason":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/v3-ActReason","code":"HRESCH"}]}],"agent":[{"who":{"identifier":{"value":"clinosim-dataset-loader"}}}]}' \
-    "http://localhost:8080/fhir/\$import" \
-    --data '{
-      "resourceType": "Parameters",
-      "parameter": [
-        {"name": "inputFormat", "valueCode": "application/fhir+ndjson"},
-        {"name": "inputSource", "valueUri": "http://host.docker.internal:9000/"},
-        {"name": "storageDetail", "part": [
-          {"name": "type", "valueCode": "https"}
-        ]},
-        {"name": "input", "part": [
-          {"name": "type", "valueCode": "Patient"},
-          {"name": "url", "valueUri": "http://host.docker.internal:9000/Patient.ndjson"}
-        ]},
-        {"name": "input", "part": [
-          {"name": "type", "valueCode": "Encounter"},
-          {"name": "url", "valueUri": "http://host.docker.internal:9000/Encounter.ndjson"}
-        ]}
-      ]
-    }'
+cd jp-100/fhir_r4
+python3 -I -c "import http.server as h; h.SimpleHTTPRequestHandler.extensions_map['.ndjson'] = 'application/fhir+ndjson'; h.test(h.SimpleHTTPRequestHandler, port=9000)"
 ```
 
-The response `Content-Location` header points at a status endpoint you
-poll until the import completes:
+2\. Start the server with bulk import enabled (`hapi.fhir.bulk_import_enabled=true`, as in the `docker run` above) and run:
 
 ```bash
-STATUS_URL=$(curl -sSD - -X POST "..." | grep -i '^content-location:' | awk '{print $2}' | tr -d '\r')
-while true; do
-    curl -sSI "$STATUS_URL"    # 202 = in progress, 200 = complete, 4xx/5xx = failed
-    sleep 5
-done
+clinosim load jp-100 --server http://localhost:8080/fhir \
+    --method import --source-base-url http://host.docker.internal:9000
 ```
+
+`host.docker.internal` is how a server in a container reaches the machine that runs it. On Linux add `--add-host=host.docker.internal:host-gateway` to the `docker run` command.
+
+The command exits with 0 only when the job completed and the server reported every resource of every file as stored. It waits as long as `Retry-After` asks (HAPI FHIR asks for 120 seconds, so even a small cohort takes a few minutes) and stops waiting after `--import-timeout` seconds (default 3600); the job then goes on in the server, and the message names its status URL. `--header`, `--bearer-token-env`, `--types`, `--timeout`, `--max-retries` and `--dry-run` (which writes the kick-off `Parameters` instead of sending them) work as above; `--batch-size` and `--continue-on-error` have no effect. The status URL must have the same scheme, host and port as `--server`, so that your headers are never sent elsewhere.
+
+The URL given to `--source-base-url` takes no user name, password or query string, so a store that needs a signature in each file URL cannot be used this way.
+
+The kick-off parameters (`inputFormat`, and one `input` with `type` and `url` per file) and the status report are those of HAPI FHIR, checked against its 8.12.0 sources. Other servers may need different parameters or report the result differently; in that case the command reports a failure rather than guessing.
 
 ### 3. Verify
 
@@ -370,17 +348,16 @@ Fix: either
 - or preload the JP Core profile pack from
   <https://jpfhir.jp/fhir/core/> into the server's terminology store.
 
-### Import job stalls
+### Import job fails or does not finish
 
-Symptom: the poll on the status URL keeps returning `202 Accepted`
-without progress.
+Symptom: `clinosim load --method import` ends with an error from the job, or says that the job did not finish in time.
 
-Cause: the FHIR server can't reach the URLs in `input[].url` — usually
-because Docker's `host.docker.internal` isn't reachable from inside the
-container on Linux (works out of the box on macOS / Windows).
+Causes and fixes:
 
-Fix: on Linux, add `--add-host=host.docker.internal:host-gateway` to the
-`docker run` command that starts HAPI, then re-run the import.
+- `Received HTTP … from URL` or a connection error: the server cannot fetch the files. Check `--source-base-url` from where the server runs; in a Linux container `host.docker.internal` needs `--add-host=host.docker.internal:host-gateway`.
+- `Received content type … from URL`: the file server sends an unsupported `Content-Type`; serve `.ndjson` as `application/fhir+ndjson` as shown under **Larger cohort**.
+- The kick-off is rejected: bulk import is not enabled (`hapi.fhir.bulk_import_enabled=true`), or the server expects other parameters.
+- Not finished in time: raise `--import-timeout`, and look at the server log before starting a second job.
 
 ### Determinism check after ingestion
 
