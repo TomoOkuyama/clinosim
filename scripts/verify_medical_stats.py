@@ -49,6 +49,7 @@ The hospital-cohort ranges of chronic prevalence are targets of the generator's 
 from __future__ import annotations
 
 import json
+import math
 import sys
 from collections import Counter
 from datetime import date, datetime, timedelta
@@ -222,7 +223,8 @@ BENCH = {
         "depression_adult_prev_pct": (0.8, 3.5),  # Z159 mood disorders, see the note above
         "anxiety_adult_prev_pct": (1.0, 2.0),  # WMH Japan 12-month GAD 1.3% (Ishikawa 2016)
         "cancer_any_active_prev_pct": (5, 10),
-        "mi_incidence_per_1000_yr": (1, 3),  # lower than US
+        # mi_incidence has no fixed band: it is computed from the registry rates at the residents' ages
+        # (SHIGA_AMI_PER_100K below, Issue #5076) and set where ``b`` is built.
         "stroke_incidence_per_1000_yr": (2, 6),  # higher than US
         "pneumonia_hosp_per_1000_yr": (4, 12),
         "sepsis_incidence_per_1000_yr": (1, 4),
@@ -337,7 +339,6 @@ UNSOURCED_BANDS = {
         "cad_prev",
         "chf_prev",
         "cancer_any_prev",
-        "mi_incidence",
         "stroke_incidence",
         "pneumonia_incidence",
         "sepsis_incidence",
@@ -345,6 +346,44 @@ UNSOURCED_BANDS = {
         *_SHARE_ROWS,
     ),
 }
+
+# JP myocardial infarction (Issue #5076): Shiga Stroke and Heart Attack Registry (population-based, AMI by the
+# Universal Definition, Shiga prefecture 2014-2015), J Atheroscler Thromb 2023;30(10), Table 1, incidence per 100,000
+# person-years by age, both sexes (read at https://www.jstage.jst.go.jp/article/jat/30/10/30_63888/_html/-char/en).
+# The registry's totals hold type 3 infarctions (cardiac death before a biomarker could be obtained, 188 of 1,587),
+# which leave no admission to count, so their printed rate is taken off the total: 45-54 41.8 - 2.8, 55-64
+# 78.7 - 2.9, 65-74 121.9 - 8.7, 75-84 194.8 - 28.8, 85+ 271.9 - 71.8; 35-44 stays 10.1 (type 3 is under 5 cases
+# there) and under 35 is 0 (under 5 cases). The registry holds recurrent infarctions (about 10 % of the cases with a
+# known history) and left out duplicates of one case transferred between hospitals. One prefecture stands for Japan
+# (an assumption).
+SHIGA_AMI_PER_100K = ((35, 10.1), (45, 39.0), (55, 75.8), (65, 113.2), (75, 166.0), (85, 200.1))
+# ICD-10 I21 covers an infarction up to 4 weeks (28 days) from onset (WHO ICD-10 2019, note of I21): a further stay
+# coded I21/I22 that begins within these days of the admission of the same event is that event.
+MI_EPISODE_DAYS = 28
+
+
+def _shiga_ami_rate(age):
+    """Acute myocardial infarctions per 1000 person-years at this age, type 3 left out."""
+    rate = 0.0
+    for lower, value in SHIGA_AMI_PER_100K:
+        if age >= lower:
+            rate = value
+    return rate / 100
+
+
+def _poisson_range(mean):
+    """The case counts a Poisson variable of this mean falls between with probability about 0.95: the smallest
+    count whose cumulative probability reaches 0.025, and the smallest one that reaches 0.975."""
+    term = cum = math.exp(-mean)
+    k, low = 0, None
+    while cum < 0.975:
+        if low is None and cum >= 0.025:
+            low = k
+        k += 1
+        term *= mean / k
+        cum += term
+    return (k if low is None else low), k
+
 
 # CDC NAMCS 2019 web table 3 (office visits per 100 people per year by age): 15-24 155.5,
 # 25-44 198.9, 45-64 374.9, 65-74 661.8, 75+ 776.4.
@@ -451,6 +490,27 @@ def _person_years(x):
 
 PY_ALL = sum(_person_years(x) for x in patients.values())
 PY_ADULT = sum(_person_years(x) for x in patients.values() if x["age"] is not None and x["age"] >= ADULT_AGE)
+
+# JP myocardial infarction: the registry's rate at the residents' ages (the patients' ages without the simulated
+# population size), and the band the counting noise of that many cases allows.
+if COUNTRY == "JP":
+    if RES_PY:
+        _mi_expected = sum(_shiga_ami_rate(a) * s for a, s in RESIDENT_SHARES.items())
+        _mi_py = RES_PY
+    else:
+        _mi_py = PY_ALL
+        _mi_expected = (
+            sum(_shiga_ami_rate(x["age"]) * _person_years(x) for x in patients.values() if x["age"] is not None)
+            / _mi_py
+            if _mi_py
+            else 0.0
+        )
+    _mi_low, _mi_high = _poisson_range(_mi_expected * _mi_py / 1000)
+    # Rounded outwards to two decimals, so a count on the edge of the range stays inside it.
+    b["mi_incidence_per_1000_yr"] = (
+        math.floor(_mi_low / _mi_py * 100000) / 100 if _mi_py else 0.0,
+        math.ceil(_mi_high / _mi_py * 100000) / 100 if _mi_py else 0.0,
+    )
 
 # Median age on the window start date
 ages = sorted(x["age"] for x in patients.values() if x["age"] is not None)
@@ -633,9 +693,11 @@ amb_patient_days: set[tuple[str, str]] = (
 )  # (patient id, start date) of every AMB encounter, for the JP one-day rate
 enc_class_by_ref = {}  # "Encounter/<id>" -> class code
 principal_codes_by_stay: dict[str, list[str]] = {}  # "Encounter/<id>" -> codes of its discharge (principal) diagnosis
+stay_start_by_ref: dict[str, str] = {}  # "Encounter/<id>" -> first day of the encounter
 for e in read_nd(FHIR / "Encounter.ndjson"):
     cls = e.get("class", {}).get("code", "")
     enc_class[cls] += 1
+    stay_start_by_ref[f"Encounter/{e.get('id', '')}"] = (e.get("period", {}) or {}).get("start", "")[:10]
     enc_class_by_ref[f"Encounter/{e.get('id', '')}"] = cls
     total_enc += 1
     for _dx in e.get("diagnosis", []) or []:
@@ -807,6 +869,26 @@ if COUNTRY == "JP":
         _stay: _pid for _stay, _pid in acute_case_patient["pneumonia"].items() if _stay in _pn_principal
     }
 
+# JP myocardial infarction (Issue #5076): the registry counts infarctions that reached care, the recurrent ones too.
+# So the row counts the inpatient and emergency stays with an I21/I22 code (not an outpatient visit or a problem-list
+# entry that repeats the code), and counts the stays of one patient within MI_EPISODE_DAYS of an event's admission as
+# that event.
+mi_stays = len(acute_cases["mi"])
+if COUNTRY == "JP":
+    _mi_events: set[str] = set()
+    _event_start: dict[str, date] = {}  # patient id -> admission day of the patient's latest event
+    for _stay in sorted(
+        (s for s in acute_cases["mi"] if enc_class_by_ref.get(s) in ("IMP", "EMER") and stay_start_by_ref.get(s)),
+        key=lambda s: (stay_start_by_ref[s], s),
+    ):
+        _pid = acute_case_patient["mi"][_stay]
+        _day = date.fromisoformat(stay_start_by_ref[_stay])
+        if _pid not in _event_start or (_day - _event_start[_pid]).days > MI_EPISODE_DAYS:
+            _mi_events.add(_stay)
+            _event_start[_pid] = _day
+    acute_cases["mi"] = _mi_events
+    acute_case_patient["mi"] = {_stay: _pid for _stay, _pid in acute_case_patient["mi"].items() if _stay in _mi_events}
+
 # US trauma (Issue #5147): the survey behind the band (NHAMCS injury-related emergency department visits) counts
 # emergency-department visits, so the banded row counts the trauma stays that are emergency-department encounters.
 # Every trauma stay of any class (also the ambulatory and inpatient ones, which the survey does not count as
@@ -841,6 +923,13 @@ for name in ["mi", "stroke", "sepsis", "pneumonia", "trauma"]:
         band(f"{name}_incidence", per_1000_yr, lo, hi, "/1000/yr", hc_key=key)
         + f"  (cases n={n}, patients {patients_n}; {n / PY_ALL * 1000 if PY_ALL else 0:.2f} per patient-year)"
     )
+    if name == "mi" and COUNTRY == "JP":
+        print(
+            f"  [   ] {'mi_expected_shiga_registry':44s} = {_mi_expected:>8.2f}/1000/yr  "
+            f"(Shiga registry rates without type 3 MI at these ages; band = 95 % Poisson range of the expected "
+            f"{_mi_expected * _mi_py / 1000:.1f} cases; {mi_stays} encounters with an I21/I22 code, {n} events; "
+            "informational, no band)"
+        )
 for name in ["appendicitis", "cholecystitis"]:
     n = len(acute_cases[name])
     per_1000_yr = (n / EVENT_PY * 1000) if EVENT_PY else 0
