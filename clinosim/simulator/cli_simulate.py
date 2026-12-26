@@ -4,6 +4,7 @@ and its output pipeline (CIF, template narratives, format exports)."""
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import sys
@@ -16,6 +17,7 @@ from typing import Any
 from clinosim.codes.fetched import enforce_fetched_content
 from clinosim.codes.notices import NOTICE_FILENAME
 from clinosim.country_profile import country_profile
+from clinosim.next_change import NextChanges, collecting
 from clinosim.simulator.cli_common import (
     _print_summary,
     _run_exports,
@@ -24,6 +26,7 @@ from clinosim.simulator.cli_common import (
     seed_arg,
 )
 from clinosim.simulator.engine import run_beta, run_resume
+from clinosim.simulator.state.affected import REASONS, Affected, affected_patients
 from clinosim.simulator.state.checkpoint import StateError, read_checkpoint
 from clinosim.simulator.state.delta import (
     add_contributions,
@@ -43,7 +46,7 @@ from clinosim.simulator.state.home import (
     prepare_fresh,
     prepare_resume,
 )
-from clinosim.simulator.state.ledger import create_ledger, merge_ledger
+from clinosim.simulator.state.ledger import changed_patients, create_ledger, keep_next_changes, merge_ledger
 from clinosim.simulator.state.resume import ResumeSettings, resolve_resume
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.output import CIFDataset
@@ -202,6 +205,14 @@ def register(sub: argparse._SubParsersAction) -> None:
         "from the saved state; a given one that differs is refused. The outputs go to HOME/deltas/<end date>/ "
         "(or -o) and the saved state is replaced after they are written. Cannot be combined with --save-state "
         "or --cache-dir.",
+    )
+    gen.add_argument(
+        "--full-recompute",
+        action="store_true",
+        default=False,
+        help="With --resume: recompute the output of every patient instead of only the affected ones. The delta and "
+        "the saved state are the same; a patient whose output changed although it was not in the affected set is "
+        "reported.",
     )
     gen.add_argument(
         "--log-file",
@@ -372,6 +383,8 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
         parser.error("--resume cannot be combined with --save-state")
     if resume_arg is not None and getattr(args, "cache_dir", None):
         parser.error("--resume cannot be combined with --cache-dir")
+    if resume_arg is None and getattr(args, "full_recompute", False):
+        parser.error("--full-recompute needs --resume")
     if resume_arg is not None:
         _run_resume(args, parser, DatasetHome(Path(resume_arg)))
     else:
@@ -424,9 +437,6 @@ def _run_fresh(args: Any, parser: argparse.ArgumentParser, home: DatasetHome | N
             """Save the state the forward loop left into ``HOME/state.new``."""
             save_engine_state(forward, new_state_dir, formats=list(args.format))
 
-    dataset = run_beta(
-        config, hospital_config_path=hospital_ops, cache_dir=cache_dir_arg, on_forward_done=on_forward_done
-    )
     outputs: dict[str, Any] = {
         "output": args.output,
         "formats": args.format,
@@ -435,14 +445,20 @@ def _run_fresh(args: Any, parser: argparse.ArgumentParser, home: DatasetHome | N
         "config": config,
         "decision_arg": decision_arg,
     }
-    if home is None:
-        _write_outputs(dataset, **outputs)
-    else:
-        with create_ledger(home.new_state_dir) as ledger:
-            narrative = _write_outputs(dataset, **outputs, on_resource=ledger.own_resource)
+    # The output steps report the date at which each patient's output next changes, which a resume reads.
+    with collecting(end_date) as changes:
+        dataset = run_beta(
+            config, hospital_config_path=hospital_ops, cache_dir=cache_dir_arg, on_forward_done=on_forward_done
+        )
+        if home is None:
+            _write_outputs(dataset, **outputs)
+        else:
+            with create_ledger(home.new_state_dir) as ledger:
+                narrative = _write_outputs(dataset, **outputs, on_resource=ledger.own_resource)
+    if home is not None:
         ledger_from_output(Path(args.output), args.format, home.new_state_dir)
         patients = [r.patient.patient_id for r in dataset.patients]
-        add_contributions(Path(args.output), home.new_state_dir, patients, narrative)
+        add_contributions(Path(args.output), home.new_state_dir, patients, narrative, changes)
         add_ledger_to_state(home.new_state_dir)
         commit_state(home)  # only now, with every output written, does the new state replace the old
         print(f"  State saved: {home.state_dir}")
@@ -531,28 +547,55 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
 
     def on_forward_done(forward: Any) -> None:
         """Save the state the forward loop left into ``HOME/state.new``, with the extended end chain."""
-        save_engine_state(forward, new_state_dir, formats=settings.formats, end_chain=settings.end_chain)
-
-    try:
-        dataset = run_resume(
-            home.state_dir, settings.end, hospital_config_path=hospital_ops, on_forward_done=on_forward_done
-        )
-    except StateError as e:
-        parser.error(str(e))
-    work = Path(tempfile.mkdtemp(prefix=WORK_PREFIX, dir=home.root))
-    try:
-        export_delta(
-            dataset,
-            settings,
+        save_engine_state(
+            forward,
+            new_state_dir,
+            formats=settings.formats,
+            end_chain=settings.end_chain,
             previous=home.state_dir,
-            new_state=new_state_dir,
-            work=work,
-            output=Path(args.output),
-            decision_arg=decision_arg,
-            commit=lambda: commit_state(home),  # the new state replaces the old only once every output is written
         )
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
+
+    full = bool(getattr(args, "full_recompute", False))
+    selected: list[Affected] = []
+
+    def select_patients(forward: Any) -> Collection[str] | None:
+        """The patients to finish and export: the affected ones, or everyone with --full-recompute."""
+        records = {r.patient.patient_id for r in forward.ctx.patient_records}
+        affected = affected_patients(forward.touched, records, home.state_dir, settings.end)
+        selected.append(affected)
+        n = affected.total if full else len(affected.patients)
+        counts = ", ".join(f"{len(affected.reasons[r])} {r}" for r in REASONS)
+        print(f"  Recompute: {n} of {affected.total} patients (affected: {counts})", flush=True)
+        return None if full else affected.patients
+
+    with collecting(settings.end) as changes:
+        try:
+            dataset = run_resume(
+                home.state_dir,
+                settings.end,
+                hospital_config_path=hospital_ops,
+                on_forward_done=on_forward_done,
+                select_patients=select_patients,
+            )
+        except StateError as e:
+            parser.error(str(e))
+        work = Path(tempfile.mkdtemp(prefix=WORK_PREFIX, dir=home.root))
+        try:
+            export_delta(
+                dataset,
+                settings,
+                previous=home.state_dir,
+                new_state=new_state_dir,
+                work=work,
+                output=Path(args.output),
+                decision_arg=decision_arg,
+                patients=None if full else selected[0].patients,
+                affected=selected[0],
+                changes=changes,
+                commit=lambda: commit_state(home),  # the new state replaces the old only once every output is written
+            )
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
     print(f"  State saved: {home.state_dir}")
     _print_summary(dataset, args.output, whole_dataset=True)
 
@@ -567,6 +610,8 @@ def export_delta(
     output: Path,
     decision_arg: str | None = None,
     patients: Collection[str] | None = None,
+    affected: Affected | None = None,
+    changes: NextChanges | None = None,
     commit: Callable[[], None] | None = None,
 ) -> None:
     """Export a finished resume and write what differs from the run before into ``output``.
@@ -575,6 +620,10 @@ def export_delta(
     output of those patients is built in the empty directory ``work`` and compared with the ledger in ``previous``; the
     ledger of this run is written into ``new_state``, which already holds the saved state. ``commit`` runs after the
     delta has arrived in ``output``; if it fails the delta is taken back.
+
+    ``changes`` holds the next change dates reported while the records were finished and exported. ``affected`` is
+    recorded in the delta; when it is given and ``patients`` is ``None`` (a full recompute), patients that changed
+    outside it are reported.
     """
     with create_ledger(work) as ledger:
         narrative = _write_outputs(
@@ -587,13 +636,20 @@ def export_delta(
             decision_arg=decision_arg,
             on_resource=ledger.own_resource,
         )
-    add_contributions(work, work, [r.patient.patient_id for r in dataset.patients], narrative)
+    add_contributions(work, work, [r.patient.patient_id for r in dataset.patients], narrative, changes)
     staging = work / "delta"
     _write_delta(previous, work, staging, settings, patients)
+    missed: list[str] = []
+    if affected is not None and patients is None:
+        missed = sorted(changed_patients(previous, work) - affected.patients)
+        keep_next_changes(previous, work, affected.patients | set(missed))
     merge_ledger(previous, work, new_state, patients)
-    if patients is not None:  # the delta's own totals cover the exported patients only
-        write_cohort_totals(staging, new_state)
+    # The totals of the whole cohort, from the ledger: a subset's export counts only its own patients, and a full
+    # recompute writes them the same way so that both give the same files.
+    write_cohort_totals(staging, new_state)
     add_ledger_to_state(new_state)
+    if affected is not None:
+        _write_recompute_note(staging, affected, full=patients is None, missed=missed)
     moved: list[Path] = []
     try:
         _move_delta(staging, output, moved)  # only now, with every writer done, does the delta arrive
@@ -602,6 +658,31 @@ def export_delta(
     except BaseException:
         _remove_moved(moved)  # a retry must find the output free
         raise
+
+
+def _write_recompute_note(output: Path, affected: Affected, *, full: bool, missed: list[str]) -> None:
+    """Record in the delta how many patients were recomputed and why (``cif/recompute.json`` and, when there is one,
+    the FHIR manifest), and warn about patients a full recompute found outside the affected set."""
+    note: dict[str, Any] = {
+        "mode": "full" if full else "affected",
+        "recomputed": affected.total if full else len(affected.patients),
+        "total_patients": affected.total,
+        "affected": {reason: len(affected.reasons[reason]) for reason in REASONS},
+    }
+    if full:
+        note["changed_outside_affected"] = missed
+    (output / "cif" / "recompute.json").write_text(json.dumps(note, indent=2) + "\n", encoding="utf-8")
+    manifest_path = output / "fhir_r4" / "manifest.json"
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["incremental"]["recompute"] = note
+        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    if missed:
+        print(
+            f"clinosim: warning: {len(missed)} patients changed although they were not in the affected set "
+            f"(a resume without --full-recompute would have left them out): {', '.join(missed[:10])}",
+            file=sys.stderr,
+        )
 
 
 def _remove_moved(moved: list[Path]) -> None:

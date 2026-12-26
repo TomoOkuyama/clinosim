@@ -41,22 +41,39 @@ from clinosim.simulator.state.ledger import (
     check_ledger_readable,
 )
 from clinosim.simulator.state.resume import check_terminology
-from clinosim.simulator.state.store import capture_state, load_state, save_state
+from clinosim.simulator.state.store import capture_state, load_state, save_state, save_state_partial
 from clinosim.types.config import SimulatorConfig
 
 
 def save_engine_state(
-    forward: ForwardResult, directory: Path, *, formats: Sequence[str], end_chain: Sequence[str] = ()
+    forward: ForwardResult,
+    directory: Path,
+    *,
+    formats: Sequence[str],
+    end_chain: Sequence[str] = (),
+    previous: Path | None = None,
 ) -> Checkpoint:
     """Save the state the forward loop left, plus its checkpoint, into ``directory`` (new or empty).
 
     ``formats`` are the output formats the run writes and ``end_chain`` the end dates of earlier segments of the
-    same line of runs (empty for a first run). Returns the checkpoint that was written.
+    same line of runs (empty for a first run). With ``previous``, the state directory ``forward`` was restored from,
+    only the units of the patients the forward loop touched (``forward.touched``) are written again; the others are
+    copied. Returns the checkpoint that was written.
     """
     from clinosim.simulator._setup import _resolve_pop_size
 
     config = forward.config
-    result = save_state(capture_state(forward.ctx), directory)
+    state = capture_state(forward.ctx)
+    state.shared, state.source = forward.state_names, forward.state_source
+    if previous is None or forward.touched is None:
+        result = save_state(state, directory)
+    else:
+        units = {r.patient.patient_id for r in state.patient_records}
+        units.update(key[0] for key in state.patient_cache)
+        units.update(key[0] for key in state.visit_day_spans)
+        units.update(state.perinatal_emitted)
+        # A touched person without a unit is in the core only; a unit that lost all entries is refused by the save.
+        result = save_state_partial(state, previous, directory, forward.touched & units)
     checkpoint = Checkpoint(
         schema=CHECKPOINT_SCHEMA,
         clinosim_version=clinosim.__version__,
@@ -187,4 +204,6 @@ def restore_forward_result(
         hospital_scale=setup.hospital_scale,
         hospital_ops=setup.hospital_ops,
         roster=setup.roster,
+        state_names=state.shared,
+        state_source=state.source,
     )

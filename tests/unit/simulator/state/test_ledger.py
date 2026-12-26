@@ -40,7 +40,7 @@ def _ledger(directory: Path, fhir: list[tuple[str, str, str]], records: dict[str
             ledger.set_resource_digest(rtype, rid, DIGEST_A)
         for key, patient in records.items():
             ledger.set_record(key, patient, DIGEST_A)
-            ledger.set_contribution(patient, {"records": 1})
+            ledger.set_contribution(patient, {"records": 1}, "")
     return directory
 
 

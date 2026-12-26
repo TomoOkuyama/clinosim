@@ -15,6 +15,7 @@ from typing import Any
 from clinosim.modules.output.cif_reader import DEFAULT_NARRATIVE_VERSION
 from clinosim.modules.output.cohort_summary import patient_summaries, write_cohort_summary
 from clinosim.modules.output.fhir_r4.lib.used_codes import UsedCodesCatalog, catalog_path_for
+from clinosim.next_change import NextChanges
 from clinosim.simulator.state.ledger import (
     LEDGER_FILE,
     Ledger,
@@ -166,6 +167,17 @@ def _csv_tables(full_dir: Path) -> list[Path]:
     return sorted(p for p in csv_dir.glob("*.csv") if p.name != REPLACED_RECORDS_FILE)
 
 
+def _csv_headers(full_dir: Path) -> dict[str, list[str]]:
+    """The header of every CSV table of ``full_dir``, by table name."""
+    headers: dict[str, list[str]] = {}
+    for table in _csv_tables(full_dir):
+        with open(table, newline="", encoding="utf-8") as f:
+            header = next(csv.reader(f), None)
+        if header is not None:
+            headers[table.stem] = header
+    return headers
+
+
 def _csv_digests(full_dir: Path) -> dict[str, bytes]:
     """Per record key, a digest of its rows of every table; each table is streamed once."""
     hashers: dict[str, hashlib._Hash] = {}
@@ -233,10 +245,14 @@ def write_record_delta(
             raise ValueError(f"the delta output directory {out_dir / sub} is not empty")
     with open_ledger(previous) as before:
         old = before.record_digests(patients)
+        headers = before.csv_headers()
     now = record_hashes(full_dir, formats)
     with Ledger(Path(run) / LEDGER_FILE) as current:
         for key, (patient, digest) in now.items():
             current.set_record(key, patient, digest)
+        headers.update(_csv_headers(full_dir) if with_csv else {})
+        for name, header in headers.items():
+            current.set_csv_header(name, header)
     new_keys = sorted(k for k in now if k not in old)
     changed_keys = sorted(k for k in now if k in old and old[k] != now[k][1])
     deleted_keys = sorted(set(old) - set(now))
@@ -277,21 +293,21 @@ def write_record_delta(
     if with_csv:
         out_csv = out_dir / "csv"
         out_csv.mkdir(parents=True, exist_ok=True)
-        for table in _csv_tables(full_dir):
-            with (
-                open(table, newline="", encoding="utf-8") as table_in,
-                open(out_csv / table.name, "w", newline="", encoding="utf-8") as dst,
-            ):
-                reader = csv.reader(table_in)
+        # Every table the dataset has had, so the delta holds the same files however few patients were exported.
+        for name, header in sorted(headers.items()):
+            with open(out_csv / f"{name}.csv", "w", newline="", encoding="utf-8") as dst:
                 writer = csv.writer(dst)
-                header = next(reader, None)
-                if header is None:
-                    continue
                 writer.writerow(header)
-                idx = header.index("record_id") if "record_id" in header else None
-                for row in reader:
-                    if idx is not None and idx < len(row) and row[idx] in send:
-                        writer.writerow(row)
+                table = full_dir / "csv" / f"{name}.csv"
+                if not table.is_file():
+                    continue
+                with open(table, newline="", encoding="utf-8") as table_in:
+                    reader = csv.reader(table_in)
+                    next(reader, None)
+                    idx = header.index("record_id") if "record_id" in header else None
+                    for row in reader:
+                        if idx is not None and idx < len(row) and row[idx] in send:
+                            writer.writerow(row)
         with open(out_csv / REPLACED_RECORDS_FILE, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
             writer.writerow(["record_id"])
@@ -315,6 +331,8 @@ def ledger_from_output(output: Path, formats: Sequence[str], run: Path) -> None:
                             current.set_resource_digest(rtype, resource["id"], resource_hash(resource))
         for key, (patient, digest) in record_hashes(output, formats).items():
             current.set_record(key, patient, digest)
+        for name, header in _csv_headers(output).items():
+            current.set_csv_header(name, header)
 
 
 def add_contributions(
@@ -322,11 +340,14 @@ def add_contributions(
     run: Path,
     record_patients: Sequence[str],
     narrative: Mapping[str, Mapping[str, Any]],
+    changes: NextChanges | None = None,
 ) -> None:
     """Store in the ledger in ``run`` what each exported patient adds to the cohort summary and the run totals.
 
     ``record_patients`` is the patient id of every exported record and ``narrative`` the per-patient counts of the
-    narrative pass (``NarrativePass.patient_counts``).
+    narrative pass (``NarrativePass.patient_counts``). ``changes`` holds the next change dates reported while the run
+    was finished and exported; without it the ledger records that no date was collected, and the next resume recomputes
+    these patients.
     """
     cif = Path(full_dir) / "cif"
     country = str(json.loads((cif / "metadata.json").read_text(encoding="utf-8")).get("country") or "")
@@ -338,6 +359,10 @@ def add_contributions(
     with Ledger(Path(run) / LEDGER_FILE) as current:
         for patient in sorted(counts):
             documents = narrative.get(patient) or {}
+            next_change = None
+            if changes is not None:
+                day = changes.next_change_date(patient)
+                next_change = day.isoformat() if day else ""
             current.set_contribution(
                 patient,
                 {
@@ -347,6 +372,7 @@ def add_contributions(
                     "languages": sorted(documents.get("languages") or ()),
                     "document_encounters": len(documents.get("encounters") or ()),
                 },
+                next_change,
             )
 
 

@@ -1,0 +1,134 @@
+"""A resume of the affected patients alone equals a full recompute, and both equal one long run (Issue #5192).
+
+One saved run is resumed from end date to end date. Every step is run twice from the same state, by default and with
+``--full-recompute``: the delta and the saved state must be the same bytes, and the full recompute must find no patient
+that changed outside the affected set. The deltas applied in turn give the dataset of the long run.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+from clinosim.simulator import cli, cli_simulate
+from tests.support.outputs import apply_delta, assert_same_dataset, assert_same_outputs
+
+STATE_FILES = ("checkpoint.json", "core.pkl.gz", "queue.pkl.gz", "patients.sqlite", "ledger.sqlite")
+FORMATS = ["--format", "fhir-r4", "csv"]
+# Daily ends around 1 January, a month, days with a stay open (US from 27 January, JP from 5 February), the Japanese
+# fiscal year end and ordinary days.
+ENDS = (
+    "2024-12-30",
+    "2024-12-31",
+    "2025-01-01",
+    "2025-01-02",
+    "2025-02-02",
+    "2025-02-07",
+    "2025-02-08",
+    "2025-03-31",
+    "2025-04-01",
+    "2025-04-02",
+)
+
+
+def _main(monkeypatch: pytest.MonkeyPatch, *args: str) -> None:
+    """Run ``clinosim simulate`` in-process with ``args``."""
+    monkeypatch.setattr(sys, "argv", ["clinosim", "simulate", *args])
+    cli.main()
+
+
+def _options(country: str, population: int) -> list[str]:
+    return ["--country", country, "-p", str(population), "-s", "42", "--start", "2024-10-01", *FORMATS]
+
+
+def _take_note(delta: Path) -> dict:
+    """Remove the recompute note from a delta, which names the mode, and return it."""
+    note = json.loads((delta / "cif" / "recompute.json").read_text(encoding="utf-8"))
+    (delta / "cif" / "recompute.json").unlink()
+    manifest_path = delta / "fhir_r4" / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert manifest["incremental"].pop("recompute") == note
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return note
+
+
+def _open_stays(dataset: Path) -> int:
+    count = 0
+    for path in (dataset / "cif" / "structural" / "patients").glob("*.json"):
+        encounters = json.loads(path.read_text(encoding="utf-8")).get("encounters") or []
+        count += any(e["encounter_type"] == "inpatient" and not e.get("discharge_datetime") for e in encounters)
+    return count
+
+
+@pytest.mark.parametrize("country", ["US", "JP"])
+def test_default_resume_equals_full_recompute_and_one_run(
+    country: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home, other, dataset, long_dir = (tmp_path / n for n in ("H", "F", "dataset", "long"))
+    _main(monkeypatch, *_options(country, 150), "--end", ENDS[0], "--save-state", str(home))
+    shutil.copytree(home / "deltas" / ENDS[0], dataset)
+    partial, open_stays = 0, _open_stays(dataset)
+    for end in ENDS[1:]:
+        shutil.rmtree(other, ignore_errors=True)
+        shutil.copytree(home, other)
+        _main(monkeypatch, "--resume", str(home), "--end", end)
+        _main(monkeypatch, "--resume", str(other), "--end", end, "--full-recompute")
+        mine, full = home / "deltas" / end, other / "deltas" / end
+        note, full_note = _take_note(mine), _take_note(full)
+        assert full_note["changed_outside_affected"] == [], end
+        assert note["affected"] == full_note["affected"]
+        partial += note["recomputed"] < note["total_patients"]
+        for sub in ("cif", "csv", "fhir_r4"):
+            assert_same_outputs(mine, full, (sub,))
+        for name in STATE_FILES:
+            assert (home / "state" / name).read_bytes() == (other / "state" / name).read_bytes(), (end, name)
+        apply_delta(dataset, mine)
+        open_stays += _open_stays(dataset)
+    assert partial >= 4, "the series must exercise resumes that leave patients out"
+    assert open_stays, "the series must exercise a stay open at an end date"
+
+    _main(monkeypatch, *_options(country, 150), "--end", ENDS[-1], "-o", str(long_dir))
+    assert_same_dataset(long_dir, dataset)
+
+
+def test_leaving_one_affected_patient_out_is_detected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A resume whose affected set misses a patient differs from the long run, and --full-recompute names them."""
+    home, other, dataset, long_dir = (tmp_path / n for n in ("H", "F", "dataset", "long"))
+    options = _options("US", 150)
+    _main(monkeypatch, *options, "--end", "2025-01-31", "--save-state", str(home))
+    shutil.copytree(home / "deltas" / "2025-01-31", dataset)
+    shutil.copytree(home, other)
+
+    real = cli_simulate.affected_patients
+    dropped: list[str] = []
+
+    def without_one(*args, **kwargs):
+        affected = real(*args, **kwargs)
+        # A patient the forward loop changed: it has a new or modified record, so the output changes.
+        victim = sorted(affected.reasons["state_changed"])[0]
+        dropped.append(victim)
+        affected.reasons["state_changed"].discard(victim)
+        return affected
+
+    with monkeypatch.context() as patch:
+        patch.setattr(cli_simulate, "affected_patients", without_one)
+        _main(monkeypatch, "--resume", str(home), "--end", "2025-03-31")
+        _main(monkeypatch, "--resume", str(other), "--end", "2025-03-31", "--full-recompute")
+
+    full_note = _take_note(other / "deltas" / "2025-03-31")
+    assert full_note["changed_outside_affected"] == [dropped[1]]
+    apply_delta(dataset, home / "deltas" / "2025-03-31")
+    _main(monkeypatch, *options, "--end", "2025-03-31", "-o", str(long_dir))
+    with pytest.raises(AssertionError):
+        assert_same_dataset(long_dir, dataset)
+
+
+def test_full_recompute_needs_a_resume(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as refused:
+        _main(monkeypatch, "--full-recompute")
+    assert refused.value.code == 2
+    assert "--full-recompute needs --resume" in capsys.readouterr().err
