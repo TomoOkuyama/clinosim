@@ -38,6 +38,7 @@ import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from itertools import islice
 from typing import TYPE_CHECKING, Any
 
 from clinosim import log as sim_log
@@ -165,6 +166,18 @@ def _person_of(item: QueuedEvent) -> str:
     return str(payload.person_id)
 
 
+def _not_yet_enrolled(persons: dict[str, Any], known_persons: set[str]) -> list[str]:
+    """The persons added since the last call (newborns), in the order they were added (Issue #5156).
+
+    This is asked after every event, so it must not walk the population: ``persons`` only ever gains entries, at its
+    end, and ``known_persons`` holds only ids of ``persons``, so the new ones are the last ``len - len`` keys.
+    """
+    added = len(persons) - len(known_persons)
+    if not added:
+        return []
+    return list(islice(reversed(persons), added))[::-1]
+
+
 def _month_last_day(year: int, month: int) -> date:
     import calendar
 
@@ -222,8 +235,7 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
                 queue.push(re_event.timestamp, "readmission", re_event)
 
     def enroll_new_persons(year: int) -> None:
-        new_ids = [pid for pid in ctx.population.persons if pid not in known_persons]
-        for pid in new_ids:
+        for pid in _not_yet_enrolled(ctx.population.persons, known_persons):
             known_persons.add(pid)
             newborn_events = newborn_calendar_events(ctx.population.persons[pid], year, ctx)
             for day, ev, visit_day in clinic_visit_events(newborn_events, ctx.config.country):
