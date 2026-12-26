@@ -263,17 +263,11 @@ Both grow with population times history length, so a daily run at 1,000,000 peop
 
 **Affected patients.** A daily run recomputes post-loop passes, narrative and export only for affected patients. A patient is affected when:
 1. the patient got a new record in the run, or
-2. the patient's output can change because time moved on. Each patient unit stores a **next change date**: the earliest date at which the patient's view would change without any new event. A min-heap index in the core lists patients by that date. The date is the minimum over:
-   - the planned discharge of an open stay;
-   - the end of a Coverage period;
-   - a prescription closure by supply;
-   - a scheduled Goal date;
-   - a hidden death date;
-   - an immunization due date;
-   - the next scheduled visit (for the "next visit" sentence);
-   - any other date the output view reads.
-   
-   A builder who finds another date-dependent view adds it here. The equivalence test finds the ones missed.
+2. the patient's output can change because time moved on. Each patient unit stores a **next change date**: the earliest end date on which the patient's output would differ without any new or modified record. A min-heap index in the core lists patients by that date.
+   - The dates are not kept as a list. Each place that hides or changes something because of the end date reports the date itself (`clinosim/next_change.py`, `report(patient_id, when)`): the output view and the HAI cut, the death sync, the immunization and checkup enrichers, the CIF writer's baby anthropometry, the FHIR gates and reconcilers, Coverage status, prescription closure by supply, pharmacy fills and Provenance times. A new date-dependent view reports in the same place it hides.
+   - A date that is too early only costs a recompute; a date that is too late leaves the output stale. A value that moves with every end date (a running procedure, a collection held at the end date) reports the next day.
+   - The oracle `tests/integration/simulator/test_next_change_oracle.py` (`tests/support/next_change_oracle.py`) resumes one run day by day, recomputes everything and fails when a patient's output changed with no new or modified record before its reported date.
+   - The next-change date covers time passing only. A record that is changed without being new (a disease merged into a running stay, a companion record's `partOf` rewritten, a value shared with the person such as the end of a pregnancy period) is marked by the step that changes it.
 3. a patient linked to the patient was affected, where a post-loop pass reads the other patient's records. An example is family history reading the mother's conditions for a newborn. Links are declared next to the pass that reads them.
 
 The equivalence test (section 8) is the guard that the affected set is never too small. A patient whose output changed but was not recomputed makes the resumed data differ from the long run.
