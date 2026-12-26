@@ -4514,9 +4514,19 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 <td>Bundle あたりのリソース数</td>
 </tr>
 <tr>
-<td><code>--method transaction\|batch</code></td>
+<td><code>--method transaction\|batch\|import</code></td>
 <td><code>transaction</code></td>
-<td>Bundle の種類</td>
+<td>Bundle の種類。<code>import</code> は Bulk Data <code>$import</code> を使う</td>
+</tr>
+<tr>
+<td><code>--source-base-url URL</code></td>
+<td><code>import</code> で必須</td>
+<td>サーバが <code>&lt;type&gt;.ndjson</code> を取得する URL</td>
+</tr>
+<tr>
+<td><code>--import-timeout SEC</code></td>
+<td>3600</td>
+<td>import ジョブを待つ秒数</td>
 </tr>
 <tr>
 <td><code>--header "Name: value"</code></td>

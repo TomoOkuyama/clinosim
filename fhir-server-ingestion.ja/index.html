@@ -3911,10 +3911,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#import-job-が-stall" class="md-nav__link">
+  <a href="#import-job-が失敗する終わらない" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Import job が stall
+        Import job が失敗する・終わらない
       
     </span>
   </a>
@@ -4048,9 +4048,19 @@ US コホートには <code>Goal.ndjson</code> と <code>CarePlan.ndjson</code> 
 <td>Bundle あたりのリソース数</td>
 </tr>
 <tr>
-<td><code>--method transaction\|batch</code></td>
+<td><code>--method transaction\|batch\|import</code></td>
 <td><code>transaction</code></td>
-<td><code>transaction</code> は Bundle 全体で受理・拒否され、<code>batch</code> は各エントリが個別に成否を持つ</td>
+<td><code>transaction</code> は Bundle 全体で受理・拒否され、<code>batch</code> は各エントリが個別に成否を持つ。<code>import</code> は Bulk Data <code>$import</code> オペレーション (下の <strong>大規模コホート</strong> 参照)</td>
+</tr>
+<tr>
+<td><code>--source-base-url URL</code></td>
+<td><code>--method import</code> で必須</td>
+<td>サーバが <code>&lt;type&gt;.ndjson</code> を取得する URL</td>
+</tr>
+<tr>
+<td><code>--import-timeout SEC</code></td>
+<td>3600</td>
+<td>import ジョブの完了を待つ秒数</td>
 </tr>
 <tr>
 <td><code>--header "Name: value"</code></td>
@@ -4203,48 +4213,19 @@ Bundle を送る標準の方法であり、内部の <code>PUT</code> エント�
 時 reference チェックを無効にしてください。全ファイルのロードが終わ
 れば、すべての reference が解決します。</p>
 <p><strong>大規模コホート — <code>$import</code>:</strong></p>
-<p>Bulk Data <code>$import</code> は NDJSON ファイルを直接読み込み、各行の <code>id</code> を
-保持するため、<code>PUT</code> と同じく reference が解決します。<code>input</code> はファ
-イルごとに 1 つ並べます。下の例はそのうち 2 つだけを示しています —
-全リストは <code>manifest.json</code> から生成してください (例:
-<code>jq '[.output[] | {name: "input", part: [{name: "type", valueCode: .type}, {name: "url", valueUri: ("http://host.docker.internal:9000/" + .url)}]}]' jp-100/fhir_r4/manifest.json</code>)。</p>
-<div class="highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># 1. FHIR サーバが取得できるように NDJSON ファイルを HTTP で serve。</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1">#    (本番では pre-signed URL 付きの S3 等のオブジェクトストアを使用。)</span>
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>python3<span class="w"> </span>-m<span class="w"> </span>http.server<span class="w"> </span><span class="m">9000</span><span class="w"> </span>--directory<span class="w"> </span>jp-100/fhir_r4<span class="w"> </span><span class="p">&amp;</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># 2. import を kick off。</span>
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>curl<span class="w"> </span>-sSf<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/fhir+json'</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span>-H<span class="w"> </span><span class="s1">'Prefer: respond-async'</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span>-H<span class="w"> </span><span class="s1">'X-Provenance: {"resourceType":"Provenance","recorded":"2026-07-12T00:00:00Z","reason":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/v3-ActReason","code":"HRESCH"}]}],"agent":[{"who":{"identifier":{"value":"clinosim-dataset-loader"}}}]}'</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">    </span><span class="s2">"http://localhost:8080/fhir/\$import"</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">    </span>--data<span class="w"> </span><span class="s1">'{</span>
-</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="s1">      "resourceType": "Parameters",</span>
-</span><span id="__span-9-13"><a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="s1">      "parameter": [</span>
-</span><span id="__span-9-14"><a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="s1">        {"name": "inputFormat", "valueCode": "application/fhir+ndjson"},</span>
-</span><span id="__span-9-15"><a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="s1">        {"name": "inputSource", "valueUri": "http://host.docker.internal:9000/"},</span>
-</span><span id="__span-9-16"><a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="s1">        {"name": "storageDetail", "part": [</span>
-</span><span id="__span-9-17"><a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="s1">          {"name": "type", "valueCode": "https"}</span>
-</span><span id="__span-9-18"><a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="s1">        ]},</span>
-</span><span id="__span-9-19"><a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="s1">        {"name": "input", "part": [</span>
-</span><span id="__span-9-20"><a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a><span class="s1">          {"name": "type", "valueCode": "Patient"},</span>
-</span><span id="__span-9-21"><a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="s1">          {"name": "url", "valueUri": "http://host.docker.internal:9000/Patient.ndjson"}</span>
-</span><span id="__span-9-22"><a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a><span class="s1">        ]},</span>
-</span><span id="__span-9-23"><a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a><span class="s1">        {"name": "input", "part": [</span>
-</span><span id="__span-9-24"><a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a><span class="s1">          {"name": "type", "valueCode": "Encounter"},</span>
-</span><span id="__span-9-25"><a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a><span class="s1">          {"name": "url", "valueUri": "http://host.docker.internal:9000/Encounter.ndjson"}</span>
-</span><span id="__span-9-26"><a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a><span class="s1">        ]}</span>
-</span><span id="__span-9-27"><a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a><span class="s1">      ]</span>
-</span><span id="__span-9-28"><a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a><span class="s1">    }'</span>
+<p>Bulk Data <code>$import</code> では、サーバ自身が NDJSON ファイルを取得し、各行の <code>id</code> を保持するため、<code>PUT</code> と同じく reference が解決します。<code>clinosim load --method import</code> は、リソース型ごとの URL (<code>--source-base-url</code> に <code>/&lt;type&gt;.ndjson</code> を付けたもの) を並べた kick-off を 1 回送り、サーバが返す status URL をポーリングして、型ごとの結果を表示します。送るのはこれだけで、リソースの内容はこのコマンドからは送られません。</p>
+<p>1. サーバがファイルを取得できるようにします。<code>fhir_r4/</code> フォルダを HTTP で serve するか、ファイル名を変えずにオブジェクトストレージへアップロードします。HAPI FHIR は <code>Content-Type</code> が NDJSON・JSON・プレーンテキストのいずれでもないファイルを拒否します。素の <code>python3 -m http.server</code> は <code>.ndjson</code> を <code>application/octet-stream</code> で返すため、型を指定してください (別のターミナルで実行します。全インターフェースで待ち受けるので、ロード後に停止してください)。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">cd</span><span class="w"> </span>jp-100/fhir_r4
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>python3<span class="w"> </span>-I<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import http.server as h; h.SimpleHTTPRequestHandler.extensions_map['.ndjson'] = 'application/fhir+ndjson'; h.test(h.SimpleHTTPRequestHandler, port=9000)"</span>
 </span></code></pre></div>
-<p>レスポンスの <code>Content-Location</code> ヘッダが import 完了までポーリング
-する status エンドポイントを指す:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nv">STATUS_URL</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sSD<span class="w"> </span>-<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"..."</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s1">'^content-location:'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'\r'</span><span class="k">)</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="k">while</span><span class="w"> </span>true<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span>curl<span class="w"> </span>-sSI<span class="w"> </span><span class="s2">"</span><span class="nv">$STATUS_URL</span><span class="s2">"</span><span class="w">    </span><span class="c1"># 202 = 進行中、200 = 完了、4xx/5xx = 失敗</span>
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span>sleep<span class="w"> </span><span class="m">5</span>
-</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="k">done</span>
+<p>2. bulk import を有効にしてサーバを起動し (<code>hapi.fhir.bulk_import_enabled=true</code>。上の <code>docker run</code> のとおり)、次を実行します。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>clinosim<span class="w"> </span>load<span class="w"> </span>jp-100<span class="w"> </span>--server<span class="w"> </span>http://localhost:8080/fhir<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">    </span>--method<span class="w"> </span>import<span class="w"> </span>--source-base-url<span class="w"> </span>http://host.docker.internal:9000
 </span></code></pre></div>
+<p><code>host.docker.internal</code> は、コンテナ内のサーバがホストマシンに接続するための名前です。Linux では <code>docker run</code> に <code>--add-host=host.docker.internal:host-gateway</code> を追加してください。</p>
+<p>ジョブが完了し、全ファイルの全リソースが保存されたとサーバが報告した場合にだけ、終了コード 0 で終わります。<code>Retry-After</code> が指定する時間は待ちます (HAPI FHIR は 120 秒を指定するため、小さなコホートでも数分かかります)。<code>--import-timeout</code> 秒 (既定 3600) を過ぎると待つのをやめます。この場合もジョブはサーバ上で続き、メッセージに status URL が表示されます。<code>--header</code>、<code>--bearer-token-env</code>、<code>--types</code>、<code>--timeout</code>、<code>--max-retries</code>、<code>--dry-run</code> (送信せず kick-off の <code>Parameters</code> を書き出します) は上と同じように使えます。<code>--batch-size</code> と <code>--continue-on-error</code> は効果がありません。ヘッダが別の宛先に送られないよう、status URL の scheme・host・port は <code>--server</code> と一致している必要があります。</p>
+<p><code>--source-base-url</code> の URL には、ユーザ名・パスワード・クエリ文字列を含められません。そのため、ファイル URL ごとに署名を必要とするストレージはこの方法では使えません。</p>
+<p>kick-off のパラメータ (<code>inputFormat</code> と、ファイルごとの <code>type</code> と <code>url</code> を持つ <code>input</code>) と status の報告形式は HAPI FHIR のもので、8.12.0 のソースで確認しています。他のサーバは異なるパラメータを必要としたり、結果を別の形式で返したりする可能性があります。その場合、コマンドは推測せずに失敗として報告します。</p>
 <h3 id="3-検証">3. 検証<a class="headerlink" href="#3-検証" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nv">BASE</span><span class="o">=</span>http://localhost:8080/fhir
 </span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
@@ -4321,14 +4302,15 @@ http://jpfhir.jp/fhir/core/StructureDefinition/JP_Patient</code>。</p>
 <li>または <a href="https://jpfhir.jp/fhir/core/">https://jpfhir.jp/fhir/core/</a> から JP Core プロファイル
   パックをサーバの terminology store にプリロード。</li>
 </ul>
-<h3 id="import-job-が-stall">Import job が stall<a class="headerlink" href="#import-job-が-stall" title="Permanent link">&para;</a></h3>
-<p>症状: status URL のポーリングが進捗なしに <code>202 Accepted</code> を返し続ける。</p>
-<p>原因: FHIR サーバが <code>input[].url</code> の URL に到達できない — 通常、
-Linux 上のコンテナ内から Docker の <code>host.docker.internal</code> が到達
-不能なため (macOS / Windows では初期状態で動作)。</p>
-<p>修正: Linux では HAPI を起動する <code>docker run</code> コマンドに
-<code>--add-host=host.docker.internal:host-gateway</code> を追加し、import を
-再実行。</p>
+<h3 id="import-job-が失敗する終わらない">Import job が失敗する・終わらない<a class="headerlink" href="#import-job-が失敗する終わらない" title="Permanent link">&para;</a></h3>
+<p>症状: <code>clinosim load --method import</code> がジョブのエラーで終わる、または時間内にジョブが終わらなかったと表示する。</p>
+<p>原因と対処:</p>
+<ul>
+<li><code>Received HTTP … from URL</code> や接続エラー: サーバがファイルを取得できていません。サーバが動く場所から <code>--source-base-url</code> を確認してください。Linux のコンテナで <code>host.docker.internal</code> を使うには <code>--add-host=host.docker.internal:host-gateway</code> が必要です。</li>
+<li><code>Received content type … from URL</code>: ファイルサーバが未対応の <code>Content-Type</code> を返しています。<strong>大規模コホート</strong> の手順のように、<code>.ndjson</code> を <code>application/fhir+ndjson</code> で返してください。</li>
+<li>kick-off が拒否される: bulk import が有効でない (<code>hapi.fhir.bulk_import_enabled=true</code>) か、サーバが別のパラメータを要求しています。</li>
+<li>時間内に終わらない: <code>--import-timeout</code> を増やし、2 つ目のジョブを始める前にサーバのログを確認してください。</li>
+</ul>
 <h3 id="ingestion-後の決定性チェック">Ingestion 後の決定性チェック<a class="headerlink" href="#ingestion-後の決定性チェック" title="Permanent link">&para;</a></h3>
 <p>ingest したコホートがソースの tarball とバイト単位で一致 (round
 trip) することを検証したい場合、エクスポートして diff:</p>

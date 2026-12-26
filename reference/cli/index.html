@@ -4783,9 +4783,19 @@ day-N vs day-M append). Runs on already-exported FHIR directories.</p>
 <td>Resources per Bundle</td>
 </tr>
 <tr>
-<td><code>--method transaction\|batch</code></td>
+<td><code>--method transaction\|batch\|import</code></td>
 <td><code>transaction</code></td>
-<td>Bundle type</td>
+<td>Bundle type; <code>import</code> uses Bulk Data <code>$import</code></td>
+</tr>
+<tr>
+<td><code>--source-base-url URL</code></td>
+<td>required with <code>import</code></td>
+<td>URL under which the server fetches <code>&lt;type&gt;.ndjson</code></td>
+</tr>
+<tr>
+<td><code>--import-timeout SEC</code></td>
+<td>3600</td>
+<td>Seconds to wait for the import job</td>
 </tr>
 <tr>
 <td><code>--header "Name: value"</code></td>

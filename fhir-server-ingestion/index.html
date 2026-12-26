@@ -3383,10 +3383,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#import-job-stalls" class="md-nav__link">
+  <a href="#import-job-fails-or-does-not-finish" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Import job stalls
+        Import job fails or does not finish
       
     </span>
   </a>
@@ -4172,10 +4172,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#import-job-stalls" class="md-nav__link">
+  <a href="#import-job-fails-or-does-not-finish" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Import job stalls
+        Import job fails or does not finish
       
     </span>
   </a>
@@ -4310,9 +4310,19 @@ Bulk Data descriptor pointing at those files.</p>
 <td>Resources per Bundle</td>
 </tr>
 <tr>
-<td><code>--method transaction\|batch</code></td>
+<td><code>--method transaction\|batch\|import</code></td>
 <td><code>transaction</code></td>
-<td><code>transaction</code> is accepted or rejected as a whole; <code>batch</code> lets each entry succeed or fail on its own</td>
+<td><code>transaction</code> is accepted or rejected as a whole; <code>batch</code> lets each entry succeed or fail on its own; <code>import</code> uses the Bulk Data <code>$import</code> operation (see <strong>Larger cohort</strong> below)</td>
+</tr>
+<tr>
+<td><code>--source-base-url URL</code></td>
+<td>required with <code>--method import</code></td>
+<td>URL under which the server fetches <code>&lt;type&gt;.ndjson</code></td>
+</tr>
+<tr>
+<td><code>--import-timeout SEC</code></td>
+<td>3600</td>
+<td>Seconds to wait for the import job to finish</td>
 </tr>
 <tr>
 <td><code>--header "Name: value"</code></td>
@@ -4465,48 +4475,19 @@ yet. On HAPI FHIR that is
 on-write reference check for the duration of the load. Once every file
 is loaded, all references resolve.</p>
 <p><strong>Larger cohort — <code>$import</code>:</strong></p>
-<p>Bulk Data <code>$import</code> reads the NDJSON files directly and keeps the <code>id</code>
-in each line, so references resolve the same way as with <code>PUT</code>. List
-one <code>input</code> per file; the example below shows two of them — generate the
-full list from <code>manifest.json</code> (for example
-<code>jq '[.output[] | {name: "input", part: [{name: "type", valueCode: .type}, {name: "url", valueUri: ("http://host.docker.internal:9000/" + .url)}]}]' jp-100/fhir_r4/manifest.json</code>).</p>
-<div class="highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># 1. Serve the NDJSON files over HTTP so the FHIR server can fetch them.</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1">#    (In production, use an object store like S3 with pre-signed URLs.)</span>
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>python3<span class="w"> </span>-m<span class="w"> </span>http.server<span class="w"> </span><span class="m">9000</span><span class="w"> </span>--directory<span class="w"> </span>jp-100/fhir_r4<span class="w"> </span><span class="p">&amp;</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># 2. Kick off the import.</span>
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>curl<span class="w"> </span>-sSf<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/fhir+json'</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span>-H<span class="w"> </span><span class="s1">'Prefer: respond-async'</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span>-H<span class="w"> </span><span class="s1">'X-Provenance: {"resourceType":"Provenance","recorded":"2026-07-12T00:00:00Z","reason":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/v3-ActReason","code":"HRESCH"}]}],"agent":[{"who":{"identifier":{"value":"clinosim-dataset-loader"}}}]}'</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">    </span><span class="s2">"http://localhost:8080/fhir/\$import"</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">    </span>--data<span class="w"> </span><span class="s1">'{</span>
-</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="s1">      "resourceType": "Parameters",</span>
-</span><span id="__span-9-13"><a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="s1">      "parameter": [</span>
-</span><span id="__span-9-14"><a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="s1">        {"name": "inputFormat", "valueCode": "application/fhir+ndjson"},</span>
-</span><span id="__span-9-15"><a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="s1">        {"name": "inputSource", "valueUri": "http://host.docker.internal:9000/"},</span>
-</span><span id="__span-9-16"><a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="s1">        {"name": "storageDetail", "part": [</span>
-</span><span id="__span-9-17"><a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="s1">          {"name": "type", "valueCode": "https"}</span>
-</span><span id="__span-9-18"><a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="s1">        ]},</span>
-</span><span id="__span-9-19"><a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="s1">        {"name": "input", "part": [</span>
-</span><span id="__span-9-20"><a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a><span class="s1">          {"name": "type", "valueCode": "Patient"},</span>
-</span><span id="__span-9-21"><a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="s1">          {"name": "url", "valueUri": "http://host.docker.internal:9000/Patient.ndjson"}</span>
-</span><span id="__span-9-22"><a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a><span class="s1">        ]},</span>
-</span><span id="__span-9-23"><a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a><span class="s1">        {"name": "input", "part": [</span>
-</span><span id="__span-9-24"><a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a><span class="s1">          {"name": "type", "valueCode": "Encounter"},</span>
-</span><span id="__span-9-25"><a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a><span class="s1">          {"name": "url", "valueUri": "http://host.docker.internal:9000/Encounter.ndjson"}</span>
-</span><span id="__span-9-26"><a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a><span class="s1">        ]}</span>
-</span><span id="__span-9-27"><a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a><span class="s1">      ]</span>
-</span><span id="__span-9-28"><a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a><span class="s1">    }'</span>
+<p>With the Bulk Data <code>$import</code> operation the server fetches the NDJSON files itself and keeps the <code>id</code> in each line, so references resolve the same way as with <code>PUT</code>. <code>clinosim load --method import</code> sends one kick-off that names a URL per resource type (<code>--source-base-url</code> plus <code>/&lt;type&gt;.ndjson</code>), polls the status URL the server returns, and prints the outcome per type. Nothing else is sent: no resource content leaves through this command.</p>
+<p>1. Make the files reachable by the server. Serve the <code>fhir_r4/</code> folder over HTTP, or upload it to object storage, keeping the file names. HAPI FHIR refuses a file whose <code>Content-Type</code> is not NDJSON, JSON or plain text, and a plain <code>python3 -m http.server</code> sends <code>.ndjson</code> as <code>application/octet-stream</code>, so set the type (run this in a second terminal; it listens on all interfaces, so stop it after the load):</p>
+<div class="highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">cd</span><span class="w"> </span>jp-100/fhir_r4
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>python3<span class="w"> </span>-I<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import http.server as h; h.SimpleHTTPRequestHandler.extensions_map['.ndjson'] = 'application/fhir+ndjson'; h.test(h.SimpleHTTPRequestHandler, port=9000)"</span>
 </span></code></pre></div>
-<p>The response <code>Content-Location</code> header points at a status endpoint you
-poll until the import completes:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nv">STATUS_URL</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-sSD<span class="w"> </span>-<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"..."</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s1">'^content-location:'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span>-d<span class="w"> </span><span class="s1">'\r'</span><span class="k">)</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="k">while</span><span class="w"> </span>true<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span>curl<span class="w"> </span>-sSI<span class="w"> </span><span class="s2">"</span><span class="nv">$STATUS_URL</span><span class="s2">"</span><span class="w">    </span><span class="c1"># 202 = in progress, 200 = complete, 4xx/5xx = failed</span>
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span>sleep<span class="w"> </span><span class="m">5</span>
-</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="k">done</span>
+<p>2. Start the server with bulk import enabled (<code>hapi.fhir.bulk_import_enabled=true</code>, as in the <code>docker run</code> above) and run:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>clinosim<span class="w"> </span>load<span class="w"> </span>jp-100<span class="w"> </span>--server<span class="w"> </span>http://localhost:8080/fhir<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">    </span>--method<span class="w"> </span>import<span class="w"> </span>--source-base-url<span class="w"> </span>http://host.docker.internal:9000
 </span></code></pre></div>
+<p><code>host.docker.internal</code> is how a server in a container reaches the machine that runs it. On Linux add <code>--add-host=host.docker.internal:host-gateway</code> to the <code>docker run</code> command.</p>
+<p>The command exits with 0 only when the job completed and the server reported every resource of every file as stored. It waits as long as <code>Retry-After</code> asks (HAPI FHIR asks for 120 seconds, so even a small cohort takes a few minutes) and stops waiting after <code>--import-timeout</code> seconds (default 3600); the job then goes on in the server, and the message names its status URL. <code>--header</code>, <code>--bearer-token-env</code>, <code>--types</code>, <code>--timeout</code>, <code>--max-retries</code> and <code>--dry-run</code> (which writes the kick-off <code>Parameters</code> instead of sending them) work as above; <code>--batch-size</code> and <code>--continue-on-error</code> have no effect. The status URL must have the same scheme, host and port as <code>--server</code>, so that your headers are never sent elsewhere.</p>
+<p>The URL given to <code>--source-base-url</code> takes no user name, password or query string, so a store that needs a signature in each file URL cannot be used this way.</p>
+<p>The kick-off parameters (<code>inputFormat</code>, and one <code>input</code> with <code>type</code> and <code>url</code> per file) and the status report are those of HAPI FHIR, checked against its 8.12.0 sources. Other servers may need different parameters or report the result differently; in that case the command reports a failure rather than guessing.</p>
 <h3 id="3-verify">3. Verify<a class="headerlink" href="#3-verify" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nv">BASE</span><span class="o">=</span>http://localhost:8080/fhir
 </span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
@@ -4582,14 +4563,15 @@ JP Core profile in <code>meta.profile</code>.</p>
 <li>or preload the JP Core profile pack from
   <a href="https://jpfhir.jp/fhir/core/">https://jpfhir.jp/fhir/core/</a> into the server's terminology store.</li>
 </ul>
-<h3 id="import-job-stalls">Import job stalls<a class="headerlink" href="#import-job-stalls" title="Permanent link">&para;</a></h3>
-<p>Symptom: the poll on the status URL keeps returning <code>202 Accepted</code>
-without progress.</p>
-<p>Cause: the FHIR server can't reach the URLs in <code>input[].url</code> — usually
-because Docker's <code>host.docker.internal</code> isn't reachable from inside the
-container on Linux (works out of the box on macOS / Windows).</p>
-<p>Fix: on Linux, add <code>--add-host=host.docker.internal:host-gateway</code> to the
-<code>docker run</code> command that starts HAPI, then re-run the import.</p>
+<h3 id="import-job-fails-or-does-not-finish">Import job fails or does not finish<a class="headerlink" href="#import-job-fails-or-does-not-finish" title="Permanent link">&para;</a></h3>
+<p>Symptom: <code>clinosim load --method import</code> ends with an error from the job, or says that the job did not finish in time.</p>
+<p>Causes and fixes:</p>
+<ul>
+<li><code>Received HTTP … from URL</code> or a connection error: the server cannot fetch the files. Check <code>--source-base-url</code> from where the server runs; in a Linux container <code>host.docker.internal</code> needs <code>--add-host=host.docker.internal:host-gateway</code>.</li>
+<li><code>Received content type … from URL</code>: the file server sends an unsupported <code>Content-Type</code>; serve <code>.ndjson</code> as <code>application/fhir+ndjson</code> as shown under <strong>Larger cohort</strong>.</li>
+<li>The kick-off is rejected: bulk import is not enabled (<code>hapi.fhir.bulk_import_enabled=true</code>), or the server expects other parameters.</li>
+<li>Not finished in time: raise <code>--import-timeout</code>, and look at the server log before starting a second job.</li>
+</ul>
 <h3 id="determinism-check-after-ingestion">Determinism check after ingestion<a class="headerlink" href="#determinism-check-after-ingestion" title="Permanent link">&para;</a></h3>
 <p>If you want to verify that the ingested cohort matches the source
 tarball byte-for-byte (round-trip), export it back out and diff:</p>
