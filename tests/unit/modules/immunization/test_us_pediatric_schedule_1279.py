@@ -139,14 +139,17 @@ def test_us_adult_flu_still_emits() -> None:
     """Regression: adult influenza vaccination path still fires despite
     the pediatric additions."""
     schedule = load_schedule("US")
-    rng = np.random.default_rng(44)
-    recs = generate_immunizations(
-        _patient(date(1980, 3, 10), 45, "M"),
-        schedule,
-        as_of=date(2026, 9, 12),
-        rng=rng,
-        nurse_ids=["nurse-1"],
-    )
+    recs = [
+        r
+        for seed in range(5)
+        for r in generate_immunizations(
+            _patient(date(1980, 3, 10), 45, "M"),
+            schedule,
+            as_of=date(2026, 9, 12),
+            rng=np.random.default_rng(seed),
+            nurse_ids=["nurse-1"],
+        )
+    ]
     adult_flu = [r for r in recs if r.vaccine_cvx == "150"]
     assert adult_flu, "45yo US adult must still receive adult flu shots (cvx 150)"
 

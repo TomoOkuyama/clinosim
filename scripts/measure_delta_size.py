@@ -2,7 +2,8 @@
 
 For each country: a first run over 2024 with ``--save-state``, then two independent resumes of a copy of the saved
 state, one to 2025-01-31 (a month) and one to 2025-12-31 (a year). Prints, for each resume, the resources and records
-that are new, changed and deleted, and the bytes of ``fhir_r4/``, ``cif/`` and ``csv/`` of the delta against the full
+that are new, changed and deleted (and of them the Immunization resources), the CIF keys that differ in the changed
+records, and the bytes of ``fhir_r4/``, ``cif/`` and ``csv/`` of the delta against the full
 output (the first run's output with the delta applied, which the equivalence tests show equals a run over the whole
 period). Everything is written under a timestamped directory inside ``--scratch`` and that directory is deleted at
 the end, also on failure.
@@ -16,6 +17,7 @@ import argparse
 import json
 import shutil
 import sys
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
@@ -43,6 +45,31 @@ def _record_keys(root: Path) -> set[str]:
     return {p.stem for p in (root / "cif" / "structural" / "patients").glob("*.json")}
 
 
+def _immunization_counts(first: Path, delta: Path) -> str:
+    """How many Immunization resources of the delta are new, replace one of the first output, or delete one."""
+
+    def ids(path: Path) -> list[dict]:
+        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.is_file() else []
+
+    before = {r["id"] for r in ids(first / "fhir_r4" / "Immunization.ndjson")}
+    sent = [r["id"] for r in ids(delta / "fhir_r4" / "Immunization.ndjson")]
+    gone = [r for r in ids(delta / "fhir_r4" / "_deleted.ndjson") if r["resourceType"] == "Immunization"]
+    new = sum(i not in before for i in sent)
+    return f"Immunization resources: {new} new, {len(sent) - new} replaced, {len(gone)} deleted"
+
+
+def _changed_fields(first: Path, delta: Path) -> str:
+    """The top-level CIF keys that differ in the records the delta rewrites, with the number of records each."""
+    tally: Counter[str] = Counter()
+    for path in (delta / "cif" / "structural" / "patients").glob("*.json"):
+        old_path = first / "cif" / "structural" / "patients" / path.name
+        if old_path.is_file():
+            old = json.loads(old_path.read_text(encoding="utf-8"))
+            new = json.loads(path.read_text(encoding="utf-8"))
+            tally.update(k for k in old.keys() | new.keys() if old.get(k) != new.get(k))
+    return "changed record keys: " + (", ".join(f"{k} {n}" for k, n in tally.most_common()) or "-")
+
+
 def measure(country: str, population: int, work: Path) -> list[str]:
     """Run one country and return the lines to print."""
     home = work / f"{country}-H"
@@ -62,6 +89,8 @@ def measure(country: str, population: int, work: Path) -> list[str]:
         sent = _record_keys(delta)
         deleted_file = delta / "cif" / "structural" / "_deleted_records.txt"
         deleted = len(deleted_file.read_text(encoding="utf-8").split()) if deleted_file.is_file() else 0
+        lines.append(f"    {_immunization_counts(first, delta)}")
+        lines.append(f"    {_changed_fields(first, delta)}")
         full = work / f"{country}-{end}-full"
         shutil.copytree(first, full)
         apply_delta(full, delta)

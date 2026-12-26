@@ -106,6 +106,8 @@ Changes:
 
 Effect on ordinary runs: records near the end date change. Examples are a stay open at the end date whose course before the end date differed because the death or discharge was hidden, and last-year death dates. The first PR of section 9 measures how many records change, and why, on US and JP p=1000. It is a MINOR version change (CIF changes). The maintainer approved this change to ordinary runs on 2026-12-24. The quality argument is that the data before the end date no longer depends on when the run happens to stop.
 
+**Post-record passes follow the same rule for what they date.** The immunization history is built by a post-record pass that reads the end date, and the delta of 5.5 is small only if the doses up to an earlier end date stay as they were. The rule (issue #5163): for any E1 < E2, the doses dated on or before E1 (vaccine, date, lot, status, dose number, encounter, administering person) are the same whether the run ends at E1 or E2. Each dose slot draws from its own stream; reference dates are the window start, not the end; a dose moves only to a visit on or before its date (the earliest one of the 120 days up to it), and a vaccination visit takes only a dose due on or after it; the list is cut at the end date after every dose has its final date. Details: `clinosim/modules/immunization/README.md`.
+
 ### 5.2 The saved state
 
 - **Where.** `HOME/state/` (5.9), holding the core, the patient store (5.10) and `checkpoint.json`. The JSON holds: clinosim version, seed, country, catchment population, first start date, end date, hospital configuration hash, format list, terminology identity, a content hash of the pickle, and the chain of previous end dates.

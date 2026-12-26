@@ -154,3 +154,37 @@ def test_csv_only_resume_delta_equals_long_run(tmp_path: Path, monkeypatch: pyte
     assert not (delta / "fhir_r4").exists()
     apply_delta(dataset, delta)
     assert_same_dataset(long_dir, dataset)
+
+
+@pytest.mark.parametrize("country", ["US", "JP"])
+def test_resume_keeps_the_vaccination_history(country: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The doses dated up to the first end date are the same after a resume to a later one (Issue #5163)."""
+    home, dataset = tmp_path / "H", tmp_path / "dataset"
+    _first_run(monkeypatch, country, 200, "2024-01-01", "2024-12-31", home, dataset)
+    before = _doses_up_to(dataset / "cif", "2024-12-31")
+    assert any(before.values())
+    _resume(monkeypatch, home, "2025-06-30", dataset)
+    after = _doses_up_to(dataset / "cif", "2024-12-31")
+    assert {pid: after.get(pid) for pid in before} == before
+
+
+def _doses_up_to(cif: Path, day: str) -> dict[str, list[tuple[str, ...]]]:
+    """Each patient's doses dated on or before ``day``, as the CIF records hold them."""
+    fields = (
+        "occurrence_date",
+        "vaccine_cvx",
+        "lot_number",
+        "status",
+        "dose_number",
+        "encounter_id",
+        "administered_by",
+    )
+    out: dict[str, list[tuple[str, ...]]] = {}
+    for path in (cif / "structural" / "patients").glob("*.json"):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        out[record["patient"]["patient_id"]] = sorted(
+            tuple(str(dose.get(key)) for key in fields)
+            for dose in record["immunizations"]
+            if dose["occurrence_date"] <= day
+        )
+    return out

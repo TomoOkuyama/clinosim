@@ -12,8 +12,9 @@ simulation random stream is untouched (AD-16). occurrence dates <= snapshot (AD-
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 from datetime import date, datetime, timedelta
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 from typing import Any
 
@@ -32,7 +33,6 @@ from clinosim.modules.immunization.engine import (
     DoseInterval,
     dose_intervals_by_cvx,
     dose_windows_by_cvx,
-    flu_season_of,
     generate_immunizations_for_country,
     generate_pregnancy_tdap,
     licensed_from_by_cvx,
@@ -255,6 +255,16 @@ def acute_visit_encounter_ids(records: list) -> set[str]:
     return out
 
 
+# How long before its date a dose may be given at an outpatient visit. Only
+# earlier visits count, so the window is the whole 120 days on that side.
+_VISIT_LOOKBACK_DAYS = 120
+# How far past the end of the records the schedule is drawn, so that the rules
+# that look at a later dose of a series, and a vaccination visit that brings a
+# later dose forward, see the same doses whenever the run ends (Issue #5163).
+# Longer than the widest age window of a pediatric series dose.
+_SCHEDULE_LOOKAHEAD_DAYS = 5 * 366
+
+
 def _as_of(ctx, rec) -> date:
     snap = _get(_get(ctx, "config"), "snapshot_date", None) if _get(ctx, "config") else None
     if snap:
@@ -404,7 +414,9 @@ def _order_stay_doses(rec: Any, imm_recs: list, country: str) -> None:
 def _bind_stay_doses(imm_recs: list, encounters: list) -> None:
     """Issue #2168: a dose that falls inside an inpatient stay is given
     during that stay (the hepatitis B birth dose in the nursery), so it
-    binds to the stay and keeps its date."""
+    binds to the stay and keeps its date. A stay that is still open (no
+    discharge at the end of the records) holds every later day (Issue #5163:
+    a dose in it binds now as it does once the stay has ended)."""
     _stays: list[tuple[date, date, str]] = []
     for enc in encounters:
         _et = _get(enc, "encounter_type", "")
@@ -413,8 +425,8 @@ def _bind_stay_doses(imm_recs: list, encounters: list) -> None:
         _adm = _get(enc, "admission_datetime", None)
         _dis = _get(enc, "discharge_datetime", None)
         _eid = _get(enc, "encounter_id", "") or ""
-        if isinstance(_adm, datetime) and isinstance(_dis, datetime) and _eid:
-            _stays.append((_adm.date(), _dis.date(), _eid))
+        if isinstance(_adm, datetime) and _eid:
+            _stays.append((_adm.date(), _dis.date() if isinstance(_dis, datetime) else date.max, _eid))
     for imm in imm_recs:
         occ = _get(imm, "occurrence_date", None)
         if not isinstance(occ, date) or _get(imm, "encounter_id", ""):
@@ -436,8 +448,8 @@ def _align_to_encounters(
     dose_windows: dict[str, dict[int, tuple[int, int]]] | None = None,
     excluded_encounter_ids: frozenset[str] | set[str] = frozenset(),
 ) -> list:
-    """Snap each immunization's occurrence_date to a nearby pediatric_visit
-    encounter and stamp the encounter_id.
+    """Move each immunization to an outpatient visit shortly before its date
+    and stamp the encounter_id.
 
     Issue #1184 F4 / #1186 F6 CIF-layer fix (#1197 verify 2nd pass): the
     immunization scheduler picks occurrence_date on an age-anchored
@@ -445,15 +457,18 @@ def _align_to_encounters(
     bridge found only ~4/1969 same-day matches. Aligning here at CIF-
     generation time bridges the gap in one seam.
 
-    For each Immunization:
-      * When the dose date falls inside an inpatient stay, bind it to that
-        stay and keep the date (Issue #2168).
-      * Otherwise search encounters within ±60 days whose encounter_type is
-        outpatient. Prefer the nearest by absolute-day distance.
-      * When a match exists, snap `occurrence_date` to that encounter's
+    For each Immunization, in date order:
+      * Search the outpatient encounters of the 60 days up to the dose date
+        (the date itself included) and take the earliest one the rules below
+        allow. A visit after the dose date never takes the dose, and the
+        earliest one is taken, so the choice depends only on visits held by
+        the chosen day: a run that ends later, and knows later visits, makes
+        the same choice (Issue #5163).
+      * A flu dose stays in its month.
+      * When a match exists, move `occurrence_date` to that encounter's
         admission_datetime.date() and record `encounter_id`.
-      * When no encounter is within window, leave both fields unchanged
-        (silence beats fabrication).
+      * Otherwise the dose keeps its date; inside an inpatient stay it is bound
+        to the stay (Issue #2168).
       * A dose is not snapped onto a day before its vaccine's licensure
         floor (``earliest_by_cvx``; Issue #2979: no flu dose before 6 months).
       * A dose is not snapped onto a day that holds another dose of the same
@@ -476,76 +491,122 @@ def _align_to_encounters(
     """
     if not imm_recs or not encounters:
         return imm_recs
+    _enc_days = _visit_days(encounters, excluded_encounter_ids)
+    # Issue #3567: doses the engine scheduled for one date (the infant series
+    # co-due at one well-child visit) move together to one visit, so a
+    # shared dose date is never split over several visits.
+    _done: set[int] = set()
+    for imm in sorted(imm_recs, key=lambda i: _get(i, "occurrence_date", None) or date.min):
+        occ = _get(imm, "occurrence_date", None)
+        if not isinstance(occ, date) or _get(imm, "encounter_id", "") or id(imm) in _done:
+            continue
+        group = _co_due(imm, imm_recs)
+        _done.update(id(g) for g in group)
+        found = _first_allowed_visit(
+            group,
+            _enc_days,
+            imm_recs,
+            season_months,
+            earliest_by_cvx,
+            min_interval_by_cvx,
+            dob,
+            dose_windows,
+        )
+        if found is None:
+            continue
+        _day, _eid = found
+        for g in group:
+            _cvx = str(_get(g, "vaccine_cvx", "") or "")
+            redate(g, _day, (lot_cvx or {}).get(_cvx, _cvx))
+            _set(g, "encounter_id", _eid)
     _bind_stay_doses(imm_recs, encounters)
-    # Collect eligible encounter dates once.
-    _enc_days: list[tuple[date, str]] = []
+    return imm_recs
+
+
+def _visit_days(encounters: list, excluded_encounter_ids: frozenset[str] | set[str]) -> list[tuple[date, str]]:
+    """``(day, encounter id)`` of the outpatient encounters a dose may be given
+    at, by day. Immunizations are outpatient / ambulatory events; inpatient and
+    emergency encounters are not immunization sites."""
+    out: list[tuple[date, str]] = []
     for enc in encounters:
         _adm = _get(enc, "admission_datetime", None)
         if not isinstance(_adm, datetime):
             continue
-        _enc_type = str(_get(enc, "encounter_type", "") or "")
-        # Immunizations are outpatient / ambulatory events. Filter to
-        # OUTPATIENT encounter_type; inpatient / ED are not immunization
-        # sites. `encounter_type` may be an enum with a `.value` attr.
-        _et_val = getattr(_enc_type, "value", _enc_type)
-        if str(_et_val).lower() not in ("outpatient", "amb", "ambulatory"):
+        _enc_type = _get(enc, "encounter_type", "") or ""
+        if str(getattr(_enc_type, "value", _enc_type)).lower() not in ("outpatient", "amb", "ambulatory"):
             continue
         _eid = _get(enc, "encounter_id", "") or ""
         if not _eid or _eid in excluded_encounter_ids:
             continue
-        _enc_days.append((_adm.date(), _eid))
-    if not _enc_days:
-        return imm_recs
-    # Issue #3567: doses the engine scheduled for one date (the infant series
-    # co-due at one well-child visit) move together to one visit, so a
-    # shared dose date is never split over several visits.
-    _by_date: dict[date, list] = {}
-    for imm in imm_recs:
-        occ = _get(imm, "occurrence_date", None)
-        if isinstance(occ, date) and not _get(imm, "encounter_id", "") and _get(imm, "dose_number", None) is not None:
-            _by_date.setdefault(occ, []).append(imm)
-    _done: set[int] = set()
-    for imm in imm_recs:
-        occ = _get(imm, "occurrence_date", None)
-        if not isinstance(occ, date) or _get(imm, "encounter_id", "") or id(imm) in _done:
+        out.append((_adm.date(), _eid))
+    return sorted(out)
+
+
+def _co_due(imm: object, imm_recs: list) -> list:
+    """``imm`` with the other unbound series doses of its date."""
+    if _get(imm, "dose_number", None) is None:
+        return [imm]
+    occ = _get(imm, "occurrence_date", None)
+    group = [
+        i
+        for i in imm_recs
+        if _get(i, "occurrence_date", None) == occ
+        and not _get(i, "encounter_id", "")
+        and _get(i, "dose_number", None) is not None
+    ]
+    return group if len(group) > 1 else [imm]
+
+
+def _first_allowed_visit(
+    group: list,
+    visit_days: list[tuple[date, str]],
+    imm_recs: list,
+    season_months: dict[str, frozenset[int]] | None,
+    earliest_by_cvx: dict[str, date] | None,
+    min_interval_by_cvx: dict[str, dict[int, DoseInterval]] | None,
+    dob: date | None,
+    dose_windows: dict[str, dict[int, tuple[int, int]]] | None,
+) -> tuple[date, str] | None:
+    """The earliest visit of the ``_VISIT_LOOKBACK_DAYS`` up to the group's date
+    that every dose of the group may be given at, else ``None``."""
+    occ = _get(group[0], "occurrence_date", None)
+    if not isinstance(occ, date):
+        return None
+    for day, eid in visit_days:
+        if not 0 <= (occ - day).days <= _VISIT_LOOKBACK_DAYS:
             continue
-        group = _by_date.get(occ, [imm]) if _get(imm, "dose_number", None) is not None else [imm]
-        if len(group) < 2:
-            group = [imm]
-        _done.update(id(g) for g in group)
-        # Nearest outpatient encounter within ±60 days. The window is
-        # 60 rather than 14 to cover annual flu shots — the flu
-        # scheduler picks a fixed month per year (Oct-Dec) that may not
-        # coincide with the patient's own chronic follow-up cadence
-        # (every 30-90 days). Pediatric infant series and one-off adult
-        # vaccinations remain within the same window; the tightest
-        # clinical constraint (immunization within one full quarter of
-        # any real-world office visit) is preserved.
-        best_delta: int | None = None
-        best_day: date | None = None
-        best_eid: str = ""
-        for _day, _eid in _enc_days:
-            _delta = abs((_day - occ).days)
-            if _delta > 60:
-                continue
-            if best_delta is not None and _delta >= best_delta:
-                continue
-            if not all(
-                _may_snap(
-                    g, _day, occ, imm_recs, season_months, earliest_by_cvx, min_interval_by_cvx, dob, dose_windows
-                )
-                for g in group
-            ):
-                continue
-            best_delta = _delta
-            best_day = _day
-            best_eid = _eid
-        if best_day is not None and best_eid:
-            for g in group:
-                _cvx = str(_get(g, "vaccine_cvx", "") or "")
-                redate(g, best_day, (lot_cvx or {}).get(_cvx, _cvx))
-                _set(g, "encounter_id", best_eid)
-    return imm_recs
+        if all(
+            _may_snap(g, day, occ, imm_recs, season_months, earliest_by_cvx, min_interval_by_cvx, dob, dose_windows)
+            for g in group
+        ):
+            return day, eid
+    return None
+
+
+def _taken_before(
+    visit_days: list[tuple[date, str]],
+    season_months: dict[str, frozenset[int]],
+    earliest_by_cvx: dict[str, date],
+    min_interval_by_cvx: dict[str, dict[int, DoseInterval]],
+    dob: date | None,
+    dose_windows: dict[str, dict[int, tuple[int, int]]],
+) -> Callable[[Any, date, list], bool]:
+    """Whether the alignment gives a dose at a visit before a given day."""
+
+    def taken(imm: Any, day: date, imm_recs: list) -> bool:
+        found = _first_allowed_visit(
+            _co_due(imm, imm_recs),
+            visit_days,
+            imm_recs,
+            season_months,
+            earliest_by_cvx,
+            min_interval_by_cvx,
+            dob,
+            dose_windows,
+        )
+        return found is not None and found[0] < day
+
+    return taken
 
 
 def _may_snap(
@@ -565,7 +626,7 @@ def _may_snap(
     if earliest is not None and day < earliest:
         return False
     months = (season_months or {}).get(cvx)
-    if months is not None and (day.month not in months or flu_season_of(day) != flu_season_of(occ)):
+    if months is not None and (day.month not in months or (day.year, day.month) != (occ.year, occ.month)):
         return False
     number = _get(imm, "dose_number", None)
     window = ((dose_windows or {}).get(cvx) or {}).get(int(number)) if number is not None else None
@@ -844,59 +905,88 @@ def enrich_immunizations(ctx) -> None:
             derive_sub_seed(ctx.master_seed, ENRICHER_SEED_OFFSETS["immunization"], pid or "x")
         )
         as_of = _as_of(ctx, source)
-        recs = generate_immunizations_for_country(country_upper, patient, schedule, as_of, rng, nurse_ids=nurse_ids)
-        # Issue #3685: the tetanus toxoid the ED gave is part of the history;
-        # a scheduled tetanus-containing dose soon after it is not given. Done
-        # after the draws above, with no draw of its own.
-        _ed_doses = [d for d in ed_vaccine_doses(_records_by_patient.get(pid, [rec])) if d.occurrence_date <= as_of]
-        recs = drop_wound_covered_doses(recs, _ed_doses)
+        # The schedule is drawn past ``as_of``, the doses are given their final
+        # date, and only then is the list cut at ``as_of`` (Issue #5163).
+        horizon = as_of + timedelta(days=_SCHEDULE_LOOKAHEAD_DAYS)
+        recs = generate_immunizations_for_country(
+            country_upper, patient, schedule, horizon, rng, nurse_ids=nurse_ids, record_start=sim_start or as_of
+        )
         # Issue #1283: append US maternal Tdap (CVX 115) for each
-        # pregnancy period whose 27-36-week window overlaps the sim.
-        # Uses the same per-patient sub-RNG the schedule pass just
-        # returned from, so draws are deterministic per (patient, seed)
-        # and don't cascade into unrelated modules. Non-US, non-female,
-        # and no-pregnancy patients fall through without draws.
+        # pregnancy period whose 27-36-week window has opened. Non-US,
+        # non-female and no-pregnancy patients fall through without draws.
         _default_nurse = ""
         if nurse_ids and pid:
             _default_nurse = nurse_ids[sum(ord(c) for c in pid) % len(nurse_ids)]
         recs.extend(
             generate_pregnancy_tdap(
                 patient,
-                as_of,
+                horizon,
                 rng,
                 country_upper,
                 default_nurse=_default_nurse,
             )
         )
+        # Issue #3685: the tetanus toxoid the ED gave is part of the history.
+        _ed_doses = [d for d in ed_vaccine_doses(_records_by_patient.get(pid, [rec])) if d.occurrence_date <= as_of]
         recs.extend(_ed_doses)
         recs.sort(key=lambda r: r.occurrence_date)
         # Issue #1197 align — cross-record encounter pool.
         pool = _all_encs_by_patient.get(pid) or (_get(rec, "encounters", []) or [])
+        _min_intervals = dose_intervals_by_cvx(schedule)
+        _dob = _get(patient, "date_of_birth", None)
+        _floors = licensed_from_by_cvx(schedule, _dob)
+        _windows = dose_windows_by_cvx(schedule)
+        _rules = (season_months, _floors, _min_intervals, _dob, _windows)
         # Issue #2868: doses given at the patient's vaccination visits are
-        # bound there before the nearest-encounter alignment.
-        _bind_stay_doses(recs, pool)
+        # bound there before the alignment with other visits, except a dose an
+        # earlier visit already gives (Issue #5163).
         recs = bind_to_vaccination_visits_for_country(
             country_upper,
             recs,
             visits_by_patient.get(pid, []),
             patient,
             schedule,
-            as_of=as_of,
+            as_of=horizon,
             sim_start=sim_start,
-            flu_visit_candidate=is_flu_visit_candidate(patient),
+            flu_visit_candidate=partial(is_flu_visit_candidate, patient),
             nurse=_default_nurse,
+            taken_before=_taken_before(_visit_days(pool, _acute_visits), *_rules),
         )
-        _min_intervals = dose_intervals_by_cvx(schedule)
         recs = _align_to_encounters(
             recs,
             pool,
             season_months,
-            licensed_from_by_cvx(schedule, _get(patient, "date_of_birth", None)),
+            _floors,
             _min_intervals,
             _lot_cvx,
-            _get(patient, "date_of_birth", None),
-            dose_windows_by_cvx(schedule),
+            _dob,
+            _windows,
             _acute_visits,
+        )
+        # Issue #3018: a vaccination visit is held on a clinic day, so a dose
+        # of the simulated period with no visit of its own, due on a closed day
+        # (Sunday, a holiday, JP 年末年始), is given on the next clinic day when
+        # that keeps its series' intervals.
+        for imm in recs:
+            occ = _get(imm, "occurrence_date", None)
+            if _get(imm, "encounter_id", "") or not isinstance(occ, date):
+                continue
+            if sim_start is not None and occ < sim_start:
+                continue
+            held = _clinic_day_within(occ, country_upper, sim_start, date.max)
+            _cvx = str(_get(imm, "vaccine_cvx", "") or "")
+            if held is not None and held != occ and series_allows(imm, held, recs, _min_intervals.get(_cvx)):
+                redate(imm, held, _lot_cvx.get(_cvx, _cvx))
+        # A scheduled tetanus-containing dose soon after an ED dose is not
+        # given (Issue #3685); then the history ends at ``as_of``.
+        _scheduled = [i for i in recs if i not in _ed_doses]
+        recs = sorted(
+            [
+                i
+                for i in drop_wound_covered_doses(_scheduled, _ed_doses) + _ed_doses
+                if _get(i, "occurrence_date", as_of) <= as_of
+            ],
+            key=lambda i: _get(i, "occurrence_date", date.min),
         )
         if roster is not None and hasattr(roster, "members"):
             _give_stay_doses_by_ward_nurse(recs, pool, roster, pid)
@@ -914,18 +1004,6 @@ def enrich_immunizations(ctx) -> None:
             if sim_start is not None and occ < sim_start:
                 _set(imm, "primary_source", False)
                 continue
-            # Issue #3018: the vaccination visit is held on a clinic day — a
-            # dose due on a closed day (Sunday, a holiday, JP 年末年始) is given
-            # on the next clinic day, or the previous one when the next is past
-            # the record's as-of date, when that keeps its series' intervals.
-            held = _clinic_day_within(occ, country_upper, sim_start, as_of)
-            if (
-                held is not None
-                and held != occ
-                and series_allows(imm, held, recs, _min_intervals.get(str(_get(imm, "vaccine_cvx", "") or "")))
-            ):
-                _cvx = str(_get(imm, "vaccine_cvx", "") or "")
-                redate(imm, held, _lot_cvx.get(_cvx, _cvx))
             # In-window orphan: emit companion encounter. The FIRST record
             # we visit for this patient hosts the encounter; later records
             # only link the imm to it (no cross-record duplicate append).

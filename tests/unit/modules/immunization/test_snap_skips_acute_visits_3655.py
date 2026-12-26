@@ -51,8 +51,8 @@ def test_acute_pediatric_visit_and_febrile_visit_are_excluded() -> None:
     assert acute_visit_encounter_ids(records) == {"ENC-ACUTE", "ENC-FEVER"}
 
 
-def test_dose_snaps_to_the_well_visit_not_the_nearer_acute_visit() -> None:
-    imm = ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 10, 1))
+def test_dose_snaps_to_the_well_visit_not_the_earlier_acute_visit() -> None:
+    imm = ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 10, 25))
     acute = _enc("ENC-ACUTE", datetime(2026, 10, 2, 10, 0))
     well = _enc("ENC-WELL", datetime(2026, 10, 20, 10, 0))
     out = _align_to_encounters([imm], [acute, well], excluded_encounter_ids=frozenset({"ENC-ACUTE"}))
@@ -61,15 +61,15 @@ def test_dose_snaps_to_the_well_visit_not_the_nearer_acute_visit() -> None:
 
 
 def test_only_a_febrile_visit_in_range_leaves_the_dose_unlinked() -> None:
-    imm = ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 10, 1))
+    imm = ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 10, 5))
     acute = _enc("ENC-ACUTE", datetime(2026, 10, 2, 10, 0))
     out = _align_to_encounters([imm], [acute], excluded_encounter_ids=frozenset({"ENC-ACUTE"}))
     assert out[0].encounter_id == ""
-    assert out[0].occurrence_date == date(2026, 10, 1)
+    assert out[0].occurrence_date == date(2026, 10, 5)
 
 
 def test_without_exclusions_behaviour_is_unchanged() -> None:
-    imm = ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 10, 1))
+    imm = ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 10, 5))
     acute = _enc("ENC-ACUTE", datetime(2026, 10, 2, 10, 0))
     out = _align_to_encounters([imm], [acute])
     assert out[0].encounter_id == "ENC-ACUTE"
