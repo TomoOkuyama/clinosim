@@ -234,7 +234,7 @@ from clinosim.modules.order.entry_dose import resolve_entry_dose  # (spec, home_
 from clinosim.modules.order.step_down import step_down_entry  # (drugs, country, drug_id) -> `first_line` の項目の `step_down` が指定する `discharge_oral` の項目、無ければ None
 from clinosim.modules.order.step_down import link_step_down  # (course_orders, oral_orders, admission_time) -> None。投与期間は最終日の翌日の経口薬の最初の定時投与まで続き、経口のオーダーはそのときに開始してそれを置き換える
 from clinosim.modules.order.step_down import step_down_days_left  # (orders, administrations) -> {drug_id: 日数}。経口への切り替えの各投与期間の退院時の残り日数
-from clinosim.modules.order.antibiotic_step_down import criteria_met, step_down_courses, step_down_orders, end_iv_course  # (criteria_key, vitals, day_start, *, oral_intake) -> bool。`step_down_criteria` を持つ `first_line` の項目の、基準による注射から経口への抗菌薬の切り替え。各病院日の開始時に判定する (Issue #4112)
+from clinosim.modules.order.antibiotic_step_down import criteria_met, step_down_courses, step_down_orders, end_iv_course  # (criteria_key, vitals, day_start, *, oral_intake) -> bool。`step_down_criteria` を持つ `first_line` の項目 (course archetype が開始した投与には `antibiotics_if_infectious` の項目、Issue #4716) の、基準による注射から経口への抗菌薬の切り替え。各病院日の開始時に判定する (Issue #4112)
 from clinosim.modules.order.step_down import continue_parenteral_while_nil_by_mouth  # (orders, on_date, nil_by_mouth_at) -> [新しいオーダー]。その日の MAR の前に、患者が経口薬を服用できない間は注射薬を投与する: 切り替えを 1 日遅らせるか、次の経口投与まで注射薬を再開する (Issue #4466)
 
 # 小児 ED 投与量の体重換算 (Issue #2857)

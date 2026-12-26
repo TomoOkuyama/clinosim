@@ -296,6 +296,12 @@ drugs:
       - drug_id: ceftriaxone
         dose: "1g IV daily"
         route: IV
+        # Issue #4716: once the patient is stable, the IV course the archetype started ends with the
+        # oral drug (criteria set and its source: order/reference_data/antibiotic_step_down.yaml). The
+        # review read for the criteria names cefditoren after ceftriaxone; amoxicillin-clavulanate is
+        # a modelling choice of this simulator.
+        step_down_criteria: copd_oral_switch
+        step_down: amoxicillin_clavulanate
         indication: "purulent sputum or suspected bacterial trigger"
         renal_adjustment:
           eGFR_below_30: "1g IV daily (no adjustment needed)"
@@ -309,6 +315,12 @@ drugs:
       - drug_id: ceftriaxone
         dose: "1g IV daily"
         route: IV
+        # Issue #4716: once the patient is stable, the IV course the archetype started ends with the
+        # oral drug (criteria set and its source: order/reference_data/antibiotic_step_down.yaml). The
+        # review read for the criteria names cefditoren after ceftriaxone; amoxicillin-clavulanate is
+        # a modelling choice of this simulator.
+        step_down_criteria: copd_oral_switch
+        step_down: amoxicillin_clavulanate
         indication: "purulent sputum + elevated WBC/CRP"
         pregnancy_safe: true
       - drug_id: azithromycin
