@@ -866,7 +866,10 @@ def _encounter_disposition(generator: TemplateNarrativeGenerator, ctx: Narrative
     # Deprecated `admit_to_ward` (legacy fixtures) is normalized to the same
     # "admitted" path as an inbound transfer disposition.
     if adm or dispo == "hosp" or _admitted_from_ed(ctx):
-        return "admitted", t("fallback.ed_disposition_admission", lang).format(reason=reason)
+        # Issue #4765: the reason to admit is the admission diagnosis, not the complaint repeated.
+        return "admitted", t("fallback.ed_disposition_admission", lang).format(
+            reason=_ed_diagnosis_display(ctx, lang) or reason
+        )
     if dispo == "exp":
         return "expired", t("fallback.ed_disposition_expired", lang)
     if dispo == "psy":

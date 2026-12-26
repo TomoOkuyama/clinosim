@@ -14,6 +14,10 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 disease_id: hemorrhagic_stroke
+# An acute stroke is triaged ESI 1 or 2 (acute neurologic deficit): West J Emerg Med 2015, "Lack of gender
+# disparities in emergency department triage of acute stroke patients" (doi 10.5811/westjem.2014.11.23063,
+# read 2026-12-26). JTAS uses the same 1-5 numbering.
+triage_level_max: 2
 # Clinical properties read by core code (disease/traits.py, Issue #4499).
 traits:
   emergency_priority: true
