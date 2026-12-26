@@ -155,7 +155,8 @@ def test_no_vasopressor_dose_is_charted_after_the_death() -> None:
     logging.disable(logging.WARNING)
     try:
         ds = run_forced(
-            ForcedScenario(disease_id="sepsis", count=6, severity="severe", archetype="sudden_deterioration"),
+            # 24 stays: about a third die (67 of 200 at this seed), but none of the first six since Issue #5193.
+            ForcedScenario(disease_id="sepsis", count=24, severity="severe", archetype="sudden_deterioration"),
             SimulatorConfig(random_seed=11, country="JP"),
         )
     finally:
