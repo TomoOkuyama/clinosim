@@ -4344,9 +4344,9 @@ schedule cannot cascade into unrelated patients' timelines
 </tr>
 <tr>
 <td><code>protocol_visit</code></td>
-<td>A current smoker aged 18 or more (<code>smoking_cessation</code>) and a person with <code>M17</code> (<code>orthopedic_injection</code>), one draw per person-year; the draw is a hash of the person, the protocol and the year (no random stream moves), and two injections are never closer than the protocol's <code>min_interval_days</code> (Issue #4679)</td>
+<td>A current smoker aged 18 or more (<code>smoking_cessation</code>) and a person with <code>M17</code> (<code>orthopedic_injection</code>), one draw per person-year; the draw is a hash of the person, the protocol and the year (no random stream moves), and two injections are never closer than the protocol's <code>min_interval_days</code> (Issue #4679). A country may have its own yearly chance (<code>locale_annual_probability</code>, Issue #4694: smoking cessation in Japan). A held visit of a protocol with <code>follow_up</code> queues one return visit on a clinic day (Issue #4692)</td>
 <td>The protocol's <code>condition_schedule</code> (<code>annual_probability</code>, <code>min_interval_days</code>, with the quoted source) in <code>modules/encounter/reference_data/&lt;protocol&gt;.yaml</code></td>
-<td><code>_simulate_outpatient_visit(visit_type="protocol_visit")</code> with the protocol's own workup, drugs and procedures (<code>screening_visit_spec</code>); an inpatient stay replaces the visit like any clinic visit</td>
+<td><code>_simulate_outpatient_visit(visit_type="protocol_visit")</code> with the protocol's own workup, drugs and procedures (<code>screening_visit_spec</code>); the first visit writes the protocol's <code>discharge_prescriptions</code> (<code>outpatient._protocol_visit_prescription</code>, Issue #4692: one of a nicotine patch or varenicline, and no varenicline in Japan while it could not be supplied; the return visit writes none); an inpatient stay replaces the visit like any clinic visit</td>
 </tr>
 <tr>
 <td><code>protocol_visit</code> (<code>preoperative_assessment</code>)</td>
