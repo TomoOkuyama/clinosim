@@ -3805,6 +3805,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#再開が再計算する患者" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        再開が再計算する患者
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#状態の置き換え方" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3929,7 +3940,7 @@
 <li>新しい状態は <code>HOME/state.new/</code> に書かれ、すべての出力を書き終えてから <code>HOME/state/</code> に名前変更されます (<a href="#状態の置き換え方">状態の置き換え方</a> を参照)。直前の状態は <code>HOME/state.prev/</code> に残り、これまでの実行の終了日はチェックポイントの <code>end_chain</code> に記録されます。</li>
 </ul>
 <h2 id="再開が書き出すもの">再開が書き出すもの<a class="headerlink" href="#再開が書き出すもの" title="Permanent link">&para;</a></h2>
-<p>再開は、全期間の完全な出力を HOME の中の作業ディレクトリ (<code>HOME/work-*</code>) に生成し、前回の実行の台帳と比べて、違いだけを <code>HOME/deltas/&lt;終了日&gt;/</code> に書き、台帳を置き換え、作業ディレクトリを削除します。削除は実行が失敗したときも行われます。すべての書き出しが終わるまで、出力ディレクトリには何も届きません。差分の出力ディレクトリへの移動や状態の置き換えが失敗したときは、その実行がすでに移した分を取り除くので、同じコマンドをそのまま再実行できます。実行が (失敗ではなく) 強制終了された場合は <code>HOME/work-*</code> が残ることがあります。すべての確認を通った次の再開は、開始前に HOME 直下の <code>HOME/work-*</code> ディレクトリをすべて削除します。拒否された再開は何も削除しません。以前に失敗した実行のファイルが残っている出力ディレクトリは、削除すべきディレクトリを示すメッセージとともに拒否されます。</p>
+<p>再開は、影響のある患者 (<a href="#再開が再計算する患者">再開が再計算する患者</a> を参照) の全期間分の出力を HOME の中の作業ディレクトリ (<code>HOME/work-*</code>) に生成し、前回の実行の台帳と比べて、違いだけを <code>HOME/deltas/&lt;終了日&gt;/</code> に書き、台帳を置き換え、作業ディレクトリを削除します。削除は実行が失敗したときも行われます。すべての書き出しが終わるまで、出力ディレクトリには何も届きません。差分の出力ディレクトリへの移動や状態の置き換えが失敗したときは、その実行がすでに移した分を取り除くので、同じコマンドをそのまま再実行できます。実行が (失敗ではなく) 強制終了された場合は <code>HOME/work-*</code> が残ることがあります。すべての確認を通った次の再開は、開始前に HOME 直下の <code>HOME/work-*</code> ディレクトリをすべて削除します。拒否された再開は何も削除しません。以前に失敗した実行のファイルが残っている出力ディレクトリは、削除すべきディレクトリを示すメッセージとともに拒否されます。</p>
 <p>差分があるのは <code>cif</code>・<code>csv</code>・<code>fhir-r4</code> の形式だけです。<code>--save-state</code> と <code>--resume</code> は、それ以外の <code>--format</code> (たとえばサードパーティのアダプタが登録したもの) を、生成も書き出しも行う前に、形式名と対応する形式を示して終了ステータス 2 で拒否します。</p>
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>HOME/deltas/&lt;終了日&gt;/
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  fhir_r4/&lt;Type&gt;.ndjson            その種別の新規・変更されたリソース (該当がない種別はファイルなし)
@@ -3942,8 +3953,9 @@
 </span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  cif/narratives/&lt;版&gt;/documents/&lt;エンカウンター&gt;/   それらのレコードのナラティブ文書
 </span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  cif/metadata.json, cif/hospital.json, cif/narratives/current_version.txt, cif/narratives/&lt;版&gt;/manifest.json   新しい終了日時点のもの
 </span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>  summary/cohort-summary.json      新しい終了日時点のデータセット全体のコホートサマリ
-</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>  csv/&lt;表&gt;.csv                     新規・変更されたレコードの行 (全表、ヘッダ付き)
-</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  csv/_replaced_records.csv        record_id 列: 変更されたレコードと削除されたレコード
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>  cif/recompute.json               再計算した患者数とその理由
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  csv/&lt;表&gt;.csv                     新規・変更されたレコードの行 (全表、ヘッダ付き)
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  csv/_replaced_records.csv        record_id 列: 変更されたレコードと削除されたレコード
 </span></code></pre></div>
 <p>「変更」とは、前回の実行と内容が違うことです。そのため差分には、時間が進んだことで状態や文が変わった以前のリソース (開いていたエンカウンターが終了した、計画が完了した、など) も含まれます。ハッシュは <code>meta.lastUpdated</code> と実時間を持つ項目を無視します。マニフェストには件数が入ります。</p>
 <div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">"incremental"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"base_end"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2025-02-28"</span><span class="p">,</span><span class="w"> </span><span class="nt">"end"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2025-03-31"</span><span class="p">,</span><span class="w"> </span><span class="nt">"new"</span><span class="p">:</span><span class="w"> </span><span class="mi">1585</span><span class="p">,</span><span class="w"> </span><span class="nt">"changed"</span><span class="p">:</span><span class="w"> </span><span class="mi">60</span><span class="p">,</span><span class="w"> </span><span class="nt">"deleted"</span><span class="p">:</span><span class="w"> </span><span class="mi">206</span><span class="p">}</span>
@@ -3959,12 +3971,25 @@
 <p>レコードが参照するナラティブディレクトリは、その <code>documents</code> の各項目の <code>encounter_id</code> と、最初のエンカウンターの <code>encounter_id</code> で決まります。テストはこの方法で差分を適用し、結果を一度に実行した出力と比べています (<code>tests/support/outputs.py</code> の <code>apply_delta</code>)。</p>
 <h3 id="削除とは">削除とは<a class="headerlink" href="#削除とは" title="Permanent link">&para;</a></h3>
 <p>新しい実行がその ID をもう出力しなければ、リソースは削除されます。削除を種別ごとに内訳まで調べたのは 1 例だけです (US、100 人、2025-02-28 から 2025-03-31。Immunization 203 件と Provenance 3 件で、削除されたレコードはなし)。そのすべてが予防接種かその Provenance でした。1,000 人での種別の内訳は測っておらず、<a href="#差分のサイズ">差分のサイズ</a> の合計だけです。削除の原因は予防接種です。患者のワクチン歴はその患者の最新のレコードから生成されるため、新しいレコードができると歴全体が引き直され、ワクチンも日付も、したがって ID も変わります (それらの予防接種の Provenance も一緒に消えます)。同じ接種が新しい ID になるわけではありません。</p>
+<h2 id="再開が再計算する患者">再開が再計算する患者<a class="headerlink" href="#再開が再計算する患者" title="Permanent link">&para;</a></h2>
+<p>再開は、影響のある患者についてだけ仕上げ処理・narrative・エクスポートを行います。次のいずれかに当たる患者が影響ありです。</p>
+<ol>
+<li>新しい日数をシミュレートする間に、状態が持つその患者の内容 (person、レコード、プロファイル、日ごとの受診時刻、新生児スクリーニングの記録) が何か変わった。各患者のデータのダイジェストをその前後で取るので、シミュレーションの各処理が変更を申告する必要はありません。</li>
+<li>その患者の次の変化日が新しい終了日以前である。各実行は、新しいイベントがなくても出力が変わる最初の終了日 (入院の終了、処方分の使い切り、保険の失効、接種予定、誕生日など) を患者ごとに台帳に保存します。</li>
+<li>台帳にその患者の日付がない。</li>
+</ol>
+<p>それ以外の患者のレコードは仕上げもエクスポートもやり直さず、状態の患者単位も書き直しません (患者ストアのコピーは行い、状態は今も全体を読み込みます)。日によっては、ほとんど、または全部の患者が影響ありになります。年をまたぐ最初の再開 (すべての成人にその年の経過が 1 件加わります) と、保険の状態が切り替わる 1 月 1 日 (US) または 4 月 1 日 (JP) です。</p>
+<p><code>--full-recompute</code> は全員を再計算します。書き出す差分と状態は同じで、加えて、影響ありに含まれていなかったのに出力が変わった患者を報告します。そのような患者がいれば、上の規則の欠陥です。全期間をエクスポートする実行と同程度の時間がかかるので、毎日ではなく、ときどき (たとえば週 1 回) 実行してください。ほかの違いは 1 つだけです。どの患者にも属さないリソース (organization、practitioner など) がどこからも参照されなくなった場合に削除するのは、全再計算だけです。</p>
+<p>差分の <code>cif/recompute.json</code> (FHIR マニフェストの <code>incremental.recompute</code> にも同じ内容が入ります) に記録されます。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"affected"</span><span class="p">,</span><span class="w"> </span><span class="nt">"recomputed"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"total_patients"</span><span class="p">:</span><span class="w"> </span><span class="mi">78</span><span class="p">,</span><span class="w"> </span><span class="nt">"affected"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"state_changed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"next_change_date"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"no_next_change_date"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">}}</span>
+</span></code></pre></div>
+<p><code>--full-recompute</code> では <code>mode</code> が <code>full</code> になり、<code>affected</code> は上の規則が選んだはずの人数、<code>changed_outside_affected</code> は規則が取りこぼした患者 ID の一覧 (通常は空) です。</p>
 <h2 id="状態の置き換え方">状態の置き換え方<a class="headerlink" href="#状態の置き換え方" title="Permanent link">&para;</a></h2>
 <p>実行中、状態は <code>HOME/state.new/</code> に書かれます。narrative パスとすべてのエクスポートが終わってはじめて、<code>HOME/state.new/</code> が <code>HOME/state/</code> に名前変更され、置き換えられた状態は <code>HOME/state.prev/</code> として残ります。実行が失敗した場合、<code>HOME/state/</code> は元のままです。同じ HOME での次の実行は、まず残った <code>HOME/state.new/</code> を片付けます。</p>
 <p>置き換えは 2 回の名前変更です (<code>HOME/state/</code> を <code>HOME/state.prev/</code> へ、続いて <code>HOME/state.new/</code> を <code>HOME/state/</code> へ)。この 2 回の間でプロセスが強制終了されると、<code>HOME/state.prev/</code> はあるのに <code>HOME/state/</code> がない状態になり、次の再開は「HOME に保存された状態がない」と答えます。復旧するには、<code>HOME/state.prev/</code> を <code>HOME/state/</code> に名前変更して戻します。</p>
 <h2 id="重複実行とディスク使用量">重複実行とディスク使用量<a class="headerlink" href="#重複実行とディスク使用量" title="Permanent link">&para;</a></h2>
 <p>同じ HOME で 2 つの実行 (<code>--save-state</code> または <code>--resume</code>) を同時に始めないでください。ロックはまだありません。2 つめの実行は 1 つめの <code>HOME/state.new/</code> を削除してしまい、1 つめは状態を置き換える段階で失敗し、どちらも同じ <code>HOME/deltas/&lt;終了日&gt;/</code> に書き込みます。ロックは後のリリースで追加します。</p>
-<p>差分は小さい (<a href="#差分のサイズ">差分のサイズ</a> を参照) ので、ディスク使用量は再開のたびにわずかずつ増えます。実行中は作業ディレクトリ <code>HOME/work-*</code> が全期間分の出力を 1 つ持つので、HOME にはその分の空きが必要です。作業ディレクトリは実行の終了時に削除されます。古い <code>HOME/deltas/&lt;日付&gt;/</code> ディレクトリは、状態がそれらを参照していないという点では安全に削除できますが、差分をたどる利用者は最初の実行からすべての差分を必要とします。<code>HOME/state.prev/</code> には状態のコピーがもう 1 つ残ります。台帳は行単位で読み書きするので、台帳を比べる処理のメモリ使用量は、書き出したリソースの数にほとんど依存しません。</p>
+<p>差分は小さい (<a href="#差分のサイズ">差分のサイズ</a> を参照) ので、ディスク使用量は再開のたびにわずかずつ増えます。実行中は作業ディレクトリ <code>HOME/work-*</code> が再計算する患者 (<code>--full-recompute</code> では全員) の全期間分の出力を持つので、HOME にはその分の空きが必要です。作業ディレクトリは実行の終了時に削除されます。古い <code>HOME/deltas/&lt;日付&gt;/</code> ディレクトリは、状態がそれらを参照していないという点では安全に削除できますが、差分をたどる利用者は最初の実行からすべての差分を必要とします。<code>HOME/state.prev/</code> には状態のコピーがもう 1 つ残ります。台帳は行単位で読み書きするので、台帳を比べる処理のメモリ使用量は、書き出したリソースの数にほとんど依存しません。</p>
 <p>最初の実行は、すでに <code>HOME/state/</code> がある HOME を拒否します (「HOME already holds a saved state; choose another HOME」)。続けるには <code>--resume</code> を使います。</p>
 <h2 id="状態を使えるバージョン">状態を使えるバージョン<a class="headerlink" href="#状態を使えるバージョン" title="Permanent link">&para;</a></h2>
 <p>保存された状態は、それを書いた clinosim のバージョンとコミットでのみ有効です。チェックポイントが両方を記録しており、別のバージョンやコミットが書いた状態は、読まずに拒否されます。コミットを比較するのは、保存時と現在の両方でソースのコミットが分かる場合だけです。git なしでインストールした clinosim (たとえば wheel) はコミットを記録しないため、その場合はバージョンだけを比較します。</p>

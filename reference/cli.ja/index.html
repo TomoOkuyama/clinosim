@@ -4065,6 +4065,11 @@ template Stage 2 narrative pass を自動実行するので
 <td>実行のエンジン状態をデータセットホーム <code>HOME</code> に保存 (<code>HOME/state/</code>。すべての出力を書き終えてから置き換える。<code>-o</code> なしの出力先は <code>HOME/deltas/&lt;終了日&gt;/</code>)。<code>--cache-dir</code>、<code>--resume</code> とは併用不可。<a href="../incremental-generation.ja/">増分生成</a> を参照。</td>
 </tr>
 <tr>
+<td><code>--full-recompute</code></td>
+<td>off</td>
+<td><code>--resume</code> と併用: 影響のある患者だけでなく全患者を再計算する。差分と状態は同じで、影響ありに含まれず取りこぼされた患者を報告する。<a href="../incremental-generation.ja/#再開が再計算する患者">増分生成</a> を参照。</td>
+</tr>
+<tr>
 <td><code>--resume HOME</code></td>
 <td>(未設定)</td>
 <td>データセットホーム <code>HOME</code> に保存された実行を、保存された終了日の翌日から <code>--end</code> (既定は昨日) まで続ける。指定しなかったオプション (<code>--seed</code>、<code>--country</code>、<code>-p</code>、<code>--format</code>、<code>--jp-insurance</code>) は保存された状態から引き継ぎ、指定した値が異なれば拒否する。保存された終了日と同じ <code>--end</code> はやることがなく、終了コード 0 で終わる。出力は差分 (前回の実行と違うものだけ: 新規・変更されたリソースとレコード、<code>_deleted.ndjson</code>、<code>_deleted_records.txt</code>、<code>_replaced_records.csv</code>、マニフェストの <code>incremental</code>) で、空か新規でなければならない <code>HOME/deltas/&lt;終了日&gt;/</code> に書かれ、状態とその台帳は差分を書き終えてから置き換わる。<code>--save-state</code>、<code>--cache-dir</code> とは併用不可。<a href="../incremental-generation.ja/">増分生成</a> を参照。</td>

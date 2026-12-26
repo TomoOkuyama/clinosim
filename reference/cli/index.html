@@ -4331,6 +4331,11 @@ FHIR bundle. <code>clinosim generate</code> accepts the same options.</p>
 <td>Save the engine state of the run into the dataset home <code>HOME</code> (<code>HOME/state/</code>, replaced only after every output is written; without <code>-o</code>, the outputs go to <code>HOME/deltas/&lt;end date&gt;/</code>). Cannot be combined with <code>--cache-dir</code> or <code>--resume</code>. See <a href="../incremental-generation/">Incremental generation</a>.</td>
 </tr>
 <tr>
+<td><code>--full-recompute</code></td>
+<td>off</td>
+<td>With <code>--resume</code>: recompute every patient instead of only the affected ones; the delta and the state are the same, and patients the affected set missed are reported. See <a href="../incremental-generation/#which-patients-a-resume-recomputes">Incremental generation</a>.</td>
+</tr>
+<tr>
 <td><code>--resume HOME</code></td>
 <td>(unset)</td>
 <td>Continue the run saved in the dataset home <code>HOME</code> from the day after its saved end to <code>--end</code> (default: yesterday). Options not given (<code>--seed</code>, <code>--country</code>, <code>-p</code>, <code>--format</code>, <code>--jp-insurance</code>) come from the saved state; a given one that differs is refused. An <code>--end</code> equal to the saved end has nothing to do and exits 0. The output is a delta (only what differs from the previous run: new and changed resources and records, <code>_deleted.ndjson</code>, <code>_deleted_records.txt</code>, <code>_replaced_records.csv</code>, a manifest <code>incremental</code> block) and goes to <code>HOME/deltas/&lt;end date&gt;/</code>, which must be empty or new; the state and its ledger are replaced after it is written. Cannot be combined with <code>--save-state</code> or <code>--cache-dir</code>. See <a href="../incremental-generation/">Incremental generation</a>.</td>
