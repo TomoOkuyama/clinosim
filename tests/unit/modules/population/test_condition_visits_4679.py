@@ -5,11 +5,14 @@ from __future__ import annotations
 from datetime import date
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
-from clinosim.modules.encounter.protocol import condition_schedule, load_encounter_condition
+from clinosim.codes.drugs import all_drug_ids
+from clinosim.modules.encounter.protocol import condition_schedule
 from clinosim.modules.population._condition_visits import condition_visit_date, condition_visit_events
 from clinosim.modules.population.condition_follow_up import FOLLOW_UP_CONDITION_TYPE, condition_follow_up_event
+from clinosim.simulator.screening_visit import screening_visit_spec
 
 pytestmark = pytest.mark.unit
 
@@ -109,10 +112,16 @@ def test_the_injection_visit_has_no_return_visit() -> None:
     assert all(condition_follow_up_event(e, e.timestamp, "US") is None for e in events)
 
 
-def test_each_country_gives_its_own_injected_drug() -> None:
-    treatment = load_encounter_condition("orthopedic_injection")["treatment"]
-    given = {
-        country: {t["drug_id"] for t in treatment if country not in (t.get("locale_exclude") or [])}
-        for country in ("US", "JP")
-    }
-    assert given == {"US": {"lidocaine", "triamcinolone"}, "JP": {"lidocaine", "sodium_hyaluronate"}}
+@pytest.mark.parametrize(
+    ("country", "expected"),
+    [
+        ("US", {("lidocaine", "1% 2 mL"), ("triamcinolone", "5 mg")}),
+        ("JP", {("lidocaine", "1% 2 mL"), ("sodium_hyaluronate", "25 mg")}),
+    ],
+)
+def test_each_country_gives_its_own_injected_drug(country: str, expected: set, patient_factory) -> None:
+    patient = patient_factory(patient_id="p4694", age=70, sex="F")
+    spec = screening_visit_spec("orthopedic_injection", patient, country, np.random.default_rng(1))
+    given = {(d["drug_id"], d["dose"]) for d in [*spec["treatment_drugs"], *spec["procedural_sedation"]]}
+    assert given == expected
+    assert all(drug_id in all_drug_ids() for drug_id, _ in given)

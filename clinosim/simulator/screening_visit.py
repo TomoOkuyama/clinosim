@@ -94,7 +94,7 @@ def screening_visit_spec(
         if not (drawn and tx.get("drug_id")):
             continue
         entry: dict[str, Any] = {
-            "drug_id": str(tx["drug_id"]),
+            "drug_id": str((tx.get("locale_drug_id") or {}).get(slot) or tx["drug_id"]),
             "dose": _treatment_dose_text(tx, slot, patient),
             "route": tx["route"],
         }
