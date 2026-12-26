@@ -1253,3 +1253,5 @@ _.persistent_load  # pickle.Unpickler hook, called by pickle (simulator/state/st
 _.schema  # Checkpoint field: written to checkpoint.json by dataclasses.asdict, checked by key in read_checkpoint (simulator/state/checkpoint.py)
 _.locale_unavailable  # take-home prescription field: validated at load, read by key by simulator/emergency.py (Issue #4692)
 _.follow_up_return_days  # EncounterConditionProtocol field: validated at load, read by key by simulator/phases/_wound_followup.py (Issue #4697)
+_.collecting  # next change dates: opened by the oracle test and by the affected-patient recompute that follows (Issue #5183)
+_.next_change_date  # the same collector's query, for the same callers (Issue #5183)
