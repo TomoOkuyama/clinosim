@@ -10,6 +10,10 @@
 # prior_history_prevalence.yaml — the history that precedes the simulated window, among the admitted patients of a
 # disease (Issue #4677).
 #
+# A severity modifier must not name a history of this table: the severity of an onset is drawn at population time,
+# before the history is written at admission, so the modifier would read the stays of the simulated window only
+# (Issue #4715; a test enforces it). Archetype modifiers, decided at admission, read it.
+#
 # The record of a person holds the stays of the simulated window only, so a patient admitted early in it carries no
 # history that precedes it. For a history name of `archetype_history_conditions.yaml` (`prior_stroke`, `prior_vte`,
 # `peptic_ulcer_history`) this table gives the share of the disease's admitted patients that published epidemiology
