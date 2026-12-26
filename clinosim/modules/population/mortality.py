@@ -33,7 +33,7 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 from collections.abc import Iterable
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 from typing import Any
 
@@ -225,9 +225,11 @@ def sim_start(config: Any) -> date | None:
     if len(time_range) < 2:
         return None
     start = str(time_range[0])[:10]
-    try:
-        # A month-only start ("YYYY-MM") is the first day of that month, as
-        # the simulator reads it.
-        return date.fromisoformat(f"{start}-01" if len(start) == 7 else start)
-    except ValueError:
-        return None
+    # A month-only start ("YYYY-MM") is the first day of that month, as the
+    # simulator reads it.
+    for date_format in ("%Y-%m-%d", "%Y-%m"):
+        try:
+            return datetime.strptime(start, date_format).date()
+        except ValueError:
+            continue
+    return None
