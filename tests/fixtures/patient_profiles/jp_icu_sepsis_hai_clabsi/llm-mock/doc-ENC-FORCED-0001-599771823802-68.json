@@ -1,0 +1,36 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-599771823802-68",
+  "encounter_id": "ENC-FORCED-0001-599771823802",
+  "narrative": {
+    "facts_used": [
+      "ctx.complications_events",
+      "ctx.diagnoses[0].discharge_diagnosis_code",
+      "ctx.complications_events",
+      "ctx.encounter.discharge_datetime",
+      "ctx.diagnoses[0].discharge_diagnosis_code",
+      "ctx.diagnoses[0].secondary_diagnosis_codes",
+      "ctx.patient.chronic_conditions",
+      "ctx.complications_occurred",
+      "ctx.procedures",
+      "ctx.encounter.discharge_datetime",
+      "encounter.id::autopsy_sample"
+    ],
+    "generated_at": "2024-07-01T00:27:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "llm",
+      "lang": "ja"
+    },
+    "sections": {
+      "autopsy_status": "解剖の有無: 無。",
+      "contributing_conditions": "[Mock LLM response #19 — contributing_conditions]",
+      "duration_of_immediate_cause": "[Mock LLM response #19 — duration_of_immediate_cause]",
+      "immediate_cause_of_death": "直接死因: 播種性血管内凝固症候群（DIC）（D65）。",
+      "manner_of_death": "死因の種類: 病死及び自然死。",
+      "surgery_performed": "手術: 無",
+      "time_of_death": "死亡年月日時刻: 2024年7月1日 00時27分。",
+      "underlying_cause_of_death": "原死因: 黄色ブドウ球菌敗血症（A41.0）。"
+    },
+    "text": ""
+  }
+}

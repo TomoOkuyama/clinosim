@@ -36,50 +36,33 @@ def _stays(disease_id: str, country: str, severity: str = "moderate", count: int
     ]
 
 
+# acute_mi sits closer to the maximum-length limit than the others (8.8 % past it against 10 %, Issue #5193), so it
+# is measured on enough stays that the verdict does not turn on the random draws.
+_US_STAY_COUNT = {"acute_mi": 1500}
+
+
 @cache
 def _us_stays(disease_id: str) -> tuple[int, ...]:
-    """The 60 forced US stays both checks below read, run once per disease."""
-    return tuple(_stays(disease_id, "US", count=60))
+    """The forced US stays both checks below read, run once per disease."""
+    return tuple(_stays(disease_id, "US", count=_US_STAY_COUNT.get(disease_id, 60)))
 
 
-# Issue #5193: US acute_mi stays without a bypass run too long, on the mean (target 4 days, 4.69 days measured at
-# 1,500 stays) and past the 6-day maximum (11.4 % of them). Deaths before the hazard stopped at the planned stay
-# (Issue #5173) hid part of it. The sample below passes or fails by chance near those limits, so the marks are not
-# strict: a strict one would break unrelated changes whenever the random draws shift. Remove the marks and the guard
-# test below when the issue is fixed.
-_CASES = tuple(
-    pytest.param(d, marks=pytest.mark.xfail(strict=False, reason="Issue #5193: US acute_mi stays run too long"))
-    if d == "acute_mi"
-    else d
-    for d in COMMON
-)
-
-
-@pytest.mark.parametrize("disease_id", _CASES)
+@pytest.mark.parametrize("disease_id", COMMON)
 def test_us_stays_do_not_average_past_the_target_mean(disease_id: str) -> None:
     target = load_disease_protocol(disease_id).target_los["us"]["moderate"]
     los = _us_stays(disease_id)
     assert los
-    assert statistics.mean(los) <= target["mean"] + 0.5, los
+    assert statistics.mean(los) <= target["mean"] + 0.5, statistics.mean(los)
 
 
-@pytest.mark.parametrize("disease_id", _CASES)
+@pytest.mark.parametrize("disease_id", COMMON)
 def test_us_stays_stay_within_the_target_maximum(disease_id: str) -> None:
     target = load_disease_protocol(disease_id).target_los["us"]["moderate"]
     los = _us_stays(disease_id)
     assert los
     # a few slow recoveries are chance; the stays do not run past the maximum as a rule
-    assert sum(n > target["max"] for n in los) <= 0.1 * len(los), los
-
-
-def test_us_acute_mi_stays_are_bounded_until_issue_5193_is_fixed() -> None:
-    """Loose limits that keep acute_mi guarded while the two checks above are marked. They are not targets: the
-    measured values at 1,500 stays are a mean of 4.69 days (target 4) and 11.4 % past the maximum (Issue #5193)."""
-    target = load_disease_protocol("acute_mi").target_los["us"]["moderate"]
-    los = _us_stays("acute_mi")
-    assert los
-    assert statistics.mean(los) <= target["max"], los
-    assert sum(n > target["max"] for n in los) <= 0.25 * len(los), los
+    past = sum(n > target["max"] for n in los)
+    assert past <= 0.1 * len(los), f"{past} of {len(los)} past {target['max']} days"
 
 
 def test_japanese_stable_stays_are_kept_to_their_own_sampled_target(monkeypatch: pytest.MonkeyPatch) -> None:

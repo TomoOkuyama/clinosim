@@ -8,7 +8,6 @@
       "ctx.vitals.shift",
       "ctx.icu_transferred_day",
       "ctx.vitals.shift.pain",
-      "ctx.vitals.shift.fever",
       "ctx.vitals.shift.consciousness",
       "ctx.medications.shift.not_given",
       "ctx.intake_output_records.previous_day",
@@ -28,6 +27,6 @@
       "shift": "evening"
     },
     "sections": {},
-    "text": "[Nursing Shift Note - evening shift] Day 2\nRecorded by: Stacy French\nPatient status: BP 62/36, HR 137, SpO2 96%, T 37.7°C.\nMeds administered: Heparin, Norepinephrine 0.05ug/kg/min IV drip.\nIn the ICU (transferred on hospital day 1).\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nFever 38.1°C; observation continued.\nLevel of consciousness remains decreased (AVPU P).\nNitroglycerin dose held: on vasopressor or inotrope infusion.\nTicagrelor oral dose held: nil by mouth, level of consciousness reduced (oral dose held).\nPrevious day (6/15) fluid balance: intake 886 mL, output 804 mL (urine 50 mL), net +82 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness.\nDay of surgery (Coronary artery bypass graft using an arterial graft). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
+    "text": "[Nursing Shift Note - evening shift] Day 2\nRecorded by: Stacy French\nPatient status: BP 62/37, HR 132, SpO2 97%, T 37.2°C.\nMeds administered: Heparin, Norepinephrine 0.05ug/kg/min IV drip.\nIn the ICU (transferred on hospital day 1).\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nLevel of consciousness remains decreased (AVPU P).\nNitroglycerin dose held: on vasopressor or inotrope infusion.\nTicagrelor oral dose held: nil by mouth, level of consciousness reduced (oral dose held).\nPrevious day (6/15) fluid balance: intake 886 mL, output 804 mL (urine 50 mL), net +82 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness.\nDay of surgery (Coronary artery bypass graft using an arterial graft). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
   }
 }

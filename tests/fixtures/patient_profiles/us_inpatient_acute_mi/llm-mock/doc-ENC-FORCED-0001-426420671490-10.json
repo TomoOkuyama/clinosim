@@ -18,7 +18,7 @@
       "discharge_instructions.disease_specific.acute_mi",
       "discharge_instructions.follow_up"
     ],
-    "generated_at": "2024-06-23T11:56:00Z",
+    "generated_at": "2024-06-23T09:56:00Z",
     "generator": "llm-mock",
     "generator_metadata": {
       "generator": "llm",

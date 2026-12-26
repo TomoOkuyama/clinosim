@@ -1,0 +1,27 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-22-day",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-18T16:00:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 3,
+      "generator": "template",
+      "lang": "en",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - day shift] Day 4\nRecorded by: Stacy French\nPatient status: BP 111/77, HR 117, SpO2 98%, T 37.5°C.\nMeds administered: Nicardipine, Sodium Chloride 23.4% Injectable Solution 30mL IV over 15min via central line.\nheadache reported, NRS 2.\nPrevious day (6/17) fluid balance: intake 2552 mL, output 1029 mL (urine 300 mL), net +1523 mL.\nDiet: Soft diet, feeding needs partial help, oral intake the previous day 392 mL.\nADL: Barthel Index 55/100 (moderate assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
+  }
+}

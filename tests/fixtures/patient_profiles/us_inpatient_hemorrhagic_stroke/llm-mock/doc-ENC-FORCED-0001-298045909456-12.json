@@ -3,48 +3,25 @@
   "encounter_id": "ENC-FORCED-0001-298045909456",
   "narrative": {
     "facts_used": [
-      "composed:progress_note_soap_en",
-      "ctx.progress_subjective.state_composed.en",
-      "ctx.vitals[day_10].en",
-      "ctx.progress_assessment.state_composed.en",
-      "ctx.progress_plan.state_composed.en",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "ctx.encounter.chief_complaint",
+      "ctx.patient.chronic_conditions",
+      "ctx.adl_assessments@authored",
+      "ctx.disease_protocol.disease_id",
+      "ctx.disease_protocol.disease_id"
     ],
-    "generated_at": "2024-06-25T00:56:00Z",
+    "generated_at": "2024-06-15T00:56:00Z",
     "generator": "llm-mock",
     "generator_metadata": {
-      "day_index": 10,
-      "generator": "llm",
-      "lang": "en",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S:",
-            "subjective"
-          ],
-          [
-            "O:",
-            "objective"
-          ],
-          [
-            "A:",
-            "assessment"
-          ],
-          [
-            "P:",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "generator": "template",
+      "lang": "en"
     },
     "sections": {
-      "assessment": "[Mock LLM response #12 — assessment]",
-      "objective": "BP 118/79 mmHg, HR 101 bpm, RR 21 /min, SpO2 98% (RA), T 37.0°C (past 24 h: HR max 105 bpm)",
-      "plan": "[Mock LLM response #12 — plan]",
-      "subjective": "[Mock LLM response #12 — subjective]"
+      "adl_assessment": "Barthel Index 55/100 → moderate assistance (Feeding 5, Bathing 0, Mobility 10, Toilet use 5)",
+      "care_plan": "Care plan: Nursing problem: risk for raised intracranial pressure and altered neurological status. Goal: BP stays within the ordered range and neurological status does not worsen. Observation: Observe consciousness, pupils, weakness, headache and vomiting frequently and check BP; Assess swallowing. Care: Keep ordered BP control and bed rest with the head raised; Take fall precautions, reposition to prevent contracture and coordinate early rehabilitation. Education: Ask the patient to report headache, nausea or weakness at once.",
+      "nursing_diagnosis": "Nursing diagnoses: risk for raised intracranial pressure and altered neurological status, risk for falls / injury, risk for impaired swallowing, self-care deficit.",
+      "nursing_history": "Admission reason: Sudden severe headache, vomiting, altered consciousness. PMH: Hypertension (HTN), Atrial fibrillation (AF).",
+      "risk_assessments": "Fall / pressure ulcer risk: assessment pending"
     },
-    "text": "S: [Mock LLM response #12 — subjective]\nO: BP 118/79 mmHg, HR 101 bpm, RR 21 /min, SpO2 98% (RA), T 37.0°C (past 24 h: HR max 105 bpm)\nA: [Mock LLM response #12 — assessment]\nP: [Mock LLM response #12 — plan]"
+    "text": ""
   }
 }

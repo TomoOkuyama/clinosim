@@ -3,48 +3,37 @@
   "encounter_id": "ENC-FORCED-0001-298045909456",
   "narrative": {
     "facts_used": [
-      "composed:progress_note_soap_en",
-      "ctx.progress_subjective.state_composed.en",
-      "ctx.vitals[day_9].en",
-      "ctx.progress_assessment.state_composed.en",
-      "ctx.progress_plan.state_composed.en",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "ctx.encounter.chief_complaint",
+      "ctx.medications",
+      "ctx.procedures",
+      "ctx.complications_events",
+      "ctx.lab_results",
+      "ctx.discharge_medications",
+      "ctx.safety_skips",
+      "ctx.vitals",
+      "ctx.encounter.discharge_disposition",
+      "ctx.los_days",
+      "ctx.diagnoses",
+      "ctx.working_diagnoses",
+      "ctx.discharge_medications",
+      "discharge_instructions.baseline",
+      "discharge_instructions.disease_specific.hemorrhagic_stroke",
+      "discharge_instructions.follow_up"
     ],
-    "generated_at": "2024-06-24T00:56:00Z",
+    "generated_at": "2024-06-24T09:56:00Z",
     "generator": "template",
     "generator_metadata": {
-      "day_index": 9,
       "generator": "template",
-      "lang": "en",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S:",
-            "subjective"
-          ],
-          [
-            "O:",
-            "objective"
-          ],
-          [
-            "A:",
-            "assessment"
-          ],
-          [
-            "P:",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "lang": "en"
     },
     "sections": {
-      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 10. New complication (delirium, onset hospital day 9) recognised. Complications noted (cerebral edema, onset hospital day 8); management ongoing. Vital signs worsening compared with the previous day (new reduced consciousness). Abnormal vital signs persisting (tachycardia); no improvement yet. Level of consciousness remains decreased (AVPU P, 2 days); work-up for the cause continues (intracranial lesion, hypoglycemia, seizure, medication, infection, electrolyte disturbance, hypoxia). Notable labs (past 24 h): glucose 104 mg/dL [H] (prior 103).",
-      "objective": "BP 116/78 mmHg, HR 102 bpm, RR 16 /min, SpO2 95% (RA), T 36.7°C (past 24 h: HR max 104 bpm)",
-      "plan": "Continue current medications: Nicardipine. Diet changed to NPO (nothing by mouth).",
-      "subjective": "Hospital day 10. New decrease in level of consciousness (AVPU P); orientation being monitored."
+      "admission_summary": "Chief complaint: Sudden severe headache, vomiting, altered consciousness. Admitted for inpatient care.",
+      "discharge_diagnoses": "Nontraumatic intracerebral hemorrhage, unspecified (I61.9). Secondary diagnoses: Acute embolism and thrombosis of unspecified deep veins of unspecified lower extremity (I82.409).",
+      "discharge_instructions": "Drink plenty of fluids. Get adequate rest and avoid overexertion. Neurology/neurosurgery follow-up within 2-4 weeks. Repeat imaging per plan. Strict blood pressure control is essential. Do NOT restart anticoagulants without specialist approval. Strict blood pressure control (BP <140/90 target). Continue rehabilitation. Call ambulance immediately for severe headache, vomiting, weakness recurrence, or consciousness change. Activity restrictions per neurologist. Early rehabilitation as tolerated. Low-sodium diet. Blood pressure home monitoring twice daily.",
+      "discharge_medications": "Amlodipine 5mg PO daily x90d; Levetiracetam 500mg PO BID x30d",
+      "follow_up": "Neurology/neurosurgery follow-up within 2-4 weeks. Repeat imaging per plan.",
+      "hospital_course": "Length of stay: 9 days (primary reason: Sudden severe headache, vomiting, altered consciousness). Main treatment: other parenteral drugs (Nicardipine, Labetalol, Sodium Chloride 23.4% Injectable Solution). Key procedures: Urinary catheter insertion (2024-06-15), Nasogastric tube insertion (2024-06-15), Transthoracic echocardiography (2024-06-15), Arterial line insertion (2024-06-15). Complications during stay: DVT (onset hospital day 9). Significant results: troponin I 0.067 ng/mL [H] (troponin elevation) on hospital day 0. Medication changes from admission: started Amlodipine, Levetiracetam. Rivaroxaban was held during this admission because of the intracranial hemorrhage of this admission, which rules out anticoagulation for DVT. Vital signs at discharge: BP 119/78 mmHg, HR 99 bpm, RR 18 /min, SpO2 97% (RA), T 37.1°C. Condition at discharge: discharged home, Barthel Index 90/100."
     },
-    "text": "S: Hospital day 10. New decrease in level of consciousness (AVPU P); orientation being monitored.\nO: BP 116/78 mmHg, HR 102 bpm, RR 16 /min, SpO2 95% (RA), T 36.7°C (past 24 h: HR max 104 bpm)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 10. New complication (delirium, onset hospital day 9) recognised. Complications noted (cerebral edema, onset hospital day 8); management ongoing. Vital signs worsening compared with the previous day (new reduced consciousness). Abnormal vital signs persisting (tachycardia); no improvement yet. Level of consciousness remains decreased (AVPU P, 2 days); work-up for the cause continues (intracranial lesion, hypoglycemia, seizure, medication, infection, electrolyte disturbance, hypoxia). Notable labs (past 24 h): glucose 104 mg/dL [H] (prior 103).\nP: Continue current medications: Nicardipine. Diet changed to NPO (nothing by mouth)."
+    "text": ""
   }
 }

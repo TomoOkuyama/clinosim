@@ -40,11 +40,11 @@
       }
     },
     "sections": {
-      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 4. Vital signs improving compared with the previous day (tachypnea resolved). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): pH 7.31 [L] (prior 7.30), HCO3 21.2 mmol/L [L] (prior 19.5).",
-      "objective": "BP 103/75 mmHg, HR 109 bpm, RR 14 /min, SpO2 100% (RA), T 36.3°C",
-      "plan": "Continue current medications: Enoxaparin, Insulin Glargine. Held: Potassium Chloride (K 6.1 mmol/L). Diet: Regular diet. Discharge planning in progress (home).",
-      "subjective": "Hospital day 4. Discharge readiness confirmed; family instructed."
+      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 4. Vital signs improving compared with the previous day (tachypnea resolved). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): pH 7.26 [L] (prior 7.24), PaCO2 32.9 mmHg [L] (prior 29.2), HCO3 15.7 mmol/L [L] (prior 14.5).",
+      "objective": "BP 102/75 mmHg, HR 113 bpm, RR 16 /min, SpO2 100% (RA), T 36.3°C",
+      "plan": "Continue current medications: Enoxaparin, Insulin, Regular, Human, Potassium Chloride. Diet: Regular diet.",
+      "subjective": "Hospital day 4. Slept well overnight; daytime activity maintained."
     },
-    "text": "S: Hospital day 4. Discharge readiness confirmed; family instructed.\nO: BP 103/75 mmHg, HR 109 bpm, RR 14 /min, SpO2 100% (RA), T 36.3°C\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 4. Vital signs improving compared with the previous day (tachypnea resolved). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): pH 7.31 [L] (prior 7.30), HCO3 21.2 mmol/L [L] (prior 19.5).\nP: Continue current medications: Enoxaparin, Insulin Glargine. Held: Potassium Chloride (K 6.1 mmol/L). Diet: Regular diet. Discharge planning in progress (home)."
+    "text": "S: Hospital day 4. Slept well overnight; daytime activity maintained.\nO: BP 102/75 mmHg, HR 113 bpm, RR 16 /min, SpO2 100% (RA), T 36.3°C\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 4. Vital signs improving compared with the previous day (tachypnea resolved). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): pH 7.26 [L] (prior 7.24), PaCO2 32.9 mmHg [L] (prior 29.2), HCO3 15.7 mmol/L [L] (prior 14.5).\nP: Continue current medications: Enoxaparin, Insulin, Regular, Human, Potassium Chloride. Diet: Regular diet."
   }
 }

@@ -3,48 +3,37 @@
   "encounter_id": "ENC-FORCED-0001-298045909456",
   "narrative": {
     "facts_used": [
-      "composed:progress_note_soap_en",
-      "ctx.progress_subjective.state_composed.en",
-      "ctx.vitals[day_9].en",
-      "ctx.progress_assessment.state_composed.en",
-      "ctx.progress_plan.state_composed.en",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "ctx.encounter.chief_complaint",
+      "ctx.medications",
+      "ctx.procedures",
+      "ctx.complications_events",
+      "ctx.lab_results",
+      "ctx.discharge_medications",
+      "ctx.safety_skips",
+      "ctx.vitals",
+      "ctx.encounter.discharge_disposition",
+      "ctx.los_days",
+      "ctx.diagnoses",
+      "ctx.working_diagnoses",
+      "ctx.discharge_medications",
+      "discharge_instructions.baseline",
+      "discharge_instructions.disease_specific.hemorrhagic_stroke",
+      "discharge_instructions.follow_up"
     ],
-    "generated_at": "2024-06-24T00:56:00Z",
+    "generated_at": "2024-06-24T09:56:00Z",
     "generator": "llm-mock",
     "generator_metadata": {
-      "day_index": 9,
       "generator": "llm",
-      "lang": "en",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S:",
-            "subjective"
-          ],
-          [
-            "O:",
-            "objective"
-          ],
-          [
-            "A:",
-            "assessment"
-          ],
-          [
-            "P:",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "lang": "en"
     },
     "sections": {
-      "assessment": "[Mock LLM response #11 — assessment]",
-      "objective": "BP 116/78 mmHg, HR 102 bpm, RR 16 /min, SpO2 95% (RA), T 36.7°C (past 24 h: HR max 104 bpm)",
-      "plan": "[Mock LLM response #11 — plan]",
-      "subjective": "[Mock LLM response #11 — subjective]"
+      "admission_summary": "Chief complaint: Sudden severe headache, vomiting, altered consciousness. Admitted for inpatient care.",
+      "discharge_diagnoses": "Nontraumatic intracerebral hemorrhage, unspecified (I61.9). Secondary diagnoses: Acute embolism and thrombosis of unspecified deep veins of unspecified lower extremity (I82.409).",
+      "discharge_instructions": "[Mock LLM response #11 — discharge_instructions]",
+      "discharge_medications": "Amlodipine 5mg PO daily x90d; Levetiracetam 500mg PO BID x30d",
+      "follow_up": "Neurology/neurosurgery follow-up within 2-4 weeks. Repeat imaging per plan.",
+      "hospital_course": "[Mock LLM response #11 — hospital_course]"
     },
-    "text": "S: [Mock LLM response #11 — subjective]\nO: BP 116/78 mmHg, HR 102 bpm, RR 16 /min, SpO2 95% (RA), T 36.7°C (past 24 h: HR max 104 bpm)\nA: [Mock LLM response #11 — assessment]\nP: [Mock LLM response #11 — plan]"
+    "text": ""
   }
 }

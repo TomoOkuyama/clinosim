@@ -1,0 +1,43 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-599771823802-69",
+  "encounter_id": "ENC-FORCED-0001-599771823802",
+  "narrative": {
+    "facts_used": [
+      "ctx.diagnoses[0].admission_diagnosis_code",
+      "ctx.encounter.admission_datetime",
+      "ctx.los_days",
+      "ctx.medications",
+      "ctx.procedures",
+      "ctx.working_diagnoses",
+      "ctx.encounter.discharge_datetime",
+      "ctx.complications_events",
+      "ctx.diagnoses[0].discharge_diagnosis_code",
+      "ctx.vitals",
+      "ctx.procedures",
+      "ctx.icu_transferred_day",
+      "ctx.complications_events",
+      "ctx.patient.chronic_conditions",
+      "ctx.diagnoses[0].secondary_diagnosis_codes",
+      "ctx.complications_occurred",
+      "ctx.los_days",
+      "encounter.id::autopsy_sample"
+    ],
+    "generated_at": "2024-07-01T00:27:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "llm",
+      "lang": "ja"
+    },
+    "sections": {
+      "admission_state": "[Mock LLM response #20 — admission_state]",
+      "autopsy_status_and_findings": "[Mock LLM response #20 — autopsy_status_and_findings]",
+      "cause_of_death": "死因: 播種性血管内凝固症候群（DIC）（D65）。",
+      "circumstances_of_death": "[Mock LLM response #20 — circumstances_of_death]",
+      "complications_and_comorbidities": "[Mock LLM response #20 — complications_and_comorbidities]",
+      "family_communication": "[Mock LLM response #20 — family_communication]",
+      "terminal_course": "[Mock LLM response #20 — terminal_course]",
+      "treatment_course": "[Mock LLM response #20 — treatment_course]"
+    },
+    "text": ""
+  }
+}
