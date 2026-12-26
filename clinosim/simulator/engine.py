@@ -139,6 +139,11 @@ class ForwardResult:
     hospital_scale: str
     hospital_ops: dict[str, Any]
     roster: StaffRoster
+    # Of a restored run only: the names of the shared objects and the digest of the directory it was loaded from,
+    # which a save of the changed units needs (``state/store.py``), and the patients the resumed loop touched.
+    state_names: dict[tuple, Any] = dataclasses.field(default_factory=dict)
+    state_source: str | None = None
+    touched: set[str] | None = None
 
 
 @dataclasses.dataclass
@@ -269,12 +274,16 @@ def run_resume(
     *,
     hospital_config_path: str | None = None,
     on_forward_done: Callable[[ForwardResult], None] | None = None,
+    select_patients: Callable[[ForwardResult], Collection[str] | None] | None = None,
 ) -> CIFDataset:
     """Restore a saved state, continue it from the day after its saved end to ``end``, and finish the run.
 
     ``on_forward_done`` is called after the forward loop and before the finishing steps, as in :func:`run_beta`.
-    Raises :class:`ValueError` when ``end`` is not after the saved end.
+    ``forward.touched`` then names the patients the resumed loop changed. ``select_patients`` is called after
+    ``on_forward_done`` and returns the patients to finish (``None``, and the default: everyone). Raises
+    :class:`ValueError` when ``end`` is not after the saved end.
     """
+    from clinosim.simulator.state.affected import patient_fingerprints, touched_patients
     from clinosim.simulator.state.checkpoint import read_checkpoint
     from clinosim.simulator.state.engine_state import restore_forward_result
 
@@ -282,10 +291,12 @@ def run_resume(
     if end <= saved_end:
         raise ValueError(f"end {end} is not after the saved end {saved_end}")
     forward = restore_forward_result(state_dir, hospital_config_path=hospital_config_path, end=end)
+    before = patient_fingerprints(forward.ctx)
     resume_forward(forward, saved_end + timedelta(days=1))
+    forward.touched = touched_patients(before, patient_fingerprints(forward.ctx))
     if on_forward_done is not None:
         on_forward_done(forward)
-    return finish_run(forward)
+    return finish_run(forward, select_patients(forward) if select_patients is not None else None)
 
 
 def simulate_forward(

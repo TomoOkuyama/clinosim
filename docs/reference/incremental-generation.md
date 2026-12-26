@@ -31,7 +31,7 @@ The run continues from 00:00:00 of the day after the saved end (the first run's 
 
 ## What a resume writes
 
-A resume generates the full output of the whole period in a working directory inside HOME (`HOME/work-*`), compares it with the ledger of the previous run, writes only the differences into `HOME/deltas/<end>/`, replaces the ledger and removes the working directory, also when the run fails. Nothing reaches the output directory until every writer has finished. If moving the delta into the output or replacing the state fails, the files this run had already moved are removed again, so the same command can be repeated. A run that is killed (rather than failing) can leave its `HOME/work-*` directory behind; the next resume that passes all its checks deletes every `HOME/work-*` directory directly under HOME before it starts. A resume that is refused deletes nothing. An output directory that holds files from a failed earlier run is refused with a message naming the directories to delete.
+A resume generates the whole-period output of the affected patients (see [Which patients a resume recomputes](#which-patients-a-resume-recomputes)) in a working directory inside HOME (`HOME/work-*`), compares it with the ledger of the previous run, writes only the differences into `HOME/deltas/<end>/`, replaces the ledger and removes the working directory, also when the run fails. Nothing reaches the output directory until every writer has finished. If moving the delta into the output or replacing the state fails, the files this run had already moved are removed again, so the same command can be repeated. A run that is killed (rather than failing) can leave its `HOME/work-*` directory behind; the next resume that passes all its checks deletes every `HOME/work-*` directory directly under HOME before it starts. A resume that is refused deletes nothing. An output directory that holds files from a failed earlier run is refused with a message naming the directories to delete.
 
 Only the formats `cif`, `csv` and `fhir-r4` have a delta. `--save-state` and `--resume` refuse any other `--format` (for example one registered by a third-party adapter) with exit status 2, naming the format and the supported ones, before anything is generated or written.
 
@@ -47,6 +47,7 @@ HOME/deltas/<end>/
   cif/narratives/<version>/documents/<encounter>/   the narrative documents of those records
   cif/metadata.json, cif/hospital.json, cif/narratives/current_version.txt, cif/narratives/<version>/manifest.json   as of the new end
   summary/cohort-summary.json      the cohort summary of the whole dataset as of the new end
+  cif/recompute.json               how many patients were recomputed, and why
   csv/<table>.csv                  the rows of the new and changed records (every table, with its header)
   csv/_replaced_records.csv        record_id column: the changed and deleted records
 ```
@@ -54,7 +55,8 @@ HOME/deltas/<end>/
 "Changed" means the content differs from the previous run, so the delta also holds earlier resources whose status or text changed because time moved on (an encounter that was open and is now finished, a plan that is now completed). The hash ignores `meta.lastUpdated` and any wall-clock field. The manifest gets the counts:
 
 ```json
-"incremental": {"base_end": "2025-02-28", "end": "2025-03-31", "new": 1585, "changed": 60, "deleted": 206}
+"incremental": {"base_end": "2025-02-28", "end": "2025-03-31", "new": 1585, "changed": 60, "deleted": 206,
+                "recompute": {"mode": "affected", "recomputed": 60, "total_patients": 78, "affected": {...}}}
 ```
 
 Records are decided the same way: a CIF record counts as changed when its structural file, its narrative documents or its CSV rows differ. The CSV tables carry a `record_id` column (the key of the CIF record, the file name of `cif/structural/patients/<record>.json`) so that rows can be matched to records.
@@ -73,6 +75,26 @@ The narrative directories a record refers to are named by the `encounter_id` of 
 
 A resource is deleted when the new run no longer exports its id. In the one case whose deletions were broken down by type (US, 100 people, 2025-02-28 to 2025-03-31: 203 Immunization and 3 Provenance, no deleted record) all of them were immunizations or their Provenance; the type breakdown at 1,000 people was not measured, only the totals in [Delta size](#delta-size). The cause: the vaccine history of a patient is generated from the patient's latest record, so when a patient gets a new record the whole history is drawn again, with other vaccines and dates and therefore other ids (the Provenance of those immunizations goes with them). It is not the same dose under a new id.
 
+## Which patients a resume recomputes
+
+A resume finishes, renders and exports only the affected patients. A patient is affected when:
+
+1. anything the state holds about the patient changed while the new days were simulated (the person, a record, a profile, the visit times of a day or the newborn screening entry). A digest of each patient's data is taken before and after those days, so no step of the simulation has to report what it changed;
+2. the patient's next change date is on or before the new end. Every run stores in the ledger, per patient, the first later end date at which the output differs with no new event (a stay that ends, a supply that runs out, a coverage that expires, a dose that falls due, a birthday);
+3. the ledger holds no such date for the patient.
+
+The other patients' records are not finished or exported again, and their state units are not written again (the unit store is still copied, and the state is still loaded whole). On some days most or all patients are affected: the first resume into a new year (every adult gets the year's history entry), and 1 January (US) or 1 April (JP), when insurance coverage changes status.
+
+`--full-recompute` recomputes everybody. It writes the same delta and the same state, and it additionally reports every patient whose output changed although the patient was not in the affected set; such a patient is a defect in the rule above. It costs about as much as a run that exports the whole period, so run it from time to time (for example weekly) rather than daily. The one other difference: only a full recompute deletes a resource that belongs to no patient (an organization, a practitioner) once nothing refers to it any more.
+
+`cif/recompute.json` of a delta (copied into `incremental.recompute` of the FHIR manifest) records the run:
+
+```json
+{"mode": "affected", "recomputed": 3, "total_patients": 78, "affected": {"state_changed": 1, "next_change_date": 2, "no_next_change_date": 0}}
+```
+
+With `--full-recompute`, `mode` is `full`, `affected` counts what the rule would have selected, and `changed_outside_affected` lists the patient ids the rule missed (normally empty).
+
 ## How the state is replaced
 
 The state is written to `HOME/state.new/` while the run is in progress. Only after the narrative pass and every export have finished is `HOME/state.new/` renamed to `HOME/state/`, and the state it replaces is kept as `HOME/state.prev/`. A run that fails leaves `HOME/state/` as it was; the next run with the same HOME clears the leftover `HOME/state.new/` first.
@@ -83,7 +105,7 @@ The replacement is two renames (`HOME/state/` to `HOME/state.prev/`, then `HOME/
 
 Do not start two runs (`--save-state` or `--resume`) on one HOME at the same time. There is no lock yet: the second run deletes the first run's `HOME/state.new/`, the first run then fails when it replaces the state, and both write into the same `HOME/deltas/<end>/`. A lock comes in a later release.
 
-A delta is small (see [Delta size](#delta-size)), so the disk use grows slowly with every resume. During the run the working directory `HOME/work-*` holds one full output of the whole period, so HOME needs room for it; it is removed when the run ends. Older `HOME/deltas/<date>/` directories can be deleted safely as far as the state goes (it does not refer to them), but a consumer that follows the deltas needs all of them since the first run. `HOME/state.prev/` keeps one extra copy of the state. The ledger is read and written row by row, so the memory the comparison needs hardly depends on the number of resources written.
+A delta is small (see [Delta size](#delta-size)), so the disk use grows slowly with every resume. During the run the working directory `HOME/work-*` holds the whole-period output of the recomputed patients (of everybody with `--full-recompute`), so HOME needs room for it; it is removed when the run ends. Older `HOME/deltas/<date>/` directories can be deleted safely as far as the state goes (it does not refer to them), but a consumer that follows the deltas needs all of them since the first run. `HOME/state.prev/` keeps one extra copy of the state. The ledger is read and written row by row, so the memory the comparison needs hardly depends on the number of resources written.
 
 A first run refuses a HOME that already holds `HOME/state/` ("HOME already holds a saved state; choose another HOME"); to continue it, use `--resume`.
 

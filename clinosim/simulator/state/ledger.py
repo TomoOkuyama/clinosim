@@ -9,7 +9,11 @@ The ledger is one SQLite file that is read and written row by row, so a run does
 * ``fhir(type, id, patient, hash)``: one row per resource. ``patient`` is the patient whose record emitted it, or
   ``""`` for a resource that belongs to no patient (facility, staff, payers, pharmacies).
 * ``records(key, patient, hash)``: one row per CIF record.
-* ``patients(patient, contribution)``: what each patient adds to the cohort summary and the run totals (JSON).
+* ``csv_tables(name, header)``: every CSV table the dataset has had, so a delta holds the same tables whichever
+  patients it was exported from.
+* ``patients(patient, contribution, next_change)``: what each patient adds to the cohort summary and the run totals
+  (JSON), and the first later end date at which the patient's output changes with no new event
+  (:mod:`clinosim.next_change`): ``""`` when only a new record can change it, ``NULL`` when no date was collected.
 
 A run that exports only some patients replaces the rows of those patients and adds or updates the shared rows it
 wrote (:func:`merge_ledger`). Shared rows are never removed by such a run: the patients it did not export may still
@@ -23,6 +27,7 @@ import json
 import shutil
 import sqlite3
 from collections.abc import Collection, Iterator
+from datetime import date
 from pathlib import Path
 from types import TracebackType
 from typing import Any
@@ -44,9 +49,13 @@ _SCHEMA = (
     "hash BLOB NOT NULL, PRIMARY KEY (type, id)) WITHOUT ROWID",
     "CREATE TABLE IF NOT EXISTS records (key TEXT PRIMARY KEY, patient TEXT NOT NULL, hash BLOB NOT NULL) "
     "WITHOUT ROWID",
-    "CREATE TABLE IF NOT EXISTS patients (patient TEXT PRIMARY KEY, contribution TEXT NOT NULL) WITHOUT ROWID",
+    "CREATE TABLE IF NOT EXISTS patients (patient TEXT PRIMARY KEY, contribution TEXT NOT NULL, next_change TEXT) "
+    "WITHOUT ROWID",
+    "CREATE TABLE IF NOT EXISTS csv_tables (name TEXT PRIMARY KEY, header TEXT NOT NULL) WITHOUT ROWID",
 )
+# The tables with rows per patient, and the key that orders each.
 _TABLES = ("fhir", "records", "patients")
+_ORDER = {"fhir": "type, id", "records": "key", "patients": "patient", "csv_tables": "name"}
 
 
 def resource_hash(resource: dict) -> bytes:
@@ -118,10 +127,31 @@ class Ledger:
         _select(self.db, patients)
         return dict(self.db.execute("SELECT key, hash FROM records WHERE patient IN (SELECT patient FROM selected)"))
 
-    def set_contribution(self, patient: str, contribution: dict[str, Any]) -> None:
-        """Store what ``patient`` adds to the cohort summary and the run totals."""
+    def set_csv_header(self, name: str, header: list[str]) -> None:
+        """Store the header of the CSV table ``name``."""
+        self.db.execute("INSERT OR REPLACE INTO csv_tables VALUES (?, ?)", (name, json.dumps(header)))
+
+    def csv_headers(self) -> dict[str, list[str]]:
+        """The header of every CSV table by name."""
+        return {name: json.loads(header) for name, header in self.db.execute("SELECT name, header FROM csv_tables")}
+
+    def set_contribution(self, patient: str, contribution: dict[str, Any], next_change: str | None) -> None:
+        """Store what ``patient`` adds to the cohort summary and the run totals, and the next change date of their
+        output (``""``: none; ``None``: not collected)."""
         text = json.dumps(contribution, sort_keys=True, ensure_ascii=False)
-        self.db.execute("INSERT OR REPLACE INTO patients VALUES (?, ?)", (patient, text))
+        self.db.execute("INSERT OR REPLACE INTO patients VALUES (?, ?, ?)", (patient, text, next_change))
+
+    def next_changes(self, end: date) -> tuple[set[str], set[str]]:
+        """The patients whose next change date is on or before ``end``, and all patients whose date was collected."""
+        due: set[str] = set()
+        dated: set[str] = set()
+        for patient, day in self.db.execute("SELECT patient, next_change FROM patients"):
+            if day is None:
+                continue
+            dated.add(patient)
+            if day and day <= end.isoformat():
+                due.add(patient)
+        return due, dated
 
     def contributions(self) -> Iterator[dict[str, Any]]:
         """The contribution of every patient, ordered by patient id."""
@@ -173,25 +203,76 @@ def deleted_resources(previous: Path, current: Path, patients: Collection[str] |
     return gone
 
 
+def changed_patients(previous: Path, current: Path) -> set[str]:
+    """The patients whose resources, records or contribution differ between the ledger in ``previous`` and the one in
+    ``current``, which holds a full export."""
+    out: set[str] = set()
+    with Ledger(Path(current) / LEDGER_FILE) as ledger:
+        db = ledger.db
+        db.execute("ATTACH DATABASE ? AS before", (str(Path(previous) / LEDGER_FILE),))
+        columns = {
+            "fhir": "type, id, patient, hash",
+            "records": "key, patient, hash",
+            "patients": "patient, contribution",
+        }
+        for table, names in columns.items():
+            for old, new in (("before", "main"), ("main", "before")):
+                query = (
+                    f"SELECT DISTINCT patient FROM (SELECT {names} FROM {old}.{table} "
+                    f"EXCEPT SELECT {names} FROM {new}.{table})"
+                )
+                out.update(patient for (patient,) in db.execute(query) if patient)
+        db.commit()
+    return out
+
+
+def keep_next_changes(previous: Path, current: Path, recomputed: Collection[str]) -> None:
+    """Give every patient of the ledger in ``current`` outside ``recomputed`` the next change date of ``previous``.
+
+    A full recompute thereby ends in the same ledger as a resume of the affected patients alone, which does not compute
+    the other patients' dates again. A stored date that is earlier than a new one only costs a recompute.
+    """
+    with Ledger(Path(current) / LEDGER_FILE) as ledger:
+        db = ledger.db
+        db.execute("ATTACH DATABASE ? AS before", (str(Path(previous) / LEDGER_FILE),))
+        _select(db, recomputed)
+        db.execute(
+            "UPDATE main.patients SET next_change = "
+            "(SELECT p.next_change FROM before.patients AS p WHERE p.patient = main.patients.patient) "
+            "WHERE patient NOT IN (SELECT patient FROM selected) "
+            "AND patient IN (SELECT patient FROM before.patients)"
+        )
+        db.commit()
+
+
 def merge_ledger(previous: Path, current: Path, directory: Path, patients: Collection[str] | None) -> None:
     """Write the ledger of the next run into ``directory`` from the run's own ledger in ``current``.
 
     With every patient exported (``patients`` is ``None``) that is the run's ledger itself. With a subset it is the
     ledger in ``previous`` with the rows of ``patients`` replaced, and the shared resources the run wrote added or
-    updated, in one transaction.
+    updated, in one transaction. The file is written row by row in key order, so two ledgers with the same rows are the
+    same bytes however they were put together.
     """
     target = Path(directory) / LEDGER_FILE
-    if patients is None:
-        shutil.copyfile(Path(current) / LEDGER_FILE, target)
-        return
-    shutil.copyfile(Path(previous) / LEDGER_FILE, target)
+    merged = Path(current) / LEDGER_FILE
+    if patients is not None:
+        merged = Path(current) / f"merged-{LEDGER_FILE}"
+        shutil.copyfile(Path(previous) / LEDGER_FILE, merged)
+        with Ledger(merged) as ledger:
+            db = ledger.db
+            db.execute("ATTACH DATABASE ? AS run", (str(Path(current) / LEDGER_FILE),))
+            _select(db, patients)
+            for table in _TABLES:
+                db.execute(f"DELETE FROM main.{table} WHERE patient IN (SELECT patient FROM selected)")
+                db.execute(f"INSERT OR REPLACE INTO main.{table} SELECT * FROM run.{table}")
+            db.execute("INSERT OR REPLACE INTO main.csv_tables SELECT * FROM run.csv_tables")
+            db.commit()
+    target.unlink(missing_ok=True)
     with Ledger(target) as ledger:
         db = ledger.db
-        db.execute("ATTACH DATABASE ? AS run", (str(Path(current) / LEDGER_FILE),))
-        _select(db, patients)
-        for table in _TABLES:
-            db.execute(f"DELETE FROM main.{table} WHERE patient IN (SELECT patient FROM selected)")
-            db.execute(f"INSERT OR REPLACE INTO main.{table} SELECT * FROM run.{table}")
+        db.execute("ATTACH DATABASE ? AS source", (str(merged),))
+        for table, order in _ORDER.items():
+            db.execute(f"INSERT INTO main.{table} SELECT * FROM source.{table} ORDER BY {order}")
         db.commit()
 
 
@@ -204,5 +285,7 @@ def check_ledger_readable(directory: Path) -> None:
         with open_ledger(directory) as ledger:
             for table in _TABLES:
                 ledger.db.execute(f"SELECT patient FROM {table} LIMIT 1").fetchall()
+            ledger.db.execute("SELECT next_change FROM patients LIMIT 1").fetchall()
+            ledger.db.execute("SELECT header FROM csv_tables LIMIT 1").fetchall()
     except sqlite3.Error as e:
         raise StateError(f"the ledger of the saved state cannot be read ({e}). {NO_LEDGER_MESSAGE}") from e
