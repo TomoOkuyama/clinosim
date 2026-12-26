@@ -150,8 +150,8 @@ def _course_prefix(block_name: str, encounter_id: str) -> str:
 
 
 def _admission_order_of(order: Order, by_id: Mapping[str, Order], prefix: str) -> bool:
-    """Whether ``order`` is an order with the id ``prefix`` (an admission order) or follows one through ``prior_order_id`` (a renal
-    dose change replaces a running order and keeps the link)."""
+    """Whether ``order`` is an order with the id ``prefix`` (an admission order) or follows one through
+    ``prior_order_id`` (a renal dose change replaces a running order and keeps the link)."""
     seen: set[str] = set()
     while order.order_id not in seen:
         if order.order_id.startswith(prefix):

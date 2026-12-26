@@ -47,9 +47,7 @@ def test_the_archetype_started_course_steps_down_to_the_oral_drug(country: str) 
     assert not companions
     ((course, entry),) = courses
     assert entry["step_down_criteria"] == "copd_oral_switch"
-    (po,) = step_down_orders(
-        course, entry, drugs, country, _DAY3, encounter_id="E1", patient_id="P1", ordered_by="DR1"
-    )
+    (po,) = step_down_orders(course, entry, drugs, country, _DAY3, encounter_id="E1", patient_id="P1", ordered_by="DR1")
     assert (po.drug_id, po.route, po.prior_order_id) == ("amoxicillin_clavulanate", "PO", course.order_id)
 
 
