@@ -3964,9 +3964,9 @@
 <td><code>tests/unit/docs/test_configuration_spec_guards.py::test_unvalidated_locale_yamls_list_only_shrinks</code></td>
 </tr>
 <tr>
-<td>データ YAML は、値を読み取った出典を <code>metadata.sources</code> に書いてよい。これは <code>{id, kind, title, version?, read_on?, url?}</code> の省略可能なリストで、<code>kind</code> は guideline、label、statistic、paper、terminology、other のいずれか。これはファイル単位の出典であり、値単位のドット区切りパスでファイル内を指すことはしない(ファイルを再構成するとそのパスは黙って壊れるため)。<code>sources</code> を持つファイルは読み込み時に検証される(未知のキー、一覧にない kind、id または title の欠落、id の重複はファイル名を示して失敗する)。自由記述の <code>metadata.source</code> も引き続き受け付ける。ファイルが <code>sources</code> に移るのは、プルリクエストがその値を変更するときである(プルリクエストのテンプレートが、変更したすべての数値・コード・用量の出典を尋ねる)。</td>
+<td>データ YAML は、値を読み取った出典を <code>metadata.sources</code> に書いてよい。これは <code>{id, kind, title, version?, read_on?, url?}</code> の省略可能なリストで、<code>kind</code> は guideline、label、statistic、paper、terminology、modelling_choice、other のいずれか。<code>modelling_choice</code> は値に外部の出典がないことを記録する。コメントで値を本シミュレータのモデル化上の選択または規約と述べているデータファイルはこの項目を持つので、そのようなファイルを一覧できる (<code>python scripts/check_yaml_headers.py --modelling-choices</code>)。その他の設定ファイル (病院、国、LLM サービス、決定性) とプロンプトのテンプレートはコメントだけを持つ。これはファイル単位の出典であり、値単位のドット区切りパスでファイル内を指すことはしない(ファイルを再構成するとそのパスは黙って壊れるため)。<code>sources</code> を持つファイルは読み込み時に検証される(未知のキー、一覧にない kind、id または title の欠落、id の重複はファイル名を示して失敗する)。自由記述の <code>metadata.source</code> も引き続き受け付ける。ファイルが <code>sources</code> に移るのは、プルリクエストがその値を変更するときである(プルリクエストのテンプレートが、変更したすべての数値・コード・用量の出典を尋ねる)。</td>
 <td><code>clinosim/datafiles.py::DataSource</code>、<code>data_metadata</code>、<code>load_data_yaml</code></td>
-<td><code>tests/unit/repo/test_data_yaml_conventions_2465.py::test_invalid_sources_fail_naming_the_file</code>、<code>::test_every_data_yaml_under_clinosim_has_valid_sources</code></td>
+<td><code>tests/unit/repo/test_data_yaml_conventions_2465.py::test_invalid_sources_fail_naming_the_file</code>、<code>::test_every_data_yaml_under_clinosim_has_valid_sources</code>、<code>tests/unit/repo/test_modelling_choice_kind_5202.py</code></td>
 </tr>
 </tbody>
 </table>

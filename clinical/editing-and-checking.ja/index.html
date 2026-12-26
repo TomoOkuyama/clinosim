@@ -4089,7 +4089,7 @@
 <tr>
 <td><code>kind</code></td>
 <td>はい</td>
-<td><code>guideline</code>、<code>label</code>、<code>statistic</code>、<code>paper</code>、<code>terminology</code>、<code>other</code> のいずれか</td>
+<td><code>guideline</code>、<code>label</code>、<code>statistic</code>、<code>paper</code>、<code>terminology</code>、<code>modelling_choice</code> (外部の出典がない)、<code>other</code> のいずれか</td>
 </tr>
 <tr>
 <td><code>title</code></td>
@@ -4161,7 +4161,7 @@
 </table>
 <p>もう一方の国の出典がそう書いているからといって、米国の値を日本の枠に、あるいはその逆に持ち込まないでください。診療が国で異なる場合 (一方でのみ承認された用量、未発売の薬剤) は、その違い自体が内容です。国ごとの枠に記録してください。読んだ出典が、ファイルにある値や、もう一方の国の出典と食い違うときは、PR の本文に書いてください。両方の出典を挙げ、両方の値を引用し、どちらを適用したかとその理由を書きます。本当に食い違う場合はメンテナが判断します。ご自身で解決する必要はありません。</p>
 <h3 id="外部の出典がない値はモデリング上の選択と明記する">外部の出典がない値は「モデリング上の選択」と明記する<a class="headerlink" href="#外部の出典がない値はモデリング上の選択と明記する" title="Permanent link">&para;</a></h3>
-<p>公表された出典がない数値もあります。シミュレーションに値が必要なために存在するもの (確率表の重み、レジメンの来院間隔など) です。これを表す専用のフィールドは今のところなく、このガイドも新設しません。現在のデータファイルでの慣行は、値のそばに、出典のないモデリング上の選択であることを書くコメントです (複数のファイルが "a modelling choice" や "a modelling assumption" と書いています)。同じようにしてください。</p>
+<p>公表された出典がない数値もあります。シミュレーションに値が必要なために存在するもの (確率表の重み、レジメンの来院間隔など) です。データファイルは値のそばのコメントでそのことを述べます ("a modelling choice" や "a modelling assumption")。そのようなコメントを持つファイルは、kind が <code>modelling_choice</code> の <code>metadata.sources</code> の項目も持ち、一覧できるようになっています (<code>python scripts/check_yaml_headers.py --modelling-choices</code>)。同じようにしてください。</p>
 <ul>
 <li>値のそばに、たとえば <code># modelling choice, no external source</code> というコメントを書き、その値がなぜ妥当かを添えます。</li>
 <li>作り物の引用を <code>metadata.sources</code> に入れたり、<code>source: clinosim</code> のようなプレースホルダを残したりしないでください。</li>

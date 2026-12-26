@@ -4271,7 +4271,7 @@
 </tbody>
 </table>
 <h2 id="citing-sources">Citing sources<a class="headerlink" href="#citing-sources" title="Permanent link">&para;</a></h2>
-<p>Use one convention for every new edit: a structured <code>sources</code> list inside the file's <code>metadata</code>. It is defined by <code>DataSource</code> in <code>clinosim/datafiles.py</code>, which accepts exactly these fields:</p>
+<p>Use one convention for every new edit: a structured <code>sources</code> list inside the file's <code>metadata</code>. It is defined by <code>DataSource</code> in <code>clinosim/datafiles.py</code>, which accepts exactly these fields (a value that no source supports is recorded with kind <code>modelling_choice</code>, and the comment beside it says so):</p>
 <table>
 <thead>
 <tr>
@@ -4289,7 +4289,7 @@
 <tr>
 <td><code>kind</code></td>
 <td>yes</td>
-<td>One of <code>guideline</code>, <code>label</code>, <code>statistic</code>, <code>paper</code>, <code>terminology</code>, <code>other</code></td>
+<td>One of <code>guideline</code>, <code>label</code>, <code>statistic</code>, <code>paper</code>, <code>terminology</code>, <code>modelling_choice</code> (no external source), <code>other</code></td>
 </tr>
 <tr>
 <td><code>title</code></td>
@@ -4361,7 +4361,7 @@
 </table>
 <p>Do not carry a US value into the Japanese slot, or the reverse, because the other country's source says so. Where the two countries differ in practice (a dose approved in one and not the other, an agent not marketed), the difference is the content: record it in the country slots. If a source you read disagrees with the value that is in the file, or with the source of the other country, say so in the PR text: name both sources, quote both values and state which one you applied and why. A maintainer decides on a real disagreement; you do not have to resolve it.</p>
 <h3 id="a-value-with-no-external-source-is-a-modelling-choice-say-so">A value with no external source is a modelling choice: say so<a class="headerlink" href="#a-value-with-no-external-source-is-a-modelling-choice-say-so" title="Permanent link">&para;</a></h3>
-<p>Some numbers have no published source. They exist because the simulation needs a value (a weight in a probability table, the spacing of a regimen's visits). There is no dedicated field for this yet, and this guide does not add one. The current practice in the data files is a comment beside the value that says it is a modelling choice with no source (several files use the words "a modelling choice" or "a modelling assumption"). Do the same:</p>
+<p>Some numbers have no published source. They exist because the simulation needs a value (a weight in a probability table, the spacing of a regimen's visits). The data files say so in a comment beside the value (the words "a modelling choice" or "a modelling assumption"), and a file with such a comment also lists a <code>metadata.sources</code> entry of kind <code>modelling_choice</code>, so that these files can be found (<code>python scripts/check_yaml_headers.py --modelling-choices</code>). Do the same:</p>
 <ul>
 <li>Write the comment next to the value, for example <code># modelling choice, no external source</code>, and say why the value is plausible.</li>
 <li>Do not put a made-up citation in <code>metadata.sources</code> and do not leave a placeholder such as <code>source: clinosim</code>.</li>
