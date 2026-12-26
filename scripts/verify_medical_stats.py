@@ -30,6 +30,20 @@ computed from ``birthDate``, and every per-year rate uses the observed
 person-years of the cohort (each patient from the later of the window start and
 the birth to the earlier of the window end and the death), not a head count
 times a fixed number of years.
+
+What the judged rows count (Issue #5076). The patients of a cohort are the simulated residents who had an
+encounter (about 80 % of a US population and 70 % of a Japanese one, plus newborns), an older group than the
+whole population, while most benchmarks count every resident. When the cohort records the simulated
+population size (``_cache_manifest.json``, written by ``clinosim simulate``), the rows whose benchmark is a
+population rate are judged per simulated resident: acute events and deaths per resident-year (size times the
+window length; births and deaths inside the window are not tracked), and for the US also depression per
+resident adult and office visits per resident adult-year. The age mix of the residents is
+``age_distribution`` of ``clinosim/locale/<country>/demographics.yaml``. Without the manifest these rows fall
+back to the patients of the cohort and say so. A death of a resident who has no record at all is not in the
+numerator (5 % of US and 16 % of Japanese resident deaths on seeds 42-46 at 1000 residents).
+
+A row ending in ``[no recorded source]`` is judged against a range for which this file names no publication.
+The hospital-cohort ranges of chronic prevalence are targets of the generator's own configuration, not sources.
 """
 
 from __future__ import annotations
@@ -124,8 +138,8 @@ BENCH = {
         "pneumonia_hosp_per_1000_yr": (3, 10),  # ~5/1000/year
         # HCUP Statistical Brief #277 (2018 National Inpatient Sample): 2,218,800 septicemia stays,
         # 646-698 per 100,000 population by region, i.e. 6.5-7.0 per 1000 per year in the general
-        # population. The earlier band 1-5 sat below that published rate; the upper edge allows the
-        # older age mix of the patients (sepsis rises steeply with age).
+        # population. The earlier band 1-5 sat below that published rate. The row is judged per simulated
+        # resident-year, as HCUP counts (Issue #5076; 7.2 on seeds 42-46); the upper edge is kept.
         "sepsis_incidence_per_1000_yr": (4, 12),
         # Trauma / injury incidence (Issue #1564 Phase 3, 2026-10-13).
         # Counts unique Conditions whose ICD code is in the trauma-slice
@@ -150,18 +164,20 @@ BENCH = {
         # the FastStats page on emergency department visits (NHAMCS 2022 National Summary Tables)
         # gives 43.5 million injury-related visits (injury, poisoning and adverse effects) out of
         # 155.4 million visits at 47.3 per 100 persons, which is 132 per 1000 people (the row leaves
-        # out poisoning and adverse effects, so this is an upper reading). The denominator here is
-        # the patients who had an encounter, so the cohort rate runs above the per-resident one.
+        # out poisoning and adverse effects, so this is an upper reading). Both count per resident (the row is
+        # judged per simulated resident-year, Issue #5076); the row counts stays, the survey visits.
         # The band is 0.6 times the 2017-2018 rate to 1.15 times the 2022 rate.
         "trauma_incidence_per_1000_yr": (60, 150),
-        # General-population crude rate (CDC NCHS FastStats: 903.4 deaths per 100,000, 2024). Since Issue #5148
-        # the US row is judged against the life-table expectation at the cohort's own ages instead (see
-        # US_MORTALITY_BAND); this band is the fallback when no life table can be read.
+        # General-population crude rate (CDC NCHS FastStats: 903.4 deaths per 100,000, 2024). The row is judged
+        # against the life-table expectation instead (see MORTALITY_BAND); this band is the fallback when no life
+        # table can be read.
         "mortality_per_1000_yr": (7, 11),  # ~9.0
         "outpatient_share_pct": (60, 90),
         "ed_share_pct": (5, 20),
         "inpatient_share_pct": (1, 8),
-        "median_age": (35, 45),  # 38.9
+        # The census median (38.9). Replaced at run time by the range derived from the residents' age mix and the
+        # NAMCS visit rates (Issue #5076, see where ``b`` is built); this value is used only without clinosim.
+        "median_age": (35, 45),
     },
     "JP": {
         # Issue #5062: hypertension, diabetes, dyslipidemia, COPD and depression in the record are
@@ -249,12 +265,6 @@ HOSPITAL_COHORT_TARGET = {
         # Diabetes has no hospital-cohort band for the US since Issue #5048: the record carries its
         # diagnosed prevalence, judged on the general band above.
         "dyslipidemia_adult_prev_pct": (40, 60),  # YAML target ~55% (Medicare-user)
-        # Issue #1117 (C11j, 2026-09-05): US hospital-catchment median age
-        # sits +5-15 yr above general Census — care-seeking filter drops
-        # non-visitors, elderly seek more care. Header note "hospital patient
-        # population ≠ general population, so some prevalences legitimately
-        # deviate" applies to median age too.
-        "median_age": (45, 60),  # Medicare-user hospital median
         "outpatient_share_pct": (60, 95),  # chronic-care AMB heavy
     },
     "JP": {
@@ -297,16 +307,111 @@ HOSPITAL_COHORT_TARGET = {
         # Survey 2023 (21 inpatients per 100,000 on the survey day, mean stay 26.0 days),
         # 3.7 per 1000 (generator 2.0 times it). The generator lies between the two, which are
         # 5 times apart, so its rate is not changed.
+        # Issue #5076: the row is now per simulated resident-year, as the two references are (the five-seed
+        # figures above were per patient-year, about 1.45 times the per-resident ones).
         "pneumonia_hosp_per_1000_yr": (4, 14),
     },
 }
 
-# Issue #5148: US all-cause mortality is judged against the life-table expectation at the cohort's ages, between
-# these multiples of it.
-US_MORTALITY_BAND = (0.7, 1.3)
+# Issue #5148: all-cause mortality is judged against the life-table expectation at the ages of the people counted,
+# between these multiples of it.
+MORTALITY_BAND = (0.7, 1.3)
 
-b = BENCH[COUNTRY]
+# Rows whose band has no publication recorded in this file (Issue #5076): printed with "[no recorded source]".
+_SHARE_ROWS = ("outpatient_share", "ed_share", "inpatient_share")
+UNSOURCED_BANDS = {
+    "US": (
+        "copd_prev",
+        "asthma_prev",
+        "cad_prev",
+        "chf_prev",
+        "dyslipidemia_prev",
+        "cancer_any_prev",
+        "mi_incidence",
+        "stroke_incidence",
+        "pneumonia_incidence",
+        *_SHARE_ROWS,
+    ),
+    "JP": (
+        "asthma_prev",
+        "cad_prev",
+        "chf_prev",
+        "cancer_any_prev",
+        "mi_incidence",
+        "stroke_incidence",
+        "pneumonia_incidence",
+        "sepsis_incidence",
+        "trauma_incidence",
+        *_SHARE_ROWS,
+    ),
+}
+
+# CDC NAMCS 2019 web table 3 (office visits per 100 people per year by age): 15-24 155.5,
+# 25-44 198.9, 45-64 374.9, 65-74 661.8, 75+ 776.4.
+_NAMCS_2019_PER_PERSON = ((25, 1.989), (45, 3.749), (65, 6.618), (75, 7.764))
+
+
+def _namcs_rate(age):
+    """Office visits per person per year at this age. No rate under 15 is recorded here: those ages take the
+    15-24 rate."""
+    rate = 1.555
+    for lower, value in _NAMCS_2019_PER_PERSON:
+        if age >= lower:
+            rate = value
+    return rate
+
+
+def _resident_age_shares():
+    """``{age: share}`` of the simulated population at the window start, from the country's
+    ``age_distribution`` (each band spread evenly over its ages), or None without clinosim."""
+    try:
+        from clinosim.locale.loader import load_demographics
+    except ImportError:
+        return None
+    shares = {}
+    for label, share in load_demographics(COUNTRY)["age_distribution"].items():
+        low, high = (int(v) for v in str(label).split("-"))
+        for age in range(low, high + 1):
+            shares[age] = share / (high - low + 1)
+    total = sum(shares.values())
+    return {age: share / total for age, share in shares.items()}
+
+
+def _weighted_median_age(weights):
+    """Age at which the cumulated weight of ``{age: weight}`` reaches half."""
+    half, cum = sum(weights.values()) / 2, 0.0
+    for age in sorted(weights):
+        cum += weights[age]
+        if cum >= half:
+            return age
+    return None
+
+
+def _resident_count():
+    """Simulated population size the cohort records, or None."""
+    path = OUT / "_cache_manifest.json"
+    if not path.exists():
+        return None
+    return json.loads(path.read_text()).get("population_size") or None
+
+
+RESIDENT_SHARES = _resident_age_shares()
+RESIDENTS = _resident_count() if RESIDENT_SHARES else None
+WINDOW_YEARS = ((WINDOW_END - WINDOW_START).days + 1) / DAYS_PER_YEAR
+RES_PY = RESIDENTS * WINDOW_YEARS if RESIDENTS else 0.0
+RES_ADULTS = RESIDENTS * sum(s for a, s in RESIDENT_SHARES.items() if a >= ADULT_AGE) if RESIDENTS else 0.0
+
+b = dict(BENCH[COUNTRY])
 b_hc = HOSPITAL_COHORT_TARGET.get(COUNTRY, {})
+# US median age (Issue #5076): the census median is the median of the residents, but the patients of a cohort are
+# the residents with an encounter, who are older. Their median lies between the residents' median (everybody came)
+# and the median age of office visits (the residents weighted by the NAMCS visit rate of their age: people with
+# many visits are older than people with any visit). The JP band is derived the same way in BENCH.
+if COUNTRY == "US" and RESIDENT_SHARES:
+    b["median_age"] = (
+        _weighted_median_age(RESIDENT_SHARES),
+        _weighted_median_age({a: s * _namcs_rate(a) for a, s in RESIDENT_SHARES.items()}),
+    )
 
 # --- Patient roll: sex, age, deceased ---
 patients = {}
@@ -520,10 +625,9 @@ total_enc = 0
 # ups, so a raw total-AMB-per-adult rate legitimately runs above the NAMCS
 # benchmark without any code regression. Report both, comparing the narrow
 # rate against NAMCS.
-amb_vax_count = 0  # companion vaccination encounters (ENC-VAX-* id prefix or reasonCode Z23)
-amb_dialysis_count = (
-    0  # maintenance dialysis sessions (reasonCode Z99.2 in ICD-10-CM, Z992 without the dot in WHO ICD-10)
-)
+# The AMB encounters of adults, and among them the companion vaccinations (ENC-VAX-* id prefix or reasonCode Z23) and
+# the maintenance dialysis sessions (reasonCode Z99.2 in ICD-10-CM, Z992 without the dot in WHO ICD-10).
+amb_adult = amb_adult_vax = amb_adult_dialysis = 0
 amb_patient_days: set[tuple[str, str]] = (
     set()
 )  # (patient id, start date) of every AMB encounter, for the JP one-day rate
@@ -553,11 +657,15 @@ for e in read_nd(FHIR / "Encounter.ndjson"):
                 _c = _coding.get("code", "")
                 if _c:
                     _reason_codes.append(_c)
-        if _cif_id.startswith("ENC-VAX-") or "Z23" in _reason_codes:
-            amb_vax_count += 1
-        if any(_c.replace(".", "") == "Z992" for _c in _reason_codes):
-            amb_dialysis_count += 1
         _pid = (e.get("subject", {}).get("reference", "") or "").removeprefix("Patient/")
+        _is_vax = _cif_id.startswith("ENC-VAX-") or "Z23" in _reason_codes
+        _is_dialysis = any(_c.replace(".", "") == "Z992" for _c in _reason_codes)
+        # The per-adult rows count the visits of adults only (Issue #5076: the visits of children were in the
+        # numerator while the denominator held the adults).
+        if (patients.get(_pid, {}).get("age") or 0) >= ADULT_AGE:
+            amb_adult += 1
+            amb_adult_vax += _is_vax
+            amb_adult_dialysis += _is_dialysis and not _is_vax
         _start = (e.get("period", {}) or {}).get("start", "")[:10]
         if _pid and _start:
             amb_patient_days.add((_pid, _start))
@@ -566,7 +674,6 @@ for e in read_nd(FHIR / "Encounter.ndjson"):
 ed = enc_class.get("EMER", 0)
 imp = enc_class.get("IMP", 0)
 amb = enc_class.get("AMB", 0) + enc_class.get("ambulatory", 0)
-amb_namcs = max(0, amb - amb_vax_count)  # NAMCS-scoped (excludes companion vax)
 other = total_enc - ed - imp - amb
 
 
@@ -588,6 +695,8 @@ def band(name, val, low, high, unit="", hc_key=""):
     else:
         marker = "OUT"
         tail = f" hospital-cohort {hc_lo}-{hc_hi}{unit}" if hc_lo is not None else ""
+    if name.split()[0] in UNSOURCED_BANDS[COUNTRY]:
+        tail += " [no recorded source]"
     return f"  [{marker}] {name:44s} = {val:>8.2f}{unit}  benchmark {low}-{high}{unit}{tail}"
 
 
@@ -600,6 +709,12 @@ print(f"  patients: {n_pat}, adults(≥18 on window start): {n_adult}, deceased:
 print(f"  sex distribution: {dict(sex_dist)}")
 print(f"  median age (window start): {median_age}, mean age: {mean_age:.1f}")
 print(band("median_age", median_age, *b["median_age"], hc_key="median_age"))
+if RESIDENTS:
+    print(
+        f"  [   ] {'median_age_residents':44s} = {_weighted_median_age(RESIDENT_SHARES):>8.0f}     "
+        f"(simulated population of {RESIDENTS}, from age_distribution; the patients are "
+        f"{n_pat / RESIDENTS:.2f} of it; informational, no band)"
+    )
 print(f"  age pyramid: {dict(sorted(buckets.items()))}")
 
 print("\n--- Chronic disease prevalence (unique adult patients) ---")
@@ -635,6 +750,29 @@ for name in _CHRONIC_ROW_ORDER:
     v = prev_pct(name)
     hc_key = f"{name}_adult_prev_pct" if name != "cancer_any" else "cancer_any_active_prev_pct"
     lo, hi = b.get(hc_key, ("", ""))
+    # US depression (Issue #5076): the benchmark is a survey of every resident (PHQ-9 >= 10, NCHS Data Brief 527),
+    # so the adults with a depression diagnosis are counted against the resident adults, not against the patients.
+    # The two still differ in what they detect (a recorded diagnosis, not a symptom score).
+    if COUNTRY == "US" and name == "depression" and RESIDENTS:
+        print(
+            band("depression_prev", len(adult_with_dx[name]) / RES_ADULTS * 100, lo, hi, "%", hc_key=hc_key)
+            + f"  (unique adults n={len(adult_with_dx[name])} of {RES_ADULTS:.0f} resident adults)"
+        )
+        print(
+            f"  [   ] {'depression_prev_among_patients':44s} = {v:>8.2f} %  "
+            f"(n={len(adult_with_dx[name])} of {n_adult} adult patients; informational, no band)"
+        )
+        # Data Brief 527 (NHANES August 2021-August 2023): PHQ-9 >= 10 at 20-39 / 40-59 / 60+ is
+        # 16.6 / 10.8 / 8.7 %. Ages 18-19 take the 20-39 value.
+        adults = {a: s for a, s in RESIDENT_SHARES.items() if a >= ADULT_AGE}
+        expected = sum(s * (16.6 if a < 40 else 10.8 if a < 60 else 8.7) for a, s in adults.items()) / sum(
+            adults.values()
+        )
+        print(
+            f"  [   ] {'depression_phq9_expected_at_resident_ages':44s} = {expected:>8.2f} %  "
+            "(NCHS Data Brief 527 by age; symptom screening, not diagnosis; informational, no band)"
+        )
+        continue
     print(band(f"{name}_prev", v, lo, hi, "%", hc_key=hc_key) + f"  (unique adults n={len(adult_with_dx[name])})")
 
 _ob_lo, _ob_hi = b["obesity_adult_prev_pct"]
@@ -681,19 +819,31 @@ if COUNTRY == "US":
         _stay: _pid for _stay, _pid in acute_case_patient["trauma"].items() if _stay in _tr_ed
     }
 
+# Every acute benchmark counts a whole population, so the events (stays of the residents who had one; a resident
+# without any encounter had none) are divided by the simulated resident-years.
+EVENT_PY = RES_PY or PY_ALL
 print("\n--- Acute / incidence (per 1000 population per year) ---")
+print(
+    f"  denominator: {RES_PY:.0f} simulated resident-years ({RESIDENTS} residents)"
+    if RES_PY
+    else f"  denominator: {PY_ALL:.0f} person-years of the patients (no simulated population size recorded)"
+)
 for name in ["mi", "stroke", "sepsis", "pneumonia", "trauma"]:
     n = len(acute_cases[name])
-    per_1000_yr = (n / PY_ALL * 1000) if PY_ALL else 0
+    per_1000_yr = (n / EVENT_PY * 1000) if EVENT_PY else 0
     if name == "pneumonia":
         key = "pneumonia_hosp_per_1000_yr"
     else:
         key = f"{name}_incidence_per_1000_yr"
     lo, hi = b.get(key, (0, 100))
-    print(band(f"{name}_incidence", per_1000_yr, lo, hi, "/1000/yr", hc_key=key) + f"  (cases n={n})")
+    patients_n = len(set(acute_case_patient[name].values()))
+    print(
+        band(f"{name}_incidence", per_1000_yr, lo, hi, "/1000/yr", hc_key=key)
+        + f"  (cases n={n}, patients {patients_n}; {n / PY_ALL * 1000 if PY_ALL else 0:.2f} per patient-year)"
+    )
 for name in ["appendicitis", "cholecystitis"]:
     n = len(acute_cases[name])
-    per_1000_yr = (n / PY_ALL * 1000) if PY_ALL else 0
+    per_1000_yr = (n / EVENT_PY * 1000) if EVENT_PY else 0
     print(f"  [   ] {name + '_incidence':44s} = {per_1000_yr:>8.2f}/1000/yr  (no benchmark; n={n})")
 
 # Reference rows read from published sources (informational, no band): they put the cohort next to
@@ -788,21 +938,23 @@ if COUNTRY == "JP" and PY_ALL:
     )
 
 # US trauma: the row above counts emergency-department stays only (NHAMCS counts visits); the stays of every
-# class are printed next to it. The denominator here is the patients who had an encounter, so a per-resident
-# rate is lower by the share of residents without any encounter.
-if COUNTRY == "US" and PY_ALL:
+# class are printed next to it, over the same denominator.
+if COUNTRY == "US" and EVENT_PY:
     print(
-        f"  [   ] {'trauma_any_class_stays':44s} = {trauma_any_class_stays / PY_ALL * 1000:>8.2f}/1000/yr  "
+        f"  [   ] {'trauma_any_class_stays':44s} = {trauma_any_class_stays / EVENT_PY * 1000:>8.2f}/1000/yr  "
         f"(trauma stays of every class, n={trauma_any_class_stays}, ambulatory and inpatient stays included; "
         "informational, no band)"
     )
 
 print("\n--- Mortality (per 1000 per year) ---")
 mort = (n_deceased / PY_ALL * 1000) if PY_ALL else 0
-# The patients are the residents who had an encounter, an older group than the whole population, so the crude
-# rate of this cohort differs from the general-population rate by design. The comparison that isolates the
-# generator is the project's own life table applied to this cohort's ages and sexes.
+# The patients are the residents who had an encounter, an older and sicker group than the whole population, so
+# their death rate differs from the population rate by design. The judged row is therefore the deaths with a
+# record per simulated resident-year against the project's own life table at the residents' ages (Issue #5076);
+# the life table at the patients' ages is printed next to it. Without the simulated population size both sides
+# are the patients.
 _expected = 0.0
+_expected_res = 0.0
 try:
     from clinosim.modules.population.mortality import qx_for as _qx_for
 
@@ -812,19 +964,32 @@ try:
         for x in patients.values()
         if x["age"] is not None
     )
+    if RES_PY:
+        # Both sexes in equal parts at every age.
+        _expected_res = sum(
+            s * (_qx_for(COUNTRY, "M", a) + _qx_for(COUNTRY, "F", a)) / 2 for a, s in RESIDENT_SHARES.items()
+        )
 except ImportError:
     print("  [SKIP] clinosim not importable: no life-table expectation")
 lo, hi = b["mortality_per_1000_yr"]
-if COUNTRY == "US" and PY_ALL and _expected:
-    # Issue #5148: the US band is the life-table rate at the cohort's own ages and sexes, 0.7 to 1.3 times
-    # (about the spread of 20 deaths, a Poisson count, around its mean), not the general-population crude
-    # rate 7-11 (CDC NCHS FastStats, deaths: 903.4 per 100,000, 2024), which is the rate of a younger mix.
-    lo, hi = (
-        round(_expected / PY_ALL * 1000 * US_MORTALITY_BAND[0], 2),
-        round(_expected / PY_ALL * 1000 * US_MORTALITY_BAND[1], 2),
-    )
-print(band("mortality_all_cause", mort, lo, hi, "/1000/yr") + f"  (deceased n={n_deceased})")
+judged, deaths_note = mort, f"  (deceased n={n_deceased})"
+reference = _expected / PY_ALL * 1000 if PY_ALL else 0
+if RES_PY and _expected_res:
+    judged = n_deceased / RES_PY * 1000
+    reference = _expected_res * 1000
+    deaths_note = f"  (deceased n={n_deceased} per {RES_PY:.0f} resident-years)"
+if reference:
+    # Issue #5148: the band is the life-table rate at those ages, 0.7 to 1.3 times (about the spread of 20
+    # deaths, a Poisson count, around its mean). The crude general-population bands of BENCH (US 7-11, CDC NCHS
+    # FastStats 903.4 per 100,000 in 2024; JP 9-13) are the fallback when no life table can be read.
+    lo, hi = round(reference * MORTALITY_BAND[0], 2), round(reference * MORTALITY_BAND[1], 2)
+print(band("mortality_all_cause", judged, lo, hi, "/1000/yr") + deaths_note)
 if PY_ALL and _expected:
+    if RES_PY:
+        print(
+            f"  [   ] {'mortality_among_patients':44s} = {mort:>8.2f}/1000/yr  "
+            f"(per patient-year, n={n_deceased}; informational, no band)"
+        )
     print(
         f"  [   ] {'mortality_life_table_expected':44s} = {_expected / PY_ALL * 1000:>8.2f}/1000/yr  "
         f"(life table at this cohort's ages and sexes; observed / expected = {n_deceased / _expected:.2f}; "
@@ -845,30 +1010,51 @@ print(band("inpatient_share (IMP)", enc_pct(imp), *b["inpatient_share_pct"], "%"
 if other:
     print(f"  other encounter classes: {other} ({enc_pct(other):.1f}%)")
 
-# Issue #1241: AMB per adult per year — split into NAMCS-scoped (excludes
-# companion vaccination) vs total broader AMB. NAMCS 2018 = ~3.5-3.8
-# office-based physician visits per adult per year (CDC narrow scope).
-# Clinosim's total AMB additionally covers companion vaccination
-# encounters (Issue #1197 Pass 5), chemo cycle visits (oncology regimen),
-# and post-discharge follow-ups, so a raw total-AMB-per-adult rate
-# legitimately runs above the NAMCS band without any code regression.
-# The narrow band lets the audit measure the NAMCS-comparable slice
-# directly.
-_AMB_NAMCS_BAND = (3.0, 4.5)  # target NAMCS 3.5-3.8, ±10 % tolerance for hospital-cohort skew
+# Issue #1241: AMB per adult per year, the NAMCS-scoped visits (without the companion vaccinations) and all of
+# them. NAMCS counts office-based physician visits of every resident; clinosim's AMB also holds chemotherapy
+# cycle visits, post-discharge follow-ups and dialysis sessions.
+# Issue #5076: the US row used to divide the visits of every AMB encounter, children's included, by the adult
+# patients' years and judge the figure against the all-adult average 3.0-4.5 of a younger population (the
+# residents). It is now the adults' visits per resident adult-year against the NAMCS 2019 rate at the resident
+# adults' ages. The band keeps the earlier relative width: 3.0 and 4.5 over 3.65, the middle of the 3.5-3.8
+# visits per adult they were written from.
+_AMB_NAMCS_RATIO = (3.0 / 3.65, 4.5 / 3.65)
 print()
-_total_narrow = (amb / PY_ADULT) if PY_ADULT else 0
-print(f"  total_amb_per_adult_yr    = {_total_narrow:>8.2f} /yr  (all AMB: incl. VAX / chemo / post-dc)")
-_narrow = (amb_namcs / PY_ADULT) if PY_ADULT else 0
+_total_adult = (amb_adult / PY_ADULT) if PY_ADULT else 0
+print(f"  total_amb_per_adult_yr    = {_total_adult:>8.2f} /yr  (adult patients, all AMB incl. VAX / chemo / post-dc)")
+_adult_visits = amb_adult - amb_adult_vax
+_narrow = (_adult_visits / PY_ADULT) if PY_ADULT else 0
 if COUNTRY == "US":
+    _at_cohort = [
+        _namcs_rate(x["age"]) * _person_years(x)
+        for x in patients.values()
+        if x["age"] is not None and x["age"] >= ADULT_AGE
+    ]
+    _expected_cohort = sum(_at_cohort) / PY_ADULT if PY_ADULT else 0
+    _per_adult_py = RES_ADULTS * WINDOW_YEARS
+    if RES_ADULTS:
+        _adults = {a: s for a, s in RESIDENT_SHARES.items() if a >= ADULT_AGE}
+        _judged = _adult_visits / _per_adult_py
+        _expected_visits = sum(_namcs_rate(a) * s for a, s in _adults.items()) / sum(_adults.values())
+        _unit_note = f"per resident adult ({RES_ADULTS:.0f})"
+    else:
+        _judged, _expected_visits, _unit_note = _narrow, _expected_cohort, "per adult patient"
     print(
         band(
             "namcs_amb_per_adult_yr",
-            _narrow,
-            *_AMB_NAMCS_BAND,
+            _judged,
+            round(_expected_visits * _AMB_NAMCS_RATIO[0], 2),
+            round(_expected_visits * _AMB_NAMCS_RATIO[1], 2),
             "/yr",
         )
-        + f"  (excludes {amb_vax_count} companion-vax encounters)"
+        + f"  ({_unit_note}; NAMCS at these ages {_expected_visits:.2f}; excludes {amb_adult_vax} companion-vax "
+        "encounters)"
     )
+    if RES_ADULTS:
+        print(
+            f"  [   ] {'namcs_amb_per_adult_patient_yr':44s} = {_narrow:>8.2f}/yr  "
+            "(per adult patient-year; informational, no band)"
+        )
     # Whether NAMCS covers maintenance dialysis sessions is not stated on the CDC pages read ("National Ambulatory
     # Medical Care Survey", https://www.cdc.gov/nchs/ahcd/about_ahcd.htm, and "National Ambulatory Medical Care Survey
     # | NAMCS | CDC", https://www.cdc.gov/nchs/namcs/about/index.html): they describe office-based physicians and health
@@ -881,10 +1067,10 @@ if COUNTRY == "US":
     # "Indian Health Service Centers"; none of the three kinds is named as in or out of scope, so no further kind is
     # removed from the judged count (the companion-vaccination removal above predates this reading and is kept
     # unchanged). The unscoped total is the total_amb_per_adult_yr row.
-    _no_dialysis = (max(0, amb_namcs - amb_dialysis_count) / PY_ADULT) if PY_ADULT else 0
+    _no_dialysis = (max(0, _adult_visits - amb_adult_dialysis) / PY_ADULT) if PY_ADULT else 0
     print(
         f"  [   ] {'namcs_amb_excl_dialysis_per_adult_yr':44s} = {_no_dialysis:>8.2f}/yr  "
-        f"(also excludes {amb_dialysis_count} maintenance-dialysis sessions; informational, no band: "
+        f"(per adult patient-year; also excludes {amb_adult_dialysis} maintenance-dialysis sessions; no band: "
         "the CDC NAMCS pages do not say whether dialysis is in scope)"
     )
 else:
@@ -892,32 +1078,15 @@ else:
     # prints the count without a band. The MHLW Patient Survey 2023 gives a one-day rate, compared below.
     print(
         f"  [   ] {'amb_per_adult_yr':44s} = {_narrow:>8.2f}/yr  "
-        f"(excludes {amb_vax_count} companion-vax encounters; informational, no band: "
+        f"(excludes {amb_adult_vax} companion-vax encounters; informational, no band: "
         "the US NAMCS band does not apply to Japan)"
     )
-# CDC NAMCS 2019 web table 3 (office visits per 100 people per year by age): 15-24 155.5,
-# 25-44 198.9, 45-64 374.9, 65-74 661.8, 75+ 776.4. The band above is the all-adult average (3.5),
-# but the cohort is older, so the survey rate at this cohort's own ages is the like-for-like figure.
-_NAMCS_2019_PER_PERSON = ((25, 1.989), (45, 3.749), (65, 6.618), (75, 7.764))
-if COUNTRY == "US":
-
-    def _namcs_rate(age):
-        rate = 1.555
-        for lower, value in _NAMCS_2019_PER_PERSON:
-            if age >= lower:
-                rate = value
-        return rate
-
-    _namcs_expected = sum(
-        _namcs_rate(x["age"]) * _person_years(x)
-        for x in patients.values()
-        if x["age"] is not None and x["age"] >= ADULT_AGE
+# The NAMCS rate at the patients' own adult ages, next to the judged row (the rate table is near BENCH).
+if COUNTRY == "US" and PY_ADULT:
+    print(
+        f"  [   ] {'namcs_expected_at_cohort_ages':44s} = {_expected_cohort:>8.2f}/yr  "
+        "(NAMCS 2019 office visits per person at this cohort's adult ages; informational, no band)"
     )
-    if PY_ADULT:
-        print(
-            f"  [   ] {'namcs_expected_at_cohort_ages':44s} = {_namcs_expected / PY_ADULT:>8.2f}/yr  "
-            "(NAMCS 2019 office visits per person at this cohort's adult ages; informational, no band)"
-        )
 else:
     # MHLW Patient Survey 2023 (令和5年患者調査 概況), section 2 受療率, table 4: outpatient patients receiving care on
     # the survey day per 100,000 population, both sexes, by age (totals include dental care, which this generator

@@ -24,7 +24,7 @@ GitHub Actions のワークフロー (または docs のビルド) から呼ば�
 | スクリプト | 目的 |
 | --- | --- |
 | [`verify_bundle.py`](verify_bundle.py) | コホート規模の不変条件の確認: ファイルツリーの完全性、locale と言語の一貫性、機械キーの漏れ、時間的な不変条件、産科の生物学的整合性、参照整合性。使い方: `python scripts/verify_bundle.py <out_dir> {US\|JP}` (`<out_dir>` に `cif/` と `fhir_r4/` がある) |
-| [`verify_medical_stats.py`](verify_medical_stats.py) | 疫学の補助確認: 慢性疾患の有病率、急性疾患の発生率、死亡率、encounter の構成を実世界のベンチマーク帯と比べる。期間は 2 年を仮定する (スクリプト内の `SIM_YEARS`)。使い方: `python scripts/verify_medical_stats.py <out_dir> {US\|JP}` |
+| [`verify_medical_stats.py`](verify_medical_stats.py) | 疫学の補助確認: 慢性疾患の有病率、急性疾患の発生率、死亡率、encounter の構成を実世界のベンチマーク帯と比べる。期間はコホートから読み、人口あたりの率はシミュレーションした住民あたりで出す。使い方: `python scripts/verify_medical_stats.py <out_dir> {US\|JP}`。複数シードは `--multi {US\|JP} <dir> ...` (平均、範囲、シード間の幅が帯より広い行は `NOISE`) |
 | [`engine-fingerprint.sh`](engine-fingerprint.sh) | 固定の US + JP 人口 500 のコホートの sha256 一覧 (`TOTAL` 行付き) を `$OUT_ROOT/<label>/FINGERPRINT.txt` に書く。2 つの commit で実行して一覧を diff すれば、変更が出力を動かしていないことを示せる。手順は [`docs/CONTRIBUTING-modules.ja.md`](../docs/CONTRIBUTING-modules.ja.md) の byte-diff の実施手順を参照 |
 
 ## リポジトリの確認 (コントリビューター向け)
