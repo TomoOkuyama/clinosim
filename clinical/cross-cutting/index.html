@@ -2723,6 +2723,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#admission-discharge-and-the-inpatient-day" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Admission, discharge and the inpatient day
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#critical-care-resuscitation-and-code-status" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3921,6 +3932,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#admission-discharge-and-the-inpatient-day" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Admission, discharge and the inpatient day
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#critical-care-resuscitation-and-code-status" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4259,6 +4281,33 @@
 <td>Dialysis for AKI</td>
 <td><code>clinosim/modules/renal/reference_data/renal_replacement.yaml</code></td>
 <td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="admission-discharge-and-the-inpatient-day">Admission, discharge and the inpatient day<a class="headerlink" href="#admission-discharge-and-the-inpatient-day" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Clinical item</th>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Discharge, readmission, death in hospital</td>
+<td><code>clinosim/simulator/reference_data/discharge_gate.yaml</code></td>
+<td>Limits under which a patient may go home, the record signs of hypoperfusion, readmission and daily death rates, multipliers and age tiers. Country limits are in <code>care_practice.yaml</code>, disease rates in the disease file</td>
+</tr>
+<tr>
+<td>Admission and discharge times</td>
+<td><code>clinosim/simulator/reference_data/stay.yaml</code></td>
+<td>Hours of elective, urgent and emergency admissions and of planned discharges</td>
+</tr>
+<tr>
+<td>Routine of an inpatient day</td>
+<td><code>clinosim/simulator/reference_data/daily_loop.yaml</code></td>
+<td>Morning blood draw times, how often tests are ordered, diet advancement, airway escalation hour</td>
 </tr>
 </tbody>
 </table>

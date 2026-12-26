@@ -4084,6 +4084,11 @@
 </thead>
 <tbody>
 <tr>
+<td>Vital-sign schedule</td>
+<td><code>clinosim/simulator/reference_data/vitals_schedule.yaml</code></td>
+<td>The days of closer rounds, the clock hours of each charting routine, continuous-monitoring hours and two nursing-note triggers</td>
+</tr>
+<tr>
 <td>Intake and output</td>
 <td><code>clinosim/modules/observation/reference_data/fluid_balance.yaml</code></td>
 <td>Daily fluid balance model</td>
@@ -4115,7 +4120,7 @@
 </tr>
 </tbody>
 </table>
-<p>How often vital signs are charted, and how the values are drawn, are coded in Python. The table below lists what lives in code and where.</p>
+<p>Which patient counts as unstable or critical, and how the values are drawn, are coded in Python. The table below lists what lives in code and where.</p>
 <h2 id="nursing-thresholds-that-live-in-code">Nursing thresholds that live in code<a class="headerlink" href="#nursing-thresholds-that-live-in-code" title="Permanent link">&para;</a></h2>
 <p>To change one of these, open a <a href="https://github.com/TomoOkuyama/clinosim/blob/master/.github/ISSUE_TEMPLATE/clinical_data_correction.yml">clinical-data correction issue</a> that names the rule, the value you propose and the source.</p>
 <table>
@@ -4128,9 +4133,9 @@
 </thead>
 <tbody>
 <tr>
-<td>Vital-sign schedule</td>
+<td>Vital-sign acuity and pain</td>
 <td><code>clinosim/simulator/_vitals_schedule_thresholds.py</code></td>
-<td>When a patient is charted every 2 hours (unstable or critical), three times a day or twice a day (stable), based on the patient's perfusion, inflammation, consciousness, oxygenation and day of stay; pain score drawing</td>
+<td>The cut-points of the patient state (perfusion, inflammation, consciousness, oxygenation) at which a patient counts as unstable or critical, the time jitter and the pain score formula. The schedule itself is data in <code>vitals_schedule.yaml</code></td>
 </tr>
 <tr>
 <td>Score formulas</td>

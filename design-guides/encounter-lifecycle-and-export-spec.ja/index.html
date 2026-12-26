@@ -3914,7 +3914,7 @@
 </tr>
 <tr>
 <td>入院を抽出した入院期間より延長する理由としての低灌流、および低灌流を理由とする介護施設への退院は、記録がそれを示している間に限る (Issue #4574): 最新の血圧記録までの 24 時間に、収縮期血圧 90 mmHg 未満または乳酸 2 mmol/L 超があること (SHARC の心原性ショック定義、Circulation 2023;148:1113-1126、Table 1)。灌流の状態が低いだけではどちらも行わない。早期退院の判定は引き続き状態を読む。急性腎障害が入院を延長するのは、クレアチニンが新たなピークへ上昇している (一つ前の結果および障害開始以降のすべての結果より高い) 間に限る。</td>
-<td><code>simulator/discharge_gate.py</code> (<code>hypoperfusion_recorded</code>, <code>unsafe_for_home</code>, <code>extend_stay_for_symptoms</code>, <code>discharge_disposition_for</code>)。値は <code>simulator/_discharge_gate_thresholds.py</code>。<code>renal/aki_response.py::AkiCourse.worsening</code></td>
+<td><code>simulator/discharge_gate.py</code> (<code>hypoperfusion_recorded</code>, <code>unsafe_for_home</code>, <code>extend_stay_for_symptoms</code>, <code>discharge_disposition_for</code>)。値は <code>simulator/reference_data/discharge_gate.yaml</code>。<code>renal/aki_response.py::AkiCourse.worsening</code></td>
 <td><code>tests/unit/simulator/test_hold_reason_in_record_4574.py</code>, <code>tests/integration/test_us_stay_follows_target_los_3931.py</code></td>
 </tr>
 <tr>

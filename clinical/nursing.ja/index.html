@@ -3962,6 +3962,11 @@
 </thead>
 <tbody>
 <tr>
+<td>バイタルサインの測定スケジュール</td>
+<td><code>clinosim/simulator/reference_data/vitals_schedule.yaml</code></td>
+<td>測定を密にする日数、各スケジュールの測定時刻、モニタリングの時刻、看護記録を書く 2 つの条件</td>
+</tr>
+<tr>
 <td>水分出納</td>
 <td><code>clinosim/modules/observation/reference_data/fluid_balance.yaml</code></td>
 <td>1 日の水分バランスのモデル</td>
@@ -3993,7 +3998,7 @@
 </tr>
 </tbody>
 </table>
-<p>バイタルサインを記録する頻度と値の生成は、Python に書かれています。コードにあるものと場所を次の表に示します。</p>
+<p>どの患者を不安定・重症とするかと、値の生成は、Python に書かれています。コードにあるものと場所を次の表に示します。</p>
 <h2 id="コードにある看護の閾値">コードにある看護の閾値<a class="headerlink" href="#コードにある看護の閾値" title="Permanent link">&para;</a></h2>
 <p>これらを変えたいときは、ルール、提案する値、出典を書いて <a href="https://github.com/TomoOkuyama/clinosim/blob/master/.github/ISSUE_TEMPLATE/clinical_data_correction.yml">臨床データ訂正 issue</a> を起こしてください。</p>
 <table>
@@ -4006,9 +4011,9 @@
 </thead>
 <tbody>
 <tr>
-<td>バイタルサインの測定スケジュール</td>
+<td>バイタルサインの重症度判定と疼痛</td>
 <td><code>clinosim/simulator/_vitals_schedule_thresholds.py</code></td>
-<td>患者の灌流、炎症、意識、酸素化、入院日数から、2 時間ごと (不安定・重症)、1 日 3 回、1 日 2 回 (安定) のどれで記録するか。疼痛スコアの生成</td>
+<td>患者を不安定・重症とする状態 (灌流、炎症、意識、酸素化) の区切り値、時刻のばらつき、疼痛スコアの計算式。測定スケジュール自体は <code>vitals_schedule.yaml</code> のデータ</td>
 </tr>
 <tr>
 <td>スコアの計算式</td>

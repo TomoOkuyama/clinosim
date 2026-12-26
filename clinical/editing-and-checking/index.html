@@ -4476,7 +4476,7 @@
 <h2 id="known-caveats-not-every-clinical-number-is-data-yet">Known caveats: not every clinical number is data yet<a class="headerlink" href="#known-caveats-not-every-clinical-number-is-data-yet" title="Permanent link">&para;</a></h2>
 <p>Two things can make an edit have no effect. Both are known.</p>
 <ul>
-<li><strong>Some clinical numbers still live in Python.</strong> They cannot be edited as data. The groups are tracked in <a href="https://github.com/TomoOkuyama/clinosim/issues/4753">#4753</a> (move them into validated YAML, planned after v0.8.0) and are listed in the table of the next section: vital-sign charting frequency, triage pain values, the surgery and rehabilitation formula coefficients, discharge and stay thresholds. For these, open a correction issue instead of editing.</li>
+<li><strong>Some clinical numbers still live in Python.</strong> They cannot be edited as data. The groups are tracked in <a href="https://github.com/TomoOkuyama/clinosim/issues/4753">#4753</a> (which moved the tunable values into validated YAML) and are listed in the table of the next section: the coefficients and cut-points of the formulas (vital signs, triage pain, surgery and rehabilitation, discharge and stay) and logic such as complication actions and antithrombotic planning. For these, open a correction issue instead of editing.</li>
 <li><strong>Some locale files are not checked.</strong> About 160 YAML files under <code>clinosim/locale/</code> have no schema yet (the list is <code>tests/unit/unvalidated_locale_yamls.txt</code>). A typo in a key of such a file is not an error: the value is silently not used. After editing one, generate a patient that should show the value (see above) and confirm that it appears. If it does not, it was not read.</li>
 </ul>
 <h2 id="what-lives-in-code-and-how-to-request-a-change">What lives in code and how to request a change<a class="headerlink" href="#what-lives-in-code-and-how-to-request-a-change" title="Permanent link">&para;</a></h2>
@@ -4511,9 +4511,9 @@
 <td>Treatment reaction to a complication</td>
 </tr>
 <tr>
-<td>Whole-stay thresholds: discharge, readmission, mortality weighting, safety limits</td>
+<td>Coefficients and decisions left in the stay simulators</td>
 <td><code>clinosim/simulator/_discharge_gate_thresholds.py</code>, <code>_daily_loop_thresholds.py</code>, <code>_stay_thresholds.py</code>, <code>_ed_thresholds.py</code>, <code>_outpatient_thresholds.py</code>; <code>clinosim/modules/clinical_course/_clinical_course_thresholds.py</code></td>
-<td>When a patient may leave, how a stay evolves day by day</td>
+<td>The severity lift of a readmission, the death risk of low perfusion, treatment escalation, what a transfusion or an emergency treatment does to the patient state, and the values of emergency and outpatient visits. The values of discharge, readmission, mortality and the daily routine are data in <code>clinosim/simulator/reference_data/</code> (see <a href="../cross-cutting/">cross-cutting</a>)</td>
 </tr>
 <tr>
 <td>Discharge-readiness criteria</td>
@@ -4521,9 +4521,9 @@
 <td>The criteria list is code; the numbers per country are in <code>clinosim/locale/us/care_practice.yaml</code> and <code>clinosim/locale/jp/care_practice.yaml</code></td>
 </tr>
 <tr>
-<td>Vital-sign charting frequency</td>
+<td>Vital-sign acuity cut-points and pain formula</td>
 <td><code>clinosim/simulator/_vitals_schedule_thresholds.py</code></td>
-<td>See <a href="../nursing/">nursing</a></td>
+<td>The charting schedule is data in <code>vitals_schedule.yaml</code>; see <a href="../nursing/">nursing</a></td>
 </tr>
 <tr>
 <td>Braden, Morse and GCS formula coefficients</td>

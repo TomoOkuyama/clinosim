@@ -3777,6 +3777,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#入院退院と入院中の-1-日" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        入院・退院と入院中の 1 日
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#集中治療蘇生コードステータス" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4115,6 +4126,33 @@
 <td>AKI の透析</td>
 <td><code>clinosim/modules/renal/reference_data/renal_replacement.yaml</code></td>
 <td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="入院退院と入院中の-1-日">入院・退院と入院中の 1 日<a class="headerlink" href="#入院退院と入院中の-1-日" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>臨床項目</th>
+<th>ファイル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>退院、再入院、院内死亡</td>
+<td><code>clinosim/simulator/reference_data/discharge_gate.yaml</code></td>
+<td>退院してよい限界、記録上の低灌流の所見、再入院率と 1 日あたりの死亡率、倍率と年齢区分。国別の限界は <code>care_practice.yaml</code>、疾患別の率は疾患ファイル</td>
+</tr>
+<tr>
+<td>入院と退院の時刻</td>
+<td><code>clinosim/simulator/reference_data/stay.yaml</code></td>
+<td>予定・準緊急・緊急の入院時刻と予定退院の時刻</td>
+</tr>
+<tr>
+<td>入院中の 1 日の流れ</td>
+<td><code>clinosim/simulator/reference_data/daily_loop.yaml</code></td>
+<td>朝の採血時刻、検査を出す頻度、食事の切り替え、気道確保の時刻</td>
 </tr>
 </tbody>
 </table>

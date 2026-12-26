@@ -4276,7 +4276,7 @@
 <h2 id="既知の注意点-すべての臨床数値がデータになっているわけではない">既知の注意点: すべての臨床数値がデータになっているわけではない<a class="headerlink" href="#既知の注意点-すべての臨床数値がデータになっているわけではない" title="Permanent link">&para;</a></h2>
 <p>編集が効かない原因になるものが 2 つあります。どちらも既知です。</p>
 <ul>
-<li><strong>一部の臨床数値はまだ Python にあります。</strong> データとして編集できません。該当グループは <a href="https://github.com/TomoOkuyama/clinosim/issues/4753">#4753</a> で追跡されており (検証付き YAML への移行。v0.8.0 より後の予定)、次の節の表に載っています。バイタルサイン記録の頻度、トリアージの疼痛値、手術とリハビリの計算式の係数、退院と在院の閾値です。これらは編集せず、訂正 issue を起こしてください。</li>
+<li><strong>一部の臨床数値はまだ Python にあります。</strong> データとして編集できません。該当グループは <a href="https://github.com/TomoOkuyama/clinosim/issues/4753">#4753</a> で追跡されており (調整する値は検証付き YAML に移行済み)、次の節の表に載っています。計算式の係数と区切り値 (バイタルサイン、トリアージの疼痛、手術とリハビリ、退院と在院) と、合併症への対応や抗血栓薬の計画などのロジックです。これらは編集せず、訂正 issue を起こしてください。</li>
 <li><strong>一部の locale ファイルは検査されません。</strong> <code>clinosim/locale/</code> 下の約 160 の YAML にはまだスキーマがありません (一覧は <code>tests/unit/unvalidated_locale_yamls.txt</code>)。そのようなファイルのキーの誤記はエラーにならず、値が黙って使われないだけです。編集後は、その値を表示するはずの患者を生成して (上記参照)、値が現れることを確認してください。現れなければ、読まれていません。</li>
 </ul>
 <h2 id="コードにあるものと変更の依頼方法">コードにあるものと、変更の依頼方法<a class="headerlink" href="#コードにあるものと変更の依頼方法" title="Permanent link">&para;</a></h2>
@@ -4311,9 +4311,9 @@
 <td>合併症に対する治療の反応</td>
 </tr>
 <tr>
-<td>入院全体の閾値: 退院、再入院、死亡の重みづけ、安全上の限界</td>
+<td>入院の計算に残る係数と判断</td>
 <td><code>clinosim/simulator/_discharge_gate_thresholds.py</code>、<code>_daily_loop_thresholds.py</code>、<code>_stay_thresholds.py</code>、<code>_ed_thresholds.py</code>、<code>_outpatient_thresholds.py</code>。<code>clinosim/modules/clinical_course/_clinical_course_thresholds.py</code></td>
-<td>患者がいつ退院できるか、入院が日ごとにどう進むか</td>
+<td>再入院の重症度の上乗せ、低灌流の死亡リスク、治療の段階引き上げ、輸血と救急治療が状態に与える影響、救急外来と外来受診の値。退院・再入院・死亡・1 日の流れの値は <code>clinosim/simulator/reference_data/</code> のデータ (<a href="../cross-cutting.ja/">横断</a> を参照)</td>
 </tr>
 <tr>
 <td>退院可能の基準</td>
@@ -4321,9 +4321,9 @@
 <td>基準の一覧はコード。国別の数値は <code>clinosim/locale/us/care_practice.yaml</code> と <code>clinosim/locale/jp/care_practice.yaml</code> にある</td>
 </tr>
 <tr>
-<td>バイタルサインの測定頻度</td>
+<td>バイタルサインの重症度の区切りと疼痛の式</td>
 <td><code>clinosim/simulator/_vitals_schedule_thresholds.py</code></td>
-<td><a href="../nursing.ja/">看護</a> を参照</td>
+<td>測定頻度の値は <code>vitals_schedule.yaml</code> のデータ。<a href="../nursing.ja/">看護</a> を参照</td>
 </tr>
 <tr>
 <td>Braden、Morse、GCS の計算式の係数</td>
