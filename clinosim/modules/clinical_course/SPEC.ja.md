@@ -77,7 +77,7 @@
 
 ## 悪化する経過の治療への反応 (Issue #3838)
 
-`gradual_deterioration` と `treatment_resistant` の軌跡は最初の数日だけ記述されており、最後の値はかつて永遠に保持されていた。そのため開いたままの上昇する尾が炎症と、それに伴う体温を数週間高いままにしていた。`reference_data/treatment_response.yaml` が反転を定める。アーキタイプの最後の治療変更 (`treatment_modifications`。なければ記述された最後の軌跡の日) に `response_delay_days` を足した日から、炎症の変化は 1 日あたり最大 `resolution_inflammation_delta` になる (記述された回復のほうが速ければそれを保つ)。その日までは記述どおり悪化する。合併症が加える炎症 (`state_impact.inflammation_level`) は同じ遅れの間そのまま保持し、同じ速度で解放する (`sustained_complication.py`)。そのため治療より長く続かない。
+`gradual_deterioration` と `treatment_resistant` の軌跡は最初の数日だけ記述されており、最後の値はかつて永遠に保持されていた。そのため開いたままの上昇する尾が炎症と、それに伴う体温を数週間高いままにしていた。`reference_data/treatment_response.yaml` が反転を定める。アーキタイプの最後の治療変更 (`treatment_modifications`。なければ記述された最後の軌跡の日) の `response_delay_days` 後から、炎症の変化は 1 日あたり最大 `resolution_inflammation_delta` になる (記述された回復のほうが速ければそれを保つ)。どちらも経過の記述日で数える。治療変更は、その番号の入院日にオーダーされる。この日は圧縮した経過 (`course_time_scale`) でも早まらないので、記述日では `変更日 * 倍率` にあたる。遅れは経過とともに短くなるが、変更がオーダーされる前に経過が反転することはない (Issue #5214)。反転するまでは記述どおり悪化する。合併症が加える炎症 (`state_impact.inflammation_level`) は同じ遅れの間そのまま保持し、同じ速度で解放する (`sustained_complication.py`)。そのため治療より長く続かない。
 
 ## 0 に向かう軸 (Issue #4545)
 

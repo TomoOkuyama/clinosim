@@ -703,9 +703,13 @@ def _apply_treatment_response(
     """The inflammation delta of ``day`` for a deteriorating course (Issue #3838).
 
     Until the treatment has had time to act the authored delta stands; from then
-    on the inflammation falls at least at the rate the rules name. The day the
-    treatment starts to act is the last treatment change of the archetype (or, with
-    none, the last authored trajectory day) plus the response delay."""
+    on the inflammation falls at least at the rate the rules name. The treatment
+    starts to act the response delay after the last treatment change of the archetype
+    (or, with none, after the last authored trajectory day); ``day`` and the result
+    are in authored days. A treatment change is ordered on the stay day of its
+    number, which a compressed course does not shorten, so it stands at
+    ``change day * time_scale`` authored days: the course never turns before the
+    change is ordered (Issue #5214)."""
     rules = treatment_response_rules()
     if archetype_name not in rules.archetypes:
         return delta
@@ -714,7 +718,8 @@ def _apply_treatment_response(
         for k in (archetype.get("treatment_modifications") or {})
         if k.startswith("day_") and k.split("_")[1].isdigit()
     ]
-    acting_from = (max(change_days) if change_days else max(trajectory, default=0)) + rules.response_delay_days
+    last_change = max(change_days) * time_scale if change_days else max(trajectory, default=0)
+    acting_from = last_change + rules.response_delay_days
     if day < acting_from:
         return delta
     return min(delta, rules.resolution_inflammation_delta * time_scale)
