@@ -139,6 +139,13 @@ def assert_same_graph(original: Mapping[str, Any], loaded: Mapping[str, Any]) ->
             if a != b:
                 raise AssertionError(f"{path}: {a!r} != {b!r}")
             continue
+        # A tuple of leaf values cannot change, so whether two places share it has
+        # no effect; a constant such tuple shared by two patients' records is two
+        # equal tuples after the per-patient save.
+        if type(a) is tuple and all(isinstance(x, _LEAF_TYPES) for x in a):
+            if a != b:
+                raise AssertionError(f"{path}: {a!r} != {b!r}")
+            continue
         ida, idb = id(a), id(b)
         if ida in forward:
             if forward[ida][0] != idb:
