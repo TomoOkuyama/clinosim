@@ -28,7 +28,7 @@ def _person(conditions: list[str]) -> PersonRecord:
     return person
 
 
-def _stay(patient: PatientProfile, *, deceased: bool = False) -> CIFPatientRecord:
+def _stroke_admission(patient: PatientProfile, *, deceased: bool = False) -> CIFPatientRecord:
     encounter = Encounter(
         encounter_id="ENC-1",
         patient_id=_PID,
@@ -48,7 +48,7 @@ def _deactivate(person: PersonRecord, disease_id: str, *, deceased: bool = False
         longitudinal_history=person.longitudinal_history,
     )
     cache = {(_PID, 2025): before}
-    record = _stay(before, deceased=deceased)
+    record = _stroke_admission(before, deceased=deceased)
     _deactivate_to_layer1(person, record, disease_id, patient_cache=cache)
     return record, cache[(_PID, 2025)]
 

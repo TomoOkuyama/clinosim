@@ -125,6 +125,9 @@ alt = drug_safety.suggest_alternative(
 # 候補薬の照合相手の名前: 持参薬(空の名前と `exclude` が除く名前を除く)に実行中の名前を続ける (Issue #4191)
 active = drug_safety.active_medications(patient, ["Heparin"])
 
+# P2Y12 阻害薬なしで DOAC と重なる aspirin (退院処方と年次の持参薬)
+drug_safety.aspirin_beside_doac("Aspirin", ["Apixaban"])  # → SafetyVerdict(rule_id="doac-plus-aspirin", ...)
+
 # 薬剤 × 慢性疾患状態 — entry は ICD 文字列または (code, stage) tuple
 verdicts = drug_safety.check_candidate_against_disease_state(
     "Ibuprofen", ["I50.9"],

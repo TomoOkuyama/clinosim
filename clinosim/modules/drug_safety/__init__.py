@@ -21,6 +21,7 @@ from clinosim.modules.drug_safety.engine import (
     acs_plan_verdict,
     allergy_entries,
     allergy_skip_verdict,
+    aspirin_beside_doac,
     check_candidate_against_active,
     check_candidate_against_allergies,
     check_candidate_against_disease_state,
@@ -54,6 +55,7 @@ from clinosim.modules.drug_safety.verdict import (
 __all__ = [
     "SEVERITY_RANK",
     "AlternativeDrug",
+    "aspirin_beside_doac",
     "DemographicVerdict",
     "SafetySkipEntry",
     "SafetyVerdict",
