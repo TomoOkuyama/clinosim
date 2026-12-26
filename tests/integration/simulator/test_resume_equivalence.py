@@ -188,7 +188,8 @@ def test_resume_keeps_the_vaccination_history(country: str, tmp_path: Path, monk
 
 
 def _doses_up_to(cif: Path, day: str) -> dict[str, list[tuple[str, ...]]]:
-    """Each patient's doses dated on or before ``day``, as the CIF records hold them."""
+    """Each patient's doses dated on or before ``day``: the union of what the CIF records hold, since a
+    record carries the doses known by its own date (Issue #5177)."""
     fields = (
         "occurrence_date",
         "vaccine_cvx",
@@ -198,12 +199,12 @@ def _doses_up_to(cif: Path, day: str) -> dict[str, list[tuple[str, ...]]]:
         "encounter_id",
         "administered_by",
     )
-    out: dict[str, list[tuple[str, ...]]] = {}
+    out: dict[str, set[tuple[str, ...]]] = {}
     for path in (cif / "structural" / "patients").glob("*.json"):
         record = json.loads(path.read_text(encoding="utf-8"))
-        out[record["patient"]["patient_id"]] = sorted(
+        out.setdefault(record["patient"]["patient_id"], set()).update(
             tuple(str(dose.get(key)) for key in fields)
             for dose in record["immunizations"]
             if dose["occurrence_date"] <= day
         )
-    return out
+    return {pid: sorted(doses) for pid, doses in out.items()}

@@ -16,8 +16,7 @@ population / cursor 差分だと再現する。20+ seed × 3 population regime(U
    偽陽性の drift になる。encounter_id は F1 実装で hash 由来の決定論的値になった
    (``clinosim/modules/encounter/engine.py:_encounter_id_suffix``)ので、これを
    join key にすることで同一 encounter 同士を正しく対応付ける。
-2. **window は full date で指定する**: immunization enricher は ``config.time_range[0]`` を
-   ``YYYY-MM-DD`` として読む。``immunizations``・予防接種受診の record・その文書とバイタル・
+2. **immunization も比較する**: ``immunizations``・予防接種受診の record・その文書とバイタル・
    接種 order も終了日に依存しないので (Issue #5163, #5177)、除外せず比較する。
 3. **patient snapshot が cursor 間で異なる患者は比較から除外**: ``population``
    モジュールの ``PersonRecord``(``chronic_conditions`` 等)は P1(月次 life event)

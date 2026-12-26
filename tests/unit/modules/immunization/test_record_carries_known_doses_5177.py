@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.modules.immunization.enricher import enrich_immunizations
+from clinosim.modules.immunization.enricher import _sim_window_start, enrich_immunizations
 from clinosim.types.encounter import Encounter, EncounterStatus, EncounterType, ImmunizationRecord
 from clinosim.types.output import CIFPatientRecord
 from clinosim.types.patient import PatientProfile
@@ -65,6 +65,12 @@ def test_a_later_dose_leaves_the_earlier_records_as_they_are(country: str, monke
     assert [asdict(r) for r in later[: len(first)]] == [asdict(r) for r in first]
     [visit] = later[len(first) :]
     assert visit.encounters[0].encounter_id.startswith("ENC-VAX-P1-")
+
+
+def test_a_window_given_in_months_has_a_start(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A dose before a ``YYYY-MM`` window is history, not a visit of its own."""
+    config = SimpleNamespace(time_range=("2024-01", "2025-02"))
+    assert _sim_window_start(SimpleNamespace(config=config)) == SIM_START
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
