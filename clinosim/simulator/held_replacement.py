@@ -8,7 +8,8 @@ named here and no random number is drawn.
 
 Three places read it (Issues #4764, #4765): a visit does not restart such a held drug (the hold ends with the
 outcome ``replaced``), a discharge does not start the second drug of the pair while the kidneys have not recovered,
-and a discharge that does start it ends the hold.
+and a discharge that does start it ends the hold. A discharge does not restart the held drug itself before
+the recovery either.
 """
 
 from __future__ import annotations
@@ -66,13 +67,17 @@ def waiting_hold(
     holds: Sequence[Any],
     current_medications: Sequence[Any],
     creatinine: float | None,
-) -> tuple[Any, Any] | None:
-    """The open hold whose unmet renal recovery also keeps ``drug_name`` from being started.
+) -> tuple[Any, Any | None] | None:
+    """The open hold whose unmet renal recovery keeps ``drug_name`` off a discharge prescription.
 
-    Starting the other drug of an exclusive pair would get around the hold. It applies to a drug the patient does not
-    take yet and that the AKI hold list holds for the same reason as the held one, while the hold's restart rule
-    reads the renal recovery and ``creatinine`` (mg/dL, the stay's last) does not show it. Without a creatinine or a
-    baseline the recovery is not shown, as at a visit.
+    It applies to a drug the patient does not take now, while the hold's restart rule reads the renal recovery and
+    ``creatinine`` (mg/dL, the stay's last) does not show it (without a creatinine or a baseline the recovery is not
+    shown, as at a visit), and the drug is either
+
+    * the held drug (or one of the class the hold covers): the discharge would restart it from the baseline list
+      although the stay's own AKI course has ended, or
+    * the other drug of an exclusive pair with it that the AKI hold list holds for the same reason: starting it
+      would get around the hold.
 
     Args:
         drug_name: The drug about to be prescribed.
@@ -81,15 +86,15 @@ def waiting_hold(
         creatinine: The last creatinine resulted by the discharge, or ``None``.
 
     Returns:
-        ``(hold, verdict)``, or ``None`` when the drug may be started.
+        ``(hold, verdict)`` (``verdict`` is ``None`` for the held drug itself), or ``None`` when the drug may be
+        prescribed.
     """
     from clinosim.modules import drug_safety
-    from clinosim.modules.disease.discharge_holds import resume_rule
+    from clinosim.modules.disease.discharge_holds import held_drug_keys, resume_rule
     from clinosim.modules.renal.aki_response import holds_for_aki, renal_recovered
 
-    if drug_key(drug_name) in {drug_key(m.drug_name) for m in current_medications if m.drug_name}:
-        return None
-    if not holds_for_aki(drug_name):
+    key = drug_key(drug_name)
+    if key in {drug_key(m.drug_name) for m in current_medications if m.drug_name}:
         return None
     for hold in holds:
         if hold.ended_on is not None:
@@ -100,8 +105,11 @@ def waiting_hold(
         baseline = hold.baseline_creatinine
         if creatinine is not None and baseline is not None and renal_recovered(creatinine, float(baseline)):
             continue
-        held = hold.medication.drug_name
-        for verdict in drug_safety.check_candidate_against_active(drug_name, [held]):
+        if key in held_drug_keys(hold):
+            return hold, None
+        if not holds_for_aki(drug_name):
+            continue
+        for verdict in drug_safety.check_candidate_against_active(drug_name, [hold.medication.drug_name]):
             if drug_safety.reconciliation_drops_candidate(verdict, drug_name):
                 return hold, verdict
     return None

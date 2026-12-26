@@ -68,6 +68,7 @@ class _StubPatient:
     baseline_chronic_medications: list = field(default_factory=list)
     current_medications: list = field(default_factory=list)
     chronic_conditions: list = field(default_factory=list)
+    held_medications: list = field(default_factory=list)
 
 
 def _make_stub_protocol_with_dapt() -> SimpleNamespace:
