@@ -157,7 +157,7 @@ metadata:
 
 編集が効かない原因になるものが 2 つあります。どちらも既知です。
 
-- **一部の臨床数値はまだ Python にあります。** データとして編集できません。該当グループは [#4753](https://github.com/TomoOkuyama/clinosim/issues/4753) で追跡されており (検証付き YAML への移行。v0.8.0 より後の予定)、次の節の表に載っています。バイタルサイン記録の頻度、健診の率、トリアージの疼痛値、手術とリハビリの計算式の係数、退院と在院の閾値です。これらは編集せず、訂正 issue を起こしてください。
+- **一部の臨床数値はまだ Python にあります。** データとして編集できません。該当グループは [#4753](https://github.com/TomoOkuyama/clinosim/issues/4753) で追跡されており (検証付き YAML への移行。v0.8.0 より後の予定)、次の節の表に載っています。バイタルサイン記録の頻度、トリアージの疼痛値、手術とリハビリの計算式の係数、退院と在院の閾値です。これらは編集せず、訂正 issue を起こしてください。
 - **一部の locale ファイルは検査されません。** `clinosim/locale/` 下の約 160 の YAML にはまだスキーマがありません (一覧は `tests/unit/unvalidated_locale_yamls.txt`)。そのようなファイルのキーの誤記はエラーにならず、値が黙って使われないだけです。編集後は、その値を表示するはずの患者を生成して (上記参照)、値が現れることを確認してください。現れなければ、読まれていません。
 
 ## コードにあるものと、変更の依頼方法
@@ -179,7 +179,6 @@ metadata:
 | トリアージの疼痛モデル | `clinosim/modules/triage/_triage_thresholds.py` | |
 | 抗血栓薬の分類、退院時の薬剤整理 | `clinosim/simulator/antithrombotic_plan.py`、`clinosim/simulator/discharge_rx.py` | |
 | 慢性疾患の病期が生理状態になる仕組み | `clinosim/modules/patient/_patient_activator_thresholds.py` | |
-| 健診の割合と年齢 | `clinosim/modules/health_checkup/engine.py` | |
 | 分娩と周産期の合併症 | `clinosim/simulator/perinatal.py`、`clinosim/simulator/_perinatal_complications.py` | |
 | 国別の検査・薬剤のコーディング | `clinosim/countries/jp/lab_coding.py`、`drug_order_code.py`、`drug_system.py` | |
 

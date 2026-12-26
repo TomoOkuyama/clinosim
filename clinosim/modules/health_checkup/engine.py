@@ -5,7 +5,7 @@ country=JP のときのみ発火する。default OFF で急性期病院想定を
 
 サブセット選定:
 - 健診日に 40 歳以上の患者が、年度ごとに 30% の確率で受診する
-  (``HEALTH_CHECKUP_SUBSET_RATE`` で調整可)。
+  (``reference_data/checkup_schedule.yaml`` の ``participation_rate`` で調整可)。
 - 健診日は人と年度で決まる (Issue #5171): ``reference_data/checkup_schedule.yaml`` の実施期間内の
   診療日。初回受診より前・入院中には置かない。期間の開始から終了日 (end date) までに入り、本人が
   生存・在籍している場合だけ出力する。終了日を延ばしても、それ以前の健診は変わらない。
@@ -25,8 +25,9 @@ Composition.section の text.div は narrative pass が入れる。
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from functools import cache
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -36,6 +37,7 @@ from clinosim import determinism
 from clinosim.age_bands import age_in_years
 from clinosim.codes.valuesets import concept_group
 from clinosim.countries import lang_for
+from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.clinic_calendar import is_clinic_day
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _o
@@ -77,15 +79,6 @@ from clinosim.types.encounter import (
     OrderStatus,
     OrderType,
 )
-
-# 40 歳以上成人に対する決定的サブセット率。労安衛法定健診は年 1 回全員
-# 対象だが、simulation cohort ではサンプル効果を考慮し MVP 30% とする。
-# 将来 sub-PR で PatientProfile.employment_status を参照して事業所勤務者に
-# 絞る等の高度化余地あり。
-HEALTH_CHECKUP_SUBSET_RATE = 0.30
-
-# 対象年齢下限(労安衛法定健診相当)
-HEALTH_CHECKUP_MIN_AGE = 40
 
 
 # 年齢帯 → 健診種別の decision map(sub-PR-D)。
@@ -219,26 +212,53 @@ class CheckupSeason(BaseModel):
     end: str = Field(pattern=r"^\d{2}-\d{2}$")
 
 
+class CheckupVisitTimes(BaseModel):
+    """Clock times (``HH:MM``) of the steps of a checkup visit."""
+
+    model_config = ConfigDict(extra="forbid")
+    arrival: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    ordered: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    resulted: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    reported: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+
+
 class CheckupScheduleFile(BaseModel):
     """Shape of ``reference_data/checkup_schedule.yaml`` (Issue #5171)."""
 
     model_config = ConfigDict(extra="forbid")
     fiscal_year_start: str = Field(pattern=r"^\d{2}-\d{2}$")
     season: CheckupSeason
+    participation_rate: float = Field(ge=0, le=1, strict=True)
+    min_age_years: int = Field(ge=0, strict=True)
+    visit_times: CheckupVisitTimes
+    visit_minutes: int = Field(gt=0, strict=True)
+
+
+_SCHEDULE_YAML = Path(__file__).resolve().parent / "reference_data" / "checkup_schedule.yaml"
+
+
+@cache
+def _schedule_file() -> CheckupScheduleFile:
+    """The checked content of ``reference_data/checkup_schedule.yaml``."""
+    return CheckupScheduleFile.model_validate(load_validated_yaml(_SCHEDULE_YAML, CheckupScheduleFile))
+
+
+# Share of the eligible people who attend in one fiscal year, and the youngest age that attends.
+HEALTH_CHECKUP_SUBSET_RATE: float = _schedule_file().participation_rate
+HEALTH_CHECKUP_MIN_AGE: int = _schedule_file().min_age_years
+
+
+def _at(day: date, clock: str) -> datetime:
+    """``day`` at the clock time ``clock`` (``HH:MM``)."""
+    return datetime.combine(day, time.fromisoformat(clock))
 
 
 @cache
 def _schedule() -> tuple[str, str, str]:
     """(fiscal year start, season start, season end) as ``MM-DD`` text
     (``reference_data/checkup_schedule.yaml``)."""
-    from pathlib import Path
-
-    from clinosim.datafiles import load_validated_yaml
-
-    raw = load_validated_yaml(
-        Path(__file__).resolve().parent / "reference_data" / "checkup_schedule.yaml", CheckupScheduleFile
-    )
-    return str(raw["fiscal_year_start"]), str(raw["season"]["start"]), str(raw["season"]["end"])
+    schedule = _schedule_file()
+    return schedule.fiscal_year_start, schedule.season.start, schedule.season.end
 
 
 @cache
@@ -337,8 +357,9 @@ def _build_checkup_encounter(
     将来 FHIR emit 側でこの表示を Encounter.reasonCode などに含める余地。
     """
     enc_id = f"CHK-{patient_id}-{encounter_seq:03d}"
-    admission_dt = datetime.combine(checkup_date, datetime.min.time().replace(hour=9))
-    discharge_dt = admission_dt + timedelta(hours=2)
+    schedule = _schedule_file()
+    admission_dt = _at(checkup_date, schedule.visit_times.arrival)
+    discharge_dt = admission_dt + timedelta(minutes=schedule.visit_minutes)
     cc = t(f"health_checkup.{checkup_type if checkup_type in _CHECKUP_TYPES else 'periodic'}", "ja")
     return Encounter(
         encounter_id=enc_id,
@@ -387,7 +408,7 @@ def _build_checkup_lab_results(
     from clinosim.modules.population.encounter_anthropometry import encounter_anthropometrics
 
     admission = encounter.admission_datetime
-    result_dt = datetime.combine(admission.date(), datetime.min.time().replace(hour=10))
+    result_dt = _at(admission.date(), _schedule_file().visit_times.resulted)
     charted = encounter_anthropometrics(patient, encounter.encounter_id, admission, country)
     values = _derive_checkup_values(patient, rng, charted_bmi=charted["bmi"], when=admission.date())
     results: list[OrderResult] = []
@@ -430,7 +451,7 @@ def _build_checkup_document_stub(
     ``checkup_type`` は FHIR emit 時に section code(01011/01021/01031 等)
     を dispatch するために Composition builder が読み取る。
     """
-    authored_dt = datetime.combine(checkup_date, datetime.min.time().replace(hour=11))
+    authored_dt = _at(checkup_date, _schedule_file().visit_times.reported)
     return ClinicalDocument(
         document_id=f"doc-{encounter_id}-{doc_seq:02d}",
         task_type="health_checkup_report",
@@ -459,10 +480,6 @@ class CheckupStaffingFile(BaseModel):
 def _attending_departments() -> tuple[str, ...]:
     """Departments whose physicians perform checkups
     (``reference_data/checkup_staffing.yaml``, Issue #3153)."""
-    from pathlib import Path
-
-    from clinosim.datafiles import load_validated_yaml
-
     raw = load_validated_yaml(
         Path(__file__).resolve().parent / "reference_data" / "checkup_staffing.yaml", CheckupStaffingFile
     )
@@ -629,10 +646,7 @@ def enrich_health_checkup(ctx: Any) -> None:
         # 拾い、FHIR Observation + ServiceRequest + DiagnosticReport が
         # 出力される(以前は record.lab_results 直接置きで silent-drop)。
         # panel_key="Checkup" を共有し、5 orders → 1 SR + 1 DR + 5 Observation。
-        ordered_dt = datetime.combine(
-            checkup_date,
-            datetime.min.time().replace(hour=9, minute=30),
-        )
+        ordered_dt = _at(checkup_date, _schedule_file().visit_times.ordered)
         checkup_orders: list[Order] = []
         for i, res in enumerate(checkup_labs):
             checkup_orders.append(

@@ -65,7 +65,7 @@ from clinosim.modules.health_checkup import (
 `_build_checkup_document_stub`, `_alive_on_checkup_date` (健診日より
 前に死亡した患者をスキップ — population registry があれば
 `PersonRecord.in_population_at`、無ければ profile の `date_of_death`
-で判定)。`HEALTH_CHECKUP_MIN_AGE = 40` は `engine.py` に定義し、年齢
+で判定)。最低年齢は `reference_data/checkup_schedule.yaml` の `min_age_years`、年齢
 tier 閾値 (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 `CHECKUP_TYPE_REGIONAL_UNION_AGE_MIN = 75`) は
 [`_checkup_thresholds.py`](_checkup_thresholds.py) に定義。
@@ -119,11 +119,12 @@ tier 閾値 (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 
 ## 定数と設定
 
-- module レベル定数 (`engine.py`):
-  - `HEALTH_CHECKUP_SUBSET_RATE = 0.30` — 決定論サブセット率。
+- [`reference_data/checkup_schedule.yaml`](reference_data/checkup_schedule.yaml) (年度、実施期間、
+  受診の時刻もここ。Issue #5194):
+  - `participation_rate` (0.30、`HEALTH_CHECKUP_SUBSET_RATE`) — 決定論サブセット率。
     校正定数であり、`employment_status = employed` の患者には
     絞っていない。
-  - `HEALTH_CHECKUP_MIN_AGE = 40` — 受診資格の最低年齢。
+  - `min_age_years` (40、`HEALTH_CHECKUP_MIN_AGE`) — 受診資格の最低年齢。
 - 年齢 tier dispatch (`_pick_checkup_type`):
   - 40-64 歳 → `"occupational"` (事業者健診、労安衛法定)。
   - 65-74 歳 → `"specific"` (特定健診、40-74 保険 base)。
@@ -150,7 +151,7 @@ clinosim/modules/health_checkup/
   engine.py                       enricher + 患者選定 + 値導出 + record builder
   _checkup_thresholds.py          named threshold 定数 (Issue #637)
   reference_data/
-    checkup_schedule.yaml         年度の開始日と健診の実施期間 (Issue #5171)
+    checkup_schedule.yaml         受診率・最低年齢・年度の開始日・実施期間・受診の時刻
     checkup_staffing.yaml         健診を担当する医師の科 (Issue #3153)
 ```
 
