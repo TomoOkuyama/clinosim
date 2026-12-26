@@ -45,6 +45,8 @@ _STAYS = {
     "sepsis_weaned": (
         "US",
         dict(
+            # not every such stay lives to be weaned off the vasopressor, so eight are run
+            count=8,
             disease="sepsis",
             severity="severe",
             archetype="treatment_resistant",
