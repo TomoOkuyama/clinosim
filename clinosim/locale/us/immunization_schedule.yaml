@@ -16,6 +16,12 @@
 #   muscle; SC = under the skin; PO = by mouth. Tdap = tetanus, diphtheria and pertussis booster.
 #   MMWR = Morbidity and Mortality Weekly Report. See docs/reference/glossary.md.
 
+metadata:
+  sources:
+    - {id: cdc-mmwr-72-39, kind: guideline, title: "CDC MMWR 2023;72(39): use of PCV20 among US children", read_on: "2026-12-26", url: "https://www.cdc.gov/mmwr/volumes/72/wr/mm7239a5.htm"}
+    - {id: cdc-child-schedule-notes, kind: guideline, title: "CDC child and adolescent immunization schedule, notes (2025)", read_on: "2026-12-26", url: "https://www.cdc.gov/vaccines/hcp/imz-schedules/child-adolescent-notes.html"}
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
 # US adult immunization schedule.
 # Sources: CDC ACIP adult immunization schedule; coverage = CDC FluVaxView / MMWR
 # approximate population estimates (modeling parameters, not codes). Verified 2026-06.
@@ -361,6 +367,16 @@ vaccines:
 
   pediatric_pcv13:
     cvx: "133"
+    # Issue #4764: the conjugate product in use on the dose date. PCV13 until PCV20
+    # was adopted for US children (CDC MMWR 2023;72:39, adopted 2023-06-27,
+    # https://www.cdc.gov/mmwr/volumes/72/wr/mm7239a5.htm); the CDC child schedule
+    # of 2025 lists only PCV15 and PCV20
+    # (https://www.cdc.gov/vaccines/hcp/imz-schedules/child-adolescent-notes.html).
+    # Which of the two a child gets is a modelling choice: PCV20 for every dose,
+    # as no product share is stated by those pages.
+    products:
+      - {cvx: "133", until: "2023-06-26"}
+      - {cvx: "216", from: "2023-06-27"}
     min_age: 0
     frequency: pediatric_series
     administration: {route: IM, dose_ml: 0.5}

@@ -74,7 +74,9 @@ __all__ = [
     "medication_changes_sentence",
     "notable_labs_sentence",
     "procedures_sentence",
+    "previous_stroke_name",
     "readmission_sentence",
+    "stroke_recurrence_sentence",
     "renal_withheld_sentence",
     "treatments_sentence",
     "withheld_anticoagulation_sentence",
@@ -197,6 +199,36 @@ def readmission_sentence(ctx: NarrativeContext) -> tuple[str, str]:
     number = int(getattr(ctx, "readmission_number", 0) or 0)
     key = "hospital_course.readmission_numbered" if number > 0 else "hospital_course.readmission"
     return t(key, ctx.target_lang, n=number), "ctx.is_readmission"
+
+
+def previous_stroke_name(ctx: NarrativeContext) -> str:
+    """The name of the earlier stroke of ``ctx.prior_stroke``, "" when its stay is not in the record."""
+    from clinosim.modules.document.narrative.renderers._shared_helpers import diagnosis_coded
+
+    prior = getattr(ctx, "prior_stroke", None) or {}
+    if not prior.get("discharge_date"):
+        return ""
+    sex = str(_o(ctx.patient, "sex", "") or "") if ctx.patient is not None else ""
+    return diagnosis_coded(prior.get("code", ""), country_code(ctx.locale), ctx.target_lang, sex)[1]
+
+
+def stroke_recurrence_sentence(ctx: NarrativeContext) -> tuple[str, str]:
+    """That the stroke of this stay is a recurrence (Issue #4764), naming the
+    earlier stroke and its stay when the record holds them."""
+    prior = getattr(ctx, "prior_stroke", None) or {}
+    if not prior:
+        return "", ""
+    name = previous_stroke_name(ctx)
+    if not name:
+        return t("hospital_course.stroke_recurrence_undated", ctx.target_lang), "ctx.prior_stroke"
+    sentence = t(
+        "hospital_course.stroke_recurrence",
+        ctx.target_lang,
+        name=name,
+        admitted=prior.get("admission_date", ""),
+        discharged=prior["discharge_date"],
+    )
+    return sentence, "ctx.prior_stroke"
 
 
 def treatments_sentence(ctx: NarrativeContext) -> tuple[str, str]:

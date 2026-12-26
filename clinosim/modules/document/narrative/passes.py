@@ -811,6 +811,8 @@ class NarrativePass(ABC):
             # Issue #3246: readmission (H&P HPI and discharge summary).
             is_readmission=bool(patient_dict.get("is_readmission", False)),
             readmission_number=int(patient_dict.get("readmission_number", 0) or 0),
+            # Issue #4764: the earlier stroke of a recurrent one.
+            prior_stroke=dict((patient_dict.get("extensions") or {}).get("prior_stroke") or {}),
         )
         ctx.narrative_spine = build_narrative_spine(
             disease_protocol,
@@ -830,8 +832,8 @@ class NarrativePass(ABC):
 
         Files are named ``ENC-<patient_id>-<first encounter>.json``. The
         patient id is read off ``own_file`` and only names of exactly that
-        shape match, so ``ENC-POP-000053-BABY-...`` (the newborn, whose id
-        is ``POP-000053-BABY``) is not the mother's record. A record whose
+        shape match, so ``ENC-POP-000053-BABY-...`` (the files of an id that
+        extends this one) are not this patient's. A record whose
         own ``patient.patient_id`` differs is skipped as well. Issue #3446.
 
         With a ``cache`` (one per pass) the patient's files are parsed once

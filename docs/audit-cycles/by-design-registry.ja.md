@@ -498,6 +498,16 @@
 - **established_pr**: Issue #4764 の pull request (`l4764c`)
 - **revalidation_check**: LOINC の無い JP の `mb-*` は全て JLAC10 の coding を持ち、US は全て LOINC を持つ。直近 (同じコホート): LOINC の無い JP は 44 件、US は 14 件中 0 件。
 
+### treatment-preference-observation-before-window
+
+- **id**: `treatment-preference-observation-before-window`
+- **observation**: 治療介入の希望の `Observation` (LOINC 75773-2、id `txpref-*`) の一部が、実行期間の開始より何年も前、患者の最初の `Encounter` より前の日付を持つ。
+- **by_design_reason**: 希望は既往の記録である。日付はその元になった事前ケア計画を行った日 (同じ患者の事前指示の記録の日付) で、実行期間の開始日ではない。以前に記録した希望は有効なまま診療録に残る。
+- **signature**: `Observation.id` が `txpref-` で始まり、`effectiveDateTime` が期間の開始より前で、`encounter` が無いもの。それ以外の期間前の Observation、および期間の終了より後の日付の希望は、この項目の対象外。
+- **established**: 2026-12-26
+- **established_pr**: Issue #4764 の pull request
+- **revalidation_check**: US `-p 1000 -s 42`、2025-07-01 〜 2026-06-30 で、`txpref-*` 189 件中 181 件が期間より前の日付 (JP には無い)。
+
 ---
 
 ## Non-Entries (真のバグ、Registry 対象外)
@@ -561,3 +571,4 @@
 - 2026-12-26 (Issue #4764): `discharge-prescription-over-running-community-supply` と `ckd-g-category-restated-from-egfr` を追加。合計 **31 entries** (うち 1 retired)。
 - 2026-12-26 (Issue #4765): `jp-nocoded-marketed-drug-no-fitting-product` を追加。合計 **32 entries** (うち 1 retired)。
 - 2026-12-26 (Issue #4764): `medication-amount-not-stated-by-record` と `jp-microbiology-observation-without-loinc` を追加。合計 **34 entries** (うち 1 retired)。
+- 2026-12-26 (Issue #4764): `treatment-preference-observation-before-window` を追加。合計 **35 entries** (うち 1 retired)。

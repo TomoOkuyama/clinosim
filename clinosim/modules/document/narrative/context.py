@@ -124,6 +124,8 @@ def build_narrative_context(
         # Issue #3246: readmission (H&P HPI and discharge summary).
         is_readmission=bool(_o(record, "is_readmission", False)),
         readmission_number=int(_o(record, "readmission_number", 0) or 0),
+        # Issue #4764: the earlier stroke of a recurrent one.
+        prior_stroke=dict((_o(record, "extensions", None) or {}).get("prior_stroke") or {}),
     )
 
 

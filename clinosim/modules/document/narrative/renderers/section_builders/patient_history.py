@@ -34,6 +34,7 @@ from clinosim.locale.loader import map_family_history_code
 from clinosim.locale.loader import narrative_label as _label
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.document.narrative._as_of import recorded_by
+from clinosim.modules.document.narrative._hospital_course import previous_stroke_name
 from clinosim.modules.document.narrative._localization import _localize_stage
 from clinosim.modules.document.narrative._narrative_utils import is_neonate
 from clinosim.modules.document.narrative._outpatient_results import (
@@ -75,10 +76,13 @@ def build_past_medical_history(generator: TemplateNarrativeGenerator, ctx: Narra
 
     # Issue #3873: E11.9 is not listed beside a diabetic complication code.
     conditions = without_redundant_uncomplicated_diabetes(_o(patient, "chronic_conditions", []) or [])
-    if not conditions:
+    # Issue #4764: the earlier stroke of a recurrent one is part of the history.
+    earlier_stroke = previous_stroke_name(ctx)
+    if not conditions and not earlier_stroke:
         return none_text, facts
 
-    facts.append("ctx.patient.chronic_conditions")
+    if conditions:
+        facts.append("ctx.patient.chronic_conditions")
     # The PMH line names each condition by the prose name of the code the
     # output emits and prints that code ("2型糖尿病 (HbA1c 7.9%) [E11.9]";
     # Issue #1333 / #2994: US F00 → F03.90; Issue #3259: the clinical name,
@@ -120,6 +124,18 @@ def build_past_medical_history(generator: TemplateNarrativeGenerator, ctx: Narra
             lines.append(f"{display}{annotation} [{emit_code}]")
         else:
             lines.append(f"{emit_code}{annotation}")
+    if earlier_stroke:
+        prior = ctx.prior_stroke
+        lines.append(
+            t(
+                "hospital_course.previous_stroke_history",
+                lang,
+                name=earlier_stroke,
+                admitted=prior.get("admission_date", ""),
+                discharged=prior["discharge_date"],
+            )
+        )
+        facts.append("ctx.prior_stroke")
     if lines:
         return "; ".join(lines), facts
     return none_text, facts

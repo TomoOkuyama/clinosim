@@ -195,6 +195,7 @@ def register_newborn(
 
     record = PersonRecord(
         person_id=newborn.patient_id,
+        mother_person_id=mother.person_id,
         household_id=newborn.household_id,
         age=0,
         sex=newborn.sex,

@@ -67,6 +67,7 @@ def build_hpi(generator: TemplateNarrativeGenerator, ctx: NarrativeContext) -> t
     text, facts = _build_hpi_core(generator, ctx)
     text, facts = _maybe_append_last_known_well(text, facts, ctx)
     text, facts = _maybe_append_readmission(text, facts, ctx)
+    text, facts = _maybe_append_stroke_recurrence(text, facts, ctx)
     text, facts = _maybe_append_delivery(text, facts, ctx)
     return _maybe_append_newborn_workup(text, facts, ctx)
 
@@ -96,6 +97,20 @@ def _maybe_append_readmission(text: str, facts: list[str], ctx: NarrativeContext
     from clinosim.modules.document.narrative._hospital_course import readmission_sentence
 
     sentence, fact = readmission_sentence(ctx)
+    if not sentence:
+        return text, facts
+    facts.append(fact)
+    if not text:
+        return sentence, facts
+    return f"{text}{t('list_sep.sentence_gap', ctx.target_lang)}{sentence}", facts
+
+
+def _maybe_append_stroke_recurrence(text: str, facts: list[str], ctx: NarrativeContext) -> tuple[str, list[str]]:
+    """Issue #4764: a stroke admission after an earlier stroke says it is a
+    recurrence after the present illness (the hospital course's sentence)."""
+    from clinosim.modules.document.narrative._hospital_course import stroke_recurrence_sentence
+
+    sentence, fact = stroke_recurrence_sentence(ctx)
     if not sentence:
         return text, facts
     facts.append(fact)

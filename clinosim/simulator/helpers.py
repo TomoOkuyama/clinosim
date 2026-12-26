@@ -89,6 +89,39 @@ def _sha_weighted_choice(salt: str, choices: tuple[str, ...], weights: tuple[flo
 # patient module.
 
 
+def prior_stroke_of(person: Any, disease_id: str, admitted: Any) -> dict[str, str]:
+    """The earlier stroke of a stroke admission of ``person`` on ``admitted`` (Issue #4764).
+
+    A stroke is a disease whose YAML states a ``sequela_code``. The latest
+    earlier stroke stay of the hospitalization history gives ``code``,
+    ``admission_date`` and ``discharge_date``; a person who carries a
+    stroke sequela without such a stay gives ``code`` alone. Empty for any
+    other admission and for a first stroke. Draws nothing.
+    """
+
+    def sequela(disease: str) -> str | None:
+        try:
+            return load_disease_protocol(disease).sequela_code
+        except (FileNotFoundError, KeyError, ValueError):
+            return None
+
+    if sequela(disease_id) is None:
+        return {}
+    for stay in reversed(person.hospitalization_history):
+        if stay.discharge_date <= admitted and sequela(stay.disease_id) is not None:
+            count("stroke.recurrence")
+            return {
+                "code": (stay.discharge_diagnoses or [""])[0],
+                "admission_date": stay.admission_date.isoformat(),
+                "discharge_date": stay.discharge_date.isoformat(),
+            }
+    for code in person.chronic_conditions:
+        if str(code).startswith("I69"):
+            count("stroke.recurrence")
+            return {"code": str(code)}
+    return {}
+
+
 def _promote_stroke_sequela_at_discharge(person: Any, disease_id: str, record: Any, summary: Any) -> None:
     """Append the appropriate I69.3 / I69.1 chronic sequela and
     sample an initial mRS stage immediately on survival-at-discharge

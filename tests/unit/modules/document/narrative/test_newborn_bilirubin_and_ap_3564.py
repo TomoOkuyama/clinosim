@@ -93,9 +93,10 @@ def test_shift_note_states_a_reading_in_its_own_shift_only() -> None:
     assert "ビリルビン" not in day3 and "7.8" not in day3 and "10.0" not in day3
 
 
-def test_shift_note_says_findings_are_not_recorded() -> None:
+def test_shift_note_states_no_finding_the_record_lacks() -> None:
     ja = _shift_note(_shift_baby("ja", 1))[0]
-    assert "日齢1。哺乳、排尿・排便、臍帯の所見は記録なし。" in ja
+    assert "日齢1。" in ja
+    assert "臍帯" not in ja and "哺乳" not in ja
     assert "を観察。" not in ja
 
 
