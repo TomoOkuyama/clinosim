@@ -16,6 +16,9 @@ def _isolate_plugin_registries():
     from clinosim.modules.output.fhir_r4 import builder
 
     builders = list(builder._BUNDLE_BUILDERS)
+    # Load the built-in adapters before the snapshot: restoring an empty one would leave the registry empty for the
+    # test files that follow in the same worker.
+    adapter.available_formats()
     adapters = dict(adapter._ADAPTERS)
     yield
     builder._BUNDLE_BUILDERS[:] = builders
