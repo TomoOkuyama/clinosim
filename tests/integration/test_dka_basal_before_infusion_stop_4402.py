@@ -35,7 +35,12 @@ def test_first_basal_dose_precedes_the_infusion_stop(country: str) -> None:
             if not basal_ids:
                 continue
             switched += 1
-            stop = max(o.end_datetime for o in orders if o.drug_id == "insulin_regular_human" and o.end_datetime)
+            # the infusion the switch ends; a hyperkalaemia insulin dose given later is another order of the same drug
+            (stop,) = [
+                o.end_datetime
+                for o in orders
+                if o.drug_id == "insulin_regular_human" and o.stop_reason == "subcutaneous_insulin_transition"
+            ]
             doses = sorted(
                 m.scheduled_datetime
                 for m in rec.medication_administrations
