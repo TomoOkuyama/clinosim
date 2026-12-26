@@ -21,6 +21,7 @@ Contains:
 from __future__ import annotations
 
 import functools
+from typing import Any
 
 from clinosim.codes.hl7_encounter import ActPriority
 from clinosim.codes.snomed import snomed_for_phrase
@@ -83,6 +84,7 @@ from clinosim.modules.output.fhir_r4.procedures.procedures import (
     procedure_reason_codes,
 )
 from clinosim.modules.triage.engine import ed_arrival
+from clinosim.timeutil import parse_iso_datetime
 from clinosim.types.encounter import ED_DEPARTMENT_ID, ED_WARD_ID
 
 
@@ -403,6 +405,7 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
     # `min(admin) − 1 min` when a day-N add-on order was authored later than
     # the day-N MAR admin grid (see `_clamp_authored_to_earliest_admin`).
     _earliest_admin_by_oid = _build_earliest_admin_map(ctx.record.get("medication_administrations", []) or [])
+    _latest_admin_by_oid = _build_latest_admin_map(ctx.record.get("medication_administrations", []) or [])
     # Issue #4300: the reason of the stop marker that stops each order.
     _stop_reasons = stop_reasons_by_stopped_order(ctx.record.get("orders", []) or [])
     for order in ctx.record.get("orders", []):
@@ -429,6 +432,10 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
                     order = dict(order)
                     order["ordered_by"] = _att
             _oid = order.get("order_id", "") or ""
+            # A dose charted after ``administer_until`` shows the order did not
+            # stop there, so the request keeps the order's own end.
+            if _dosed_after(order.get("administer_until"), _latest_admin_by_oid.get(_oid, "")):
+                order = {**order, "administer_until": None}
             out.append(
                 _build_medication_request(
                     order,
@@ -457,6 +464,24 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
         if _prior and (_prior not in _emitted or _prior == _mr.get("id")):
             _mr.pop("priorPrescription", None)
     return out
+
+
+def _build_latest_admin_map(mars: list) -> dict[str, str]:
+    """``{order_id: latest MA effectiveDateTime}``, the counterpart of
+    :func:`_build_earliest_admin_map`."""
+    out: dict[str, str] = {}
+    for mar in mars:
+        oid = get_attr_or_key(mar, "order_id", "")
+        eff = str(get_attr_or_key(mar, "actual_datetime", "") or get_attr_or_key(mar, "scheduled_datetime", "") or "")
+        if oid and eff and eff > out.get(oid, ""):
+            out[oid] = eff
+    return out
+
+
+def _dosed_after(until: Any, latest_admin: str) -> bool:
+    """True when the latest charted dose is later than ``until``."""
+    at, end = parse_iso_datetime(latest_admin, lenient=True), parse_iso_datetime(until, lenient=True)
+    return at is not None and end is not None and at > end
 
 
 def _build_earliest_admin_map(mars: list) -> dict[str, str]:
