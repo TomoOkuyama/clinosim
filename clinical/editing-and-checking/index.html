@@ -4476,7 +4476,7 @@
 <h2 id="known-caveats-not-every-clinical-number-is-data-yet">Known caveats: not every clinical number is data yet<a class="headerlink" href="#known-caveats-not-every-clinical-number-is-data-yet" title="Permanent link">&para;</a></h2>
 <p>Two things can make an edit have no effect. Both are known.</p>
 <ul>
-<li><strong>Some clinical numbers still live in Python.</strong> They cannot be edited as data. The groups are tracked in <a href="https://github.com/TomoOkuyama/clinosim/issues/4753">#4753</a> (move them into validated YAML, planned after v0.8.0) and are listed in the table of the next section: antibiotic default doses, nursing score cut-points, the cut-offs behind named conditions (<code>CKD</code>, <code>age_over_75</code>), the oxygen device ladder, vital-sign charting frequency, health-checkup rates, triage pain values, surgery, bedside-procedure and rehabilitation timing, discharge and stay thresholds, and the words "elevated" and "markedly" in notes. Two matter most. The <strong>nursing score cut-points exist twice</strong>, in <code>clinosim/modules/observation/_nursing_score_thresholds.py</code> and in <code>nursing_scores.yaml</code>; editing the YAML alone may not change what is generated, and the two may disagree. The <strong>default doses of narrow-spectrum antibiotics</strong> (vancomycin, piperacillin-tazobactam, meropenem and others) are in <code>clinosim/modules/antibiotic/_narrow_dose_defaults.py</code>, not in a drug file, so a dose edited in YAML may not be the one used. For these, open a correction issue instead of editing.</li>
+<li><strong>Some clinical numbers still live in Python.</strong> They cannot be edited as data. The groups are tracked in <a href="https://github.com/TomoOkuyama/clinosim/issues/4753">#4753</a> (move them into validated YAML, planned after v0.8.0) and are listed in the table of the next section: antibiotic default doses, the cut-offs behind named conditions (<code>CKD</code>, <code>age_over_75</code>), the oxygen device ladder, vital-sign charting frequency, health-checkup rates, triage pain values, surgery, bedside-procedure and rehabilitation timing, discharge and stay thresholds, and the words "elevated" and "markedly" in notes. One matters most. The <strong>default doses of narrow-spectrum antibiotics</strong> (vancomycin, piperacillin-tazobactam, meropenem and others) are in <code>clinosim/modules/antibiotic/_narrow_dose_defaults.py</code>, not in a drug file, so a dose edited in YAML may not be the one used. For these, open a correction issue instead of editing.</li>
 <li><strong>Some locale files are not checked.</strong> About 160 YAML files under <code>clinosim/locale/</code> have no schema yet (the list is <code>tests/unit/unvalidated_locale_yamls.txt</code>). A typo in a key of such a file is not an error: the value is silently not used. After editing one, generate a patient that should show the value (see above) and confirm that it appears. If it does not, it was not read.</li>
 </ul>
 <h2 id="what-lives-in-code-and-how-to-request-a-change">What lives in code and how to request a change<a class="headerlink" href="#what-lives-in-code-and-how-to-request-a-change" title="Permanent link">&para;</a></h2>
@@ -4526,7 +4526,7 @@
 <td>See <a href="../nursing/">nursing</a></td>
 </tr>
 <tr>
-<td>Braden, Morse and GCS formulas</td>
+<td>Braden, Morse and GCS formula coefficients</td>
 <td><code>clinosim/modules/observation/_nursing_score_thresholds.py</code></td>
 <td>See <a href="../nursing/">nursing</a></td>
 </tr>

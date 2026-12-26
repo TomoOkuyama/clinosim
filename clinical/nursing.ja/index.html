@@ -3865,7 +3865,7 @@
 <tr>
 <td>スコアの区切り</td>
 <td><code>clinosim/modules/observation/reference_data/nursing_scores.yaml</code></td>
-<td>NEWS2 (早期警告スコア)、GCS (意識)、Braden (褥瘡)、Morse (転倒)、Barthel (ADL)。公表されている配点区分と、冒頭にある出典</td>
+<td>NEWS2 (早期警告スコア)、GCS (意識)、Braden (褥瘡)、Morse (転倒)、Barthel (ADL)。公表されている配点区分と点数の範囲、NEWS2 の対象年齢、Braden と Morse の項目の区切り値。公表された出典がない値は冒頭に明記</td>
 </tr>
 <tr>
 <td>スコアのコードと表示名</td>
@@ -4013,7 +4013,7 @@
 <tr>
 <td>スコアの計算式</td>
 <td><code>clinosim/modules/observation/_nursing_score_thresholds.py</code></td>
-<td>Braden、Morse、GCS を患者の状態からどう導くか、Barthel の既定値。区切りの一部は <code>nursing_scores.yaml</code> と重複しているため、変更を提案する前にどちらが正かを確認してください</td>
+<td>GCS と Braden を患者の状態 (循環、体液量) から導く係数、そのばらつき、Barthel の既定値。スコアの区切り値と範囲は <code>nursing_scores.yaml</code> のデータです</td>
 </tr>
 <tr>
 <td>バイタルサインの限界値</td>

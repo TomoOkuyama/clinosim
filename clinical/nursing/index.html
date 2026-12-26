@@ -3987,7 +3987,7 @@
 <tr>
 <td>Score cut-points</td>
 <td><code>clinosim/modules/observation/reference_data/nursing_scores.yaml</code></td>
-<td>NEWS2 (early warning score), GCS (consciousness), Braden (pressure ulcer), Morse (falls), Barthel (activities of daily living): the published point bands, with their sources in the header</td>
+<td>NEWS2 (early warning score), GCS (consciousness), Braden (pressure ulcer), Morse (falls), Barthel (activities of daily living): the published point bands and score ranges, the NEWS2 age limit, and the cut-points of the Braden and Morse items; the header says which values have no published source</td>
 </tr>
 <tr>
 <td>Code and display of the scores</td>
@@ -4135,7 +4135,7 @@
 <tr>
 <td>Score formulas</td>
 <td><code>clinosim/modules/observation/_nursing_score_thresholds.py</code></td>
-<td>How Braden, Morse and GCS values are derived from the patient state, and the Barthel default. Some cut-points repeat <code>nursing_scores.yaml</code>; ask which is authoritative before proposing a change</td>
+<td>The coefficients that derive GCS and Braden values from the patient state (perfusion, volume status), their random variation, and the Barthel default. Score cut-points and ranges are data in <code>nursing_scores.yaml</code></td>
 </tr>
 <tr>
 <td>Vital-sign limits</td>

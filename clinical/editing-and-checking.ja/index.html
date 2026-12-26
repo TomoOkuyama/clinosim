@@ -4276,7 +4276,7 @@
 <h2 id="既知の注意点-すべての臨床数値がデータになっているわけではない">既知の注意点: すべての臨床数値がデータになっているわけではない<a class="headerlink" href="#既知の注意点-すべての臨床数値がデータになっているわけではない" title="Permanent link">&para;</a></h2>
 <p>編集が効かない原因になるものが 2 つあります。どちらも既知です。</p>
 <ul>
-<li><strong>一部の臨床数値はまだ Python にあります。</strong> データとして編集できません。該当グループは <a href="https://github.com/TomoOkuyama/clinosim/issues/4753">#4753</a> で追跡されており (検証付き YAML への移行。v0.8.0 より後の予定)、次の節の表に載っています。抗菌薬の既定用量、看護スコアの区切り値、名前付き条件 (<code>CKD</code>、<code>age_over_75</code>) の基準値、酸素デバイスの段階、バイタルサイン記録の頻度、健診の率、トリアージの疼痛値、手術・ベッドサイド処置・リハビリの時期、退院と在院の閾値、記録文の「上昇」「著明」の基準です。特に重要な 2 つがあります。<strong>看護スコアの区切り値は 2 か所にあり</strong>、<code>clinosim/modules/observation/_nursing_score_thresholds.py</code> と <code>nursing_scores.yaml</code> です。YAML だけを編集しても生成結果が変わらない場合があり、2 つが食い違うこともあります。<strong>狭域抗菌薬の既定用量</strong> (バンコマイシン、ピペラシリン・タゾバクタム、メロペネムなど) は薬剤ファイルではなく <code>clinosim/modules/antibiotic/_narrow_dose_defaults.py</code> にあるため、YAML で直した用量が使われるとは限りません。これらは編集せず、訂正 issue を起こしてください。</li>
+<li><strong>一部の臨床数値はまだ Python にあります。</strong> データとして編集できません。該当グループは <a href="https://github.com/TomoOkuyama/clinosim/issues/4753">#4753</a> で追跡されており (検証付き YAML への移行。v0.8.0 より後の予定)、次の節の表に載っています。抗菌薬の既定用量、名前付き条件 (<code>CKD</code>、<code>age_over_75</code>) の基準値、酸素デバイスの段階、バイタルサイン記録の頻度、健診の率、トリアージの疼痛値、手術・ベッドサイド処置・リハビリの時期、退院と在院の閾値、記録文の「上昇」「著明」の基準です。特に重要なものが 1 つあります。<strong>狭域抗菌薬の既定用量</strong> (バンコマイシン、ピペラシリン・タゾバクタム、メロペネムなど) は薬剤ファイルではなく <code>clinosim/modules/antibiotic/_narrow_dose_defaults.py</code> にあるため、YAML で直した用量が使われるとは限りません。これらは編集せず、訂正 issue を起こしてください。</li>
 <li><strong>一部の locale ファイルは検査されません。</strong> <code>clinosim/locale/</code> 下の約 160 の YAML にはまだスキーマがありません (一覧は <code>tests/unit/unvalidated_locale_yamls.txt</code>)。そのようなファイルのキーの誤記はエラーにならず、値が黙って使われないだけです。編集後は、その値を表示するはずの患者を生成して (上記参照)、値が現れることを確認してください。現れなければ、読まれていません。</li>
 </ul>
 <h2 id="コードにあるものと変更の依頼方法">コードにあるものと、変更の依頼方法<a class="headerlink" href="#コードにあるものと変更の依頼方法" title="Permanent link">&para;</a></h2>
@@ -4326,7 +4326,7 @@
 <td><a href="../nursing.ja/">看護</a> を参照</td>
 </tr>
 <tr>
-<td>Braden、Morse、GCS の計算式</td>
+<td>Braden、Morse、GCS の計算式の係数</td>
 <td><code>clinosim/modules/observation/_nursing_score_thresholds.py</code></td>
 <td><a href="../nursing.ja/">看護</a> を参照</td>
 </tr>
