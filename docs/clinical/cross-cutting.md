@@ -47,13 +47,13 @@ Derivation of lab values and vital signs from the patient state is in code (see 
 | Age, sex and pregnancy gates | `clinosim/modules/drug_safety/reference_data/demographic_gates.yaml`, `clinosim/locale/shared/pregnancy_substitutions.yaml` | |
 | Renal rules | `clinosim/modules/drug_safety/reference_data/renal_medication_rules.yaml`, `clinosim/modules/renal/reference_data/renal_antibiotic_dosing.yaml` | |
 | Substitution, hyperkalemia, vasoactive hold | `clinosim/modules/drug_safety/reference_data/drug_substitution.yaml`, `hyperkalemia_response.yaml`, `vasoactive_hold.yaml` | |
-| Antibiotics | `clinosim/modules/antibiotic/reference_data/hai_empirical.yaml`, `narrow_ladder.yaml`, `clinosim/modules/order/reference_data/antibiotic_step_down.yaml` | Empiric regimens for hospital-acquired infection, narrowing by culture, intravenous-to-oral switch |
+| Antibiotics | `clinosim/modules/antibiotic/reference_data/hai_empirical.yaml`, `narrow_ladder.yaml`, `narrow_dose.yaml`, `clinosim/modules/order/reference_data/antibiotic_step_down.yaml` | Empiric regimens for hospital-acquired infection, narrowing by culture, default doses of the narrowed antibiotic (vancomycin, piperacillin-tazobactam, meropenem and others), intravenous-to-oral switch |
 | Prophylaxis | `clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml` | Venous thromboembolism prophylaxis, creatinine clearance, skip conditions |
 | Immunization | `clinosim/modules/immunization/reference_data/vaccination_precautions.yaml`, `clinosim/locale/us/immunization_schedule.yaml`, `clinosim/locale/jp/immunization_schedule.yaml` | |
 | Drug codes | `clinosim/codes/data/rxnorm.yaml` (United States), `yj.yaml`, `hot7.yaml` (Japan) | Authoritative snapshots in `clinosim/codes/authoritative/` |
 | Japanese instructions | `clinosim/locale/jp/patient_instructions_ja.yaml`, `clinosim/locale/shared/med_terms.yaml` | Patient-facing dose phrases |
 
-Narrow-spectrum antibiotic default doses are in code (see [editing and checking](editing-and-checking.md#what-lives-in-code-and-how-to-request-a-change)). Specification: [`docs/design-guides/medication-lifecycle-spec.md`](../design-guides/medication-lifecycle-spec.md).
+Specification: [`docs/design-guides/medication-lifecycle-spec.md`](../design-guides/medication-lifecycle-spec.md).
 
 ## Imaging, procedures and devices
 

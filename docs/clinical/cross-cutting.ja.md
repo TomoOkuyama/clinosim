@@ -47,13 +47,13 @@
 | 年齢・性別・妊娠による制限 | `clinosim/modules/drug_safety/reference_data/demographic_gates.yaml`、`clinosim/locale/shared/pregnancy_substitutions.yaml` | |
 | 腎機能のルール | `clinosim/modules/drug_safety/reference_data/renal_medication_rules.yaml`、`clinosim/modules/renal/reference_data/renal_antibiotic_dosing.yaml` | |
 | 代替、高カリウム血症、血管作動薬の保留 | `clinosim/modules/drug_safety/reference_data/drug_substitution.yaml`、`hyperkalemia_response.yaml`、`vasoactive_hold.yaml` | |
-| 抗菌薬 | `clinosim/modules/antibiotic/reference_data/hai_empirical.yaml`、`narrow_ladder.yaml`、`clinosim/modules/order/reference_data/antibiotic_step_down.yaml` | 院内感染の経験的レジメン、培養による絞り込み、静注から経口への切り替え |
+| 抗菌薬 | `clinosim/modules/antibiotic/reference_data/hai_empirical.yaml`、`narrow_ladder.yaml`、`narrow_dose.yaml`、`clinosim/modules/order/reference_data/antibiotic_step_down.yaml` | 院内感染の経験的レジメン、培養による絞り込み、絞り込み後の抗菌薬の既定用量 (バンコマイシン、ピペラシリン・タゾバクタム、メロペネムなど)、静注から経口への切り替え |
 | 予防投与 | `clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml` | 静脈血栓塞栓症の予防、クレアチニンクリアランス、除外条件 |
 | 予防接種 | `clinosim/modules/immunization/reference_data/vaccination_precautions.yaml`、`clinosim/locale/us/immunization_schedule.yaml`、`clinosim/locale/jp/immunization_schedule.yaml` | |
 | 薬剤コード | `clinosim/codes/data/rxnorm.yaml` (米国)、`yj.yaml`、`hot7.yaml` (日本) | 公式スナップショットは `clinosim/codes/authoritative/` |
 | 日本語の指示文 | `clinosim/locale/jp/patient_instructions_ja.yaml`、`clinosim/locale/shared/med_terms.yaml` | 患者向けの用法の文 |
 
-狭域抗菌薬の既定用量はコードにあります ([編集と確認](editing-and-checking.ja.md) を参照)。仕様は [`docs/design-guides/medication-lifecycle-spec.ja.md`](../design-guides/medication-lifecycle-spec.ja.md) です。
+仕様は [`docs/design-guides/medication-lifecycle-spec.ja.md`](../design-guides/medication-lifecycle-spec.ja.md) です。
 
 ## 画像・処置・デバイス
 

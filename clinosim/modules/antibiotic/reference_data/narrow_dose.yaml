@@ -1,0 +1,99 @@
+# What it is: The usual dose and how often it is given for each antibiotic that treatment can be narrowed to
+#   after the lab has identified the germ of a hospital-acquired infection, for an adult whose kidneys work
+#   normally.
+# Affects: The dose and frequency written on the narrowed antibiotic orders, and the doses given from them.
+# Read by: clinosim/modules/antibiotic/engine.py (load_narrow_dose_table). The dose is then adjusted for kidney
+#   function (clinosim/modules/renal/reference_data/renal_antibiotic_dosing.yaml) and, for a child, by weight.
+# How to edit: Text edit of `dose` and `frequency`. Keys are antibiotics the simulator knows; every drug
+#   named in narrow_ladder.yaml needs a row. `default_regimen` is what a drug without a row would get.
+# Units: dose as written ("1g", "400mg" = per dose; trimethoprim-sulfamethoxazole is written as its
+#   trimethoprim part); frequency q6h = every 6 hours, q8h, q12h, q24h likewise.
+# Source: see `metadata.sources` (US labels) and the comment on each row. A row marked "not stated by the
+#   label read" or "no source" keeps the value the simulator already used.
+# Terms: IV = into a vein; narrowing = switching to a more targeted antibiotic once the germ is known.
+#   General terms: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: narrow_dose
+  source: clinosim
+  sources:
+    - id: us_label_vancomycin
+      kind: label
+      title: "US prescribing information, vancomycin for injection (Gland Pharma Limited; openFDA set 00946db3-d6c5-4534-a870-1ec6e63eda43, effective 2026-01-30), Dosage and Administration"
+      url: https://api.fda.gov/drug/label.json?search=set_id:%2200946db3-d6c5-4534-a870-1ec6e63eda43%22
+      read_on: "2026-12-26"
+    - id: us_label_cefazolin
+      kind: label
+      title: "US prescribing information, cefazolin for injection (WG Critical Care, LLC; openFDA set 00dd6da7-50a8-44c9-b2dc-7948973df392, effective 2026-01-07), Dosage and Administration"
+      url: https://api.fda.gov/drug/label.json?search=set_id:%2200dd6da7-50a8-44c9-b2dc-7948973df392%22
+      read_on: "2026-12-26"
+    - id: us_label_ceftriaxone
+      kind: label
+      title: "US prescribing information, ceftriaxone for injection (Hospira, Inc; openFDA set 03283208-8616-4117-9d2b-aa8046017a4f, effective 2026-01-19), Dosage and Administration"
+      url: https://api.fda.gov/drug/label.json?search=set_id:%2203283208-8616-4117-9d2b-aa8046017a4f%22
+      read_on: "2026-12-26"
+    - id: us_label_cefepime
+      kind: label
+      title: "US prescribing information, cefepime for injection (Apotex Corp.; openFDA set 02aa374f-37b4-456a-b5de-cfd3bbb6ce6e, effective 2023-05-10), Dosage and Administration"
+      url: https://api.fda.gov/drug/label.json?search=set_id:%2202aa374f-37b4-456a-b5de-cfd3bbb6ce6e%22
+      read_on: "2026-12-26"
+    - id: us_label_piperacillin_tazobactam
+      kind: label
+      title: "US prescribing information, piperacillin and tazobactam for injection (WG Critical Care, LLC; openFDA set 17a400ae-cbaa-4d07-95f4-c6917dfc0585, effective 2026-09-22), Dosage and Administration"
+      url: https://api.fda.gov/drug/label.json?search=set_id:%2217a400ae-cbaa-4d07-95f4-c6917dfc0585%22
+      read_on: "2026-12-26"
+    - id: us_label_meropenem
+      kind: label
+      title: "US prescribing information, meropenem for injection (Xellia Pharmaceuticals USA LLC; openFDA set 06d84c55-94ff-46e5-8477-b8881c12eb0a, effective 2024-07-10), Dosage and Administration"
+      url: https://api.fda.gov/drug/label.json?search=set_id:%2206d84c55-94ff-46e5-8477-b8881c12eb0a%22
+      read_on: "2026-12-26"
+    - id: us_label_ciprofloxacin
+      kind: label
+      title: "US prescribing information, ciprofloxacin injection (ProPharma Distribution; openFDA set 42c758be-4d44-018a-e063-6294a90ae041, effective 2025-11-04), Dosage and Administration"
+      url: https://api.fda.gov/drug/label.json?search=set_id:%2242c758be-4d44-018a-e063-6294a90ae041%22
+      read_on: "2026-12-26"
+    - id: us_label_trimethoprim_sulfamethoxazole
+      kind: label
+      title: "US prescribing information, sulfamethoxazole and trimethoprim injection (Teva Parenteral Medicines, Inc.; openFDA set b89b5502-ce87-45a6-a43c-9891da3cfca4, effective 2025-04-30), Dosage and Administration"
+      url: https://api.fda.gov/drug/label.json?search=set_id:%22b89b5502-ce87-45a6-a43c-9891da3cfca4%22
+      read_on: "2026-12-26"
+    - id: us_label_gentamicin
+      kind: label
+      title: "US prescribing information, gentamicin injection (Medical Purchasing Solutions, LLC; openFDA set 09cf88af-59da-f147-e063-6294a90aac99, effective 2023-11-10), Dosage and Administration"
+      url: https://api.fda.gov/drug/label.json?search=set_id:%2209cf88af-59da-f147-e063-6294a90aac99%22
+      read_on: "2026-12-26"
+    - id: us_label_ampicillin
+      kind: label
+      title: "US prescribing information, ampicillin for injection (WG Critical Care, LLC; openFDA set 12b6ac82-ca74-4f88-99ea-ae4a1c419b70, effective 2026-06-22), Dosage and Administration"
+      url: https://api.fda.gov/drug/label.json?search=set_id:%2212b6ac82-ca74-4f88-99ea-ae4a1c419b70%22
+      read_on: "2026-12-26"
+
+# Regimens of an adult with normal kidney function, intravenous.
+narrow_dose:
+  # Label: usual adult daily dose 2 g, as 500 mg every 6 hours or 1 g every 12 hours.
+  vancomycin: {dose: "1g", frequency: "q12h"}
+  # Label: 500 mg to 1 g every 6 to 8 hours for moderate to severe infections.
+  cefazolin: {dose: "1g", frequency: "q8h"}
+  # Label: usual adult daily dose 1 to 2 g once a day or in two divided doses.
+  ceftriaxone: {dose: "1g", frequency: "q24h"}
+  # Label: 1 to 2 g every 8 to 12 hours for moderate to severe pneumonia.
+  cefepime: {dose: "1g", frequency: "q8h"}
+  # Label: 3.375 g every 6 hours for indications other than nosocomial pneumonia. For nosocomial pneumonia
+  # the label gives a higher dose, which this table does not distinguish.
+  piperacillin_tazobactam: {dose: "3.375g", frequency: "q6h"}
+  # Label: 1 g every 8 hours for complicated intra-abdominal infections.
+  meropenem: {dose: "1g", frequency: "q8h"}
+  # Label: 400 mg every 8 to 12 hours, by infection.
+  ciprofloxacin: {dose: "400mg", frequency: "q12h"}
+  # Not stated by the label read, which doses the injection by weight: 8 to 10 mg/kg of trimethoprim a day
+  # for severe urinary infection. 160 mg every 12 hours is below that range for an adult of 40 kg or more.
+  trimethoprim_sulfamethoxazole: {dose: "160mg", frequency: "q12h"}
+  # Not stated by the label read, which gives 250 to 500 mg every 6 hours and says to use higher doses for
+  # severe infections without a figure. No source for 2 g.
+  ampicillin: {dose: "2g", frequency: "q6h"}
+  # Label: 3 mg/kg a day in three doses (1 mg/kg every 8 hours); 80 mg is that dose for 80 kg.
+  gentamicin: {dose: "80mg", frequency: "q8h"}
+
+# Written for a drug that has no row above. No source: a choice of this simulator.
+default_regimen: {dose: "1g", frequency: "q12h"}

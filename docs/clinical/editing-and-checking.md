@@ -157,7 +157,7 @@ So after editing a locale file, a code table or free-form text, generate a patie
 
 Two things can make an edit have no effect. Both are known.
 
-- **Some clinical numbers still live in Python.** They cannot be edited as data. The groups are tracked in [#4753](https://github.com/TomoOkuyama/clinosim/issues/4753) (move them into validated YAML, planned after v0.8.0) and are listed in the table of the next section: antibiotic default doses, the cut-offs behind named conditions (`CKD`, `age_over_75`), the oxygen device ladder, vital-sign charting frequency, health-checkup rates, triage pain values, surgery, bedside-procedure and rehabilitation timing, discharge and stay thresholds, and the words "elevated" and "markedly" in notes. One matters most. The **default doses of narrow-spectrum antibiotics** (vancomycin, piperacillin-tazobactam, meropenem and others) are in `clinosim/modules/antibiotic/_narrow_dose_defaults.py`, not in a drug file, so a dose edited in YAML may not be the one used. For these, open a correction issue instead of editing.
+- **Some clinical numbers still live in Python.** They cannot be edited as data. The groups are tracked in [#4753](https://github.com/TomoOkuyama/clinosim/issues/4753) (move them into validated YAML, planned after v0.8.0) and are listed in the table of the next section: the cut-offs behind named conditions (`CKD`, `age_over_75`), the oxygen device ladder, vital-sign charting frequency, health-checkup rates, triage pain values, surgery, bedside-procedure and rehabilitation timing, discharge and stay thresholds, and the words "elevated" and "markedly" in notes. For these, open a correction issue instead of editing.
 - **Some locale files are not checked.** About 160 YAML files under `clinosim/locale/` have no schema yet (the list is `tests/unit/unvalidated_locale_yamls.txt`). A typo in a key of such a file is not an error: the value is silently not used. After editing one, generate a patient that should show the value (see above) and confirm that it appears. If it does not, it was not read.
 
 ## What lives in code and how to request a change
@@ -174,7 +174,6 @@ These clinical rules are Python constants or logic. They are not editable as dat
 | Discharge-readiness criteria | `clinosim/modules/clinical_course/discharge_criteria.py` | The criteria list is code; the numbers per country are in `clinosim/locale/us/care_practice.yaml` and `clinosim/locale/jp/care_practice.yaml` |
 | Vital-sign charting frequency | `clinosim/simulator/_vitals_schedule_thresholds.py` | See [nursing](nursing.md) |
 | Braden, Morse and GCS formula coefficients | `clinosim/modules/observation/_nursing_score_thresholds.py` | See [nursing](nursing.md) |
-| Narrow-spectrum antibiotic default doses | `clinosim/modules/antibiotic/_narrow_dose_defaults.py` | Doses for vancomycin, piperacillin-tazobactam, meropenem and others |
 | Surgery, bedside procedure and rehabilitation timing | `clinosim/modules/procedure/_surgery_thresholds.py`, `_bedside_thresholds.py`, `_rehab_thresholds.py` | |
 | Oxygen device ladder | `clinosim/modules/critical_care/_oxygen_therapy_thresholds.py` | |
 | Airway, shock and ICU escalation | `clinosim/modules/critical_care/escalation.py`, `_critical_care_thresholds.py` | |
