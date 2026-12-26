@@ -15,7 +15,7 @@ from clinosim.types.patient import PatientProfile
 SIM_START = date(2024, 1, 1)
 
 
-def _record(eid: str, day: date, code: str) -> CIFPatientRecord:
+def _outpatient_visit(eid: str, day: date, code: str) -> CIFPatientRecord:
     start = datetime(day.year, day.month, day.day, 9)
     encounter = Encounter(
         encounter_id=eid,
@@ -43,7 +43,7 @@ def test_a_vaccination_visit_whose_dose_was_already_given_is_left_out(
     monkeypatch.setattr(module + "generate_pregnancy_tdap", lambda *_a, **_k: [])
     monkeypatch.setattr(module + "load_schedule", lambda country: {})
     monkeypatch.setattr("clinosim.modules.document.engine.document_enricher", lambda ctx: None)
-    records = [_record("ENC-CHECK", given, "Z00.129"), _record("ENC-SHOT", date(2024, 6, 3), "Z23")]
+    records = [_outpatient_visit("ENC-CHECK", given, "Z00.129"), _outpatient_visit("ENC-SHOT", date(2024, 6, 3), "Z23")]
     config = SimpleNamespace(country=country, snapshot_date="2024-12-31", time_range=("2024-01-01", "2024-12-31"))
     ctx = SimpleNamespace(config=config, master_seed=7, records=records, roster=None)
 
