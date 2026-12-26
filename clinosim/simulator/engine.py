@@ -689,6 +689,8 @@ def run_forced(scenario: ForcedScenario, config: SimulatorConfig | None = None) 
 
         patient_records.append(record)
 
+    _require_forced_hai_event(scenario, patient_records)
+
     # The stays are simulated whole; a forced run that names an end date shows them as at it.
     forced_cutoff = snapshot_end_of_day(config.snapshot_date)
     if forced_cutoff is not None:
@@ -706,6 +708,27 @@ def run_forced(scenario: ForcedScenario, config: SimulatorConfig | None = None) 
     )
     return CIFDataset(
         metadata=metadata, patients=patient_records, hospital_roster=list(roster.members), hospital_config={}
+    )
+
+
+def _require_forced_hai_event(scenario: ForcedScenario, records: list[CIFPatientRecord]) -> None:
+    """Raise ``ValueError`` when ``scenario.force_hai_event`` names an infection that no stay recorded.
+
+    An infection is forced only onto a matching device (central line, urinary
+    catheter or ventilator) placed during an ICU stay for at least two days; a
+    forced run whose stays never reach that records nothing, which a test would
+    otherwise read as a run with the infection in it.
+    """
+    forced = scenario.force_hai_event
+    if not forced or not forced.get("hai_type"):
+        return
+    wanted = forced["hai_type"]
+    if any(event.hai_type == wanted for r in records for event in r.extensions.get("hai") or []):
+        return
+    raise ValueError(
+        f"force_hai_event: no stay of scenario {scenario.disease_id!r} (severity={scenario.severity!r}, "
+        f"count={scenario.count}) recorded the {wanted!r} infection. It needs the matching device placed in an "
+        "ICU stay for at least two days: use a severity, archetype, seed or count whose stay reaches the ICU."
     )
 
 

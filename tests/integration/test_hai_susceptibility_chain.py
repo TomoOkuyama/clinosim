@@ -15,10 +15,8 @@ up (run_forced passes config=cfg to _simulate_patient → POST_ENCOUNTER context
 ICU transfer and device placement note: append_hai_culture only fires when a
 matching device exists (cvc → clabsi, indwelling_catheter → cauti,
 mechanical_ventilator → vap), which requires record.icu_transferred = True,
-which is complication-driven.  acute_mi severe at seed=42 reliably produces
-~2/50 patients with cardiogenic_shock → ICU → all three device types placed,
-giving a deterministic exercise of the susceptibility chain. A pytest.skip
-guard is retained as a safety net in case a future seed shift changes the count.
+which is complication-driven. run_forced raises when no stay records the
+forced infection, so a scenario that stops reaching the ICU fails here.
 """
 
 from __future__ import annotations
@@ -31,32 +29,32 @@ from clinosim.types.config import ForcedScenario, SimulatorConfig
 
 @pytest.mark.integration
 @pytest.mark.parametrize(
-    "hai_type,organism_snomed,expected_abx_count",
+    "disease,count,hai_type,organism_snomed,expected_abx_count",
     [
         # S. aureus CLABSI (NHSN 2018-2020): vancomycin + cefazolin + ceftriaxone
         #   + cefepime + ciprofloxacin + trimethoprim_sulfamethoxazole = 6
-        ("clabsi", "3092008", 6),
+        ("acute_mi", 50, "clabsi", "3092008", 6),
         # E. coli CAUTI (NHSN 2018-2020): ceftriaxone + cefepime + meropenem
         #   + ciprofloxacin + trimethoprim_sulfamethoxazole = 5
-        ("cauti", "112283007", 5),
+        ("acute_mi", 50, "cauti", "112283007", 5),
         # S. aureus VAP (NHSN 2018-2020): vancomycin + cefazolin + ceftriaxone
         #   + cefepime + ciprofloxacin + trimethoprim_sulfamethoxazole = 6
-        ("vap", "3092008", 6),
+        # Severe sepsis stays reach a ventilator; the acute_mi ones do not.
+        ("sepsis", 30, "vap", "3092008", 6),
     ],
 )
 def test_force_hai_event_populates_susceptibilities(
-    hai_type: str, organism_snomed: str, expected_abx_count: int
+    disease: str, count: int, hai_type: str, organism_snomed: str, expected_abx_count: int
 ) -> None:
     """ForcedScenario fires the chain; antibiogram populates susceptibilities.
 
-    50 acute_mi severe patients at seed=42 reliably produce ~2 patients with
-    cardiogenic_shock → ICU → all three device types (CVC + catheter + vent)
-    placed → force_hai_event emits exactly one HAI event per matching device
-    with susceptibilities drawn from hai_antibiogram.yaml.
+    Some severe stays of the scenario reach the ICU, where the device is placed →
+    force_hai_event emits one HAI event per matching device with susceptibilities
+    drawn from hai_antibiogram.yaml. A scenario whose stays record none raises.
     """
     scenario = ForcedScenario(
-        disease_id="acute_mi",
-        count=50,
+        disease_id=disease,
+        count=count,
         severity="severe",
         force_hai_event={
             "hai_type": hai_type,
@@ -78,13 +76,6 @@ def test_force_hai_event_populates_susceptibilities(
     ds = run_forced(scenario, config=cfg)
 
     hai_recs = [r for r in ds.patients if r.extensions.get("hai")]
-    if not hai_recs:
-        pytest.skip(
-            f"50 acute_mi severe patients at seed=42 produced no HAI events for "
-            f"{hai_type} (force_hai_event needs a matching device; device "
-            "placement requires record.icu_transferred = True via complication). "
-            "Unit + AD-60 lift_firing_proof cover the enricher path."
-        )
 
     rec = hai_recs[0]
     hai_events = rec.extensions["hai"]
