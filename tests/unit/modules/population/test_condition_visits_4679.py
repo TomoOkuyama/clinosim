@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.modules.encounter.protocol import condition_schedule
+from clinosim.modules.encounter.protocol import condition_schedule, load_encounter_condition
 from clinosim.modules.population._condition_visits import condition_visit_date, condition_visit_events
 from clinosim.modules.population.condition_follow_up import FOLLOW_UP_CONDITION_TYPE, condition_follow_up_event
 
@@ -56,7 +56,7 @@ def test_two_injections_are_never_closer_than_the_interval() -> None:
     assert gap == 90
     seen = 0
     for i in range(5000):
-        days = [condition_visit_date("orthopedic_injection", f"p4679-{i}", y, "US") for y in range(2020, 2030)]
+        days = [condition_visit_date("orthopedic_injection", f"p4679-{i}", y, 60, "US") for y in range(2020, 2030)]
         held = [d for d in days if d is not None]
         for a, b in zip(held, held[1:], strict=False):
             assert (b - a).days >= gap
@@ -73,8 +73,11 @@ def test_the_draw_is_a_function_of_the_person_alone() -> None:
 
 def test_each_country_reads_its_own_yearly_chance() -> None:
     schedule = condition_schedule("smoking_cessation")
-    assert (schedule.probability_for("US"), schedule.probability_for("JP")) == (0.0726, 0.01)
-    assert condition_schedule("orthopedic_injection").probability_for("JP") == 0.098
+    assert (schedule.probability_for("US", 40), schedule.probability_for("JP", 40)) == (0.0726, 0.01)
+    injection = condition_schedule("orthopedic_injection")
+    # Issue #4694: the Japanese chance is that of its source's population (50 and older).
+    assert (injection.probability_for("JP", 49), injection.probability_for("JP", 50)) == (0.098, 0.573)
+    assert (injection.probability_for("US", 49), injection.probability_for("US", 50)) == (0.098, 0.098)
     n = 40000
     people = [_person(i, smoking="current") for i in range(n)]
     jp = sum(bool(condition_visit_events(p, 2024, 40, "JP")) for p in people)
@@ -104,3 +107,12 @@ def test_the_injection_visit_has_no_return_visit() -> None:
     events = [e for i in range(500) for e in condition_visit_events(_person(i, conditions=("M17",)), 2024, 60, "US")]
     assert events
     assert all(condition_follow_up_event(e, e.timestamp, "US") is None for e in events)
+
+
+def test_each_country_gives_its_own_injected_drug() -> None:
+    treatment = load_encounter_condition("orthopedic_injection")["treatment"]
+    given = {
+        country: {t["drug_id"] for t in treatment if country not in (t.get("locale_exclude") or [])}
+        for country in ("US", "JP")
+    }
+    assert given == {"US": {"lidocaine", "triamcinolone"}, "JP": {"lidocaine", "sodium_hyaluronate"}}

@@ -43,7 +43,7 @@
 | `external_cause` | 外傷の受診で、国ごと (`us`, `jp`) に、傷病コードの横に副診断として記録する外因コード (`code`) と重み (`weight`) の一覧。外因コード (第 XX 章: V, W, X, Y) は主診断にならないため、`icd10_code` や `diagnosis_variants` には置けない (置くと読み込みに失敗する)。 | コード; 重み |
 | `follow_up_by_closure` | 創の閉鎖方法 (縫合・ステープラー・接着剤) ごとの退院時の指示。`return_days` は再診の目安を `[最初, 最後]` の日数で表す。 | 日 |
 | `follow_up_return_days` | `follow_up` が勧める再診の目安を `[最初, 最後]` の日数で表す。閉鎖方法によらない助言に使う (`minor_burn`: 2〜3日)。 | 日 |
-| `condition_schedule`, `preadmission_schedule`, `scheduled_after` の項目 | `annual_probability`: 疾患のある人が 1 年にこの受診をする確率。`min_interval_days`: 2 回の受診の最短間隔。`attendance`: 予定受診に来院する確率。`source`: 数値の出典。`condition_schedule` には `locale_annual_probability` と `locale_source` (国ごとの年間確率とその出典)、`follow_up` (`min_days`、`max_days`、`attendance`、`source`: 実施した受診の後の再診 1 回。新しい処方は書かない) も書ける。この種類の受診はファイルの `discharge_prescriptions` を処方する。 | 年あたりの割合; 日; 割合 |
+| `condition_schedule`, `preadmission_schedule`, `scheduled_after` の項目 | `annual_probability`: 疾患のある人が 1 年にこの受診をする確率。`min_interval_days`: 2 回の受診の最短間隔。`attendance`: 予定受診に来院する確率。`source`: 数値の出典。`condition_schedule` には `locale_annual_probability` と `locale_source` (国ごとの年間確率とその出典)、`locale_probability_min_age` (国ごとの確率を適用する下限年齢。それ未満は `annual_probability`)、`follow_up` (`min_days`、`max_days`、`attendance`、`source`: 実施した受診の後の再診 1 回。新しい処方は書かない) も書ける。この種類の受診はファイルの `discharge_prescriptions` を処方する。 | 年あたりの割合; 日; 割合 |
 | `planned` | 書き留めたがまだモデル化していない案。どのコードも読まない。 | 任意 |
 
 `variants` の各リストは順序に意味があります。1 人の抽選は、同じ条件の各リストの同じ位置を選ぶためです。

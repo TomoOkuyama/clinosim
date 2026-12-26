@@ -623,15 +623,20 @@ class ConditionSchedule(BaseModel):
     # comes from; a country without an entry uses ``annual_probability``.
     locale_annual_probability: dict[str, float] = Field(default_factory=dict)
     locale_source: dict[str, str] = Field(default_factory=dict)
+    # Issue #4694: the age from which a country's own yearly chance applies (its source's population);
+    # below it, ``annual_probability`` applies.
+    locale_probability_min_age: dict[str, int] = Field(default_factory=dict)
     follow_up: ConditionFollowUp | None = None
 
-    def probability_for(self, country: str | None) -> float:
-        """The yearly chance of a person of ``country`` (``annual_probability`` when the country has none)."""
+    def probability_for(self, country: str | None, age: int) -> float:
+        """The yearly chance of a person of ``country`` aged ``age``: ``annual_probability`` when the country has
+        none of its own, or the person is below the age it applies from."""
         if country is not None:
             from clinosim.countries import country_slot
 
-            own = self.locale_annual_probability.get(country_slot(country))
-            if own is not None:
+            slot = country_slot(country)
+            own = self.locale_annual_probability.get(slot)
+            if own is not None and age >= self.locale_probability_min_age.get(slot, 0):
                 return own
         return self.annual_probability
 
@@ -644,6 +649,9 @@ class ConditionSchedule(BaseModel):
                 raise ValueError(f"condition_schedule: locale_annual_probability[{slot}] is not between 0 and 1")
             if slot not in self.locale_source:
                 raise ValueError(f"condition_schedule: locale_annual_probability[{slot}] has no locale_source")
+        for slot in self.locale_probability_min_age:
+            if slot not in self.locale_annual_probability:
+                raise ValueError(f"condition_schedule: locale_probability_min_age[{slot}] has no probability")
         return self
 
 

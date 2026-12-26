@@ -420,6 +420,16 @@ drugs:
     codes:
       rxnorm: "10759"
     classes: ["corticosteroid"]
+  sodium_hyaluronate:
+    # Issue #4694: the intra-articular drug of the Japanese orthopedic_injection visit. RxCUI 62372 (TTY=IN
+    # "hyaluronate", NLM RxNav, read 2026-12-26). JP: アルツディスポ関節注25mg (YJ 3999408G1247, 精製ヒアルロン酸
+    # ナトリウム, 規格 １％２．５ｍＬ１筒, 注射薬, 先発品), a row of the bundled 薬価基準収載品目リスト.
+    names: {en: "Sodium hyaluronate", ja: "精製ヒアルロン酸ナトリウム"}
+    codes:
+      rxnorm: "62372"
+      yj: {injection: "3999408G1247"}
+    classes: []
+    aliases: ["アルツディスポ"]
   ceftriaxone:
     names: {en: "Ceftriaxone", ja: "セフトリアキソン"}
     codes:

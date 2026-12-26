@@ -128,10 +128,11 @@ class TestFileSeparation:
           registered, 25 vaccines without a price and one strength without a listed product are dropped), and 5
           products keyed by the old master's code take the list's own code → 378.
         - #4692: ニコチネルTTS30 and チャンピックス錠1mg (smoking cessation) → 380.
+        - #4694: アルツディスポ関節注25mg (sodium hyaluronate, the Japanese knee injection) → 381.
         """
         yj_n = len(_load(_YJ_FILE).get("codes") or {})
         hot7_n = len(_load(_HOT7_FILE).get("codes") or {})
-        assert yj_n == 380, f"yj.yaml YJ12 count expected 380, got {yj_n}"
+        assert yj_n == 381, f"yj.yaml YJ12 count expected 381, got {yj_n}"
         assert hot7_n == 0, f"hot7.yaml HOT7 count expected 0, got {hot7_n}"
 
 
