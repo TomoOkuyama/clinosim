@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from clinosim.simulator import cli
+from clinosim.types.config import SimulatorConfig
 from tests.support.outputs import apply_delta, assert_same_dataset
 
 
@@ -128,6 +129,24 @@ def test_end_inside_open_stay(
         )
     _first_run(monkeypatch, country, 300, "2025-01-01", day.isoformat(), home, dataset)
     _resume(monkeypatch, home, "2025-09-30", dataset)
+    assert_same_dataset(long_dir, dataset)
+
+
+def test_health_checkup_module_across_a_new_year(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, select_all) -> None:
+    """JP with the health-checkup module on, saved in September 2024 and resumed into August 2025, equals one run.
+
+    The CLI has no option for opt-in modules, so the module is switched on at the configuration.
+    """
+    monkeypatch.setattr(SimulatorConfig, "module_enabled", lambda self, name, default=False: name == "health_checkup")
+    long_dir, home, dataset = tmp_path / "long", tmp_path / "H", tmp_path / "dataset"
+    _run(monkeypatch, "JP", 100, "2024-01-01", "2025-08-31", long_dir)
+    fiscal_years = sorted(
+        path.name.rsplit("-", 1)[1].removesuffix(".json")
+        for path in (long_dir / "cif" / "structural" / "patients").glob("CHK-*.json")
+    )
+    assert set(fiscal_years) == {"2024", "2025"}, "raise the population: a fiscal year holds no checkup"
+    _first_run(monkeypatch, "JP", 100, "2024-01-01", "2024-09-15", home, dataset)
+    _resume(monkeypatch, home, "2025-08-31", dataset)
     assert_same_dataset(long_dir, dataset)
 
 

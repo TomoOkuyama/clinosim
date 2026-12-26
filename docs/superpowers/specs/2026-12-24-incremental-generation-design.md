@@ -331,7 +331,9 @@ Each PR is gated by the equivalence and guard tests from the point where they ex
 
 ## Notes from step 1
 
-The health_checkup enricher dates the checkup from the end date (snapshot minus 90 days), so the equivalence test of the later PRs must treat it as an end-date-dependent output pass.
+The health_checkup enricher dated the checkup from the end date (snapshot minus 90 days). Since Issue #5171 a checkup date belongs to the person and the fiscal year (a clinic day of the season in `health_checkup/reference_data/checkup_schedule.yaml`, after the first visit, outside inpatient stays; a vaccination visit added by a post-record step does not count as a first visit), and a run writes it when it lies in the window up to the end date. A checkup therefore appears on its own date, like any other scheduled item: the next-change date of 5.10 includes it.
+
+A CIF record holds `longitudinal_history` only up to the year of the discharge (else admission) of the visit it is about, its first encounter (`cif_record_dict`, Issue #5171), so the yearly snapshot of January no longer changes the records of earlier years. It can still change a record of the same year: a chronic code that joins the problem list later in that year writes its first stage into that year's snapshot. The patient has a new record then, so rule 1 of 5.10 covers it.
 
 The memoize cache of the F4 stage reuses the viewed output of completed stays, so a result withheld at one end date may persist into the next cursor; the resume PRs must check this.
 

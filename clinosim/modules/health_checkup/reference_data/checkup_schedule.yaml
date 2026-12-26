@@ -1,0 +1,27 @@
+# What it is: When in the year the simulated health checkups (健診, a routine screening visit of a healthy
+#   person) are held: the month the Japanese fiscal year starts in and the season of that year in which
+#   checkups take place.
+# Affects: The date of each simulated health-checkup visit and of its checkup result report
+#   (健診結果報告書). A person who attends has one checkup per fiscal year, on a clinic day of the season.
+# Read by: clinosim/modules/health_checkup/engine.py.
+# How to edit: Text edit; keep the structure and quoting. The season must lie inside one fiscal year. The
+#   days a clinic is closed come from locale/jp/clinic_calendar.yaml and are not listed here.
+# Units: fiscal_year_start and the season ends are month-day text (MM-DD), both ends included.
+# Source: the fiscal year from 1 April is the Japanese government fiscal year (年度). The season is a
+#   modelling convention of this simulator, not a published distribution: no checkup is placed in April (the
+#   first month of the fiscal year, when checkup programmes are set up) or from January to March (the year
+#   end), and every clinic day in between is equally likely.
+# Terms: see docs/reference/glossary.md. 年度 = fiscal year. 健診結果報告書 = health checkup result report.
+#
+# History / Notes (issue #5171):
+#   Before this file every checkup was dated 90 days before the end date of the run.
+
+metadata:
+  kind: reference
+  name: checkup_schedule
+  source: clinosim
+
+fiscal_year_start: "04-01"
+season:
+  start: "05-01"
+  end: "12-31"

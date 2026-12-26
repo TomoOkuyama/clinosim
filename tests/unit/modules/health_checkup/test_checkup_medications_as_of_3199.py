@@ -70,12 +70,18 @@ def test_the_checkup_record_carries_the_medications_of_the_checkup_date(select_a
 
     pid = "POP-000001"
     patient = PatientProfile(patient_id=pid, age=55, sex="M")
-    # Checkup dates fall inside the year before the snapshot; a statin
-    # started after the snapshot is after any checkup date.
+    # The run covers fiscal year 2025, so the checkup falls in its season;
+    # the statin starts after every checkup date of it.
+    patient.visit_ledger.medications_at_activation = (_AMLODIPINE,)
     _visit(patient, "2025-10-01T10:00:00", [_AMLODIPINE])
     _visit(patient, "2026-11-02T10:00:00", [_AMLODIPINE, _ATORVASTATIN])
     record = CIFPatientRecord(patient=patient)
-    cfg = SimulatorConfig(country="JP", modules={"health_checkup": True}, snapshot_date="2026-11-01")
+    cfg = SimulatorConfig(
+        country="JP",
+        modules={"health_checkup": True},
+        time_range=("2025-04-01", "2026-03-31"),
+        snapshot_date="2026-03-31",
+    )
     ctx = EnricherContext(config=cfg, master_seed=42, records=[record])
     enrich_health_checkup(ctx)
     [checkup] = ctx.records[1:]

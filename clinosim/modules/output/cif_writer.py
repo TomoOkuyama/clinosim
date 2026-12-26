@@ -118,6 +118,27 @@ class _CIFEncoder(json.JSONEncoder):
         return super().default(obj)
 
 
+def _cut_history_at_record(record_dict: dict[str, Any]) -> None:
+    """Cut ``patient.longitudinal_history`` at the record's own date (Issue #5171).
+
+    Every profile of a person shares the person's history, which gains a yearly
+    snapshot each January, so a later run would change the records of earlier
+    years. The record's date is that of the visit it is about (its first
+    encounter): a visit added to it afterwards (a vaccination) does not move it.
+    A record keeps the snapshots up to the year of that visit's discharge (else
+    admission); a record before the first snapshot keeps the first one (the year
+    its values are read from, ``longitudinal.latent_at``). A record without an
+    encounter keeps the whole list. The profile itself is not changed.
+    """
+    patient = record_dict.get("patient") or {}
+    history = patient.get("longitudinal_history")
+    encounters = record_dict.get("encounters") or []
+    visit = encounters[0] if encounters else {}
+    when = visit.get("discharge_datetime") or visit.get("admission_datetime")
+    if history and isinstance(when, datetime):
+        patient["longitudinal_history"] = [s for s in history if s["year"] <= when.year] or history[:1]
+
+
 def cif_record_dict(record: Any) -> dict[str, Any]:
     """The CIF content of a patient record: ``asdict`` without the simulator's
     internal per-patient bookkeeping (``PatientProfile.visit_ledger``,
@@ -135,12 +156,15 @@ def cif_record_dict(record: Any) -> dict[str, Any]:
     ``current_medications`` are those the record's encounter began with
     (``medications_of_record``, Issue #4577): the profile the record shares
     with the person's other records holds the list at the end of the run,
-    which may name a drug first started after this encounter."""
+    which may name a drug first started after this encounter. Its
+    ``longitudinal_history`` ends at the record's own date
+    (``_cut_history_at_record``, Issue #5171)."""
     record_dict = asdict(record)
     if record_dict.get("patient"):
         record_dict["patient"]["current_medications"] = [
             asdict(m) if is_dataclass(m) and not isinstance(m, type) else m for m in medications_of_record(record)
         ]
+    _cut_history_at_record(record_dict)
     for order in record_dict.get("orders") or []:
         order.pop("stop_action", None)
         order.pop("fluid_regimen", None)
