@@ -1,0 +1,17 @@
+# What it is: The dose units in which a prescription can state the amount to dispense. A pharmacy supplies
+#   tablets, vials and millilitres of a liquid; a dose written in mg, ug or units does not say how many
+#   tablets or vials are supplied, because the record does not name the product strength.
+# Affects: MedicationRequest.dispenseRequest.quantity: it is stated only when the dose unit is listed here.
+# Read by: clinosim/modules/output/fhir_r4/lib/supply.py
+# How to edit: Text edit only. Add a UCUM code only when one unit of it is something a pharmacy hands over.
+# Units: UCUM codes (https://ucum.org/ucum); {tablet} and {vial} are annotations for a counted item.
+# Source: modelling choice of this simulator.
+# Terms: dose = the amount of one administration. Product strength = how much of the drug one tablet or vial holds.
+metadata:
+  kind: reference
+  name: dispense-quantity-units
+  source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
+dispensable_unit_codes: ["{tablet}", "{vial}", "mL"]

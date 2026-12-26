@@ -65,15 +65,15 @@ def _prescription(code: str) -> dict:
 
 @pytest.mark.unit
 def test_prescription_states_the_quantity_of_its_supply() -> None:
-    resource = _prescription("mg")
+    resource = _prescription("{tablet}")
     _state_supply_quantity(resource)
-    assert resource["dispenseRequest"]["quantity"] == {"value": 42, "unit": "mg", "code": "mg"}
+    assert resource["dispenseRequest"]["quantity"] == {"value": 42, "unit": "{tablet}", "code": "{tablet}"}
     assert supply_quantity(resource, 7) == resource["dispenseRequest"]["quantity"]
 
 
 @pytest.mark.unit
 def test_as_needed_medicine_has_no_dispense_quantity() -> None:
-    resource = _prescription("mg")
+    resource = _prescription("{tablet}")
     resource["dosageInstruction"][0]["asNeededBoolean"] = True
     _state_supply_quantity(resource)
     assert "quantity" not in resource["dispenseRequest"]
@@ -85,3 +85,11 @@ def test_drops_are_not_dispensed_as_a_count() -> None:
     _state_supply_quantity(resource)
     assert "quantity" not in resource["dispenseRequest"]
     assert supply_quantity(resource, 7) is None
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("unit", ["mg", "ug", "[iU]"])
+def test_a_dose_that_does_not_count_a_product_states_no_quantity(unit: str) -> None:
+    resource = _prescription(unit)
+    _state_supply_quantity(resource)
+    assert "quantity" not in resource["dispenseRequest"]

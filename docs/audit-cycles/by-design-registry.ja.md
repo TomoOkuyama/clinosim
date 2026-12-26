@@ -482,8 +482,8 @@
 
 - **id**: `medication-amount-not-stated-by-record`
 - **observation**: 一部の薬剤リソースに `dosage.method`、`dispenseRequest.quantity`、コード化した用量が無い。
-- **by_design_reason**: 記録が持つのは投与経路であり投与手技ではないので、`dosage.method` は出さない。`dispenseRequest.quantity` は処方した 1 回量 × 供給日数内の回数。頓用、点眼・軟膏 (個数として調剤しない)、供給日数や数えられる用法が無い処方は、調剤量が記録から決まらない。数値の無い指示 (ジクロフェナク外用 1 回) はコード化した用量を持たない。
-- **signature**: どの dosage にも `method` が無い。`quantity` が無いのは、`asNeededBoolean` がある、用量単位が `[drp]` か `cm`、用量や単純な timing が無い、`expectedSupplyDuration` が無い、のいずれか。`doseAndRate` / `dose` が無いのは指示文に数値が無い場合。これ以外の欠落は真のバグ。
+- **by_design_reason**: 記録が持つのは投与経路であり投与手技ではないので、`dosage.method` は出さない。`dispenseRequest.quantity` は処方した 1 回量 × 供給日数内の回数。出すのは用量が錠・バイアル・mL の場合だけ (mg・µg・単位の用量からは供給する個数が決まらない)。頓用、供給日数や数えられる用法が無い処方も、調剤量が記録から決まらない。数値の無い指示 (ジクロフェナク外用 1 回) はコード化した用量を持たない。
+- **signature**: どの dosage にも `method` が無い。`quantity` が無いのは、`asNeededBoolean` がある、用量単位が `{tablet}`・`{vial}`・`mL` のいずれでもない、用量や単純な timing が無い、`expectedSupplyDuration` が無い、のいずれか。`doseAndRate` / `dose` が無いのは指示文に数値が無い場合。これ以外の欠落は真のバグ。
 - **established**: 2026-12-26
 - **established_pr**: Issue #4764 の pull request (`l4764c`)
 - **revalidation_check**: コホート (`-p 500 -s 42`、2025-07-01 〜 2026-06-30) で数える。直近: 供給日数のある `MedicationRequest` のうち `quantity` は US 2,549/2,816、JP 4,055/5,014。コード化した用量の無い `MedicationRequest` / `MedicationAdministration` は 0。

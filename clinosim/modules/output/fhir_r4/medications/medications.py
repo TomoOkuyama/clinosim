@@ -69,7 +69,7 @@ from clinosim.modules.output.fhir_r4.lib.localization import (
 )
 from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
 from clinosim.modules.output.fhir_r4.lib.sig_dose import sig_dose_quantity
-from clinosim.modules.output.fhir_r4.lib.supply import supply_quantity
+from clinosim.modules.output.fhir_r4.lib.supply import dispensable_unit_codes, supply_quantity
 from clinosim.modules.output.fhir_r4.lib.text_notation import (
     administration_text_notation,
     dose_text_notation,
@@ -1190,14 +1190,14 @@ def _apply_yj_product_by_dose(resource: dict[str, Any], country: str) -> None:
 
 def _state_supply_quantity(resource: dict) -> None:
     """Set ``dispenseRequest.quantity`` of a prescription with a supply duration (Issue #4764): the dose times the
-    whole doses in that supply. None is stated for a medicine taken as needed, or for drops and centimetres of
-    ointment, which are not dispensed as a count."""
+    whole doses in that supply. It is stated only for a dose in a unit a pharmacy hands over (tablets, vials, mL:
+    ``dispense-quantity-units.yaml``), and not for a medicine taken as needed."""
     dispense = resource.get("dispenseRequest") or {}
     if any(d.get("asNeededBoolean") for d in resource.get("dosageInstruction") or []):
         return
     days = (dispense.get("expectedSupplyDuration") or {}).get("value")
     quantity = supply_quantity(resource, int(days) if isinstance(days, (int, float)) and days > 0 else None)
-    if quantity:
+    if quantity and quantity.get("code") in dispensable_unit_codes():
         dispense["quantity"] = quantity
 
 
