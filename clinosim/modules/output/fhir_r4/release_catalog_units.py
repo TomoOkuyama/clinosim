@@ -155,6 +155,8 @@ def _dose_and_rate_units() -> tuple[list[str], list[str]]:
 def _medications(emit: Emit, country: str, lang: str) -> None:
     """The dose, rate and dispensed amount of the orders, administrations, dispenses and statements, and the supply
     duration of an order and a dispense (a day)."""
+    from clinosim.modules.output.fhir_r4.lib.sig_dose import sig_dose_codes
+
     doses, rates = _dose_and_rate_units()
     for unit in doses:
         q = _quantity(unit)
@@ -163,6 +165,14 @@ def _medications(emit: Emit, country: str, lang: str) -> None:
         emit({"resourceType": "MedicationAdministration", "dosage": {"dose": q}})
         emit({"resourceType": "MedicationDispense", "dosageInstruction": [{"doseAndRate": and_rate}], "quantity": q})
         emit({"resourceType": "MedicationStatement", "dosage": [{"doseAndRate": and_rate}]})
+        emit({"resourceType": "MedicationRequest", "dispenseRequest": {"quantity": q}})
+    # The amounts a dose instruction states in words (drops, centimetres of ointment).
+    for code in sorted(sig_dose_codes()):
+        q = _quantity(code, code)
+        and_rate = [{"doseQuantity": q}]
+        emit({"resourceType": "MedicationRequest", "dosageInstruction": [{"doseAndRate": and_rate}]})
+        emit({"resourceType": "MedicationAdministration", "dosage": {"dose": q}})
+        emit({"resourceType": "MedicationDispense", "dosageInstruction": [{"doseAndRate": and_rate}]})
     for unit in rates:
         q = _quantity(unit)
         emit({"resourceType": "MedicationRequest", "dosageInstruction": [{"doseAndRate": [{"rateQuantity": q}]}]})
