@@ -74,6 +74,8 @@ class Result:
     misses: list[Miss] = field(default_factory=list)
     #: fields of earlier records that differ between two ends: the places that modify a record that is not new.
     record_mutations: dict[str, int] = field(default_factory=lambda: defaultdict(int))
+    #: the same for patients that got no new record, the case a recompute of affected patients must mark itself.
+    mutations_without_new_record: dict[str, int] = field(default_factory=lambda: defaultdict(int))
     changed: int = 0  # patients whose output changed without a new or modified record, over all pairs
     due: int = 0  # patients with a next change date on or before the later end, over all pairs
     patients: int = 0  # patients compared, over all pairs
@@ -185,9 +187,12 @@ def _compare(previous: Day, day: Day, result: Result) -> None:
         due = reported is not None and reported <= day.end
         result.due += due
         if before_raw != after_raw:
+            no_new = not after_raw.keys() - before_raw.keys()
             for key in before_raw.keys() & after_raw.keys():
                 for p in set(_field_paths(json.loads(before_raw[key]), json.loads(after_raw[key]))):
                     result.record_mutations[p] += 1
+                    if no_new:
+                        result.mutations_without_new_record[p] += 1
             continue
         before, after = previous.out.get(pid, {}), day.out.get(pid, {})
         differing = [
