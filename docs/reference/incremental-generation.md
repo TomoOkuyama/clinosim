@@ -38,12 +38,12 @@ Only the formats `cif`, `csv` and `fhir-r4` have a delta. `--save-state` and `--
 ```
 HOME/deltas/<end>/
   fhir_r4/<Type>.ndjson            the new and changed resources of that type (a type with none has no file)
-  fhir_r4/_deleted.ndjson          one {"resourceType": ..., "id": ...} per resource that is no longer exported
+  fhir_r4/_deleted.ndjson          one {"resourceType": ..., "id": ...} per resource that is no longer exported (no file when there is none)
   fhir_r4/manifest.json            the usual manifest, listing only the files of the delta, plus "incremental"
   fhir_r4/_generator_metadata.json
   catalog/codes-used.ndjson        the used-codes catalog of the resources in the delta only
   cif/structural/patients/<record>.json     the new and changed records
-  cif/structural/_deleted_records.txt       one record key per line, for the records that are gone
+  cif/structural/_deleted_records.txt       one record key per line, for the records that are gone (no file when there is none)
   cif/narratives/<version>/documents/<encounter>/   the narrative documents of those records
   cif/metadata.json, cif/hospital.json, cif/narratives/current_version.txt, cif/narratives/<version>/manifest.json   as of the new end
   csv/<table>.csv                  the rows of the new and changed records (every table, with its header)

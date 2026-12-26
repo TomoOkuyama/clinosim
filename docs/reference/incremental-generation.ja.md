@@ -38,12 +38,12 @@ clinosim simulate --resume HOME --end 2025-12-31
 ```
 HOME/deltas/<終了日>/
   fhir_r4/<Type>.ndjson            その種別の新規・変更されたリソース (該当がない種別はファイルなし)
-  fhir_r4/_deleted.ndjson          もう出力されないリソースごとに {"resourceType": ..., "id": ...} を 1 行
+  fhir_r4/_deleted.ndjson          もう出力されないリソースごとに {"resourceType": ..., "id": ...} を 1 行 (該当がなければファイルなし)
   fhir_r4/manifest.json            通常のマニフェスト (差分のファイルだけを列挙) に "incremental" を追加
   fhir_r4/_generator_metadata.json
   catalog/codes-used.ndjson        差分に含まれるリソースだけから作った使用コードのカタログ
   cif/structural/patients/<レコード>.json     新規・変更されたレコード
-  cif/structural/_deleted_records.txt         なくなったレコードのキーを 1 行ずつ
+  cif/structural/_deleted_records.txt         なくなったレコードのキーを 1 行ずつ (該当がなければファイルなし)
   cif/narratives/<版>/documents/<エンカウンター>/   それらのレコードのナラティブ文書
   cif/metadata.json, cif/hospital.json, cif/narratives/current_version.txt, cif/narratives/<版>/manifest.json   新しい終了日時点のもの
   csv/<表>.csv                     新規・変更されたレコードの行 (全表、ヘッダ付き)
