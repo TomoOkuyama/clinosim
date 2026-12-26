@@ -2,8 +2,9 @@
 
 The loader streams ``<output dir>/fhir_r4/*.ndjson`` one line at a time, groups the resources of each type into
 Bundles of ``PUT <type>/<id>`` entries (ids and references stay as generated), and POSTs them to the server base in
-the load order of ``clinosim/config/fhir_load.yaml``. It uses only ``httpx`` and the standard library. Header values
-and tokens are never written to the output or to an error message.
+the load order of ``clinosim/config/fhir_load.yaml``. With the method ``import`` it instead hands the server the URLs
+of the files (``fhir_import.py``, the FHIR Bulk Data ``$import`` operation). It uses only ``httpx`` and the standard
+library. Header values and tokens are never written to the output or to an error message.
 """
 
 from __future__ import annotations
@@ -70,6 +71,10 @@ class LoadSettings:
     error_messages_per_type: int
     error_message_max_chars: int
     secrets: list[str] = field(default_factory=list)
+    # Only used by method "import" (fhir_import.py).
+    source_base_url: str | None = None
+    import_timeout: float = 3600.0
+    import_poll_max: float = 300.0
 
 
 @dataclass
@@ -176,8 +181,11 @@ def _outcome_text(body: Any) -> str:
     return ""
 
 
-def _retry_delay(response: httpx.Response | None, attempt: int, s: LoadSettings) -> float:
-    """Seconds to wait before the next attempt: Retry-After if the server gave one, else exponential backoff."""
+def _retry_delay(response: httpx.Response | None, attempt: int, s: LoadSettings, cap: float | None = None) -> float:
+    """Seconds to wait before the next attempt: Retry-After if the server gave one, else exponential backoff.
+
+    The backoff is capped at ``backoff_max``; so is Retry-After, unless ``cap`` sets a longer limit for it.
+    """
     delay = s.backoff_initial * (2**attempt)
     value = response.headers.get("Retry-After") if response is not None else None
     if value:
@@ -187,6 +195,7 @@ def _retry_delay(response: httpx.Response | None, attempt: int, s: LoadSettings)
             when = email.utils.parsedate_to_datetime(value) if email.utils.parsedate_tz(value) else None
             if when is not None:
                 delay = max(0.0, when.timestamp() - time.time())
+        return min(delay, s.backoff_max if cap is None else cap)
     return min(delay, s.backoff_max)
 
 
@@ -262,6 +271,10 @@ def load_cohort(
     if s.types is not None:
         for missing in sorted(set(s.types) - set(types)):
             log(f"warning: no {missing}.ndjson in {src}; skipped")
+    if s.method == "import":
+        from clinosim.simulator import fhir_import
+
+        return fhir_import.import_cohort(src, types, s, log)
     summaries: dict[str, TypeSummary] = {}
     ok = True
     client: httpx.Client | None = None

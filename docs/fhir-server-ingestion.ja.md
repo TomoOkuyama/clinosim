@@ -72,7 +72,9 @@ clinosim load jp-100 --server http://localhost:8080/fhir
 |---|---|---|
 | `--server URL` | `--dry-run` 以外で必須 | FHIR ベース URL |
 | `--batch-size N` | 200 | Bundle あたりのリソース数 |
-| `--method transaction\|batch` | `transaction` | `transaction` は Bundle 全体で受理・拒否され、`batch` は各エントリが個別に成否を持つ |
+| `--method transaction\|batch\|import` | `transaction` | `transaction` は Bundle 全体で受理・拒否され、`batch` は各エントリが個別に成否を持つ。`import` は Bulk Data `$import` オペレーション (下の **大規模コホート** 参照) |
+| `--source-base-url URL` | `--method import` で必須 | サーバが `<type>.ndjson` を取得する URL |
+| `--import-timeout SEC` | 3600 | import ジョブの完了を待つ秒数 |
 | `--header "Name: value"` | なし | 追加の HTTP ヘッダ。繰り返し指定可 |
 | `--bearer-token-env VAR` | なし | 環境変数 `VAR` から bearer トークンを読む (シェル履歴に残さないため) |
 | `--types A,B` | 存在する全型 | 指定したリソース型だけをロード |
@@ -228,53 +230,29 @@ Bundle を送る標準の方法であり、内部の `PUT` エントリに新し
 
 **大規模コホート — `$import`:**
 
-Bulk Data `$import` は NDJSON ファイルを直接読み込み、各行の `id` を
-保持するため、`PUT` と同じく reference が解決します。`input` はファ
-イルごとに 1 つ並べます。下の例はそのうち 2 つだけを示しています —
-全リストは `manifest.json` から生成してください (例:
-`jq '[.output[] | {name: "input", part: [{name: "type", valueCode: .type}, {name: "url", valueUri: ("http://host.docker.internal:9000/" + .url)}]}]' jp-100/fhir_r4/manifest.json`)。
+Bulk Data `$import` では、サーバ自身が NDJSON ファイルを取得し、各行の `id` を保持するため、`PUT` と同じく reference が解決します。`clinosim load --method import` は、リソース型ごとの URL (`--source-base-url` に `/<type>.ndjson` を付けたもの) を並べた kick-off を 1 回送り、サーバが返す status URL をポーリングして、型ごとの結果を表示します。送るのはこれだけで、リソースの内容はこのコマンドからは送られません。
+
+1\. サーバがファイルを取得できるようにします。`fhir_r4/` フォルダを HTTP で serve するか、ファイル名を変えずにオブジェクトストレージへアップロードします。HAPI FHIR は `Content-Type` が NDJSON・JSON・プレーンテキストのいずれでもないファイルを拒否します。素の `python3 -m http.server` は `.ndjson` を `application/octet-stream` で返すため、型を指定してください (別のターミナルで実行します。全インターフェースで待ち受けるので、ロード後に停止してください)。
 
 ```bash
-# 1. FHIR サーバが取得できるように NDJSON ファイルを HTTP で serve。
-#    (本番では pre-signed URL 付きの S3 等のオブジェクトストアを使用。)
-python3 -m http.server 9000 --directory jp-100/fhir_r4 &
-
-# 2. import を kick off。
-curl -sSf -X POST \
-    -H 'Content-Type: application/fhir+json' \
-    -H 'Prefer: respond-async' \
-    -H 'X-Provenance: {"resourceType":"Provenance","recorded":"2026-07-12T00:00:00Z","reason":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/v3-ActReason","code":"HRESCH"}]}],"agent":[{"who":{"identifier":{"value":"clinosim-dataset-loader"}}}]}' \
-    "http://localhost:8080/fhir/\$import" \
-    --data '{
-      "resourceType": "Parameters",
-      "parameter": [
-        {"name": "inputFormat", "valueCode": "application/fhir+ndjson"},
-        {"name": "inputSource", "valueUri": "http://host.docker.internal:9000/"},
-        {"name": "storageDetail", "part": [
-          {"name": "type", "valueCode": "https"}
-        ]},
-        {"name": "input", "part": [
-          {"name": "type", "valueCode": "Patient"},
-          {"name": "url", "valueUri": "http://host.docker.internal:9000/Patient.ndjson"}
-        ]},
-        {"name": "input", "part": [
-          {"name": "type", "valueCode": "Encounter"},
-          {"name": "url", "valueUri": "http://host.docker.internal:9000/Encounter.ndjson"}
-        ]}
-      ]
-    }'
+cd jp-100/fhir_r4
+python3 -I -c "import http.server as h; h.SimpleHTTPRequestHandler.extensions_map['.ndjson'] = 'application/fhir+ndjson'; h.test(h.SimpleHTTPRequestHandler, port=9000)"
 ```
 
-レスポンスの `Content-Location` ヘッダが import 完了までポーリング
-する status エンドポイントを指す:
+2\. bulk import を有効にしてサーバを起動し (`hapi.fhir.bulk_import_enabled=true`。上の `docker run` のとおり)、次を実行します。
 
 ```bash
-STATUS_URL=$(curl -sSD - -X POST "..." | grep -i '^content-location:' | awk '{print $2}' | tr -d '\r')
-while true; do
-    curl -sSI "$STATUS_URL"    # 202 = 進行中、200 = 完了、4xx/5xx = 失敗
-    sleep 5
-done
+clinosim load jp-100 --server http://localhost:8080/fhir \
+    --method import --source-base-url http://host.docker.internal:9000
 ```
+
+`host.docker.internal` は、コンテナ内のサーバがホストマシンに接続するための名前です。Linux では `docker run` に `--add-host=host.docker.internal:host-gateway` を追加してください。
+
+ジョブが完了し、全ファイルの全リソースが保存されたとサーバが報告した場合にだけ、終了コード 0 で終わります。`Retry-After` が指定する時間は待ちます (HAPI FHIR は 120 秒を指定するため、小さなコホートでも数分かかります)。`--import-timeout` 秒 (既定 3600) を過ぎると待つのをやめます。この場合もジョブはサーバ上で続き、メッセージに status URL が表示されます。`--header`、`--bearer-token-env`、`--types`、`--timeout`、`--max-retries`、`--dry-run` (送信せず kick-off の `Parameters` を書き出します) は上と同じように使えます。`--batch-size` と `--continue-on-error` は効果がありません。ヘッダが別の宛先に送られないよう、status URL の scheme・host・port は `--server` と一致している必要があります。
+
+`--source-base-url` の URL には、ユーザ名・パスワード・クエリ文字列を含められません。そのため、ファイル URL ごとに署名を必要とするストレージはこの方法では使えません。
+
+kick-off のパラメータ (`inputFormat` と、ファイルごとの `type` と `url` を持つ `input`) と status の報告形式は HAPI FHIR のもので、8.12.0 のソースで確認しています。他のサーバは異なるパラメータを必要としたり、結果を別の形式で返したりする可能性があります。その場合、コマンドは推測せずに失敗として報告します。
 
 ### 3. 検証
 
@@ -370,17 +348,16 @@ http://jpfhir.jp/fhir/core/StructureDefinition/JP_Patient`。
 - または <https://jpfhir.jp/fhir/core/> から JP Core プロファイル
   パックをサーバの terminology store にプリロード。
 
-### Import job が stall
+### Import job が失敗する・終わらない
 
-症状: status URL のポーリングが進捗なしに `202 Accepted` を返し続ける。
+症状: `clinosim load --method import` がジョブのエラーで終わる、または時間内にジョブが終わらなかったと表示する。
 
-原因: FHIR サーバが `input[].url` の URL に到達できない — 通常、
-Linux 上のコンテナ内から Docker の `host.docker.internal` が到達
-不能なため (macOS / Windows では初期状態で動作)。
+原因と対処:
 
-修正: Linux では HAPI を起動する `docker run` コマンドに
-`--add-host=host.docker.internal:host-gateway` を追加し、import を
-再実行。
+- `Received HTTP … from URL` や接続エラー: サーバがファイルを取得できていません。サーバが動く場所から `--source-base-url` を確認してください。Linux のコンテナで `host.docker.internal` を使うには `--add-host=host.docker.internal:host-gateway` が必要です。
+- `Received content type … from URL`: ファイルサーバが未対応の `Content-Type` を返しています。**大規模コホート** の手順のように、`.ndjson` を `application/fhir+ndjson` で返してください。
+- kick-off が拒否される: bulk import が有効でない (`hapi.fhir.bulk_import_enabled=true`) か、サーバが別のパラメータを要求しています。
+- 時間内に終わらない: `--import-timeout` を増やし、2 つ目のジョブを始める前にサーバのログを確認してください。
 
 ### Ingestion 後の決定性チェック
 

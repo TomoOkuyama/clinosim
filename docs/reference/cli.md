@@ -211,7 +211,9 @@ Sends `<output dir>/fhir_r4/*.ndjson` to a FHIR R4 server as transaction Bundles
 | `OUTPUT_DIR` | **required** | Output directory of a run |
 | `--server URL` | required unless `--dry-run` | FHIR base URL |
 | `--batch-size N` | 200 | Resources per Bundle |
-| `--method transaction\|batch` | `transaction` | Bundle type |
+| `--method transaction\|batch\|import` | `transaction` | Bundle type; `import` uses Bulk Data `$import` |
+| `--source-base-url URL` | required with `import` | URL under which the server fetches `<type>.ndjson` |
+| `--import-timeout SEC` | 3600 | Seconds to wait for the import job |
 | `--header "Name: value"` | none | Extra HTTP header; repeatable; values are never printed |
 | `--bearer-token-env VAR` | none | Environment variable that holds a bearer token |
 | `--types A,B` | all present | Resource types to load |

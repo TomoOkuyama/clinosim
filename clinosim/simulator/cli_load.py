@@ -25,7 +25,22 @@ def register(sub: argparse._SubParsersAction) -> None:
         help="Resources per Bundle (default from clinosim/config/fhir_load.yaml)",
     )
     ld.add_argument(
-        "--method", choices=["transaction", "batch"], default=None, help="Bundle type (default transaction)"
+        "--method",
+        choices=["transaction", "batch", "import"],
+        default=None,
+        help="Bundle type (default transaction), or import: the Bulk Data $import operation",
+    )
+    ld.add_argument(
+        "--source-base-url",
+        default=None,
+        metavar="URL",
+        help="With --method import: URL under which the FHIR server fetches <type>.ndjson (your fhir_r4/ folder)",
+    )
+    ld.add_argument(
+        "--import-timeout",
+        type=float,
+        default=None,
+        help="With --method import: seconds to wait for the job (default from the config)",
     )
     ld.add_argument(
         "--header",
@@ -67,6 +82,9 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
     try:
         if args.dry_run is None and not args.server:
             raise fl.LoadError("--server is required unless --dry-run is given")
+        method = args.method or str(cfg["default_method"])
+        if method != "import" and (args.source_base_url or args.import_timeout is not None):
+            raise fl.LoadError("--source-base-url and --import-timeout need --method import")
         headers, secrets = fl.build_headers(args.header, args.bearer_token_env)
         batch_size = args.batch_size if args.batch_size is not None else int(cfg["default_batch_size"])
         if batch_size < 1:
@@ -74,7 +92,12 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
         settings = fl.LoadSettings(
             server=args.server.rstrip("/") if args.server else None,
             batch_size=batch_size,
-            method=args.method or str(cfg["default_method"]),
+            method=method,
+            source_base_url=args.source_base_url,
+            import_timeout=(
+                args.import_timeout if args.import_timeout is not None else float(cfg["import_timeout_seconds"])
+            ),
+            import_poll_max=float(cfg["import_poll_max_seconds"]),
             headers=headers,
             timeout=args.timeout if args.timeout is not None else float(cfg["request_timeout_seconds"]),
             max_retries=args.max_retries if args.max_retries is not None else int(cfg["max_retries"]),
