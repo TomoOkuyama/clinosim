@@ -16,15 +16,9 @@ population / cursor 差分だと再現する。20+ seed × 3 population regime(U
    偽陽性の drift になる。encounter_id は F1 実装で hash 由来の決定論的値になった
    (``clinosim/modules/encounter/engine.py:_encounter_id_suffix``)ので、これを
    join key にすることで同一 encounter 同士を正しく対応付ける。
-2. **``immunizations`` field は比較から除外**: ``modules/immunization/enricher.py``
-   の POST_RECORDS enricher は ``ctx.config.snapshot_date`` を「as of」参照日として
-   直接使い、ワクチン接種歴をその日付基準で逆算生成する(RNG stream 自体は per-patient
-   sub-seed で cursor 非依存だが、生成ロジックの入力そのものが snapshot_date)。これは
-   AD-32 と同種の by-design な cursor 依存であり、Task 2 の brief が明記する
-   "POST_POPULATION / POST_RECORDS の enricher 呼び出しは変更しない" のスコープ外。
-   F1 が保証するのは run_beta 内 4 phase(life event / hospital main loop /
-   readmission / outpatient calendar + ED)の RNG 由来コンテンツの cross-cursor
-   安定性であり、POST_RECORDS enricher の意図的な snapshot 依存出力ではない。
+2. **window は full date で指定する**: immunization enricher は ``config.time_range[0]`` を
+   ``YYYY-MM-DD`` として読む。``immunizations``・予防接種受診の record・その文書とバイタル・
+   接種 order も終了日に依存しないので (Issue #5163, #5177)、除外せず比較する。
 3. **patient snapshot が cursor 間で異なる患者は比較から除外**: ``population``
    モジュールの ``PersonRecord``(``chronic_conditions`` 等)は P1(月次 life event)
    〜 P3(readmission)の間、mutable state として直接書き換えられる
@@ -74,8 +68,7 @@ population / cursor 差分だと再現する。20+ seed × 3 population regime(U
 
 更新(end-date independence): note 3 の「patient snapshot が異なる患者を丸ごと除外」は
 廃止した。record の中身は終了日に依存しなくなったため、患者を除外せず全 record を比較する。
-共有 profile(``patient``)は終了時点の state を持つ設計なので比較時に外す。残る除外は
-immunization 系(POST_RECORDS、終了日基準で生成する設計)のみ。
+共有 profile(``patient``)は終了時点の state を持つ設計なので比較時に外す。それ以外の除外はない。
 """
 
 from __future__ import annotations
@@ -96,7 +89,7 @@ def test_cross_cursor_shared_window_byte_identical():
         random_seed=42,
         catchment_population=200,
         country="US",
-        time_range=("2025-01", "2026-01"),
+        time_range=("2025-01-01", "2026-01-01"),
         snapshot_date="2025-06-30",
     )
     # SimulatorConfig is a Pydantic BaseModel, not a stdlib dataclass — use
@@ -125,71 +118,14 @@ def test_cross_cursor_shared_window_byte_identical():
         if enc.discharge_datetime is None or enc.discharge_datetime.date() > date(2025, 6, 30):
             continue
         enc_id = enc.encounter_id
-        # A companion vaccination visit is a record of its own (Issue #5177) and is left out like
-        # the encounters stripped below: this config gives its window as "YYYY-MM", which the
-        # immunization pass does not read, so its historical doses (and their visits) follow the cursor.
-        if enc_id.startswith("ENC-VAX-"):
-            continue
         assert enc_id in b_by_enc, (
             f"encounter {enc_id} (patient {a_rec.patient.patient_id}) present in cursor A but missing in cursor B"
         )
         b_rec = b_by_enc[enc_id]
         # patient (共有 profile) は終了時点の state を持つため比較しない(独立性は
         # tests/integration/simulator/test_end_date_independence.py が record 側で検証する)。
-        # immunizations は POST_RECORDS enricher が snapshot_date を as-of 参照日と
-        # して直接使うため意図的に cursor 依存(note 2 参照)— 比較から除外
-        # Issue #1197 verify Pass 5 companion-encounter synthesis
-        # (S104 wave): unaligned in-sim immunizations get a companion
-        # `ENC-VAX-…` encounter appended to `rec.encounters`. Which
-        # immunizations are generated depends on `as_of` (cursor's
-        # snapshot_date), so these synthetic encounters are cursor-
-        # dependent by design — the same rationale as excluding the
-        # immunization list itself. Strip them from the encounter list
-        # for comparison; the "real" encounters (visit-simulated) still
-        # match byte-identically across cursors.
-        _strip_vax = lambda encs: [e for e in encs if not e.encounter_id.startswith("ENC-VAX-")]  # noqa: E731
-        # Issue #1228 (S105): companion vax encounters now also get a
-        # document stub dispatched from `enrich_immunizations`. Those
-        # documents inherit the same cursor-dependent shape as their
-        # parent VAX encounters (both derive from as_of), so strip them
-        # from the document list for comparison alongside the encounter
-        # strip above.
-        _strip_vax_docs = lambda docs: [d for d in docs if not d.encounter_id.startswith("ENC-VAX-")]  # noqa: E731
-
-        # Issue #3464: each companion vax encounter also carries its
-        # pre-vaccination vital sign (stamped at the visit's start), appended
-        # to `rec.vital_signs`. The vital is a function of the visit alone
-        # (sha256-seeded by the encounter id) but exists only with the visit,
-        # so it is stripped with it.
-        def _strip_vax_vitals(rec):
-            starts = {e.admission_datetime for e in rec.encounters if e.encounter_id.startswith("ENC-VAX-")}
-            return [v for v in rec.vital_signs if v.timestamp not in starts]
-
-        # Issue #5049: the immunization enricher also files the vaccine's order
-        # (``ORD-<encounter>-IMM-<n>``) on the visit's record, so those orders
-        # depend on the cursor's as-of date exactly as the immunization list
-        # does (a record of the cohort changed with the follow-up schedule and
-        # exposed it); strip them for the same reason.
-        _strip_imm_orders = lambda orders: [o for o in orders if "-IMM-" not in o.order_id]  # noqa: E731
-
-        a_cmp = replace(
-            a_rec,
-            patient=None,
-            orders=_strip_imm_orders(a_rec.orders),
-            immunizations=[],
-            encounters=_strip_vax(a_rec.encounters),
-            documents=_strip_vax_docs(a_rec.documents),
-            vital_signs=_strip_vax_vitals(a_rec),
-        )
-        b_cmp = replace(
-            b_rec,
-            patient=None,
-            orders=_strip_imm_orders(b_rec.orders),
-            immunizations=[],
-            encounters=_strip_vax(b_rec.encounters),
-            documents=_strip_vax_docs(b_rec.documents),
-            vital_signs=_strip_vax_vitals(b_rec),
-        )
+        a_cmp = replace(a_rec, patient=None)
+        b_cmp = replace(b_rec, patient=None)
         assert a_cmp == b_cmp, f"cross-cursor drift for encounter {enc_id}"
         checked += 1
 
