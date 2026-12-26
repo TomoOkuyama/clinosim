@@ -18,7 +18,7 @@ pytestmark = pytest.mark.unit
 SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "verify_medical_stats.py"
 
 
-def _run(tmp_path: Path, residents: int | None) -> str:
+def _run(tmp_path: Path, residents: int | None, deaths: tuple[int, int] | None = None) -> str:
     """An adult with a myocardial infarction stay, depression and one visit, and a child with one visit."""
     fhir = tmp_path / "fhir_r4"
     fhir.mkdir()
@@ -27,6 +27,11 @@ def _run(tmp_path: Path, residents: int | None) -> str:
     )
     if residents:
         (tmp_path / "_cache_manifest.json").write_text(json.dumps({"population_size": residents}))
+    if deaths:
+        hospital, community = deaths
+        (tmp_path / "simulator.log").write_text(
+            json.dumps({"module": "engine", "event": "deaths_by_place", "hospital": hospital, "community": community})
+        )
     patients = [("adult", "1960-01-01"), ("child", "2020-01-01")]
     (fhir / "Patient.ndjson").write_text(
         "\n".join(
@@ -87,6 +92,25 @@ def test_without_a_population_size_the_patients_are_the_denominator(tmp_path: Pa
     assert "no simulated population size recorded" in out
     assert _value(out, "mi_incidence") == pytest.approx(500.0, rel=0.01)
     assert "depression_prev_among_patients" not in out
+
+
+def test_mortality_judges_all_residents_deaths_from_the_run_log(tmp_path: Path) -> None:
+    out = _run(tmp_path, 1000, deaths=(2, 5))
+    assert _value(out, "mortality_all_cause") == pytest.approx(7 / (1000 * 365 / 365.25) * 1000, abs=0.01)
+    assert _value(out, "mortality_recorded") == 0.0
+    assert "7 of 7 residents who died never had an encounter" in out
+
+
+def test_without_a_run_log_mortality_counts_recorded_deaths_and_says_so(tmp_path: Path) -> None:
+    out = _run(tmp_path, 1000)
+    assert "no simulator.log" in out
+    assert "mortality_recorded" not in out
+
+
+def test_the_outpatient_department_rate_is_printed_beside_office_visits(tmp_path: Path) -> None:
+    out = _run(tmp_path, 1000)
+    office = float(re.search(r"NAMCS at these ages ([\d.]+)", out).group(1))
+    assert _value(out, "namcs_plus_opd_expected") == pytest.approx(office + 0.30, abs=0.01)
 
 
 def test_a_band_without_a_publication_is_marked(tmp_path: Path) -> None:

@@ -426,6 +426,30 @@ Each entry has six fields:
 
 ---
 
+### us-ambulatory-visits-include-hospital-outpatient-care
+
+- **id**: `us-ambulatory-visits-include-hospital-outpatient-care`
+- **observation**: `scripts/verify_medical_stats.py` judges US ambulatory visits per adult against office visits (NAMCS) only, although the generated visits are visits to departments of a hospital.
+- **by_design_reason**: The generator has one hospital and marks no visit as office-based or outpatient-department, so its `AMB` encounters stand for both kinds of care. NAMCS does not sample hospital outpatient departments. No outpatient-department rate by age was readable as an HTML page; the all-ages rate was 30.0 visits per 100 people in 2007 (NCHS Dataline, https://pmc.ncbi.nlm.nih.gov/articles/PMC3056046/). It is of another year than the NAMCS 2019 rates, so the script prints it beside the judged row and does not add it to the band.
+- **signature**: The remaining difference of the comparison is 0.30 visits per adult-year (all ages, 2007): expected 3.88 with it and 3.58 without, against 3.59 generated (mean of seeds 42-46).
+- **established**: 2026-12-27
+- **established_pr**: Issue #5076 pull request
+- **revalidation_check**: US `-p 1000`, seeds 42-46, 2025-07-01 to 2026-06-30: read `namcs_amb_per_adult_yr` and `namcs_plus_opd_expected`.
+
+---
+
+### deaths-of-residents-without-an-encounter-have-no-record
+
+- **id**: `deaths-of-residents-without-an-encounter-have-no-record`
+- **observation**: The deaths in `Patient.deceasedDateTime` are fewer per simulated resident than the life table expects.
+- **by_design_reason**: A record exists only for a resident who had an encounter. A death outside the hospital of a resident who never had one is simulated (it is counted in the `deaths_by_place` event of `simulator.log`) and appears in no output resource, as a hospital's record system does not hold people it never saw.
+- **signature**: `hospital + community` of `deaths_by_place` matches the life table at the residents' ages, and exceeds the deceased patients of the output by the deaths without a record. All deaths were 0.98 times the life table for US (seeds 42-46: 57 deaths, 3 without a record) and 0.93 times for JP (seeds 42-56: 195 deaths, 27 without a record).
+- **established**: 2026-12-27
+- **established_pr**: Issue #5076 pull request
+- **revalidation_check**: `-p 1000`, 2025-07-01 to 2026-06-30: read `mortality_all_cause` and `mortality_recorded` of `scripts/verify_medical_stats.py` over several seeds.
+
+---
+
 ## Non-Entries (real bugs, out of scope for this registry)
 
 The following are **not eligible for registration**. If detected during audit, register them as cycle issues and fix them.
@@ -464,3 +488,4 @@ The following are **not eligible for registration**. If detected during audit, r
 - 2026-12-26 (Issue #4765): added `jp-nocoded-marketed-drug-no-fitting-product`. Total **32 entries** (1 retired).
 - 2026-12-26 (Issue #4764): added `medication-amount-not-stated-by-record` and `jp-microbiology-observation-without-loinc`. Total **34 entries** (1 retired).
 - 2026-12-26 (Issue #4764): added `treatment-preference-observation-before-window`. Total **35 entries** (1 retired).
+- 2026-12-27 (Issue #5076): added `us-ambulatory-visits-include-hospital-outpatient-care` and `deaths-of-residents-without-an-encounter-have-no-record`. Total **37 entries** (1 retired).
