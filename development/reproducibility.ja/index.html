@@ -3835,9 +3835,10 @@
 
 
 <h1 id="再現性">再現性<a class="headerlink" href="#再現性" title="Permanent link">&para;</a></h1>
-<p>clinosim は所与の <code>(seed, config, country, start, end, population)</code>
-タプルに対して <strong>byte-identical 出力</strong> を MINOR release line 内で保証
-します — 壁時計 / git 依存メタデータ (<code>fhir_r4/manifest.json</code> /
+<p>clinosim は <strong>同じバージョンと同じオプションから同じデータ</strong> を出力することを保証します。
+clinosim のバージョンと <code>(seed, config, country, start, end, population)</code>
+タプルが同じなら <strong>byte-identical 出力</strong> です。別のバージョン (PATCH リリースを含む) は
+別のデータを出力することがあります (<a href="../../getting-started/versioning.ja/">バージョニング</a>)。壁時計 / git 依存メタデータ (<code>fhir_r4/manifest.json</code> /
 <code>fhir_r4/_generator_metadata.json</code> / <code>cif/metadata.json</code> /
 narrative-pass <code>manifest.json</code>) は差分あり想定、
 それ以外は完全一致でなければなりません。</p>

@@ -3957,9 +3957,11 @@
 
 
 <h1 id="reproducibility">Reproducibility<a class="headerlink" href="#reproducibility" title="Permanent link">&para;</a></h1>
-<p>clinosim guarantees <strong>byte-identical output</strong> for a given
-<code>(seed, config, country, start, end, population)</code> tuple within a MINOR
-release line — wall-clock / git-dependent metadata (<code>fhir_r4/manifest.json</code>,
+<p>clinosim guarantees that the <strong>same version and the same options give the
+same data</strong>: byte-identical output for a given clinosim version and
+<code>(seed, config, country, start, end, population)</code> tuple. Another version,
+a patch release included, may give other data
+(<a href="../../getting-started/versioning/">versioning</a>). Wall-clock / git-dependent metadata (<code>fhir_r4/manifest.json</code>,
 <code>fhir_r4/_generator_metadata.json</code>, <code>cif/metadata.json</code>, narrative-pass
 <code>manifest.json</code>) is expected to differ, everything else must match.</p>
 <h2 id="verify-at-any-time">Verify at any time<a class="headerlink" href="#verify-at-any-time" title="Permanent link">&para;</a></h2>

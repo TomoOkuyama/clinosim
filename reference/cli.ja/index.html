@@ -4738,6 +4738,7 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>clinosim<span class="w"> </span>dataset<span class="w"> </span>build<span class="w"> </span>jp-100<span class="w"> </span>--output<span class="w"> </span>./jp-100
 </span></code></pre></div>
 <p><code>-o, --output DIR</code> は必須で、ディレクトリが既に存在する場合は上書きされます。</p>
+<p><code>--allow-legacy</code> (JP プリセット、テストハーネス用のみ) は JP-CLINS パッケージ無しでビルドします。検査コードは JP-CLINS 非準拠の旧 5 桁 JLAC10 になるため、データ生成には使わないでください。</p>
 <h2 id="clinosim-eval--公開-3-軸評価"><code>clinosim eval</code> — 公開 3 軸評価<a class="headerlink" href="#clinosim-eval--公開-3-軸評価" title="Permanent link">&para;</a></h2>
 <p>生成コホートを structural / clinical / locale の 3 軸でスコア化。
 <a href="../../eval.ja/"><code>../eval.ja.md</code></a> と
