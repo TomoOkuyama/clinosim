@@ -10,6 +10,8 @@ metadata:
   kind: protocol
   name: acute_mi
   source: clinosim
+  sources:
+  - {id: clinosim-modelling-choice, kind: modelling_choice, title: "Blocks whose comments cite no source are modelling choices of this simulator"}
 
 disease_id: acute_mi
 # Clinical properties read by core code (disease/traits.py, Issue #4499).

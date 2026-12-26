@@ -34,13 +34,6 @@ _PARSED_DIRECTLY = (
     "modules/llm_service/prompts/",
 )
 
-# To be marked: these were being changed on other branches when the kind was added.
-_NOT_YET_MARKED = {
-    "config/fhir_load.yaml",
-    "modules/clinical_course/reference_data/course_time_scale.yaml",
-    "modules/disease/reference_data/acute_mi.yaml",
-}
-
 
 def _comments(text: str) -> str:
     """The comment text of a YAML file, joined so a phrase may wrap over two lines."""
@@ -52,7 +45,7 @@ def _says_modelling_choice() -> list[str]:
     found = []
     for path in sorted(_ROOT.rglob("*.yaml")):
         rel = path.relative_to(_ROOT).as_posix()
-        if rel.startswith(_PARSED_DIRECTLY) or rel in _NOT_YET_MARKED:
+        if rel.startswith(_PARSED_DIRECTLY):
             continue
         if _PHRASE.search(_comments(path.read_text(encoding="utf-8"))):
             found.append(rel)

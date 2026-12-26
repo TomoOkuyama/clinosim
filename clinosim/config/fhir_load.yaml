@@ -18,6 +18,13 @@
 #   (an Encounter lists its Conditions, a Condition points back at its Encounter), so the server must accept a
 #   reference to a resource not loaded yet; see "Server configuration notes" in docs/fhir-server-ingestion.md.
 
+metadata:
+  kind: reference
+  name: fhir_load
+  source: clinosim
+  sources:
+  - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The settings of this file are choices of this tool"}
+
 # The order in which resource types are sent. A type with no file in the output is skipped.
 load_order:
   - Organization

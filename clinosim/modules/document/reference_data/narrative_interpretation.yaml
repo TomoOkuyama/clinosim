@@ -8,9 +8,10 @@
 #   number with a decimal point. Each boundary belongs to the band above it.
 # Units: BMI in kg/m2; HbA1c in percent; energy in kcal and protein in grams per kg of body weight per day.
 # Source: see metadata.sources. BMI for obesity: 25 or more in Japan (JASSO), 30 or more in the United States
-#   (NIDDK). HbA1c: 5.7 to 6.4 is prediabetes in the United States (NIDDK); in Japan 5.6 or more is the level at
-#   which a glucose tolerance test is considered, not a diagnosis, and it is written here as "borderline". The
-#   other numbers (BMI 18.5 and 25 to 30, HbA1c 6.5 and the nutrition estimates) have no source read for this file.
+#   (NIDDK). HbA1c in the United States: 5.7 to 6.4 is prediabetes and 6.5 or more is diabetes (NIDDK). In Japan
+#   5.6 or more is the level at which a glucose tolerance test is considered, not a diagnosis, and it is written
+#   here as "borderline". The other numbers (BMI 18.5 and 25 to 30, the Japanese HbA1c 6.5 and the nutrition
+#   estimates) have no source read for this file.
 # Note: the BMI of "obesity" as a risk factor of complications is another statement and stays 30 for both
 #   countries, in clinical_course/reference_data/condition_thresholds.yaml.
 # Terms: BMI = body mass index. HbA1c = average blood sugar of the last months. More: docs/reference/glossary.md.
