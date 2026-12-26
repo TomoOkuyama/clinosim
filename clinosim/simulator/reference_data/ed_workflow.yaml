@@ -1,0 +1,81 @@
+# What it is: How an emergency-department visit runs: the tests ordered when the scenario names none, the minutes
+#   from arrival to each order and result, which procedures happen when, and when a patient may leave.
+# Affects: The times of laboratory, imaging, medication and procedure records of emergency visits, the repeat
+#   of a test, the length of the visit and its reassessment.
+# Read by: clinosim/simulator/_parameters.py (load_ed_workflow), used by clinosim/simulator/emergency.py and
+#   ed_procedures.py.
+# How to edit: Text edit only. Keep every key: a missing or unknown key stops the simulator at load. Write whole
+#   numbers without a decimal point and fractions with one, as they are now. Test and procedure names must be
+#   the names the simulator already uses.
+# Units: minutes from arrival (or from an order, where said), hours, percent saturation, mmHg, a 0 to 10 pain
+#   score; probabilities are fractions from 0 to 1.
+# Source: none. No published source was read for any value in this file; they are modelling choices of this
+#   simulator. The 3-hour repeat of a serial troponin follows the 0 h / 3 h rule-out that an earlier comment
+#   attributed to the 2021 AHA/ACC chest pain guideline, which was not re-read here. A change should cite the
+#   figure it was read from, in `metadata.sources`.
+# Terms: ED = emergency department. Turnaround = time from order to result. COPD = chronic obstructive
+#   pulmonary disease. SpO2 = oxygen saturation on room air. SBP = systolic blood pressure. More:
+#   docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: ed_workflow
+  source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
+# Used when the scenario of the visit lists no laboratory work-up: the chance that the panel is ordered, and
+# the tests with the chance of each.
+default_workup:
+  probability: 0.6
+  panel:
+    - {test: WBC, probability: 1.0}
+    - {test: CRP, probability: 1.0}
+    - {test: Creatinine, probability: 1.0}
+
+lab:
+  # Minutes from arrival to the order (normal distribution).
+  order_offset_minutes: {mean: 10.0, sd: 5.0}
+  # Minutes from arrival to the result (normal distribution).
+  result_offset_minutes: {mean: 50.0, sd: 15.0}
+  # No result comes sooner than this after its order.
+  minimum_turnaround_minutes: 15
+  # Hours between the two draws of a serial test, when the scenario gives none.
+  serial_interval_hours: 3.0
+  # Tests drawn again after that interval whenever the first result is high.
+  repeat_on_raised: [Troponin_I]
+
+# Minutes from an emergency-department medication order to its administration.
+medication_delay_minutes: 10
+
+imaging:
+  # Minutes from arrival to the order (normal distribution).
+  order_offset_minutes: {mean: 20.0, sd: 8.0}
+  # Minutes from the order until the images are read; a procedure that waits for imaging starts after this.
+  read_minutes: 30
+
+# Minutes from arrival to a treatment order (normal distribution).
+treatment_order_offset_minutes: {mean: 30.0, sd: 10.0}
+
+procedures:
+  # Started on arrival, with the triage vital signs.
+  on_arrival: [ecg_12lead, iv_line, oxygen_therapy]
+  # Done only after the imaging of the visit has been read.
+  after_imaging: [reduction_closed, short_arm_splint]
+
+reassessment:
+  # Minutes before departure at which the patient is checked again.
+  minutes_before_departure: 20
+  # Extra observation when the patient does not meet the release criteria, and how many times at most.
+  observation_extension_hours: 4.0
+  max_extensions: 2
+
+# What a patient must show to be sent home.
+release:
+  # Room-air saturation (percent) at least this; the COPD value is lower.
+  spo2_min: 92.0
+  spo2_min_copd: 88.0
+  # Systolic blood pressure (mmHg) at least this.
+  sbp_min: 90
+  # Pain score (0 to 10) at most this.
+  pain_max: 7

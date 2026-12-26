@@ -21,12 +21,7 @@ from datetime import datetime, timedelta
 
 from clinosim.fired_counters import count
 from clinosim.modules.triage._triage_thresholds import ED_VITALS_OFFSET_MIN
-from clinosim.simulator._ed_thresholds import (
-    ED_ARRIVAL_PROCEDURES,
-    ED_IMAGING_READ_MIN,
-    ED_POST_IMAGING_PROCEDURES,
-    ED_TREATMENT_ORDER_OFFSET_MEAN_MIN,
-)
+from clinosim.simulator._parameters import load_ed_workflow
 from clinosim.simulator.encounter_setup import align_echo_procedures_to_imaging, fit_procedures_in_stay
 from clinosim.types.encounter import Encounter, Order, OrderType
 from clinosim.types.procedure import ProcedureRecord
@@ -40,23 +35,24 @@ def _is_iv(order: Order) -> bool:
 
 def time_ed_procedures(procedures: list[ProcedureRecord], orders: list[Order], encounter: Encounter) -> None:
     """Place ``procedures`` on the ED visit's workflow, inside its period."""
+    ed_values = load_ed_workflow()
     arrival = encounter.admission_datetime
     count("ed.procedures.rooming_offset")
     rooming = arrival + timedelta(minutes=ED_VITALS_OFFSET_MIN)
     iv_orders = [o.ordered_datetime for o in orders if _is_iv(o)]
     imaging = [o.ordered_datetime for o in orders if o.order_type == OrderType.IMAGING]
-    after_treatment = arrival + timedelta(minutes=ED_TREATMENT_ORDER_OFFSET_MEAN_MIN)
-    after_imaging = max(imaging) + timedelta(minutes=ED_IMAGING_READ_MIN) if imaging else after_treatment
+    after_treatment = arrival + timedelta(minutes=ed_values.treatment_order_offset_minutes.mean)
+    after_imaging = max(imaging) + timedelta(minutes=ed_values.imaging.read_minutes) if imaging else after_treatment
 
     previous_end: datetime | None = None
     for p in procedures:
         length = p.end_datetime - p.start_datetime
-        if p.procedure_type in ED_ARRIVAL_PROCEDURES:
+        if p.procedure_type in ed_values.procedures.on_arrival:
             start = rooming
             if p.procedure_type == "iv_line" and iv_orders:
                 start = max(arrival, min(start, min(iv_orders)))
         else:
-            start = after_imaging if p.procedure_type in ED_POST_IMAGING_PROCEDURES else after_treatment
+            start = after_imaging if p.procedure_type in ed_values.procedures.after_imaging else after_treatment
             if previous_end is not None:
                 start = max(start, previous_end)
             previous_end = start + length

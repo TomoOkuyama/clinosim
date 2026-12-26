@@ -1,4 +1,4 @@
-"""The tunable values of the inpatient simulator are read from reference_data and checked
+"""The tunable values of the inpatient, emergency and outpatient simulators are read from reference_data and checked
 at load (Issue #4753)."""
 
 from __future__ import annotations
@@ -21,6 +21,8 @@ _LOADERS = {
     "discharge": (parameters.load_discharge_gate, "_DISCHARGE_YAML"),
     "daily_loop": (parameters.load_daily_loop, "_DAILY_LOOP_YAML"),
     "stay": (parameters.load_stay_parameters, "_STAY_YAML"),
+    "ed": (parameters.load_ed_workflow, "_ED_YAML"),
+    "outpatient": (parameters.load_outpatient_visit, "_OUTPATIENT_YAML"),
 }
 
 
@@ -46,6 +48,8 @@ def test_the_values_read_are_those_of_the_files() -> None:
     assert parameters.load_discharge_gate().mortality.daily_rate.severe == 0.003
     assert parameters.load_daily_loop().morning_lab_draw.early.hour == 5
     assert parameters.load_stay_parameters().elective_surgery_admission.weights == [0.3, 0.5, 0.2]
+    assert parameters.load_ed_workflow().default_workup.panel[0].test == "WBC"
+    assert parameters.load_outpatient_visit().prescription_duration_days == 30
 
 
 _CHANGES: dict[str, list[Callable[[dict[str, Any]], Any]]] = {
@@ -74,6 +78,17 @@ _CHANGES: dict[str, list[Callable[[dict[str, Any]], Any]]] = {
         lambda t: t["elective_surgery_admission"].update(weights=[0.3, 0.5, 0.3]),
         lambda t: t["urgent_admission_hour"].update(min=23),
         lambda t: t.pop("planned_discharge_hour"),
+    ],
+    "ed": [
+        lambda t: t["default_workup"].update(panel=[]),
+        lambda t: t["release"].update(pain_max=11),
+        lambda t: t["lab"].update(minimum_turnaround_minutes=15.5),
+        lambda t: t.update(unknown=1),
+    ],
+    "outpatient": [
+        lambda t: t.pop("procedure_default_minutes"),
+        lambda t: t.update(prescription_duration_days=0),
+        lambda t: t.update(lab_order_offset_minutes="10"),
     ],
 }
 

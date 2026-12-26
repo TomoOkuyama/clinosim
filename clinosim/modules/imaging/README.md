@@ -161,6 +161,7 @@ classifier in `imaging-impression-keywords.yaml`.
     `imaging_report` entry of
     `encounter/reference_data/rules/temporal_allowances.yaml` (Issue #4068).
   - `body_sites.yaml` — SNOMED body-site catalog.
+  - `report_diseases.yaml` — the diseases with imaging coverage (`SUPPORTED_IMAGING_DISEASES`).
   - `impression_templates.yaml` — per-modality / per-body-site
     negative and abnormal report templates.
   - `follow_up_consistency.yaml` — `abnormal_persists.default_days` (and
@@ -230,6 +231,7 @@ clinosim/modules/imaging/
     modalities.yaml                modality + default_views_by_body_site
     body_sites.yaml                SNOMED body-site catalog
     exam_region_patterns.yaml      en/ja order-name patterns of region- / indication-specific studies, matched first by inference.py (Issue #3113)
+    report_diseases.yaml           diseases with imaging coverage
     impression_templates.yaml      per-(modality × body_site) report templates
     follow_up_consistency.yaml     days an abnormal read of a site persists for repeat studies (Issue #3646)
     cardiac_reports.yaml           ECG, coronary angiogram and HF-echo report content

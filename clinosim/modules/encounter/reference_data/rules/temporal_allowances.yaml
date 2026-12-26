@@ -44,7 +44,7 @@ allowances:
     basis: modelling
     reason: >-
       An outpatient visit's labs are resulted a fixed 2 hours after the arrival
-      (simulator/_outpatient_thresholds.py OUTPATIENT_LAB_RESULT_OFFSET_HOURS),
+      (simulator/reference_data/outpatient_visit.yaml lab_result_offset_hours),
       after a visit that is often shorter, so the result follows the end of the
       visit by up to 2 hours.
   - item_class: microbiology_report

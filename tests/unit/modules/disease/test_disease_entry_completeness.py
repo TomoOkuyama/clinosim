@@ -140,10 +140,10 @@ _NO_RISK_MULTIPLIERS = _four(
 )
 _NO_IMAGING = _four(
     {
-        "alcohol_withdrawal": "no imaging orders in its protocol; not in SUPPORTED_IMAGING_DISEASES (clinosim/modules/imaging/engine.py), which must equal this table",
-        "depression_inpatient": "no imaging orders in its protocol; not in SUPPORTED_IMAGING_DISEASES (clinosim/modules/imaging/engine.py), which must equal this table",
-        "elective_knee_arthroplasty": "no imaging orders in its protocol; not in SUPPORTED_IMAGING_DISEASES (clinosim/modules/imaging/engine.py), which must equal this table",
-        "psychosis_inpatient": "no imaging orders in its protocol; not in SUPPORTED_IMAGING_DISEASES (clinosim/modules/imaging/engine.py), which must equal this table",
+        "alcohol_withdrawal": "no imaging orders in its protocol; not in SUPPORTED_IMAGING_DISEASES (clinosim/modules/imaging/reference_data/report_diseases.yaml), which must equal this table",
+        "depression_inpatient": "no imaging orders in its protocol; not in SUPPORTED_IMAGING_DISEASES (clinosim/modules/imaging/reference_data/report_diseases.yaml), which must equal this table",
+        "elective_knee_arthroplasty": "no imaging orders in its protocol; not in SUPPORTED_IMAGING_DISEASES (clinosim/modules/imaging/reference_data/report_diseases.yaml), which must equal this table",
+        "psychosis_inpatient": "no imaging orders in its protocol; not in SUPPORTED_IMAGING_DISEASES (clinosim/modules/imaging/reference_data/report_diseases.yaml), which must equal this table",
     }
 )
 _NO_JP_INCIDENCE = {

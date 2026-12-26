@@ -150,7 +150,7 @@ Concrete consequences:
   gates, ED triage, forced-scenario gates, LOC transitions, oxygen
   therapy triggers, scheduling, LOS shape, unknown-condition
   behavior, vitals cadence) is extracted into a dedicated
-  `_<area>_thresholds.py` module (11 files, listed under Directory
+  `_<area>_thresholds.py` module (10 files, listed under Directory
   contents). This pattern lets a single constants-audit sweep find
   every operational tunable without walking simulation logic.
 
@@ -178,7 +178,7 @@ clinosim/simulator/
   oral_intake.py         nil by mouth while the AVPU level is P / U or the patient is ventilated:
                          NPO diet and the oral-route doses held then; no RNG (Issue #3552;
                          reference_data/oral_intake.yaml)
-  _parameters.py        loads and checks the tunable values of the inpatient simulator from reference_data/ (Issue #4753)
+  _parameters.py        loads and checks the tunable values of the inpatient, emergency and outpatient simulators from reference_data/ (Issue #4753)
   outpatient_order_timing.py  when an outpatient order is placed inside its visit: the 10-minute offset capped at a fraction of a short visit (Issue #3918;
                          reference_data/outpatient_order_timing.yaml)
   outpatient_oncology.py   the oncology steps of an outpatient visit: the chemotherapy cycle (procedure, drug orders, administrations) and radiation therapy (Issue #4198)
@@ -323,7 +323,7 @@ CLI subcommand handlers (13 files):
   cli_terminology.py     `clinosim terminology` subcommand (show, fetch and import the external terminologies and FHIR packages)
 ```
 
-Reference data (`reference_data/`, 16 YAMLs):
+Reference data (`reference_data/`, 18 YAMLs):
 
 ```
   reference_data/adl_functional_ceilings.yaml  premorbid Barthel ceiling by dementia CDR stage (adl_ceiling.py)
@@ -342,9 +342,11 @@ Reference data (`reference_data/`, 16 YAMLs):
   reference_data/discharge_gate.yaml          safety limits of discharge; readmission and mortality rates, multipliers and age tiers (_parameters.py)
   reference_data/daily_loop.yaml              morning draw times, lab frequency, day jitter, diet cut-offs, airway hour (_parameters.py)
   reference_data/stay.yaml                    admission and discharge hours (_parameters.py)
+  reference_data/ed_workflow.yaml             emergency-department timings, default panel, procedure order, release criteria (_parameters.py)
+  reference_data/outpatient_visit.yaml        outpatient visit timing and prescription length (_parameters.py)
 ```
 
-Extracted threshold constants (11 files, `_<area>_thresholds.py`):
+Extracted threshold constants (10 files, `_<area>_thresholds.py`):
 
 ```
   _adl_thresholds.py
@@ -353,7 +355,6 @@ Extracted threshold constants (11 files, `_<area>_thresholds.py`):
   _discharge_gate_thresholds.py
   _ed_thresholds.py
   _forced_scenario_thresholds.py
-  _outpatient_thresholds.py
   _scheduling_thresholds.py
   _stay_thresholds.py
   _unknown_condition_thresholds.py

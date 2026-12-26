@@ -18,6 +18,7 @@ All files are edited as text only (never load and re-dump them, which would lose
 
 | File | What it holds |
 |---|---|
+| `report_diseases.yaml` | The diseases and conditions that get imaging studies and reports; `impression_templates.yaml` names the same ones. |
 | `modalities.yaml` | Machine types: image counts, default views per body site, report read time and the window in which two orders are one scan, in minutes. |
 | `body_sites.yaml` | Body sites: SNOMED CT code and the procedure codes of each kind of study. |
 | `view_labels.yaml` | English and Japanese display names of every view. |

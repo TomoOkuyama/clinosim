@@ -52,11 +52,6 @@ _ALLOWED: dict[tuple[str, str], str] = {
         "the secondary disease of a mixed-condition stay prefers pneumonia among the protocols; a new disease "
         "needs no edit here (it is drawn like any other), and the preference is not one of the trait issues"
     ),
-    ("clinosim/modules/imaging/engine.py", "SUPPORTED_IMAGING_DISEASES"): (
-        "the diseases with imaging orders; impression_templates.yaml must name the same diseases (checked at "
-        "load), so a new disease with imaging edits both (AGENTS.md); moving the set to data is not one of the "
-        "trait issues (modular-hooks design section 3.2 lists it with them)"
-    ),
 }
 
 

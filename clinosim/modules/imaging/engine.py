@@ -93,58 +93,27 @@ SUPPORTED_BODY_SITES: frozenset[str] = frozenset(
     }
 )
 
-# Canonical disease set with imaging coverage.
-# expanded to include sepsis / heart failure /
-# acute MI — all commonly workup with CXR.
-# expanded to 26 additional diseases with
-# clinically-warranted imaging orders (see disease/*.yaml `imaging_orders`
-# blocks and impression_templates.yaml for the paired coverage).
+
+class _ReportDiseases(BaseModel):
+    """Shape of report_diseases.yaml: the diseases that have imaging studies and reports."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    report_diseases: list[str] = Field(min_length=1)
+
+    @field_validator("report_diseases")
+    @classmethod
+    def _distinct(cls, ids: list[str]) -> list[str]:
+        if not all(i.strip() for i in ids) or len(set(ids)) != len(ids):
+            raise ValueError("report_diseases must be distinct, non-empty ids")
+        return ids
+
+
+# The diseases with imaging coverage (``reference_data/report_diseases.yaml``); impression_templates.yaml must name
+# the same ones. Read at import, as the validators of this module need it.
+_REPORT_DISEASES_YAML = Path(__file__).resolve().parent / "reference_data" / "report_diseases.yaml"
 SUPPORTED_IMAGING_DISEASES: frozenset[str] = frozenset(
-    {
-        "bacterial_pneumonia",
-        "aspiration_pneumonia",
-        "hemorrhagic_stroke",
-        "sepsis",
-        "heart_failure_exacerbation",
-        "acute_mi",
-        # Additions:
-        "acute_appendicitis",
-        "acute_cholecystitis",
-        "acute_kidney_injury",
-        "acute_pancreatitis",
-        "asthma_exacerbation",
-        "atrial_fibrillation_rvr",
-        "cellulitis",
-        "cerebral_infarction",
-        "copd_exacerbation",
-        "crush_injury_hand",
-        "deep_vein_thrombosis",
-        "diabetic_ketoacidosis",
-        "electrical_injury",
-        "fall_from_height",
-        "gi_bleeding",
-        "hip_fracture",
-        "ileus",
-        "industrial_burn_severe",
-        "influenza",
-        "liver_cirrhosis_decompensated",
-        "pulmonary_embolism",
-        "subdural_hematoma",
-        "traffic_accident_severe",
-        "urinary_tract_infection",
-        "vertebral_compression_fracture",
-        "wrist_fracture_surgical",
-        # Issue #2870: the screening mammogram of the healthcare calendar.
-        "mammography_screening",
-        # Issue #3294: ED conditions whose film shows the visit diagnosis.
-        "wrist_fracture",
-        "shoulder_dislocation",
-        # Issue #3294: ED conditions whose CT / film yield is a published rate.
-        "migraine",
-        "elderly_fall",
-        "ankle_sprain",
-        "renal_colic",
-    }
+    _ReportDiseases.model_validate(load_validated_yaml(_REPORT_DISEASES_YAML, _ReportDiseases)).report_diseases
 )
 
 

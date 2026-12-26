@@ -46,29 +46,9 @@ from clinosim.modules.staff.engine import (
 from clinosim.modules.triage._triage_thresholds import ED_PAIN_MAX, ED_PAIN_MIN, ED_VITALS_OFFSET_MIN
 from clinosim.modules.triage.arrival_vitals import ed_arrival_vitals
 from clinosim.simulator._ed_thresholds import (
-    DEFAULT_TRIAGE_LAB_PANEL,
-    DEFAULT_TRIAGE_LAB_PROBABILITY,
-    ED_IMAGING_ORDER_OFFSET_MEAN_MIN,
-    ED_IMAGING_ORDER_OFFSET_STD_MIN,
-    ED_LAB_MIN_TURNAROUND_MIN,
-    ED_LAB_ORDER_OFFSET_MEAN_MIN,
-    ED_LAB_ORDER_OFFSET_STD_MIN,
-    ED_LAB_RESULT_OFFSET_MEAN_MIN,
-    ED_LAB_RESULT_OFFSET_STD_MIN,
-    ED_MED_ADMINISTRATION_DELAY_MIN,
-    ED_OBSERVATION_EXTENSION_HOURS,
-    ED_OBSERVATION_MAX_EXTENSIONS,
-    ED_REASSESS_BEFORE_DISCHARGE_MIN,
-    ED_RELEASE_PAIN_MAX,
-    ED_RELEASE_SBP_MIN,
-    ED_RELEASE_SPO2_MIN,
-    ED_RELEASE_SPO2_MIN_COPD,
-    ED_REPEAT_ON_RAISED_LABS,
-    ED_SERIAL_LAB_INTERVAL_HOURS,
-    ED_TREATMENT_ORDER_OFFSET_MEAN_MIN,
-    ED_TREATMENT_ORDER_OFFSET_STD_MIN,
     ED_TREATMENT_RESPONSE_FACTOR,
 )
+from clinosim.simulator._parameters import load_ed_workflow
 from clinosim.simulator.encounter_setup import attach_orders, encounter_diagnosis, finalize_encounter
 from clinosim.simulator.injury_coding import external_cause_code
 from clinosim.types.clinical import ConditionEvent, PhysiologicalState
@@ -127,8 +107,14 @@ def ed_treatment_response(state: PhysiologicalState) -> PhysiologicalState:
 
 def ed_release_safe(*, spo2: float, sbp: int, avpu: str, pain: int, copd: bool) -> bool:
     """Treat-and-release criteria on the reassessment vitals (Issue #2090)."""
-    spo2_min = ED_RELEASE_SPO2_MIN_COPD if copd else ED_RELEASE_SPO2_MIN
-    return spo2 >= spo2_min and sbp >= ED_RELEASE_SBP_MIN and avpu in ("A", "") and pain <= ED_RELEASE_PAIN_MAX
+    ed_values = load_ed_workflow()
+    spo2_min = ed_values.release.spo2_min_copd if copd else ed_values.release.spo2_min
+    return (
+        spo2 >= spo2_min
+        and sbp >= ed_values.release.sbp_min
+        and avpu in ("A", "")
+        and pain <= ed_values.release.pain_max
+    )
 
 
 _ED_DISPOSITIONS = {
@@ -184,10 +170,10 @@ def ed_lab_result_time(visit_time: datetime, ordered_datetime: datetime, result_
     """When an ED lab is resulted: the drawn offset, never before order + turnaround.
 
     Issue #2635: both offsets are drawn from ``visit_time`` independently, so
-    the result is held to at least ``ED_LAB_MIN_TURNAROUND_MIN`` after the order.
+    the result is held to at least ``lab.minimum_turnaround_minutes`` of ``ed_workflow.yaml`` after the order.
     """
     drawn = visit_time + timedelta(minutes=result_offset_min)
-    return max(drawn, ordered_datetime + timedelta(minutes=ED_LAB_MIN_TURNAROUND_MIN))
+    return max(drawn, ordered_datetime + timedelta(minutes=load_ed_workflow().lab.minimum_turnaround_minutes))
 
 
 def _serial_repeat(
@@ -205,23 +191,26 @@ def _serial_repeat(
 ) -> Order | None:
     """The second draw of a serial ED lab (Issue #2854), or None.
 
-    A lab is repeated ``interval_hours`` (default ``ED_SERIAL_LAB_INTERVAL_HOURS``)
+    A lab is repeated ``interval_hours`` (default ``lab.serial_interval_hours``)
     after the first order when its protocol spec sets ``serial: true``, or when an
-    analyte in ``ED_REPEAT_ON_RAISED_LABS`` comes back flagged high. The repeat
+    analyte in ``lab.repeat_on_raised`` comes back flagged high. The repeat
     draws from the visit ``rng`` and the visit is
     kept open until the repeat is resulted and reviewed.
     """
-    raised = canon in ED_REPEAT_ON_RAISED_LABS and str(flag or "").upper() in ("H", "HH")
+    ed_values = load_ed_workflow()
+    raised = canon in ed_values.lab.repeat_on_raised and str(flag or "").upper() in ("H", "HH")
     if not (lab_spec.get("serial") or raised):
         return None
     from clinosim.modules.observation.engine import anticoagulation_indication, determine_flag, generate_lab_result
 
     repeat_id = f"{first.order_id}-R"
-    interval = timedelta(hours=float(lab_spec.get("interval_hours") or ED_SERIAL_LAB_INTERVAL_HOURS))
+    interval = timedelta(hours=float(lab_spec.get("interval_hours") or ed_values.lab.serial_interval_hours))
     ordered = first.ordered_datetime + interval
     observed = generate_lab_result(canon, true_val, rng)
     resulted = ed_lab_result_time(
-        ordered, ordered, int(rng.normal(ED_LAB_RESULT_OFFSET_MEAN_MIN, ED_LAB_RESULT_OFFSET_STD_MIN))
+        ordered,
+        ordered,
+        int(rng.normal(ed_values.lab.result_offset_minutes.mean, ed_values.lab.result_offset_minutes.sd)),
     )
     repeat = replace(
         first,
@@ -244,7 +233,7 @@ def _serial_repeat(
             ),
         ),
     )
-    review_by = resulted + timedelta(minutes=ED_REASSESS_BEFORE_DISCHARGE_MIN)
+    review_by = resulted + timedelta(minutes=ed_values.reassessment.minutes_before_departure)
     if encounter.discharge_datetime is not None and encounter.discharge_datetime < review_by:
         encounter.discharge_datetime = review_by
     return repeat
@@ -611,6 +600,7 @@ def _simulate_ed_visit(
     "moderate" when the YAML omits severity — routine outpatient scheduled
     visits). None preserves the legacy stochastic behavior.
     """
+    ed_values = load_ed_workflow()
     from clinosim.modules.observation.microbiology import culture_draws, culture_results
     from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
     from clinosim.modules.physiology.engine import derive_observed_vitals
@@ -759,9 +749,9 @@ def _simulate_ed_visit(
         # when accepted; the treat-and-release criteria (adult blood pressure)
         # are for patients sent home.
         _transferred = ed_disposition(protocol, severity) == DischargeDisposition.OTHER_HCF
-        for _round in range(ED_OBSERVATION_MAX_EXTENSIONS + 1):
-            _t = encounter.discharge_datetime - timedelta(minutes=ED_REASSESS_BEFORE_DISCHARGE_MIN)
-            _t = max(_t, vit_time + timedelta(minutes=ED_REASSESS_BEFORE_DISCHARGE_MIN))
+        for _round in range(ed_values.reassessment.max_extensions + 1):
+            _t = encounter.discharge_datetime - timedelta(minutes=ed_values.reassessment.minutes_before_departure)
+            _t = max(_t, vit_time + timedelta(minutes=ed_values.reassessment.minutes_before_departure))
             _raw = derive_observed_vitals(
                 _reassess,
                 patient.baseline_vitals,
@@ -790,14 +780,14 @@ def _simulate_ed_visit(
                 )
             )
             if (
-                _round == ED_OBSERVATION_MAX_EXTENSIONS
+                _round == ed_values.reassessment.max_extensions
                 or _transferred
                 or ed_release_safe(
                     spo2=_raw["spo2"], sbp=int(round(_raw["systolic_bp"])), avpu=_avpu, pain=_pain, copd=_copd
                 )
             ):
                 break
-            encounter.discharge_datetime += timedelta(hours=ED_OBSERVATION_EXTENSION_HOURS)
+            encounter.discharge_datetime += timedelta(hours=ed_values.reassessment.observation_extension_hours)
             _reassess = ed_treatment_response(_reassess)
 
     # Enrich medication orders + assign encounter_id
@@ -816,7 +806,7 @@ def _simulate_ed_visit(
                 # Issue #4569: a dose given once runs no course, so it is not a
                 # running order beside another order of its drug.
                 o.single_dose = True
-                given = o.ordered_datetime + timedelta(minutes=ED_MED_ADMINISTRATION_DELAY_MIN)
+                given = o.ordered_datetime + timedelta(minutes=ed_values.medication_delay_minutes)
                 if encounter.discharge_datetime is not None:
                     given = min(given, encounter.discharge_datetime)
                 ed_mars.extend(administrations_for(o, [given], ed_nurse_id))
@@ -992,6 +982,7 @@ def _ed_lab_orders(
     lab order's probability, order time, noise and result time) comes from the
     visit ``rng``.
     """
+    ed_values = load_ed_workflow()
     from clinosim.modules.observation.engine import (
         anticoagulation_indication,
         canonical_lab_name,
@@ -1010,9 +1001,9 @@ def _ed_lab_orders(
     workup = (protocol or {}).get("workup", {})
     lab_specs = workup.get("labs", [])
     if not lab_specs and not protocol:
-        # Default: basic triage-lab panel (see _ed_thresholds.py)
-        if rng.random() < DEFAULT_TRIAGE_LAB_PROBABILITY:
-            lab_specs = list(DEFAULT_TRIAGE_LAB_PANEL)
+        # Default: basic triage-lab panel (ed_workflow.yaml)
+        if rng.random() < ed_values.default_workup.probability:
+            lab_specs = list([t.model_dump() for t in ed_values.default_workup.panel])
 
     # Comorbidity-aware true values via the same physiology path as inpatient (AD-57):
     # a baseline state built from the patient's chronic conditions (CKD → high Cr, etc.),
@@ -1067,7 +1058,11 @@ def _ed_lab_orders(
             # Issue #3957: a negative draw does not place the order before the arrival.
             ordered_datetime=place_in_window(
                 visit_time
-                + timedelta(minutes=int(rng.normal(ED_LAB_ORDER_OFFSET_MEAN_MIN, ED_LAB_ORDER_OFFSET_STD_MIN))),
+                + timedelta(
+                    minutes=int(
+                        rng.normal(ed_values.lab.order_offset_minutes.mean, ed_values.lab.order_offset_minutes.sd)
+                    )
+                ),
                 EncounterWindow(visit_time),
             ),
             ordered_by=encounter.attending_physician_id,
@@ -1100,7 +1095,7 @@ def _ed_lab_orders(
             result_datetime=ed_lab_result_time(
                 visit_time,
                 order.ordered_datetime,
-                int(rng.normal(ED_LAB_RESULT_OFFSET_MEAN_MIN, ED_LAB_RESULT_OFFSET_STD_MIN)),
+                int(rng.normal(ed_values.lab.result_offset_minutes.mean, ed_values.lab.result_offset_minutes.sd)),
             ),
             performed_by=lab_tech_id,
             lab_name=canon,
@@ -1132,6 +1127,7 @@ def _ed_imaging_orders(
     rng: np.random.Generator,
 ) -> list[Order]:
     """The imaging orders of an ED visit, one probability and one order-time draw per study on the visit ``rng``."""
+    ed_values = load_ed_workflow()
     workup = (protocol or {}).get("workup", {})
     orders: list[Order] = []
     # Imaging from protocol. Issue #3238: a red flag orders the study even
@@ -1147,7 +1143,9 @@ def _ed_imaging_orders(
             continue
         if rng.random() > img_spec.get("probability", 1.0) and not imaging_red_flag(img_spec, patient, visit_time):
             continue
-        order_offset = rng.normal(ED_IMAGING_ORDER_OFFSET_MEAN_MIN, ED_IMAGING_ORDER_OFFSET_STD_MIN)
+        order_offset = rng.normal(
+            ed_values.imaging.order_offset_minutes.mean, ed_values.imaging.order_offset_minutes.sd
+        )
         orders.append(
             Order(
                 order_id=f"ORD-{encounter.encounter_id}-ED-I{i}",
@@ -1206,6 +1204,7 @@ def _ed_treatment_orders(
     has already ordered is not placed; the earlier order is given once and
     states it in a note.
     """
+    ed_values = load_ed_workflow()
     from clinosim.modules import drug_safety
 
     orders: list[Order] = []
@@ -1317,7 +1316,13 @@ def _ed_treatment_orders(
             continue  # not marketed in this country (Issue #2136)
         if rng.random() > tx.get("probability", 1.0):
             continue
-        _place(i, tx, lambda: rng.normal(ED_TREATMENT_ORDER_OFFSET_MEAN_MIN, ED_TREATMENT_ORDER_OFFSET_STD_MIN))
+        _place(
+            i,
+            tx,
+            lambda: rng.normal(
+                ed_values.treatment_order_offset_minutes.mean, ed_values.treatment_order_offset_minutes.sd
+            ),
+        )
     # Issue #4889: a group of ``at_least_one`` items (the analgesics of a painful
     # visit) always has a member. When the independent draws ordered none, one
     # is added: the first by weighted choice, then the others by weight when a
@@ -1342,7 +1347,9 @@ def _ed_treatment_orders(
 
         def _offset() -> float:
             return determinism.sha_normal(
-                salt + "|time", ED_TREATMENT_ORDER_OFFSET_MEAN_MIN, ED_TREATMENT_ORDER_OFFSET_STD_MIN
+                salt + "|time",
+                ed_values.treatment_order_offset_minutes.mean,
+                ed_values.treatment_order_offset_minutes.sd,
             )
 
         for k in sorted(range(len(members)), key=lambda k: (k != first, -weights[k], k)):

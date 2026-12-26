@@ -12,7 +12,7 @@ import pytest
 
 from clinosim.codes.drugs import drug_key
 from clinosim.modules.staff.engine import StaffRoster
-from clinosim.simulator.outpatient import OUTPATIENT_PRESCRIPTION_DURATION_DAYS
+from clinosim.simulator._parameters import load_outpatient_visit
 from clinosim.simulator.perinatal import simulate_delivery_encounter
 from clinosim.types.allergy import Allergy
 from clinosim.types.patient import HomeMedication, PatientProfile
@@ -48,7 +48,7 @@ def test_home_medications_continue_after_delivery() -> None:
     for med in _HOME:
         item = by_name[med.drug_name]
         assert (item["dose"], item["route"], item["frequency"]) == (med.dose, med.route, med.frequency)
-        assert item["duration_days"] == OUTPATIENT_PRESCRIPTION_DURATION_DAYS
+        assert item["duration_days"] == load_outpatient_visit().prescription_duration_days
     # the analgesics are still prescribed, once each
     assert {"Acetaminophen", "Ibuprofen"} <= set(by_name)
     assert len(items) == len({drug_key(i["drug_name"]) for i in items})

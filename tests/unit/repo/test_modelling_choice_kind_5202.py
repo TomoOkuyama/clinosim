@@ -39,7 +39,6 @@ _NOT_YET_MARKED = {
     "config/fhir_load.yaml",
     "modules/clinical_course/reference_data/course_time_scale.yaml",
     "modules/disease/reference_data/acute_mi.yaml",
-    "modules/drug_safety/reference_data/contraindications.yaml",
 }
 
 
