@@ -13,7 +13,7 @@ from clinosim.simulator import cli
 from clinosim.simulator import cli_simulate as delta_cli
 from clinosim.simulator.state.checkpoint import StateError
 from clinosim.simulator.state.engine_state import check_restorable
-from clinosim.simulator.state.ledger import LEDGER_FILE, read_ledger
+from clinosim.simulator.state.ledger import LEDGER_FILE, open_ledger
 
 FIRST_END = "2025-02-28"
 RESUME_END = "2025-03-31"
@@ -87,7 +87,8 @@ def test_resume_writes_delta_files(first_home: Path, home: Path, monkeypatch: py
     assert (out / "THIRD_PARTY_NOTICES.txt").is_file()
     assert (out / "simulator.log").is_file()
     n_delta = len(list((out / "cif" / "structural" / "patients").glob("*.json")))
-    assert 0 < n_delta < len(read_ledger(home / "state").records)
+    with open_ledger(home / "state") as ledger:
+        assert 0 < n_delta < len(ledger.record_digests())
     assert not list(home.glob("work-*"))
     assert LEDGER_FILE in _checkpoint(home)["files"]
     assert "delta: " in capsys.readouterr().out
@@ -122,7 +123,7 @@ def test_failed_delta_leaves_home_clean(home: Path, monkeypatch: pytest.MonkeyPa
     assert _checkpoint(home)["end"] == FIRST_END
     assert not list(home.glob("work-*"))
     out = home / "deltas" / RESUME_END
-    for part in ("cif", "csv", "fhir_r4", "catalog"):
+    for part in ("cif", "csv", "fhir_r4", "catalog", "summary"):
         assert not (out / part).exists()
     assert delta_cli.write_record_delta is real
     _main(monkeypatch, "--resume", str(home), "--end", RESUME_END)
@@ -172,7 +173,7 @@ def test_altered_ledger_is_refused_before_anything_is_written(home: Path) -> Non
 
 
 def _no_delta_parts(out: Path) -> None:
-    for part in ("cif", "csv", "fhir_r4", "catalog"):
+    for part in ("cif", "csv", "fhir_r4", "catalog", "summary"):
         assert not (out / part).exists()
 
 

@@ -73,7 +73,7 @@ def _first_start(record: dict[str, Any]) -> str:
     return min(starts) if starts else ""
 
 
-def _concept_rows(counts: dict[str, set[str]], system_uri: str, system_key: str, lang: str) -> list[dict[str, Any]]:
+def _concept_rows(counts: dict[str, set[int]], system_uri: str, system_key: str, lang: str) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = [
         {
             "code": code,
@@ -87,85 +87,117 @@ def _concept_rows(counts: dict[str, set[str]], system_uri: str, system_key: str,
     return rows
 
 
-def build_cohort_summary(
-    records: Iterable[dict[str, Any]],
+def patient_summaries(records: Iterable[dict[str, Any]], *, country: str) -> dict[str, dict[str, Any]]:
+    """What each patient adds to the cohort summary, by patient id, from the CIF record dicts ``records``.
+
+    A contribution is JSON-serialisable and holds nothing that depends on the period or the snapshot, so it stays
+    valid for as long as the patient's records do (:func:`combine_patient_summaries` applies those).
+    """
+    out: dict[str, dict[str, Any]] = {}
+    for record in records:
+        patient = record.get("patient") or {}
+        pid = str(patient.get("patient_id") or "")
+        if not pid:
+            continue
+        item = out.setdefault(
+            pid,
+            {
+                "latest_start": "",
+                "patient": None,
+                "principal": [],
+                "in_hospital_death": False,
+                "encounter_types": {},
+                "stays": 0,
+                "stay_deaths": 0,
+                "los_days": [],
+            },
+        )
+        chronic_codes = [
+            str(c.get("code") or "") for c in patient.get("chronic_conditions") or [] if isinstance(c, dict)
+        ]
+        start_key = _first_start(record)
+        if item["patient"] is None or start_key >= item["latest_start"]:
+            item["latest_start"] = start_key
+            item["patient"] = {
+                "sex": patient.get("sex"),
+                "date_of_birth": patient.get("date_of_birth"),
+                "age": patient.get("age"),
+                "date_of_death": patient.get("date_of_death"),
+                "chronic_codes": chronic_codes,
+            }
+        dx = record.get("clinical_diagnosis") or {}
+        for enc in record.get("encounters") or []:
+            etype = str(enc.get("encounter_type") or "unknown")
+            item["encounter_types"][etype] = item["encounter_types"].get(etype, 0) + 1
+            died = enc.get("discharge_disposition") == DEATH_DISPOSITION
+            if died:
+                item["in_hospital_death"] = True
+            if etype != INPATIENT_TYPE:
+                continue
+            item["stays"] += 1
+            item["stay_deaths"] += int(died)
+            adm, dis = (
+                parse_iso_datetime(enc.get("admission_datetime")),
+                parse_iso_datetime(enc.get("discharge_datetime")),
+            )
+            if adm and dis and dis >= adm:
+                item["los_days"].append((dis - adm).total_seconds() / 86400.0)
+            raw = dx.get("discharge_diagnosis_code") or dx.get("admission_diagnosis_code") or ""
+            if raw:
+                code = map_diagnosis_code(raw, country, sex=str(patient.get("sex") or ""), chronic_codes=chronic_codes)
+                if code not in item["principal"]:
+                    item["principal"].append(code)
+    return out
+
+
+def combine_patient_summaries(
+    contributions: Iterable[dict[str, Any]],
     *,
     country: str,
     period_start: str | None,
     period_end: str | None,
     snapshot_date: str | None,
 ) -> dict[str, Any]:
-    """Summary of the CIF record dicts ``records`` (see the module docstring)."""
+    """The cohort summary of the patients whose ``contributions`` (:func:`patient_summaries`) are given."""
     lang = lang_for(country)
     snapshot = _date_part(snapshot_date) or _date_part(period_end)
     start, end = _date_part(period_start), _date_part(period_end) or snapshot
     bands = list(load_demographics(country).get("age_distribution", {}))
     bands.sort(key=lambda b: parse_closed_age_band(b)[0])
 
-    patients: dict[str, dict[str, Any]] = {}  # patient_id -> patient of the latest record
-    latest_start: dict[str, str] = {}
-    principal: dict[str, set[str]] = {}
-    in_hospital_deaths: set[str] = set()
+    total = 0
+    by_sex: Counter[str] = Counter()
+    by_band: Counter[str] = Counter()
+    chronic: dict[str, set[int]] = {}
+    principal: dict[str, set[int]] = {}
+    deaths = 0
+    in_hospital_deaths = 0
     encounter_types: Counter[str] = Counter()
     stays = 0
     los_days: list[float] = []
     stay_deaths = 0
-
-    for record in records:
-        patient = record.get("patient") or {}
-        pid = str(patient.get("patient_id") or "")
-        if not pid:
-            continue
-        start_key = _first_start(record)
-        if pid not in patients or start_key >= latest_start[pid]:
-            latest_start[pid] = start_key
-            patients[pid] = patient
-        dx = record.get("clinical_diagnosis") or {}
-        for enc in record.get("encounters") or []:
-            etype = str(enc.get("encounter_type") or "unknown")
-            encounter_types[etype] += 1
-            died = enc.get("discharge_disposition") == DEATH_DISPOSITION
-            if died:
-                in_hospital_deaths.add(pid)
-            if etype != INPATIENT_TYPE:
-                continue
-            stays += 1
-            stay_deaths += died
-            adm, dis = (
-                parse_iso_datetime(enc.get("admission_datetime")),
-                parse_iso_datetime(enc.get("discharge_datetime")),
-            )
-            if adm and dis and dis >= adm:
-                los_days.append((dis - adm).total_seconds() / 86400.0)
-            raw = dx.get("discharge_diagnosis_code") or dx.get("admission_diagnosis_code") or ""
-            if raw:
-                code = map_diagnosis_code(
-                    raw,
-                    country,
-                    sex=str(patient.get("sex") or ""),
-                    chronic_codes=[
-                        str(c.get("code") or "") for c in patient.get("chronic_conditions") or [] if isinstance(c, dict)
-                    ],
-                )
-                principal.setdefault(code, set()).add(pid)
-
-    by_sex: Counter[str] = Counter()
-    by_band: Counter[str] = Counter()
-    chronic: dict[str, set[str]] = {}
-    deaths = 0
-    for pid, patient in patients.items():
+    for number, item in enumerate(contributions):
+        total += 1
+        patient = item["patient"]
         by_sex[str(patient.get("sex") or "unknown")] += 1
         age = _age_on(patient, snapshot)
         if age is not None and bands:
             by_band[find_age_band_or_last(bands, max(age, 0))] += 1
-        raw_codes = [str(c.get("code") or "") for c in patient.get("chronic_conditions") or [] if isinstance(c, dict)]
+        raw_codes = patient["chronic_codes"]
         for raw in raw_codes:
             if raw:
                 code = map_diagnosis_code(raw, country, sex=str(patient.get("sex") or ""), chronic_codes=raw_codes)
-                chronic.setdefault(code, set()).add(pid)
+                chronic.setdefault(code, set()).add(number)
         died_on = _date_part(patient.get("date_of_death"))
         if died_on and (not start or died_on >= start) and (not end or died_on <= end):
             deaths += 1
+        for code in item["principal"]:
+            principal.setdefault(code, set()).add(number)
+        in_hospital_deaths += bool(item["in_hospital_death"])
+        encounter_types.update(item["encounter_types"])
+        stays += item["stays"]
+        stay_deaths += item["stay_deaths"]
+        los_days.extend(item["los_days"])
 
     dx_key = system_key_for("diagnosis", country)
     dx_uri = get_system_uri(dx_key)
@@ -181,10 +213,10 @@ def build_cohort_summary(
         "period": {"start": start or None, "end": end or None},
         "snapshot_date": snapshot or None,
         "patients": {
-            "total": len(patients),
+            "total": total,
             "by_sex": dict(sorted(by_sex.items())),
             "by_age_band": [{"band": b, "patients": by_band.get(b, 0)} for b in bands],
-            "deaths": {"total": deaths, "in_hospital": len(in_hospital_deaths)},
+            "deaths": {"total": deaths, "in_hospital": in_hospital_deaths},
         },
         "conditions": {
             "chronic": _concept_rows(chronic, dx_uri, dx_key, lang),
@@ -203,6 +235,24 @@ def build_cohort_summary(
     }
 
 
+def build_cohort_summary(
+    records: Iterable[dict[str, Any]],
+    *,
+    country: str,
+    period_start: str | None,
+    period_end: str | None,
+    snapshot_date: str | None,
+) -> dict[str, Any]:
+    """Summary of the CIF record dicts ``records`` (see the module docstring)."""
+    return combine_patient_summaries(
+        patient_summaries(records, country=country).values(),
+        country=country,
+        period_start=period_start,
+        period_end=period_end,
+        snapshot_date=snapshot_date,
+    )
+
+
 def summary_path_for(cif_dir: str) -> str:
     """``summary/cohort-summary.json`` next to the ``cif/`` directory."""
     return os.path.join(os.path.dirname(os.path.abspath(cif_dir)), SUMMARY_DIRNAME, SUMMARY_FILENAME)
@@ -214,16 +264,23 @@ def _iter_cif_records(cif_dir: str) -> Iterable[dict[str, Any]]:
             yield json.load(f)
 
 
-def write_cohort_summary(cif_dir: str) -> str:
+def write_cohort_summary(cif_dir: str, contributions: Iterable[dict[str, Any]] | None = None) -> str:
     """Write ``summary/cohort-summary.json`` for the CIF in ``cif_dir`` and point
     ``cif/metadata.json`` at it (``cohort_summary``, relative to the dataset
-    root). Returns the summary path."""
+    root). Returns the summary path.
+
+    With ``contributions`` (:func:`patient_summaries` of the whole cohort) they are summarised instead of the records
+    in ``cif_dir``, which then may hold only some of the patients.
+    """
     meta_path = os.path.join(cif_dir, "metadata.json")
     with open(meta_path, encoding="utf-8") as f:
         meta = json.load(f)
-    summary = build_cohort_summary(
-        _iter_cif_records(cif_dir),
-        country=str(meta.get("country") or ""),
+    country = str(meta.get("country") or "")
+    if contributions is None:
+        contributions = patient_summaries(_iter_cif_records(cif_dir), country=country).values()
+    summary = combine_patient_summaries(
+        contributions,
+        country=country,
         period_start=meta.get("simulation_period_start"),
         period_end=meta.get("simulation_period_end"),
         snapshot_date=meta.get("snapshot_date"),

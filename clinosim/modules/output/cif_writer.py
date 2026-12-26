@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import time
+from collections.abc import Collection
 from dataclasses import asdict, is_dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -186,7 +187,7 @@ def cif_record_dict(record: Any) -> dict[str, Any]:
     return record_dict
 
 
-def write_cif(dataset: CIFDataset, output_dir: str) -> None:
+def write_cif(dataset: CIFDataset, output_dir: str, patients: Collection[str] | None = None) -> None:
     """Write structural CIF to JSON files. Narrative content is stripped
     from documents[] — Stage 2 TemplateNarrativePass writes narrative
     separately to cif/narratives/<version>/documents/ (AD-65).
@@ -197,6 +198,9 @@ def write_cif(dataset: CIFDataset, output_dir: str) -> None:
         without waiting for the next print in the caller.
       - ``cif_written`` summary line carries ``patients``, ``bytes_out``,
         ``elapsed_s`` so profile tooling can bucket the write phase.
+
+    With ``patients`` only the record files of those patients are written; ``metadata.json`` and ``hospital.json``
+    are those of ``dataset``.
     """
     t0 = time.perf_counter()
     sim_log.info(
@@ -229,6 +233,8 @@ def write_cif(dataset: CIFDataset, output_dir: str) -> None:
     bytes_out = 0
     for idx, patient_record in enumerate(dataset.patients):
         patient_id = patient_record.patient.patient_id
+        if patients is not None and patient_id not in patients:
+            continue
         enc_id = patient_record.encounters[0].encounter_id if patient_record.encounters else f"{patient_id}-{idx:04d}"
         record_dict = cif_record_dict(patient_record)
         # Issue #1759: pass the record's own first-encounter admission

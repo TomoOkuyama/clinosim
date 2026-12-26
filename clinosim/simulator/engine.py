@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import calendar
 import dataclasses
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -433,16 +433,22 @@ def simulate_forward(
     )
 
 
-def finish_run(forward: ForwardResult) -> CIFDataset:
+def finish_run(forward: ForwardResult, patients: Collection[str] | None = None) -> CIFDataset:
     """Finish a forward run: death-date sync, onset reconciliation, post-records enrichers, metadata.
 
     It mutates the records and their shared profiles in place (the view at the end date), so calling it twice on the
     same ``ForwardResult`` is not supported; a resume step must deep-copy first.
+
+    With ``patients`` only those patients' records are finished and returned, each exactly as a full finish gives it:
+    every pass reads one patient's records at a time, so a subset always holds all the records of its patients. The
+    dataset's totals then count the subset.
     """
     config = forward.config
     ctx = forward.ctx
     population = ctx.population
     patient_records = ctx.patient_records
+    if patients is not None:
+        patient_records = [r for r in patient_records if r.patient.patient_id in patients]
     roster = forward.roster
     hospital_ops = forward.hospital_ops
     hospital_scale = forward.hospital_scale

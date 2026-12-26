@@ -16,7 +16,7 @@ import os
 import re
 import tempfile
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from datetime import date, datetime
 from typing import Any
 
@@ -166,6 +166,8 @@ def convert_cif_to_fhir(
     output_dir: str,
     country: str,
     narrative_version: str = "current",
+    patients: Collection[str] | None = None,
+    on_resource: Callable[[str, str, str], None] | None = None,
 ) -> None:
     """Read CIF structural data and write FHIR R4 Bulk Data Export NDJSON files.
 
@@ -186,6 +188,11 @@ def convert_cif_to_fhir(
         narrative_version: narrative layer to merge in — "current" (default,
             resolved via cif/narratives/current_version.txt, falling back to
             "template") or an explicit version_id.
+        patients: export these patients only (their resources are those of a
+            full export, plus the facility, staff and payer resources their
+            records refer to); None exports everyone.
+        on_resource: called once per written resource with (resourceType, id,
+            patient id of the record that emitted it; "" for the facility).
     """
     os.makedirs(output_dir, exist_ok=True)
 
@@ -196,7 +203,7 @@ def convert_cif_to_fhir(
 
     reset_practitioner_cache()
 
-    reader = CIFReader(cif_dir, narrative_version=narrative_version)
+    reader = CIFReader(cif_dir, narrative_version=narrative_version, patients=patients)
 
     # Load hospital data (Practitioner roster + Organization/Location config)
     roster_map: dict[str, dict] = {}
@@ -237,6 +244,8 @@ def convert_cif_to_fhir(
     used_codes = UsedCodesCatalog()  # Issue #3762: codes of the emitted resources
     with_narrative = country.upper() in narrative_countries()  # Issue #4836: dom-6
 
+    owner = ""  # the patient whose record is being exported
+
     def write(resource: dict) -> None:
         rt = resource.get("resourceType", "")
         if not rt:
@@ -258,6 +267,8 @@ def convert_cif_to_fhir(
             if rid in ids:
                 return
             ids.add(rid)
+            if on_resource is not None:
+                on_resource(rt, rid, owner)
         used_codes.observe(resource)
         if with_narrative:
             add_generated_narrative(resource)
@@ -337,6 +348,7 @@ def convert_cif_to_fhir(
         )
         for record in reader.iter_patients():
             n_patients += 1
+            owner = str((record.get("patient") or {}).get("patient_id", ""))
             bundle = _build_bundle(
                 record,
                 country,

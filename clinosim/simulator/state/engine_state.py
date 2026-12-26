@@ -38,9 +38,7 @@ from clinosim.simulator.state.checkpoint import (
 from clinosim.simulator.state.ledger import (
     LEDGER_FILE,
     NO_LEDGER_MESSAGE,
-    Ledger,
     check_ledger_readable,
-    write_ledger,
 )
 from clinosim.simulator.state.resume import check_terminology
 from clinosim.simulator.state.store import capture_state, load_state, save_state
@@ -127,12 +125,11 @@ def check_restorable(directory: Path, *, hospital_config_path: str | None = None
     return checkpoint
 
 
-def add_ledger_to_state(state_dir: Path, ledger: Ledger) -> None:
-    """Write ``ledger`` into the state directory and record its hash in ``checkpoint.json``.
+def add_ledger_to_state(state_dir: Path) -> None:
+    """Record the hash of the ledger the run wrote into the state directory in ``checkpoint.json``.
 
     The checkpoint's file list then covers the ledger, so ``verify_files`` checks it like every other state file.
     """
-    write_ledger(ledger, state_dir)
     checkpoint = read_checkpoint(state_dir)
     checkpoint.files[LEDGER_FILE] = file_sha256(state_dir / LEDGER_FILE)
     write_checkpoint(checkpoint, state_dir)

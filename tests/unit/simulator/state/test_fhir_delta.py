@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from clinosim.simulator.state.delta import write_catalog_from_delta, write_fhir_delta
-from clinosim.simulator.state.ledger import fhir_ledger, resource_hash
+from clinosim.simulator.state.ledger import create_ledger, open_ledger, resource_hash
 
 
 def _write_full(directory: Path, resources: list[dict]) -> None:
@@ -27,6 +27,23 @@ def _write_full(directory: Path, resources: list[dict]) -> None:
     (directory / "_generator_metadata.json").write_text(json.dumps({"v": 1}))
 
 
+def _previous(directory: Path, digests: dict[tuple[str, str], bytes]) -> Path:
+    """A ledger directory holding ``digests`` by ``(type, id)``."""
+    directory.mkdir(parents=True)
+    with create_ledger(directory) as ledger:
+        for (rtype, rid), digest in digests.items():
+            ledger.set_resource_digest(rtype, rid, digest)
+    return directory
+
+
+def _delta(full: Path, digests: dict[tuple[str, str], bytes], out: Path, *, base_end: str = "a", end: str = "b"):
+    """Write the delta of ``full`` against ``digests``; returns the run's ledger directory and the counts."""
+    scratch = full.parent / f"ledgers-{out.name}"
+    previous = _previous(scratch / "previous", digests)
+    run = _previous(scratch / "run", {})
+    return run, write_fhir_delta(full, previous, run, out, base_end=base_end, end=end)
+
+
 P1 = {"resourceType": "Patient", "id": "p1", "gender": "male"}
 P2 = {"resourceType": "Patient", "id": "p2", "gender": "female"}
 P2_NEW = {"resourceType": "Patient", "id": "p2", "gender": "other"}
@@ -41,10 +58,10 @@ def test_fhir_delta_new_changed_deleted(tmp_path: Path):
         ("Patient", "p1"): resource_hash(P1),
         ("Patient", "p2"): resource_hash(P2),
         ("Encounter", "e1"): resource_hash(E1),
-        ("Encounter", "e0"): "gone",
+        ("Encounter", "e0"): b"gone",
     }
     out = tmp_path / "out"
-    ledger, counts = write_fhir_delta(full, previous, out, base_end="2026-01-01", end="2026-02-01")
+    run, counts = _delta(full, previous, out, base_end="2026-01-01", end="2026-02-01")
     assert (counts.new, counts.changed, counts.deleted) == (1, 1, 1)
     lines = [json.loads(x) for x in (out / "Patient.ndjson").read_text().splitlines()]
     assert lines == [P2_NEW, P3]
@@ -63,14 +80,17 @@ def test_fhir_delta_new_changed_deleted(tmp_path: Path):
         "deleted": 1,
     }
     assert (out / "_generator_metadata.json").read_text() == '{"v": 1}'
-    assert ledger == fhir_ledger(full)
+    with open_ledger(run) as ledger:
+        assert {(t, i): h for t, i, _, h in ledger.fhir_rows()} == {
+            (r["resourceType"], r["id"]): resource_hash(r) for r in (P1, P2_NEW, P3, E1)
+        }
 
 
 def test_no_deletions_writes_no_deleted_file(tmp_path: Path):
     full = tmp_path / "full"
     _write_full(full, [P1])
     out = tmp_path / "out"
-    _, counts = write_fhir_delta(full, {("Patient", "p1"): resource_hash(P1)}, out, base_end="a", end="b")
+    _, counts = _delta(full, {("Patient", "p1"): resource_hash(P1)}, out)
     assert (counts.new, counts.changed, counts.deleted) == (0, 0, 0)
     assert not (out / "_deleted.ndjson").exists()
     assert json.loads((out / "manifest.json").read_text())["output"] == []
@@ -88,7 +108,7 @@ def test_catalog_from_delta_only_counts_delta_resources(tmp_path: Path):
     fhir_old, fhir_new = cond("c1", "111"), cond("c2", "222")
     _write_full(full, [fhir_old, fhir_new])
     out = tmp_path / "run" / "fhir_r4"
-    write_fhir_delta(full, {("Condition", "c1"): resource_hash(fhir_old)}, out, base_end="a", end="b")
+    _delta(full, {("Condition", "c1"): resource_hash(fhir_old)}, out)
     write_catalog_from_delta(out)
     text = (tmp_path / "run" / "catalog" / "codes-used.ndjson").read_text()
     codes = {json.loads(x)["code"] for x in text.splitlines()}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import os
+from collections.abc import Collection
 
 from clinosim.age_bands import age_on_or_stored
 from clinosim.codes import display, get_system_uri, lookup, system_key_for
@@ -30,6 +31,7 @@ def convert_cif_to_csv(
     output_dir: str,
     country: str,
     narrative_version: str = "current",
+    patients: Collection[str] | None = None,
 ) -> None:
     """Read CIF structural data and write flat CSV files.
 
@@ -40,10 +42,12 @@ def convert_cif_to_csv(
     though the CSV tables emitted here do not currently include narrative
     content — a future documents.csv export would otherwise need a second,
     inconsistent load path.
+
+    With ``patients`` the tables hold the rows of those patients' records only.
     """
     os.makedirs(output_dir, exist_ok=True)
 
-    reader = CIFReader(cif_dir, narrative_version=narrative_version)
+    reader = CIFReader(cif_dir, narrative_version=narrative_version, patients=patients)
 
     patients_rows: list[dict] = []
     encounters_rows: list[dict] = []

@@ -11,6 +11,7 @@ clinosim.locale (AD-17 / AD-25).
 
 from __future__ import annotations
 
+from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
 from typing import Protocol, runtime_checkable
 
@@ -19,10 +20,13 @@ from typing import Protocol, runtime_checkable
 class OutputContext:
     """Shared, format-agnostic context passed to every adapter.
 
-    Public API (``clinosim.api.OutputContext``). An adapter may read all three fields:
+    Public API (``clinosim.api.OutputContext``). An adapter may read all fields:
     ``country`` (pass it through to the converter), ``narrative_version`` (the narrative
-    layer to merge, ``"current"`` by default) and ``options`` (format-specific extras;
-    unknown keys are to be ignored). New fields are added with defaults only.
+    layer to merge, ``"current"`` by default), ``options`` (format-specific extras;
+    unknown keys are to be ignored), ``patients`` (export these patients only; ``None``:
+    everyone) and ``on_resource`` (an adapter that writes resources with ids calls it with
+    ``(type, id, patient id)`` for each, the patient id being ``""`` for a resource of no
+    patient). New fields are added with defaults only.
     """
 
     country: str = "US"
@@ -33,6 +37,8 @@ class OutputContext:
     narrative_version: str = "current"
     # format-specific extras (forward-compatible)
     options: dict[str, object] = field(default_factory=dict)
+    patients: Collection[str] | None = None
+    on_resource: Callable[[str, str, str], None] | None = None
 
 
 @runtime_checkable

@@ -21,6 +21,7 @@ import os
 import re
 import threading
 from abc import ABC, abstractmethod
+from collections.abc import Collection
 from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
@@ -235,8 +236,13 @@ class NarrativePass(ABC):
         generator: NarrativeGenerator,
         patient_filter: str | None = None,
         concurrency: int = 1,
+        patients: Collection[str] | None = None,
     ):
         self.cif_dir = cif_dir
+        # With a set of patient ids, only their records are narrated; their documents are those of a full pass.
+        self.patients = None if patients is None else frozenset(patients)
+        # What each narrated patient adds to the manifest's totals, filled by ``run``.
+        self.patient_counts: dict[str, dict[str, Any]] = {}
         self.version_id = version_id
         self.country = country
         self.tasks_filter = set(tasks) if tasks else None
@@ -312,6 +318,8 @@ class NarrativePass(ABC):
         patient_files = sorted(f for f in os.listdir(structural_dir) if f.endswith(".json"))
         if self._patient_filter_re is not None:
             patient_files = self._apply_patient_filter(structural_dir, patient_files)
+        if self.patients is not None:
+            patient_files = [f for f in patient_files if self._patient_of(structural_dir, f) in self.patients]
 
         # Work plan: PATIENT-FIRST dispatch (perf fix 2026-10-17).
         #
@@ -465,6 +473,7 @@ class NarrativePass(ABC):
                     )
                     results.append(
                         {
+                            "patient_id": str((patient_dict.get("patient") or {}).get("patient_id") or ""),
                             "spec_key": spec.type_key,
                             "language": language,
                             "encounter_id": encounter_id,
@@ -560,6 +569,7 @@ class NarrativePass(ABC):
                 doc_counts[r["spec_key"]] = doc_counts.get(r["spec_key"], 0) + 1
                 languages_used.add(r["language"])
                 encounters_touched.add(r["encounter_id"])
+                self._count_document(r)
 
         manifest = NarrativeVersionManifest(
             version_id=self.version_id,
@@ -579,6 +589,20 @@ class NarrativePass(ABC):
         with open(manifest_path, "w", encoding="utf-8") as f:
             json.dump(asdict(manifest), f, indent=2, ensure_ascii=False)
         return manifest
+
+    def _patient_of(self, structural_dir: str, filename: str) -> str:
+        """The patient id of the record file ``filename``."""
+        with open(os.path.join(structural_dir, filename), encoding="utf-8") as f:
+            return str((json.load(f).get("patient") or {}).get("patient_id") or "")
+
+    def _count_document(self, result: dict[str, Any]) -> None:
+        """Add one written document to its patient's share of the manifest totals."""
+        own = self.patient_counts.setdefault(
+            result["patient_id"], {"documents": {}, "languages": set(), "encounters": set()}
+        )
+        own["documents"][result["spec_key"]] = own["documents"].get(result["spec_key"], 0) + 1
+        own["languages"].add(result["language"])
+        own["encounters"].add(result["encounter_id"])
 
     def _apply_patient_filter(self, structural_dir: str, patient_files: list[str]) -> list[str]:
         """Keep files whose stem OR patient_id matches ``patient_filter``.
@@ -1193,6 +1217,7 @@ class TemplateNarrativePass(NarrativePass):
         generator: NarrativeGenerator | None = None,
         patient_filter: str | None = None,
         concurrency: int = 1,
+        patients: Collection[str] | None = None,
     ):
         # F-5 adv-1: `self._rng` was allocated here from rng_seed but never
         # consumed — TemplateNarrativeGenerator is deterministic given the
@@ -1208,6 +1233,7 @@ class TemplateNarrativePass(NarrativePass):
             generator=generator if generator is not None else TemplateNarrativeGenerator(),
             patient_filter=patient_filter,
             concurrency=concurrency,
+            patients=patients,
         )
 
     def _generator_name(self) -> str:

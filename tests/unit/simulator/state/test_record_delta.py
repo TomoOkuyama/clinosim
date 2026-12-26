@@ -15,6 +15,7 @@ from clinosim.simulator.state.delta import (
     write_fhir_delta,
     write_record_delta,
 )
+from clinosim.simulator.state.ledger import create_ledger
 
 VERSION = "template"
 
@@ -57,6 +58,23 @@ def _write_full(
                 w.writerows(rows)
 
 
+def _ledger(directory: Path, digests: dict[str, tuple[str, bytes]]) -> Path:
+    """A ledger directory holding the record ``digests``."""
+    directory.mkdir(parents=True)
+    with create_ledger(directory) as ledger:
+        for key, (patient, digest) in digests.items():
+            ledger.set_record(key, patient, digest)
+    return directory
+
+
+def _delta(full: Path, previous: dict[str, tuple[str, bytes]], out: Path, formats: list[str]):
+    """Write the record delta of ``full`` against ``previous``; returns the counts."""
+    scratch = out.parent / f"ledgers-{out.name}"
+    before = _ledger(scratch / "previous", previous)
+    run = _ledger(scratch / "run", {})
+    return write_record_delta(full, before, run, out, formats=formats)
+
+
 def _rows(path: Path) -> list[dict]:
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -82,7 +100,8 @@ def test_record_delta_new_changed_deleted(tmp_path: Path):
         narratives={"E4/doc.json": "{}"},
     )
     out = tmp_path / "out"
-    ledger, counts = write_record_delta(new, previous, out, formats=["cif"])
+    counts = _delta(new, previous, out, ["cif"])
+    ledger = record_hashes(new, ["cif"])
     assert (counts.new, counts.changed, counts.deleted) == (1, 1, 1)
     assert sorted(ledger) == ["a", "b", "d"]
     assert sorted(p.name for p in (out / "cif" / "structural" / "patients").iterdir()) == ["b.json", "d.json"]
@@ -96,7 +115,7 @@ def test_record_delta_new_changed_deleted(tmp_path: Path):
     assert not (out / "csv").exists()
     # unchanged full dir: empty delta, no deleted file
     out2 = tmp_path / "out2"
-    _, counts2 = write_record_delta(new, ledger, out2, formats=["cif"])
+    counts2 = _delta(new, ledger, out2, ["cif"])
     assert (counts2.new, counts2.changed, counts2.deleted) == (0, 0, 0)
     assert not (out2 / "cif" / "structural" / "_deleted_records.txt").exists()
     assert list((out2 / "cif" / "structural" / "patients").iterdir()) == []
@@ -109,7 +128,7 @@ def test_narrative_only_change_marks_record_changed(tmp_path: Path):
     previous = record_hashes(old, ["cif"])
     new = tmp_path / "new"
     _write_full(new, rec, narratives={"E1/d.json": "two"})
-    _, counts = write_record_delta(new, previous, tmp_path / "out", formats=["cif"])
+    counts = _delta(new, previous, tmp_path / "out", ["cif"])
     assert (counts.new, counts.changed, counts.deleted) == (0, 1, 0)
     assert (tmp_path / "out/cif/narratives" / VERSION / "documents/E1/d.json").read_text() == "two"
 
@@ -122,7 +141,7 @@ def test_record_narratives_include_companion_encounters(tmp_path: Path):
         narratives={"ENC-A/x.json": "x", "ENC-VAX-B/y.json": "y", "ENC-OTHER/z.json": "z"},
     )
     out = tmp_path / "out"
-    write_record_delta(full, {}, out, formats=["cif"])
+    _delta(full, {}, out, ["cif"])
     docs = out / "cif" / "narratives" / VERSION / "documents"
     assert sorted(p.name for p in docs.iterdir()) == ["ENC-A", "ENC-VAX-B"]
 
@@ -148,7 +167,7 @@ def test_family_history_rows_move_with_first_record(tmp_path: Path):
     }
     _write_full(new, {"p-r1": _cif_file("p-r1", ["E1"]), "p-r2": _cif_file("p-r2", ["E2"])}, csv_tables=new_rows)
     out = tmp_path / "out"
-    _, counts = write_record_delta(new, previous, out, formats=["cif", "csv"])
+    counts = _delta(new, previous, out, ["cif", "csv"])
     assert (counts.new, counts.changed, counts.deleted) == (1, 1, 0)
     replaced = {r["record_id"] for r in _rows(out / "csv" / "_replaced_records.csv")}
     assert replaced == {"p-r2"}
@@ -165,7 +184,7 @@ def test_csv_delta_skipped_without_csv_format(tmp_path: Path):
         full, {"a": _cif_file("a", ["E1"])}, csv_tables={"lab": [{"record_id": "a", "patient_id": "P", "value": "1"}]}
     )
     out = tmp_path / "out"
-    write_record_delta(full, {}, out, formats=["cif"])
+    _delta(full, {}, out, ["cif"])
     assert not (out / "csv").exists()
 
 
@@ -181,23 +200,23 @@ def test_record_delta_refuses_used_or_aliased_out_dir(tmp_path: Path):
     full = tmp_path / "full"
     _write_full(full, {"a": _cif_file("a", ["E1"])}, csv_tables={"lab": []})
     with pytest.raises(ValueError):
-        write_record_delta(full, {}, full, formats=["cif"])
+        write_record_delta(full, tmp_path, tmp_path, full, formats=["cif"])
     with pytest.raises(ValueError):
-        write_record_delta(full, {}, tmp_path / "sub" / ".." / "full", formats=["cif"])
+        _delta(full, {}, tmp_path / "sub" / ".." / "full", ["cif"])
     used = tmp_path / "used"
     (used / "cif").mkdir(parents=True)
     (used / "cif" / "x").write_text("x")
     with pytest.raises(ValueError):
-        write_record_delta(full, {}, used, formats=["cif"])
+        _delta(full, {}, used, ["cif"])
     used2 = tmp_path / "used2"
     (used2 / "csv").mkdir(parents=True)
     (used2 / "csv" / "x.csv").write_text("x")
     with pytest.raises(ValueError):
-        write_record_delta(full, {}, used2, formats=["cif", "csv"])
+        _delta(full, {}, used2, ["cif", "csv"])
     # an empty cif/ directory is fine
     ok = tmp_path / "ok"
     (ok / "cif").mkdir(parents=True)
-    write_record_delta(full, {}, ok, formats=["cif"])
+    _delta(full, {}, ok, ["cif"])
 
 
 def test_fhir_delta_refuses_used_or_aliased_out_dir(tmp_path: Path):
@@ -205,15 +224,16 @@ def test_fhir_delta_refuses_used_or_aliased_out_dir(tmp_path: Path):
     full.mkdir()
     (full / "manifest.json").write_text(json.dumps({"output": []}))
     with pytest.raises(ValueError):
-        write_fhir_delta(full, {}, full, base_end="a", end="b")
+        write_fhir_delta(full, full, full, full, base_end="a", end="b")
     used = tmp_path / "used"
     used.mkdir()
     (used / "x").write_text("x")
     with pytest.raises(ValueError):
-        write_fhir_delta(full, {}, used, base_end="a", end="b")
+        write_fhir_delta(full, full, full, used, base_end="a", end="b")
     empty = tmp_path / "empty"
     empty.mkdir()
-    write_fhir_delta(full, {}, empty, base_end="a", end="b")
+    ledgers = _ledger(tmp_path / "ledgers", {})
+    write_fhir_delta(full, ledgers, _ledger(tmp_path / "run", {}), empty, base_end="a", end="b")
 
 
 def test_ragged_csv_row_is_refused_naming_the_table(tmp_path: Path):
@@ -235,6 +255,6 @@ def test_record_delta_accepts_an_existing_empty_patients_dir(tmp_path: Path):
     full, out = tmp_path / "full", tmp_path / "out"
     _write_full(full, {"R1": _cif_file("R1", ["E1"])})
     (out / "cif" / "structural" / "patients").mkdir(parents=True)
-    _, counts = write_record_delta(full, {}, out, formats=["cif"])
+    counts = _delta(full, {}, out, ["cif"])
     assert counts.new == 1
     assert (out / "cif" / "structural" / "patients" / "R1.json").is_file()

@@ -8,6 +8,7 @@ import os
 import shutil
 import sys
 import tempfile
+from collections.abc import Callable, Collection
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -25,8 +26,10 @@ from clinosim.simulator.cli_common import (
 from clinosim.simulator.engine import run_beta, run_resume
 from clinosim.simulator.state.checkpoint import StateError, read_checkpoint
 from clinosim.simulator.state.delta import (
+    add_contributions,
     ledger_from_output,
     write_catalog_from_delta,
+    write_cohort_totals,
     write_fhir_delta,
     write_record_delta,
 )
@@ -40,7 +43,7 @@ from clinosim.simulator.state.home import (
     prepare_fresh,
     prepare_resume,
 )
-from clinosim.simulator.state.ledger import Ledger, read_ledger
+from clinosim.simulator.state.ledger import create_ledger, merge_ledger
 from clinosim.simulator.state.resume import ResumeSettings, resolve_resume
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.output import CIFDataset
@@ -287,10 +290,13 @@ def _write_outputs(
     seed: int,
     config: SimulatorConfig | None,
     decision_arg: str | None,
-) -> None:
+    on_resource: Callable[[str, str, str], None] | None = None,
+) -> dict[str, dict[str, Any]]:
     """Write the CIF, the cohort summary, the template narratives and the format exports of a finished run.
 
     ``config`` (a fresh run's) also gets the F4 cache manifest; a resume passes ``None`` and writes none.
+    ``on_resource`` is told which patient each exported resource belongs to. Returns the narrative pass's
+    per-patient counts.
     """
     if decision_arg is not None:
         from clinosim import decision_log
@@ -330,7 +336,8 @@ def _write_outputs(
 
     # Format exports via the adapter registry (AD-58). Add a format = register an adapter.
     # DocumentReference resources are emitted from record.documents (Stage 1 enricher).
-    _run_exports(formats, cif_dir, output, country)
+    _run_exports(formats, cif_dir, output, country, on_resource=on_resource)
+    return _narrative_pass.patient_counts
 
 
 def run(args: Any, parser: argparse.ArgumentParser) -> None:
@@ -420,17 +427,23 @@ def _run_fresh(args: Any, parser: argparse.ArgumentParser, home: DatasetHome | N
     dataset = run_beta(
         config, hospital_config_path=hospital_ops, cache_dir=cache_dir_arg, on_forward_done=on_forward_done
     )
-    _write_outputs(
-        dataset,
-        output=args.output,
-        formats=args.format,
-        country=args.country,
-        seed=args.seed,
-        config=config,
-        decision_arg=decision_arg,
-    )
-    if home is not None:
-        add_ledger_to_state(home.new_state_dir, ledger_from_output(Path(args.output), args.format))
+    outputs: dict[str, Any] = {
+        "output": args.output,
+        "formats": args.format,
+        "country": args.country,
+        "seed": args.seed,
+        "config": config,
+        "decision_arg": decision_arg,
+    }
+    if home is None:
+        _write_outputs(dataset, **outputs)
+    else:
+        with create_ledger(home.new_state_dir) as ledger:
+            narrative = _write_outputs(dataset, **outputs, on_resource=ledger.own_resource)
+        ledger_from_output(Path(args.output), args.format, home.new_state_dir)
+        patients = [r.patient.patient_id for r in dataset.patients]
+        add_contributions(Path(args.output), home.new_state_dir, patients, narrative)
+        add_ledger_to_state(home.new_state_dir)
         commit_state(home)  # only now, with every output written, does the new state replace the old
         print(f"  State saved: {home.state_dir}")
     _print_summary(dataset, args.output)
@@ -459,7 +472,7 @@ def _resolve_resume_settings(args: Any, parser: argparse.ArgumentParser, home: D
         parser.error(str(e))
 
 
-DELTA_PARTS = ("cif", "csv", "fhir_r4", "catalog")
+DELTA_PARTS = ("cif", "csv", "fhir_r4", "catalog", "summary")
 DELTA_FORMATS = ("cif", "csv", "fhir-r4")  # the formats a delta can be written for
 
 
@@ -528,7 +541,43 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
         parser.error(str(e))
     work = Path(tempfile.mkdtemp(prefix=WORK_PREFIX, dir=home.root))
     try:
-        _write_outputs(
+        export_delta(
+            dataset,
+            settings,
+            previous=home.state_dir,
+            new_state=new_state_dir,
+            work=work,
+            output=Path(args.output),
+            decision_arg=decision_arg,
+            commit=lambda: commit_state(home),  # the new state replaces the old only once every output is written
+        )
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    print(f"  State saved: {home.state_dir}")
+    _print_summary(dataset, args.output, whole_dataset=True)
+
+
+def export_delta(
+    dataset: CIFDataset,
+    settings: ResumeSettings,
+    *,
+    previous: Path,
+    new_state: Path,
+    work: Path,
+    output: Path,
+    decision_arg: str | None = None,
+    patients: Collection[str] | None = None,
+    commit: Callable[[], None] | None = None,
+) -> None:
+    """Export a finished resume and write what differs from the run before into ``output``.
+
+    ``dataset`` holds the records of ``patients`` (everyone when ``None``), as ``finish_run`` returns them. The full
+    output of those patients is built in the empty directory ``work`` and compared with the ledger in ``previous``; the
+    ledger of this run is written into ``new_state``, which already holds the saved state. ``commit`` runs after the
+    delta has arrived in ``output``; if it fails the delta is taken back.
+    """
+    with create_ledger(work) as ledger:
+        narrative = _write_outputs(
             dataset,
             output=str(work),
             formats=settings.formats,
@@ -536,21 +585,23 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
             seed=settings.seed,
             config=None,
             decision_arg=decision_arg,
+            on_resource=ledger.own_resource,
         )
-        staging = work / "delta"
-        ledger = _write_delta(home, work, staging, settings)
-        add_ledger_to_state(home.new_state_dir, ledger)
-        moved: list[Path] = []
-        try:
-            _move_delta(staging, Path(args.output), moved)  # only now, with every writer done, does the delta arrive
-            commit_state(home)  # only now, with every output written, does the new state replace the old
-        except BaseException:
-            _remove_moved(moved)  # a retry must find the output free
-            raise
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
-    print(f"  State saved: {home.state_dir}")
-    _print_summary(dataset, args.output, whole_dataset=True)
+    add_contributions(work, work, [r.patient.patient_id for r in dataset.patients], narrative)
+    staging = work / "delta"
+    _write_delta(previous, work, staging, settings, patients)
+    merge_ledger(previous, work, new_state, patients)
+    if patients is not None:  # the delta's own totals cover the exported patients only
+        write_cohort_totals(staging, new_state)
+    add_ledger_to_state(new_state)
+    moved: list[Path] = []
+    try:
+        _move_delta(staging, output, moved)  # only now, with every writer done, does the delta arrive
+        if commit is not None:
+            commit()
+    except BaseException:
+        _remove_moved(moved)  # a retry must find the output free
+        raise
 
 
 def _remove_moved(moved: list[Path]) -> None:
@@ -579,17 +630,29 @@ def _move_delta(staging: Path, output: Path, moved: list[Path]) -> None:
         shutil.move(str(source), str(target))
 
 
-def _write_delta(home: DatasetHome, full: Path, output: Path, settings: ResumeSettings) -> Ledger:
-    """Write what differs from the saved run into ``output``; returns the ledger of the full output in ``full``."""
-    previous = read_ledger(home.state_dir)
+def _write_delta(
+    previous: Path, full: Path, output: Path, settings: ResumeSettings, patients: Collection[str] | None
+) -> None:
+    """Write what differs from the run of the ledger in ``previous`` into ``output``, from the full export in ``full``.
+
+    ``full`` also holds this run's ledger, which receives the digests.
+    """
     base_end, end = settings.saved_end.isoformat(), settings.end.isoformat()
-    fhir: dict[tuple[str, str], str] = {}
     n_new = n_changed = n_deleted = 0
     if "fhir-r4" in settings.formats:
-        fhir, counts = write_fhir_delta(full / "fhir_r4", previous.fhir, output / "fhir_r4", base_end=base_end, end=end)
+        counts = write_fhir_delta(
+            full / "fhir_r4",
+            previous,
+            full,
+            output / "fhir_r4",
+            base_end=base_end,
+            end=end,
+            patients=patients,
+        )
         write_catalog_from_delta(output / "fhir_r4")
         n_new, n_changed, n_deleted = counts.new, counts.changed, counts.deleted
-    records, record_counts = write_record_delta(full, previous.records, output, formats=settings.formats)
+    record_counts = write_record_delta(full, previous, full, output, formats=settings.formats, patients=patients)
+    shutil.copytree(full / "summary", output / "summary")
     notice = full / NOTICE_FILENAME
     if notice.is_file():
         shutil.copyfile(notice, output / NOTICE_FILENAME)
@@ -597,4 +660,3 @@ def _write_delta(home: DatasetHome, full: Path, output: Path, settings: ResumeSe
         f"  delta: {n_new} new, {n_changed} changed, {n_deleted} deleted resources; "
         f"{record_counts.new} new, {record_counts.changed} changed, {record_counts.deleted} deleted records"
     )
-    return Ledger(fhir=fhir, records=records)
