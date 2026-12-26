@@ -17,7 +17,7 @@ from clinosim.simulator.state.affected import (
 from clinosim.simulator.state.ledger import create_ledger
 
 
-def _record(patient: SimpleNamespace, notes: list[str]) -> SimpleNamespace:
+def _holding(patient: SimpleNamespace, notes: list[str]) -> SimpleNamespace:
     return SimpleNamespace(patient=patient, notes=notes)
 
 
@@ -26,7 +26,7 @@ def _context() -> SimpleNamespace:
     profiles = {pid: SimpleNamespace(patient_id=pid, history=persons[pid].history) for pid in ("A", "B")}
     return SimpleNamespace(
         population=SimpleNamespace(persons=persons),
-        patient_records=[_record(profiles["A"], ["first"]), _record(profiles["B"], ["first"])],
+        patient_records=[_holding(profiles["A"], ["first"]), _holding(profiles["B"], ["first"])],
         patient_cache={(pid, 2025): profile for pid, profile in profiles.items()},
         visit_day_spans={("A", date(2025, 1, 1)): [(8, 9)]},
     )
