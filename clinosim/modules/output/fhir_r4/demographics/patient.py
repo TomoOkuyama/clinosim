@@ -54,6 +54,7 @@ from clinosim.modules.output.fhir_r4.lib.ids import (
     wrap_as_identifier,
 )
 from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
+from clinosim.next_change import report
 from clinosim.timeutil import parse_iso_date
 
 # === Issue #1344: US Core Patient extensions ===
@@ -463,6 +464,16 @@ def _derive_coverage_status(period_end: str | None, snapshot_date: str | None) -
     return "active" if period_end >= snapshot_date else "cancelled"
 
 
+def _coverage_status(patient_id: str, period_end: str, snapshot_date: str | None) -> str:
+    """:func:`_derive_coverage_status`, reporting the day after ``period_end``, when an active Coverage of the patient
+    is cancelled, as a next change."""
+    status = _derive_coverage_status(period_end, snapshot_date)
+    ends = parse_iso_date(period_end)
+    if status == "active" and snapshot_date and ends is not None:
+        report(patient_id, ends + timedelta(days=1))
+    return status
+
+
 def _member_id_value(cfg: dict, insurer: str, symbol: str | None, number: str, branch: str | None) -> str:
     """The composite member identifier of a Coverage (Issue #3149): the
     locale's ``member_id_fields`` joined by ``:`` (a missing field is an empty
@@ -689,7 +700,7 @@ def _build_coverage_resources(
                     {"system": cfg.get("member_id_system", ""), "value": composite},
                     wrap_as_identifier(_cov_structural_key, COVERAGE_KEY_SYSTEM),
                 ],
-                "status": _derive_coverage_status(_effective_period_end, snapshot_date),
+                "status": _coverage_status(pid, _effective_period_end, snapshot_date),
                 "subscriberId": subscriber,
                 # CY7-13 (Chain-7): Coverage.subscriber — the person carrying the
                 # policy. For "self" relationship the subscriber IS the beneficiary

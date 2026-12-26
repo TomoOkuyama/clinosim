@@ -19,12 +19,15 @@ first part of the records of a run to ``E2`` (``E1 < E2``), seen at ``E1``.
    period (pregnancy) that starts after it; a period running at ``cutoff`` keeps its planned dates.
 
 ``cutoff`` is the last second of the end day (``snapshot_end_of_day``).
+
+Every rule reports the date of what it hides (``clinosim.next_change``): a later end date shows it, so a rule added
+here reports too.
 """
 
 from __future__ import annotations
 
 import dataclasses
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -32,6 +35,7 @@ from clinosim.fired_counters import count
 from clinosim.modules.clinical_course.complications import complication_names
 from clinosim.modules.clinical_course.delirium import delirium_code, has_delirium
 from clinosim.modules.hai import cut_at_snapshot
+from clinosim.next_change import report
 from clinosim.simulator.encounter_setup import fit_rehab_sessions_in_stay
 from clinosim.simulator.perinatal import NEWBORN_NAMING_WINDOW_DAYS
 from clinosim.timeutil import parse_iso_datetime
@@ -110,9 +114,14 @@ def cut_open_stay_course_at_snapshot(record: CIFPatientRecord, snapshot_dt: date
     snapshot_day = snapshot_dt.date()
     admitted = record.encounters[0].admission_datetime.date() if record.encounters else None
 
+    pid = record.patient.patient_id
+
     def after_snapshot(entry: Any) -> bool:
         day = _onset_day(entry, admitted)
-        return day is not None and day > snapshot_day
+        if day is None or day <= snapshot_day:
+            return False
+        report(pid, day)
+        return True
 
     cut = 0
     kept: list[dict[str, Any] | str] = []
@@ -122,7 +131,8 @@ def cut_open_stay_course_at_snapshot(record: CIFPatientRecord, snapshot_dt: date
             dropped_names.add(str(entry.get("name") or "") if isinstance(entry, dict) else "")
             cut += 1
             continue
-        if isinstance(entry, dict) and _resolved_after(entry, admitted, snapshot_day):
+        if admitted is not None and isinstance(entry, dict) and _resolved_after(entry, admitted, snapshot_day):
+            report(pid, admitted + timedelta(days=int(entry["resolution_day"])))
             entry = {k: v for k, v in entry.items() if k not in ("resolution_day", "duration_days")}
             cut += 1
         kept.append(entry)
@@ -141,7 +151,7 @@ def cut_open_stay_course_at_snapshot(record: CIFPatientRecord, snapshot_dt: date
         dx.secondary_diagnosis_codes = [c for c in dx.secondary_diagnosis_codes if c != delirium_code()]
         cut += 1
 
-    states = [s for s in record.physiological_states if s.timestamp <= snapshot_dt]
+    states = _kept(record.physiological_states, lambda st: st.timestamp, snapshot_dt, pid)
     cut += len(record.physiological_states) - len(states)
     record.physiological_states = states
     cut += _cut_icu_course(record, snapshot_day)
@@ -159,7 +169,10 @@ def _cut_icu_course(record: CIFPatientRecord, snapshot_day: date) -> int:
     admitted = record.encounters[0].admission_datetime.date()
 
     def after(day: int | None) -> bool:
-        return day is not None and day >= 0 and admitted + timedelta(days=day) > snapshot_day
+        if day is None or day < 0 or admitted + timedelta(days=day) <= snapshot_day:
+            return False
+        report(record.patient.patient_id, admitted + timedelta(days=day))
+        return True
 
     cut = 0
     if after(record.icu_discharge_day):
@@ -209,14 +222,31 @@ def stay_open_at(rec: CIFPatientRecord, cutoff: datetime) -> bool:
     return lead.discharge_datetime is not None and lead.discharge_datetime > cutoff
 
 
+def _kept(items: Iterable[Any], when: Callable[[Any], Any], limit: date | datetime, patient_id: str) -> list[Any]:
+    """The ``items`` dated by ``limit`` (an item ``when`` gives no date for is kept); the date of each other one is
+    reported as a next change of the patient."""
+    kept = []
+    for item in items:
+        at = when(item)
+        if at is None or at <= limit:
+            kept.append(item)
+        else:
+            report(patient_id, at)
+    return kept
+
+
 def _view_record(rec: CIFPatientRecord, cutoff: datetime) -> None:
     """Cut one record at ``cutoff``: the open-stay status and course first, then everything dated after it."""
     is_open = stay_open_at(rec, cutoff)
     if is_open:
+        report(rec.patient.patient_id, rec.encounters[0].discharge_datetime)
         _open_stay_status(rec, cutoff)
         cut_open_stay_course_at_snapshot(rec, cutoff)
     cut_at_snapshot(rec, cutoff)
     _drop_after_cutoff(rec, cutoff, is_open)
+    for order in rec.orders:
+        if order.result is not None and order.result.result_datetime > cutoff:
+            report(rec.patient.patient_id, order.result.result_datetime)
     withhold_results_after_snapshot(rec.orders, cutoff)
     _view_newborn_screen(rec, cutoff)
     _view_antibiotics(rec, cutoff)
@@ -274,31 +304,45 @@ def _drop_after_cutoff(rec: CIFPatientRecord, cutoff: datetime, is_open: bool) -
     """Keep of ``rec`` only what is dated by ``cutoff`` (rule 1); a stay open at it also ends its running procedure
     and cuts its rehabilitation and intake / output (``cut_open_stay_at_snapshot``)."""
     day = cutoff.date()
-    rec.orders = [o for o in rec.orders if o.ordered_datetime <= cutoff]
-    rec.vital_signs = [v for v in rec.vital_signs if v.timestamp <= cutoff]
-    rec.lab_results = [r for r in rec.lab_results if r.result_datetime <= cutoff]
-    rec.medication_administrations = [
-        m for m in rec.medication_administrations if (m.actual_datetime or m.scheduled_datetime) <= cutoff
-    ]
-    rec.adl_assessments = [a for a in rec.adl_assessments if a.date <= day]
-    rec.nursing_risk_assessments = [a for a in rec.nursing_risk_assessments if a.date <= day]
-    rec.microbiology = [m for m in rec.microbiology if m.reported_datetime is None or m.reported_datetime <= cutoff]
-    rec.documents = [d for d in rec.documents if _document_day(d) <= day]
+    pid = rec.patient.patient_id
+    rec.orders = _kept(rec.orders, lambda o: o.ordered_datetime, cutoff, pid)
+    rec.vital_signs = _kept(rec.vital_signs, lambda v: v.timestamp, cutoff, pid)
+    rec.lab_results = _kept(rec.lab_results, lambda r: r.result_datetime, cutoff, pid)
+    rec.medication_administrations = _kept(
+        rec.medication_administrations, lambda m: m.actual_datetime or m.scheduled_datetime, cutoff, pid
+    )
+    rec.adl_assessments = _kept(rec.adl_assessments, lambda a: a.date, day, pid)
+    rec.nursing_risk_assessments = _kept(rec.nursing_risk_assessments, lambda a: a.date, day, pid)
+    rec.microbiology = _kept(rec.microbiology, lambda m: m.reported_datetime, cutoff, pid)
+    rec.documents = _kept(rec.documents, _document_day, day, pid)
     for doc in rec.documents:
         ended = parse_iso_datetime(doc.period_end, lenient=True)
         if ended is not None and ended > cutoff:
+            report(pid, ended)
             doc.period_end = ""  # the period it covers has not ended
     ext = rec.extensions or {}
     if ext.get("clinical_impressions"):
-        ext["clinical_impressions"] = [c for c in ext["clinical_impressions"] if _impression_day(c) <= day]
+        ext["clinical_impressions"] = _kept(ext["clinical_impressions"], _impression_day, day, pid)
     if is_open:
+        for proc in rec.procedures:
+            if proc.end_datetime > cutoff:
+                # not yet started: shown from its start; still running: its shown end moves with every end date
+                report(pid, max(proc.start_datetime, cutoff))
+        sessions = rec.rehab_sessions
         rec.procedures, rec.rehab_sessions, rec.intake_output_records = cut_open_stay_at_snapshot(
-            cutoff, rec.procedures, rec.rehab_sessions, rec.intake_output_records
+            cutoff,
+            rec.procedures,
+            sessions,
+            _kept(rec.intake_output_records, lambda r: r.date, day, pid),
         )
+        kept_sessions = {id(s) for s in rec.rehab_sessions}
+        for session in sessions:
+            if id(session) not in kept_sessions:
+                report(pid, session.session_date)
     else:
-        rec.procedures = [p for p in rec.procedures if p.start_datetime <= cutoff]
-        rec.rehab_sessions = [s for s in rec.rehab_sessions if s.session_date <= cutoff]
-        rec.intake_output_records = [r for r in rec.intake_output_records if r.date <= day]
+        rec.procedures = _kept(rec.procedures, lambda p: p.start_datetime, cutoff, pid)
+        rec.rehab_sessions = _kept(rec.rehab_sessions, lambda s: s.session_date, cutoff, pid)
+        rec.intake_output_records = _kept(rec.intake_output_records, lambda r: r.date, day, pid)
 
 
 def _document_day(doc: Any) -> date:
@@ -319,19 +363,24 @@ def _view_newborn_screen(rec: CIFPatientRecord, cutoff: datetime) -> None:
     for key in ("bilirubin", "cchd_pulse_ox"):
         # Timed readings of the birth stay; the Apgar scores are at birth and stay.
         if newborn.get(key):
-            newborn[key] = [
-                e for e in newborn[key] if not isinstance(e.get("timestamp"), datetime) or e["timestamp"] <= cutoff
-            ]
+            newborn[key] = _kept(
+                newborn[key],
+                lambda e: e["timestamp"] if isinstance(e.get("timestamp"), datetime) else None,
+                cutoff,
+                rec.patient.patient_id,
+            )
     payload = newborn.get("metabolic_screen")
     if not isinstance(payload, dict):
         return
     collected = payload.get("collected_datetime")
     if isinstance(collected, datetime) and collected > cutoff:
+        report(rec.patient.patient_id, collected)
         del rec.extensions["newborn"]["metabolic_screen"]
         return
     result_dt = payload.get("result_datetime")
     if not isinstance(result_dt, datetime) or result_dt <= cutoff:
         return
+    report(rec.patient.patient_id, result_dt)
     for key in ("result_datetime", "outcome_key", "outcome_code"):
         payload.pop(key, None)
     payload["result_pending"] = True
@@ -348,9 +397,10 @@ def _view_antibiotics(rec: CIFPatientRecord, cutoff: datetime) -> None:
     regimens = (rec.extensions or {}).get("antibiotic")
     if not regimens:
         return
-    kept = [r for r in regimens if r.start_datetime <= cutoff]
+    kept = _kept(regimens, lambda r: r.start_datetime, cutoff, rec.patient.patient_id)
     for r in kept:
         if r.discontinuation_datetime is not None and r.discontinuation_datetime > cutoff:
+            report(rec.patient.patient_id, r.discontinuation_datetime)
             r.discontinuation_datetime = None
     rec.extensions["antibiotic"] = kept
 
@@ -364,23 +414,27 @@ def _view_devices_and_imaging(rec: CIFPatientRecord, cutoff: datetime) -> None:
     discharge after it has not happened.
     """
     day = cutoff.date().isoformat()
+    pid = rec.patient.patient_id
     ext = rec.extensions or {}
     if ext.get("device"):
-        kept = [d for d in ext["device"] if not d.placement_date or d.placement_date[:10] <= day]
+        kept = _kept(ext["device"], lambda d: d.placement_date[:10] if d.placement_date else None, day, pid)
         for d in kept:
             if d.removal_date and d.removal_date[:10] > day:
+                report(pid, d.removal_date)
                 d.removal_date = None
                 d.removal_indication = ""  # the removal has not happened, so it has no reason yet
         ext["device"] = kept
     if ext.get("imaging"):
-        studies = [st for st in ext["imaging"] if st.started_datetime is None or st.started_datetime <= cutoff]
+        studies = _kept(ext["imaging"], lambda st: st.started_datetime, cutoff, pid)
         for st in studies:
-            report = st.report
-            if report is not None and report.issued_datetime is not None and report.issued_datetime > cutoff:
+            result = st.report
+            if result is not None and result.issued_datetime is not None and result.issued_datetime > cutoff:
+                report(pid, result.issued_datetime)
                 st.report = None
         ext["imaging"] = studies
     for order in rec.orders:
         if order.end_datetime is not None and order.end_datetime > cutoff:
+            report(pid, order.end_datetime)
             order.end_datetime = None
             if order.status in (OrderStatus.STOPPED, OrderStatus.CANCELLED):
                 # The stop or cancellation is after the end day: the order still runs, as placed, with no stop reason.
@@ -388,24 +442,23 @@ def _view_devices_and_imaging(rec: CIFPatientRecord, cutoff: datetime) -> None:
                 order.stop_reason = ""
     patient = rec.patient
     _view_profile_dates(patient, cutoff.date())
-    held = [h for h in patient.held_medications if h.held_on is None or h.held_on <= cutoff.date()]
+    held = _kept(patient.held_medications, lambda h: h.held_on, cutoff.date(), pid)
     for hold in held:
         if hold.ended_on is not None and hold.ended_on > cutoff.date():
+            report(pid, hold.ended_on)
             hold.ended_on, hold.outcome = None, ""
     patient.held_medications = held
-    patient.safety_skip_log = [
-        e
-        for e in patient.safety_skip_log
-        if (stamp := parse_iso_datetime(e.timestamp, lenient=True)) is None or stamp <= cutoff
-    ]
+    patient.safety_skip_log = _kept(
+        patient.safety_skip_log, lambda e: parse_iso_datetime(e.timestamp, lenient=True), cutoff, pid
+    )
 
 
 def _view_profile_dates(patient: Any, day: date) -> None:
     """The profile's dated entries by ``day``: an allergy whose onset is after it is not yet known, and a state
     period that starts after it has not begun. A period running at ``day`` keeps its planned end and dates (the due
     date of a pregnancy is a plan)."""
-    patient.allergies = [a for a in patient.allergies if a.onset_date is None or a.onset_date <= day]
-    patient.state_periods = [p for p in patient.state_periods if p.start_date <= day]
+    patient.allergies = _kept(patient.allergies, lambda a: a.onset_date, day, patient.patient_id)
+    patient.state_periods = _kept(patient.state_periods, lambda p: p.start_date, day, patient.patient_id)
 
 
 def _hide_future_death(rec: CIFPatientRecord, cutoff: datetime) -> None:
@@ -413,6 +466,7 @@ def _hide_future_death(rec: CIFPatientRecord, cutoff: datetime) -> None:
     population's death onto the profiles later, hiding a death after the end the same way)."""
     patient = rec.patient
     if patient.date_of_death is not None and patient.date_of_death > cutoff.date():
+        report(patient.patient_id, patient.date_of_death)
         patient.date_of_death = None
         patient.death_datetime = None
 
@@ -427,5 +481,6 @@ def _blank_newborn_name(rec: CIFPatientRecord, cutoff: datetime) -> None:
         return
     if (cutoff.date() - born).days > NEWBORN_NAMING_WINDOW_DAYS:
         return
+    report(patient.patient_id, born + timedelta(days=NEWBORN_NAMING_WINDOW_DAYS + 1))
     family_reading = name.phonetic.split(" ", 1)[0] if name.phonetic else name.phonetic
     patient.name = dataclasses.replace(name, given_name="", display_name="", phonetic=family_reading)

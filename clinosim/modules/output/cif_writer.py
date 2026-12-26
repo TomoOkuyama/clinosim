@@ -19,6 +19,7 @@ from clinosim.modules.patient.medication_timeline import medications_of_record
 from clinosim.modules.population.pediatric_anthropometry import (
     pediatric_snapshot_profile as _peds_snapshot_profile,
 )
+from clinosim.next_change import report_next_birthday
 from clinosim.types.output import CIFDataset
 
 
@@ -94,6 +95,7 @@ def _apply_baby_snapshot_anthropometry(
     patient_dict["age"] = age
     if age >= pediatric_upper_age_years():
         return
+    report_next_birthday(pid, dob_d, snap_d)
     prof = _peds_snapshot_profile(country, patient_dict.get("sex", "M"), age)
     if prof is None:
         return

@@ -16,6 +16,7 @@ from typing import Any
 
 from clinosim.fired_counters import count
 from clinosim.modules.hai.engine import hai_culture_order_id
+from clinosim.next_change import report
 
 
 def cut_at_snapshot(record: Any, snapshot_dt: datetime) -> None:
@@ -36,6 +37,7 @@ def cut_at_snapshot(record: Any, snapshot_dt: datetime) -> None:
     Counts every removed event, order and culture as ``hai.snapshot.dropped``.
     """
     snapshot_date = snapshot_dt.date()
+    patient_id = getattr(getattr(record, "patient", None), "patient_id", "")
     ext = record.extensions or {}
     ext_hai = ext.get("hai") or []
     if ext_hai:
@@ -49,6 +51,7 @@ def cut_at_snapshot(record: Any, snapshot_dt: datetime) -> None:
                 kept_hai.append(ev)
                 continue
             if onset > snapshot_date:
+                report(patient_id, onset)
                 dropped_order_ids.add(hai_culture_order_id(getattr(ev, "encounter_id", ""), getattr(ev, "hai_id", "")))
                 continue
             kept_hai.append(ev)
@@ -60,6 +63,9 @@ def cut_at_snapshot(record: Any, snapshot_dt: datetime) -> None:
             kept_orders = [o for o in orders if o.order_id not in dropped_order_ids]
             count("hai.snapshot.dropped", len(orders) - len(kept_orders))
             record.orders = kept_orders
+    for m in record.microbiology:
+        if m.reported_datetime is not None and m.reported_datetime > snapshot_dt:
+            report(patient_id, m.reported_datetime)
     if record.microbiology:
         kept_micro = [
             m for m in record.microbiology if m.reported_datetime is None or m.reported_datetime <= snapshot_dt

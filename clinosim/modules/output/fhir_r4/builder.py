@@ -143,6 +143,7 @@ from clinosim.modules.output.fhir_r4.procedures.oxygen_therapy import _bb_oxygen
 from clinosim.modules.output.fhir_r4.procedures.rehab_sessions import _bb_rehab_sessions
 from clinosim.modules.output.fhir_r4.procedures.surgical_specimens import _bb_procedure_specimens
 from clinosim.modules.output.fhir_r4.provenance import build_provenance_resources
+from clinosim.next_change import report
 
 # FHIR R4 `Resource.id` type: `[A-Za-z0-9\-\.]{1,64}`. iris4h-ai P0 finding
 # (2026-07-17): 812,606 ids across the export violated this spec — `_` in id
@@ -1042,9 +1043,11 @@ def _build_bundle(
         # at snapshot time the patient is STILL admitted, so status
         # reverts to "in-progress" and period.end / length / status-
         # History-past-snapshot are cleared.
-        entries = _reconcile_encounters_at_snapshot(entries, ctx.snapshot_date)
-        entries = _reconcile_conditions_at_snapshot(entries, ctx.snapshot_date, lang_for(country))
-        entries, _snap_dropped, _snap_scrubbed = _drop_entries_after_snapshot(entries, ctx.snapshot_date)
+        entries = _reconcile_encounters_at_snapshot(entries, ctx.snapshot_date, ctx.patient_id)
+        entries = _reconcile_conditions_at_snapshot(entries, ctx.snapshot_date, lang_for(country), ctx.patient_id)
+        entries, _snap_dropped, _snap_scrubbed = _drop_entries_after_snapshot(
+            entries, ctx.snapshot_date, ctx.patient_id
+        )
         if _snap_dropped and snapshot_drop_counter is not None:
             for _rt, _cnt in _snap_dropped.items():
                 snapshot_drop_counter[_rt] = snapshot_drop_counter.get(_rt, 0) + _cnt
@@ -1069,6 +1072,7 @@ def _build_bundle(
             country=country,
             snapshot_date=ctx.snapshot_date,
             death_date=str(_pat_dod_str)[:10] if _pat_dod_str else None,
+            patient_key=ctx.patient_id,
         ):
             entries.append(entry(dispense))
 
@@ -1085,6 +1089,7 @@ def _build_bundle(
             roster_map=roster_map,
             snapshot_date=ctx.snapshot_date,
             first_contact=first_contact,
+            patient_key=ctx.patient_id,
         ):
             entries.append(entry(provenance))
 
@@ -1096,7 +1101,7 @@ def _build_bundle(
     }
 
 
-def _reconcile_encounters_at_snapshot(entries: list[dict], snapshot_iso: str) -> list[dict]:
+def _reconcile_encounters_at_snapshot(entries: list[dict], snapshot_iso: str, patient_id: str = "") -> list[dict]:
     """Truncate Encounter.status + period.end for admissions crossing snapshot.
 
     Session-98 F10 fix. Called before `_drop_entries_after_snapshot`.
@@ -1130,6 +1135,7 @@ def _reconcile_encounters_at_snapshot(entries: list[dict], snapshot_iso: str) ->
         end = per.get("end")
         if not isinstance(end, str) or end[:10] <= snapshot_iso:
             continue
+        report(patient_id, end)
         res["status"] = "in-progress"
         per.pop("end", None)
         res.pop("length", None)
@@ -1158,7 +1164,9 @@ def _reconcile_encounters_at_snapshot(entries: list[dict], snapshot_iso: str) ->
     return entries
 
 
-def _reconcile_conditions_at_snapshot(entries: list[dict], snapshot_iso: str, lang: str) -> list[dict]:
+def _reconcile_conditions_at_snapshot(
+    entries: list[dict], snapshot_iso: str, lang: str, patient_id: str = ""
+) -> list[dict]:
     """Show a Condition that abates after the snapshot as it stood at the snapshot.
 
     Issue #4477. A Condition's ``abatementDateTime`` is the end of the
@@ -1181,6 +1189,7 @@ def _reconcile_conditions_at_snapshot(entries: list[dict], snapshot_iso: str, la
         end = res.get("abatementDateTime")
         if not isinstance(end, str) or end[:10] <= snapshot_iso:
             continue
+        report(patient_id, end)
         res.pop("abatementDateTime")
         res["clinicalStatus"] = dual_slot_concept("hl7-condition-clinical", "active", lang)
     return entries
@@ -1524,7 +1533,9 @@ def _scrub_refs_one_pass(entries: list[dict], dropped_ids: set[str]) -> tuple[li
     return new_kept, scrubbed, cascade_dropped
 
 
-def _drop_entries_after_snapshot(entries: list[dict], snapshot_iso: str) -> tuple[list[dict], dict[str, int], int]:
+def _drop_entries_after_snapshot(
+    entries: list[dict], snapshot_iso: str, patient_id: str = ""
+) -> tuple[list[dict], dict[str, int], int]:
     """Filter out bundle entries whose timestamp is after the CIF snapshot_date.
 
     Issue #945: universal event-cutoff gate applied at bundle-finalize.
@@ -1564,12 +1575,9 @@ def _drop_entries_after_snapshot(entries: list[dict], snapshot_iso: str) -> tupl
         if rtype in _POST_SNAPSHOT_ALLOWED_RESOURCE_TYPES:
             kept.append(e)
             continue
-        after_snapshot = False
-        for v in _snapshot_ts_iter(res):
-            if v[:10] > snapshot_iso:
-                after_snapshot = True
-                break
-        if after_snapshot:
+        later = [v for v in _snapshot_ts_iter(res) if v[:10] > snapshot_iso]
+        if later:
+            report(patient_id, min(later))
             dropped[rtype] = dropped.get(rtype, 0) + 1
             if rid:
                 dropped_ids.add(f"{rtype}/{rid}")

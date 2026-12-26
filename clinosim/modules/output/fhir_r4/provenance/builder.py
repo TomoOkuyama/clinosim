@@ -54,6 +54,7 @@ from clinosim.modules.output.fhir_r4.lib.common import system_coding
 from clinosim.modules.output.fhir_r4.lib.fhir_time import truncate_fraction, tz_suffix_for_country
 from clinosim.modules.output.fhir_r4.lib.ids import derive_opaque_id
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
+from clinosim.next_change import report
 from clinosim.timeutil import parse_iso_date, parse_iso_datetime
 
 __all__ = ["build_provenance_resources"]
@@ -135,7 +136,9 @@ def _instant(value: Any, tz: str) -> str:
     return value if parse_iso_datetime(value) is not None else ""
 
 
-def _recorded(resource: dict, paths: list[str], tz: str, ceiling: datetime | None, enc_start: str) -> str:
+def _recorded(
+    resource: dict, paths: list[str], tz: str, ceiling: datetime | None, enc_start: str, patient_key: str = ""
+) -> str:
     """The author time of ``resource``: the first candidate at ``paths`` that is
     not after ``ceiling``; a date-only candidate is lifted to ``enc_start`` when
     that encounter starts on the same day (``""`` when no candidate fits)."""
@@ -149,6 +152,8 @@ def _recorded(resource: dict, paths: list[str], tz: str, ceiling: datetime | Non
             moment = parse_iso_datetime(instant)
             if moment is not None and (ceiling is None or moment <= ceiling):
                 return instant
+            if moment is not None:
+                report(patient_key, moment)  # this time is recorded once the end date reaches it
     return ""
 
 
@@ -214,6 +219,7 @@ def build_provenance_resources(
     roster_map: dict[str, dict],
     snapshot_date: str | None,
     first_contact: str | None = None,
+    patient_key: str = "",
 ) -> list[dict]:
     """The Provenance resources of one patient's bundle.
 
@@ -228,6 +234,7 @@ def build_provenance_resources(
         first_contact: the patient's first Encounter start; the author time of
             the records the facility itself registers (Patient, Coverage,
             RelatedPerson). Those get no Provenance when it is unknown.
+        patient_key: the patient's CIF id, under which a time after the end date is reported as a next change.
 
     Returns:
         Provenance resources, one per authoring act, sorted by id.
@@ -270,7 +277,7 @@ def build_provenance_resources(
             f"Encounter/{rid}" if rtype == "Encounter" else ""
         )
         enc_id = enc_ref[len("Encounter/") :] if enc_ref.startswith("Encounter/") else ""
-        recorded = _recorded(resource, rule.recorded, tz, ceiling, encounter_start.get(enc_id, ""))
+        recorded = _recorded(resource, rule.recorded, tz, ceiling, encounter_start.get(enc_id, ""), patient_key)
         if not recorded:
             continue
         # Records of one encounter written by one author at one time are one act

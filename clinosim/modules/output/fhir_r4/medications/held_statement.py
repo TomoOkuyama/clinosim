@@ -55,6 +55,7 @@ from clinosim.modules.output.fhir_r4.medications.medications import (
     _build_discharge_rx_dosage,
     _resolve_medication_concept,
 )
+from clinosim.next_change import report
 from clinosim.types.patient import LOGGED_REASON_HOLD_REASONS
 
 HELD_MEDICATION_ID_PREFIX = "mst-"
@@ -102,9 +103,11 @@ def _build_held_medication_statement(
     if not drug_name or not held_on or not encounter_id:
         return None
     if snapshot_date and held_on > snapshot_date:
+        report(patient_id, held_on)
         return None
     ended_on = _day(get_attr_or_key(hold, "ended_on", ""))
     if ended_on and snapshot_date and ended_on > snapshot_date:
+        report(patient_id, ended_on)
         ended_on = ""  # the drug is not taken again yet as of the snapshot
 
     lang = lang_for(_country_code(country))

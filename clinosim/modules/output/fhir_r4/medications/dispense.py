@@ -59,6 +59,7 @@ from clinosim.modules.output.fhir_r4.lib.common import system_coding
 from clinosim.modules.output.fhir_r4.lib.ids import derive_opaque_id, structural_key_system, wrap_as_identifier
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
 from clinosim.modules.output.fhir_r4.medications.medications import DISCHARGE_RX_ID_PREFIX, OUTPATIENT_RX_ID_PREFIX
+from clinosim.next_change import report
 from clinosim.timeutil import parse_iso_date, parse_iso_datetime
 
 __all__ = [
@@ -236,6 +237,7 @@ def _plan_fills(
     age: int | None,
     snapshot_end: datetime | None,
     death: date | None,
+    patient_key: str = "",
 ) -> list[_Plan]:
     """The fills of one prescription, first fill first (see the module docstring)."""
     cfg = _config().fill
@@ -266,8 +268,12 @@ def _plan_fills(
     delay = int(sha_weighted_choice(f"{salt}|0|delay", tuple(str(d) for d in delays), tuple(delays.values())))
     planned = authored + after + timedelta(days=delay)
     if not before_limits(planned):
+        if snapshot_end is not None and planned > snapshot_end:
+            report(patient_key, planned)  # the delayed collection shows once the end date reaches it
         planned = authored + after
     if snapshot_end is not None:
+        if planned > snapshot_end:
+            report(patient_key, snapshot_end)  # held at the end date, so it moves with it
         planned = min(planned, snapshot_end)
     if death is not None and planned.date() >= death:
         return []
@@ -285,6 +291,7 @@ def _plan_fills(
         if due >= end or (death is not None and due >= death):
             break
         if snapshot_end is not None and due > snapshot_end.date():
+            report(patient_key, due)
             break
         hour = hours.min + sha_index(f"{salt}|{k}|hour", hours.max - hours.min + 1)
         clock = timedelta(hours=hour, minutes=sha_index(f"{salt}|{k}|minute", 60))
@@ -295,6 +302,8 @@ def _plan_fills(
         )
         moment = datetime.combine(due + timedelta(days=wait), datetime.min.time(), authored.tzinfo) + clock
         if not before_limits(moment):
+            if snapshot_end is not None and moment > snapshot_end:
+                report(patient_key, moment)
             moment = datetime.combine(due, datetime.min.time(), authored.tzinfo) + clock
         plans.append(
             _Plan(
@@ -386,7 +395,7 @@ def _adherence_extension(
 
 
 def build_medication_dispense_resources(
-    entries: list[dict], *, country: str, snapshot_date: str | None, death_date: str | None = None
+    entries: list[dict], *, country: str, snapshot_date: str | None, death_date: str | None = None, patient_key: str = ""
 ) -> list[dict]:
     """The MedicationDispense resources of one patient's bundle ``entries``.
 
@@ -395,6 +404,7 @@ def build_medication_dispense_resources(
         country: the export country; only a country that applies US Core gets dispenses.
         snapshot_date: ``YYYY-MM-DD`` end of the export; no fill is handed over after the end of that day.
         death_date: ``YYYY-MM-DD`` of the patient's death, if any; no fill is handed over on or after it.
+        patient_key: the patient's CIF id, under which a fill not yet due is reported as a next change.
 
     Returns:
         The new resources, prescription by prescription in bundle order. A
@@ -445,6 +455,7 @@ def build_medication_dispense_resources(
             age=age_in_years(births.get(patient_id), authored.date()),
             snapshot_end=snapshot_end,
             death=death,
+            patient_key=patient_key,
         )
         days = _supply_days(mr)
         pharmacy = (

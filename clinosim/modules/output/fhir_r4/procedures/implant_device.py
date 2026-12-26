@@ -37,6 +37,7 @@ from clinosim.modules.output.fhir_r4.lib.common import display_entry
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.ids import derive_opaque_id, structural_key_system, wrap_as_identifier
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
+from clinosim.next_change import report
 from clinosim.timeutil import parse_iso_date
 
 __all__ = ["ImplantSpec", "gs1_check_digit", "implant_catalog", "implant_devices_of_procedure"]
@@ -201,6 +202,7 @@ def _bb_implantable_device(ctx: BundleContext) -> list[dict]:
         start = str(proc.get("start_datetime") or "")[:10]
         # An operation after the snapshot is not part of the export, nor are its implants.
         if devices and ctx.snapshot_date and start > ctx.snapshot_date:
+            report(ctx.patient_id, start)
             continue
         out.extend(devices)
     return out
