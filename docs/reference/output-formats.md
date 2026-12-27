@@ -252,10 +252,10 @@ described in
     day-surgery `Encounter` with O03.9 (spontaneous) or O04.5
     (induced). If fired, delivery + newborn chain are skipped and
     the period closes with `outcome="aborted"`.
-  - Newborn `Patient` (id `<mother>-BABY`; `<mother>-<N>-BABY` for
-    the N-th birth of the same mother) generated per delivery,
-    household + birthDate inherited, sex sampled via per-mother
-    sub-RNG. Newborn birth `Encounter` links back via
+  - Newborn `Patient` generated per delivery, with a `POP-NNNNNN`
+    patient id like every other patient (the mother's id is in
+    `patient.mother_patient_id` in the CIF), household + birthDate
+    inherited, sex sampled via per-mother sub-RNG. Newborn birth `Encounter` links back via
     `admit_source = born` (`AdmitSource.BORN`) and
     `Encounter.partOf → Encounter/<mother-delivery-encounter>`, with
     discharge dx `Z38.0` (US: `Z38.00` vaginal / `Z38.01` cesarean, by the mother's
@@ -302,5 +302,11 @@ output/csv/
 ├── procedures.csv
 └── ...
 ```
+
+Every table has a `record_id` column right after `patient_id` (the first column in a table without `patient_id`): the key of the CIF record the row comes from, which is the file name under `cif/structural/patients/`.
+
+### Output of a resumed run
+
+`clinosim simulate --resume HOME` does not write the whole period again: it writes the difference from the previous run into `HOME/deltas/<end date>/`, in the formats above, plus `fhir_r4/_deleted.ndjson`, `cif/structural/_deleted_records.txt` and `csv/_replaced_records.csv`. See [Incremental generation](incremental-generation.md#what-a-resume-writes).
 
 ---

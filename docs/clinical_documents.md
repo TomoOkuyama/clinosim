@@ -137,7 +137,7 @@ DocumentReference.id          = doc-<hash>
   .context.related[0]         = Procedure/<id>   (operative / procedure notes)
 ```
 
-`docStatus` is `final` for every document, whichever generator wrote the text: the document is the output of the run, not a draft. The generator that wrote a document is recorded in the narrative CIF (see [Provenance](#provenance)), not in FHIR.
+`docStatus` is `final` for every document, whichever generator wrote the text: the document is the output of the run, not a draft. The generator that wrote a document is recorded in the narrative CIF (see [Provenance](#provenance)). In FHIR, only a `DocumentReference` whose text a language model wrote is marked, with `meta.tag` (system `urn:clinosim:narrative-generator`, code `llm-<provider>`).
 
 **Empty stubs are not emitted.** If Stage 2 was never run, `narrate` was skipped,
 or a document stub has no text, no DocumentReference is produced. This matches

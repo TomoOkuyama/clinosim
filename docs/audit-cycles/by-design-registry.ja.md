@@ -441,9 +441,9 @@
 ### s118-patient-emit-requires-encounter
 
 - **id**: `s118-patient-emit-requires-encounter`
-- **observation**: `Patient.ndjson` の行数が `-p` の人口を下回る。US `s=342 p=10000 2021-10-27..2026-10-27` では 9,832 Patient (catchment 住民 10,000 人中 9,206 人 + 新生児 626 人 `POP-*-BABY`)。残り 794 人 (7.9%) は Patient resource を持たない。
+- **observation**: `Patient.ndjson` の行数が `-p` の人口を下回る。US `s=342 p=10000 2021-10-27..2026-10-27` では 9,832 Patient (catchment 住民 10,000 人中 9,206 人 + 新生児 626 人。数えた版の id は `POP-*-BABY`、現在の新生児は通常の `POP-NNNNNN` id を持ち、母親は `mother_patient_id` にある)。残り 794 人 (7.9%) は Patient resource を持たない。
 - **by_design_reason**: FHIR 出力は病院 EHR であり、EHR には受診した人しか載らない。FHIR Patient は CIF の患者レコードから作られ、CIF 患者レコードは window 内に 1 回以上 encounter がある住民にのみ存在する。window 中に一度も受診しなかった住民は simulate された catchment の一員 (有病率・発生率の draw に寄与) だがカルテを持たない。死亡者は落とされない: 1 回以上受診した後に死亡した患者は `deceasedDateTime` 付きで emit される。
-- **signature**: `Encounter.subject` の集合と Patient id の集合が完全一致 (Encounter のない Patient も、Patient のない Encounter subject も無い)。`Patient.ndjson` に無い catchment id (`-BABY` 接尾辞なしの `POP-NNNNNN`) はすべて Encounter を持たない。いずれかの resource の subject に現れるのに Patient が無い、または CIF encounter があるのに Patient が無い場合は真のバグ。
+- **signature**: `Encounter.subject` の集合と Patient id の集合が完全一致 (Encounter のない Patient も、Patient のない Encounter subject も無い)。`Patient.ndjson` に無い catchment id (catchment の住民) はすべて Encounter を持たない。いずれかの resource の subject に現れるのに Patient が無い、または CIF encounter があるのに Patient が無い場合は真のバグ。
 - **established**: 2026-10-27 (Issue #2004)
 - **established_pr**: #2004 (issue) — this PR (`docs/patient-emit-requires-encounter` branch).
 - **revalidation_check**: (a) `set(Encounter.subject) == set(Patient ids)`; (b) `Patient.ndjson` に含まれる catchment id を数え、5 年 window で非受診者比率が 1 桁 % に収まることを確認; (c) `deceasedDateTime` を持つ Patient を数え、死亡者が除去されず存在することを確認。

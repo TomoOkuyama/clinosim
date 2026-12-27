@@ -100,6 +100,10 @@ clinosim load jp-100 --server https://fhir.example.org/fhir --bearer-token-env F
 
 他のリソースから参照されているリソースの削除を、サーバが拒否することがあります (HAPI FHIR の設定 `hapi.fhir.enforce_referential_integrity_on_delete`、HTTP 409)。通常は差分が参照する側のリソースも削除または更新します。
 
+### データセットホームの差分
+
+データセットホーム (`simulate --save-state` / `--resume`) の出力では、サーバごとにどの差分までロードしたかをホームに記録します (`HOME/loaded.json`)。`clinosim load` はサーバにまだ無い過去の差分を古い順に先にロードし、ロード済みより古い差分は拒否します。[増分生成](reference/incremental-generation.ja.md#差分を-fhir-サーバにロードする)を参照してください。
+
 ### ロード後に出力を削除する
 
 ```bash

@@ -101,6 +101,10 @@ A resource the server does not have (any more) counts as deleted, so a delta can
 
 A server may refuse to delete a resource that another resource still refers to (HAPI FHIR: setting `hapi.fhir.enforce_referential_integrity_on_delete`, HTTP 409). The delta normally deletes or updates the referring resources too.
 
+### Deltas of a dataset home
+
+For the outputs of a dataset home (`simulate --save-state` / `--resume`), the home records per server which delta is loaded (`HOME/loaded.json`). `clinosim load` first loads, oldest first, every earlier delta the server does not have yet, and refuses a delta older than the loaded one. See [Incremental generation](reference/incremental-generation.md#loading-the-deltas-into-a-fhir-server).
+
 ### Deleting the output after the load
 
 ```bash

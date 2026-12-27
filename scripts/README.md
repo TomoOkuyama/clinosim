@@ -49,11 +49,7 @@ These scripts assume a maintainer environment (AWS credentials, EC2 SSH access, 
 | [`full_run_ja.sh`](full_run_ja.sh) | The same for JP; also needs the JP-CLINS packages (`clinosim terminology fetch --country jp`) | AWS Bedrock quota, EC2 |
 | [`full_run_bedrock.sh`](full_run_bedrock.sh) | Full cohort + Bedrock LLM narrative pass | AWS Bedrock quota + `AWS_PROFILE` set |
 | [`generate_with_bedrock.sh`](generate_with_bedrock.sh) | Same as above, thin wrapper | Same |
-| [`test_bedrock_connection.py`](test_bedrock_connection.py) | Bedrock connectivity smoke test | AWS Bedrock quota |
 | [`validate_bedrock_single.sh`](validate_bedrock_single.sh) | Single-patient Bedrock-narrative validate | AWS Bedrock quota |
-| [`validate_5types_bedrock.py`](validate_5types_bedrock.py) | 5-doc-type Bedrock validation matrix | AWS Bedrock quota |
-| [`run_ab_test_narrative.py`](run_ab_test_narrative.py) / [`.sh`](run_ab_test_narrative.sh) | Template-vs-LLM A/B run + comparison | AWS Bedrock quota |
-| [`prepare_ab_test_prompts.py`](prepare_ab_test_prompts.py) | Prompt-corpus generator for A/B test | Local only, but pairs with the above |
 | [`validate_ja_narratives.sh`](validate_ja_narratives.sh) / [`validate_ja_compact.sh`](validate_ja_compact.sh) / [`validate_ja_compact2.sh`](validate_ja_compact2.sh) | JP narrative validators (compare vs golden output) | Local only, but reference paths bake in maintainer directory layout |
 
 ## Data builders and refresh helpers
@@ -70,6 +66,9 @@ Called manually when the upstream authoritative source changes, or when a table 
 | [`convert_ja_narrative_style.py`](convert_ja_narrative_style.py) | One-off stylistic conversion pass (JP narrative corpus) |
 | [`audit_disease_narrative_en.py`](audit_disease_narrative_en.py) | Check that every language-suffixed narrative field (`<key>_en` / `<key>_ja`) of the disease YAMLs has both variants |
 | [`audit_realworld_stats_jp.py`](audit_realworld_stats_jp.py) | JP cohort vs real-world statistics (MHLW 患者調査 / 接種率 / 慢性疾患) audit. Compares per-season for immunization + MHLW 患者調査 for age distribution, not the general Census. See `clinosim/modules/immunization/README.md` and `clinosim/modules/population/README.md` for the benchmark rationale. |
+| [`medical_stats_multiseed.py`](medical_stats_multiseed.py) | The multi-seed judgement behind `verify_medical_stats.py --multi` (not run on its own) |
+| [`measure_delta_size.py`](measure_delta_size.py) | Measure the size of a resume's delta against the full output (`--scratch DIR`) |
+| [`compare_end_date_independence.py`](compare_end_date_independence.py) | Classify the record differences between two cohorts of the same options, before and after a change that concerns the end date |
 | [`diagnose_triage_severity.py`](diagnose_triage_severity.py) | Triage-severity distribution diagnostic |
 | [`extract_5type_samples.sh`](extract_5type_samples.sh) | Extract 5 document-type sample bundles from a cohort |
 

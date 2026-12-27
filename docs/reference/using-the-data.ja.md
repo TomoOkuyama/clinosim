@@ -137,14 +137,14 @@ print(encounters["end"].isna().sum(), "encounters without period.end")
 
 ## narrative の出どころ
 
-データセットの narrative は、テンプレート文か LLM 文のどちらかで、FHIR ファイルだけでは見分けられません。リリースのプリセットはテンプレート文だけです。`cif/narratives/current_version.txt` は `template`、narrative マニフェスト `cif/narratives/template/manifest.json` は `"generator": "template"` で `languages_used` は `["en"]` (US) または `["ja"]` (JP) です。(`cif/metadata.json` の `llm_mode` は LLM 判断機能のモードで、プリセットでは `none` です。narrative 文の出どころは表さないので、narrative マニフェストを読んでください。)
+データセットの narrative は、テンプレート文か LLM 文のどちらかで、FHIR リソースの多くからは見分けられません。リリースのプリセットはテンプレート文だけです。`cif/narratives/current_version.txt` は `template`、narrative マニフェスト `cif/narratives/template/manifest.json` は `"generator": "template"` で `languages_used` は `["en"]` (US) または `["ja"]` (JP) です。(`cif/metadata.json` の `llm_mode` は LLM 判断機能のモードで、プリセットでは `none` です。narrative 文の出どころは表さないので、narrative マニフェストを読んでください。)
 
-LLM プロバイダが書いたバージョンの証拠は、FHIR ではなく CIF にあります。
+LLM プロバイダが書いたバージョンの詳しい証拠は CIF にあります。
 
 - そのバージョンの narrative `manifest.json`: `generator` (`template`、または `llm-<provider>`。例: `llm-mock`)、`generator_config` (`provider`、`mode`)、`llm_cost_report` の `generator_llm_docs` と `generator_fallback_docs` (テンプレート文に戻った文書の数)。
 - 各文書ファイル: `narrative.generator` と `narrative.generator_metadata`。
 
-FHIR の `_generator_metadata.json` は `cif/metadata.json` (`llm_mode` を含む) をそのまま写すだけなので、どの narrative 生成器が書いたバージョンかは分かりません。生成器は FHIR ではなく narrative の CIF に記録されます ([臨床文書](../clinical_documents.ja.md#provenance)を参照)。FHIR ファイルと一緒に CIF の `narratives/` ディレクトリを保管し、narrative のバージョン ID を実験メモに残してください。[LLM 統合](llm-integration.ja.md)も参照してください。
+FHIR 出力では、言語モデルが本文を書いた `DocumentReference` に、system が `urn:clinosim:narrative-generator`、code が `llm-<provider>` の `meta.tag` が付きます。テンプレート文の文書 (テンプレートに戻ったものを含む) と `Composition` リソースにはタグが付きません。`_generator_metadata.json` は、出力した narrative バージョンを `narrative` オブジェクト (`version`、`generator`、`provider`、`mode`、`models`) に記録します。`cif_metadata.llm_mode` は narrative 文の出どころを表しません ([臨床文書](../clinical_documents.ja.md#provenance)を参照)。FHIR ファイルと一緒に CIF の `narratives/` ディレクトリを保管し、narrative のバージョン ID を実験メモに残してください。[LLM 統合](llm-integration.ja.md)も参照してください。
 
 ## CIF スキーマバージョンとリリース間の互換性
 

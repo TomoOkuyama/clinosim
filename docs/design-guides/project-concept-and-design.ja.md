@@ -34,7 +34,7 @@
 
 ```
  population(人口動態・世帯)                        Layer 0-1: reference YAML
-   └→ scenario 発火(disease 36種 / encounter 47種)   (disease/encounter protocols,
+   └→ scenario 発火(disease 36種 / encounter 48種)   (disease/encounter protocols,
         └→ encounter simulation(inpatient/ED/outpatient) locale, codes)
              ├ physiology state 遷移(daily loop)
              ├ orders / labs / vitals / MAR / procedures
@@ -140,7 +140,7 @@
 
 ## 7. 現在地
 
-- **version**: リリース版は `clinosim.__version__` (履歴は `CHANGELOG.md`。直近のリリース以降の変更は同ファイルの `[Unreleased]` 節)。36 疾患 + 47 外来 / ED 病態、41 モジュールを扱い、最大 33 種の FHIR R4 resource 型を emit する (一部は US コホートのみ)。縦断サービスライン (腫瘍 + 産科 — がん chronic marker、化学療法 regimen サイクルと per-cycle の薬剤 MedicationRequest/Administration、放射線治療 Procedure、受精から妊婦健診 12/24/36 週、分娩 encounter、産褥までの時限 `TemporalStatePeriod` 妊娠 lifecycle、新生児 Patient chain、妊娠中絶 outcome、state_history 由来の Z37 過去出産 problem-list-item) は `docs/reference/oncology-obstetric-service-lines.ja.md` と AD-71 (`docs/architecture/architecture-notes.ja.md` §9) に記載。
+- **version**: リリース版は `clinosim.__version__` (履歴は `CHANGELOG.md`。直近のリリース以降の変更は同ファイルの `[Unreleased]` 節)。36 疾患 + 48 外来 / ED 病態、41 モジュールを扱い、最大 33 種の FHIR R4 resource 型を emit する (一部は US コホートのみ)。縦断サービスライン (腫瘍 + 産科 — がん chronic marker、化学療法 regimen サイクルと per-cycle の薬剤 MedicationRequest/Administration、放射線治療 Procedure、受精から妊婦健診 12/24/36 週、分娩 encounter、産褥までの時限 `TemporalStatePeriod` 妊娠 lifecycle、新生児 Patient chain、妊娠中絶 outcome、state_history 由来の Z37 過去出産 problem-list-item) は `docs/reference/oncology-obstetric-service-lines.ja.md` と AD-71 (`docs/architecture/architecture-notes.ja.md` §9) に記載。
 - **厚労省帳票**: 入院診療計画書、看護必要度評価票 (A・B・C 項目。公式には「D 表」という帳票は存在しない)、栄養管理計画書、リハビリテーション実施計画書を生成する。
 - **FHIR completeness**: 最終 FHIR 出力の不完全状態 (C1 silent-drop / C2 degenerate / C3 missing-structure) をゼロにする。重症度 single source (疾患 YAML canonical、`disease/severity.py`)、`archetype_modifiers` の配線、`DiseaseProtocol` `extra="forbid"`、completeness 不変則 gate (AD-67/68/69)。規約: [`data-model-and-completeness-conventions.md`](data-model-and-completeness-conventions.ja.md)。
 - **未実装**: FHIR R4 と CSV 以外の出力形式 (SS-MIX2、HL7 v2)。deferred の項目は GitHub Issues board で追跡する (`docs/roadmap.ja.md` 参照)。

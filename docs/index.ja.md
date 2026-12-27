@@ -29,7 +29,7 @@
 - **JP + US ネイティブ対応。** JP Core プロファイルがある FHIR リソース型には、
   JP 出力ですべて JP Core プロファイルを付与、JLAC10 / MHLW YJ コード、JP 氏名 / 住所
   / 保険を標準装備。
-- **YAML 駆動拡張。** 36 の入院疾患 + 47 の ED / 外来症例は全て
+- **YAML 駆動拡張。** 36 の入院疾患 + 48 の ED / 外来症例は全て
   データファイルであり、コードではありません。
 - **経年状態進展。** AR(1) HbA1c 軌道、Markov stage ladder (CKD /
   CCS / NYHA / CDR / GOLD / 癌 AJCC/BCLC)、HTN + 脂質治療 escalation、
@@ -50,6 +50,17 @@ clinosim eval -d ./jp-100                                # 評価
 ```
 
 米国向けは取得不要: `clinosim dataset build us-100 --output ./us-100`。詳しい手順: [Quick start](getting-started/quick-start.ja.md)。
+
+### データセットに日数を追加する (増分生成)
+
+`--save-state HOME` を付けて保存した実行は、`--resume HOME` で後の日付まで続けられます。再開した実行は前回からの変化分 (新規・変更されたリソースと、削除されたものの一覧) だけを書き出し、`clinosim load` がそれを FHIR サーバに反映するので、毎日のジョブでデータセットとサーバを最新に保てます。保存した状態を続けられるのは、それを書いたのと同じ clinosim のバージョンとコミットだけです。
+
+```bash
+clinosim simulate --country US -p 100 --seed 42 --start 2025-01-01 --end 2025-06-30 --format fhir-r4 --save-state ./home
+clinosim simulate --resume ./home --end 2025-07-31   # 出力: ./home/deltas/2025-07-31/
+```
+
+手引き: [増分生成](reference/incremental-generation.ja.md)。
 
 ---
 

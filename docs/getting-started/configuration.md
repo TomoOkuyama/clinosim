@@ -15,6 +15,9 @@ Runtime configuration is loaded from `clinosim/config/*.yaml`. The tables below 
 | `--hospital-config PATH` | `clinosim/config/hospital_operations.yaml` | Hospital-shape override YAML |
 | `--jp-insurance` / `--no-jp-insurance` | on | (JP only) Emit insurance enrollment / 被保険者番号 as FHIR Coverage |
 | `--allow-legacy` | off | (JP only, test-harness escape hatch, not for generating data) Continue without the JP-CLINS package, emitting legacy 5-digit JLAC10 codes that are not JP-CLINS compliant (otherwise a JP run without the package exits with an error) |
+| `--save-state HOME` | unset | Save the engine state of the run in the dataset home `HOME` so that it can be continued ([Incremental generation](../reference/incremental-generation.md)) |
+| `--resume HOME` | unset | Continue the run saved in `HOME` to `--end` and write only what changed |
+| `--full-recompute` | off | With `--resume`: recompute every patient (a check; same result) |
 | `--cache-dir PATH` | unset | F4 memoize: reuse a previous snapshot output directory as a cache |
 | `--log-file PATH` | `<output>/simulator.log` | Structured JSONL simulator log |
 | `--decision-log [RULE_PREFIXES]` | off | Write the per-patient decision log to `<output>/decisions.log` (large; changes no generated record). Optionally a comma-separated list of rule prefixes keeps a targeted run small |

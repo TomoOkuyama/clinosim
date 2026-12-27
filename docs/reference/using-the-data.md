@@ -137,14 +137,14 @@ To attach the hidden truth to FHIR rows, read the CIF record of the encounter (`
 
 ## Narrative provenance
 
-A dataset's narrative text is either template text or LLM text, and a FHIR file alone does not say which. The release presets use template text only: `cif/narratives/current_version.txt` reads `template`, the narrative manifest `cif/narratives/template/manifest.json` has `"generator": "template"` and `languages_used` of `["en"]` (US) or `["ja"]` (JP). (The `llm_mode` key of `cif/metadata.json` is the mode of the LLM judgment feature and is `none` in the presets; it does not describe the narrative text, so read the narrative manifest.)
+A dataset's narrative text is either template text or LLM text, and most FHIR resources do not say which. The release presets use template text only: `cif/narratives/current_version.txt` reads `template`, the narrative manifest `cif/narratives/template/manifest.json` has `"generator": "template"` and `languages_used` of `["en"]` (US) or `["ja"]` (JP). (The `llm_mode` key of `cif/metadata.json` is the mode of the LLM judgment feature and is `none` in the presets; it does not describe the narrative text, so read the narrative manifest.)
 
-For a version written by an LLM provider, the evidence is in the CIF, not in the FHIR export:
+For a version written by an LLM provider, the full evidence is in the CIF:
 
 - the narrative `manifest.json` of the version: `generator` (`template`, or `llm-<provider>`, for example `llm-mock`), `generator_config` (`provider`, `mode`), and in `llm_cost_report` the counts `generator_llm_docs` and `generator_fallback_docs` (documents that fell back to template text);
 - each document file: `narrative.generator` and `narrative.generator_metadata`.
 
-The FHIR `_generator_metadata.json` only forwards `cif/metadata.json` (including its `llm_mode`), so it does not say which narrative generator wrote a version. The generator is recorded in the narrative CIF, not in FHIR (see [Clinical documents](../clinical_documents.md#provenance)). Keep the CIF `narratives/` directory with the FHIR files, and record the narrative version id in your experiment notes. See [LLM integration](llm-integration.md).
+In the FHIR export, a `DocumentReference` whose text a language model wrote carries `meta.tag` with system `urn:clinosim:narrative-generator` and the code `llm-<provider>`; template documents (a fallback included) and `Composition` resources carry no tag. `_generator_metadata.json` names the exported narrative version in its `narrative` object (`version`, `generator`, `provider`, `mode`, `models`); its `cif_metadata.llm_mode` does not describe the narrative text (see [Clinical documents](../clinical_documents.md#provenance)). Keep the CIF `narratives/` directory with the FHIR files, and record the narrative version id in your experiment notes. See [LLM integration](llm-integration.md).
 
 ## CIF schema version and release compatibility
 

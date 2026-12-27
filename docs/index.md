@@ -30,7 +30,7 @@ Four concrete differentiators:
 - **JP + US natively.** JP Core profiles on every FHIR resource type
   that has one in JP output, JLAC10 / MHLW YJ codes, JP names / addresses /
   insurance out of the box.
-- **YAML-driven extension.** 36 inpatient diseases + 47 ED / outpatient
+- **YAML-driven extension.** 36 inpatient diseases + 48 ED / outpatient
   conditions are all data files, not code.
 - **Longitudinal state evolution.** AR(1) HbA1c trajectory, Markov
   stage ladders (CKD / CCS / NYHA / CDR / GOLD / cancer AJCC/BCLC),
@@ -52,6 +52,17 @@ clinosim eval -d ./jp-100                                # score it
 ```
 
 US needs no fetch: `clinosim dataset build us-100 --output ./us-100`. Full walk-through: [Quick start](getting-started/quick-start.md).
+
+### Add days to a dataset (incremental generation)
+
+A run saved with `--save-state HOME` can be continued to a later date with `--resume HOME`. A resume writes only what changed since the previous run (new and changed resources, and the list of deleted ones), and `clinosim load` applies it to a FHIR server, so a daily job can keep a dataset and a server up to date. A saved state can be continued only by the clinosim version and commit that wrote it.
+
+```bash
+clinosim simulate --country US -p 100 --seed 42 --start 2025-01-01 --end 2025-06-30 --format fhir-r4 --save-state ./home
+clinosim simulate --resume ./home --end 2025-07-31   # output: ./home/deltas/2025-07-31/
+```
+
+Guide: [Incremental generation](reference/incremental-generation.md).
 
 ---
 

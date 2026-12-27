@@ -17,6 +17,9 @@ Start here if you're evaluating or using clinosim:
   full CLI-flag and environment-variable reference.
 - **[getting-started/first-cohort.md](getting-started/first-cohort.md)** —
   reading the FHIR output, a physiology-driven PT-INR walkthrough.
+- **[reference/incremental-generation.md](reference/incremental-generation.md)** —
+  adding days to a saved dataset: `clinosim simulate --resume HOME --end 2025-07-31`
+  continues a run saved with `--save-state HOME` and writes only what changed.
 - **[index.md](index.md)** — top-level project overview (mirrors the
   landing page of the docs site).
 - **[eval.md](eval.md)** — the `clinosim eval` framework: what it scores

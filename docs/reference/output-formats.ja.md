@@ -192,6 +192,33 @@ output/
 
 コードは FHIR `Condition` の出力と同じ、国の診断コード体系 (US は `icd-10-cm`、JP は MHLW ICD-10)。`display` はレジストリの表示名で、コホートの言語 (JP は日本語)、次に英語の順に解決し、表示名が未登録のコードは `null`。FHIR リソース数は数えない。
 
+抜粋 (ファイルではキーがソート順で、リストは省略せず全件を書く):
+
+```json
+{
+  "schema_version": 1,
+  "country": "US",
+  "language": "en",
+  "period": {"start": "2026-01-01", "end": "2026-03-31"},
+  "snapshot_date": "2026-03-31",
+  "patients": {
+    "total": 11,
+    "by_sex": {"F": 6, "M": 5},
+    "by_age_band": [{"band": "0-14", "patients": 1}, "..."],
+    "deaths": {"total": 0, "in_hospital": 0}
+  },
+  "conditions": {
+    "chronic": [{"code": "E66.9", "display": "Obesity, unspecified", "patients": 5, "system": "http://hl7.org/fhir/sid/icd-10-cm"}, "..."],
+    "inpatient_principal_diagnosis": []
+  },
+  "encounters": {
+    "total": 23,
+    "by_type": {"emergency": 1, "outpatient": 22},
+    "inpatient": {"stays": 0, "finished_stays": 0, "length_of_stay_days": {"mean": null, "median": null}, "in_hospital_deaths": 0}
+  }
+}
+```
+
 ### 縦断サービスライン emit
 
 いずれのサービスラインも上記標準リソースファイルを通じて emit —
@@ -233,8 +260,8 @@ output/
     `Encounter` with O03.9 (自然) or O04.5 (人工)。発火時は
     delivery + newborn chain を skip、period は `outcome="aborted"`
     で close。
-  - 新生児 `Patient` (id `<mother>-BABY`。同じ母親の N 人目は
-    `<mother>-<N>-BABY`) を delivery ごとに生成、
+  - 新生児 `Patient` を delivery ごとに生成。患者 id は他の患者と同じ
+    `POP-NNNNNN` 形式 (母親の id は CIF の `patient.mother_patient_id`)、
     世帯 + 出生日を母親から継承、性別は per-mother sub-RNG から
     サンプリング。新生児の出生 `Encounter` は
     `admit_source = born` (`AdmitSource.BORN`) と
@@ -282,5 +309,11 @@ output/csv/
 ├── procedures.csv
 └── ...
 ```
+
+どの表にも `patient_id` の直後 (`patient_id` が無い表では先頭) に `record_id` 列があります。行の元になった CIF レコードのキーで、`cif/structural/patients/` のファイル名です。
+
+### 再開した実行の出力
+
+`clinosim simulate --resume HOME` は期間全体を書き直さず、前回の実行との差分を上の形式で `HOME/deltas/<終了日>/` に書きます。あわせて `fhir_r4/_deleted.ndjson`、`cif/structural/_deleted_records.txt`、`csv/_replaced_records.csv` を書きます。[増分生成](incremental-generation.ja.md#再開が書き出すもの)を参照してください。
 
 ---
