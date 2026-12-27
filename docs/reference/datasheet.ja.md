@@ -78,7 +78,7 @@ us-100/
 
 ## 前処理、クリーニング、ラベル付け
 
-整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。JP プリセットは、`clinosim terminology fetch --country jp` で取得した**日本の用語体系** (JP-CLINS・JP Core・JP-eCheckup・jpfhir-terminology の各パッケージ、厚生労働省の ICD-10 日本語名、医科診療行為マスター) **を使って**ビルドされます。そのため JP の検査 Observation は、JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを使って作った `jp-100` に `clinosim eval -d` を実行すると、JP-CLINS 検査の軸は検査 Observation 366 件中 366 件で通ります (`jp-1000` のビルドは 6,926 件中 6,926 件。コミット `8d1595bef` で確認)。[評価](../eval.ja.md)と [JP-CLINS](../jp-clins.ja.md)を参照してください。
+整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。JP プリセットは、`clinosim terminology fetch --country jp` で取得した**日本の用語体系** (JP-CLINS・JP Core・JP-eCheckup・jpfhir-terminology の各パッケージ、厚生労働省の ICD-10 日本語名、医科診療行為マスター) **を使って**ビルドされます。そのため JP の検査 Observation は、JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と、JP-CLINS のローカルコードを持ちます。LOINC コードは持ちません (血液型は例外)。パッケージを使って作った `jp-100` に `clinosim eval -d` を実行すると、JP-CLINS 検査の軸は検査 Observation 366 件中 366 件で通ります (`jp-1000` のビルドは 6,926 件中 6,926 件。コミット `8d1595bef` で確認)。[評価](../eval.ja.md)と [JP-CLINS](../jp-clins.ja.md)を参照してください。
 
 ## 用途
 
