@@ -39,7 +39,7 @@
 
 ### 段階 1: CIF writer
 
-`write_cif(dataset: CIFDataset, output_dir, patients=None)` は JSON だけを書く。`patients` を指定すると、その患者のレコードファイルだけを書く (再開した実行)。`metadata.json` は `total_patients` (重複のない患者数) と `total_records` (レコードファイル数) を持つ。レコードは `CIFPatientRecord` を、simulator の内部の管理情報を除いて (`cif_record_dict`) `asdict` したもので、患者の `current_medications` はレコードの encounter が始まったときの薬剤である。`population_summary.json` も `validation_report.json` もない。`clinosim validate` は、生成し直した cohort に対してデータ品質の検査を実行する。
+`write_cif(dataset: CIFDataset, output_dir, patients=None)` は JSON だけを書く。`patients` を指定すると、その患者のレコードファイルだけを書く (再開した実行)。`metadata.json` は `total_patients` (重複のない患者数) と `total_records` (レコードファイル数) を持つ。レコードは `CIFPatientRecord` を、simulator の内部の管理情報を除いて (`cif_record_dict`) `asdict` したもので、患者の `current_medications` はレコードの encounter が始まったときの薬剤である。`longitudinal_history` はレコードの受診の年で終わる (Issue #5171)。`population_summary.json` も `validation_report.json` もない。`clinosim validate` は、生成し直した cohort に対してデータ品質の検査を実行する。
 
 MessagePack と Parquet のシリアライズは設計されたが実装されていない。
 

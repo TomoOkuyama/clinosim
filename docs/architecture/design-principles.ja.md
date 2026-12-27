@@ -431,7 +431,24 @@ sub-stream は `clinosim/seeding.py` から得る。enricher 別 offset (`ENRICH
 
 #### Level 1: 単体テスト (per module、高速、依存なし)
 
-各モジュールが mock 入力で分離してテスト。テストプロパティ:
+各モジュールが mock 入力で分離してテスト。
+
+```
+tests/unit/
+  test_physiology.py         # 状態 X → derive_lab_values → CRP が期待範囲
+  test_observation.py        # ノイズが 3*CV 以内、欠測率が正しい
+  test_diagnosis.py          # ベイズ更新: 既知の LR + 事前確率 → 期待する事後確率
+  test_treatment.py          # ペニシリンアレルギー → ペニシリンを選ばない
+  test_nursing.py            # バイタルの揺らぎが範囲内、MAR の保留条件が正しい
+  test_order.py              # タイミング分布が期待範囲
+  test_population.py         # 年齢・性別分布が目標に一致、世帯類型が妥当
+  test_patient.py            # 基準バイタルが年齢・性別の正常域、アレルギー率が妥当
+  test_staff.py              # シフトが全時間帯を隙間なく覆う
+  test_validator.py          # 既知の違反を検出し、正しいデータは通す
+  test_code_mapper.py        # 内部名 → LOINC/JLAC10 の対応が正しい
+```
+
+テストプロパティ:
 - **決定性**: 同 seed → 同出力。常に。
 - **境界**: 検査値 0 未満なし、SpO2 100 超なし、負タイムスタンプ
   なし。
@@ -445,6 +462,30 @@ sub-stream は `clinosim/seeding.py` から得る。enricher 別 offset (`ENRICH
 テスト。例: 疾患プロトコルロード → 14 日生理走行 → 検査生成 →
 CRP が Day 0-2 上昇、ピーク、14 日にわたって減少を検証。
 
+```
+tests/integration/
+  test_disease_to_observation.py
+    # 肺炎プロトコルをロード → smooth_recovery を選択 →
+    # 生理状態を 14 日走行 → 検査を生成 →
+    # 検証: CRP が Day 0-2 で上昇し、ピーク後 14 日にわたって低下
+    
+  test_order_to_lab.py
+    # 入院時の検査オーダー → タイミングエンジンが採取を予定 →
+    # 採取時刻: physiology が状態を返す → observation がノイズを加える →
+    # 検証: 結果時刻 > オーダー時刻 > 採取時刻
+    # 検証: 結果値が現在の状態として生理学的に妥当
+    
+  test_encounter_daily_cycle.py
+    # 入院 1 日を走行 → 検証:
+    # 朝のバイタル (06-08)、回診イベント (08-11)、
+    # 午後の投薬 (13-17)、夕のバイタル (17-20)、夜間はまばら
+    
+  test_population_to_patient.py
+    # 集団を生成 → 疾患イベントを発火 → Layer 2 を活性化 →
+    # 検証: PatientProfile に必須フィールドがすべてあり、
+    # 家族歴が世帯員の疾患と一致
+```
+
 #### Level 3: エンドツーエンド / golden ファイルテスト (フル
 シミュレーション、遅い)
 
@@ -453,6 +494,21 @@ CRP が Day 0-2 上昇、ピーク、14 日にわたって減少を検証。
 構造値 (在院日数、検査・バイタル・オーダー数、状態推移) を同ファイルの
 `GOLDEN` 辞書と比較。任意の構造変化 =
 テスト失敗 → 調査: 意図的か回帰か?
+
+```
+tests/e2e/
+  test_alpha_golden.py
+    # seed=42 → 強制した肺炎患者 1 人 (alpha シナリオ) →
+    # 構造値 (在院日数、検査・バイタル・オーダー数、状態
+    # 推移) を同じファイルの GOLDEN 辞書と比較
+    # 構造の変化はすべてテスト失敗 → 意図した変更か回帰かを調べる
+```
+
+Golden ファイルの更新手順 (当初の計画):
+1. 新しいコードでシミュレーションを実行
+2. テストが失敗したら golden ファイルとの差分を取る
+3. 意図した変更なら golden ファイルを更新し、理由を書いてコミット
+4. 意図しない変更なら回帰を直す
 
 #### テスト実行戦略
 
@@ -609,6 +665,19 @@ class PersonName:
 
 全内部コードは標準システム (ICD-10、LOINC/JLAC10、RxNorm/YJ) を
 使用。表示名は権威ソースから出力時にマップされる。
+
+```
+modules/output/code_mapping/
+  mappings/
+    diagnosis_icd10_ja.yaml     # ICD-10 → 日本語表示名 (厚労省標準病名マスター)
+    diagnosis_icd10cm_en.yaml   # ICD-10-CM → 英語表示名 (CMS)
+    lab_jlac10_ja.yaml          # JLAC10 → 日本語検査名 (日本臨床検査標準協議会)
+    lab_loinc_en.yaml           # LOINC → 英語検査名 (Regenstrief)
+    drug_yj_ja.yaml             # YJ コード → 日本語薬剤名 (医薬品マスター)
+    drug_rxnorm_en.yaml         # RxNorm → 英語薬剤名 (NLM)
+    procedure_kcode_ja.yaml     # K コード → 日本語手技名 (診療報酬点数表)
+    procedure_cpt_en.yaml       # CPT → 英語手技名 (AMA)
+```
 
 (現在の配置: 表示名は locale 非依存の `clinosim/codes/data/<system>.yaml`
 (コード体系ごとに 1 ファイル、`en` 必須・`ja` 任意) にあり、

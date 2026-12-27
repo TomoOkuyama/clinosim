@@ -35,10 +35,12 @@ in the [#1252 design comment](https://github.com/TomoOkuyama/clinosim/issues/125
   - Transcutaneous bilirubin (one trajectory per baby: a per-baby level shared by days 1-3, `bilirubin.level_correlation`, each day's marginal the configured normal; Issue #3668; a peak at or above `bilirubin.documentation_threshold_mg_dl` adds P59.9 neonatal jaundice to the birth encounter's diagnoses, Issue #3669), CCHD pulse-ox screen (`Observation`) and
     US erythromycin ophthalmic prophylaxis (`MedicationAdministration`;
     JP config declares no drug, so nothing is emitted).
-- **Once-per-newborn dedup** (Issue #1736): siblings delivered by the
-  same mother share `patient_id = "<mother_id>-BABY"`, so the hearing
-  and metabolic screens are gated by a module-level
-  `(patient_id, SNOMED)` tracker (`has_perinatal_baseline_emitted` /
+- **Once-per-newborn dedup** (Issue #1736): the hearing and metabolic
+  screens are gated by a module-level `(patient_id, SNOMED)` tracker, so
+  one patient id gets each screen once. A child born during the run has
+  its own `POP-NNNNNN` id (Issue #4764); only a record built without a
+  population holding the mother uses `<mother_id>-BABY`. The tracker
+  (`has_perinatal_baseline_emitted` /
   `mark_perinatal_baseline_emitted`), reset at the top of
   `clinosim.simulator.engine.run_beta` and by the autouse fixture in
   `tests/conftest.py`.

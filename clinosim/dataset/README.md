@@ -47,6 +47,10 @@ clinosim dataset list                       # show available presets
 clinosim dataset build jp-100 -o ./jp-100   # build one preset
 ```
 
+A JP preset stops when the JP-CLINS package has not been fetched;
+`dataset build --allow-legacy` (test harnesses only) passes the flag of
+the same name to `simulate`.
+
 `add_dataset_subparser` is called from
 `clinosim/simulator/cli.py::main` while it builds the argparse tree; `dispatch_dataset` is
 called from the main CLI dispatch path when the user picks the
@@ -73,7 +77,8 @@ byte-identical cohort on every run.
   Each spec must declare 8 required keys (validated in `load_preset`):
   `name`, `description`, `country`, `population`, `seed`, `start`,
   `end`, `format`. A directory whose `spec.yaml` is missing any key
-  raises `ValueError` at load time.
+  raises `ValueError` at load time, as does a `seed` outside
+  0 to 4294967295.
 - **Directory name must match `name`** — a preset directory called
   `jp-100/` whose `spec.yaml` declares `name: jp-1000` is a
   configuration error and raises at load time.

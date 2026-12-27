@@ -43,6 +43,14 @@ enricher が置かなかった保留中の予防投与) は理由を与えない
 体重 = その encounter の体重 Observation、Issue #3636。成人は profile の値)、共通規則は
 `lib/dosage.prescribed_absolute_dose`。
 
+供給日数のある処方は `dispenseRequest.quantity` を持つ (Issue #4764)。
+1 回量 × その供給日数に収まる回数である。薬局が渡す単位の用量
+(`{tablet}`、`{vial}`、`mL`。
+[`../reference_data/dispense-quantity-units.yaml`](../reference_data/dispense-quantity-units.yaml))
+の場合だけ書き、頓用薬には書かない。段階のある退院処方の用量
+("15mg PO BID x14 days, then 20mg PO daily") は段階ごとに 1 つの
+`dosageInstruction` になり、それぞれがその段階の用量・頻度・期間を持つ。
+
 ## Scope
 
 - **保留中の在宅薬** (Issue #4352、`held_statement.py`):

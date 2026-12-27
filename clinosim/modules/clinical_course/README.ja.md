@@ -307,6 +307,10 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
   `prior_history_prevalence.yaml`、Issue #4677) が書く。発症の重症度はそれより前、
   人口の段階で抽選するため、書き込み対象の名前を使う重症度の修飾はシミュレーション期間内の
   入院しか読めない。重症度の修飾にその名前は使わない (テストで検査する。Issue #4715)。
+  `prior_history_prevalence.yaml` の 1 項目は過去の入院を 1 件、または `count` 件
+  (ケトアシドーシスの 3 回以上の既往) 書き、`countries` に挙げた国に適用する
+  (挙げていなければすべての国)。`archetype_modifier_prevalence.yaml` の値は全国共通の
+  割合か国ごとの割合で、挙げていない国の割合は 0 である。
 - **他モジュールが評価する条件名**
   ([`predicates.py`](predicates.py)、Issue #4490): `NAMED_CONDITIONS` は
   デバイスの留置条件 (`devices.yaml`、`device` が評価) と ROS の

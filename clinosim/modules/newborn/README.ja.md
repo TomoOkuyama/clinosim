@@ -37,11 +37,14 @@ module 境界の根拠と、`perinatal.py` や
     (`Observation`)、US のエリスロマイシン眼軟膏予防投与
     (`MedicationAdministration`。JP config は薬剤を宣言しないため
     何も emit されない)。
-- **新生児 1 人 1 回の重複排除** (Issue #1736): 同じ母親から生まれた
-  兄弟は `patient_id = "<mother_id>-BABY"` を共有するため、聴覚
+- **新生児 1 人 1 回の重複排除** (Issue #1736): 聴覚
   スクリーニングと代謝スクリーニングは module レベルの
-  `(patient_id, SNOMED)` tracker (`has_perinatal_baseline_emitted` /
-  `mark_perinatal_baseline_emitted`) で gate される。tracker は
+  `(patient_id, SNOMED)` tracker で gate されるので、1 つの患者 id は各
+  スクリーニングを 1 回だけ受ける。実行中に生まれた子は自身の
+  `POP-NNNNNN` id を持つ (Issue #4764)。母親を含む population 無しで
+  作るレコードだけが `<mother_id>-BABY` になる。tracker
+  (`has_perinatal_baseline_emitted` /
+  `mark_perinatal_baseline_emitted`) は
   `clinosim.simulator.engine.run_beta` の冒頭と
   `tests/conftest.py` の autouse fixture でリセットされる。
 - **出生時の診断** (Issue #4877): 新生児の Z38.0 系コードは分娩様式と国の ICD-10 版で決まる (`perinatal.yaml` の `newborn.birth_diagnosis_code`)。US の ICD-10-CM は Z38.00 (経腟) / Z38.01 (帝王切開)、JP の WHO ICD-10 にはこの区別がないためどちらも Z38.0。

@@ -46,6 +46,10 @@ clinosim dataset list                       # 利用可能プリセット表示
 clinosim dataset build jp-100 -o ./jp-100   # プリセット 1 件をビルド
 ```
 
+JP のプリセットは JP-CLINS パッケージを取得していないと停止する。
+`dataset build --allow-legacy` (テストハーネス専用) は同名のフラグを
+`simulate` に渡す。
+
 `add_dataset_subparser` は
 argparse ツリー構築中の `clinosim/simulator/cli.py::main` から呼び出され、
 `dispatch_dataset` はユーザーが `dataset` サブコマンドを選択した
@@ -72,7 +76,7 @@ argparse ツリー構築中の `clinosim/simulator/cli.py::main` から呼び出
   に配置。各 spec は 8 つの必須キー (`load_preset` で検証) を宣言:
   `name` / `description` / `country` / `population` / `seed` /
   `start` / `end` / `format`。いずれか欠けている `spec.yaml` は
-  ロード時に `ValueError`。
+  ロード時に `ValueError`。`seed` が 0 から 4294967295 の範囲外の場合も同じ。
 - **ディレクトリ名は `name` と一致必須** — `jp-100/` ディレクトリの
   `spec.yaml` が `name: jp-1000` を宣言していると設定エラーでロード
   時に例外。

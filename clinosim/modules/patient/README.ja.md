@@ -127,8 +127,9 @@ from clinosim.modules.patient.activator import (
 - **新生児 (newborn) Patient 生成**: 分娩が発火すると、対になる新生児
   `PatientProfile` を `activate_patient` ではなく
   [`clinosim/simulator/perinatal.py`](../../simulator/perinatal.py)
-  (`_build_newborn_patient`) が構築する — id は `"<mother_id>-BABY"`
-  (2 人目以降は `"<mother_id>-<N>-BABY"`)、世帯と姓は母親から継承、
+  (`_build_newborn_patient`) が構築する — id は population の次の空き
+  `POP-NNNNNN` で、母親は `mother_patient_id` に入る (Issue #4764。母親を含む
+  population 無しで作るレコードは `<mother_id>-BABY`)。世帯と姓は母親から継承、
   性別は per-mother sub-RNG でサンプリング、`birthDate` = 分娩日、
   新生児 baseline vitals は `perinatal.yaml` 由来。分娩は母親 + 新生児
   の 2 `CIFPatientRecord` を返し、新生児側の `Encounter.partOf` で

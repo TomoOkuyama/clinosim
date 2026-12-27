@@ -436,7 +436,7 @@ Run `pytest tests/unit/codes/test_diagnosis_code_coverage.py` — green means co
 
 ## Encounter (ED/outpatient) protocol YAML files
 
-Located at `clinosim/modules/encounter/reference_data/`. 47 conditions covering ED visits and outpatient encounters.
+Located at `clinosim/modules/encounter/reference_data/`. 48 conditions covering ED visits and outpatient encounters.
 
 Adding a new encounter type:
 
