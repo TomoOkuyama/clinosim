@@ -3869,7 +3869,7 @@
 
 <h1 id="clinosim-データセットプリセットのデータシート">clinosim データセットプリセットのデータシート<a class="headerlink" href="#clinosim-データセットプリセットのデータシート" title="Permanent link">&para;</a></h1>
 <p><code>us-100</code>、<code>us-1000</code>、<code>jp-100</code>、<code>jp-1000</code> の 4 つの名前付きプリセットのデータシートです。データシートの流れに沿って、動機、構成、収集過程、前処理、用途、既知の限界、配布、保守の順に書いています。4 つの<a href="../datasets.ja/">データセットカード</a>が共有し、各カードはそのプリセット固有の事柄を足します。安全な使い方は<a href="../using-the-data.ja/">データを使うときの手引き</a>、何に対して確認されているかは<a href="../validation-and-limitations.ja/">検証と限界</a>を読んでください。</p>
-<p>以下の数字はすべて、コミット <code>43856c3c5</code> で <code>clinosim dataset build</code> を使って 4 つのプリセットを作ったビルドから、<code>scripts/dataset_figures.py</code> で数えました。このスクリプトは各プリセットをビルドして、このページの数字をすべて出力します。数字はリリースのたびにリリースのコミットで数え直して確かめるので、これより後のバージョンで得られる値と違うことがあります。プリセットが固定するのはオプションであって内容ではありません。内容は clinosim のバージョンで変わります。使うバージョンで数え直してください。どのビルドにも、そのための <code>summary/cohort-summary.json</code> が書き出されます。</p>
+<p>以下の数字はすべて、コミット <code>f2f25f56a</code> で <code>clinosim dataset build</code> を使って 4 つのプリセットを作ったビルドから、<code>scripts/dataset_figures.py</code> で数えました。このスクリプトは各プリセットをビルドして、このページの数字をすべて出力します。数字はリリースのたびにリリースのコミットで数え直して確かめるので、これより後のバージョンで得られる値と違うことがあります。プリセットが固定するのはオプションであって内容ではありません。内容は clinosim のバージョンで変わります。使うバージョンで数え直してください。どのビルドにも、そのための <code>summary/cohort-summary.json</code> が書き出されます。</p>
 <h2 id="動機">動機<a class="headerlink" href="#動機" title="Permanent link">&para;</a></h2>
 <p><strong>なぜ作られたか。</strong> 実患者データを使わずに、ソフトウェアやモデルを現実的なデータで動かせるようにするためです。clinosim は仮想の人口を前進シミュレーションして合成の病院記録を生成します。各患者は隠れた生理状態を持ち、検査・バイタル・投薬・診断はその状態から導かれます。プロジェクトが挙げる主な用途は、医療 AI・ML の学習・テストデータ、EHR システムのテストと QA、臨床研究の手法開発、教育用の症例データです (<a href="https://github.com/TomoOkuyama/clinosim/blob/master/README.ja.md">README</a>)。プリセットは、その出力から切り出した小さく、名前が付いた、再現可能な断片です。</p>
 <p><strong>誰が作ったか。</strong> clinosim は独立した個人プロジェクトで、MIT ライセンスで公開されており、特定の企業・組織の公式製品ではありません (<a href="../../index.ja/">ホーム</a>の免責を参照)。メンテナとコントリビュータはリポジトリに記載されています。</p>
@@ -4017,7 +4017,7 @@
 <p><strong>対象期間は。</strong> シミュレートされる期間は、<code>-100</code> プリセットが 3 か月、<code>-1000</code> プリセットが 6 か月で、2026-01-01 に始まります。日付はシミュレート上の日付であり、収集日ではありません。生成器は実在のどの期間も観測していません。</p>
 <p><strong>倫理審査や同意は。</strong> 該当しません。人を対象とする情報も実記録も使っていません。</p>
 <h2 id="前処理クリーニングラベル付け">前処理、クリーニング、ラベル付け<a class="headerlink" href="#前処理クリーニングラベル付け" title="Permanent link">&para;</a></h2>
-<p>整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。JP プリセットは、<code>clinosim terminology fetch --country jp</code> で取得した<strong>日本の用語体系</strong> (JP-CLINS・JP Core・JP-eCheckup・jpfhir-terminology の各パッケージ、厚生労働省の ICD-10 日本語名、医科診療行為マスター) <strong>を使って</strong>ビルドされます。そのため JP の検査 Observation は、JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と、JP-CLINS のローカルコードを持ちます。LOINC コードは持ちません (血液型は例外)。パッケージを使って作った <code>jp-100</code> に <code>clinosim eval -d</code> を実行すると、JP-CLINS 検査の軸は検査 Observation 366 件中 366 件で通ります (<code>jp-1000</code> のビルドは 6,926 件中 6,926 件。コミット <code>43856c3c5</code> で確認)。<a href="../../eval.ja/">評価</a>と <a href="../../jp-clins.ja/">JP-CLINS</a>を参照してください。</p>
+<p>整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。JP プリセットは、<code>clinosim terminology fetch --country jp</code> で取得した<strong>日本の用語体系</strong> (JP-CLINS・JP Core・JP-eCheckup・jpfhir-terminology の各パッケージ、厚生労働省の ICD-10 日本語名、医科診療行為マスター) <strong>を使って</strong>ビルドされます。そのため JP の検査 Observation は、JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と、JP-CLINS のローカルコードを持ちます。LOINC コードは持ちません (血液型は例外)。パッケージを使って作った <code>jp-100</code> に <code>clinosim eval -d</code> を実行すると、JP-CLINS 検査の軸は検査 Observation 366 件中 366 件で通ります (<code>jp-1000</code> のビルドは 6,926 件中 6,926 件。コミット <code>f2f25f56a</code> で確認)。<a href="../../eval.ja/">評価</a>と <a href="../../jp-clins.ja/">JP-CLINS</a>を参照してください。</p>
 <h2 id="用途">用途<a class="headerlink" href="#用途" title="Permanent link">&para;</a></h2>
 <p><strong>想定する用途。</strong></p>
 <ul>
@@ -4039,7 +4039,7 @@
 <ul>
 <li><strong>受診による偏り。</strong> サンプルされる人口は国勢調査に従いますが、出力される患者は受診した人です。そのためコホートは設計上、国勢調査より高齢で病気がちです (ロケールファイルは、目標を病院の診療圏としています)。</li>
 <li><strong>1 プリセットにつきシミュレートされた病院は 1 つ</strong> (病院規模 <code>medium</code>)。固有のスタッフ名簿と場所を持ちます。</li>
-<li><strong>件数が少ない。</strong> 1000 人プリセットでも入院は 26〜27 件、死亡は 4〜5 件です。100 人プリセットは <code>us-100</code> が入院 0 件、<code>jp-100</code> が 2 件です (コミット <code>43856c3c5</code> の件数)。</li>
+<li><strong>件数が少ない。</strong> 1000 人プリセットでも入院は 26〜27 件、死亡は 4〜5 件です。100 人プリセットは <code>us-100</code> が入院 0 件、<code>jp-100</code> が 2 件です (コミット <code>f2f25f56a</code> の件数)。</li>
 <li><strong>診断の誤りがほぼ無い。</strong> 2 つの 1000 人ビルドの 3,873 レコードのうち 1 件 (<code>us-1000</code> のもの) を除くすべてで、記録された診断が生成器の真値と一致します。</li>
 <li><strong>テンプレート文。</strong> narrative はテンプレートで生成され、構造化データと構造上一致するため、テキストモデルの学習で実際の臨床文章の代わりにはなりません。</li>
 <li><strong>未解決の既知の問題。</strong> データ品質の既知のギャップは GitHub の Issue で管理しています。リンクは<a href="../validation-and-limitations.ja/#既知の限界">検証と限界</a>にあります。</li>
