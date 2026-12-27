@@ -4179,8 +4179,8 @@
 <td><code>tests/unit/modules/document/narrative/test_interval_events_3407.py</code></td>
 </tr>
 <tr>
-<td>The next-visit line of an outpatient plan states the visit the patient is actually scheduled for: the next outpatient visit of the same series after this one (a vaccination visit's series is the vaccination visits; any other visit's is its <code>visit_type</code> and <code>visit_condition_id</code>), in days; unplanned emergency, inpatient and other-series visits do not count, and a visit after the simulated period cannot appear. Without one, the encounter protocol's interval, then the chronic follow-up schedule's interval; without any, the note states no next visit (an interval is never invented).</td>
-<td><code>clinosim/modules/document/narrative/_next_visit.py</code> (<code>next_visit_days</code>), <code>_interval_events.py::other_encounters</code>, <code>renderers/section_builders/outpatient_soap.py::_compose_follow_up_line</code></td>
+<td>The next-visit line of an outpatient plan states the return that was planned at the visit: the encounter protocol's interval, then the chronic follow-up schedule's interval; without either, the note states no next visit (an interval is never invented). It never states the gap to a visit the patient turned out to keep (Issue #5280): a note reflects what was known when it was written, and a realized gap moves with the run's end date, which would rewrite a note of a day long past (Issue #5281).</td>
+<td><code>renderers/section_builders/outpatient_soap.py::_compose_follow_up_line</code>, <code>locale/&lt;country&gt;/chronic_followup_interval.yaml</code></td>
 <td><code>tests/unit/modules/document/narrative/test_next_visit_3465.py</code></td>
 </tr>
 <tr>
