@@ -195,6 +195,12 @@ def organism_snomed_codes() -> tuple[str, ...]:
     return tuple(str(v["snomed"]) for v in (_load().get("organisms") or {}).values() if v.get("snomed"))
 
 
+def organism_snomed_by_name() -> dict[str, str]:
+    """Organism name of microbiology.yaml (``escherichia_coli``) -> its SNOMED CT code. Lets another
+    reference file name an organism without repeating a code description beside the code (Issue #5260)."""
+    return {str(k): str(v["snomed"]) for k, v in (_load().get("organisms") or {}).items() if v.get("snomed")}
+
+
 def culture_order_names(specimen: str) -> frozenset[str]:
     """Canonical lab-order names that request a culture of ``specimen`` (Issue #2585)."""
     spec = (_load().get("specimens") or {}).get(specimen) or {}

@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinosim.codes.drugs import drug_classes, drug_key
 from clinosim.datafiles import load_data_yaml
-from clinosim.modules.observation.microbiology import antibiotic_loinc_lookup
+from clinosim.modules.observation.microbiology import antibiotic_loinc_lookup, organism_snomed_by_name
 from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, apply_renal_dose
 from clinosim.types import MicrobiologyResult
@@ -58,13 +58,22 @@ class CultureGuidedDischarge(BaseModel):
 
     @model_validator(mode="after")
     def _references_resolve(self) -> CultureGuidedDischarge:
+        # Issue #5260: the file names an organism by the name microbiology.yaml gives it, so that no
+        # SNOMED CT description stands beside a code here; the names become codes on load.
+        codes = organism_snomed_by_name()
+        unknown_organisms = (set(self.organisms) | set(self.blood_parenteral_only)) - set(codes)
+        if unknown_organisms:
+            raise ValueError(
+                f"culture_guided_discharge.yaml: unknown organisms {sorted(unknown_organisms)}; "
+                "name them as microbiology.yaml does"
+            )
+        self.organisms = {codes[name]: drugs for name, drugs in self.organisms.items()}
+        self.blood_parenteral_only = {codes[name]: rule for name, rule in self.blood_parenteral_only.items()}
         panel = set(antibiotic_loinc_lookup())
         for organism, drugs in self.organisms.items():
             unknown = {key for keys in drugs.values() for key in keys} - panel
             if unknown:
                 raise ValueError(f"culture_guided_discharge.yaml: {organism} names unknown tests {sorted(unknown)}")
-        if set(self.blood_parenteral_only) - set(self.organisms):
-            raise ValueError("culture_guided_discharge.yaml: blood_parenteral_only names an unlisted organism")
         return self
 
 
