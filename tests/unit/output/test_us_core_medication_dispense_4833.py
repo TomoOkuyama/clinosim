@@ -176,8 +176,9 @@ def test_a_cancelled_dispense_is_not_handed_over_and_says_why():
 
 
 def test_the_not_picked_up_share_of_new_starts_follows_the_source_rate():
-    out = _build(_many(600))
-    share = sum(d["status"] == "cancelled" for d in out) / len(out)
+    # The rate is about a new prescription, so it is read over the first fills; a refill has its own, lower rate.
+    fills = _first_fills(_build(_many(600)))
+    share = sum(d["status"] == "cancelled" for d in fills) / len(fills)
     assert 0.22 < share < 0.34  # 28 % of new prescriptions are never filled (Fischer 2010)
 
 
@@ -187,6 +188,21 @@ def test_a_child_fills_more_often_than_an_adult():
     a = sum(d["status"] == "cancelled" for d in _build(adults))
     c = sum(d["status"] == "cancelled" for d in _build(children))
     assert c < a
+
+
+def test_a_chronic_prescription_is_refilled_without_a_renewal():
+    """Issue #5288: the fills of a past prescription do not wait for the visit that renews it."""
+    out = _build([_pt(), _mr()])  # no validity period: nothing has renewed it
+    refills = [d for d in out if d["type"]["coding"][0]["code"] == "RF"]
+    assert refills
+    for d in refills:
+        assert d["whenPrepared"][:10] > "2026-01-10"
+        assert d["whenPrepared"][:10] <= _SNAPSHOT
+
+
+def test_a_prescription_of_one_course_is_not_refilled():
+    out = _build([_pt(), _mr(course="acute")])
+    assert [d["type"]["coding"][0]["code"] for d in out] == ["FF"]
 
 
 def test_refills_fall_between_the_prescription_and_its_renewal():

@@ -145,6 +145,15 @@ def _config() -> _Config:
     return _Config.model_validate(load_validated_yaml(_CONFIG_YAML, _Config))
 
 
+def authorized_refills() -> int:
+    """How many refills a continuous take-home course authorises, from the dispense settings.
+
+    The pharmacy hands over that many fills beyond the first, and the prescription stays valid for them, so the
+    closure pass reads the same number (Issue #5288).
+    """
+    return _config().fill.refills_authorized
+
+
 def pharmacy_organizations() -> list[tuple[str, str]]:
     """``(Organization id, name)`` of every synthetic pharmacy, in file order."""
     return [(f"pharmacy-{p.key}", p.name) for p in _config().pharmacies]
@@ -248,15 +257,17 @@ def _plan_fills(
     picked_up = not sha_bernoulli(f"{salt}|0|miss", miss)
     plans = [_Plan(number=0, prepared=planned - prepare, handed_over=planned if picked_up else None)]
 
-    # Refills: only against a prescription that a later visit renewed (it has an end date), only
-    # for a chronic course and only after a first fill that was picked up.
-    if not picked_up or days is None or end is None or not _is_chronic(mr):
+    # Refills: for a chronic course, after a first fill that was picked up, as many as the course authorises. What
+    # bounds them is what is known at the end date -- the validity period when the prescription has one, the death,
+    # the end of the run -- and not whether a later visit has renewed the prescription by then: the fills of a past
+    # prescription must not appear only once that visit exists (Issue #5288).
+    if not picked_up or days is None or not _is_chronic(mr):
         return plans
     hours = cfg.pickup_hour
     refill_delays = cfg.refill_delay_days
     for k in range(1, cfg.refills_authorized + 1):
         due = authored.date() + timedelta(days=k * days)
-        if due >= end or (death is not None and due >= death):
+        if (end is not None and due >= end) or (death is not None and due >= death):
             break
         if snapshot_end is not None and due > snapshot_end.date():
             report(patient_key, due)

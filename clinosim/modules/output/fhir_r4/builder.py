@@ -334,9 +334,12 @@ def convert_cif_to_fhir(
         # Issue #2610: renewals and run-out supplies close take-home
         # prescriptions across a patient's records, as of the snapshot.
         from clinosim.modules.order.prescription_supersede import prescription_closures
+        from clinosim.modules.output.fhir_r4.medications.dispense import authorized_refills
 
         rx_closures = prescription_closures(
-            reader.iter_patients(), date.fromisoformat(snapshot_date) if snapshot_date else None
+            reader.iter_patients(),
+            date.fromisoformat(snapshot_date) if snapshot_date else None,
+            authorized_refills(),
         )
         # Issue #3694: a problem-list Condition is emitted once per patient and
         # dated at the patient's first recording, so the earliest Encounter

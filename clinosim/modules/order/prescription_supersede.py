@@ -69,9 +69,15 @@ def _entries(record: Any) -> list[tuple[date, int, dict, dict]]:
 Closure = dict[str, Any]
 
 
-def prescription_closures(records: Iterable[Any], run_end: date | None) -> dict[tuple[str, int], Closure]:
+def prescription_closures(
+    records: Iterable[Any], run_end: date | None, refills: int = 0
+) -> dict[tuple[str, int], Closure]:
     """``{(encounter_id, seq): {status?, end_date?, prior_rx?}}`` for every
-    take-home prescription item that is closed or renews an earlier one."""
+    take-home prescription item that is closed or renews an earlier one.
+
+    ``refills`` is how many refills a continuous course authorises: its prescription stays valid for that many
+    supplies beyond the first, so a patient who is not seen again keeps the drug until the authorised supply ends
+    rather than running out after one (Issue #5288). A short course authorises none."""
     out: dict[tuple[str, int], Closure] = defaultdict(dict)
     by_patient: dict[str, list[tuple[date, int, dict, dict, Any]]] = defaultdict(list)
     for record in records:
@@ -93,7 +99,7 @@ def prescription_closures(records: Iterable[Any], run_end: date | None) -> dict[
                 # A short course is not renewed by a later course of the same
                 # drug; it ends when its supply runs out (Issue #2873).
                 key = (entry[3]["encounter_id"], entry[1])
-                out[key].update(_close_by_supply(entry[2], entry[0], entry[4], run_end))
+                out[key].update(_close_by_supply(entry[2], entry[0], entry[4], run_end, 0))
                 continue
             name = str(entry[2].get("drug_name", ""))
             drug = drug_ref(name) or name.strip().lower()
@@ -110,7 +116,7 @@ def prescription_closures(records: Iterable[Any], run_end: date | None) -> dict[
                     out[key].update(status="completed", end_date=nxt[0].isoformat())
                     out[(nxt[3]["encounter_id"], nxt[1])]["prior_rx"] = dict(ref)
                     continue
-                out[key].update(_close_by_supply(item, issued, patient, run_end))
+                out[key].update(_close_by_supply(item, issued, patient, run_end, refills))
     for keys in (k for per_patient in all_copies for k in per_patient.values()):
         first = out.get(keys[0])
         for dup in keys[1:]:
@@ -119,10 +125,13 @@ def prescription_closures(records: Iterable[Any], run_end: date | None) -> dict[
     return {k: v for k, v in out.items() if v}
 
 
-def _close_by_supply(item: dict, issued: date, patient: Any, run_end: date | None) -> Closure:
+def _close_by_supply(item: dict, issued: date, patient: Any, run_end: date | None, refills: int) -> Closure:
     days = item.get("duration_days")
     dod = parse_iso_date(_get(patient, "date_of_death", None))
-    supply_end = issued + timedelta(days=int(days)) if isinstance(days, int) and days > 0 else None
+    # The prescription covers the first supply and the refills it authorises, so when it ends does not depend on
+    # how far the run goes (Issue #5288).
+    covered = int(days) * (1 + max(0, refills)) if isinstance(days, int) and days > 0 else None
+    supply_end = issued + timedelta(days=covered) if covered is not None else None
     if dod is not None and dod >= issued and (supply_end is None or dod < supply_end):
         return {"status": "stopped", "end_date": dod.isoformat()}
     if supply_end is not None and run_end is not None and supply_end <= run_end:
