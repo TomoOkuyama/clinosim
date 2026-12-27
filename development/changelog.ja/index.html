@@ -3791,6 +3791,11 @@ JP 表示テキスト方針変更、JP 保険番号 opt-in 挙動変更等) が�
 <li><strong>JP の検査 Observation に LOINC コードは付きません</strong> (#4947 以降の JP コード体系化の帰結): JP の検体検査は JP-CLINS のローカルコードと JLAC10 (CoreLabo / Uncoded) で表します。LOINC が残るのは身体計測・各種スコア・水分出納・血液型などで、検査結果ではありません。LOINC 列を前提に読んでいる場合は <code>system</code> と <code>code</code> を直接見てください (ドキュメントの記述も #5255 で訂正)。</li>
 <li><strong>健診レコードと予防接種受診レコードの隠れた真値ラベル</strong> (#5251): <code>condition_event.condition_type</code> が <code>health_checkup</code> / <code>vaccination_visit</code> になりました (以前は <code>known_disease</code> で疾患名が空)。FHIR 出力は変わりません。CIF 変化。</li>
 <li><strong>入院の経過が正常を越えて改善しなくなりました</strong> (#5253): 体液量・酸塩基・血糖が反対側の異常まで振れなくなり、心不全入院の退院時心拍 (JP 3,000 人コホートの中央値) が 135 から 88 になりました。JP の入院データに広く影響します。CIF 変化。</li>
+<li><strong>小児に成人用量の抗菌薬が出なくなりました</strong> (#5265): プロトコルが書きうる抗菌薬・抗真菌薬・抗ウイルス薬すべてに体重あたりの用量、新生児用量、または投与しない年齢を持たせました。レボフロキサシン・モキシフロキサシン・リファキシミンは 18 歳未満に出さず、代わりの薬に置き換えます。JP の小児症例の処方が変わります。CIF 変化。</li>
+<li><strong>退院時の抗菌薬が培養・感受性に沿うようになりました</strong> (#5267): 入院中に報告された感受性が支持しない経口薬は、支持される経口薬か静注の継続に置き換わります。黄色ブドウ球菌菌血症は最後の陽性血培から 14 日間の静注になります。CIF 変化。</li>
+<li><strong>術前予防抗菌薬が単回投与になりました</strong> (#5268): 膝関節置換術・手首骨折手術のセファゾリンが、切開の 45 分前に 1 回だけになりました (以前は入院中毎朝繰り返し)。JP は手術前日入院が多いため影響が大きく、1 入院あたり 15〜32 回から 1 回になります。CIF 変化。</li>
+<li><strong>高カリウム血症では ST 合剤を退院処方に載せません</strong> (#5266): 入院中最後の K が 5.5 mmol/L 以上のとき、トリメトプリムを含む薬を退院処方と外来の処方更新から外します。CIF 変化。</li>
+<li><strong>常用アスピリンの用量が国別になりました</strong> (#5264): JP は 100mg のまま、US が 81mg になりました。JP の出力は変わりません。</li>
 <li><strong>JP の慢性疾患・通院・人名など、0.8.0 以降の CIF 変化は英語版 <a href="https://github.com/TomoOkuyama/clinosim/blob/master/CHANGELOG.md"><code>CHANGELOG.md</code></a> の "What changed in the data (CIF drift)" にまとめています。</strong></li>
 <li><strong>増分生成 (<code>--save-state</code> / <code>--resume</code>) と <code>clinosim load</code></strong> が JP でも使えます。再開は削除を出さず、1 か月の追加で書き出されるのはデータセットの約 1 割です (<a href="../../reference/incremental-generation.ja/">増分生成</a>)。</li>
 </ul>
