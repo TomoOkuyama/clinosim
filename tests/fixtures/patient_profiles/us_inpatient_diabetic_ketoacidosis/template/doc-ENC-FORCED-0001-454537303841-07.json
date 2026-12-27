@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-454537303841-07",
+  "encounter_id": "ENC-FORCED-0001-454537303841",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_5].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-20T22:14:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 5,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 6. Vital signs improving compared with the previous day (tachypnea improved, not yet sustained). Abnormal vital signs persisting (tachycardia); no improvement yet. Key labs improving (K 5.3 → 4.6 mmol/L). Notable labs (past 24 h): pH 7.21 [L] (prior 7.25), PaO2 106.3 mmHg [H] (prior 93.1), PaCO2 26.1 mmHg [L] (prior 30.5), HCO3 12.4 mmol/L [L] (prior 12.1), glucose 422 mg/dL [H] (prior 422).",
+      "objective": "BP 104/73 mmHg, HR 101 bpm, RR 17 /min, SpO2 100% (RA), T 36.0°C (past 24 h: HR max 104 bpm, RR max 22 /min)",
+      "plan": "Started: Insulin Glargine. Continue current medications: Enoxaparin. Held: Potassium Chloride (K 5.3 mmol/L). Stopped: Insulin, Regular, Human. Diet: Regular diet. Discharge planning in progress (home).",
+      "subjective": "Hospital day 6. Discharge readiness confirmed; family instructed."
+    },
+    "text": "S: Hospital day 6. Discharge readiness confirmed; family instructed.\nO: BP 104/73 mmHg, HR 101 bpm, RR 17 /min, SpO2 100% (RA), T 36.0°C (past 24 h: HR max 104 bpm, RR max 22 /min)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 6. Vital signs improving compared with the previous day (tachypnea improved, not yet sustained). Abnormal vital signs persisting (tachycardia); no improvement yet. Key labs improving (K 5.3 → 4.6 mmol/L). Notable labs (past 24 h): pH 7.21 [L] (prior 7.25), PaO2 106.3 mmHg [H] (prior 93.1), PaCO2 26.1 mmHg [L] (prior 30.5), HCO3 12.4 mmol/L [L] (prior 12.1), glucose 422 mg/dL [H] (prior 422).\nP: Started: Insulin Glargine. Continue current medications: Enoxaparin. Held: Potassium Chloride (K 5.3 mmol/L). Stopped: Insulin, Regular, Human. Diet: Regular diet. Discharge planning in progress (home)."
+  }
+}

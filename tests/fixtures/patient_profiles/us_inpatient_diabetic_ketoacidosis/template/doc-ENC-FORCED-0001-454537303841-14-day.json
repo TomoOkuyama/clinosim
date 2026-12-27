@@ -1,0 +1,29 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-454537303841-14-day",
+  "encounter_id": "ENC-FORCED-0001-454537303841",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.medications.shift.not_given",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-17T16:00:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 2,
+      "generator": "template",
+      "lang": "en",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - day shift] Day 3\nRecorded by: Clara Pittman\nPatient status: BP 103/72, HR 106, SpO2 98%, T 36.9°C.\nMeds administered: Insulin, Regular, Human.\nabdominal pain reported, NRS 2.\nPotassium Chloride dose held: K 5.3 mmol/L.\nPrevious day (6/16) fluid balance: intake 5113 mL, output 1977 mL (urine 1275 mL), net +3136 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nDiet: Regular diet, feeding independent, oral intake the previous day 958 mL.\nADL: Barthel Index 75/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
+  }
+}
