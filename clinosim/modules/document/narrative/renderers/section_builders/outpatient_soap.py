@@ -61,7 +61,6 @@ from clinosim.modules.document.narrative._narrative_interpretation_thresholds im
     interpretation_bands,
 )
 from clinosim.modules.document.narrative._narrative_utils import _age_at
-from clinosim.modules.document.narrative._next_visit import next_visit_days
 from clinosim.modules.document.narrative._outpatient_results import (
     ckd_g_stage,
     known_labs,
@@ -1528,10 +1527,10 @@ def build_outpatient_plan(generator: TemplateNarrativeGenerator, ctx: NarrativeC
         lines.extend(vital_plans)
         facts.append("ctx.vitals.today")
 
-    # Issue #3465: the actual next visit wins over the visit reason's cadence;
-    # "" (no scheduled return) stays empty.
-    actual_next = "" if reason_next == "" else _actual_next_visit_line(ctx)
-    follow_up = actual_next or (_compose_follow_up_line(ctx) if reason_next is None else reason_next)
+    # Issue #5280: the note states the return that was planned at the visit, not the gap to the visit the patient
+    # turned out to keep -- a note cannot read a visit later than itself, and that gap moves with the run's end
+    # date. "" (no scheduled return) stays empty.
+    follow_up = "" if reason_next == "" else (_compose_follow_up_line(ctx) if reason_next is None else reason_next)
     if follow_up:
         lines.append(follow_up)
         facts.append("encounter_protocol.next_visit_interval")
@@ -1642,26 +1641,21 @@ def _compose_today_procedures_line(ctx: NarrativeContext) -> str:
     return head
 
 
-def _actual_next_visit_line(ctx: NarrativeContext) -> str:
-    days = next_visit_days(ctx)
-    return t("prescription.next_visit", ctx.target_lang, days=days) if days else ""
-
-
 def _compose_follow_up_line(ctx: NarrativeContext) -> str:
     """The next-visit line of the plan ("" when the record gives none).
 
-    Issue #3465: the visit the patient is actually scheduled for comes first —
-    the next outpatient visit of the same series (:func:`next_visit_days`) —
-    then the encounter protocol's interval, then the chronic follow-up
+    The encounter protocol's interval comes first, then the chronic follow-up
     schedule's interval (Issue #2287, ``chronic_followup.yaml``). A visit with
-    none of them states no next visit: the former per-encounter rotation over
+    neither states no next visit: the former per-encounter rotation over
     28 / 60 / 90 days (Issue #1180) invented an interval the schedule did not
     hold.
+
+    Issue #5280: the line states the return that was planned, not the gap to
+    the visit the patient turned out to keep. A note reflects what was known
+    when it was written, and a realized gap also moves with the run's end date,
+    which rewrites a note of a day long past (Issue #5281).
     """
     lang = ctx.target_lang
-    actual = next_visit_days(ctx)
-    if actual:
-        return t("prescription.next_visit", lang, days=actual)
     ep = ctx.encounter_protocol
     interval = _o(ep, "next_visit_interval_days", None) if ep is not None else None
     if interval:

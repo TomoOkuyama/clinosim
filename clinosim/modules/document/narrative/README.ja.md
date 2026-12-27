@@ -275,7 +275,6 @@ clinosim/modules/document/narrative/
   _state_change.py                         Transition / classify_transition — 記録の経過の語 (新規、持続、改善、増悪、消失、不変など) と、それを選ぶ名前つきの規則 FindingCourseRule、LabFlagTrendRule、LabMeaningfulChangeRule、RespiratoryDirectionRule (Issue #4503)
   _outpatient_results.py                   known_labs / latest_lab_stage / note_time — 外来ノートの時点で判明している検査結果と慢性疾患の病期
   _interval_events.py                      interval_event_line — 前回受診以降の入院・ED 受診 (Issue #3407)
-  _next_visit.py                           next_visit_days — 予約されている次回受診 (Issue #3465)
   _ros_contradictions.py                   contradicted — 記録と矛盾する ROS の陰性所見 (Issue #3391)
   _narrative_interpretation_thresholds.py  interpretation cutoff scalars (Issue #637)
   reference_data/
