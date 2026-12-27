@@ -54,6 +54,15 @@ class _PediatricDose(BaseModel):
     min_age_months: int = Field(ge=0)
 
 
+class _PediatricSubstitute(BaseModel):
+    """What a child is given instead of a drug withheld by age (Issue #5259)."""
+
+    model_config = ConfigDict(extra="forbid")
+    drug_id: str
+    dose: str
+    note: str
+
+
 class _PediatricFluid(BaseModel):
     model_config = ConfigDict(extra="forbid")
     ml_per_kg: float = Field(gt=0)
@@ -83,6 +92,8 @@ class PediatricDosingFile(BaseModel):
     # Drug -> age in months below which it is not given; for a drug with no
     # pediatric dose (Issue #3829).
     withheld_below_age_months: dict[str, int] = Field(default_factory=dict)
+    # Drug -> the drug a child is given instead of it (Issue #5259).
+    pediatric_substitutes: dict[str, _PediatricSubstitute] = Field(default_factory=dict)
     # Upper-case country code -> drug -> rule replacing ``drugs`` (Issue #3012).
     country_overrides: dict[str, dict[str, _PediatricDose]] = Field(default_factory=dict)
     maintenance_fluid_bands: list[_HollidaySegarBand] = Field(min_length=1)
@@ -205,6 +216,28 @@ def pediatric_order_name(
     start, end, first, second, _ = span
     mg = float(_rounded(min(float(rule["mg_per_kg"]) * float(weight_kg), float(rule["max_mg"]))))
     return name[:start] + _strength_text(mg, first, second) + name[end:]
+
+
+def withheld_from_child(drug: str, age_months: int) -> bool:
+    """True when ``drug`` is not given below ``age_months`` months of age
+    (``withheld_below_age_months``; Issue #3829, #5259)."""
+    withheld = (_table().get("withheld_below_age_months") or {}).get(drug_key(drug))
+    return withheld is not None and age_months < int(withheld)
+
+
+class ChildSubstitute(NamedTuple):
+    """The drug a child is given instead of a withheld one (Issue #5259)."""
+
+    drug_id: str
+    dose: str
+    note: str
+
+
+def substitute_for_child(drug: str) -> ChildSubstitute | None:
+    """The drug written instead of ``drug`` for a child it is withheld from,
+    or None when the protocol's drug is simply dropped (Issue #5259)."""
+    entry = (_table().get("pediatric_substitutes") or {}).get(drug_key(drug))
+    return None if entry is None else ChildSubstitute(entry["drug_id"], entry["dose"], entry["note"])
 
 
 def maintenance_fluid_ml_per_h(weight_kg: float) -> int:

@@ -85,9 +85,11 @@ def test_a_per_kg_or_non_mg_order_is_unchanged() -> None:
 def test_a_discharge_prescription_dose_is_redosed() -> None:
     assert pediatric_dose_text("Oseltamivir", "75mg PO BID", _SEVEN_YEARS, 18.9, country="US") == "38mg PO BID"
     assert pediatric_dose_text("Oseltamivir", "75mg PO BID", 40 * 12, 60.0, country="US") == "75mg PO BID"
-    # Cefazolin 25 mg/kg since Issue #3082; an unlisted drug keeps its dose.
+    # Cefazolin 25 mg/kg since Issue #3082; amoxicillin 13 mg/kg since Issue #5259.
     assert pediatric_dose_text("Cefazolin", "1g IV q8h", _SEVEN_YEARS, 18.9, country="US") == "472mg IV q8h"
-    assert pediatric_dose_text("Amoxicillin", "1g PO", _SEVEN_YEARS, 18.9, country="US") == "1g PO"
+    assert pediatric_dose_text("Amoxicillin", "1g PO", _SEVEN_YEARS, 18.9, country="US") == "246mg PO"
+    # An unlisted drug keeps the dose the protocol wrote.
+    assert pediatric_dose_text("Lisinopril", "10mg PO daily", _SEVEN_YEARS, 18.9, country="US") == "10mg PO daily"
 
 
 def test_a_childs_epinephrine_and_cetirizine_are_weight_based() -> None:
