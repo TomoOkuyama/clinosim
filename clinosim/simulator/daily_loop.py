@@ -52,11 +52,13 @@ from clinosim.modules.clinical_course.discharge_criteria import (
 )
 from clinosim.modules.clinical_course.engine import (
     apply_diagnosis_modifier,
+    clamp_course_resolution,
     compute_diagnosis_effectiveness,
     course_time_scale,
     evaluate_complications,
     get_daily_directive,
     natural_recovery_directive,
+    toward_zero_axes,
 )
 from clinosim.modules.clinical_course.stay_risk_conditions import expected_risk_multiplier
 from clinosim.modules.clinical_course.sustained_complication import (
@@ -497,6 +499,8 @@ class _Run:
     lactate: LactateCourse = field(default_factory=LactateCourse)  # Issue #3539: lactate course
     aki: AkiCourse = field(default_factory=AkiCourse)  # Issue #3281: creatinine course, KDIGO AKI per result
     oxygen: OxygenCourse = field(default_factory=OxygenCourse)  # Issue #3469: supplemental-oxygen state
+    # Issue #5252: the value of each toward-zero axis at the start of the stay, the side the course resolves
+    course_onset: dict[str, float] = field(default_factory=dict)
     bleed_hold: StayBleedHold | None = None  # Issue #4457: the stay's intracranial-bleed hold, recorded once
 
 
@@ -589,6 +593,12 @@ def _advance_state(stay: _Stay, run: _Run, day: int) -> None:
     if stay.co_disease is not None:
         for var, delta in stay.co_disease.changes_on(day).items():
             directive.changes[var] = directive.changes.get(var, 0.0) + delta
+
+    # Issue #5252: the course resolves the disturbance the admission presented with and stops at normal.
+    axes = toward_zero_axes()
+    if not run.course_onset:
+        run.course_onset = {var: getattr(run.state, var) for var in axes}
+    directive = clamp_course_resolution(directive, run.course_onset, {var: getattr(run.state, var) for var in axes})
 
     # Issue #4546: the state at the start of the day; a lab or vital sign
     # drawn during the day reads the state at its own time (_state_at_time),
