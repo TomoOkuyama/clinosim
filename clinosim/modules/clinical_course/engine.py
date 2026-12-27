@@ -865,6 +865,52 @@ def apply_diagnosis_modifier(
     )
 
 
+def toward_zero_axes() -> frozenset[str]:
+    """The signed state axes whose normal value is 0, so that a disturbance can sit on either side of it."""
+    return frozenset(_IMPROVEMENT_TOWARD_ZERO)
+
+
+def clamp_course_resolution(
+    directive: StateChangeDirective, onset: dict[str, float], current: dict[str, float]
+) -> StateChangeDirective:
+    """``directive`` with the resolution of a toward-zero axis stopped at normal (Issue #5252).
+
+    The authored course of a stay resolves the disturbance the admission presented with: the overload of
+    decompensated heart failure is diuresed, the acidaemia of ketoacidosis is corrected. Its last authored day
+    goes on applying for as long as the stay runs (``_interpolate``), so without a stop the resolution carried
+    the axis past normal into the opposite disturbance: a heart-failure patient diuresed to a ``volume_status``
+    of -1.0 and discharged at a heart rate of 140. A delta that moves the axis toward 0 from the side the stay
+    started on is therefore capped at the distance left to 0, while a deterioration, or a new disturbance on the
+    other side, is applied in full. This is the authored course's half of the rule natural recovery already
+    follows (Issue #4545).
+
+    Args:
+        directive: The day's changes.
+        onset: The value of each toward-zero axis at the start of the stay (the side being resolved).
+        current: The value of each toward-zero axis now.
+
+    Returns:
+        A directive with those deltas capped; the others are unchanged.
+    """
+    changes = dict(directive.changes)
+    for var in _IMPROVEMENT_TOWARD_ZERO:
+        delta = changes.get(var)
+        if not delta:
+            continue
+        start, value = onset.get(var, 0.0), current.get(var, 0.0)
+        if start > 0.0 and delta < 0.0:
+            changes[var] = max(delta, -max(0.0, value))
+        elif start < 0.0 and delta > 0.0:
+            changes[var] = min(delta, -min(0.0, value))
+    return StateChangeDirective(
+        timestamp=directive.timestamp,
+        patient_id=directive.patient_id,
+        source=directive.source,
+        changes=changes,
+        reason=directive.reason,
+    )
+
+
 def _is_improvement(var: str, delta: float, current: dict[str, float]) -> bool:
     """Check if a delta represents clinical improvement. ``current`` holds the
     current value of each toward-zero variable."""
