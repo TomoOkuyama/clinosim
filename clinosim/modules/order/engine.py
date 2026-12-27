@@ -783,6 +783,19 @@ def first_line_alternative_groups(
     return (ids,) if len(ids) > 1 else ()
 
 
+def pre_incision_leads(protocol: Any, encounter_id: str, country: str) -> dict[str, int]:
+    """``{order id: minutes before incision}`` of the ``drugs.first_line`` entries of ``country`` that are a
+    pre-incision dose (``pre_incision_minutes``, Issue #5261)."""
+    entries = ((_s(protocol, "drugs", None) or {}).get("first_line") or {}).get(country.lower(), [])
+    if isinstance(entries, dict):
+        entries = [entries]
+    return {
+        _first_line_order_id(encounter_id, i): spec["pre_incision_minutes"]
+        for i, spec in enumerate(entries)
+        if isinstance(spec, dict) and spec.get("pre_incision_minutes")
+    }
+
+
 def regimen_order_name(drug: str, dose: str) -> str:
     """The display name of an order that states its regimen: the drug, then
     the dose as written ("Meropenem 500mg IV q12h"); the drug alone without a
@@ -932,6 +945,11 @@ def protocol_medication_orders(
         order.urgency = "routine"
         order.prior_order_id = loading.order_id
         order.administer_from = datetime.combine(order.ordered_datetime.date() + timedelta(days=1), time())
+    # Issue #5261: a pre-incision prophylaxis entry is one dose, not a daily drug. With an operation its
+    # administration is timed on the incision (``medication_pipeline.time_pre_incision_doses``).
+    if med_spec.get("pre_incision_minutes"):
+        count("order.protocol_medication.pre_incision_dose")
+        order.frequency, order.frequency_per_day, order.single_dose = "once", 1, True
     out.append(order)
     return out
 

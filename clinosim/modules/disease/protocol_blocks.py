@@ -780,6 +780,9 @@ class DrugEntry(BaseModel):
     route: str | None = None
     frequency: str | None = None
     duration_days: int | None = Field(default=None, gt=0)
+    # Issue #5261: a surgical prophylaxis dose. The entry is one dose, given this many minutes before the
+    # incision of the stay's operation (``medication_pipeline.time_pre_incision_doses``), not a daily drug.
+    pre_incision_minutes: int | None = Field(default=None, gt=0)
     # Issue #4762: ``acute`` on a ``discharge_oral`` entry states a bounded course (a prophylaxis or a
     # treatment phase that ends with its ``duration_days``, whatever its length): it is not carried into
     # the home medications and is not renewed (``simulator.helpers.is_finite_course``).

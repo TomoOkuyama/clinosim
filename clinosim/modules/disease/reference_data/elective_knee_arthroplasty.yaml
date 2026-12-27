@@ -194,12 +194,17 @@ order_protocols:
       - {test: "Creatinine", frequency: "daily"}
 
 drugs:
+  # Issue #5261: `pre_incision_minutes` makes the entry one surgical prophylaxis dose, given that many minutes
+  # before the incision; it is not repeated on later days. Cefazolin for Injection US prescribing information
+  # (openFDA drug label set_id 1367568c-7d27-479f-a4c5-58e99942f686), Perioperative Prophylaxis: the dose is
+  # "administered 1/2 hour to 1 hour prior to the start of surgery". 45 is the midpoint of that window
+  # (a modelling convention); no Japanese label was read, and Japan uses the same value.
   first_line:
     japan:
-      - {drug_id: cefazolin, dose: "1g IV within 60 min before incision", route: "IV", note: "surgical prophylaxis"}
+      - {drug_id: cefazolin, dose: "1g IV within 60 min before incision", route: "IV", note: "surgical prophylaxis", pre_incision_minutes: 45}
       - {drug_id: acetaminophen, dose: "1000mg IV q6h", route: "IV"}
     us:
-      - {drug_id: cefazolin, dose: "2g IV within 60 min before incision", route: "IV", note: "surgical prophylaxis"}
+      - {drug_id: cefazolin, dose: "2g IV within 60 min before incision", route: "IV", note: "surgical prophylaxis", pre_incision_minutes: 45}
       - {drug_id: acetaminophen, dose: "1000mg IV q6h", route: "IV"}
   post_op:
     japan:

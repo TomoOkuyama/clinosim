@@ -993,6 +993,56 @@ def missed_single_doses(
     return out
 
 
+def time_pre_incision_doses(
+    patient: PatientProfile,
+    orders: list[Order],
+    administrations: list[MedicationAdministration],
+    leads: dict[str, int],
+    incision: datetime,
+    *,
+    roster: StaffRoster | None,
+    ward: str = "",
+    department: str = "",
+) -> list[MedicationAdministration]:
+    """The administrations with each pre-incision dose (``leads``: order id to minutes, from
+    ``order.engine.pre_incision_leads``, Issue #5261) given that many minutes before ``incision``, never
+    before its order. Called once the operation has its time in the stay (``fit_procedures_in_stay``): a
+    dose the MAR charted at its ordinary time is moved, and one it could not chart (the operation is on
+    the discharge day) is added. No draws: the nurse comes from hashes."""
+    from clinosim.modules.order.placed_order_mar import stable_nurse
+
+    due = {
+        order.order_id: (order, max(order.ordered_datetime, incision - timedelta(minutes=leads[order.order_id])))
+        for order in orders
+        if order.order_id in leads and order.status == OrderStatus.PLACED
+    }
+    out: list[MedicationAdministration] = []
+    charted: set[str] = set()
+    for mar in administrations:
+        if mar.order_id in due:
+            charted.add(mar.order_id)
+            mar.scheduled_datetime = mar.actual_datetime = due[mar.order_id][1]
+        out.append(mar)
+    for order_id, (order, given) in due.items():
+        count("medication.pre_incision_dose.timed")
+        if order_id in charted:
+            continue
+        out.append(
+            MedicationAdministration(
+                order_id=order_id,
+                drug_name=order.display_name,
+                drug_id=order.drug_id,
+                scheduled_datetime=given,
+                actual_datetime=given,
+                status="given",
+                dose=given_dose_text(order, patient) if order.dose_quantity else no_amount_dose_text(order),
+                route=order.route or determine_route(order.display_name, order.clinical_intent, order.drug_id),
+                administered_by=stable_nurse(roster, order_id, ward=ward, department=department) or FALLBACK_NURSE_ID,
+            )
+        )
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Issue #1066 (drug_safety): admission-order contraindication gate.
 # ---------------------------------------------------------------------------
