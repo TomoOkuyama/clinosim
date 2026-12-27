@@ -4591,6 +4591,11 @@
 <td><code>tests/unit/simulator/test_discharge_day_mar_4430.py</code>, <code>tests/integration/test_discharge_day_doses_4430.py</code></td>
 </tr>
 <tr>
+<td>A <code>drugs.first_line</code> entry with <code>pre_incision_minutes</code> is a surgical prophylaxis dose (Issue #5261): a one-time order (<code>single_dose</code>), never repeated on later days. When the stay has an operation, its one administration is that many minutes before the incision as the stay records it (after <code>fit_procedures_in_stay</code>), not before the order: a dose the daily MAR charted at its ordinary time is moved, and one it could not chart (an operation on the discharge day) is added. Without an operation it is given once, like any one-time dose. Draws nothing.</td>
+<td><code>modules/order/engine.py::pre_incision_leads</code>; <code>simulator/medication_pipeline.py::time_pre_incision_doses</code></td>
+<td><code>tests/unit/simulator/test_pre_incision_dose_5261.py</code></td>
+</tr>
+<tr>
 <td>After a first dose given at the start of an order (<code>first_dose_at_start</code>, charted at <code>administer_from</code>: the basal insulin of a resolved diabetic ketoacidosis, Issue #4402, the oral agent after a heparin lead-in, Issue #4088, the oral step-down of an IV course, Issue #4104, the replacement of a renal dose change, Issue #4316), the following doses keep the first dose's clock time, one dosing interval apart (Issue #4440): the first dose plus every multiple of the interval of the order's slots (24 hours divided by the number of the day's slots, or the cadence of a frequency longer than a day), instead of the regular slots, for the rest of the order. Every gap between two doses is then the interval. Keeping the regular slots after the first dose instead would give the second dose up to almost two intervals late when the first dose falls just after a once-daily slot, or too early when it falls just before one (a once-daily drug first given at 20:00, then 08:00: 12 hours). Draws nothing: the times are arithmetic and the charting jitter is a hash of the administration.</td>
 <td><code>modules/order/mar_schedule.py::anchored_dose_times</code>, <code>modules/order/mar.py::generate_mar</code></td>
 <td><code>tests/unit/modules/order/test_first_dose_at_start_anchor_4440.py</code>, <code>tests/integration/test_dka_basal_second_dose_4440.py</code></td>
