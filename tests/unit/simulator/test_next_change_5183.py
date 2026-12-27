@@ -98,8 +98,15 @@ def test_the_next_refill_of_a_renewed_prescription() -> None:
 
 def test_a_supply_that_ends_after_the_end_date() -> None:
     with collecting(END) as changes:
-        closure = _close_by_supply({"duration_days": 30}, date(2025, 6, 10), {"patient_id": "p"}, END)
+        closure = _close_by_supply({"duration_days": 30}, date(2025, 6, 10), {"patient_id": "p"}, END, 0)
     assert closure == {} and changes.next_change_date("p") == date(2025, 7, 10)
+
+
+def test_the_refills_a_course_authorises_carry_the_supply_past_the_end_date() -> None:
+    # The prescription covers the first supply and its refills, so it is open well past one supply (Issue #5288).
+    with collecting(END) as changes:
+        closure = _close_by_supply({"duration_days": 30}, date(2025, 1, 10), {"patient_id": "p"}, END, 5)
+    assert closure == {} and changes.next_change_date("p") == date(2025, 7, 9)
 
 
 def test_a_japanese_coverage_is_cancelled_on_the_first_of_april() -> None:
