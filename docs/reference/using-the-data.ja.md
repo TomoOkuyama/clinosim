@@ -13,11 +13,11 @@ clinosim のレコードは 2 つの層でできています。**隠れた真値
 | 隠れた真値 | CIF のみ | `condition_event` (`condition_type`、`ground_truth_diseases`、`symptom_pattern`、`state_impacts`、`presenting_symptoms`)、`physiological_states` (入院中の隠れた生理状態の時系列)、`clinical_diagnosis.diagnosis_correct` / `missed_diagnoses` / `overcalled_diagnoses`、患者の `physiological_profile`、各慢性疾患の `severity_score` |
 | 観測側のレコード | CIF と FHIR | `lab_results`、`vital_signs`、`orders`、`procedures`、`documents`、`medication_administrations`、`clinical_diagnosis` の診断コード (`admission_diagnosis_code`、`discharge_diagnosis_code`、`working_diagnoses`)、およびすべての FHIR リソース |
 
-隠れたフィールドは検証とデバッグのために CIF (`cif/structural/patients/*.json`) に書かれます。FHIR には出力されません。`us-1000` のビルド (コミット `8bd762ed9` で確認) では、`inflammation_level`、`ground_truth`、`diagnosis_correct`、`severity_score`、`immune_reactivity` のどれも `fhir_r4/*.ndjson` に現れませんでした。型の定義は `clinosim/types/clinical.py` (`ConditionEvent`、`ClinicalDiagnosis`) と `clinosim/types/output.py` (`CIFPatientRecord`。コメントが `physiological_states` を「臨床形式には出力されない」隠れた状態と明記) にあります。
+隠れたフィールドは検証とデバッグのために CIF (`cif/structural/patients/*.json`) に書かれます。FHIR には出力されません。`us-1000` のビルドでは、`inflammation_level`、`ground_truth`、`diagnosis_correct`、`severity_score`、`immune_reactivity` のどれも `fhir_r4/*.ndjson` に現れませんでした。型の定義は `clinosim/types/clinical.py` (`ConditionEvent`、`ClinicalDiagnosis`) と `clinosim/types/output.py` (`CIFPatientRecord`。コメントが `physiological_states` を「臨床形式には出力されない」隠れた状態と明記) にあります。
 
 真値をラベルに使う前に、次の 3 点を知っておいてください。
 
-- `ground_truth_diseases` は `us-1000` のビルド (コミット `8bd762ed9`) の全レコードで空ではなく、中身は受診の種類で異なります。入院と救急では疾患プロトコル名 (`sepsis`、`urinary_tract_infection`、`viral_gastroenteritis`)、外来では ICD コード (経過観察している慢性疾患。例: `I10`、健診なら `Z00.00`) です。1 回の入院で複数入ることがあります (`condition_type` が `mixed`)。使う前に自分のラベル体系に対応づけ、`condition_type` も確認してください (コミット `8bd762ed9` の `us-1000` のビルドでは `known_disease`、`mixed`、`ed_visit`、`chronic_followup`、`post_discharge_followup`、`pregnancy_termination`)。
+- `ground_truth_diseases` は、病気ではない受診では空です。`us-1000` のビルドでは 1,772 件中 74 件で、ほぼすべてが予防接種の受診 (`condition_type` は `vaccination_visit`)、ほかに原因不明の症状 (`unknown`) が 1 件あります。それ以外の中身は受診の種類で異なります。入院と救急では疾患プロトコル名 (`sepsis`、`urinary_tract_infection`、`viral_gastroenteritis`)、外来では ICD コード (経過観察している慢性疾患。例: `I10`、健診なら `Z00.00`) です。1 回の入院で複数入ることがあります (`condition_type` が `mixed`)。使う前に自分のラベル体系に対応づけ、`condition_type` も確認してください (`us-1000` のビルドでは `known_disease`、`mixed`、`ed_visit`、`chronic_followup`、`post_discharge_followup`、`vaccination_visit`、`pregnancy_termination`、`unknown`)。
 - 病院が記録する診断は真値と食い違いうるものの、まれです。`clinical_diagnosis.diagnosis_correct` は、`us-1000` のビルドでは 1,772 件中 1,771 件、`jp-1000` のビルドでは 2,101 件すべてで `true` です。これらのプリセットには、学習に使える誤診はほぼありません。
 - `physiological_states` は入院のシミュレーションだけが書きます (外来・救急・周産期のレコードを作る処理は空のままにします)。`us-1000` の入院 26 件すべてにあります。
 
@@ -25,9 +25,9 @@ clinosim のレコードは 2 つの層でできています。**隠れた真値
 
 観測側のレコードは診断を複数の場所に書いており、観測される検査値は診断と同じ隠れた状態から作られます。どちらもシミュレータの性質であり、どちらもデータ上で計算したスコアを押し上げます。
 
-- **診断コードがデータの中にある。** `Condition.code` と `Encounter.reasonCode` はその受診の ICD コードを持ち、`Encounter.diagnosis` は `Condition` を指します。テンプレート生成の narrative も診断名を書きます。`us-100` のビルドの救急ノートの assessment は `ED diagnosis: Acute upper respiratory infection.` (コミット `8bd762ed9`) で、入院の経過記録の assessment と退院サマリの退院時診断にも診断名が入ります。ラベルが診断なら、これらのフィールド (とノート) を特徴量から外すか、診断が記録される前の時点で特徴量を打ち切ってください。
+- **診断コードがデータの中にある。** `Condition.code` と `Encounter.reasonCode` はその受診の ICD コードを持ち、`Encounter.diagnosis` は `Condition` を指します。テンプレート生成の narrative も診断名を書きます。`us-100` のビルドの救急ノートの assessment は `ED diagnosis: Acute upper respiratory infection.` で、入院の経過記録の assessment と退院サマリの退院時診断にも診断名が入ります。ラベルが診断なら、これらのフィールド (とノート) を特徴量から外すか、診断が記録される前の時点で特徴量を打ち切ってください。
 - **検査値は構造上ラベルに従う。** 検査値は隠れた生理状態から導かれ、その状態は疾患が決めます。検査値から疾患を当てる分類器は、生成器の「状態から検査値への規則」を復元しているだけです。高いスコアは規則が学習可能であることを示すだけで、実際の病院のデータで動くことは意味しません。
-- **同梱のベンチマークは循環している。** [予測ベンチマーク](../benchmarks.ja.md) の `sepsis` と `aki` のラベルは診断から定義され (規則は、`condition_event.ground_truth_diseases` に `"sepsis"` があること、またはその疾患のプロトコルの ICD 一覧に入る入院時診断コード)、同じ疾患が作った乳酸やクレアチニンで規則をスコアリングします。`us-1000` のビルドで `clinosim benchmark sepsis` を実行すると `n=1772`、`prevalence=0.0034` (陽性 6 件) です。`lactate > 2` ルールの AUROC は、コミット `8bd762ed9` では 0.9984 でした。臨床的な根拠ではなく、配線が動くことの確認として読んでください。つまりラベルは生成器自身の真値で、診断コードやノートを特徴量に含めると、ラベルの出どころを見ることになります (ベンチマークのラベルが読む `condition_event.ground_truth_diseases` は、FHIR エクスポートにはありません)。
+- **同梱のベンチマークは循環している。** [予測ベンチマーク](../benchmarks.ja.md) の `sepsis` と `aki` のラベルは診断から定義され (規則は、`condition_event.ground_truth_diseases` に `"sepsis"` があること、またはその疾患のプロトコルの ICD 一覧に入る入院時診断コード)、同じ疾患が作った乳酸やクレアチニンで規則をスコアリングします。`us-1000` のビルドで `clinosim benchmark sepsis` を実行すると `n=1772`、`prevalence=0.0034` (陽性 6 件) です。`lactate > 2` ルールの AUROC は 0.9998 です。臨床的な根拠ではなく、配線が動くことの確認として読んでください。つまりラベルは生成器自身の真値で、診断コードやノートを特徴量に含めると、ラベルの出どころを見ることになります (ベンチマークのラベルが読む `condition_event.ground_truth_diseases` は、FHIR エクスポートにはありません)。
 - **同じ情報が複数のファイルにある。** `Composition`、`DocumentReference`、CIF の narrative は、構造化リソースと同じ事実を持ちます。テキストとコードの両方を見るマルチモーダルモデルは、ラベルを 2 回見ることになります。
 
 ## データの分割
@@ -53,8 +53,8 @@ clinosim が保証するのは、**同じ clinosim バージョンと同じオ�
 
 - **スナップショット。** `--end` がスナップショット日で、`cif/metadata.json` の `snapshot_date` に記録されます。それより後は生成されません。スナップショットより後に報告される結果は、出力されず保留になります ([受診ライフサイクル仕様](../design-guides/encounter-lifecycle-and-export-spec.ja.md)参照)。
 - **未退院の入院。** スナップショット日にまだ入院中の患者に退院はありません。FHIR の `Encounter` は `status: in-progress` で `period.end` がありません。`jp-1000` のビルドでは入院 27 件のうち 3 件が未退院です (`cohort-summary.json`: `stays: 27`、`finished_stays: 24`)。`length_of_stay_days` の集計は退院済みの入院だけを数えます。`period.end` の欠損は明示的に扱ってください。黙って捨てたり、断りなくスナップショット日で埋めたりしないでください。
-- **期間より前の履歴。** 患者は「過去を持つ人」としてシミュレートされます。慢性疾患の発症日は期間より前にあり (`us-100` の `Condition` の発症日は、コミット `8bd762ed9` では 2012-01-08 から)、`Immunization` と `FamilyMemberHistory` はさらに遡ります (`us-100` のビルドで最も古い接種は、コミット `8bd762ed9` では 1971-01-01)。「記録の中のイベント数」を数える特徴量は、期間とシミュレートされた過去を混ぜてしまうので、日付から計算してください。
-- **タイムゾーン。** JP の FHIR の時刻は `+09:00` です。US の FHIR の時刻は `Z` で終わり、時計の数字は CIF と同じです (CIF にはゾーンがありません。コミット `8bd762ed9` の `us-100` の受診 1 件で、CIF は `2026-03-04T10:12:00`、FHIR は `2026-03-04T10:12:00Z`)。US ロケールにはタイムゾーンの定義がないため、US の時刻は UTC の瞬間ではなく、シミュレートされた病院の現地時計として読んでください。
+- **期間より前の履歴。** 患者は「過去を持つ人」としてシミュレートされます。慢性疾患の発症日は期間より前にあり (`us-100` の `Condition` の発症日は 2012-01-08 から)、`Immunization` と `FamilyMemberHistory` はさらに遡ります (`us-100` のビルドで最も古い接種は 1971-01-01)。「記録の中のイベント数」を数える特徴量は、期間とシミュレートされた過去を混ぜてしまうので、日付から計算してください。
+- **タイムゾーン。** JP の FHIR の時刻は `+09:00` です。US の FHIR の時刻は `Z` で終わり、時計の数字は CIF と同じです (CIF にはゾーンがありません。`us-100` の受診 1 件で、CIF は `2026-03-04T10:12:00`、FHIR は `2026-03-04T10:12:00Z`)。US ロケールにはタイムゾーンの定義がないため、US の時刻は UTC の瞬間ではなく、シミュレートされた病院の現地時計として読んでください。
 - **出力に入る人。** `--population N` は、サンプルされる診療圏人口の大きさです。期間内に 1 件でもレコードがある人だけが書き出されるため、出力の患者数は `N` より少なくなり (`us-100` は 100 人中 50 人、`jp-100` は 38 人)、受診する人に偏ります。人数は `summary/cohort-summary.json` にあります。
 
 ## 識別子 (ID)
@@ -133,7 +133,7 @@ print(table[["patient_id", "encounter_class", "loinc", "value", "unit", "gender"
 print(encounters["end"].isna().sum(), "encounters without period.end")
 ```
 
-隠れた真値を FHIR の行に付けるには、その受診の CIF レコード (`cif/structural/patients/<受診キー>.json`。受診キーは `Encounter` の `encounter-key` 識別子) を読み、`condition_event.ground_truth_diseases` を取ります。JP のビルドでは、JP の検査 Observation は JLAC10 と LOINC の両方のコーディングを持つため、`loinc` 列が埋まるのは LOINC のコーディングだけです。
+隠れた真値を FHIR の行に付けるには、その受診の CIF レコード (`cif/structural/patients/<受診キー>.json`。受診キーは `Encounter` の `encounter-key` 識別子) を読み、`condition_event.ground_truth_diseases` を取ります。JP の検査結果は JP-CLINS と JLAC10 のコード体系で表すため、JP のビルドで `loinc` 列が埋まるのは、LOINC コードを使う項目 (身体計測、スコア、水分出納、血液型) だけです。検査は `system` と `code` を直接読んでください。
 
 ## narrative の出どころ
 
