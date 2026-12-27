@@ -4,7 +4,7 @@
 
 Owns two related concerns for inpatient / ED / outpatient encounters:
 
-1. The **encounter-condition protocol registry** — 47 YAMLs under
+1. The **encounter-condition protocol registry** — 48 YAMLs under
    [`reference_data/`](reference_data/) covering short outpatient and
    ED conditions (asthma attack, migraine, minor laceration,
    screening visits, allergic reaction, syncope, viral gastroenteritis,
@@ -38,7 +38,7 @@ Owns two related concerns for inpatient / ED / outpatient encounters:
 
 ### Longitudinal service-line encounter shapes (v0.5 → v0.6.0)
 
-The 47 YAML protocols above cover ED / outpatient chief-complaint
+The 48 YAML protocols above cover ED / outpatient chief-complaint
 episodes. The two longitudinal service lines below emit inpatient /
 outpatient encounter shapes that are NOT tied to a `reference_data/`
 protocol — the shape lives directly in
@@ -180,7 +180,7 @@ from clinosim.modules.encounter.timing import (
 ## Constants and configuration
 
 - **Encounter-condition YAML registry**: [`reference_data/`](reference_data/)
-  — 47 files (one per condition id; filename = condition_id +
+  — 48 files (one per condition id; filename = condition_id +
   `.yaml`). Covers outpatient chronic follow-up, ED short-stay,
   screening (mammography / colonoscopy / diabetic retinopathy /
   annual health screening), rehab, dialysis, cardiac rehab,
@@ -188,6 +188,7 @@ from clinosim.modules.encounter.timing import (
   Each entry carries chief-complaint, physical-exam templates,
   narrative sections (SOAP / ED-note / triage), and clinical
   metadata.
+- **Planned return after an ED visit** (Issues #4682, #4697): a protocol with a `scheduled_after` block is not drawn on its own. `wound_care_followup.yaml` follows a `minor_laceration` visit that was closed with sutures or staples, and `burn_dressing_followup.yaml` follows a `minor_burn` visit; with the probability `attendance` the patient makes one visit on a day of the advised range, on the next clinic day (`simulator/phases/_wound_followup.py`).
 - **Temporal allowance table** (Issue #3983):
   [`reference_data/rules/temporal_allowances.yaml`](reference_data/rules/temporal_allowances.yaml)
   names the timed item classes that may follow the end of their encounter,
@@ -245,7 +246,7 @@ clinosim/modules/encounter/
   reference_ids.py                known_condition_ids / encounter_yaml_path: the condition ids that have a reference YAML, by file name only (safe inside import-time validators)
   discharge_outcome.py            discharge_outcome — the DPC discharge outcome of a finished stay (rules of locale/shared/discharge_outcomes.yaml, Issue #3150)
   reference_data/
-    <condition_id>.yaml           47 files (one per outpatient / ED / screening condition)
+    <condition_id>.yaml           48 files (one per outpatient / ED / screening condition)
     rules/temporal_allowances.yaml  item classes that may follow the end of their encounter
   SPEC.md / SPEC.ja.md            specification (types, ids, protocols, timing, not implemented)
 ```
@@ -278,7 +279,7 @@ pytest tests/unit -k encounter -q
 Individual files:
 
 - [`tests/unit/modules/encounter/test_encounter_protocol_validation.py`](../../../tests/unit/modules/encounter/test_encounter_protocol_validation.py)
-  — Pydantic schema validation across all 47 YAMLs (required fields, unknown keys rejected).
+  — Pydantic schema validation across all 48 YAMLs (required fields, unknown keys rejected).
 - [`tests/unit/simulator/test_encounter_archetype_severity.py`](../../../tests/unit/simulator/test_encounter_archetype_severity.py)
   — archetype × severity coverage.
 - [`tests/unit/modules/encounter/test_encounter_features.py`](../../../tests/unit/modules/encounter/test_encounter_features.py)

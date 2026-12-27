@@ -326,15 +326,15 @@ supplement the rule holds.
 
 ## 6. Constants and configuration
 
-Eight YAML files plus the drug catalog:
+Ten YAML files plus the drug catalog:
 
 - Drug classes and aliases: the drug catalog
   (`clinosim/codes/data/drugs.yaml`, read through `clinosim.codes.drugs`).
 - `reference_data/contraindications.yaml` — class × class rules
-  (20 rules: VKA+antiplatelet, DOAC+P2Y12, anticoagulant+NSAID (heparin
+  (22 rules: VKA+antiplatelet, DOAC+P2Y12, anticoagulant+NSAID (heparin
   with antiplatelet aspirin exempt, Issue #3003; aspirin with any
   anticoagulant exempt, Issue #3234), DOAC+aspirin, heparin+heparin,
-  BB+non-DHP CCB, P2Y12+P2Y12, statin+statin, DOAC+VKA, ACEi+ARB,
+  BB+non-DHP CCB, BB+BB, P2Y12+P2Y12, statin+statin, DOAC+VKA, ACEi+ARB,
   ACEi/ARB+K, ACEi/ARB+K-sparing, statin+strong CYP3A4 inhibitor,
   allopurinol+thiopurine, SSRI+MAOI, SSRI+SNRI, NSAID stacking,
   lithium+diuretic, lithium+ACEi/ARB, lithium+NSAID), plus the
@@ -348,7 +348,7 @@ Eight YAML files plus the drug catalog:
   Issue #4284 adds DOAC+DOAC, reconciled at discharge and listed in
   `discharge_reconciliation_keeps_taken` (the agent the patient takes stays).
 - `reference_data/disease_contraindications.yaml` — drug class ×
-  chronic-disease rules (7 rules: NSAID in heart failure / cirrhosis /
+  chronic-disease rules (8 rules: NSAID and non-DHP CCB in heart failure, NSAID in cirrhosis /
   CKD stage 4-5 by ICD prefix / CKD stage 4-5 by stage, metformin in
   CKD stage 3b-5, sulfonamide and nitrofurantoin in G6PD deficiency).
   The NSAID rules of heart failure and CKD stage 4-5 exclude antiplatelet
@@ -358,6 +358,12 @@ Eight YAML files plus the drug catalog:
   Applied when chronic medications are sampled and, since Issue #2855,
   on every new order (`apply_drug_safety_gate_to_orders`) and every ED
   order or take-home prescription.
+- `reference_data/pregnancy_contraindications.yaml` — drug class ×
+  pregnancy rules (3 rules: NSAID from week 20, ACEi / ARB and warfarin
+  in every week; Issue #5083).
+- `reference_data/label_daily_maximum.yaml` — the label's maximum of an
+  ingredient in any 24 hours (acetaminophen 4000 mg; `daily_maximum.py`,
+  Issue #4907).
 - `reference_data/demographic_gates.yaml` — age / sex rules (3 rules:
   aspirin pediatric (Reye's), nitroglycerin adult-only, tamsulosin
   adult male).

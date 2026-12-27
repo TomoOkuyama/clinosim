@@ -176,6 +176,8 @@ clinosim/modules/output/fhir_r4/post_process/
   populate.py                       JP eCS + MHLW + MEDIS + UCUM populate pass (~1,300 LOC)
   narrative.py                      text を持たない resource への生成 Resource.text (US。../builder.py write() から呼ぶ)
   strip.py                          禁止 referenceRange extension + English-only system 上の日本語 display を削除
+  loinc_policy.py                   ある国で他のコード体系を使う要素から LOINC を除く・置き換える (locale/<cc>/code_mapping_loinc.yaml)
+  snomed_policy.py                  SNOMED CT を有効にしていない国の出力から SNOMED CT を除く (locale/<cc>/code_mapping_snomed.yaml)
 ```
 
 ## テスト

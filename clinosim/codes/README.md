@@ -158,6 +158,9 @@ clinosim/codes/
   jlac10.py                       JLAC10 / JP-CLINS lab accessor
   loinc.py                        LOINC display and coding; English names and third-party notices read from the bundled LOINC release files
   medis.py                        MEDIS disease-name key numbers
+  icd10_text.py                   ICD-10 names from the owners' files the user fetched (never shipped)
+  mhlw_price_list.py              Japanese names and strengths of YJ drug products from the bundled MHLW price list
+  ssk.py                          names of the Japanese procedure fee codes from the fee-schedule master the user fetched
   prefectures.py                  JIS X 0401 prefecture codes
   route.py                        medication-route vocabulary and YAML route validator
   procedures.py                   procedure codes and names

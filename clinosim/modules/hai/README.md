@@ -34,7 +34,7 @@ HAI cascade.
   `physiology.engine.state_during_stay`, CRP at its lag before the draw,
   Issue #4546; then `round_to_precision` +
   `determine_flag` re-applied; called from
-  `clinosim/simulator/inpatient.py` after the AD-32 truncation, not
+  `clinosim/simulator/inpatient.py` after the POST_ENCOUNTER stage, not
   from the enricher); load-time YAML validation for all six files
   (the Pydantic models `HaiOrganisms` / `HaiRates` /
   `HaiCodes` / `HaiSpecimens` in `engine.py`,
@@ -197,7 +197,7 @@ Registered in
 | Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) | POST_ENCOUNTER order=80 registration. |
 | Audit registry | [`clinosim/modules/hai/audit.py`](audit.py) | AD-60 audit plug-in — lift_firing_proof + canonical / structural / clinical checks. |
 | Antibiotic enricher | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | Reads `extensions["hai"]` for empirical regimen selection. |
-| Inpatient simulator | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | Calls `cut_at_snapshot` (drops future HAI events, their culture orders and cultures at the snapshot; the microbiology part is not HAI-specific and re-runs for HAI-appended cultures), then `apply_hai_lab_lift`. |
+| Inpatient simulator | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | Runs the POST_ENCOUNTER stage, then `apply_hai_lab_lift`. The cut at the end date (`cut_at_snapshot`: future HAI events, their culture orders and cultures) is made later by the output view, `simulator/snapshot_view.py`. |
 | Observation microbiology emitter | [`clinosim/modules/observation/microbiology.py`](../observation/microbiology.py) | Emits `Observation.specimen.reference` and the `HAI_EVENT_ID_SYSTEM` identifier on HAI-derived cultures. |
 | FHIR microbiology / diagnostic-report / servicerequest / document chain | integration tests (see below) | End-to-end HAI cascade emission. |
 

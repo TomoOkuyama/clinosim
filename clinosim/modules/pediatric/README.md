@@ -44,7 +44,7 @@ from clinosim.modules.pediatric.calendar import (
 )
 ```
 
-`pediatric_presentation(disease_id)` returns the acute visit's
+`pediatric_presentation(visit_id)` returns the acute visit's
 `Presentation` (or `None` for a preventive visit); the outpatient
 simulator uses it to pick the visit's vitals, a stream-free
 febrile / afebrile state (`Presentation.visit_state`, SHA Bernoulli on

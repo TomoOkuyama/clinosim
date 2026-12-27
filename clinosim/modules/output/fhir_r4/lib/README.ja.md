@@ -220,6 +220,10 @@ clinosim/modules/output/fhir_r4/lib/
   used_codes.py                      使用コードカタログの蓄積器 (catalog/codes-used.ndjson)
   ed_reattribution.py                EncounterAttribution + attributed_encounter_id + attributed_order
   ids.py                             CLINOSIM_IDENTIFIER_SYSTEM_PREFIX + structural_key_system + derive_opaque_id + wrap_as_identifier
+  sig_dose.py                        言葉で書かれた用量指示 (「1 滴」など) のコード化した量 (reference_data/sig-dose-amounts.yaml)
+  supply.py                          処方期間に入る薬の量: MedicationDispense.quantity と dispenseRequest.quantity (reference_data/dispense-quantity-units.yaml)
+  text_notation.py                   出力する文章の表記規則 (reference_data/emitted-text-notation.yaml)
+  us_core_terminology.py             US 出力で US Core の value set を満たすために加える coding
 ```
 
 ## テスト

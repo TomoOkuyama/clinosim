@@ -148,7 +148,7 @@ clinosim/locale/
                                    (Issue #3140。clinosim.country_profile が
                                    読み込み・検証する。
                                    docs/design-guides/country-profile-spec.ja.md)
-  us/                             US 固有バンドル (27 YAML):
+  us/                             US 固有バンドル (29 YAML):
                                    addresses / ambulatory_visit_length /
                                    care_practice / chronic_followup_interval (US の糖尿病フォローアップ間隔、Issue #5074) /
                                    ckd_under60_prevalence /
@@ -189,7 +189,7 @@ clinosim/locale/
                                    practitioner_qualifications /
                                    checkup_questionnaire /
                                    encounter_type_profiles を追加)
-  shared/                         locale 間共有データ (43 YAML)。例:
+  shared/                         locale 間共有データ (44 YAML)。例:
                                    actuarial_life_table / chemo_regimens
                                    (化学療法 regimen ライブラリ) /
                                    chronic_followup / chronic_medications

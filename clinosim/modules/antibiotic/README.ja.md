@@ -20,9 +20,7 @@ N 件になるため、新 builder は不要。
   `_drug_slug` + `_check_fhir_id_length` (FHIR id を `id` の長さ上限 64 文字に収める guard)、POST_ENCOUNTER
   `enrich_antibiotic` enricher (S/I/R 駆動 narrowing の same-enricher
   Pass 2 — `NarrowOutcome` enum + `select_narrow_target` +
-  `narrow_outcome` + `narrow_duration_days`)、AD-32 future-onset skip
-  (POST_ENCOUNTER 後に truncate される HAI event を pre-skip して
-  orphan Order/MAR を防止)。
+  `narrow_outcome` + `narrow_duration_days`)。
 - **In scope (audit)**: [`audit.py`](audit.py) — per-module
   AD-60 audit plug-in。lift_firing_proof は合成 CAUTI HAIEvent に対して
   `enrich_antibiotic` を実行 (期待: regimen 1 件、`drug_key="ceftriaxone"`、

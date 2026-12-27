@@ -31,7 +31,7 @@ modules/encounter/
 ├── temporal_allowances.py          ← 許容の表のモデルとローダー
 ├── reference_ids.py                ← known_condition_ids、encounter_yaml_path
 └── reference_data/
-    ├── <condition_id>.yaml         ← 状態プロトコル 47 件
+    ├── <condition_id>.yaml         ← 状態プロトコル 48 件
     └── rules/temporal_allowances.yaml
 ```
 
@@ -56,7 +56,7 @@ modules/encounter/
 
 ### 3. 状態プロトコル (`protocol.py`)
 
-`reference_data/<condition_id>.yaml` が、短時間の救急・外来の状態ごとに 1 つのプロトコルを持つ。47 ファイルで、`encounter_type: emergency` が 35、`outpatient` が 12 (外来にはスクリーニングと予定受診のプロトコルを含む)。`EncounterConditionProtocol` は `condition_id`、`chief_complaint` (文字列または `{en, ja}` の対応)、`encounter_type`、`department`、そして `icd10_code` と `diagnosis_variants` (受診ごとに変わる診断の、国別の重み付きコード。`site` と SNOMED CT の部位を持てる) のうちちょうど 1 つを必須とする。受け付けるほかのキーはすべて宣言されており、未知のキーは検証に失敗する (`extra="forbid"`)。宣言されているグループは次のとおり。
+`reference_data/<condition_id>.yaml` が、短時間の救急・外来の状態ごとに 1 つのプロトコルを持つ。48 ファイルで、`encounter_type: emergency` が 35、`outpatient` が 13 (外来にはスクリーニングと予定受診のプロトコルを含む)。`EncounterConditionProtocol` は `condition_id`、`chief_complaint` (文字列または `{en, ja}` の対応)、`encounter_type`、`department`、そして `icd10_code` と `diagnosis_variants` (受診ごとに変わる診断の、国別の重み付きコード。`site` と SNOMED CT の部位を持てる) のうちちょうど 1 つを必須とする。受け付けるほかのキーはすべて宣言されており、未知のキーは検証に失敗する (`extra="forbid"`)。宣言されているグループは次のとおり。
 
 - 救急の抽選: `probability` (基準の重み。既定 0.05)、`min_age` / `max_age`、`age_distribution`、月ごとの倍率 `seasonal`、`severity_distribution`、`requires_chronic_prefix`、`triage_level_min` / `triage_level_max`、`triage_temperature_c`、新生児のフィールド (`min_age_days`、`max_age_days`、`incidence_per_1000_births`、`procedures_by_age_days`)、`admitted_with_inpatient_unit`。
 - 受診の内容: `ed_stay_hours`、`initial_state_impact`、`acid_base_type`、`workup` (`probability`、重症度別の異常率、国と部位の絞り込み、`required_if` の危険徴候をもつ検査と画像)、`treatment`、`discharge_prescriptions` (それぞれ用量つき)、`disposition` と `disposition_by_severity`、`by_chronic_prefix`。

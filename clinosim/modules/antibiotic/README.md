@@ -21,9 +21,7 @@ N `MedicationAdministration` records that the existing
   `_drug_slug` + `_check_fhir_id_length` (FHIR id-length guard so that FHIR ids stay within the 64-character `id` limit); the POST_ENCOUNTER `enrich_antibiotic` enricher with
   same-enricher Pass 2 for S/I/R-driven narrowing (`NarrowOutcome`
   enum + `select_narrow_target` + `narrow_outcome` +
-  `narrow_duration_days`); AD-32 future-onset skip
-  (pre-skips HAI events that would be truncated post-POST_ENCOUNTER,
-  preventing orphan Order/MAR).
+  `narrow_duration_days`).
 - **In scope (audit)**: [`audit.py`](audit.py) — per-module
   AD-60 audit plug-in. lift_firing_proof exercises
   `enrich_antibiotic` on a synthetic CAUTI HAIEvent (expects 1
