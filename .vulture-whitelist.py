@@ -1262,3 +1262,5 @@ _.locale_unavailable  # take-home prescription field: validated at load, read by
 _.follow_up_return_days  # EncounterConditionProtocol field: validated at load, read by key by simulator/phases/_wound_followup.py (Issue #4697)
 _.collecting  # next change dates: opened by the oracle test and by the affected-patient recompute that follows (Issue #5183)
 _.next_change_date  # the same collector's query, for the same callers (Issue #5183)
+_.record_next_changes  # the ledger's per-record dates: read by the record-level recompute of a resume (Issue #5275)
+_.bare_next_changes  # the dates that belong to no one record, read by the same recompute (Issue #5275)

@@ -87,67 +87,106 @@ def _concept_rows(counts: dict[str, set[int]], system_uri: str, system_key: str,
     return rows
 
 
+def record_summary(record: dict[str, Any], *, country: str) -> tuple[str, dict[str, Any]]:
+    """The patient id of one CIF record and what that record alone adds to the cohort summary.
+
+    The patient id is ``""`` for a record that names none. :func:`merge_record_summaries` puts the records of a
+    patient back together, so a run that regenerates only some of a patient's records keeps the rest from the ledger.
+    """
+    patient = record.get("patient") or {}
+    pid = str(patient.get("patient_id") or "")
+    item: dict[str, Any] = {
+        "latest_start": "",
+        "patient": None,
+        "principal": [],
+        "in_hospital_death": False,
+        "encounter_types": {},
+        "stays": 0,
+        "stay_deaths": 0,
+        "los_days": [],
+    }
+    if not pid:
+        return "", item
+    chronic_codes = [str(c.get("code") or "") for c in patient.get("chronic_conditions") or [] if isinstance(c, dict)]
+    item["latest_start"] = _first_start(record)
+    item["patient"] = {
+        "sex": patient.get("sex"),
+        "date_of_birth": patient.get("date_of_birth"),
+        "age": patient.get("age"),
+        "date_of_death": patient.get("date_of_death"),
+        "chronic_codes": chronic_codes,
+    }
+    dx = record.get("clinical_diagnosis") or {}
+    for enc in record.get("encounters") or []:
+        etype = str(enc.get("encounter_type") or "unknown")
+        item["encounter_types"][etype] = item["encounter_types"].get(etype, 0) + 1
+        died = enc.get("discharge_disposition") == DEATH_DISPOSITION
+        if died:
+            item["in_hospital_death"] = True
+        if etype != INPATIENT_TYPE:
+            continue
+        item["stays"] += 1
+        item["stay_deaths"] += int(died)
+        adm, dis = (
+            parse_iso_datetime(enc.get("admission_datetime")),
+            parse_iso_datetime(enc.get("discharge_datetime")),
+        )
+        if adm and dis and dis >= adm:
+            item["los_days"].append((dis - adm).total_seconds() / 86400.0)
+        raw = dx.get("discharge_diagnosis_code") or dx.get("admission_diagnosis_code") or ""
+        if raw:
+            code = map_diagnosis_code(raw, country, sex=str(patient.get("sex") or ""), chronic_codes=chronic_codes)
+            if code not in item["principal"]:
+                item["principal"].append(code)
+    return pid, item
+
+
+def merge_record_summaries(items: Iterable[dict[str, Any]]) -> dict[str, Any]:
+    """One patient's contribution, from the :func:`record_summary` of each of their records in record-key order.
+
+    The patient block comes from the record that starts last, as a single pass over the records gives it; the counts
+    add up and the principal diagnoses keep the order of their first record.
+    """
+    out: dict[str, Any] = {
+        "latest_start": "",
+        "patient": None,
+        "principal": [],
+        "in_hospital_death": False,
+        "encounter_types": {},
+        "stays": 0,
+        "stay_deaths": 0,
+        "los_days": [],
+    }
+    for item in items:
+        if item["patient"] is None:
+            continue
+        if out["patient"] is None or item["latest_start"] >= out["latest_start"]:
+            out["latest_start"] = item["latest_start"]
+            out["patient"] = item["patient"]
+        for etype, count in item["encounter_types"].items():
+            out["encounter_types"][etype] = out["encounter_types"].get(etype, 0) + count
+        out["in_hospital_death"] = out["in_hospital_death"] or item["in_hospital_death"]
+        out["stays"] += item["stays"]
+        out["stay_deaths"] += item["stay_deaths"]
+        out["los_days"].extend(item["los_days"])
+        for code in item["principal"]:
+            if code not in out["principal"]:
+                out["principal"].append(code)
+    return out
+
+
 def patient_summaries(records: Iterable[dict[str, Any]], *, country: str) -> dict[str, dict[str, Any]]:
     """What each patient adds to the cohort summary, by patient id, from the CIF record dicts ``records``.
 
     A contribution is JSON-serialisable and holds nothing that depends on the period or the snapshot, so it stays
     valid for as long as the patient's records do (:func:`combine_patient_summaries` applies those).
     """
-    out: dict[str, dict[str, Any]] = {}
+    per_patient: dict[str, list[dict[str, Any]]] = {}
     for record in records:
-        patient = record.get("patient") or {}
-        pid = str(patient.get("patient_id") or "")
-        if not pid:
-            continue
-        item = out.setdefault(
-            pid,
-            {
-                "latest_start": "",
-                "patient": None,
-                "principal": [],
-                "in_hospital_death": False,
-                "encounter_types": {},
-                "stays": 0,
-                "stay_deaths": 0,
-                "los_days": [],
-            },
-        )
-        chronic_codes = [
-            str(c.get("code") or "") for c in patient.get("chronic_conditions") or [] if isinstance(c, dict)
-        ]
-        start_key = _first_start(record)
-        if item["patient"] is None or start_key >= item["latest_start"]:
-            item["latest_start"] = start_key
-            item["patient"] = {
-                "sex": patient.get("sex"),
-                "date_of_birth": patient.get("date_of_birth"),
-                "age": patient.get("age"),
-                "date_of_death": patient.get("date_of_death"),
-                "chronic_codes": chronic_codes,
-            }
-        dx = record.get("clinical_diagnosis") or {}
-        for enc in record.get("encounters") or []:
-            etype = str(enc.get("encounter_type") or "unknown")
-            item["encounter_types"][etype] = item["encounter_types"].get(etype, 0) + 1
-            died = enc.get("discharge_disposition") == DEATH_DISPOSITION
-            if died:
-                item["in_hospital_death"] = True
-            if etype != INPATIENT_TYPE:
-                continue
-            item["stays"] += 1
-            item["stay_deaths"] += int(died)
-            adm, dis = (
-                parse_iso_datetime(enc.get("admission_datetime")),
-                parse_iso_datetime(enc.get("discharge_datetime")),
-            )
-            if adm and dis and dis >= adm:
-                item["los_days"].append((dis - adm).total_seconds() / 86400.0)
-            raw = dx.get("discharge_diagnosis_code") or dx.get("admission_diagnosis_code") or ""
-            if raw:
-                code = map_diagnosis_code(raw, country, sex=str(patient.get("sex") or ""), chronic_codes=chronic_codes)
-                if code not in item["principal"]:
-                    item["principal"].append(code)
-    return out
+        pid, item = record_summary(record, country=country)
+        if pid:
+            per_patient.setdefault(pid, []).append(item)
+    return {pid: merge_record_summaries(items) for pid, items in per_patient.items()}
 
 
 def combine_patient_summaries(

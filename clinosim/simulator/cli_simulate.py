@@ -306,7 +306,7 @@ def _write_outputs(
     seed: int,
     config: SimulatorConfig | None,
     decision_arg: str | None,
-    on_resource: Callable[[str, str, str], None] | None = None,
+    on_resource: Callable[[str, str, str, str], None] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Write the CIF, the cohort summary, the template narratives and the format exports of a finished run.
 
@@ -353,7 +353,7 @@ def _write_outputs(
     # Format exports via the adapter registry (AD-58). Add a format = register an adapter.
     # DocumentReference resources are emitted from record.documents (Stage 1 enricher).
     _run_exports(formats, cif_dir, output, country, on_resource=on_resource)
-    return _narrative_pass.patient_counts
+    return _narrative_pass.record_counts
 
 
 def run(args: Any, parser: argparse.ArgumentParser) -> None:
@@ -476,8 +476,7 @@ def _run_fresh(args: Any, parser: argparse.ArgumentParser, home: DatasetHome | N
                 narrative = _write_outputs(dataset, **outputs, on_resource=ledger.own_resource)
     if home is not None:
         ledger_from_output(Path(args.output), args.format, home.new_state_dir)
-        patients = [r.patient.patient_id for r in dataset.patients]
-        add_contributions(Path(args.output), home.new_state_dir, patients, narrative, changes)
+        add_contributions(Path(args.output), home.new_state_dir, narrative, changes)
         add_ledger_to_state(home.new_state_dir)
         stamp_output(Path(args.output), home, base_end=None, end=end)
         commit_state(home)  # only now, with every output written, does the new state replace the old
@@ -684,7 +683,7 @@ def export_delta(
             decision_arg=decision_arg,
             on_resource=ledger.own_resource,
         )
-    add_contributions(work, work, [r.patient.patient_id for r in dataset.patients], narrative, changes)
+    add_contributions(work, work, narrative, changes)
     staging = work / "delta"
     _write_delta(previous, work, staging, settings, patients)
     missed: list[str] = []

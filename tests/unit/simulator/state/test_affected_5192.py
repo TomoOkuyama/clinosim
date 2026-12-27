@@ -88,11 +88,11 @@ def test_a_change_to_a_unit_that_was_not_asked_for_is_refused() -> None:
 
 def test_affected_patients_by_reason(tmp_path: Path) -> None:
     with create_ledger(tmp_path) as ledger:
-        ledger.set_contribution("changed", {}, "2025-12-01")
-        ledger.set_contribution("due", {}, "2025-03-31")
-        ledger.set_contribution("later", {}, "2025-04-01")
-        ledger.set_contribution("never", {}, "")
-        ledger.set_contribution("undated", {}, None)
+        ledger.set_patient_next_change("changed", "2025-12-01", "")
+        ledger.set_patient_next_change("due", "2025-03-31", "")
+        ledger.set_patient_next_change("later", "2025-04-01", "")
+        ledger.set_patient_next_change("never", "", "")
+        ledger.set_patient_next_change("undated", None, None)
     # Only the records read or added are passed in; the others are known from the ledger.
     records = ["changed", "unknown"]
 

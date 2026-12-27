@@ -241,8 +241,10 @@ class NarrativePass(ABC):
         self.cif_dir = cif_dir
         # With a set of patient ids, only their records are narrated; their documents are those of a full pass.
         self.patients = None if patients is None else frozenset(patients)
-        # What each narrated patient adds to the manifest's totals, filled by ``run``.
-        self.patient_counts: dict[str, dict[str, Any]] = {}
+        # What each narrated record adds to the manifest's totals, by record key, filled by ``run``. Per record,
+        # not per patient, so that a resume which regenerates some of a patient's records keeps the rest's counts
+        # from the ledger (docs/reference/incremental-generation.md).
+        self.record_counts: dict[str, dict[str, Any]] = {}
         self.version_id = version_id
         self.country = country
         self.tasks_filter = set(tasks) if tasks else None
@@ -474,6 +476,7 @@ class NarrativePass(ABC):
                     results.append(
                         {
                             "patient_id": str((patient_dict.get("patient") or {}).get("patient_id") or ""),
+                            "record_key": os.path.splitext(pf)[0],
                             "spec_key": spec.type_key,
                             "language": language,
                             "encounter_id": encounter_id,
@@ -596,9 +599,10 @@ class NarrativePass(ABC):
             return str((json.load(f).get("patient") or {}).get("patient_id") or "")
 
     def _count_document(self, result: dict[str, Any]) -> None:
-        """Add one written document to its patient's share of the manifest totals."""
-        own = self.patient_counts.setdefault(
-            result["patient_id"], {"documents": {}, "languages": set(), "encounters": set()}
+        """Add one written document to its record's share of the manifest totals."""
+        own = self.record_counts.setdefault(
+            result["record_key"],
+            {"patient_id": result["patient_id"], "documents": {}, "languages": set(), "encounters": set()},
         )
         own["documents"][result["spec_key"]] = own["documents"].get(result["spec_key"], 0) + 1
         own["languages"].add(result["language"])
