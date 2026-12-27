@@ -119,6 +119,7 @@ from clinosim.modules.order.archetype_antibiotic_course import (
     responding_courses,
 )
 from clinosim.modules.order.crystalloid_course import end_crystalloid_courses
+from clinosim.modules.order.culture_guided_discharge import derived_isolates, is_judged, is_supported
 from clinosim.modules.order.dose_steps import end_scheduled_steps
 from clinosim.modules.order.dose_text import split_phases
 from clinosim.modules.order.engine import (
@@ -2116,6 +2117,23 @@ def _apply_source_control_courses(stay: _Stay, run: _Run) -> None:
         )
 
 
+def _culture_supports_step_down(stay: _Stay, run: _Run, drug: str, by: datetime) -> bool:
+    """Whether the cultures the stay has reported by ``by`` support stepping down to ``drug`` (Issue #5271).
+
+    It is the question the discharge prescription asks of the same cultures (Issue #5267), so a stay does not
+    switch to an oral drug an isolate of its own is reported resistant to, and does not leave the intravenous
+    course of an organism that is treated intravenously while it grows in blood. A drug the cultures do not judge,
+    and a stay with nothing growing, are supported. Draws nothing: the results are derived from the orders, each
+    draw with its own seed.
+    """
+    if not is_judged(drug):
+        return True
+    isolates = derived_isolates(
+        stay.disease_id, run.orders, stay.encounter_id, stay.admission_time, stay.master_seed, by
+    )
+    return not isolates or is_supported(drug, isolates, oral=True)
+
+
 def _step_down_antibiotics(stay: _Stay, run: _Run, day: int) -> None:
     """Issue #4112: at the start of the day, the admission IV antibiotic whose protocol entry names
     step-down criteria (``order.antibiotic_step_down``) is stepped down to its oral drug when the
@@ -2150,6 +2168,9 @@ def _step_down_antibiotics(stay: _Stay, run: _Run, day: int) -> None:
             count("order.antibiotic_step_down.deferred_for_archetype_change")
             continue
         if not criteria_met(str(entry["step_down_criteria"]), run.vitals, day_start, oral_intake=oral_intake):
+            continue
+        if not _culture_supports_step_down(stay, run, str(entry["step_down"]), day_start):
+            count("order.antibiotic_step_down.culture_not_supported")
             continue
         oral = step_down_orders(
             course,
