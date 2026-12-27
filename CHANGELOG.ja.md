@@ -31,6 +31,12 @@ JP 表示テキスト方針変更、JP 保険番号 opt-in 挙動変更等) が�
 
 ## [Unreleased] (JP load-bearing 追記)
 
+- **JP の検査 Observation に LOINC コードは付きません** (#4947 以降の JP コード体系化の帰結): JP の検体検査は JP-CLINS のローカルコードと JLAC10 (CoreLabo / Uncoded) で表します。LOINC が残るのは身体計測・各種スコア・水分出納・血液型などで、検査結果ではありません。LOINC 列を前提に読んでいる場合は `system` と `code` を直接見てください (ドキュメントの記述も #5255 で訂正)。
+- **健診レコードと予防接種受診レコードの隠れた真値ラベル** (#5251): `condition_event.condition_type` が `health_checkup` / `vaccination_visit` になりました (以前は `known_disease` で疾患名が空)。FHIR 出力は変わりません。CIF 変化。
+- **入院の経過が正常を越えて改善しなくなりました** (#5253): 体液量・酸塩基・血糖が反対側の異常まで振れなくなり、心不全入院の退院時心拍 (JP 3,000 人コホートの中央値) が 135 から 88 になりました。JP の入院データに広く影響します。CIF 変化。
+- **JP の慢性疾患・通院・人名など、0.8.0 以降の CIF 変化は英語版 [`CHANGELOG.md`](CHANGELOG.md) の "What changed in the data (CIF drift)" にまとめています。**
+- **増分生成 (`--save-state` / `--resume`) と `clinosim load`** が JP でも使えます。再開は削除を出さず、1 か月の追加で書き出されるのはデータセットの約 1 割です ([増分生成](docs/reference/incremental-generation.ja.md))。
+
 ## [0.8.0] - 2026-12-24 (JP load-bearing 追記)
 
 - **0.8.0 より前の版の取り下げ**: 0.6.4〜0.7.5 は、提供元が許可なく再配布することを認めていない第三者の用語の文言 (MEDIS の医薬品名、医科診療行為マスターの名称、WHO ICD-10 の英語名、厚生労働省の ICD-10 日本語名) を同梱していました。0.8.0 はこれらを同梱せず、利用者が `clinosim terminology fetch --country jp` で取得します。0.8.0 の公開後、それより前の版は PyPI から削除します (git のタグは残します)。0.8.0 に更新し、日本向けのデータを作る前に取得コマンドを一度実行してください。
