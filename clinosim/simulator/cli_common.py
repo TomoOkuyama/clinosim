@@ -58,7 +58,7 @@ def _run_exports(
     output_root: str,
     country: str,
     patients: Collection[str] | None = None,
-    on_resource: Callable[[str, str, str], None] | None = None,
+    on_resource: Callable[[str, str, str, str], None] | None = None,
 ) -> None:
     """Run each requested export format through the adapter registry (AD-58).
 

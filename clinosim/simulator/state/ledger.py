@@ -6,14 +6,19 @@ field of a resource, so a re-export of unchanged content gives the same digest.
 
 The ledger is one SQLite file that is read and written row by row, so a run does not hold it in memory:
 
-* ``fhir(type, id, patient, hash)``: one row per resource. ``patient`` is the patient whose record emitted it, or
-  ``""`` for a resource that belongs to no patient (facility, staff, payers, pharmacies).
-* ``records(key, patient, hash)``: one row per CIF record.
+* ``fhir(type, id, patient, record, hash)``: one row per resource. ``patient`` is the patient whose record emitted
+  it, or ``""`` for a resource that belongs to no patient (facility, staff, payers, pharmacies), and ``record`` is
+  the CIF record that emitted it (``""`` for a shared one), so the resources of a record that a resume did not
+  regenerate can be told from those of a record that is gone.
+* ``records(key, patient, hash, next_change, contribution)``: one row per CIF record, with the first later end date
+  at which the record's output changes with no new event (``""``: only a new record can change it; ``NULL``: no date
+  was collected) and what the record adds to the cohort summary and the run totals (JSON).
 * ``csv_tables(name, header)``: every CSV table the dataset has had, so a delta holds the same tables whichever
   patients it was exported from.
-* ``patients(patient, contribution, next_change)``: what each patient adds to the cohort summary and the run totals
-  (JSON), and the first later end date at which the patient's output changes with no new event
-  (:mod:`clinosim.next_change`): ``""`` when only a new record can change it, ``NULL`` when no date was collected.
+* ``patients(patient, next_change, bare_next_change)``: the first later end date at which the patient's output
+  changes with no new event (:mod:`clinosim.next_change`), and the earliest such date that was reported outside any
+  one record and so reaches every record of the patient: ``""`` when only a new record can change it, ``NULL`` when
+  no date was collected. What a patient adds to the cohort summary is the sum of their records' contributions.
 
 A run that exports only some patients replaces the rows of those patients and adds or updates the shared rows it
 wrote (:func:`merge_ledger`). Shared rows are never removed by such a run: the patients it did not export may still
@@ -46,10 +51,10 @@ _NO_DIGEST = b""
 
 _SCHEMA = (
     "CREATE TABLE IF NOT EXISTS fhir (type TEXT NOT NULL, id TEXT NOT NULL, patient TEXT NOT NULL, "
-    "hash BLOB NOT NULL, PRIMARY KEY (type, id)) WITHOUT ROWID",
-    "CREATE TABLE IF NOT EXISTS records (key TEXT PRIMARY KEY, patient TEXT NOT NULL, hash BLOB NOT NULL) "
-    "WITHOUT ROWID",
-    "CREATE TABLE IF NOT EXISTS patients (patient TEXT PRIMARY KEY, contribution TEXT NOT NULL, next_change TEXT) "
+    "record TEXT NOT NULL DEFAULT '', hash BLOB NOT NULL, PRIMARY KEY (type, id)) WITHOUT ROWID",
+    "CREATE TABLE IF NOT EXISTS records (key TEXT PRIMARY KEY, patient TEXT NOT NULL, hash BLOB NOT NULL, "
+    "next_change TEXT, contribution TEXT) WITHOUT ROWID",
+    "CREATE TABLE IF NOT EXISTS patients (patient TEXT PRIMARY KEY, next_change TEXT, bare_next_change TEXT) "
     "WITHOUT ROWID",
     "CREATE TABLE IF NOT EXISTS csv_tables (name TEXT PRIMARY KEY, header TEXT NOT NULL) WITHOUT ROWID",
     "CREATE INDEX IF NOT EXISTS fhir_patient ON fhir (patient)",
@@ -95,16 +100,17 @@ class Ledger:
             self.db.commit()
         self.db.close()
 
-    def own_resource(self, rtype: str, rid: str, patient: str) -> None:
-        """Record that the export wrote ``rtype/rid`` for ``patient`` (``""``: no patient); the digest comes later."""
+    def own_resource(self, rtype: str, rid: str, patient: str, record: str = "") -> None:
+        """Record that the export wrote ``rtype/rid`` for ``patient`` (``""``: no patient) from the CIF record
+        ``record`` (``""``: none); the digest comes later."""
         if rtype in SHARED_RESOURCE_TYPES:
-            patient = ""
-        self.db.execute("INSERT OR IGNORE INTO fhir VALUES (?, ?, ?, ?)", (rtype, rid, patient, _NO_DIGEST))
+            patient, record = "", ""
+        self.db.execute("INSERT OR IGNORE INTO fhir VALUES (?, ?, ?, ?, ?)", (rtype, rid, patient, record, _NO_DIGEST))
 
     def set_resource_digest(self, rtype: str, rid: str, digest: bytes) -> None:
         """Store the digest of ``rtype/rid``; a resource the export named no patient for is a shared one."""
         self.db.execute(
-            "INSERT INTO fhir VALUES (?, ?, '', ?) ON CONFLICT (type, id) DO UPDATE SET hash = excluded.hash",
+            "INSERT INTO fhir VALUES (?, ?, '', '', ?) ON CONFLICT (type, id) DO UPDATE SET hash = excluded.hash",
             (rtype, rid, digest),
         )
 
@@ -118,8 +124,44 @@ class Ledger:
         yield from self.db.execute("SELECT type, id, patient, hash FROM fhir ORDER BY type, id")
 
     def set_record(self, key: str, patient: str, digest: bytes) -> None:
-        """Store the digest of the CIF record ``key`` of ``patient``."""
-        self.db.execute("INSERT OR REPLACE INTO records VALUES (?, ?, ?)", (key, patient, digest))
+        """Store the digest of the CIF record ``key`` of ``patient``, keeping its next change date and its
+        contribution, which :meth:`set_record_contribution` writes in its own pass."""
+        self.db.execute(
+            "INSERT INTO records VALUES (?, ?, ?, NULL, NULL) ON CONFLICT (key) DO UPDATE SET "
+            "patient = excluded.patient, hash = excluded.hash",
+            (key, patient, digest),
+        )
+
+    def set_record_contribution(
+        self, key: str, patient: str, contribution: dict[str, Any], next_change: str | None
+    ) -> None:
+        """Store what the CIF record ``key`` adds to the cohort summary and the run totals, and the next change date
+        of its output (``""``: none; ``None``: not collected), keeping the digest when there is one."""
+        text = json.dumps(contribution, sort_keys=True, ensure_ascii=False)
+        self.db.execute(
+            "INSERT INTO records VALUES (?, ?, ?, ?, ?) ON CONFLICT (key) DO UPDATE SET "
+            "patient = excluded.patient, next_change = excluded.next_change, contribution = excluded.contribution",
+            (key, patient, _NO_DIGEST, next_change, text),
+        )
+
+    def record_contributions(self) -> Iterator[tuple[str, dict[str, Any]]]:
+        """``(patient, contribution)`` of every record that has one, ordered by patient and record key."""
+        for patient, text in self.db.execute(
+            "SELECT patient, contribution FROM records WHERE contribution IS NOT NULL ORDER BY patient, key"
+        ):
+            yield patient, json.loads(text)
+
+    def record_next_changes(self, end: date) -> tuple[set[str], set[str]]:
+        """The records whose next change date is on or before ``end``, and those whose date was collected."""
+        due: set[str] = set()
+        dated: set[str] = set()
+        for key, day in self.db.execute("SELECT key, next_change FROM records"):
+            if day is None:
+                continue
+            dated.add(key)
+            if day and day <= end.isoformat():
+                due.add(key)
+        return due, dated
 
     def record_digests(self, patients: Collection[str] | None = None) -> dict[str, bytes]:
         """Digest by record key, of ``patients`` only when given."""
@@ -136,11 +178,10 @@ class Ledger:
         """The header of every CSV table by name."""
         return {name: json.loads(header) for name, header in self.db.execute("SELECT name, header FROM csv_tables")}
 
-    def set_contribution(self, patient: str, contribution: dict[str, Any], next_change: str | None) -> None:
-        """Store what ``patient`` adds to the cohort summary and the run totals, and the next change date of their
-        output (``""``: none; ``None``: not collected)."""
-        text = json.dumps(contribution, sort_keys=True, ensure_ascii=False)
-        self.db.execute("INSERT OR REPLACE INTO patients VALUES (?, ?, ?)", (patient, text, next_change))
+    def set_patient_next_change(self, patient: str, next_change: str | None, bare: str | None) -> None:
+        """Store the next change date of ``patient``'s output and the earliest one reported outside any one record
+        (``""``: none; ``None``: not collected)."""
+        self.db.execute("INSERT OR REPLACE INTO patients VALUES (?, ?, ?)", (patient, next_change, bare))
 
     def next_changes(self, end: date) -> tuple[set[str], set[str], set[str]]:
         """The patients whose next change date is on or before ``end``, those whose date was collected, and all."""
@@ -156,10 +197,13 @@ class Ledger:
                 due.add(patient)
         return due, dated, known
 
-    def contributions(self) -> Iterator[dict[str, Any]]:
-        """The contribution of every patient, ordered by patient id."""
-        for (text,) in self.db.execute("SELECT contribution FROM patients ORDER BY patient"):
-            yield json.loads(text)
+    def bare_next_changes(self, end: date) -> set[str]:
+        """The patients with a date on or before ``end`` that was reported outside any one record of theirs."""
+        return {
+            patient
+            for patient, day in self.db.execute("SELECT patient, bare_next_change FROM patients")
+            if day and day <= end.isoformat()
+        }
 
 
 def _select(db: sqlite3.Connection, patients: Collection[str]) -> None:
@@ -215,8 +259,7 @@ def changed_patients(previous: Path, current: Path) -> set[str]:
         db.execute("ATTACH DATABASE ? AS before", (str(Path(previous) / LEDGER_FILE),))
         columns = {
             "fhir": "type, id, patient, hash",
-            "records": "key, patient, hash",
-            "patients": "patient, contribution",
+            "records": "key, patient, hash, contribution",
         }
         for table, names in columns.items():
             for old, new in (("before", "main"), ("main", "before")):

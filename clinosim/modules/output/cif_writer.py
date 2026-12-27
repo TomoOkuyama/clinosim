@@ -20,7 +20,7 @@ from clinosim.modules.patient.medication_timeline import medications_of_record
 from clinosim.modules.population.pediatric_anthropometry import (
     pediatric_snapshot_profile as _peds_snapshot_profile,
 )
-from clinosim.next_change import report_next_birthday
+from clinosim.next_change import report_next_birthday, writing_record
 from clinosim.types.output import CIFDataset
 
 
@@ -240,17 +240,20 @@ def write_cif(dataset: CIFDataset, output_dir: str, patients: Collection[str] | 
             continue
         enc_id = patient_record.encounters[0].encounter_id if patient_record.encounters else f"{patient_id}-{idx:04d}"
         record_dict = cif_record_dict(patient_record)
+        # The next change dates the record's own writing reports belong to the record, so that a resume can
+        # regenerate it alone (docs/reference/incremental-generation.md).
         # Issue #1759: pass the record's own first-encounter admission
         # datetime so ``_apply_baby_snapshot_anthropometry`` can
         # suppress the catch-up on the delivery encounter (admission
         # within one day of DOB).
         _first_adm = patient_record.encounters[0].admission_datetime if patient_record.encounters else None
-        _apply_baby_snapshot_anthropometry(
-            record_dict.get("patient") or {},
-            dataset.metadata.snapshot_date,
-            dataset.metadata.country,
-            admission_datetime=_first_adm,
-        )
+        with writing_record(enc_id):
+            _apply_baby_snapshot_anthropometry(
+                record_dict.get("patient") or {},
+                dataset.metadata.snapshot_date,
+                dataset.metadata.country,
+                admission_datetime=_first_adm,
+            )
         # AD-65: strip narrative content from documents (Stage 2 writes separately)
         for doc in record_dict.get("documents", []) or []:
             doc["narrative"] = None

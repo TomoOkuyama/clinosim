@@ -40,7 +40,8 @@ def _ledger(directory: Path, fhir: list[tuple[str, str, str]], records: dict[str
             ledger.set_resource_digest(rtype, rid, DIGEST_A)
         for key, patient in records.items():
             ledger.set_record(key, patient, DIGEST_A)
-            ledger.set_contribution(patient, {"records": 1}, "")
+            ledger.set_record_contribution(key, patient, {"summary": None}, "")
+            ledger.set_patient_next_change(patient, "", "")
     return directory
 
 
@@ -90,7 +91,7 @@ def test_merge_replaces_the_rows_of_the_exported_patients(tmp_path: Path):
     with open_ledger(after) as ledger:
         assert ledger.record_digests() == {"r2": DIGEST_A, "r3": DIGEST_A}
         assert ledger.record_digests({"P2"}) == {"r2": DIGEST_A}
-        assert len(list(ledger.contributions())) == 2
+        assert [p for p, _ in ledger.record_contributions()] == ["P1", "P2"]
 
 
 def test_merge_of_a_full_run_is_the_run_ledger(tmp_path: Path):

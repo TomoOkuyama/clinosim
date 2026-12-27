@@ -18,19 +18,32 @@ from datetime import date, datetime, timedelta
 
 
 class NextChanges:
-    """The dates reported while the output at end date ``end`` was produced."""
+    """The dates reported while the output at end date ``end`` was produced, per patient and per record."""
 
     def __init__(self, end: date) -> None:
         self.end = end
         self.dates: dict[str, date] = {}
+        self.record_dates: dict[str, date] = {}
+        self.bare_dates: dict[str, date] = {}
 
     def next_change_date(self, patient_id: str) -> date | None:
         """The first end date on which the patient's output can differ with no new or modified record, or None when
         only such a record can change it."""
         return self.dates.get(patient_id)
 
+    def bare_next_change_date(self, patient_id: str) -> date | None:
+        """The earliest date the patient reported outside any record of theirs, which therefore reaches all of them;
+        None when every date of theirs belongs to a record."""
+        return self.bare_dates.get(patient_id)
+
+    def record_next_change_date(self, record_key: str) -> date | None:
+        """The same for one record, as the writers reported it inside :func:`writing_record`; None when the record
+        reported nothing, which includes everything a patient reported outside a record of theirs."""
+        return self.record_dates.get(record_key)
+
 
 _ACTIVE: ContextVar[NextChanges | None] = ContextVar("clinosim_next_change", default=None)
+_RECORD: ContextVar[str] = ContextVar("clinosim_next_change_record", default="")
 
 
 @contextmanager
@@ -47,10 +60,25 @@ def collecting(end: date) -> Iterator[NextChanges]:
         _ACTIVE.reset(token)
 
 
+@contextmanager
+def writing_record(record_key: str) -> Iterator[None]:
+    """Attribute what is reported inside the block to the CIF record ``record_key`` as well as to its patient.
+
+    A resume regenerates a record whose date has come; a date reported outside such a block belongs to the patient
+    alone and so reaches every record of theirs.
+    """
+    token = _RECORD.set(record_key)
+    try:
+        yield
+    finally:
+        _RECORD.reset(token)
+
+
 def report(patient_id: str, when: date | datetime | str | None) -> None:
     """The output of ``patient_id`` can change at ``when`` (a date, a datetime or an ISO 8601 string).
 
-    A date on or before the end date means "on the next end date"; an empty value or patient id is ignored.
+    A date on or before the end date means "on the next end date"; an empty value or patient id is ignored. Inside
+    :func:`writing_record` the date is kept for that record too.
     """
     collector = _ACTIVE.get()
     if collector is None or not patient_id or not when:
@@ -65,6 +93,12 @@ def report(patient_id: str, when: date | datetime | str | None) -> None:
     known = collector.dates.get(patient_id)
     if known is None or day < known:
         collector.dates[patient_id] = day
+    record_key = _RECORD.get()
+    target = collector.record_dates if record_key else collector.bare_dates
+    marker = record_key or patient_id
+    seen = target.get(marker)
+    if seen is None or day < seen:
+        target[marker] = day
 
 
 def report_next_birthday(patient_id: str, born: date, as_of: date) -> None:

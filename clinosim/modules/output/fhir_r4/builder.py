@@ -143,7 +143,7 @@ from clinosim.modules.output.fhir_r4.procedures.oxygen_therapy import _bb_oxygen
 from clinosim.modules.output.fhir_r4.procedures.rehab_sessions import _bb_rehab_sessions
 from clinosim.modules.output.fhir_r4.procedures.surgical_specimens import _bb_procedure_specimens
 from clinosim.modules.output.fhir_r4.provenance import build_provenance_resources
-from clinosim.next_change import report
+from clinosim.next_change import report, writing_record
 
 # FHIR R4 `Resource.id` type: `[A-Za-z0-9\-\.]{1,64}`. iris4h-ai P0 finding
 # (2026-07-17): 812,606 ids across the export violated this spec — `_` in id
@@ -167,7 +167,7 @@ def convert_cif_to_fhir(
     country: str,
     narrative_version: str = "current",
     patients: Collection[str] | None = None,
-    on_resource: Callable[[str, str, str], None] | None = None,
+    on_resource: Callable[[str, str, str, str], None] | None = None,
 ) -> None:
     """Read CIF structural data and write FHIR R4 Bulk Data Export NDJSON files.
 
@@ -192,7 +192,8 @@ def convert_cif_to_fhir(
             full export, plus the facility, staff and payer resources their
             records refer to); None exports everyone.
         on_resource: called once per written resource with (resourceType, id,
-            patient id of the record that emitted it; "" for the facility).
+            patient id of the record that emitted it and the key of that record;
+            both "" for the facility and its staff).
     """
     os.makedirs(output_dir, exist_ok=True)
 
@@ -245,6 +246,7 @@ def convert_cif_to_fhir(
     with_narrative = country.upper() in narrative_countries()  # Issue #4836: dom-6
 
     owner = ""  # the patient whose record is being exported
+    record_key = ""  # the CIF record being exported ("": the facility and its staff)
 
     def write(resource: dict) -> None:
         rt = resource.get("resourceType", "")
@@ -268,7 +270,7 @@ def convert_cif_to_fhir(
                 return
             ids.add(rid)
             if on_resource is not None:
-                on_resource(rt, rid, owner)
+                on_resource(rt, rid, owner, record_key)
         used_codes.observe(resource)
         if with_narrative:
             add_generated_narrative(resource)
@@ -346,24 +348,25 @@ def convert_cif_to_fhir(
         directive_facts = (
             directive_facts_by_patient(reader.iter_patients()) if country_profile(country).uses("us_core") else {}
         )
-        for record in reader.iter_patients():
+        for record_key, record in reader.iter_records():
             n_patients += 1
             owner = str((record.get("patient") or {}).get("patient_id", ""))
-            bundle = _build_bundle(
-                record,
-                country,
-                roster_map,
-                hospital_config,
-                snapshot_date,
-                snapshot_drop_counter=snapshot_drop_counter,
-                rx_closures=rx_closures,
-                first_seen=first_seen_by_patient.get(str((record.get("patient") or {}).get("patient_id", "")), {}),
-                directive_facts=directive_facts.get(str((record.get("patient") or {}).get("patient_id", ""))),
-            )
-            for bundle_entry in bundle.get("entry", []):
-                write(bundle_entry["resource"])
-                n_resources += 1
-            used_codes.end_bundle()
+            with writing_record(record_key):
+                bundle = _build_bundle(
+                    record,
+                    country,
+                    roster_map,
+                    hospital_config,
+                    snapshot_date,
+                    snapshot_drop_counter=snapshot_drop_counter,
+                    rx_closures=rx_closures,
+                    first_seen=first_seen_by_patient.get(str((record.get("patient") or {}).get("patient_id", "")), {}),
+                    directive_facts=directive_facts.get(str((record.get("patient") or {}).get("patient_id", ""))),
+                )
+                for bundle_entry in bundle.get("entry", []):
+                    write(bundle_entry["resource"])
+                    n_resources += 1
+                used_codes.end_bundle()
             if n_patients % 1000 == 0:
                 print(
                     f"  FHIR export: {n_patients} patients, {n_resources} resources "

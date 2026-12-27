@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from clinosim.modules.output.cif_reader import DEFAULT_NARRATIVE_VERSION
-from clinosim.modules.output.cohort_summary import patient_summaries, write_cohort_summary
+from clinosim.modules.output.cohort_summary import merge_record_summaries, record_summary, write_cohort_summary
 from clinosim.modules.output.fhir_r4.lib.used_codes import UsedCodesCatalog, catalog_path_for
 from clinosim.next_change import NextChanges
 from clinosim.simulator.state.ledger import (
@@ -338,48 +338,53 @@ def ledger_from_output(output: Path, formats: Sequence[str], run: Path) -> None:
 def add_contributions(
     full_dir: Path,
     run: Path,
-    record_patients: Sequence[str],
     narrative: Mapping[str, Mapping[str, Any]],
     changes: NextChanges | None = None,
 ) -> None:
-    """Store in the ledger in ``run`` what each exported patient adds to the cohort summary and the run totals.
+    """Store in the ledger in ``run`` what each exported record adds to the cohort summary and the run totals.
 
-    ``record_patients`` is the patient id of every exported record and ``narrative`` the per-patient counts of the
-    narrative pass (``NarrativePass.patient_counts``). ``changes`` holds the next change dates reported while the run
-    was finished and exported; without it the ledger records that no date was collected, and the next resume recomputes
-    these patients.
+    ``narrative`` is the per-record counts of the narrative pass (``NarrativePass.record_counts``). ``changes`` holds
+    the next change dates reported while the run was finished and exported; without it the ledger records that no date
+    was collected, and the next resume recomputes these records.
     """
     cif = Path(full_dir) / "cif"
     country = str(json.loads((cif / "metadata.json").read_text(encoding="utf-8")).get("country") or "")
-    records = (
-        json.loads(p.read_text(encoding="utf-8")) for p in sorted((cif / "structural" / "patients").glob("*.json"))
-    )
-    summaries = patient_summaries(records, country=country)
-    counts = Counter(record_patients)
+    seen: set[str] = set()
     with Ledger(Path(run) / LEDGER_FILE) as current:
-        for patient in sorted(counts):
-            documents = narrative.get(patient) or {}
+        for path in sorted((cif / "structural" / "patients").glob("*.json")):
+            key = path.stem
+            patient, summary = record_summary(json.loads(path.read_text(encoding="utf-8")), country=country)
+            documents = narrative.get(key) or {}
             next_change = None
             if changes is not None:
-                day = changes.next_change_date(patient)
+                day = changes.record_next_change_date(key)
                 next_change = day.isoformat() if day else ""
-            current.set_contribution(
+            current.set_record_contribution(
+                key,
                 patient,
                 {
-                    "records": counts[patient],
-                    "summary": summaries.get(patient),
+                    "summary": summary if patient else None,
                     "documents": dict(documents.get("documents") or {}),
                     "languages": sorted(documents.get("languages") or ()),
                     "document_encounters": len(documents.get("encounters") or ()),
                 },
                 next_change,
             )
+            if patient:
+                seen.add(patient)
+        for patient in sorted(seen):
+            dates: list[str | None] = [None, None]
+            if changes is not None:
+                day = changes.next_change_date(patient)
+                bare = changes.bare_next_change_date(patient)
+                dates = [day.isoformat() if day else "", bare.isoformat() if bare else ""]
+            current.set_patient_next_change(patient, dates[0], dates[1])
 
 
 def write_cohort_totals(out_dir: Path, ledger_dir: Path) -> None:
     """Give the delta in ``out_dir`` the cohort summary and the run totals of the whole cohort.
 
-    They are added up from the per-patient contributions of the ledger in ``ledger_dir``, so they cover the patients
+    They are added up from the per-record contributions of the ledger in ``ledger_dir``, so they cover the records
     this run did not export too.
     """
     out_dir = Path(out_dir)
@@ -388,15 +393,17 @@ def write_cohort_totals(out_dir: Path, ledger_dir: Path) -> None:
     documents: Counter[str] = Counter()
     languages: set[str] = set()
     summaries: list[dict[str, Any]] = []
+    by_patient: dict[str, list[dict[str, Any]]] = {}
     with open_ledger(ledger_dir) as ledger:
-        for item in ledger.contributions():
-            totals["patients"] += 1
-            totals["records"] += item["records"]
+        for patient, item in ledger.record_contributions():
+            totals["records"] += 1
             totals["encounters"] += item["document_encounters"]
             documents.update(item["documents"])
             languages.update(item["languages"])
-            if item["summary"] is not None:
-                summaries.append(item["summary"])
+            if patient and item["summary"] is not None:
+                by_patient.setdefault(patient, []).append(item["summary"])
+    totals["patients"] = len(by_patient)
+    summaries = [merge_record_summaries(items) for _, items in sorted(by_patient.items())]
 
     cohort = {"total_patients": totals["patients"], "total_records": totals["records"]}
     _update_json(cif / "metadata.json", cohort)

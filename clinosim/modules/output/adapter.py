@@ -25,8 +25,9 @@ class OutputContext:
     layer to merge, ``"current"`` by default), ``options`` (format-specific extras;
     unknown keys are to be ignored), ``patients`` (export these patients only; ``None``:
     everyone) and ``on_resource`` (an adapter that writes resources with ids calls it with
-    ``(type, id, patient id)`` for each, the patient id being ``""`` for a resource of no
-    patient). New fields are added with defaults only.
+    ``(type, id, patient id, record key)`` for each, the patient id being ``""`` for a resource
+    of no patient and the record key the CIF record that emitted it (``""`` for a shared one).
+    New fields are added with defaults only.
     """
 
     country: str = "US"
@@ -38,7 +39,7 @@ class OutputContext:
     # format-specific extras (forward-compatible)
     options: dict[str, object] = field(default_factory=dict)
     patients: Collection[str] | None = None
-    on_resource: Callable[[str, str, str], None] | None = None
+    on_resource: Callable[[str, str, str, str], None] | None = None
 
 
 @runtime_checkable
