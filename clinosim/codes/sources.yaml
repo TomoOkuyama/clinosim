@@ -217,9 +217,9 @@ sources:
           the Copyright Notice and License of the release, shipped beside the files it covers (section 9). It is not parsed.
     update_check:
       kind: none
-      expected_months: [6, 12]  # LOINC publishes two releases a year, around June and December
+      expected_months: [2, 8]  # LOINC names February and August as its release months
       note: >-
-        https://loinc.org/downloads/ needs a free LOINC account and answers an automated request with a bot-check page, not a listing (read 2026-12-12), so the watch can only remind. LOINC publishes two releases a year; the reminder months follow that cadence and are a prompt to look, not a release date.
+        https://loinc.org/downloads/ needs a free LOINC account and answers an automated request with a bot-check page, not a listing (read 2026-12-12), so the watch can only remind. The page, read by hand after sign-in on 2026-12-27, says LOINC is updated every six months, in February and August, and that this changes to monthly in 2027; the reminder stays at twice a year. The reminder can open before that month's release is out (2.83 was released on 2026-08-19): keep it open until the release has been looked at.
     refresh_procedure: >-
       Sign in at https://loinc.org/downloads/ and download the LOINC release zip without opening or editing it. Copy the three
       files LoincTableCore/LoincTableCore.csv, AccessoryFiles/AnswerFile/AnswerList.csv and AccessoryFiles/PartFile/Part.csv
