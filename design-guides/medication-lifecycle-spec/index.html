@@ -4331,6 +4331,11 @@
 <td><code>tests/unit/modules/drug_safety/test_potassium_supplement_hold_4758.py</code>, <code>tests/integration/test_dka_potassium_hold_4758.py</code></td>
 </tr>
 <tr>
+<td>A drug that raises potassium (class <code>trimethoprim</code>: co-trimoxazole, whose trimethoprim blocks the epithelial sodium channel; Issue #5262) is left off a discharge prescription and an outpatient renewal while the latest non-hemolysed potassium at or before the prescription is at or above <code>potassium_raising_hold.hold_at_or_above_mmol_l</code> (5.5 mmol/L, below the treatment threshold; the US label gives no value, so the level is clinosim's own). It is the same rule path as the <code>hold_classes</code> discharge hold (counter <code>discharge.hold.potassium</code>, reason <code>K &lt;value&gt; mmol/L</code>); the inpatient MAR does not hold it.</td>
+<td><code>modules/drug_safety/hyperkalemia.py</code> (<code>holds_potassium_raising</code>, <code>holds_outpatient_renewal</code>), <code>simulator/discharge_rx.py::_potassium_hold</code>; data <code>modules/drug_safety/reference_data/hyperkalemia_response.yaml</code> (<code>potassium_raising_hold</code>), class <code>trimethoprim</code> in <code>codes/data/drugs.yaml</code></td>
+<td><code>tests/unit/simulator/test_discharge_potassium_raising_5262.py</code></td>
+</tr>
+<tr>
 <td>An outpatient visit's renewal prescription leaves out the <code>hold_classes</code> drugs (ACE inhibitors, ARBs, potassium-sparing diuretics) while the patient's latest outpatient potassium (<code>OutpatientVisitLedger.last_potassium</code>, noted from each visit's non-hemolysed results) is at or above <code>treat_threshold_mmol_l</code>, with no threshold or class list of its own; a visit that leaves a drug out also orders a potassium recheck, and the next renewal carries the drugs again once the result is below the threshold (Issue #4759). The drugs stay current medications: only the renewal omits them.</td>
 <td><code>modules/drug_safety/hyperkalemia.py</code> (<code>holds_outpatient_renewal</code>, <code>note_potassium</code>, <code>potassium_recheck_due</code>), <code>simulator/outpatient.py::_held_for_potassium</code>; data <code>modules/drug_safety/reference_data/hyperkalemia_response.yaml</code></td>
 <td><code>tests/unit/simulator/test_outpatient_potassium_hold_4759.py</code></td>

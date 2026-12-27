@@ -4184,6 +4184,11 @@
 <td><code>tests/unit/modules/drug_safety/test_potassium_supplement_hold_4758.py</code>、<code>tests/integration/test_dka_potassium_hold_4758.py</code></td>
 </tr>
 <tr>
+<td>K を上げる薬 (class <code>trimethoprim</code>: コトリモキサゾール。トリメトプリムが上皮型ナトリウムチャネルを阻害する。Issue #5262) は、処方時点までに結果が出た溶血でない最新の K が <code>potassium_raising_hold.hold_at_or_above_mmol_l</code> (5.5 mmol/L、治療閾値より低い。米国の添付文書は数値を示さないため clinosim の設定値) 以上の間、退院処方と外来の処方更新から外す。<code>hold_classes</code> の退院時の休薬と同じ経路 (カウンタ <code>discharge.hold.potassium</code>、理由 <code>K &lt;値&gt; mmol/L</code>) で、入院中の MAR では休薬しない。</td>
+<td><code>modules/drug_safety/hyperkalemia.py</code> (<code>holds_potassium_raising</code>, <code>holds_outpatient_renewal</code>)、<code>simulator/discharge_rx.py::_potassium_hold</code>。データは <code>modules/drug_safety/reference_data/hyperkalemia_response.yaml</code> (<code>potassium_raising_hold</code>)、<code>codes/data/drugs.yaml</code> の class <code>trimethoprim</code></td>
+<td><code>tests/unit/simulator/test_discharge_potassium_raising_5262.py</code></td>
+</tr>
+<tr>
 <td>外来受診の処方更新は、患者の直近の外来 K (<code>OutpatientVisitLedger.last_potassium</code>。各受診の溶血でない結果から記録) が <code>treat_threshold_mmol_l</code> 以上の間、<code>hold_classes</code> の薬剤 (ACE 阻害薬・ARB・カリウム保持性利尿薬) を含めない。閾値も class 一覧も独自には持たない。薬剤を外した受診は K の再検も出し、結果が閾値を下回れば次の処方更新が再び含める (Issue #4759)。薬剤は現在の服用薬のままで、処方更新だけが外す。</td>
 <td><code>modules/drug_safety/hyperkalemia.py</code> (<code>holds_outpatient_renewal</code>, <code>note_potassium</code>, <code>potassium_recheck_due</code>)、<code>simulator/outpatient.py::_held_for_potassium</code>、データ <code>modules/drug_safety/reference_data/hyperkalemia_response.yaml</code></td>
 <td><code>tests/unit/simulator/test_outpatient_potassium_hold_4759.py</code></td>
