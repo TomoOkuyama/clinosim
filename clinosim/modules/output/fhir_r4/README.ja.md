@@ -181,7 +181,7 @@ clinosim/modules/output/fhir_r4/
   assessments/                       US Core 健康状態評価: SDOH / PHQ-9 / 運動 / 障害のスクリーニング (QuestionnaireResponse + Observation) と妊娠状態・妊娠意図 (US のみ。README 参照)
   provenance/                        US Core Provenance pass (author / role / time / organization of the clinical records; US only; see its README)
   post_process/                      bundle-level pipeline (datetime 正規化 / profile / specimen / strip / populate)
-  reference_data/                    FHIR 層 yaml: us-medication-dispense (medications/dispense.py) + clinosim-drug-dosing-conventions + mhlw-ecs-non-oral-route-markers + jp-medication-dosage-ecs (post_process/populate.py)、evaluation-orders (labs/service_request.py) + provenance-authorship (provenance/) + implant-devices (procedures/) + advance-directives and care-goals (conditions/, care-goals also encounters/) + health-assessments (assessments/) + encounter_visit_type (encounters/) + generated-narrative (生成した `text` 要約を付ける国); 各ファイルの冒頭ヘッダに内容を記載
+  reference_data/                    FHIR 層 yaml: us-medication-dispense (medications/dispense.py) + clinosim-drug-dosing-conventions + mhlw-ecs-non-oral-route-markers + jp-medication-dosage-ecs (post_process/populate.py)、evaluation-orders (labs/service_request.py) + provenance-authorship (provenance/) + implant-devices (procedures/) + advance-directives and care-goals (conditions/, care-goals also encounters/) + health-assessments (assessments/) + encounter_visit_type (encounters/) + generated-narrative (生成した `text` 要約を付ける国) + emitted-text-notation (lib/text_notation.py)、procedure-category (procedures/)、sig-dose-amounts と dispense-quantity-units (lib/sig_dose.py、lib/supply.py); 各ファイルの冒頭ヘッダに内容を記載
 ```
 
 ## FHIR resource → domain mapping (canonical 表)

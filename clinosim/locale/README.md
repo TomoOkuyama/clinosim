@@ -157,7 +157,7 @@ clinosim/locale/
                                    inherits (Issue #3140; loaded and
                                    validated by clinosim.country_profile;
                                    docs/design-guides/country-profile-spec.md)
-  us/                             US-specific bundle (27 YAMLs):
+  us/                             US-specific bundle (29 YAMLs):
                                    addresses, ambulatory_visit_length,
                                    care_practice, chronic_followup_interval
                                    (the US diabetes follow-up interval,
@@ -205,7 +205,7 @@ clinosim/locale/
                                    practitioner_qualifications,
                                    checkup_questionnaire,
                                    encounter_type_profiles)
-  shared/                         cross-locale data (43 YAMLs), e.g.
+  shared/                         cross-locale data (44 YAMLs), e.g.
                                    actuarial_life_table, chemo_regimens
                                    (chemo regimen library), chronic_followup,
                                    chronic_medications, chronic_onset_min_age,

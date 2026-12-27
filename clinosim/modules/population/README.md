@@ -396,7 +396,8 @@ clinosim/modules/population/
   person_identity.py                   name / occupation / address / phone sampling (public names listed under Public API)
   _pregnancy.py                        pregnancy lifecycle scheduler + the pregnancy outcome (delivery or abortion) of a conception
   _chemo.py                            chemotherapy regimen pick + cycle events
-  _condition_visits.py                 yearly calendar visits of a person with a fixed attribute (smoking cessation for a current smoker, orthopedic injection for knee osteoarthritis; Issue #4679), and the return visit of a held visit (`condition_follow_up_event`, Issue #4692)
+  _condition_visits.py                 yearly calendar visits of a person with a fixed attribute (smoking cessation for a current smoker, orthopedic injection for knee osteoarthritis; Issue #4679)
+  condition_follow_up.py               the return visit of a held calendar visit whose protocol gives a `follow_up` (`condition_follow_up_event`, Issue #4692)
   _ckd_under60.py                      CKD (N18) assignment under age 60
   pediatric_anthropometry.py           pediatric height / BMI reference lookup
   encounter_anthropometry.py           height / weight / BMI charted at one encounter

@@ -39,7 +39,7 @@ Flat, not a tree of packages: `cif_writer.py`, `cif_reader.py`, `adapter.py` (re
 
 ### Stage 1: CIF writer
 
-`write_cif(dataset: CIFDataset, output_dir)` writes JSON only. `metadata.json` carries `total_patients` (distinct patients) and `total_records` (record files). The record is `asdict` of the `CIFPatientRecord` without the simulator's internal bookkeeping (`cif_record_dict`), and the patient's `current_medications` are the medications the record's encounter began with. There is no `population_summary.json` and no `validation_report.json`; `clinosim validate` runs the data-quality checks on a freshly simulated cohort.
+`write_cif(dataset: CIFDataset, output_dir, patients=None)` writes JSON only; with `patients`, only the record files of those patients are written (a resumed run). `metadata.json` carries `total_patients` (distinct patients) and `total_records` (record files). The record is `asdict` of the `CIFPatientRecord` without the simulator's internal bookkeeping (`cif_record_dict`), and the patient's `current_medications` are the medications the record's encounter began with. There is no `population_summary.json` and no `validation_report.json`; `clinosim validate` runs the data-quality checks on a freshly simulated cohort.
 
 MessagePack and Parquet serialization were designed and are not implemented.
 
@@ -49,7 +49,7 @@ MessagePack and Parquet serialization were designed and are not implemented.
 
 ### CIFReader
 
-`CIFReader(cif_dir, narrative_version="current").iter_patients()` yields the structural records as raw dicts with the narrative of each document merged into its stub (a narrative file with no matching stub is dropped with a warning). `"current"` resolves the pointer file and falls back to `template`. An explicitly named version, or the version the pointer names, that is missing raises `FileNotFoundError`; with no pointer and no `template` directory the reader warns and runs structural-only (the stubs keep `narrative=None`). `resolve_current_narrative_dir(cif_dir)` is the shared pointer resolver (it does not raise).
+`CIFReader(cif_dir, narrative_version="current", patients=None).iter_patients()` yields the structural records as raw dicts with the narrative of each document merged into its stub (a narrative file with no matching stub is dropped with a warning). `"current"` resolves the pointer file and falls back to `template`. An explicitly named version, or the version the pointer names, that is missing raises `FileNotFoundError`; with no pointer and no `template` directory the reader warns and runs structural-only (the stubs keep `narrative=None`). `resolve_current_narrative_dir(cif_dir)` is the shared pointer resolver (it does not raise).
 
 ### Stage 3: format adapters
 

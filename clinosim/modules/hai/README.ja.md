@@ -30,7 +30,7 @@ HAI cascade の中核。
   `state_history[day_index]` と `state_history[day_index + 1]` の間の採血時刻の状態
   (`physiology.engine.state_during_stay`、CRP は採血の遅れ分前、Issue #4546) から取り、`round_to_precision` +
   `determine_flag` を再適用。enricher ではなく
-  `clinosim/simulator/inpatient.py` が AD-32 切り詰め後に呼ぶ); 6 YAML
+  `clinosim/simulator/inpatient.py` が POST_ENCOUNTER 段階の後に呼ぶ); 6 YAML
   すべての load 時検証 (`engine.py` の Pydantic model `HaiOrganisms` /
   `HaiRates` / `HaiCodes` /
   `HaiSpecimens`、`__init__.py` の `load_hai_antibiogram`
@@ -183,7 +183,7 @@ clinosim/modules/hai/
 | Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) | POST_ENCOUNTER order=80 登録。 |
 | Audit registry | [`clinosim/modules/hai/audit.py`](audit.py) | AD-60 audit plug-in — lift_firing_proof + canonical / structural / clinical check。 |
 | Antibiotic enricher | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | empirical regimen 選択のため `extensions["hai"]` を read。 |
-| Inpatient simulator | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | `cut_at_snapshot` を呼び (snapshot 以降の HAI event / その culture order / culture を切り詰める。microbiology の部分は HAI 固有ではなく、HAI が追加した culture のために再実行される)、続けて `apply_hai_lab_lift` を呼ぶ。 |
+| Inpatient simulator | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | POST_ENCOUNTER 段階を実行し、続けて `apply_hai_lab_lift` を呼ぶ。終了日での切り詰め (`cut_at_snapshot`: 終了日より後の HAI event とその culture order・culture) は、後で出力時の表示 `simulator/snapshot_view.py` が行う。 |
 | Observation microbiology emitter | [`clinosim/modules/observation/microbiology.py`](../observation/microbiology.py) | HAI 由来 culture に `Observation.specimen.reference` と `HAI_EVENT_ID_SYSTEM` identifier を emit。 |
 | FHIR microbiology / diagnostic-report / servicerequest / document chain | 下記 integration test 参照 | HAI cascade emission の end-to-end。 |
 

@@ -39,7 +39,7 @@
 
 ### 段階 1: CIF writer
 
-`write_cif(dataset: CIFDataset, output_dir)` は JSON だけを書く。`metadata.json` は `total_patients` (重複のない患者数) と `total_records` (レコードファイル数) を持つ。レコードは `CIFPatientRecord` を、simulator の内部の管理情報を除いて (`cif_record_dict`) `asdict` したもので、患者の `current_medications` はレコードの encounter が始まったときの薬剤である。`population_summary.json` も `validation_report.json` もない。`clinosim validate` は、生成し直した cohort に対してデータ品質の検査を実行する。
+`write_cif(dataset: CIFDataset, output_dir, patients=None)` は JSON だけを書く。`patients` を指定すると、その患者のレコードファイルだけを書く (再開した実行)。`metadata.json` は `total_patients` (重複のない患者数) と `total_records` (レコードファイル数) を持つ。レコードは `CIFPatientRecord` を、simulator の内部の管理情報を除いて (`cif_record_dict`) `asdict` したもので、患者の `current_medications` はレコードの encounter が始まったときの薬剤である。`population_summary.json` も `validation_report.json` もない。`clinosim validate` は、生成し直した cohort に対してデータ品質の検査を実行する。
 
 MessagePack と Parquet のシリアライズは設計されたが実装されていない。
 
@@ -49,7 +49,7 @@ MessagePack と Parquet のシリアライズは設計されたが実装され�
 
 ### CIFReader
 
-`CIFReader(cif_dir, narrative_version="current").iter_patients()` は構造レコードを生の dict で返し、各文書のナラティブをそのスタブに統合する (対応するスタブのないナラティブのファイルは警告して捨てる)。`"current"` はポインタのファイルを解決し、`template` に戻る。明示した版、またはポインタが指す版が存在しなければ `FileNotFoundError`。ポインタも `template` ディレクトリもないときは、警告して構造のみで動く (スタブは `narrative=None` のまま)。`resolve_current_narrative_dir(cif_dir)` は共有のポインタ解決関数 (例外は出さない)。
+`CIFReader(cif_dir, narrative_version="current", patients=None).iter_patients()` は構造レコードを生の dict で返し、各文書のナラティブをそのスタブに統合する (対応するスタブのないナラティブのファイルは警告して捨てる)。`"current"` はポインタのファイルを解決し、`template` に戻る。明示した版、またはポインタが指す版が存在しなければ `FileNotFoundError`。ポインタも `template` ディレクトリもないときは、警告して構造のみで動く (スタブは `narrative=None` のまま)。`resolve_current_narrative_dir(cif_dir)` は共有のポインタ解決関数 (例外は出さない)。
 
 ### 段階 3: 形式アダプタ
 

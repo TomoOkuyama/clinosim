@@ -12,7 +12,7 @@ enricher パス、出力シリアライズ、`clinosim` CLI サブコマンド (
 deprecation alias として残存。他: `test-disease` / `test-encounter` /
 `validate` / `list-diseases` / `narrate` / `export-fhir` /
 `enumerate` / `diff` / `regenerate-goldens` / `check-narratives` /
-`catalog-codes` / `terminology`。
+`catalog-codes` / `terminology` / `load`。
 加えて、各パッケージから wire される委譲 subparser `audit` /
 `dataset` / `eval` / `benchmark`) をオーケストレートします。
 
@@ -107,6 +107,7 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
 
 - `numpy` — 渡された `numpy.random.Generator` 経由のみ (上の決定性の節を参照)。
 - `pyyaml` — 参照データロード用。
+- `httpx` — `clinosim load` だけが使う (`fhir_load.py`、`fhir_import.py`)。
 - `clinosim.types` — `SimulatorConfig` / `PatientProfile` /
   `Encounter` および他の全 CIF 形状。
 - `clinosim.modules.*` — 公開レジストリ経由でロードされる疾患 /
@@ -141,13 +142,13 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
   ハンドラに存在。`clinosim <subcommand> --help` および
   [`docs/getting-started/configuration.ja.md`](../../docs/getting-started/configuration.ja.md)
   でドキュメント化。
-- **Per-behavior 閾値** — 全運用閾値 (ADL スコアリング、MAR 投与
-  ウィンドウ、日次ループタイミング、退院ゲート、ED トリアージ、
-  forced-scenario ゲート、LOC 遷移、酸素療法トリガ、スケジューリング、
-  LOS 形状、unknown-condition 挙動、vitals cadence) は専用の
-  `_<area>_thresholds.py` モジュール (10 ファイル、下のディレクトリ
-  構成参照) に抽出。単一の定数監査 sweep でシミュレーションロジック
-  を歩くことなく全運用チューナブルを発見できる。
+- **振る舞いごとの値** — 入院・救急・外来シミュレータの調整可能な値
+  (記録・採血の時刻、退院の限界値、再入院率と死亡率、ED の時間と帰宅基準、
+  受診の時間など) は `reference_data/` の YAML にあり、`_parameters.py` が
+  読み込んで検査する。モデルの式の係数とカットオフ、および ADL、水分出納、
+  スケジューリング、forced scenario、unknown condition の定数は
+  `_<area>_thresholds.py` モジュール (10 ファイル、下のディレクトリ構成参照)
+  に残る。
 
 ## ディレクトリ構成
 
@@ -196,6 +197,14 @@ clinosim/simulator/
   antithrombotic_plan.py 脳梗塞の入院中・退院時の抗血栓療法
                          (プロトコルの `antithrombotic_plan`, Issue #3277)
   enrichers.py           enricher レジストリ (post-population / post-encounter / post-records)
+  snapshot_view.py       終了日時点の表示: 入院は最後まで丸ごとシミュレートし、`view_records_at` が仕上げの後処理と出力の前に
+                         一度だけレコードを切り取る (終了日に継続中の滞在、終了日より後に報告される結果)
+  fhir_load.py           生成した FHIR コホートを transaction / batch Bundle で FHIR サーバーに送る (`clinosim load`。
+                         設定は clinosim/config/fhir_load.yaml)
+  fhir_import.py         `clinosim load --method import`: FHIR Bulk Data の `$import` 操作
+  load_cleanup.py        全件のロードが済んだ実行の出力を削除する (`clinosim load --delete-after-load`)
+  golden_tokens.py       保存する参照ナラティブ中の、権利者のある用語名称をコード体系とコードに置き換える
+                         (reference_data/owner_text_policy.yaml)
   outpatient_dept.py     外来フォローアップ診療科リゾルバ
   prescription_supply.py 患者が持つ自宅薬ごとの supply。処方を継続する受診が、supply がまだ続く薬を飛ばすために使う (Issue #4785)
   perinatal.py           分娩エンカウンター + 新生児 emit (母の退院処方 = 鎮痛薬 + 母の維持的な常用薬の継続。帝王切開と経腟分娩のオーダーセットは `perinatal.yaml` の `cesarean.intraoperative_orders` と `vaginal.intrapartum_orders`、Issue #4199)
@@ -289,7 +298,7 @@ forward ループとフェーズ (`phases/`、7 モジュール + `__init__.py`)
   enumerate.py           網羅列挙モード (`clinosim enumerate`)
 ```
 
-CLI サブコマンドハンドラ (13 ファイル):
+CLI サブコマンドハンドラ (14 ファイル):
 
 ```
   cli_common.py          共有 CLI ユーティリティ
@@ -305,9 +314,10 @@ CLI サブコマンドハンドラ (13 ファイル):
   cli_test_encounter.py  `clinosim test-encounter` サブコマンド
   cli_catalog_codes.py   `clinosim catalog-codes` サブコマンド (リリースが出力しうる全コードのカタログ、Issue #3763)
   cli_terminology.py     `clinosim terminology` サブコマンド (外部の用語集と FHIR パッケージの表示・取得・取り込み)
+  cli_load.py            `clinosim load` サブコマンド (FHIR 出力をサーバーに送る)
 ```
 
-リファレンスデータ (`reference_data/`、18 YAML):
+リファレンスデータ (`reference_data/`、19 YAML):
 
 ```
   reference_data/adl_functional_ceilings.yaml  認知症 CDR 病期による病前 Barthel 上限 (adl_ceiling.py)
@@ -328,6 +338,7 @@ CLI サブコマンドハンドラ (13 ファイル):
   reference_data/stay.yaml                    入院と退院の時刻 (_parameters.py)
   reference_data/ed_workflow.yaml             救急外来の時間、標準検査、処置の順序、帰宅の基準 (_parameters.py)
   reference_data/outpatient_visit.yaml        外来の時間と処方日数 (_parameters.py)
+  reference_data/owner_text_policy.yaml       保存する golden に含めてはならない用語名称の判定 (golden_tokens.py)
 ```
 
 抽出済閾値定数 (10 ファイル、`_<area>_thresholds.py`):
@@ -351,7 +362,7 @@ CLI サブコマンドハンドラ (13 ファイル):
 
 入院滞在 (`inpatient._simulate_patient`) は段階に分けて進む。入院時の段階は `inpatient._admit` (Issue #4204) で、重症度とアーキタイプ、再入院の持ち越しと発症を反映した生理状態、入院時刻・診療科・担当スタッフ・病棟・病床を持つ encounter、在院日数、入院時オーダーと画像検査、併存疾患のオーダー、入院時の薬剤安全ゲートと照合を経た持参薬、手術、ベッドサイド処置、鑑別診断、疾患が示唆する慢性疾患を扱う。これらをこの順に 5 つの段 (`_admission_state`、`_admission_encounter`、`_admission_orders`、`_admission_home_medications`、`_admission_procedures`) で実行し、戻り値は frozen な `inpatient._Admission` で、続く日次ループ (`daily_loop._run_daily_loop`) は入院時の段階が使い終えた位置から滞在の `rng` を引き継ぐため、乱数を引く順序は変わらない。
 
-日次ループの後の記録組み立ての段階は `inpatient._assemble_record` (Issue #4205) である。`_Admission` と日次ループの `daily_loop.DailyLoopResult` を受け取り、導出したせん妄とエスカレーションの処置を加えてから、次の 4 つの段をこの順に実行する: `_record_diagnosis` (最終診断、コード化した合併症、正解データ)、`_record_discharge` (退院時刻、退院処方を作る `_finalize_discharge`、投与漏れの単回投与、スナップショットでの打ち切り)、`_record_procedures` (処置とリハビリの在院期間への当てはめ、心エコーの時刻合わせ、微生物検査)、`_record_death` (院内死亡を患者の死亡とする)。その後 `CIFPatientRecord` を組み立て、encounter 後の段階 (`_run_post_encounter_stage`) を実行する。滞在の `rng` から引くのは最終診断とその後の退院時刻だけで、退院時刻は `_finalize_discharge` の直前のままである。
+日次ループの後の記録組み立ての段階は `inpatient._assemble_record` (Issue #4205) である。`_Admission` と日次ループの `daily_loop.DailyLoopResult` を受け取り、導出したせん妄とエスカレーションの処置を加えてから、次の 4 つの段をこの順に実行する: `_record_diagnosis` (最終診断、コード化した合併症、正解データ)、`_record_discharge` (退院時刻、退院処方を作る `_finalize_discharge`、投与漏れの単回投与)、`_record_procedures` (処置とリハビリの在院期間への当てはめ、心エコーの時刻合わせ、微生物検査)、`_record_death` (院内死亡を患者の死亡とする)。その後 `CIFPatientRecord` を組み立て、encounter 後の段階 (`_run_post_encounter_stage`) を実行する。滞在の `rng` から引くのは最終診断とその後の退院時刻だけで、退院時刻は `_finalize_discharge` の直前のままである。
 
 救急のオーダー (検査、画像、治療)、入院時のワークアップオーダー、併存疾患のオーダーの時刻は、`encounter.timing.place_in_window` で受診の期間 (window) の中に置く (Issue #4202。`clamp` 方針は、抽選した時刻が期間の始点より前なら抽選の後で始点に留め、`encounter.window.clamped` として数える)。救急経由の入院では、ED ブリッジ Encounter の id を `triage.engine.ed_bridge_encounter_id` で記録する。
 
@@ -362,7 +373,7 @@ CLI サブコマンドハンドラ (13 ファイル):
 入院中の合併症が退院処方について決めることは 1 つの値として届く (Issue #4201)。`_finalize_discharge` は死亡で終わらない入院について `clinical_course.complication_handlers.complication_discharge_effects` を呼び、その `ComplicationDischargeEffects` (加える項目、除外するクラスと除外しないクラス、出血で保留した在宅の抗凝固薬) を `build_discharge_rx(complication_effects=)` に渡す。`build_discharge_rx` はこれを `_DischargeDraft` に持ち、`_append_item` のクラスの確認と `_add_complication_continuation(state)` がそのフィールドを読む。合併症アクションの新しい退院時の帰結は `clinical_course` のその handler の `discharge_effects` であり、`inpatient.py` と `discharge_rx.py` は編集しない。
 退院処方は入院中のクレアチニンクリアランスを読む (Issue #4176)。`_record_discharge` は日次ループの結果を `_finalize_discharge(lab_results=)` に渡し、`_finalize_discharge` はそれを国とともに `build_discharge_rx(renal=RenalDoseContext(...))` に渡す。すべての追加ステップの後、`_dose_for_renal` は経口の退院時区分がある薬剤 (`renal.renal_antibiotic_dose.oral_band_decision`、区分は `renal/reference_data/renal_antibiotic_dosing.yaml` の `discharge_oral`) の各項目を、退院時刻のクリアランス (入院中の抗菌薬用量と同じ関数 `creatinine_clearance`) で調整する。クリアランスは項目に記録し (`renal_crcl_ml_min`)、下げた用量は項目の用量と記述済みの用量テキストを置き換え (`renal_dose_adjusted`)、そのクリアランスで添付文書が投与対象外とする薬剤は処方から外して退院時保留として記録する (`renal.discharge_dose.adjusted`、`renal.discharge_dose.withheld`)。
 `_dose_for_renal` がクリアランスで外した薬剤は、患者が服用していたかどうかに関わらず記録する (Issue #4266)。その保留は `taken` を渡さず、規則 ID `DISCHARGE_RENAL_WITHHOLD_RULE` (`modules/_shared.py`) を使い、退院時サマリーの入院経過が理由と外来で判断する内容とともに記載する。ほかの退院時保留は従来どおり患者が服用した薬だけを記録する (Issue #2992)。
-スナップショット時点で入院継続中の滞在は、臨床経過もそこで終わる (Issue #4298)。受診後ステージの後で `_run_post_encounter_stage` が継続中の受診に `encounter_setup.cut_open_stay_course_at_snapshot` を呼び、スナップショット日より後の合併症・作業診断・生理状態と、その日より後の合併症の軽快の記録を落とす (仕様: `docs/design-guides/encounter-lifecycle-and-export-spec.ja.md` 3 節)。
+スナップショット時点で入院継続中の滞在は、臨床経過もそこで終わる (Issue #4298)。どの滞在も終了日に関係なく予定の終わりまでシミュレートし、その後 `engine.finish_run` (と `run_forced`) が `snapshot_view.view_records_at` を呼びます。その中の `cut_open_stay_course_at_snapshot` が、スナップショット日より後の合併症・作業診断・生理状態と、その日より後の合併症の軽快の記録を落とす (仕様: `docs/design-guides/encounter-lifecycle-and-export-spec.ja.md` 3 節)。
 `_dose_for_renal` は最終的な項目一覧を読むため、継続する持参薬もプロトコルや計画の薬剤と同じ腎機能規則を通る (Issue #4285)。日本では持参のアピキサバン・ワルファリンと脳卒中計画のワルファリンを、添付文書のクリアランス制限未満で処方から外して記録する (持参薬なら `renal.discharge_dose.withheld_home_medication`)。他の抗凝固薬では置き換えない。
 
 同じ切り取りで、継続中の滞在の ICU の経過もスナップショットで終わる (Issue #4343)。スナップショット日より後の ICU 退室日を落とし (患者はまだ ICU におり、FHIR `Encounter.classHistory` は終わりの無い ICU の期間で終わる)、その日より後の ICU 入室日は入室ごと落とす (仕様: `docs/design-guides/encounter-lifecycle-and-export-spec.ja.md` 3 節)。
@@ -386,13 +397,13 @@ CLI サブコマンドハンドラ (13 ファイル):
 
 archetype の日の `complication_treatment` が治療する合併症を記録する (Issue #4400)。`daily_loop._start_archetype_treatments` は、入院がすでに持つ場合を除き、`_apply_complications` が引いた合併症に使う書き手 `daily_loop._record_complication` (発症日、その日の正午の発症時刻、`source="daily_loop"`) でこれを記録し、`_apply_complications` は記録がすでに持つ合併症を引いても再び記録も治療もしない (`_has_complication`)。入院の乱数の引きは変わらない。
 
-退院日は退院時刻まで投与を記録する (Issue #4430)。ループは病日 `0 .. actual_los - 1` を記録し、退院は暦日 `actual_los` にあるので、ループのあとに `daily_loop._discharge_day_doses` がその日を始め (昇圧薬の離脱、ケトアシドーシスの切り替え、維持輸液の中止)、まだ続いているオーダーを入院の保留とともに記録する (職員の抽選は入院の RNG)。`DailyLoopResult.discharge_day_mars` は暦日全体を持ち、`inpatient._record_discharge` は `missed_single_doses` の前に、抽選した退院時刻以前の投与を残す (`medication_pipeline.doses_before_discharge`)。死亡のあとは何も記録せず、スナップショット時点で入院中の入院のスナップショット以後はスナップショットの切り取りで除く。
+退院日は退院時刻まで投与を記録する (Issue #4430)。ループは病日 `0 .. actual_los - 1` を記録し、退院は暦日 `actual_los` にあるので、ループのあとに `daily_loop._discharge_day_doses` がその日を始め (昇圧薬の離脱、ケトアシドーシスの切り替え、維持輸液の中止)、まだ続いているオーダーを入院の保留とともに記録する (職員の抽選は入院の RNG)。`DailyLoopResult.discharge_day_mars` は暦日全体を持ち、`inpatient._record_discharge` は `missed_single_doses` の前に、抽選した退院時刻以前の投与を残す (`medication_pipeline.doses_before_discharge`)。死亡のあとは何も記録せず、スナップショット時点で入院中の入院のスナップショット以後は終了日時点の表示 (`snapshot_view.py`) で除く。
 
 入院の頭蓋内出血による保留は日次ループで一度だけ記録する (Issue #4457)。退院時にも保留を続けるアクションを名指す病態経過の中止では `daily_loop._stop_archetype_medications` が、合併症の中止では `_StayComplicationActions.record_bleed_hold` が、保留するオーダーの有無にかかわらず記録する (`complication_actions.record_stay_bleed_hold`)。`_apply_antithrombotic_plan` はその時刻以降何も開始せず、`_place_medication_orders` は保留する分類の薬剤を置かず (`complication_hold_on(..., run.bleed_hold)`、Issue #4385)、合併症のハンドラーはコンテキスト (`bleed_hold`) から読み、`inpatient._finalize_discharge` は `DailyLoopResult.bleed_hold` を合併症の退院時の影響に渡し、`discharge_rx._hold_bleed_antithrombotics` と脳卒中の計画の退院時のステップが読む (`classes_held_for_stay`)。
 
 ## 保存状態 (`state/`)
 
-`clinosim/simulator/state/` は forward ループと仕上げの手順の間のエンジン状態を保存・復元します。`checkpoint.py` (clinosim のバージョンとコミット、設定、終了日を記すチェックポイントファイル)、`store.py` (状態を core、キュー、患者ごとの保存単位に分けて保存。単位は core と共有するオブジェクトを患者・フィールド・番号の名前で、キューはレコードをレコードキーで指し、単位ごとにハッシュを持ち、`save_state_partial` は指定した単位だけを新しいディレクトリに書き直す)、`engine_state.py` (forward ループが残した状態を保存する `save_engine_state`)、`affected.py` (再開が再計算する患者の決定)、`home.py` (データセットホーム `HOME/state`、`HOME/state.new`、`HOME/state.prev`、`HOME/deltas/<end>` と状態の置き換え) から成ります。`clinosim simulate --save-state HOME` がこれらを使います。`clinosim simulate --resume HOME` はその状態を復元して保存された終了日の翌日から実行を続け、結果は全期間を 1 回で実行した場合と同じになります。詳細は [増分生成](../../docs/reference/incremental-generation.ja.md) を参照してください。
+`clinosim/simulator/state/` は forward ループと仕上げの手順の間のエンジン状態を保存・復元します。`checkpoint.py` (clinosim のバージョンとコミット、設定、終了日を記すチェックポイントファイル)、`store.py` (状態を core、キュー、患者ごとの保存単位に分けて保存。単位は core と共有するオブジェクトを患者・フィールド・番号の名前で、キューはレコードをレコードキーで指し、単位ごとにハッシュを持ち、`save_state_partial` は指定した単位だけを新しいディレクトリに書き直す)、`engine_state.py` (forward ループが残した状態を保存する `save_engine_state`)、`affected.py` (再開が再計算する患者の決定)、`home.py` (データセットホーム `HOME/state`、`HOME/state.new`、`HOME/state.prev`、`HOME/deltas/<end>` と状態の置き換え)、`ledger.py` (これまでに書き出した全内容の患者ごとのダイジェストと、`clinosim/next_change.py` による各患者の次に変化する日)、`delta.py` (その台帳と比べた実行の差分)、`loaded.py` (各 FHIR サーバーがどの差分まで受け付けたか。`clinosim load` が使う)、`resume.py` (再開する実行がチェックポイントから引き継ぐ設定と、それに矛盾するオプション) から成ります。`clinosim simulate --save-state HOME` がこれらを使います。`clinosim simulate --resume HOME` はその状態を復元して保存された終了日の翌日から実行を続け、結果は全期間を 1 回で実行した場合と同じになります。詳細は [増分生成](../../docs/reference/incremental-generation.ja.md) を参照してください。
 
 ## テスト
 
@@ -401,7 +412,7 @@ pytest tests/unit -k simulator -q          # 単体テスト
 pytest tests/integration -q                # エンドツーエンド + byte-diff
 ```
 
-`clinosim.simulator` を参照するテストファイルは約 300。統合テストは
+`clinosim.simulator` を参照するテストファイルは約 600。統合テストは
 固定 seed でのフル走行 byte-diff 決定性を網羅。単体テストは個別
 パイプラインステージ、退院ゲートエッジケース、閾値定数挙動が中心。
 

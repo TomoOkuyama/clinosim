@@ -287,15 +287,15 @@ HyperkalemiaResponse` (`hold`, `last_day`, `orders`)。`_run_daily_loop`
 
 ## 6. 定数と設定
 
-YAML 8 ファイル + 薬剤カタログ:
+YAML 10 ファイル + 薬剤カタログ:
 
 - 薬剤 class と alias: 薬剤カタログ
   (`clinosim/codes/data/drugs.yaml`、`clinosim.codes.drugs` 経由で読む)。
 - `reference_data/contraindications.yaml` — class × class rule
-  (20 rule: VKA+抗血小板薬、DOAC+P2Y12、抗凝固薬+NSAID (ヘパリンと
+  (22 rule: VKA+抗血小板薬、DOAC+P2Y12、抗凝固薬+NSAID (ヘパリンと
   抗血小板薬アスピリンは除外、Issue #3003。抗凝固薬全般とアスピリンも
   除外、Issue #3234)、DOAC+アスピリン、ヘパリン+ヘパリン、
-  β遮断薬+非DHP CCB、P2Y12+P2Y12、statin+statin、DOAC+VKA、
+  β遮断薬+非DHP CCB、β遮断薬+β遮断薬、P2Y12+P2Y12、statin+statin、DOAC+VKA、
   ACEi+ARB、ACEi/ARB+K、ACEi/ARB+K 保持性利尿薬、statin+強力
   CYP3A4 阻害薬、allopurinol+thiopurine、SSRI+MAOI、SSRI+SNRI、
   NSAID 重複、lithium+利尿薬、lithium+ACEi/ARB、lithium+NSAID)、
@@ -309,7 +309,7 @@ YAML 8 ファイル + 薬剤カタログ:
   Issue #4284 で DOAC+DOAC を追加。退院処方で照合し、
   `discharge_reconciliation_keeps_taken` に載る (患者が服用している薬を残す)。
 - `reference_data/disease_contraindications.yaml` — 薬剤 class ×
-  慢性疾患 rule (7 rule: 心不全 / 肝硬変 / CKD stage 4-5 (ICD prefix) /
+  慢性疾患 rule (8 rule: 心不全での NSAID と非DHP CCB、肝硬変 / CKD stage 4-5 (ICD prefix) /
   CKD stage 4-5 (stage 指定) での NSAID、CKD stage 3b-5 での
   metformin、G6PD 欠乏症でのスルホンアミドとニトロフラントイン)。
   心不全・CKD stage 4-5 の NSAID rule は抗血小板薬アスピリンを除外する
@@ -317,6 +317,12 @@ YAML 8 ファイル + 薬剤カタログ:
   Issue #3283) を持ち、回避記録と記録文はそれを理由として書く。
   慢性薬の抽選時に加え、Issue #2855 以降はすべての新規オーダー
   (`apply_drug_safety_gate_to_orders`) と ED のオーダー・持ち帰り処方にも適用。
+- `reference_data/pregnancy_contraindications.yaml` — 薬剤 class ×
+  妊娠 rule (3 rule: 妊娠 20 週以降の NSAID、全週の ACEi / ARB と
+  ワルファリン。Issue #5083)。
+- `reference_data/label_daily_maximum.yaml` — 任意の 24 時間における
+  成分の添付文書上の最大用量 (アセトアミノフェン 4000 mg。
+  `daily_maximum.py`、Issue #4907)。
 - `reference_data/demographic_gates.yaml` — 年齢 / 性別 rule (3 rule:
   aspirin 小児 (Reye 症候群)、nitroglycerin 成人のみ、tamsulosin
   成人男性)。

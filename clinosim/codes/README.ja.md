@@ -151,6 +151,9 @@ clinosim/codes/
   jlac10.py                       JLAC10 / JP-CLINS 検査アクセサ
   loinc.py                        LOINC 表示と coding。英語名と第三者の告知は、同梱した LOINC リリースファイルから読む
   medis.py                        MEDIS 標準病名マスター 病名管理番号
+  icd10_text.py                   利用者が取得した権利者のファイルから ICD-10 の名称を解決する
+  mhlw_price_list.py              同梱の薬価基準収載品目リストから YJ 医薬品の日本語名と規格を読む
+  ssk.py                          利用者が取得した医科診療行為マスターから診療報酬コードの名称を読む
   prefectures.py                  JIS X 0401 都道府県コード
   route.py                        投与経路の語彙と YAML route 値の検証
   procedures.py                   処置コードと名称

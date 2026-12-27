@@ -5,7 +5,7 @@
 入院 / ED / 外来 encounter に関する 2 つの関連責務を持つ:
 
 1. **encounter-condition protocol registry** —
-   [`reference_data/`](reference_data/) 配下の 47 YAML。外来 / ED 短期
+   [`reference_data/`](reference_data/) 配下の 48 YAML。外来 / ED 短期
    条件 (asthma attack、migraine、minor laceration、screening visit、
    allergic reaction、syncope、viral gastroenteritis、annual health
    screening、dialysis session、rehab outpatient 等) を扱う。
@@ -34,7 +34,7 @@
 
 ### 縦断サービスライン encounter shape (v0.5 → v0.6.0)
 
-上記 47 YAML protocol は ED / 外来主訴 episode を対象とする。以下 2
+上記 48 YAML protocol は ED / 外来主訴 episode を対象とする。以下 2
 縦断サービスラインは `reference_data/` protocol 非依存で、shape は
 [`clinosim/locale/shared/perinatal.yaml`](../../locale/shared/perinatal.yaml)
 と
@@ -176,13 +176,14 @@ from clinosim.modules.encounter.timing import (
   ため、サブディレクトリに置く。encounter 種別が重ならなければ 1 つの item 種別に
   複数の行を置ける (Issue #4067: 外来受診後と ED Encounter 後の検査結果)。
 - **encounter-condition YAML registry**: [`reference_data/`](reference_data/)
-  — 47 file (1 condition = 1 file、filename = condition_id +
+  — 48 file (1 condition = 1 file、filename = condition_id +
   `.yaml`)。外来慢性フォロー、ED 短期、screening (mammography /
   colonoscopy / diabetic retinopathy / annual health screening)、
   rehab、dialysis、cardiac rehab、smoking cessation、mental health
   follow-up の condition class をカバー。各 entry は chief-complaint、
   physical-exam template、narrative section (SOAP / ED-note /
   triage)、臨床 metadata を保持。
+- **ED 受診後の予定再診** (Issue #4682, #4697): `scheduled_after` ブロックを持つ protocol は単独では抽選されない。`wound_care_followup.yaml` は縫合またはステープルで閉創した `minor_laceration` の受診の後に、`burn_dressing_followup.yaml` は `minor_burn` の受診の後に続く。患者は確率 `attendance` で、指示された期間内の 1 日 (次の診療日) に 1 回受診する (`simulator/phases/_wound_followup.py`)。
 - **出生ごとの新生児 ED condition** (Issue #3063): `neonatal_fever.yaml` は
   ED 受診 mix からは引かれない (`probability: 0`)。各乳児は最大 1 回、
   確率 `incidence_per_1000_births` (US 4.56、JP は出典が無いため無し) で、
@@ -226,7 +227,7 @@ clinosim/modules/encounter/
   reference_ids.py                known_condition_ids / encounter_yaml_path: reference YAML を持つ condition id の一覧 (ファイル名のみ。import 時 validator の中でも安全)
   discharge_outcome.py            discharge_outcome — 完了した入院の DPC 退院時転帰 (locale/shared/discharge_outcomes.yaml の規則、Issue #3150)
   reference_data/
-    <condition_id>.yaml           47 file (外来 / ED / screening condition ごと 1 file)
+    <condition_id>.yaml           48 file (外来 / ED / screening condition ごと 1 file)
     rules/temporal_allowances.yaml  encounter 終了後に記録されてよい item 種別
   SPEC.md / SPEC.ja.md            仕様書 (種別、ID、プロトコル、時刻の処理、未実装の項目)
 ```
@@ -258,7 +259,7 @@ pytest tests/unit -k encounter -q
 個別ファイル:
 
 - [`tests/unit/modules/encounter/test_encounter_protocol_validation.py`](../../../tests/unit/modules/encounter/test_encounter_protocol_validation.py)
-  — 47 YAML 全体に対する Pydantic schema 検証 (必須 field、未知 key の拒否)。
+  — 48 YAML 全体に対する Pydantic schema 検証 (必須 field、未知 key の拒否)。
 - [`tests/unit/simulator/test_encounter_archetype_severity.py`](../../../tests/unit/simulator/test_encounter_archetype_severity.py)
   — archetype × severity coverage。
 - [`tests/unit/modules/encounter/test_encounter_features.py`](../../../tests/unit/modules/encounter/test_encounter_features.py)

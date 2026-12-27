@@ -15,7 +15,7 @@ discharge-gate logic, enricher passes, output serialisation, and the
 as a deprecation alias), `test-disease`, `test-encounter`, `validate`,
 `list-diseases`, `narrate`, `export-fhir`, `enumerate`, `diff`,
 `regenerate-goldens`, `check-narratives`, `catalog-codes`,
-`terminology`, plus the delegated subparsers `audit`, `dataset`, `eval`,
+`terminology`, `load`, plus the delegated subparsers `audit`, `dataset`, `eval`,
 and `benchmark` wired in from their respective packages.
 
 ## Scope
@@ -110,6 +110,7 @@ Concrete consequences:
 
 - `numpy` — only via passed-in `numpy.random.Generator` (see the determinism section above).
 - `pyyaml` — reference-data loading.
+- `httpx` — `clinosim load` only (`fhir_load.py`, `fhir_import.py`).
 - `clinosim.types` — `SimulatorConfig`, `PatientProfile`, `Encounter`,
   and every other CIF shape.
 - `clinosim.modules.*` — disease / observation / medication /
@@ -145,14 +146,15 @@ Concrete consequences:
   subcommand handler; documented via `clinosim <subcommand> --help`
   and in
   [`docs/getting-started/configuration.md`](../../docs/getting-started/configuration.md).
-- **Per-behavior thresholds** — every operational threshold (ADL
-  scoring, MAR administration windows, daily loop timings, discharge
-  gates, ED triage, forced-scenario gates, LOC transitions, oxygen
-  therapy triggers, scheduling, LOS shape, unknown-condition
-  behavior, vitals cadence) is extracted into a dedicated
-  `_<area>_thresholds.py` module (10 files, listed under Directory
-  contents). This pattern lets a single constants-audit sweep find
-  every operational tunable without walking simulation logic.
+- **Per-behavior values** — the tunable values of the inpatient,
+  emergency and outpatient simulators (charting and draw times, discharge
+  limits, readmission and mortality rates, ED timings and release
+  criteria, visit timing) are data in `reference_data/` YAML files, loaded
+  and checked by `_parameters.py`. The coefficients and cut-points of the
+  model formulas, and the constants of ADL, intake / output, scheduling,
+  forced scenarios and unknown conditions, stay in the
+  `_<area>_thresholds.py` modules (10 files, listed under Directory
+  contents).
 
 ## Directory contents
 
@@ -206,6 +208,14 @@ clinosim/simulator/
   antithrombotic_plan.py in-stay and discharge antithrombotic regimen of a
                          stroke (protocol `antithrombotic_plan`, Issue #3277)
   enrichers.py           enricher registry (post-population / post-encounter / post-records)
+  snapshot_view.py       the view at the end date: stays are simulated whole and `view_records_at` cuts the records
+                         once, before the post-records passes and the output (stays open at the end date, late results)
+  fhir_load.py           sends a generated FHIR cohort to a FHIR server with transaction / batch Bundles (`clinosim load`;
+                         settings in clinosim/config/fhir_load.yaml)
+  fhir_import.py         `clinosim load --method import`: the FHIR Bulk Data `$import` operation
+  load_cleanup.py        removes the output of a run after all of it was loaded (`clinosim load --delete-after-load`)
+  golden_tokens.py       replaces owner-licensed terminology names in the stored reference narratives with system and
+                         code (reference_data/owner_text_policy.yaml)
   outpatient_dept.py     outpatient follow-up department resolver
   prescription_supply.py the supply a patient holds of each home medication, so a renewing visit skips a drug whose supply still runs (Issue #4785)
   perinatal.py           delivery encounter + newborn emission (the mother's discharge Rx = analgesics + her maintenance home medications; the cesarean and vaginal delivery order sets are `perinatal.yaml` `cesarean.intraoperative_orders` / `vaginal.intrapartum_orders`, Issue #4199)
@@ -307,7 +317,7 @@ Helpers (2 files):
   enumerate.py           exhaustive enumeration mode (`clinosim enumerate`)
 ```
 
-CLI subcommand handlers (13 files):
+CLI subcommand handlers (14 files):
 
 ```
   cli_common.py          shared CLI utilities
@@ -323,9 +333,10 @@ CLI subcommand handlers (13 files):
   cli_test_encounter.py  `clinosim test-encounter` subcommand
   cli_catalog_codes.py   `clinosim catalog-codes` subcommand (catalog of every code a release can emit, Issue #3763)
   cli_terminology.py     `clinosim terminology` subcommand (show, fetch and import the external terminologies and FHIR packages)
+  cli_load.py            `clinosim load` subcommand (send the FHIR output to a server)
 ```
 
-Reference data (`reference_data/`, 18 YAMLs):
+Reference data (`reference_data/`, 19 YAMLs):
 
 ```
   reference_data/adl_functional_ceilings.yaml  premorbid Barthel ceiling by dementia CDR stage (adl_ceiling.py)
@@ -346,6 +357,7 @@ Reference data (`reference_data/`, 18 YAMLs):
   reference_data/stay.yaml                    admission and discharge hours (_parameters.py)
   reference_data/ed_workflow.yaml             emergency-department timings, default panel, procedure order, release criteria (_parameters.py)
   reference_data/outpatient_visit.yaml        outpatient visit timing and prescription length (_parameters.py)
+  reference_data/owner_text_policy.yaml       which terminology names a stored golden may not carry (golden_tokens.py)
 ```
 
 Extracted threshold constants (10 files, `_<area>_thresholds.py`):
@@ -369,7 +381,7 @@ The sources of the discharge prescription (Issue #4190) are module-level steps o
 
 An inpatient stay (`inpatient._simulate_patient`) runs in phases. The admission phase is `inpatient._admit` (Issue #4204): severity and archetype, the physiological state with readmission carry-over and disease onset, the encounter with its admission time, department, staff, ward and bed, the LOS, the admission orders and imaging, the co-disease orders, the home medications with the admission drug-safety gate and reconciliation, surgery, bedside procedures, the differential and the implied chronic conditions. It runs them as five steps in that order (`_admission_state`, `_admission_encounter`, `_admission_orders`, `_admission_home_medications`, `_admission_procedures`) and returns a frozen `inpatient._Admission`; the daily loop (`daily_loop._run_daily_loop`) then continues the stay's `rng` where the admission left it, so the draws keep their order.
 
-The record assembly phase after the daily loop is `inpatient._assemble_record` (Issue #4205): it receives the `_Admission` and the loop's `daily_loop.DailyLoopResult`, adds the derived delirium and the escalation procedures, and runs four steps in this order: `_record_diagnosis` (the final diagnosis, the coded complications and the ground truth), `_record_discharge` (the discharge hour, `_finalize_discharge` with the discharge prescription, the missed single doses and the snapshot cut), `_record_procedures` (the procedure and rehabilitation fits, the echo alignment and microbiology) and `_record_death` (an in-hospital death becomes the patient's death); then it builds the `CIFPatientRecord` and runs the post-encounter stage (`_run_post_encounter_stage`). It draws from the stay's `rng` only for the final diagnosis and then the discharge hour, which stays directly before `_finalize_discharge`.
+The record assembly phase after the daily loop is `inpatient._assemble_record` (Issue #4205): it receives the `_Admission` and the loop's `daily_loop.DailyLoopResult`, adds the derived delirium and the escalation procedures, and runs four steps in this order: `_record_diagnosis` (the final diagnosis, the coded complications and the ground truth), `_record_discharge` (the discharge hour, `_finalize_discharge` with the discharge prescription and the missed single doses), `_record_procedures` (the procedure and rehabilitation fits, the echo alignment and microbiology) and `_record_death` (an in-hospital death becomes the patient's death); then it builds the `CIFPatientRecord` and runs the post-encounter stage (`_run_post_encounter_stage`). It draws from the stay's `rng` only for the final diagnosis and then the discharge hour, which stays directly before `_finalize_discharge`.
 
 The time of an ED order (lab, imaging, treatment), of an admission work-up order and of a co-disease order is placed in its encounter window by `encounter.timing.place_in_window` (Issue #4202; the `clamp` policy holds a drawn time that falls before the window start at the start, after the draw, and counts it as `encounter.window.clamped`), and the admission records the id of the ED bridge encounter of a via-ED stay with `triage.engine.ed_bridge_encounter_id`.
 
@@ -380,7 +392,7 @@ The outpatient renewal restarts a held home medication by rule (Issue #4288): at
 What the stay's complications decide for the discharge prescription reaches it as one value (Issue #4201): `_finalize_discharge` calls `clinical_course.complication_handlers.complication_discharge_effects` for a stay that does not end in death and passes the `ComplicationDischargeEffects` (the entries to add, the classes ruled out and spared, the home anticoagulants a bleed held) to `build_discharge_rx(complication_effects=)`, which keeps it on the `_DischargeDraft`; the class check of `_append_item` and `_add_complication_continuation(state)` read its fields. A new discharge consequence of a complication action is a `discharge_effects` of its handler in `clinical_course`, with no edit of `inpatient.py` or `discharge_rx.py`.
 The discharge prescription reads the creatinine clearance of the stay (Issue #4176): `_record_discharge` passes the daily loop's results to `_finalize_discharge(lab_results=)`, which hands them with the country to `build_discharge_rx(renal=RenalDoseContext(...))`. After every source step, `_dose_for_renal` doses each item of a drug with an oral discharge band (`renal.renal_antibiotic_dose.oral_band_decision`, bands in `renal/reference_data/renal_antibiotic_dosing.yaml` `discharge_oral`) for the clearance at the discharge time (`creatinine_clearance`, the inpatient antibiotic dose's function): the clearance is recorded on the item (`renal_crcl_ml_min`), a lowered dose replaces the item's dose and its authored dose texts (`renal_dose_adjusted`), and a drug the label rules out at that clearance is left off and logged as a discharge hold (`renal.discharge_dose.adjusted`, `renal.discharge_dose.withheld`).
 A drug `_dose_for_renal` leaves off for the clearance is logged whether or not the patient took it (Issue #4266): its hold passes no `taken` and the rule id `DISCHARGE_RENAL_WITHHOLD_RULE` (`modules/_shared.py`), and the discharge summary's hospital course states it with the reason and what the follow-up decides. Every other discharge hold still names only a drug the patient took (Issue #2992).
-The clinical course of a stay still open at the snapshot ends at it (Issue #4298): after the post-encounter stage, `_run_post_encounter_stage` calls `encounter_setup.cut_open_stay_course_at_snapshot` for an encounter in progress, which drops the complications, working diagnoses and physiological states dated after the snapshot day and the recorded resolution of a complication that resolves after it (spec: `docs/design-guides/encounter-lifecycle-and-export-spec.md` section 3).
+The clinical course of a stay still open at the snapshot ends at it (Issue #4298). Every stay is simulated to its planned end, whatever the end date is; `engine.finish_run` (and `run_forced`) then call `snapshot_view.view_records_at`, whose `cut_open_stay_course_at_snapshot` drops the complications, working diagnoses and physiological states dated after the snapshot day and the recorded resolution of a complication that resolves after it (spec: `docs/design-guides/encounter-lifecycle-and-export-spec.md` section 3).
 `_dose_for_renal` reads the final item list, so a continued home medication passes the same renal rule as a protocol or plan drug (Issue #4285): in Japan a home apixaban or warfarin, and the stroke plan's warfarin, below the inserts' clearance limit are withheld and logged (`renal.discharge_dose.withheld_home_medication` for a home one); no other anticoagulant is substituted.
 
 The same cut ends the ICU course of an open stay (Issue #4343): an ICU discharge day after the snapshot day is dropped (the patient is still in the ICU, and FHIR `Encounter.classHistory` ends with an open ICU period), and an ICU transfer day after it is dropped with the transfer (spec: `docs/design-guides/encounter-lifecycle-and-export-spec.md` section 3).
@@ -404,13 +416,13 @@ The day loop names a hospital day with one clock (Issue #4385): `daily_loop.loop
 
 The complication an archetype day's `complication_treatment` treats is recorded (Issue #4400): `daily_loop._start_archetype_treatments` records it through `daily_loop._record_complication`, the writer `_apply_complications` uses for a drawn complication (onset day, noon-of-day onset, `source="daily_loop"`), unless the stay already has it, and `_apply_complications` neither records nor treats again a drawn complication the record already has (`_has_complication`); the draws of the stay are unchanged.
 
-The discharge day is charted up to the discharge (Issue #4430): the loop charts hospital days `0 .. actual_los - 1`, and the discharge falls on the calendar day `actual_los`, so after the loop `daily_loop._discharge_day_doses` starts that day (vasoactive wean, ketoacidosis transition, maintenance IV-fluid stop) and charts the orders still running with the stay's holds (the staff draw is on the stay's RNG); `DailyLoopResult.discharge_day_mars` carries the whole calendar day, and `inpatient._record_discharge` keeps the doses at or before the drawn discharge time (`medication_pipeline.doses_before_discharge`) before `missed_single_doses` runs. Nothing is charted after a death; the snapshot cut drops what an open stay would have after the snapshot.
+The discharge day is charted up to the discharge (Issue #4430): the loop charts hospital days `0 .. actual_los - 1`, and the discharge falls on the calendar day `actual_los`, so after the loop `daily_loop._discharge_day_doses` starts that day (vasoactive wean, ketoacidosis transition, maintenance IV-fluid stop) and charts the orders still running with the stay's holds (the staff draw is on the stay's RNG); `DailyLoopResult.discharge_day_mars` carries the whole calendar day, and `inpatient._record_discharge` keeps the doses at or before the drawn discharge time (`medication_pipeline.doses_before_discharge`) before `missed_single_doses` runs. Nothing is charted after a death; the view at the end date (`snapshot_view.py`) drops what an open stay would have after the snapshot.
 
 The stay's intracranial-bleed hold is recorded once in the daily loop (Issue #4457): `daily_loop._stop_archetype_medications` records it for a course archetype's stop that names an action keeping its hold at discharge, `_StayComplicationActions.record_bleed_hold` for a complication's, whether or not an order was there to hold (`complication_actions.record_stay_bleed_hold`). `_apply_antithrombotic_plan` starts nothing from its time on, `_place_medication_orders` places no medication of a class it holds (`complication_hold_on(..., run.bleed_hold)`, Issue #4385), the complication handlers read it through the context (`bleed_hold`), and `inpatient._finalize_discharge` passes `DailyLoopResult.bleed_hold` to the complication discharge effects, which `discharge_rx._hold_bleed_antithrombotics` and the stroke plan's discharge step read (`classes_held_for_stay`).
 
 ## Saved state (`state/`)
 
-`clinosim/simulator/state/` saves and restores the engine state between the forward loop and the finishing steps: `checkpoint.py` (the checkpoint file that names the clinosim version and commit, the configuration and the end date), `store.py` (the state as a core, a queue and one stored unit per patient; units name the core objects they share by person, field and number, the queue names records by record key, every unit has its own hash, and `save_state_partial` rewrites only given units into a new directory), `engine_state.py` (`save_engine_state` for the state a forward loop left), `affected.py` (which patients a resume recomputes) and `home.py` (the dataset home `HOME/state`, `HOME/state.new`, `HOME/state.prev` and `HOME/deltas/<end>`, and the replacement of the state). `clinosim simulate --save-state HOME` uses them; `clinosim simulate --resume HOME` restores that state and continues the run from the day after its saved end, so the result equals one run over the whole period; see [Incremental generation](../../docs/reference/incremental-generation.md).
+`clinosim/simulator/state/` saves and restores the engine state between the forward loop and the finishing steps: `checkpoint.py` (the checkpoint file that names the clinosim version and commit, the configuration and the end date), `store.py` (the state as a core, a queue and one stored unit per patient; units name the core objects they share by person, field and number, the queue names records by record key, every unit has its own hash, and `save_state_partial` rewrites only given units into a new directory), `engine_state.py` (`save_engine_state` for the state a forward loop left), `affected.py` (which patients a resume recomputes) and `home.py` (the dataset home `HOME/state`, `HOME/state.new`, `HOME/state.prev` and `HOME/deltas/<end>`, and the replacement of the state), `ledger.py` (the per-patient digests of everything written so far, and each patient's next change date from `clinosim/next_change.py`), `delta.py` (the delta of a run against that ledger), `loaded.py` (which delta each FHIR server has acknowledged, for `clinosim load`) and `resume.py` (the settings a resumed run takes from the checkpoint and the options that conflict with it). `clinosim simulate --save-state HOME` uses them; `clinosim simulate --resume HOME` restores that state and continues the run from the day after its saved end, so the result equals one run over the whole period; see [Incremental generation](../../docs/reference/incremental-generation.md).
 
 ## Testing
 
@@ -419,7 +431,7 @@ pytest tests/unit -k simulator -q          # unit tests
 pytest tests/integration -q                # end-to-end + byte-diff
 ```
 
-About 300 test files reference `clinosim.simulator`.
+About 600 test files reference `clinosim.simulator`.
 Integration tests cover full-run byte-diff determinism at pinned
 seeds; unit tests focus on individual pipeline stages, discharge-gate
 edge cases, and threshold-constant behavior.

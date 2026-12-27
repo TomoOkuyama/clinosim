@@ -42,7 +42,7 @@ from clinosim.modules.pediatric.calendar import (
 )
 ```
 
-`pediatric_presentation(disease_id)` は急性受診の `Presentation`
+`pediatric_presentation(visit_id)` は急性受診の `Presentation`
 (予防受診なら `None`) を返す。外来シミュレータはこれを使い、受診時の
 vitals、stream を消費しない発熱 / 非発熱状態 (`Presentation.visit_state`、
 encounter id に対する SHA Bernoulli)、対応する状態変数への影響、
