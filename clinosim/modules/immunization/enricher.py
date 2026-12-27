@@ -52,7 +52,7 @@ from clinosim.modules.immunization.visits import (
 from clinosim.modules.pediatric.calendar import is_acute_illness_condition
 from clinosim.next_change import report
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
-from clinosim.types.clinical import ClinicalDiagnosis
+from clinosim.types.clinical import ClinicalDiagnosis, ConditionEvent
 from clinosim.types.encounter import (
     Encounter,
     EncounterStatus,
@@ -397,11 +397,13 @@ def _profile_at(records: list, day: date) -> Any:
 def _vaccination_visit_record(patient: Any, encounter: Encounter, vitals: VitalSignRecord | None) -> CIFPatientRecord:
     """The CIF record of a synthesised vaccination visit (Issue #5177): a visit
     is its own record, so adding one leaves the patient's other records as
-    they are."""
+    they are. Its hidden label says that nobody was ill: ``vaccination_visit``
+    with no ground-truth disease."""
     code, system = encounter.admission_diagnosis_code, encounter.admission_diagnosis_system
     return CIFPatientRecord(
         patient=patient,
         encounters=[encounter],
+        condition_event=ConditionEvent(condition_type="vaccination_visit"),
         vital_signs=[vitals] if vitals is not None else [],
         clinical_diagnosis=ClinicalDiagnosis(
             admission_diagnosis_code=code,

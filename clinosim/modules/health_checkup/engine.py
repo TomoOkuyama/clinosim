@@ -70,7 +70,7 @@ from clinosim.modules.observation.engine import get_lab_unit
 from clinosim.modules.physiology.engine import patient_lipid_panel
 from clinosim.next_change import report
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
-from clinosim.types.clinical import ClinicalDocument
+from clinosim.types.clinical import ClinicalDocument, ConditionEvent
 from clinosim.types.encounter import (
     Encounter,
     EncounterStatus,
@@ -678,6 +678,7 @@ def enrich_health_checkup(ctx: Any) -> None:
         checkup_record = CIFPatientRecord(
             patient=patient,
             encounters=[encounter],
+            condition_event=ConditionEvent(condition_type="health_checkup"),  # 疾患ではなく健診の受診
             orders=list(checkup_orders),  # CY8-01 fix: FHIR emit の source
             lab_results=list(checkup_labs),  # 後方互換 + narrative pass 用
             documents=[checkup_doc],

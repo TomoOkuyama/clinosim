@@ -140,7 +140,9 @@ class ConditionEvent:
     """
 
     condition_id: str = ""
-    condition_type: str = "known_disease"  # "known_disease" | "mixed" | "unknown"
+    # "known_disease" | "mixed" | "unknown" for an illness; for any other visit its kind, for example
+    # "ed_visit", "chronic_followup", "vaccination_visit" or "health_checkup".
+    condition_type: str = "known_disease"
 
     # For known_disease / mixed: the actual diseases driving state changes
     ground_truth_diseases: list[str] = field(default_factory=list)
