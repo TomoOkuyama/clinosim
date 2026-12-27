@@ -119,6 +119,11 @@ Entries marked "CIF drift" below change the structured CIF for the same `(seed, 
 
 Simulation (CIF drift unless stated):
 
+- A child is no longer given the adult dose of an anti-infective. Every anti-infective a protocol can write now carries a weight-based dose, a neonatal dose or an age below which it is withheld; levofloxacin, moxifloxacin and rifaximin are withheld below 18 years and a withheld drug is replaced by one a child can take, so a six-year-old is no longer discharged on levofloxacin 750 mg (#5265).
+- The discharge antibiotic follows the culture: when the susceptibilities reported during the stay do not support the protocol's oral drug, the prescription takes an oral drug they do support or stays intravenous, and a Staphylococcus aureus bacteraemia leaves on 14 days of intravenous therapy counted from the last positive blood culture. In a US cohort of 600 the stays with a positive blood culture that left on a supported antibiotic went from 1 of 6 to 6 of 6 (#5267).
+- Surgical prophylaxis is given once, timed on the incision, instead of being repeated every morning of the stay (#5268).
+- Co-trimoxazole is left off the discharge prescription and the outpatient renewal while the last potassium of the stay is at or above 5.5 mmol/L, because trimethoprim raises potassium (#5266).
+- Chronic aspirin carries the low-dose tablet of its country: 81 mg in the United States, 100 mg in Japan (#5264).
 - A stay's authored course no longer resolves volume, acid-base or glucose past normal into the opposite disturbance, so heart-failure patients are no longer diuresed into hypovolemia and discharged tachycardic (median discharge heart rate 135 to 88 in a Japanese cohort of 3,000; present in 0.8.0 as well) (#5253).
 - A vaccination visit record is labelled `vaccination_visit` in the hidden truth and a health checkup `health_checkup`, instead of `known_disease` with no disease; FHIR output is unchanged (#5251).
 - In-hospital mortality no longer rises when a stay runs past its planned length (#5187).
