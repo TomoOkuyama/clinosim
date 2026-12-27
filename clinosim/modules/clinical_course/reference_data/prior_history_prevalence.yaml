@@ -1,7 +1,7 @@
 # What it is: A table of how many admitted patients of a disease already had a related earlier illness (for example a previous stroke among stroke admissions), with the published figure behind each share.
 # Affects: Whether a generated patient carries a prior stroke, clot or ulcer stay in the record at admission, which in turn shifts that patient's course, severity and complication chances.
 # Read by: The prior-history step of the clinical-course module (`seed_prior_history`) at the patient's first admission for the disease.
-# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Add an entry only with a published share that was read; each entry needs `share`, `recorded_share` (re-measure with the measurement script named in the notes), `stay` and a source comment. A name absent here simply keeps the stays of the simulated window.
+# How to edit: Edit as text only (never load and re-dump the file: comments would be lost). Add an entry only with a published share that was read; each entry needs `share`, `recorded_share` (re-measure with the measurement script named in the notes), `stay` and a source comment; `count` (how many earlier stays are written, 1 when absent) and `countries` (the countries the share is known for, all when absent) are optional. A name absent here simply keeps the stays of the simulated window.
 # Units: Shares as fractions from 0 to 1 of the admitted patients; ICD-10 codes as text.
 # Source: Published registries and cohort studies quoted in the comment above each entry (Riksstroke, RIETE and others, as named there).
 # Terms: See docs/reference/glossary.md. Used here: prior history (an illness before the simulated window), share (fraction of admitted patients), recorded share (the part already present in the simulated record), registry (a population-wide list of patients with a disease).
@@ -16,19 +16,32 @@
 #
 # The record of a person holds the stays of the simulated window only, so a patient admitted early in it carries no
 # history that precedes it. For a history name of `archetype_history_conditions.yaml` (`prior_stroke`, `prior_vte`,
-# `peptic_ulcer_history`) this table gives the share of the disease's admitted patients that published epidemiology
-# reports with it; `prior_history.seed_prior_history` decides each patient once per name with one draw of the stay's
-# random generator, at the person's first admission for the disease (the name is then marked decided on the ledger), and writes one earlier stay to
+# `peptic_ulcer_history`) and the comparison `prior_dka_episodes >= 3` this table gives the share of the disease's
+# admitted patients that published epidemiology reports with it; `prior_history.seed_prior_history` decides each patient once per name with one draw of the stay's
+# random generator, at the person's first admission for the disease (the name is then marked decided on the
+# ledger), and writes the earlier stay (`count` of them) to
 # `visit_ledger.hospitalizations`, dated before the window, which the history names read like any earlier stay.
 #
-# Not given, because no published share for the admitted patients of the disease was found (a name absent from this
-# table keeps only the stays of the window, a lower bound): `prior_icu_admission` of COPD exacerbation and
-# `prior_icu_for_asthma` of asthma exacerbation (the figures found are of ICU cohorts, not of all admissions);
-# `prior_dka_episodes >= 3` of diabetic ketoacidosis (the figures found are shares of patients by the number of
-# hospitalizations over a study period, not of admissions by the number of earlier episodes); `FEV1_below_30` is a stage of
-# the problem list (`J44`, `GOLD 4`), not a history, and is not seeded.
+# Not given, because no published share for the admitted patients of the disease over their whole life was found (a name
+# absent from this table keeps only the stays of the window):
+# - `prior_icu_admission` of COPD exacerbation. The figure found is of the previous year only: "Intensive care unit stay
+#   in previous year" 2.1 to 2.3 % by residential-instability group, of 252,756 COPD hospitalizations in Ontario, Canada,
+#   2004-2014 (readmissions within 30 days and in-hospital deaths left out),
+#   https://pmc.ncbi.nlm.nih.gov/articles/PMC6528994/.
+#   This simulator read the same way (any ICU stay discharged in the 365 days before, admissions of the window's second
+#   year, none within 30 days of a COPD stay; US and JP, 5,000 residents, seeds 42, 7 and 123, 2023-01-01 to
+#   2025-01-01): 8 of 61 (13 %; US 2 of 30, JP 6 of 31). The stays of the window alone are already above the figure, so
+#   an earlier stay is not added.
+# - `prior_icu_for_asthma` of asthma exacerbation. The figure found is also of the previous year only: an asthma ICU
+#   admission in 5 % of 118 adults hospitalized for asthma with, and 0.7 % of 282 without, an ICU stay in the present
+#   admission (17 Kaiser Permanente hospitals, Northern California; abstract read),
+#   https://pubmed.ncbi.nlm.nih.gov/16036406/. This simulator (an asthma ICU stay in the 365 days before,
+#   the admissions with and without an ICU stay together, the runs above): 4 of
+#   87 (5 %; US 0 of 11, JP 4 of 76), not below the figure, so an earlier stay is not added.
+# - `FEV1_below_30` is a stage of the problem list (`J44`, `GOLD 4`), not a history, and is not seeded.
 #
-# Each entry: `share` of the disease's admitted patients in total; `recorded_share` the part of them the record holds
+# Each entry: `share` of the disease's admitted patients in total (of its admissions, where the entry
+# says so); `recorded_share` the part of them the record holds
 # without this table (an earlier stay of the window, a stroke sequela on the problem list), measured with
 # `scripts/measure_risk_factor_expectation.py` on the code before this table existed (US and JP, population 1000 with
 # seeds 42, 7 and 123 and population 5000 with seed 7, 2023-01-01 to 2025-01-01: stroke 3 of 122 admitted patients of
@@ -41,6 +54,24 @@ metadata:
   source: clinosim
 
 prevalence:
+  diabetic_ketoacidosis:
+    prior_dka_episodes >= 3:
+      # Derived, United States only. Mays JA et al., An Evaluation of Recurrent Diabetic Ketoacidosis, Fragmentation of
+      # Care, and Mortality Across Chicago, Illinois, Diabetes Care 2016, https://pubmed.ncbi.nlm.nih.gov/27422579/ (the
+      # abstract was read, not the full text): 3,615 patients with 5,591 inpatient admissions for DKA at six
+      # institutions, 2006-2012; the 211 patients with four or more DKAs (5.8 % of the patients) had 1,470 encounters.
+      # A patient with n >= 4 admissions has n - 3 that follow three or more earlier ones, so
+      # (1,470 - 3 x 211) / 5,591 = 837 / 5,591 = 0.150 of the admissions.
+      # Limits: one city; episodes before 2006 or at another hospital are not counted, so the true share is probably
+      # higher; "encounters" are admissions (1,470 / 5,591 is the 26.3 % the abstract prints).
+      # It is a share of admissions, applied here to the first admission of a person in the window. No figure for Japan was found, so `countries` keeps the Japanese output without it.
+      # `recorded_share` is 0: none of 61 DKA admissions (US 11, JP 50; the runs named in the notes above)
+      # had three earlier DKA stays in the window.
+      share: 0.15
+      recorded_share: 0.0
+      count: 3
+      countries: [US]
+      stay: {disease_id: diabetic_ketoacidosis, discharge_diagnosis: E10.10}
   cerebral_infarction:
     prior_stroke:
       # Riksstroke (the Swedish Stroke Register), 2010-2019: of 201,316 registered ischemic stroke events,

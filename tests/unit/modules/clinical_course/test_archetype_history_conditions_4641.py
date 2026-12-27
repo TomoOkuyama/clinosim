@@ -127,5 +127,5 @@ def test_each_history_modifier_of_a_disease_has_a_measured_share() -> None:
                 used.setdefault(disease, set()).add(mod["condition"])
     assert used, "no history modifier"
     for disease, names in used.items():
-        assert names <= set(archetype_modifier_prevalence(disease)), (disease, names)
+        assert names <= set(archetype_modifier_prevalence(disease, "US")), (disease, names)
     assert {"prior_stroke", "FEV1_below_30", "prior_vte", "peptic_ulcer_history"} <= ARCHETYPE_HISTORY_NAMES

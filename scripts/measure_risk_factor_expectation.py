@@ -139,6 +139,7 @@ def _run(args: argparse.Namespace) -> None:
     )
     run_beta(config)
     out = {
+        "country": args.country.upper(),
         "risk": {d: {c: {**v, "holds": dict(v["holds"])} for c, v in cs.items()} for d, cs in risk.items()},
         "archetype": {d: {c: v for c, v in cs.items()} for d, cs in arch.items()},
         "severity": {d: {"draws": v["draws"], "product_sum": dict(v["product_sum"])} for d, v in sev.items()},
@@ -146,10 +147,28 @@ def _run(args: argparse.Namespace) -> None:
     Path(args.out).write_text(json.dumps(out, indent=1, sort_keys=True))
 
 
+def _country_specific(disease: str, condition: str) -> bool:
+    """True for a history that is written in some countries only, whose share is therefore given per country."""
+    from clinosim.modules.clinical_course.prior_history import prior_history_prevalence
+
+    entry = prior_history_prevalence().prevalence.get(disease, {}).get(condition)
+    return entry is not None and bool(entry.countries)
+
+
+def _published_shares(disease: str, condition: str) -> str:
+    """The per-country share as written in the table: the published share, which the admission step gives exactly on
+    average (Issue #4714); the counts of the runs are printed as a check."""
+    from clinosim.modules.clinical_course.prior_history import prior_history_prevalence
+
+    entry = prior_history_prevalence().prevalence[disease][condition]
+    return "{" + ", ".join(f"{country}: {entry.share}" for country in entry.countries) + "}"
+
+
 def _merge(args: argparse.Namespace) -> None:
     risk: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
     holds: dict[str, dict[str, dict[str, int]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))
     arch: dict[str, dict[str, list[int]]] = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    by_country: dict[tuple[str, str], dict[str, list[int]]] = defaultdict(lambda: defaultdict(lambda: [0, 0]))
     for path in args.runs:
         data = json.loads(Path(path).read_text())
         for d, cs in data["risk"].items():
@@ -162,6 +181,9 @@ def _merge(args: argparse.Namespace) -> None:
             for c, (k, n) in cs.items():
                 arch[d][c][0] += k
                 arch[d][c][1] += n
+                if _country_specific(d, c):
+                    by_country[d, c][data["country"]][0] += k
+                    by_country[d, c][data["country"]][1] += n
     sev_draws: dict[str, float] = defaultdict(float)
     sev_sum: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     for path in args.runs:
@@ -188,13 +210,17 @@ def _merge(args: argparse.Namespace) -> None:
             print(f"  {d} / {c}: {int(draws)} draws, {factor:.4f}, {dict(holds[d][c])}")
             if draws >= MIN_DRAWS:
                 factors.setdefault(d, {})[c] = round(factor, 4)
-    prevalence: dict[str, dict[str, float]] = {}
+    prevalence: dict[str, dict[str, Any]] = {}
     print("archetype modifiers: disease / condition: patients, holds, share")
     for d in sorted(arch):
         for c in sorted(arch[d]):
             k, n = arch[d][c]
             print(f"  {d} / {c}: {n} patients, {k} hold, {k / n:.4f}" if n else f"  {d} / {c}: 0 patients")
-            if n:
+            for country, (ck, cn) in sorted(by_country.get((d, c), {}).items()):
+                print(f"    {country}: {cn} patients, {ck} hold")
+            if _country_specific(d, c):
+                prevalence.setdefault(d, {})[c] = _published_shares(d, c)
+            elif n:
                 prevalence.setdefault(d, {})[c] = round(k / n, 4)
     if args.write:
         tables = {
@@ -206,7 +232,7 @@ def _merge(args: argparse.Namespace) -> None:
             _write(*tables[name])
 
 
-def _write(path: Path, key: str, table: dict[str, dict[str, float]]) -> None:
+def _write(path: Path, key: str, table: dict[str, dict[str, Any]]) -> None:
     text = path.read_text()
     head = text[: text.index(f"\n{key}:") + 1]
     body = f"{key}:\n" if table else f"{key}: {{}}\n"

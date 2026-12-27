@@ -127,6 +127,7 @@ def _admission(patient: object, when: datetime) -> PhysiologicalState:
         forced_severity="moderate",
         forced_archetype=None,
         secondary_protocol=None,
+        country="US",
     )
     return state
 
