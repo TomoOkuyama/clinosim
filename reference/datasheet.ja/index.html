@@ -3869,7 +3869,7 @@
 
 <h1 id="clinosim-データセットプリセットのデータシート">clinosim データセットプリセットのデータシート<a class="headerlink" href="#clinosim-データセットプリセットのデータシート" title="Permanent link">&para;</a></h1>
 <p><code>us-100</code>、<code>us-1000</code>、<code>jp-100</code>、<code>jp-1000</code> の 4 つの名前付きプリセットのデータシートです。データシートの流れに沿って、動機、構成、収集過程、前処理、用途、既知の限界、配布、保守の順に書いています。4 つの<a href="../datasets.ja/">データセットカード</a>が共有し、各カードはそのプリセット固有の事柄を足します。安全な使い方は<a href="../using-the-data.ja/">データを使うときの手引き</a>、何に対して確認されているかは<a href="../validation-and-limitations.ja/">検証と限界</a>を読んでください。</p>
-<p>以下の数字はすべて、コミット <code>8bd762ed9</code> (v0.8.0 のリリース候補) で <code>clinosim dataset build</code> を使って 4 つのプリセットを作ったビルドから、<code>scripts/dataset_figures.py</code> で数えました。このスクリプトは各プリセットをビルドして、このページの数字をすべて出力します。数字はリリースのたびにリリースのコミットで数え直して確かめるので、これより後のバージョンで得られる値と違うことがあります。プリセットが固定するのはオプションであって内容ではありません。内容は clinosim のバージョンで変わります。使うバージョンで数え直してください。どのビルドにも、そのための <code>summary/cohort-summary.json</code> が書き出されます。</p>
+<p>以下の数字はすべて、コミット <code>43856c3c5</code> で <code>clinosim dataset build</code> を使って 4 つのプリセットを作ったビルドから、<code>scripts/dataset_figures.py</code> で数えました。このスクリプトは各プリセットをビルドして、このページの数字をすべて出力します。数字はリリースのたびにリリースのコミットで数え直して確かめるので、これより後のバージョンで得られる値と違うことがあります。プリセットが固定するのはオプションであって内容ではありません。内容は clinosim のバージョンで変わります。使うバージョンで数え直してください。どのビルドにも、そのための <code>summary/cohort-summary.json</code> が書き出されます。</p>
 <h2 id="動機">動機<a class="headerlink" href="#動機" title="Permanent link">&para;</a></h2>
 <p><strong>なぜ作られたか。</strong> 実患者データを使わずに、ソフトウェアやモデルを現実的なデータで動かせるようにするためです。clinosim は仮想の人口を前進シミュレーションして合成の病院記録を生成します。各患者は隠れた生理状態を持ち、検査・バイタル・投薬・診断はその状態から導かれます。プロジェクトが挙げる主な用途は、医療 AI・ML の学習・テストデータ、EHR システムのテストと QA、臨床研究の手法開発、教育用の症例データです (<a href="https://github.com/TomoOkuyama/clinosim/blob/master/README.ja.md">README</a>)。プリセットは、その出力から切り出した小さく、名前が付いた、再現可能な断片です。</p>
 <p><strong>誰が作ったか。</strong> clinosim は独立した個人プロジェクトで、MIT ライセンスで公開されており、特定の企業・組織の公式製品ではありません (<a href="../../index.ja/">ホーム</a>の免責を参照)。メンテナとコントリビュータはリポジトリに記載されています。</p>
@@ -3916,97 +3916,97 @@
 <td>出力の患者数</td>
 <td style="text-align: right;">50 (女 27、男 23)</td>
 <td style="text-align: right;">38 (女 21、男 17)</td>
-<td style="text-align: right;">671 (女 345、男 326)</td>
-<td style="text-align: right;">521 (女 276、男 245)</td>
+<td style="text-align: right;">670 (女 344、男 326)</td>
+<td style="text-align: right;">529 (女 283、男 246)</td>
 </tr>
 <tr>
 <td>CIF レコード (受診エピソード)</td>
-<td style="text-align: right;">82</td>
-<td style="text-align: right;">124</td>
-<td style="text-align: right;">1,698</td>
-<td style="text-align: right;">2,050</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">1,773</td>
+<td style="text-align: right;">2,101</td>
 </tr>
 <tr>
 <td>受診: 外来 / 救急 / 入院</td>
-<td style="text-align: right;">74 / 8 / 0</td>
-<td style="text-align: right;">120 / 3 / 2</td>
-<td style="text-align: right;">1,524 / 189 / 23</td>
-<td style="text-align: right;">1,967 / 74 / 26</td>
+<td style="text-align: right;">76 / 8 / 0</td>
+<td style="text-align: right;">122 / 3 / 2</td>
+<td style="text-align: right;">1,559 / 188 / 26</td>
+<td style="text-align: right;">2,000 / 74 / 27</td>
 </tr>
 <tr>
 <td>退院済みの入院、平均在院日数</td>
 <td style="text-align: right;">なし (入院 0 件)</td>
-<td style="text-align: right;">2 件中 2 件、7.77 日</td>
-<td style="text-align: right;">23 件中 22 件、6.57 日</td>
-<td style="text-align: right;">26 件中 24 件、14.89 日</td>
+<td style="text-align: right;">2 件中 2 件、9.33 日</td>
+<td style="text-align: right;">26 件中 26 件、7.37 日</td>
+<td style="text-align: right;">27 件中 24 件、10.39 日</td>
 </tr>
 <tr>
 <td>死亡 (全体、院内)</td>
+<td style="text-align: right;">1、0</td>
 <td style="text-align: right;">0、0</td>
-<td style="text-align: right;">0、0</td>
+<td style="text-align: right;">4、1</td>
 <td style="text-align: right;">5、1</td>
-<td style="text-align: right;">3、1</td>
 </tr>
 <tr>
 <td>FHIR <code>Patient</code></td>
 <td style="text-align: right;">50</td>
 <td style="text-align: right;">38</td>
-<td style="text-align: right;">671</td>
-<td style="text-align: right;">521</td>
+<td style="text-align: right;">670</td>
+<td style="text-align: right;">529</td>
 </tr>
 <tr>
 <td>FHIR <code>Encounter</code></td>
-<td style="text-align: right;">82</td>
-<td style="text-align: right;">127</td>
-<td style="text-align: right;">1,758</td>
-<td style="text-align: right;">2,093</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">129</td>
+<td style="text-align: right;">1,797</td>
+<td style="text-align: right;">2,128</td>
 </tr>
 <tr>
 <td>FHIR <code>Condition</code></td>
 <td style="text-align: right;">138</td>
 <td style="text-align: right;">131</td>
-<td style="text-align: right;">1,884</td>
-<td style="text-align: right;">1,566</td>
+<td style="text-align: right;">1,889</td>
+<td style="text-align: right;">1,589</td>
 </tr>
 <tr>
 <td>FHIR <code>Observation</code></td>
-<td style="text-align: right;">1,044</td>
-<td style="text-align: right;">1,857</td>
-<td style="text-align: right;">36,704</td>
-<td style="text-align: right;">42,564</td>
+<td style="text-align: right;">1,056</td>
+<td style="text-align: right;">1,890</td>
+<td style="text-align: right;">40,301</td>
+<td style="text-align: right;">36,497</td>
 </tr>
 <tr>
 <td>FHIR <code>MedicationRequest</code></td>
-<td style="text-align: right;">165</td>
-<td style="text-align: right;">269</td>
-<td style="text-align: right;">3,379</td>
-<td style="text-align: right;">4,404</td>
+<td style="text-align: right;">162</td>
+<td style="text-align: right;">271</td>
+<td style="text-align: right;">3,491</td>
+<td style="text-align: right;">4,466</td>
 </tr>
 <tr>
 <td>FHIR <code>DiagnosticReport</code></td>
 <td style="text-align: right;">114</td>
-<td style="text-align: right;">336</td>
-<td style="text-align: right;">4,642</td>
-<td style="text-align: right;">5,658</td>
+<td style="text-align: right;">346</td>
+<td style="text-align: right;">4,985</td>
+<td style="text-align: right;">5,394</td>
 </tr>
 <tr>
 <td>narrative 文書 (テンプレート)</td>
-<td style="text-align: right;">90 (英語)</td>
-<td style="text-align: right;">198 (日本語)</td>
-<td style="text-align: right;">2,596 (英語)</td>
-<td style="text-align: right;">3,801 (日本語)</td>
+<td style="text-align: right;">92 (英語)</td>
+<td style="text-align: right;">212 (日本語)</td>
+<td style="text-align: right;">2,806 (英語)</td>
+<td style="text-align: right;">3,479 (日本語)</td>
 </tr>
 <tr>
 <td>FHIR ファイル (展開後)</td>
-<td style="text-align: right;">7.7 MB</td>
-<td style="text-align: right;">9.1 MB</td>
-<td style="text-align: right;">201 MB</td>
-<td style="text-align: right;">171 MB</td>
+<td style="text-align: right;">7.8 MB</td>
+<td style="text-align: right;">9.3 MB</td>
+<td style="text-align: right;">216 MB</td>
+<td style="text-align: right;">156 MB</td>
 </tr>
 </tbody>
 </table>
 <p>同じプリセットの件数もバージョンで動きます。修正や新しいモデルによって、同じシードでも生まれる人や出来事が変わるためです。100 人のプリセットはスモークテスト用の素材であり、率を推定する標本ではありません。FHIR の <code>Encounter</code> 数は CIF のレコード数を上回ることがあります (例: 救急外来経由の入院では、救急の部分が独立した <code>Encounter</code> になります。<code>jp-100</code> は救急の CIF レコードが 3 件で、<code>EMER</code> の受診が 5 件です)。</p>
-<p><strong>インスタンスは何を含むか。</strong> 人口統計、受診 (外来・救急・入院)、診断、検査結果とバイタル、投薬オーダーと投与、処置、画像検査、予防接種、アレルギー、家族歴、保険、病院のスタッフと場所、臨床文書 (入院時記録、経過記録、退院サマリ、外来記録、看護記録) です。生成器には入院用の疾患プロトコルが 36、救急・外来の病態が 48 あります (<code>clinosim list-diseases</code>)。慢性疾患とがんは患者の状態としてモデル化されます。<code>us-1000</code> のビルドの入院 (23 件) は 36 の入院プロトコルのうち 12 を、<code>jp-1000</code> のビルドの入院 (26 件) は 12 をカバーします。プリセットは疾患一覧の希少な側までは届きません。</p>
+<p><strong>インスタンスは何を含むか。</strong> 人口統計、受診 (外来・救急・入院)、診断、検査結果とバイタル、投薬オーダーと投与、処置、画像検査、予防接種、アレルギー、家族歴、保険、病院のスタッフと場所、臨床文書 (入院時記録、経過記録、退院サマリ、外来記録、看護記録) です。生成器には入院用の疾患プロトコルが 36、救急・外来の病態が 48 あります (<code>clinosim list-diseases</code>)。慢性疾患とがんは患者の状態としてモデル化されます。<code>us-1000</code> のビルドの入院 (26 件) は 36 の入院プロトコルのうち 9 を、<code>jp-1000</code> のビルドの入院 (27 件) は 11 をカバーします。プリセットは疾患一覧の希少な側までは届きません。</p>
 <p><strong>ラベルや目的変数はあるか。</strong> ラベルは付いていません。CIF には生成器の隠れた真値 (<code>condition_event.ground_truth_diseases</code> と生理状態) があり、ラベルに使えますが、FHIR エクスポートにはありません。<a href="../using-the-data.ja/#正解データ-ground-truth-と観測データ">正解データと観測データ</a>を参照してください。</p>
 <p><strong>欠けている情報はあるか。</strong> あります。設計上のものです。終了日に退院していない入院には退院がなく、終了日より後になる結果は出力されず、期間内にレコードが無い人は含まれません。<a href="../using-the-data.ja/#時刻の扱い">時刻の扱い</a>を参照してください。</p>
 <p><strong>実在の人物を含むか。</strong> 含みません。すべてのレコードは生成されたものです。clinosim は実患者データ、PHI、PII を取り込まず、参照も再現もしません。識別子の形をした値 (診療録番号、US の地域番号 900〜999 の SSN 形式の番号、氏名、住所、電話番号) も生成されたものです。<a href="../using-the-data.ja/#識別子-id">識別子 (ID)</a>を参照してください。</p>
@@ -4017,7 +4017,7 @@
 <p><strong>対象期間は。</strong> シミュレートされる期間は、<code>-100</code> プリセットが 3 か月、<code>-1000</code> プリセットが 6 か月で、2026-01-01 に始まります。日付はシミュレート上の日付であり、収集日ではありません。生成器は実在のどの期間も観測していません。</p>
 <p><strong>倫理審査や同意は。</strong> 該当しません。人を対象とする情報も実記録も使っていません。</p>
 <h2 id="前処理クリーニングラベル付け">前処理、クリーニング、ラベル付け<a class="headerlink" href="#前処理クリーニングラベル付け" title="Permanent link">&para;</a></h2>
-<p>整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。JP プリセットは、<code>clinosim terminology fetch --country jp</code> で取得した<strong>日本の用語体系</strong> (JP-CLINS・JP Core・JP-eCheckup・jpfhir-terminology の各パッケージ、厚生労働省の ICD-10 日本語名、医科診療行為マスター) <strong>を使って</strong>ビルドされます。そのため JP の検査 Observation は、JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを使って作った <code>jp-100</code> に <code>clinosim eval -d</code> を実行すると、JP-CLINS 検査の軸は検査 Observation 356 件中 356 件で通ります (<code>jp-1000</code> のビルドは 6,999 件中 6,999 件。コミット <code>8bd762ed9</code> で確認)。<a href="../../eval.ja/">評価</a>と <a href="../../jp-clins.ja/">JP-CLINS</a>を参照してください。</p>
+<p>整える元の生データがないので、クリーニングはありません。FHIR エクスポートは出力モジュールが CIF から導いたもので、JP の出力は JP Core プロファイルに従います。JP プリセットは、<code>clinosim terminology fetch --country jp</code> で取得した<strong>日本の用語体系</strong> (JP-CLINS・JP Core・JP-eCheckup・jpfhir-terminology の各パッケージ、厚生労働省の ICD-10 日本語名、医科診療行為マスター) <strong>を使って</strong>ビルドされます。そのため JP の検査 Observation は、JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と、JP-CLINS のローカルコードを持ちます。LOINC コードは持ちません (血液型は例外)。パッケージを使って作った <code>jp-100</code> に <code>clinosim eval -d</code> を実行すると、JP-CLINS 検査の軸は検査 Observation 366 件中 366 件で通ります (<code>jp-1000</code> のビルドは 6,926 件中 6,926 件。コミット <code>43856c3c5</code> で確認)。<a href="../../eval.ja/">評価</a>と <a href="../../jp-clins.ja/">JP-CLINS</a>を参照してください。</p>
 <h2 id="用途">用途<a class="headerlink" href="#用途" title="Permanent link">&para;</a></h2>
 <p><strong>想定する用途。</strong></p>
 <ul>
@@ -4039,8 +4039,8 @@
 <ul>
 <li><strong>受診による偏り。</strong> サンプルされる人口は国勢調査に従いますが、出力される患者は受診した人です。そのためコホートは設計上、国勢調査より高齢で病気がちです (ロケールファイルは、目標を病院の診療圏としています)。</li>
 <li><strong>1 プリセットにつきシミュレートされた病院は 1 つ</strong> (病院規模 <code>medium</code>)。固有のスタッフ名簿と場所を持ちます。</li>
-<li><strong>件数が少ない。</strong> 1000 人プリセットでも入院は 23〜26 件、死亡は 3〜5 件です。100 人プリセットは <code>us-100</code> が入院 0 件、<code>jp-100</code> が 2 件です (コミット <code>8bd762ed9</code> の件数)。</li>
-<li><strong>診断の誤りがほぼ無い。</strong> 2 つの 1000 人ビルドの 3,747 レコードすべてで、記録された診断が生成器の真値と一致します。</li>
+<li><strong>件数が少ない。</strong> 1000 人プリセットでも入院は 26〜27 件、死亡は 4〜5 件です。100 人プリセットは <code>us-100</code> が入院 0 件、<code>jp-100</code> が 2 件です (コミット <code>43856c3c5</code> の件数)。</li>
+<li><strong>診断の誤りがほぼ無い。</strong> 2 つの 1000 人ビルドの 3,873 レコードのうち 1 件 (<code>us-1000</code> のもの) を除くすべてで、記録された診断が生成器の真値と一致します。</li>
 <li><strong>テンプレート文。</strong> narrative はテンプレートで生成され、構造化データと構造上一致するため、テキストモデルの学習で実際の臨床文章の代わりにはなりません。</li>
 <li><strong>未解決の既知の問題。</strong> データ品質の既知のギャップは GitHub の Issue で管理しています。リンクは<a href="../validation-and-limitations.ja/#既知の限界">検証と限界</a>にあります。</li>
 </ul>
