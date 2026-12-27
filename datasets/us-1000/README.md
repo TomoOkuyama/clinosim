@@ -47,20 +47,20 @@ us-1000/
 
 ## Composition
 
-As built by `clinosim dataset build us-1000` at commit `8bd762ed9` (the v0.8.0 release candidate). The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build us-1000` at commit `8d1595bef`. The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
-| Patients in the output (catchment population 1000) | 671 (F 345, M 326) |
-| CIF records (encounter episodes) | 1,698 |
-| Encounters: outpatient / emergency / inpatient | 1,524 / 189 / 23 |
-| Inpatient stays | 22 of 23 finished, mean 6.57 days |
+| Patients in the output (catchment population 1000) | 670 (F 344, M 326) |
+| CIF records (encounter episodes) | 1,772 |
+| Encounters: outpatient / emergency / inpatient | 1,558 / 188 / 26 |
+| Inpatient stays | 26 of 26 finished, mean 7.67 days |
 | `clinosim eval -d` overall score | 95.5 (PASS) |
-| Deaths (all / in hospital) | 5 / 1 |
-| FHIR `Patient` / `Encounter` / `Condition` | 671 / 1,758 / 1,884 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 36,704 / 3,379 / 4,642 |
-| Narrative documents | 2,596 |
-| Unpacked FHIR files | 201 MB |
+| Deaths (all / in hospital) | 4 / 1 |
+| FHIR `Patient` / `Encounter` / `Condition` | 670 / 1,796 / 1,889 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 40,821 / 3,491 / 5,023 |
+| Narrative documents | 2,836 |
+| Unpacked FHIR files | 218 MB |
 
 **Narrative.** Template narratives only (English); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template` and the narrative `manifest.json` has `"generator": "template"`.
 
@@ -68,7 +68,7 @@ As built by `clinosim dataset build us-1000` at commit `8bd762ed9` (the v0.8.0 r
 
 - Only persons with at least one record in the window are written, so there are fewer patients than the population, and the cohort skews towards people who seek care.
 - The preset holds few inpatient stays and deaths (see the table), so rare outcomes cannot be studied.
-- **Disease coverage.** The 23 inpatient stays of this build cover 12 of the 36 inpatient disease protocols; the preset does not reach the rare end of the disease list.
+- **Disease coverage.** The 26 inpatient stays of this build cover 9 of the 36 inpatient disease protocols; the preset does not reach the rare end of the disease list.
 - The recorded diagnosis equals the generator's truth in nearly every record, so the data does not model diagnostic error.
 - A stay still open on 2026-06-30 has no discharge (`period.end` is absent in FHIR).
 - The dataset is not an epidemiological dataset; see [Validation and limitations](../../docs/reference/validation-and-limitations.md).

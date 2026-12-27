@@ -7,7 +7,7 @@
 日本向けの特徴:
 
 - JP Core プロファイルがあるリソース種別 (Patient / Condition / Encounter / Observation / MedicationRequest / DiagnosticReport / Procedure / Practitioner など) に **JP Core FHIR プロファイル**を宣言。
-- **JLAC10** 検査コードと **LOINC** の二重コーディング。プリセットは JP-CLINS パッケージを使ってビルドされ、検査 Observation は JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード)、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを入れた環境のビルドに `clinosim eval -d` を実行すると、JP-CLINS 検査の軸はすべての検査 Observation で通ります (執筆時点で `jp-100` は 425 件中 425 件)。[データシートの用語体系の版](../../docs/reference/datasheet.ja.md#用語体系の版)を参照してください。
+- **JLAC10** 検査コードと **LOINC** の二重コーディング。プリセットは JP-CLINS パッケージを使ってビルドされ、検査 Observation は JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード)、JP-CLINS のローカルコード、LOINC を持ちます。パッケージを入れた環境のビルドに `clinosim eval -d` を実行すると、JP-CLINS 検査の軸はすべての検査 Observation で通ります (コミット `8d1595bef` で `jp-100` は 366 件中 366 件)。[データシートの用語体系の版](../../docs/reference/datasheet.ja.md#用語体系の版)を参照してください。
 - **YJ** 薬価基準コードと、厚生労働省の薬価基準収載品目リスト (無改変で同梱) の品名。リストに載らないワクチンの多くは、コードなしで名称のみを持ちます。
 - 日本語の氏名・住所。漢字 (IDE) とカナ (SYL) の氏名を、姓 + 名の順で持ちます。
 - FHIR `Coverage` に保険者番号 / 被保険者番号 (`--jp-insurance`。JP では既定でオン)。
@@ -38,20 +38,20 @@ jp-100/
 
 ## 構成
 
-コミット `8bd762ed9` (v0.8.0 のリリース候補) で `clinosim dataset build jp-100` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
+コミット `8d1595bef` で `clinosim dataset build jp-100` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
 
 | | |
 |---|---:|
 | 出力の患者数 (診療圏人口 100) | 38 (女 21, 男 17) |
-| CIF レコード (受診エピソード) | 124 |
-| 受診: 外来 / 救急 / 入院 | 120 / 3 / 2 |
-| 入院 | 2 件 (退院済み 2 件、平均在院 7.77 日) |
-| `clinosim eval -d` の総合スコア | 93.8 (PASS) |
+| CIF レコード (受診エピソード) | 127 |
+| 受診: 外来 / 救急 / 入院 | 122 / 3 / 2 |
+| 入院 | 2 件 (退院済み 2 件、平均在院 9.33 日) |
+| `clinosim eval -d` の総合スコア | 96.9 (PASS) |
 | 死亡 (全体 / 院内) | 0 / 0 |
-| FHIR `Patient` / `Encounter` / `Condition` | 38 / 127 / 131 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,857 / 269 / 336 |
-| narrative 文書 | 198 |
-| 展開後の FHIR ファイル | 9.1 MB |
+| FHIR `Patient` / `Encounter` / `Condition` | 38 / 129 / 131 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,890 / 271 / 346 |
+| narrative 文書 | 212 |
+| 展開後の FHIR ファイル | 9.3 MB |
 
 **narrative。** テンプレート narrative のみ (日本語) で、LLM が書いた文章は含みません。`cif/narratives/current_version.txt` は `template` で、narrative の `manifest.json` は `"generator": "template"` です。
 
