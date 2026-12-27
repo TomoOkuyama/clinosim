@@ -20,6 +20,7 @@ from clinosim.seeding import PHASE_OUTPATIENT_CAL, derive_phase_rng
 from clinosim.simulator._setup import _activate_cached_person
 from clinosim.simulator.outpatient import _simulate_outpatient_visit
 from clinosim.simulator.outpatient_dept import resolve_outpatient_department
+from clinosim.simulator.record_collect import collect_record
 from clinosim.types.output import CIFPatientRecord
 
 if TYPE_CHECKING:
@@ -65,7 +66,8 @@ def dispatch_post_discharge(record: CIFPatientRecord, followup_date: datetime, c
     from clinosim.simulator.phases._healthcare_calendar import note_visit_span, place_outpatient_visit
 
     visit_time = place_outpatient_visit(ctx.visit_day_spans, pid, followup_date)
-    ctx.patient_records.append(
+    collect_record(
+        ctx.patient_records,
         _simulate_outpatient_visit(
             _activate_cached_person(
                 person,
@@ -83,6 +85,6 @@ def dispatch_post_discharge(record: CIFPatientRecord, followup_date: datetime, c
             country=ctx.config.country,
             config=ctx.config,
             department_id=opd_dept,
-        )
+        ),
     )
     note_visit_span(ctx.visit_day_spans, pid, ctx.patient_records[-1])
