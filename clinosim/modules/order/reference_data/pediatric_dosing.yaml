@@ -147,6 +147,53 @@ drugs:
   azithromycin: {mg_per_kg: 10, max_mg: 500, min_age_months: 6}
   amoxicillin_clavulanate: {mg_per_kg: 13, max_mg: 875, min_age_months: 0}
   loperamide: {mg_per_kg: 0.1, max_mg: 2, min_age_months: 24}
+  # --- Anti-infectives a protocol writes that had no child rule (Issue #5259) ---
+  # A six-year-old was discharged on the adult dose because the drug was not
+  # listed here, so every anti-infective a protocol can write now says what a
+  # child gets (guard test
+  # tests/unit/modules/order/test_pediatric_rule_for_every_anti_infective_5259.py).
+  # Per-dose mg/kg at the interval the order already carries; the written adult
+  # dose stays the ceiling.
+  #   amoxicillin 13 mg/kg per dose - amoxicillin capsules label (DailyMed set
+  #     42f935ca-45ba-4b3e-8b40-9b2d4eb56281, revised 12/2026), Table 1,
+  #     children over 3 months: 40 mg/kg/day every 8 hours or 45 mg/kg/day
+  #     every 12 hours for severe infections; 13 mg/kg per dose is 39
+  #     mg/kg/day at q8h and 26 mg/kg/day at q12h, inside both. The children's
+  #     dosage is for a weight below 40 kg; the adult 1000 mg caps it.
+  #   cephalexin 12.5 mg/kg per dose - cephalexin capsules label (DailyMed set
+  #     19307ff0-71de-477b-965d-ea243e5ede3a, revised 8/2026), section 2.2:
+  #     25-50 mg/kg/day in equally divided doses, 50-100 mg/kg/day for severe
+  #     infections, and "The pediatric dosage of cephalexin capsules should not
+  #     exceed the adult dosage." 12.5 mg/kg per dose is 50 mg/kg/day at q6h.
+  #     Safety and effectiveness below 1 year are not established, hence
+  #     min_age_months 12.
+  #   imipenem/cilastatin 20 mg/kg per dose - PRIMAXIN IV label (DailyMed set
+  #     f41d8abd-7792-4918-1b93-bd83ea01955e, revised 5/2022), Table 2,
+  #     non-CNS infections: 15-25 mg/kg every 6 hours from 3 months of age,
+  #     "the maximum total daily dose in pediatric patients should not exceed
+  #     4 g/day" (1 g per dose at q6h). Dosed as the imipenem component.
+  #   micafungin 2 mg/kg once daily - micafungin for injection label (DailyMed
+  #     set dc5241be-4b85-4f04-8553-9819603373b8, revised 4/2025), section 2.2,
+  #     patients 4 months and older with candidemia: 2 mg/kg once daily, up to
+  #     100 mg/day. Below 4 months the label gives 4 mg/kg once daily, in
+  #     neonatal_drugs below.
+  #   peramivir 10 mg/kg - ラピアクタ添付文書 (KEGG MEDICUS japic_code 00060652,
+  #     2019年12月改訂第3版): 小児には「1日1回10mg/kgを15分以上かけて単回点滴静注」、
+  #     「投与量の上限は、1回量として600mgまでとする」。
+  #   cefcapene pivoxil 3 mg/kg per dose - フロモックス小児用細粒添付文書 (KEGG
+  #     MEDICUS japic_code 00043164, 2026年6月改訂第2版):「1回3mg（力価）/kgを1日3回
+  #     食後経口投与する」。成人 1 回量 150mg が上限。
+  #   cefditoren pivoxil 3 mg/kg per dose - メイアクトMS小児用細粒添付文書 (KEGG
+  #     MEDICUS japic_code 00056315, 2026年6月改訂第2版):「1回3mg（力価）/kgを1日3回
+  #     食後に経口投与する」、上限は「1回200mg（力価）1日3回」。
+  amoxicillin: {mg_per_kg: 13, max_mg: 1000, min_age_months: 0}
+  cephalexin: {mg_per_kg: 12.5, max_mg: 500, min_age_months: 12}
+  imipenem_cilastatin: {mg_per_kg: 20, max_mg: 1000, min_age_months: 0}
+  micafungin: {mg_per_kg: 2, max_mg: 100, min_age_months: 0}
+  peramivir: {mg_per_kg: 10, max_mg: 600, min_age_months: 0}
+  cefcapene_pivoxil: {mg_per_kg: 3, max_mg: 150, min_age_months: 0}
+  cefditoren_pivoxil: {mg_per_kg: 3, max_mg: 200, min_age_months: 0}
+
 
 # Drugs given with no pediatric dose: not given below the age in months.
 #   cyclobenzaprine: label, Pediatric Use: safety and effectiveness in
@@ -158,11 +205,48 @@ drugs:
 #     of age" (openFDA label, read 2026-11).
 #   diclofenac: topical gel label, Pediatric Use: "should not be used by children"
 #     (openFDA label, read 2026-11); kept to adults.
+#   levofloxacin: label (DailyMed set 5a1534af-aa1c-4f1d-ba9f-9415b14e1af2,
+#     levofloxacin injection, revised 9/2024), section 5.12: "Levofloxacin is
+#     indicated in pediatric patients (6 months of age and older) only for the
+#     prevention of inhalational anthrax (post-exposure) and for plague", and
+#     the boxed warning asks prescribers to "reserve levofloxacin for use in
+#     patients who have no alternative treatment options". Neither anthrax nor
+#     plague is modelled, so a minor is given a pediatric_substitutes drug
+#     instead (Issue #5259).
+#   moxifloxacin: generic tablet label (DailyMed set
+#     04e0936f-2248-48e4-8031-ac6ccc2df294, revised 5/2019), section 8.4:
+#     "Effectiveness in pediatric patients and adolescents less than 18 years of
+#     age has not been established", and "Moxifloxacin causes arthropathy in
+#     juvenile animals".
+#   rifaximin: XIFAXAN label (DailyMed set
+#     c5e8e2fd-7087-4b78-9181-cc259c0be2f1): the only pediatric indication is
+#     travellers' diarrhoea from 12 years of age, at a flat 200 mg three times
+#     a day; hepatic encephalopathy, the indication clinosim writes it for, is
+#     18 and over.
 withheld_below_age_months:
+  levofloxacin: 216
+  moxifloxacin: 216
+  rifaximin: 216
   cyclobenzaprine: 180
   butylscopolamine: 216
   acetaminophen_codeine: 144
   diclofenac: 216
+
+# A drug withheld from a child that an infection protocol would otherwise write
+# is replaced by this drug on a discharge prescription, rather than leaving the
+# child with no antibiotic (Issue #5259). The replacement is dosed by the
+# `drugs` table above, so it carries a pediatric rule itself.
+# amoxicillin/clavulanate covers the community organisms the fluoroquinolones
+# were written for and is labelled from 12 weeks of age (see its entry above).
+pediatric_substitutes:
+  levofloxacin:
+    drug_id: amoxicillin_clavulanate
+    dose: "875/125mg PO BID"
+    note: "Fluoroquinolone replaced for a child (Issue #5259)"
+  moxifloxacin:
+    drug_id: amoxicillin_clavulanate
+    dose: "875/125mg PO BID"
+    note: "Fluoroquinolone replaced for a child (Issue #5259)"
 
 fluids:
   normal_saline: {ml_per_kg: 20}
@@ -204,6 +288,8 @@ maintenance_fluid_bands:
 #   ed23b6bc-32c7-4c50-a53d-313ae78e5623, 2024), which needs no gestational
 #   age distinction.
 neonatal_drugs:
+  micafungin:
+    - {max_postnatal_age_days: 120, mg_per_kg: 4, interval_hours: 24}
   ampicillin:
     - {max_postnatal_age_days: 28, mg_per_kg: 50, interval_hours: 8}
   gentamicin:

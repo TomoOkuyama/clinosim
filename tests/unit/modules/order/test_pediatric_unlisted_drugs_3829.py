@@ -133,8 +133,6 @@ _KNOWN_GAPS = frozenset(
     {
         "albuterol",
         "betahistine",
-        "cefcapene_pivoxil",
-        "cephalexin",
         "dextromethorphan",
         "eperisone",
         "hydroxyzine",

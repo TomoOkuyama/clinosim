@@ -759,6 +759,32 @@ def _instruction_fields(drug_spec: dict) -> dict[str, str]:
     }
 
 
+def _substitute_for_minor(state: _DischargeDraft, entry: Any) -> Any | None:
+    """A discharge_oral entry with its drug replaced for a child the drug is withheld from, the
+    entry itself for everyone else, or None when there is nothing to put in its place (Issue
+    #5259). A fluoroquinolone is licensed in a child only for anthrax and plague, so the protocol's
+    adult drug would otherwise be written, at the adult dose, for a six-year-old."""
+    from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
+    from clinosim.modules.order.pediatric_dose import substitute_for_child, withheld_from_child
+
+    if not isinstance(entry, dict):
+        return entry
+    drug = str(entry.get("drug_id") or entry.get("drug") or "")
+    months = age_in_completed_months(getattr(state.patient, "date_of_birth", None), state.admission_time)
+    if not drug or months is None or not withheld_from_child(drug, months):
+        return entry
+    replacement = substitute_for_child(drug)
+    count("discharge.pediatric_substitute", when=replacement is not None)
+    count("discharge.pediatric_withheld_dropped", when=replacement is None)
+    if replacement is None:
+        return None
+    substituted = {k: v for k, v in entry.items() if k != "drug"}
+    substituted["drug_id"] = replacement.drug_id
+    substituted["dose"] = replacement.dose
+    substituted["note"] = replacement.note
+    return substituted
+
+
 def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generator) -> None:
     """The protocol's ``discharge_oral`` entries of the country (Issue #4190
     step 1): at most one entry per exclusive class, drawn from ``rng``,
@@ -790,6 +816,10 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
         for e in discharge_drugs
         if not isinstance(e, dict) or not e.get("only_if_severity") or state.severity in e["only_if_severity"]
     ]
+
+    # Issue #5259: a drug withheld from a child is replaced before the draw, so the replacement
+    # passes the same allergy, renal and dedup checks and is re-dosed by weight below.
+    discharge_drugs = [e for e in (_substitute_for_minor(state, e) for e in discharge_drugs) if e is not None]
 
     picks = select_with_exclusive_classes(
         discharge_drugs,
