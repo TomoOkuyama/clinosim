@@ -270,6 +270,30 @@ def workup_culture_specimens(disease_id: str, encounter_id: str, master_seed: in
     ]
 
 
+def stay_culture_draws(
+    disease_id: str,
+    orders: list[Any],
+    encounter_id: str,
+    admission_time: datetime,
+    master_seed: int,
+) -> tuple[list[tuple[str, datetime]], list[str]]:
+    """Every culture draw of a stay, in collection order, and the specimens of the admission workup that
+    no order placed within ``workup_culture_window_hours`` of admission (drawn at admission; the caller
+    records their orders). Changes nothing."""
+    draws = culture_draws(orders, encounter_id)
+    window = timedelta(hours=workup_culture_window_hours())
+    unordered: list[str] = []
+    for spec in workup_culture_specimens(disease_id, encounter_id, master_seed):
+        if any(s == spec and abs(when - admission_time) <= window for s, when in draws):
+            continue
+        if not workup_culture_order(spec):
+            continue
+        unordered.append(spec)
+        draws.append((spec, admission_time))
+    draws.sort(key=lambda d: (d[1], d[0]))
+    return draws, unordered
+
+
 def culture_results(
     disease_id: str,
     draws: Sequence[tuple[str, datetime | None]],

@@ -35,6 +35,15 @@ from clinosim.modules.disease.discharge_holds import discharge_hold_drug_keys
 from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.drug_safety import limit_triple_antithrombotic
 from clinosim.modules.drug_safety.hyperkalemia import note_discharge_potassium
+from clinosim.modules.order.culture_guided_discharge import (
+    DISCHARGE_CULTURE_RULE,
+    StayCultures,
+    culture_guided_rules,
+    is_judged,
+    is_supported,
+    parenteral_days_left,
+    renal_dosed_text,
+)
 from clinosim.modules.order.dose_text import phased_dose_on, remaining_phase_text, split_phases
 from clinosim.modules.order.entry_dose import resolve_entry_dose
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, creatinine_resulted_by
@@ -217,6 +226,8 @@ class _DischargeDraft:
     course_days_left: Mapping[str, int] = field(default_factory=dict)
     # Issue #4764: the two phases left of a drug whose next phase was still to start (``pending_phase_doses``).
     pending_phases: Mapping[str, str] = field(default_factory=dict)
+    # Issue #5260: the organisms reported by the discharge and the stay's intravenous doses in force.
+    culture: StayCultures = field(default_factory=StayCultures)
     items: list[dict] = field(default_factory=list)
     seen_dedup_keys: set[str] = field(default_factory=set)
     pending_holds: list[dict] = field(default_factory=list)
@@ -854,7 +865,75 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
             if left <= 0:
                 continue
             picked = {**picked, "duration_days": left}
+        name = str(picked.get("drug_id") or picked.get("drug") or "")
+        if state.culture.isolates and is_judged(name) and not is_supported(name, state.culture.isolates, oral=True):
+            _append_culture_supported(state, picked, discharge_drugs)
+            continue
         _append_item(state, picked)
+
+
+def _append_culture_supported(state: _DischargeDraft, refused: dict, protocol_entries: list) -> None:
+    """Issue #5260: in place of a discharge antibiotic the cultures do not support, the first supported
+    drug that passes the checks of ``_append_item``: the protocol's other oral drugs, then
+    ``oral_alternatives``, then an intravenous one (``parenteral``, then the stay's own). An organism
+    of ``blood_parenteral_only`` sets the days left; with none left no antibiotic is prescribed."""
+    name = str(refused.get("drug_id") or refused.get("drug"))
+    count("discharge.culture.drug_refused")
+    decision_log.decision(
+        "discharge.culture.drug_refused",
+        patient_id=state.patient.patient_id,
+        encounter_id=state.encounter_id,
+        fired=True,
+        reason="susceptibility",
+        drug=name,
+    )
+    state.seen_dedup_keys.add(_dedup_key(name))  # not transcribed from the home list either
+    _record_hold(
+        state,
+        encounter_id=state.encounter_id,
+        held_drug_name=drug_display(name, "en") or name,
+        held_drug_name_ja=drug_display(name, "ja") or name,
+        hold_reason=t("order_intent.culture_not_supported", "en"),
+        hold_reason_ja=t("order_intent.culture_not_supported", "ja"),
+        taken=state.taken,
+        rule_id=DISCHARGE_CULTURE_RULE,
+    )
+    days = parenteral_days_left(state.culture.isolates, state.discharge_time or state.admission_time)
+    if days is not None and days <= 0:
+        return
+    rules = culture_guided_rules()
+    course = refused.get("duration_days", 7)
+    oral = [e for e in protocol_entries if isinstance(e, dict)]
+    oral += [e.model_dump() for e in rules.oral_alternatives.get(state.country_key, [])]
+    for entry in oral:
+        candidate = str(entry.get("drug_id") or entry.get("drug") or "")
+        if is_judged(candidate) and is_supported(candidate, state.culture.isolates, oral=True):
+            if _appended(state, {**entry, "duration_days": entry.get("duration_days", course)}):
+                return
+    parenteral = {e.drug_id: e.dose for e in rules.parenteral.get(state.country_key, [])}
+    for candidate in [*parenteral, *(k for k in state.culture.intravenous_doses if k not in parenteral)]:
+        if not (is_judged(candidate) and is_supported(candidate, state.culture.isolates, oral=False)):
+            continue
+        dose = state.culture.intravenous_doses.get(candidate) or renal_dosed_text(
+            candidate,
+            parenteral[candidate],
+            state.patient,
+            state.encounter_id,
+            state.admission_time,
+            state.discharge_time or state.admission_time,
+            state.renal,
+        )
+        entry = {"drug_id": candidate, "dose": dose, "route": "IV", "duration_days": days or course}
+        if _appended(state, entry):
+            return
+    count("discharge.culture.no_supported_drug")
+
+
+def _appended(state: _DischargeDraft, entry: dict) -> bool:
+    """Whether ``_append_item`` put ``entry`` on the prescription."""
+    before = len(state.items)
+    _append_item(state, entry)
+    return len(state.items) > before
 
 
 # Issue #4764: the class pairs where a protocol's discharge drug yields to the home drug of the same role.
@@ -1462,6 +1541,7 @@ def build_discharge_rx(
     renal: RenalDoseContext | None = None,
     course_days_left: Mapping[str, int] | None = None,
     pending_phases: Mapping[str, str] | None = None,
+    culture: StayCultures = StayCultures(),
 ) -> PrescriptionRecord:
     """Build discharge prescription from protocol.
 
@@ -1540,6 +1620,7 @@ def build_discharge_rx(
     held for renal function (Issues #4394, #4548). ``final_renal_function`` is
     no longer read (Issue #4548: no unitless renal state decides a drug).
 
+    ``culture`` (Issue #5260): a ``discharge_oral`` antibiotic its isolates do not support is replaced.
     The probabilistic items of ``drugs.discharge_oral`` / ``continue_at_discharge``
     are drawn from ``rng``, the stay's stream.
     """
@@ -1572,6 +1653,7 @@ def build_discharge_rx(
         discharge_time=hold_time,
         course_days_left=dict(course_days_left or {}),
         pending_phases=dict(pending_phases or {}),
+        culture=culture,
     )
     _add_protocol_discharge_oral(state, rng)
     _add_chronic_continuation(state)

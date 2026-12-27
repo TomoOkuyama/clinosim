@@ -478,6 +478,10 @@ from clinosim.modules.order.stop_marker import (
   is applied to ED treatment orders, ED / clinic take-home prescriptions and
   the postpartum take-home bundle; encounter-YAML prescriptions also carry
   the JP regimen as `locale_name` / `locale_frequency`.
+- **Culture-guided discharge antibiotic** ([`reference_data/culture_guided_discharge.yaml`](reference_data/culture_guided_discharge.yaml),
+  Issue #5260): per organism, the drugs that may treat it and the susceptibility
+  results each needs, the organisms treated intravenously when they grew in blood,
+  and the oral and intravenous drugs tried when the protocol's one is not supported.
 - **Calvert dosing** ([`reference_data/calvert_dosing.yaml`](reference_data/calvert_dosing.yaml),
   read by `absolute_dose.calvert_dose`, validated by `CalvertDosing`, Issue
   #4292): a carboplatin dose written as a target AUC is
@@ -546,6 +550,7 @@ clinosim/modules/order/
   insulin_initiation.py              basal_insulin_start_dose — weight-based starting basal insulin (Issues #3462, #3450)
   entry_dose.py                      resolve_entry_dose — the dose of a protocol drug entry, shared by the discharge prescription and the ketoacidosis transition (Issue #4186)
   step_down.py                       step_down_entry + link_step_down + step_down_days_left — the in-hospital oral step-down a `first_line` entry names, and its days left at discharge (Issue #4113); continue_parenteral_while_nil_by_mouth — the parenteral drug while the patient is nil by mouth (Issue #4466)
+  culture_guided_discharge.py        is_supported + reported_isolates + parenteral_days_left — the discharge antibiotic against the stay's susceptibilities (Issue #5260; reference_data/culture_guided_discharge.yaml)
   antibiotic_step_down.py            criteria_met + step_down_courses + step_down_orders + end_iv_course — the criteria-driven IV-to-oral antibiotic step-down (Issue #4112; reference_data/antibiotic_step_down.yaml)
   archetype_antibiotic_course.py     responding_courses + end_course + archetype_changes_course — the response-driven end of an IV antibiotic a course archetype started, and the guard that keeps the oral step-down off a day the archetype changes the antibiotic (Issues #4717, #4721; reference_data/archetype_antibiotic_course.yaml)
   dose_steps.py                      link_dose_steps + step_end_days + end_scheduled_steps — a drug given in steps over the stay (a `first_line` entry's `schedule`, course clock of ADR AD-73; the COPD exacerbation's bronchodilator step-down, Issue #4048)

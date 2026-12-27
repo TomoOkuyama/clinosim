@@ -1,0 +1,161 @@
+# What it is: Which antibiotic a stay with a positive culture can be discharged on: for each organism the
+#   cultures grow, the drugs that may treat it and the susceptibility results each drug needs.
+# Affects: The antibiotic of the inpatient discharge prescription (drug, dose, route and days).
+# Read by: clinosim/modules/order/culture_guided_discharge.py, applied by clinosim/simulator/discharge_rx.py.
+# How to edit: Text edit only. Organism codes are the SNOMED CT codes of
+#   modules/observation/reference_data/microbiology.yaml; panel keys are its `antibiotics` keys; drug ids are
+#   those of clinosim/codes/data/drugs.yaml. Every organism of microbiology.yaml and every antibacterial of a
+#   protocol's discharge_oral must be listed (a unit test checks both).
+# Units: `total_days` in days; doses as written (mg, g).
+# Source: FDA labels, the IDSA guidance on Staphylococcus aureus bacteraemia and modelling choices of this
+#   simulator, each listed under Notes.
+# Terms: Susceptibility = whether an antibiotic works on the organism: S yes, I intermediate, R no.
+#   Isolate = an organism grown by a culture. Bacteraemia = bacteria in the blood. Oral = taken by mouth;
+#   intravenous (parenteral) = given into a vein. General terms: docs/reference/glossary.md.
+#
+# Notes:
+# The rule: at discharge, a drug is supported when, for every isolate reported by then, the organism lists
+# the drug and every panel result the entry names is S. An empty list means the FDA label names the organism
+# and the simulated panel has no test that speaks for the drug. A drug the organism does not list, or whose
+# named test is not on the isolate's panel, is not supported. Otherwise the prescription takes the protocol's
+# other oral drug, then `oral_alternatives`, then an intravenous drug (`parenteral`, then the stay's own).
+#
+# Sources read (2026-12-27):
+# * FDA labels, section 12.4 Microbiology (openFDA drug label API; set id, effective date):
+#   levofloxacin 0948bff7-efc6-4f0e-a9dd-adca5bdc7fc2 (2024-06-25); ciprofloxacin
+#   1057be77-00bb-4839-be3d-c8e11ae531a2 (2026-01-08); amoxicillin 039d2677-b04f-436c-e063-6294a90ac519
+#   (2026-11-19); amoxicillin/clavulanate 00cf4429-e37c-4490-b22d-3cd796124296 (2024-04-30);
+#   sulfamethoxazole/trimethoprim 6111a3c9-1406-4337-8b55-0f33120af819 (2024-11-18); cefazolin
+#   06091653-e568-4e82-acc7-aefbce16de17 (2024-04-18): "Methicillin-resistant staphylococci are uniformly
+#   resistant to cefazolin". The levofloxacin and ciprofloxacin labels name methicillin-susceptible
+#   S. aureus only.
+# * Liu C et al., IDSA MRSA guideline, Clin Infect Dis 2011;52:e18, recommendation 19: uncomplicated
+#   bacteraemia is treated with intravenous vancomycin or daptomycin for at least 2 weeks.
+# * IDSA/ESCMID 2026 consensus statements on S. aureus bacteraemia (idsociety.org), statements 6 and 7:
+#   14 days of therapy.
+#
+# Modelling choices of this simulator, not stated by the sources above: no oral drug for S. aureus in blood
+# (no source for oral step-down was read, so the intravenous course is kept, methicillin-susceptible
+# included); cefazolin for methicillin-susceptible S. aureus; the surrogate tests (ciprofloxacin for
+# levofloxacin, ampicillin for amoxicillin with or without clavulanate, cefazolin for cephalexin and, in
+# S. aureus, for amoxicillin/clavulanate, ceftriaxone for the oral third-generation cephalosporins and for
+# amoxicillin/clavulanate in Klebsiella); the 14 days counted from the collection of the last positive blood
+# culture.
+
+metadata:
+  kind: reference
+  name: culture_guided_discharge
+  source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
+# Antibiotics of a discharge prescription that the cultures do not judge: an anaerobic companion, and a
+# drug that acts in the gut only.
+not_judged: [metronidazole, rifaximin]
+
+organisms:
+  "112283007":  # Escherichia coli
+    levofloxacin: [ciprofloxacin]
+    ciprofloxacin: [ciprofloxacin]
+    amoxicillin: [ampicillin]
+    amoxicillin_clavulanate: [ampicillin]
+    trimethoprim_sulfamethoxazole: [trimethoprim_sulfamethoxazole]
+    cefditoren_pivoxil: [ceftriaxone]
+    cefcapene_pivoxil: [ceftriaxone]
+    ceftriaxone: [ceftriaxone]
+    piperacillin_tazobactam: [piperacillin_tazobactam]
+    meropenem: [meropenem]
+  "56415008":  # Klebsiella pneumoniae (intrinsically ampicillin resistant)
+    levofloxacin: [ciprofloxacin]
+    ciprofloxacin: [ciprofloxacin]
+    amoxicillin_clavulanate: [ceftriaxone]
+    trimethoprim_sulfamethoxazole: []
+    cefditoren_pivoxil: [ceftriaxone]
+    cefcapene_pivoxil: [ceftriaxone]
+    ceftriaxone: [ceftriaxone]
+    piperacillin_tazobactam: [piperacillin_tazobactam]
+    meropenem: [meropenem]
+  "73457008":  # Proteus mirabilis
+    levofloxacin: [ciprofloxacin]
+    ciprofloxacin: [ciprofloxacin]
+    amoxicillin: [ampicillin]
+    amoxicillin_clavulanate: [ampicillin]
+    trimethoprim_sulfamethoxazole: []
+    cefditoren_pivoxil: [ceftriaxone]
+    cefcapene_pivoxil: [ceftriaxone]
+    cefazolin: []
+    ceftriaxone: [ceftriaxone]
+  "44470000":  # Haemophilus influenzae
+    levofloxacin: [ciprofloxacin]
+    ciprofloxacin: [ciprofloxacin]
+    amoxicillin: [ampicillin]
+    amoxicillin_clavulanate: []
+    trimethoprim_sulfamethoxazole: []
+    cefditoren_pivoxil: [ceftriaxone]
+    cefcapene_pivoxil: [ceftriaxone]
+    ceftriaxone: [ceftriaxone]
+  "9861002":  # Streptococcus pneumoniae
+    levofloxacin: []
+    ciprofloxacin: []
+    amoxicillin: [ampicillin]
+    amoxicillin_clavulanate: [ampicillin]
+    trimethoprim_sulfamethoxazole: [trimethoprim_sulfamethoxazole]
+    cefditoren_pivoxil: [ceftriaxone]
+    cefcapene_pivoxil: [ceftriaxone]
+    ceftriaxone: [ceftriaxone]
+    cefazolin: []
+    vancomycin: [vancomycin]
+  "80166006":  # Streptococcus pyogenes
+    levofloxacin: []
+    ciprofloxacin: []
+    amoxicillin: [ampicillin]
+    amoxicillin_clavulanate: [ampicillin]
+    cephalexin: [ampicillin]
+    cefazolin: []
+    ceftriaxone: [ceftriaxone]
+    vancomycin: [vancomycin]
+  "3092008":  # Staphylococcus aureus (cefazolin R stands for methicillin resistance)
+    levofloxacin: [ciprofloxacin, cefazolin]
+    ciprofloxacin: [ciprofloxacin, cefazolin]
+    amoxicillin_clavulanate: [cefazolin]
+    cephalexin: [cefazolin]
+    trimethoprim_sulfamethoxazole: [trimethoprim_sulfamethoxazole]
+    cefazolin: [cefazolin]
+    vancomycin: [vancomycin]
+  "78065002":  # Enterococcus faecalis (no cephalosporin; a fluoroquinolone needs its own result)
+    levofloxacin: [ciprofloxacin]
+    ciprofloxacin: [ciprofloxacin]
+    amoxicillin: [ampicillin]
+    amoxicillin_clavulanate: [ampicillin]
+    vancomycin: [vancomycin]
+  "52499004":  # Pseudomonas aeruginosa
+    levofloxacin: [ciprofloxacin]
+    ciprofloxacin: [ciprofloxacin]
+    piperacillin_tazobactam: [piperacillin_tazobactam]
+    meropenem: [meropenem]
+
+# Organisms with no oral drug when they grew in blood, and the days of therapy counted from the collection
+# of the last positive blood culture.
+blood_parenteral_only:
+  "3092008": {total_days: 14}
+
+# Oral drugs tried after the protocol's own, narrowest first. US labels, Dosage and Administration:
+# amoxicillin 500 mg every 8 hours (severe genitourinary infection; the label does not dose bacteraemia);
+# sulfamethoxazole/trimethoprim 1 DS tablet every 12 hours (urinary tract infection; set id
+# 08500fcb-dbec-4ac2-91c3-189d27907ec0, 2026-07-17). No Japanese package insert was read, so a Japanese
+# stay has no alternative here.
+oral_alternatives:
+  us:
+    - {drug_id: amoxicillin, dose: "500mg PO TID", route: PO}
+    - {drug_id: trimethoprim_sulfamethoxazole, dose: "160/800mg PO BID", route: PO}
+  japan: []
+
+# Intravenous drugs for when no oral drug is supported, narrowest first; the stay's own order of the drug
+# gives the dose when it has one. US labels, Dosage and Administration: cefazolin 1 to 1.5 g every 6 hours
+# for septicaemia (set id above); vancomycin 1 g every 12 hours (set id 033efc76-11d5-4a93-91de-56ed41bab9c3,
+# 2026-07-08). Cefazolin is then dosed for renal function by renal_antibiotic_dosing.yaml.
+parenteral:
+  us:
+    - {drug_id: cefazolin, dose: "1g IV q6h", route: IV}
+    - {drug_id: vancomycin, dose: "1g IV q12h", route: IV}
+  japan: []

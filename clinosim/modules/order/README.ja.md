@@ -448,6 +448,7 @@ from clinosim.modules.order.stop_marker import (
   まま)。ED の治療オーダー、ED / 外来の持ち帰り処方、産後の退院処方に適用。
   encounter YAML の処方も JP の用法を `locale_name` / `locale_frequency` で
   持つ。
+- **培養に基づく退院時抗菌薬** ([`reference_data/culture_guided_discharge.yaml`](reference_data/culture_guided_discharge.yaml)、Issue #5260): 菌ごとに使える薬と必要な感受性結果、血液から検出された場合に静注で治療する菌、プロトコルの薬が支持されないときに試す経口薬と静注薬。
 - **Calvert の式による用量** ([`reference_data/calvert_dosing.yaml`](reference_data/calvert_dosing.yaml)、
   `absolute_dose.calvert_dose` が読み、`CalvertDosing` で検証、Issue #4292):
   目標 AUC で書かれたカルボプラチンの用量は
@@ -510,6 +511,7 @@ clinosim/modules/order/
   frequency.py                       is_as_needed_frequency + frequency_in_text + resolve_timing_repeat — 頻度ラベルの頻度と頓用 (PRN) の判定。simulator・narrative・FHIR アダプターが読む (Issue #4508)
   insulin_initiation.py              basal_insulin_start_dose — 体重換算の基礎インスリン開始量 (Issue #3462, #3450)
   entry_dose.py                      resolve_entry_dose — プロトコルの薬剤項目の用量。退院処方とケトアシドーシスの移行が共有 (Issue #4186)
+  culture_guided_discharge.py        is_supported + reported_isolates + parenteral_days_left — 退院時の抗菌薬を入院中の感受性結果と照合する (Issue #5260; reference_data/culture_guided_discharge.yaml)
   antibiotic_step_down.py            criteria_met + step_down_courses + step_down_orders + end_iv_course — 基準による注射から経口への抗菌薬の切り替え (Issue #4112、reference_data/antibiotic_step_down.yaml)
   archetype_antibiotic_course.py     responding_courses + end_course + archetype_changes_course — 経過の型が開始した点滴抗菌薬の、改善による終了と、型が抗菌薬を変える日に経口への切り替えを決めない判定 (Issue #4717, #4721、reference_data/archetype_antibiotic_course.yaml)
   step_down.py                       step_down_entry + link_step_down + step_down_days_left — `first_line` の項目が指定する院内の経口への切り替えと、その退院時の残り日数 (Issue #4113)。continue_parenteral_while_nil_by_mouth — 絶飲食の間の注射薬 (Issue #4466)
