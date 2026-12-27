@@ -47,7 +47,7 @@ us-100/
 
 ## Composition
 
-As built by `clinosim dataset build us-100` at commit `43856c3c5`. The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build us-100` at commit `f2f25f56a`. The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|

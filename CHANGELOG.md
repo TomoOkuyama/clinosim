@@ -77,7 +77,7 @@ This section is written for people who use the generated data. The entries furth
 - No bundled edition changed. LOINC 2.83 (published 2026-08-19) is still the newest LOINC release on 2026-12-27 (#5092).
 - What the presets depend on is unchanged: US presets need nothing downloaded first; JP presets need `clinosim terminology fetch --country jp` once. Releases attach no dataset files or code catalogs: build your own with `clinosim dataset build <preset>`.
 
-### Preset figures (commit `43856c3c5`)
+### Preset figures (commit `f2f25f56a`)
 
 Counted with `scripts/dataset_figures.py`; the presets are rebuilt and re-counted at the release commit. `us-100`: 50 patients, 84 records, no inpatient stay, eval 87.8 (PASS). `us-1000`: 670 patients, 1,773 records, 26 stays (mean 7.4 days), 4 deaths, eval 95.5 (PASS). `jp-100`: 38 patients, 127 records, 2 stays, eval 96.9 (PASS, was 93.8). `jp-1000`: 529 patients, 2,101 records, 27 stays (24 finished, mean 10.4 days), 5 deaths, eval 100.0 (PASS, was 93.8). The JP-CLINS laboratory axis passes for every laboratory Observation of both JP presets (366 of 366, 6,926 of 6,926) and the strict gate exits 0.
 
