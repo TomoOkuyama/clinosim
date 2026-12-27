@@ -118,7 +118,9 @@ Measured on 2026-12-27 (US, 300 patients, `--seed 7`, `--format fhir-r4 csv`, on
 - a base of one year (2024-01-01 to 2024-12-31) takes 32 s; resuming it by one day (to 2025-01-01) takes 31 s, by one month (2025-01-31) 33 s, by one year (2025-12-31) 64 s
 - a base of three years (2022-01-01 to 2024-12-31) takes 90 s; resuming it by one day takes 84 s, by one month 89 s, by one year 128 s
 
-So adding a month to a three-year run takes about as long as the three-year run itself: what a resume saves today is the simulation of the earlier years, not their export. [Issue #5292](https://github.com/TomoOkuyama/clinosim/issues/5292) holds the two reasons -- a record cannot be rendered without the rest of its patient, and the plan-year rollover makes nearly every patient affected -- and what has to change for a resume to cost in proportion to the days it adds.
+Those resumes all cross 1 January, where the plan year rolls over and nearly every patient is affected. A resume that does not cross it costs less: the same three-year base taken to 2024-06-30 (75 s) and resumed by one month, to 2024-07-31, takes 54 s and renders 2,082 of the 3,171 records it then holds -- about 72 % of the run it extends, because only the affected patients are rendered.
+
+So adding a month to a three-year run that crosses the plan year takes about as long as the three-year run itself: what a resume saves today is the simulation of the earlier years, not their export. [Issue #5292](https://github.com/TomoOkuyama/clinosim/issues/5292) holds the two reasons -- a record cannot be rendered without the rest of its patient, and the plan-year rollover makes nearly every patient affected -- and what has to change for a resume to cost in proportion to the days it adds.
 
 ## How the state is replaced
 
