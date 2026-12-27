@@ -74,6 +74,19 @@ def convert_cif_to_csv(
     # that patient: which record carries the rows must not depend on which records the export holds (Issue #5286).
     # Per patient: the start of the record the rows are held for, its key, and the rows themselves.
     family_history: dict[str, tuple[str, str, list[dict]]] = {}
+    # With a subset of the records (Issue #5275) the record that holds the rows is found over every record of the
+    # patient, so that the rows do not move into the subset; over a whole export the walk below finds it itself.
+    holders: dict[str, str] = {}
+    if records is not None:
+        marks: dict[str, tuple[str, str]] = {}
+        whole = CIFReader(cif_dir, narrative_version=narrative_version, patients=patients)
+        for key, whole_record in whole.iter_records():
+            whole_patient = str((whole_record.get("patient") or {}).get("patient_id") or "")
+            if whole_patient and whole_record.get("family_history"):
+                mark = (record_first_start(whole_record) or "9999-12-31", key)
+                if whole_patient not in marks or mark < marks[whole_patient]:
+                    marks[whole_patient] = mark
+        holders = {whole_patient: mark[1] for whole_patient, mark in marks.items()}
     cs_rows: list[dict] = []
     cl_rows: list[dict] = []
 
@@ -415,7 +428,7 @@ def convert_cif_to_csv(
             )
 
         # Family history (one row per relative-condition; patient-level, held for the earliest record of the patient)
-        if patient_id and record.get("family_history"):
+        if patient_id and record.get("family_history") and (records is None or holders.get(patient_id) == record_id):
             mark = (record_first_start(record) or "9999-12-31", record_id)
             held = family_history.get(patient_id)
             if held is None or mark < held[:2]:

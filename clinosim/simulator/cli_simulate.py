@@ -690,8 +690,9 @@ def export_delta(
     def choose_records() -> Collection[str] | None:
         if patients is None:
             return None
-        chosen["structurals"] = structural_digests(work)
-        chosen["records"] = records_to_render(work, previous, settings.end, chosen["structurals"])
+        chosen["anchors"] = {}
+        chosen["structurals"] = structural_digests(work, chosen["anchors"])
+        chosen["records"] = records_to_render(work, previous, settings.end, chosen["structurals"], chosen["anchors"])
         return chosen["records"]
 
     with create_ledger(work) as ledger:

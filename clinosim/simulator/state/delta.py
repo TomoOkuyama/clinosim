@@ -203,22 +203,38 @@ def _csv_digests(full_dir: Path) -> dict[str, bytes]:
     return {k: h.digest() for k, h in hashers.items()}
 
 
-def structural_digests(full_dir: Path) -> dict[str, tuple[str, bytes]]:
+def structural_digests(full_dir: Path, anchors: dict[str, str] | None = None) -> dict[str, tuple[str, bytes]]:
     """Per CIF record key, its patient id and a SHA-256 over its structural file alone.
 
     The narrative and the CSV rows of a record follow from its structural file, so an unchanged digest here means
     the rest of its output is unchanged as well, which is what lets a resume leave a record alone (Issue #5275).
+
+    When ``anchors`` is given it is filled with the key of each patient's earliest record, the one a patient-level
+    fact is recorded at (Issue #5281), by the same rule the FHIR export uses.
     """
+    from clinosim.modules.output.fhir_r4.conditions.conditions import record_first_start
+
     out: dict[str, tuple[str, bytes]] = {}
+    earliest: dict[str, tuple[str, str]] = {}
     for path in sorted((Path(full_dir) / "cif" / "structural" / "patients").glob("*.json")):
         raw = path.read_bytes()
-        patient = str((json.loads(raw).get("patient") or {}).get("patient_id") or "")
+        record = json.loads(raw)
+        patient = str((record.get("patient") or {}).get("patient_id") or "")
         out[path.stem] = (patient, hashlib.sha256(raw).digest())
+        if anchors is not None and patient:
+            mark = (str(record_first_start(record) or "9999-12-31"), path.stem)
+            if patient not in earliest or mark < earliest[patient]:
+                earliest[patient] = mark
+                anchors[patient] = path.stem
     return out
 
 
 def records_to_render(
-    full_dir: Path, previous: Path, end: date, structurals: Mapping[str, tuple[str, bytes]] | None = None
+    full_dir: Path,
+    previous: Path,
+    end: date,
+    structurals: Mapping[str, tuple[str, bytes]] | None = None,
+    anchors: Mapping[str, str] | None = None,
 ) -> set[str]:
     """The records of the CIF in ``full_dir`` whose narrative and exports a resume has to produce again.
 
@@ -237,6 +253,11 @@ def records_to_render(
     for key, (patient, digest) in now.items():
         if old.get(key, b"") != digest or key in due or key not in dated or patient in bare_due:
             redo.add(key)
+    # The export writes a patient-level fact at the earliest record of the patient and keeps the first one written
+    # (Issue #5281), so that record is rendered whenever any record of that patient is: without it another record
+    # would carry the fact, and a later run would read it as having moved.
+    if anchors:
+        redo |= {anchors[patient] for key in list(redo) for patient in (now[key][0],) if patient in anchors}
     return redo
 
 

@@ -207,6 +207,10 @@ def convert_cif_to_fhir(
     reset_practitioner_cache()
 
     reader = CIFReader(cif_dir, narrative_version=narrative_version, patients=patients, records=records)
+    # A pass that decides a fact of the whole patient reads every record of that patient. With ``records`` the
+    # export builds some of them (Issue #5275), and the record a patient-level fact is recorded at (Issue #5281),
+    # the supply a prescription is closed by and the directives of a patient must not move with that choice.
+    whole = reader if records is None else CIFReader(cif_dir, narrative_version=narrative_version, patients=patients)
 
     # Load hospital data (Practitioner roster + Organization/Location config)
     roster_map: dict[str, dict] = {}
@@ -339,7 +343,7 @@ def convert_cif_to_fhir(
         from clinosim.modules.output.fhir_r4.medications.dispense import authorized_refills
 
         rx_closures = prescription_closures(
-            reader.iter_patients(),
+            whole.iter_patients(),
             date.fromisoformat(snapshot_date) if snapshot_date else None,
             authorized_refills(),
         )
@@ -349,12 +353,12 @@ def convert_cif_to_fhir(
         # The record each patient-scoped resource is recorded at, fixed to the patient's earliest contact so that
         # adding a later record does not move it (Issue #5281).
         anchors: dict[str, str] = {}
-        first_seen_by_patient = _first_seen_by_patient(_record_anchors(reader.iter_records(), anchors))
+        first_seen_by_patient = _first_seen_by_patient(_record_anchors(whole.iter_records(), anchors))
         # Issue #4834: a US patient's advance directives agree with the code status of
         # every stay and depend on age and illness, so they are decided from all the
         # patient's records before any bundle is built.
         directive_facts = (
-            directive_facts_by_patient(reader.iter_patients()) if country_profile(country).uses("us_core") else {}
+            directive_facts_by_patient(whole.iter_patients()) if country_profile(country).uses("us_core") else {}
         )
         for record_key, record in reader.iter_records(first=sorted(anchors.values())):
             n_patients += 1
