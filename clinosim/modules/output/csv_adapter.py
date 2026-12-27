@@ -45,6 +45,9 @@ def convert_cif_to_csv(
 
     With ``patients`` the tables hold the rows of those patients' records only.
     """
+    # The same definition of a record's earliest contact as the FHIR path uses for a patient-level fact (#5281).
+    from clinosim.modules.output.fhir_r4.conditions.conditions import record_first_start
+
     os.makedirs(output_dir, exist_ok=True)
 
     reader = CIFReader(cif_dir, narrative_version=narrative_version, patients=patients)
@@ -65,7 +68,10 @@ def convert_cif_to_csv(
     microbiology_rows: list[dict] = []
     imm_rows: list[dict] = []
     fh_rows: list[dict] = []
-    _fh_seen: set[str] = set()  # de-dup patient-level family history across encounters
+    # The family history belongs to the patient, not to one visit, so it is written once, at the earliest contact of
+    # that patient: which record carries the rows must not depend on which records the export holds (Issue #5286).
+    # Per patient: the start of the record the rows are held for, its key, and the rows themselves.
+    family_history: dict[str, tuple[str, str, list[dict]]] = {}
     cs_rows: list[dict] = []
     cl_rows: list[dict] = []
 
@@ -406,24 +412,28 @@ def convert_cif_to_csv(
                 }
             )
 
-        # Family history (one row per relative-condition; patient-level, de-duped)
-        if patient_id and patient_id not in _fh_seen:
-            _fh_seen.add(patient_id)
-            for fam in record.get("family_history", []):
-                rel = get_attr_or_key(fam, "relationship", "")
-                sex = get_attr_or_key(fam, "sex", "")
-                dec = get_attr_or_key(fam, "deceased", False)
-                codes = get_attr_or_key(fam, "condition_codes", [])
-                for code in codes or []:
-                    fh_rows.append(
-                        {
-                            "patient_id": patient_id,
-                            "relationship": rel,
-                            "sex": sex,
-                            "deceased": dec,
-                            "condition_code": code,
-                        }
-                    )
+        # Family history (one row per relative-condition; patient-level, held for the earliest record of the patient)
+        if patient_id and record.get("family_history"):
+            mark = (record_first_start(record) or "9999-12-31", record_id)
+            held = family_history.get(patient_id)
+            if held is None or mark < held[:2]:
+                rows: list[dict] = []
+                for fam in record.get("family_history", []):
+                    rel = get_attr_or_key(fam, "relationship", "")
+                    sex = get_attr_or_key(fam, "sex", "")
+                    dec = get_attr_or_key(fam, "deceased", False)
+                    codes = get_attr_or_key(fam, "condition_codes", [])
+                    for code in codes or []:
+                        rows.append(
+                            {
+                                "patient_id": patient_id,
+                                "relationship": rel,
+                                "sex": sex,
+                                "deceased": dec,
+                                "condition_code": code,
+                            }
+                        )
+                family_history[patient_id] = (mark[0], record_id, rows)
 
         # Code status (one row per qualifying encounter)
         cs = record.get("code_status")
@@ -481,6 +491,10 @@ def convert_cif_to_csv(
         for table, start in zip(tables, starts, strict=True):
             for i in range(start, len(table)):
                 table[i] = _with_record_id(table[i], record_id)
+
+    # The family history of each patient, under the record it is held for.
+    for patient_id, (_start, record_id, rows) in sorted(family_history.items()):
+        fh_rows.extend(_with_record_id(row, record_id) for row in rows)
 
     # Write CSVs
     _write_csv(os.path.join(output_dir, "patients.csv"), patients_rows)
