@@ -2,7 +2,7 @@
 
 This is the datasheet of the four named presets `us-100`, `us-1000`, `jp-100` and `jp-1000`. It is organised as a datasheet is: motivation, composition, collection process, preprocessing, uses, known limitations, distribution and maintenance. It is shared by the four [dataset cards](datasets.md); a card adds what is specific to its preset. For how to use the data safely, read [Using the data](using-the-data.md); for what it is checked against, read [Validation and limitations](validation-and-limitations.md).
 
-Every figure below was counted on builds of the four presets made with `clinosim dataset build` at commit `43856c3c5`, by `scripts/dataset_figures.py`, which builds each preset and prints every figure on this page. The figures are re-checked at the release commit before each release, so a figure here can differ from what you get on a later version: a preset fixes its options, not its content, and the content changes with the clinosim version. Re-count on the version you use; every build writes `summary/cohort-summary.json` for that purpose.
+Every figure below was counted on builds of the four presets made with `clinosim dataset build` at commit `f2f25f56a`, by `scripts/dataset_figures.py`, which builds each preset and prints every figure on this page. The figures are re-checked at the release commit before each release, so a figure here can differ from what you get on a later version: a preset fixes its options, not its content, and the content changes with the clinosim version. Re-count on the version you use; every build writes `summary/cohort-summary.json` for that purpose.
 
 ## Motivation
 
@@ -78,7 +78,7 @@ The counts of one preset move between versions, because a fix or a new model can
 
 ## Preprocessing, cleaning and labelling
 
-No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built **with the Japanese terminologies that `clinosim terminology fetch --country jp` installs** (the JP-CLINS, JP Core, JP-eCheckup and jpfhir-terminology packages, the MHLW Japanese ICD-10 names and the medical procedure master), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code; it carries no LOINC code (blood groups are the exception). `clinosim eval -d` on a `jp-100` build made with the packages passes the JP-CLINS laboratory axis for 366 of 366 laboratory Observations (and a `jp-1000` build for 6,926 of 6,926; counted at commit `43856c3c5`). See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
+No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built **with the Japanese terminologies that `clinosim terminology fetch --country jp` installs** (the JP-CLINS, JP Core, JP-eCheckup and jpfhir-terminology packages, the MHLW Japanese ICD-10 names and the medical procedure master), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code; it carries no LOINC code (blood groups are the exception). `clinosim eval -d` on a `jp-100` build made with the packages passes the JP-CLINS laboratory axis for 366 of 366 laboratory Observations (and a `jp-1000` build for 6,926 of 6,926; counted at commit `f2f25f56a`). See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
 
 ## Uses
 
@@ -103,7 +103,7 @@ The full list, with the sources of the calibration, is in [Validation and limita
 
 - **Care-seeking skew.** The sampled population follows the national census; the emitted patients are those who seek care, so the cohort is older and sicker than the census by design (the locale files state the target as a hospital catchment).
 - **One simulated hospital** per preset (hospital scale `medium`), with its own staff roster and locations.
-- **Small numbers.** 26 to 27 inpatient stays and 4 to 5 deaths in the 1000-patient presets; no inpatient stay in `us-100` and 2 in `jp-100` (counts at commit `43856c3c5`).
+- **Small numbers.** 26 to 27 inpatient stays and 4 to 5 deaths in the 1000-patient presets; no inpatient stay in `us-100` and 2 in `jp-100` (counts at commit `f2f25f56a`).
 - **Diagnostic error is almost absent.** The recorded diagnosis equals the generator's truth in all but one of the 3,874 records of the two 1000-patient builds (the exception is in `us-1000`).
 - **Template text.** Narratives are template-generated and consistent with the structured data by construction, so they are not a substitute for real clinical prose when training text models.
 - **Open known issues.** Known data-quality gaps are tracked as GitHub issues; the links are in [Validation and limitations](validation-and-limitations.md#known-limitations).
