@@ -3872,6 +3872,21 @@ machine-readable リストは <code>clinosim simulate --help</code> を実行。
 <td>(JP のみ、テストハーネス用の逃げ道でデータ生成には使わない) JP-CLINS パッケージ無しで続行し、JP-CLINS 非準拠の旧 5 桁 JLAC10 コードを出力 (指定しないとパッケージ無しの JP 実行はエラー終了)</td>
 </tr>
 <tr>
+<td><code>--save-state HOME</code></td>
+<td>未設定</td>
+<td>後で続けられるように、実行のエンジン状態をデータセットホーム <code>HOME</code> に保存する (<a href="../../reference/incremental-generation.ja/">増分生成</a>)</td>
+</tr>
+<tr>
+<td><code>--resume HOME</code></td>
+<td>未設定</td>
+<td><code>HOME</code> に保存した実行を <code>--end</code> まで続け、変化分だけを書き出す</td>
+</tr>
+<tr>
+<td><code>--full-recompute</code></td>
+<td>off</td>
+<td><code>--resume</code> と併用: 全患者を再計算する (確認用。結果は同じ)</td>
+</tr>
+<tr>
 <td><code>--cache-dir PATH</code></td>
 <td>未設定</td>
 <td>F4 memoize: 以前のスナップショット出力ディレクトリをキャッシュとして再利用</td>

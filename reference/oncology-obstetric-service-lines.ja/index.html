@@ -4065,7 +4065,7 @@
 </tr>
 <tr>
 <td>新生児 <code>Patient</code> チェーン</td>
-<td>Baby id <code>&lt;mother&gt;-BABY</code> (同じ母親の N 人目は <code>&lt;mother&gt;-&lt;N&gt;-BABY</code>)、世帯継承、性別は分娩の生成器から引く、birthDate = 分娩日。新生児は出生入院の退院翌日にシミュレーション人口へ加入し (<code>PersonRecord.enrolled_from</code>)、以降は他の人と同様にシミュレーションされる。</td>
+<td>患者 id は他の患者と同じ <code>POP-NNNNNN</code> 形式 (母親は <code>mother_patient_id</code>)、世帯継承、性別は分娩の生成器から引く、birthDate = 分娩日。新生児は出生入院の退院翌日にシミュレーション人口へ加入し (<code>PersonRecord.enrolled_from</code>)、以降は他の人と同様にシミュレーションされる。</td>
 <td><code>simulator/perinatal.py</code></td>
 </tr>
 <tr>

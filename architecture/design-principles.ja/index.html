@@ -5444,7 +5444,21 @@ token。</p>
 <code>tests/integration/</code>、<code>tests/e2e/</code> (例: <code>test_alpha_golden.py</code>、
 <code>test_beta.py</code>)、<code>tests/regression/</code> (narrative profile golden) にある。)</p>
 <h4 id="level-1-単体テスト-per-module高速依存なし">Level 1: 単体テスト (per module、高速、依存なし)<a class="headerlink" href="#level-1-単体テスト-per-module高速依存なし" title="Permanent link">&para;</a></h4>
-<p>各モジュールが mock 入力で分離してテスト。テストプロパティ:
+<p>各モジュールが mock 入力で分離してテスト。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>tests/unit/
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>  test_physiology.py         # 状態 X → derive_lab_values → CRP が期待範囲
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>  test_observation.py        # ノイズが 3*CV 以内、欠測率が正しい
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>  test_diagnosis.py          # ベイズ更新: 既知の LR + 事前確率 → 期待する事後確率
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>  test_treatment.py          # ペニシリンアレルギー → ペニシリンを選ばない
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>  test_nursing.py            # バイタルの揺らぎが範囲内、MAR の保留条件が正しい
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>  test_order.py              # タイミング分布が期待範囲
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>  test_population.py         # 年齢・性別分布が目標に一致、世帯類型が妥当
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>  test_patient.py            # 基準バイタルが年齢・性別の正常域、アレルギー率が妥当
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>  test_staff.py              # シフトが全時間帯を隙間なく覆う
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>  test_validator.py          # 既知の違反を検出し、正しいデータは通す
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>  test_code_mapper.py        # 内部名 → LOINC/JLAC10 の対応が正しい
+</span></code></pre></div>
+<p>テストプロパティ:
 - <strong>決定性</strong>: 同 seed → 同出力。常に。
 - <strong>境界</strong>: 検査値 0 未満なし、SpO2 100 超なし、負タイムスタンプ
   なし。
@@ -5455,6 +5469,28 @@ token。</p>
 <p>接続されたモジュールが coherent なデータフローを produce するか
 テスト。例: 疾患プロトコルロード → 14 日生理走行 → 検査生成 →
 CRP が Day 0-2 上昇、ピーク、14 日にわたって減少を検証。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>tests/integration/
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  test_disease_to_observation.py
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    # 肺炎プロトコルをロード → smooth_recovery を選択 →
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    # 生理状態を 14 日走行 → 検査を生成 →
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    # 検証: CRP が Day 0-2 で上昇し、ピーク後 14 日にわたって低下
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>  test_order_to_lab.py
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>    # 入院時の検査オーダー → タイミングエンジンが採取を予定 →
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>    # 採取時刻: physiology が状態を返す → observation がノイズを加える →
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>    # 検証: 結果時刻 &gt; オーダー時刻 &gt; 採取時刻
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>    # 検証: 結果値が現在の状態として生理学的に妥当
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>
+</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>  test_encounter_daily_cycle.py
+</span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>    # 入院 1 日を走行 → 検証:
+</span><span id="__span-8-15"><a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>    # 朝のバイタル (06-08)、回診イベント (08-11)、
+</span><span id="__span-8-16"><a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>    # 午後の投薬 (13-17)、夕のバイタル (17-20)、夜間はまばら
+</span><span id="__span-8-17"><a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>
+</span><span id="__span-8-18"><a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>  test_population_to_patient.py
+</span><span id="__span-8-19"><a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>    # 集団を生成 → 疾患イベントを発火 → Layer 2 を活性化 →
+</span><span id="__span-8-20"><a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>    # 検証: PatientProfile に必須フィールドがすべてあり、
+</span><span id="__span-8-21"><a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>    # 家族歴が世帯員の疾患と一致
+</span></code></pre></div>
 <h4 id="level-3-エンドツーエンド--golden-ファイルテスト-フル">Level 3: エンドツーエンド / golden ファイルテスト (フル<a class="headerlink" href="#level-3-エンドツーエンド--golden-ファイルテスト-フル" title="Permanent link">&para;</a></h4>
 <p>シミュレーション、遅い)</p>
 <p>固定 seed で完全シミュレーションを実行、保存された「golden」値
@@ -5462,11 +5498,23 @@ CRP が Day 0-2 上昇、ピーク、14 日にわたって減少を検証。</p>
 構造値 (在院日数、検査・バイタル・オーダー数、状態推移) を同ファイルの
 <code>GOLDEN</code> 辞書と比較。任意の構造変化 =
 テスト失敗 → 調査: 意図的か回帰か?</p>
+<div class="highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>tests/e2e/
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>  test_alpha_golden.py
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    # seed=42 → 強制した肺炎患者 1 人 (alpha シナリオ) →
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    # 構造値 (在院日数、検査・バイタル・オーダー数、状態
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    # 推移) を同じファイルの GOLDEN 辞書と比較
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    # 構造の変化はすべてテスト失敗 → 意図した変更か回帰かを調べる
+</span></code></pre></div>
+<p>Golden ファイルの更新手順 (当初の計画):
+1. 新しいコードでシミュレーションを実行
+2. テストが失敗したら golden ファイルとの差分を取る
+3. 意図した変更なら golden ファイルを更新し、理由を書いてコミット
+4. 意図しない変更なら回帰を直す</p>
 <h4 id="テスト実行戦略">テスト実行戦略<a class="headerlink" href="#テスト実行戦略" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>make test-unit          # &lt; 30 秒。各コミットで実行。
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>make test-integration   # &lt; 5 分。各 PR で実行。
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>make test-e2e           # &lt; 30 分。main へのマージで実行。
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>make test-all           # 全て。
+<div class="highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>make test-unit          # &lt; 30 秒。各コミットで実行。
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>make test-integration   # &lt; 5 分。各 PR で実行。
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>make test-e2e           # &lt; 30 分。main へのマージで実行。
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>make test-all           # 全て。
 </span></code></pre></div>
 <hr />
 <h3 id="実装規約">実装規約<a class="headerlink" href="#実装規約" title="Permanent link">&para;</a></h3>
@@ -5475,30 +5523,30 @@ CRP が Day 0-2 上昇、ピーク、14 日にわたって減少を検証。</p>
 <h4 id="yaml-設定検証">YAML 設定検証<a class="headerlink" href="#yaml-設定検証" title="Permanent link">&para;</a></h4>
 <p>全 YAML config はロード時に検証される必要がある。型検証と
 ドキュメント化の両方に <strong>Pydantic</strong> を使用:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># 例: 疾患プロトコル検証</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">field_validator</span>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">IncidenceConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    <span class="n">base_rate_per_100k_per_year</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span>  <span class="c1"># age_band → {M: rate, F: rate}</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    <span class="n">risk_multipliers</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">RiskMultiplier</span><span class="p">]</span>
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    <span class="n">seasonal_curve</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span>  <span class="c1"># month (1-12) → multiplier</span>
-</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"seasonal_curve"</span><span class="p">)</span>
-</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">validate_months</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
-</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>        <span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">13</span><span class="p">)),</span> <span class="s2">"Must have all 12 months"</span>
-</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>        <span class="k">return</span> <span class="n">v</span>
-</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
-</span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="k">class</span><span class="w"> </span><span class="nc">DiseaseProtocol</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-</span><span id="__span-8-15"><a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>    <span class="n">disease_id</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="__span-8-16"><a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>    <span class="n">display_name</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span>
-</span><span id="__span-8-17"><a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>    <span class="n">icd_codes</span><span class="p">:</span> <span class="n">ICDConfig</span>
-</span><span id="__span-8-18"><a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>    <span class="n">incidence</span><span class="p">:</span> <span class="n">IncidenceConfig</span>
-</span><span id="__span-8-19"><a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>    <span class="n">severity</span><span class="p">:</span> <span class="n">SeverityConfig</span>
-</span><span id="__span-8-20"><a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>    <span class="c1"># ... etc</span>
-</span><span id="__span-8-21"><a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>
-</span><span id="__span-8-22"><a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="c1"># ロード時:</span>
-</span><span id="__span-8-23"><a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="n">protocol</span> <span class="o">=</span> <span class="n">DiseaseProtocol</span><span class="p">(</span><span class="o">**</span><span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">"bacterial_pneumonia.yaml"</span><span class="p">)))</span>
-</span><span id="__span-8-24"><a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="c1"># → スキーマ違反時に明確なメッセージで即エラー</span>
+<div class="highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># 例: 疾患プロトコル検証</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">field_validator</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">IncidenceConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>    <span class="n">base_rate_per_100k_per_year</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span>  <span class="c1"># age_band → {M: rate, F: rate}</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>    <span class="n">risk_multipliers</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">RiskMultiplier</span><span class="p">]</span>
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>    <span class="n">seasonal_curve</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span>  <span class="c1"># month (1-12) → multiplier</span>
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"seasonal_curve"</span><span class="p">)</span>
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">validate_months</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
+</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>        <span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">13</span><span class="p">)),</span> <span class="s2">"Must have all 12 months"</span>
+</span><span id="__span-11-12"><a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>        <span class="k">return</span> <span class="n">v</span>
+</span><span id="__span-11-13"><a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>
+</span><span id="__span-11-14"><a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="k">class</span><span class="w"> </span><span class="nc">DiseaseProtocol</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</span><span id="__span-11-15"><a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>    <span class="n">disease_id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-11-16"><a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>    <span class="n">display_name</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span>
+</span><span id="__span-11-17"><a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>    <span class="n">icd_codes</span><span class="p">:</span> <span class="n">ICDConfig</span>
+</span><span id="__span-11-18"><a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>    <span class="n">incidence</span><span class="p">:</span> <span class="n">IncidenceConfig</span>
+</span><span id="__span-11-19"><a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>    <span class="n">severity</span><span class="p">:</span> <span class="n">SeverityConfig</span>
+</span><span id="__span-11-20"><a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>    <span class="c1"># ... etc</span>
+</span><span id="__span-11-21"><a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>
+</span><span id="__span-11-22"><a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a><span class="c1"># ロード時:</span>
+</span><span id="__span-11-23"><a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a><span class="n">protocol</span> <span class="o">=</span> <span class="n">DiseaseProtocol</span><span class="p">(</span><span class="o">**</span><span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">"bacterial_pneumonia.yaml"</span><span class="p">)))</span>
+</span><span id="__span-11-24"><a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a><span class="c1"># → スキーマ違反時に明確なメッセージで即エラー</span>
 </span></code></pre></div>
 <p>利点:
 - 無効な YAML はロード時に即失敗、実行時に silent には失敗しない
@@ -5510,34 +5558,34 @@ CRP が Day 0-2 上昇、ピーク、14 日にわたって減少を検証。</p>
 <h4 id="設定プリセット--override">設定プリセット + override<a class="headerlink" href="#設定プリセット--override" title="Permanent link">&para;</a></h4>
 <p>ユーザは単一プリセットから開始し specific 値を override 可能で
 あるべき:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">SimulatorConfig</span><span class="p">:</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="nd">@classmethod</span>
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">preset</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SimulatorConfig"</span><span class="p">:</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">        </span><span class="sd">"""名前付きプリセット設定をロード。"""</span>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>        <span class="n">presets</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>            <span class="s2">"japan_medium"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="s2">"JP"</span><span class="p">,</span> <span class="s2">"hospital_scale"</span><span class="p">:</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"catchment_population"</span><span class="p">:</span> <span class="mi">100_000</span><span class="p">},</span>
-</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>            <span class="s2">"japan_small"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="s2">"JP"</span><span class="p">,</span> <span class="s2">"hospital_scale"</span><span class="p">:</span> <span class="s2">"small"</span><span class="p">,</span> <span class="s2">"catchment_population"</span><span class="p">:</span> <span class="mi">20_000</span><span class="p">},</span>
-</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>            <span class="s2">"japan_large"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="s2">"JP"</span><span class="p">,</span> <span class="s2">"hospital_scale"</span><span class="p">:</span> <span class="s2">"large"</span><span class="p">,</span> <span class="s2">"catchment_population"</span><span class="p">:</span> <span class="mi">300_000</span><span class="p">},</span>
-</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>            <span class="s2">"us_medium"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="s2">"US"</span><span class="p">,</span> <span class="s2">"hospital_scale"</span><span class="p">:</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"catchment_population"</span><span class="p">:</span> <span class="mi">100_000</span><span class="p">},</span>
-</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>            <span class="c1"># ... etc</span>
-</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>        <span class="p">}</span>
-</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="o">**</span><span class="n">presets</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
-</span><span id="__span-9-13"><a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>
-</span><span id="__span-9-14"><a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">override</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">overrides</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SimulatorConfig"</span><span class="p">:</span>
-</span><span id="__span-9-15"><a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="w">        </span><span class="sd">"""dot 記法 override を適用: {"facility.bed_count": 250, "population.size": 80000}"""</span>
-</span><span id="__span-9-16"><a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">overrides</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span id="__span-9-17"><a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>            <span class="n">set_nested</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
-</span><span id="__span-9-18"><a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>        <span class="k">return</span> <span class="bp">self</span>
-</span><span id="__span-9-19"><a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>
-</span><span id="__span-9-20"><a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a><span class="c1"># 使用:</span>
-</span><span id="__span-9-21"><a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="n">config</span> <span class="o">=</span> <span class="n">SimulatorConfig</span><span class="o">.</span><span class="n">preset</span><span class="p">(</span><span class="s2">"japan_medium"</span><span class="p">)</span>
-</span><span id="__span-9-22"><a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a><span class="n">config</span><span class="o">.</span><span class="n">override</span><span class="p">({</span>
-</span><span id="__span-9-23"><a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>    <span class="s2">"time_range"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"2024-04-01"</span><span class="p">,</span> <span class="s2">"2025-03-31"</span><span class="p">),</span>
-</span><span id="__span-9-24"><a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>    <span class="s2">"random_seed"</span><span class="p">:</span> <span class="mi">42</span><span class="p">,</span>
-</span><span id="__span-9-25"><a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>    <span class="s2">"disease_modules"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"bacterial_pneumonia"</span><span class="p">],</span>
-</span><span id="__span-9-26"><a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>    <span class="s2">"llm.mode"</span><span class="p">:</span> <span class="s2">"template"</span><span class="p">,</span>  <span class="c1"># この実行では LLM なし</span>
-</span><span id="__span-9-27"><a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a><span class="p">})</span>
-</span><span id="__span-9-28"><a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a><span class="n">sim</span> <span class="o">=</span> <span class="n">Simulator</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">SimulatorConfig</span><span class="p">:</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>    <span class="nd">@classmethod</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">preset</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SimulatorConfig"</span><span class="p">:</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">        </span><span class="sd">"""名前付きプリセット設定をロード。"""</span>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>        <span class="n">presets</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>            <span class="s2">"japan_medium"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="s2">"JP"</span><span class="p">,</span> <span class="s2">"hospital_scale"</span><span class="p">:</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"catchment_population"</span><span class="p">:</span> <span class="mi">100_000</span><span class="p">},</span>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>            <span class="s2">"japan_small"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="s2">"JP"</span><span class="p">,</span> <span class="s2">"hospital_scale"</span><span class="p">:</span> <span class="s2">"small"</span><span class="p">,</span> <span class="s2">"catchment_population"</span><span class="p">:</span> <span class="mi">20_000</span><span class="p">},</span>
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>            <span class="s2">"japan_large"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="s2">"JP"</span><span class="p">,</span> <span class="s2">"hospital_scale"</span><span class="p">:</span> <span class="s2">"large"</span><span class="p">,</span> <span class="s2">"catchment_population"</span><span class="p">:</span> <span class="mi">300_000</span><span class="p">},</span>
+</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>            <span class="s2">"us_medium"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"country"</span><span class="p">:</span> <span class="s2">"US"</span><span class="p">,</span> <span class="s2">"hospital_scale"</span><span class="p">:</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"catchment_population"</span><span class="p">:</span> <span class="mi">100_000</span><span class="p">},</span>
+</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>            <span class="c1"># ... etc</span>
+</span><span id="__span-12-11"><a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>        <span class="p">}</span>
+</span><span id="__span-12-12"><a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="o">**</span><span class="n">presets</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
+</span><span id="__span-12-13"><a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>
+</span><span id="__span-12-14"><a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">override</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">overrides</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SimulatorConfig"</span><span class="p">:</span>
+</span><span id="__span-12-15"><a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="w">        </span><span class="sd">"""dot 記法 override を適用: {"facility.bed_count": 250, "population.size": 80000}"""</span>
+</span><span id="__span-12-16"><a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">overrides</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span id="__span-12-17"><a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>            <span class="n">set_nested</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+</span><span id="__span-12-18"><a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>        <span class="k">return</span> <span class="bp">self</span>
+</span><span id="__span-12-19"><a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>
+</span><span id="__span-12-20"><a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a><span class="c1"># 使用:</span>
+</span><span id="__span-12-21"><a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a><span class="n">config</span> <span class="o">=</span> <span class="n">SimulatorConfig</span><span class="o">.</span><span class="n">preset</span><span class="p">(</span><span class="s2">"japan_medium"</span><span class="p">)</span>
+</span><span id="__span-12-22"><a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a><span class="n">config</span><span class="o">.</span><span class="n">override</span><span class="p">({</span>
+</span><span id="__span-12-23"><a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a>    <span class="s2">"time_range"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"2024-04-01"</span><span class="p">,</span> <span class="s2">"2025-03-31"</span><span class="p">),</span>
+</span><span id="__span-12-24"><a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a>    <span class="s2">"random_seed"</span><span class="p">:</span> <span class="mi">42</span><span class="p">,</span>
+</span><span id="__span-12-25"><a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a>    <span class="s2">"disease_modules"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"bacterial_pneumonia"</span><span class="p">],</span>
+</span><span id="__span-12-26"><a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a>    <span class="s2">"llm.mode"</span><span class="p">:</span> <span class="s2">"template"</span><span class="p">,</span>  <span class="c1"># この実行では LLM なし</span>
+</span><span id="__span-12-27"><a id="__codelineno-12-27" name="__codelineno-12-27" href="#__codelineno-12-27"></a><span class="p">})</span>
+</span><span id="__span-12-28"><a id="__codelineno-12-28" name="__codelineno-12-28" href="#__codelineno-12-28"></a><span class="n">sim</span> <span class="o">=</span> <span class="n">Simulator</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
 </span></code></pre></div>
 <h4 id="llm-の並行実行">LLM の並行実行<a class="headerlink" href="#llm-の並行実行" title="Permanent link">&para;</a></h4>
 <p>LLM 呼び出しは支配的ボトルネック (~500ms–5s 各)。実際の設計は同期で、<code>clinosim narrate --concurrency N</code> が N 個のワーカースレッドを動かし、それぞれがブロッキングの provider 呼び出しを行う。これにより vLLM のようなバッチ処理バックエンドが N 件を同時に処理できる。既定値は 1 (逐次)。async の provider インターフェースはなく、AD-23 として記録した患者レベルの <code>asyncio</code> 設計は実装されていない。</p>
@@ -5546,15 +5594,15 @@ CRP が Day 0-2 上昇、ピーク、14 日にわたって減少を検証。</p>
 <p>CIF 内部データは <strong>language-neutral</strong> (コード、数値 ID、標準化
 enum)。国 / 言語固有レンダリングは定義された境界で発生する。</p>
 <h4 id="4-つの-i18n-層">4 つの i18n 層<a class="headerlink" href="#4-つの-i18n-層" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Layer 1: 人物名          -- 集団 / スタッフ作成時に生成 → CIF に保存
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>Layer 2: 臨床用語        -- 出力アダプタ時にマップ (code_mapping YAML)
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>Layer 3: 単位とフォーマット -- 出力アダプタ時に適用 (国別フォーマット規則)
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>Layer 4: Narrative テキスト -- llm_service により Stage 2 で生成 (対象言語)
+<div class="highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Layer 1: 人物名          -- 集団 / スタッフ作成時に生成 → CIF に保存
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Layer 2: 臨床用語        -- 出力アダプタ時にマップ (code_mapping YAML)
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Layer 3: 単位とフォーマット -- 出力アダプタ時に適用 (国別フォーマット規則)
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Layer 4: Narrative テキスト -- llm_service により Stage 2 で生成 (対象言語)
 </span></code></pre></div>
 <h4 id="layer-1-人物名-populationstaff">Layer 1: 人物名 (population、staff)<a class="headerlink" href="#layer-1-人物名-populationstaff" title="Permanent link">&para;</a></h4>
 <p>名前はアイデンティティの一部 — 作成時に一度生成、CIF に保存。</p>
-<div class="highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>clinosim/locale/jp/names.yaml   # 姓 (重み付き)、名 (男女別、世代相応)
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>clinosim/locale/us/names.yaml   # 姓 (国勢調査)、名 (男女別、年代相応)
+<div class="highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>clinosim/locale/jp/names.yaml   # 姓 (重み付き)、名 (男女別、世代相応)
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>clinosim/locale/us/names.yaml   # 姓 (国勢調査)、名 (男女別、年代相応)
 </span></code></pre></div>
 <p>集団とスタッフの名前サンプリングは同じ locale yaml から引く
 (<code>modules/*/names/</code> のような別ディレクトリは無い — データは
@@ -5593,17 +5641,28 @@ enum)。国 / 言語固有レンダリングは定義された境界で発生す
 - JP: 全メンバーが姓を共有 (旧姓を保持する既婚女性は ~5% を除く)
 - US: 子供は父の姓を取る (通常); 既婚カップルは異なりうる</p>
 <p>CIF 内データ型:
-<div class="highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nd">@dataclass</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">PersonName</span><span class="p">:</span>
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>    <span class="n">family_name</span><span class="p">:</span> <span class="nb">str</span>          <span class="c1"># "田中" / "Smith"</span>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>    <span class="n">given_name</span><span class="p">:</span> <span class="nb">str</span>           <span class="c1"># "太郎" / "John"</span>
-</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>    <span class="n">display_name</span><span class="p">:</span> <span class="nb">str</span>         <span class="c1"># "田中 太郎" / "John Smith" (国フォーマット)</span>
-</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>    <span class="n">name_script</span><span class="p">:</span> <span class="nb">str</span>          <span class="c1"># "ja" / "en" (名前が書かれる script)</span>
-</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>    <span class="n">phonetic</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>      <span class="c1"># "タナカ タロウ" (JP: カタカナ; US: None)</span>
+<div class="highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nd">@dataclass</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">PersonName</span><span class="p">:</span>
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    <span class="n">family_name</span><span class="p">:</span> <span class="nb">str</span>          <span class="c1"># "田中" / "Smith"</span>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    <span class="n">given_name</span><span class="p">:</span> <span class="nb">str</span>           <span class="c1"># "太郎" / "John"</span>
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>    <span class="n">display_name</span><span class="p">:</span> <span class="nb">str</span>         <span class="c1"># "田中 太郎" / "John Smith" (国フォーマット)</span>
+</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>    <span class="n">name_script</span><span class="p">:</span> <span class="nb">str</span>          <span class="c1"># "ja" / "en" (名前が書かれる script)</span>
+</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>    <span class="n">phonetic</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>      <span class="c1"># "タナカ タロウ" (JP: カタカナ; US: None)</span>
 </span></code></pre></div></p>
 <h4 id="layer-2-臨床用語翻訳-outputcode_mapping">Layer 2: 臨床用語翻訳 (output/code_mapping)<a class="headerlink" href="#layer-2-臨床用語翻訳-outputcode_mapping" title="Permanent link">&para;</a></h4>
 <p>全内部コードは標準システム (ICD-10、LOINC/JLAC10、RxNorm/YJ) を
 使用。表示名は権威ソースから出力時にマップされる。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>modules/output/code_mapping/
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>  mappings/
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>    diagnosis_icd10_ja.yaml     # ICD-10 → 日本語表示名 (厚労省標準病名マスター)
+</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>    diagnosis_icd10cm_en.yaml   # ICD-10-CM → 英語表示名 (CMS)
+</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>    lab_jlac10_ja.yaml          # JLAC10 → 日本語検査名 (日本臨床検査標準協議会)
+</span><span id="__span-16-6"><a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>    lab_loinc_en.yaml           # LOINC → 英語検査名 (Regenstrief)
+</span><span id="__span-16-7"><a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>    drug_yj_ja.yaml             # YJ コード → 日本語薬剤名 (医薬品マスター)
+</span><span id="__span-16-8"><a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>    drug_rxnorm_en.yaml         # RxNorm → 英語薬剤名 (NLM)
+</span><span id="__span-16-9"><a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>    procedure_kcode_ja.yaml     # K コード → 日本語手技名 (診療報酬点数表)
+</span><span id="__span-16-10"><a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>    procedure_cpt_en.yaml       # CPT → 英語手技名 (AMA)
+</span></code></pre></div>
 <p>(現在の配置: 表示名は locale 非依存の <code>clinosim/codes/data/&lt;system&gt;.yaml</code>
 (コード体系ごとに 1 ファイル、<code>en</code> 必須・<code>ja</code> 任意) にあり、
 <code>clinosim.codes.lookup</code> で解決する。内部名 → コードの対応は
@@ -5731,26 +5790,26 @@ enum)。国 / 言語固有レンダリングは定義された境界で発生す
 を持って到着する。診断は臨床プロセスの <strong>出力</strong> であり、入力では
 ない。</p>
 <p>clinosim はこの forward プロセスをシミュレート:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Ground truth          臨床プロセス          EHR レコード
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>(hidden、CIF 内)      (シミュレート)         (出力)
-</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>原因:                 呈示:                 入院 Dx:
-</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>  既知疾患       --&gt;    症状 / 徴候      --&gt;    "Pneumonia" (J18.9)
-</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>  混合原因       --&gt;    重複症状          --&gt;    "Pneumonia" (誤りかも)
-</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>  未知原因       --&gt;    非特異的症状       --&gt;    "Fever, unspecified"
-</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>                            |
-</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>                        Workup:
-</span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>                          labs、imaging
-</span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>                            |
-</span><span id="__span-13-12"><a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>                        Differential:
-</span><span id="__span-13-13"><a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>                          結果で更新
-</span><span id="__span-13-14"><a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>                            |
-</span><span id="__span-13-15"><a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>                        Working Dx:            Progress notes:
-</span><span id="__span-13-16"><a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>                          変わりうる           "Pneumonia suspected"
-</span><span id="__span-13-17"><a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>                            |
-</span><span id="__span-13-18"><a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>                        Final Dx:              Discharge Dx:
-</span><span id="__span-13-19"><a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>                          ground truth と      "Pneumonia due to S. pneumoniae"
-</span><span id="__span-13-20"><a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>                          異なりうる           (または 10% で "Fever, unresolved")
+<div class="highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Ground truth          臨床プロセス          EHR レコード
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>(hidden、CIF 内)      (シミュレート)         (出力)
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>原因:                 呈示:                 入院 Dx:
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>  既知疾患       --&gt;    症状 / 徴候      --&gt;    "Pneumonia" (J18.9)
+</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>  混合原因       --&gt;    重複症状          --&gt;    "Pneumonia" (誤りかも)
+</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>  未知原因       --&gt;    非特異的症状       --&gt;    "Fever, unspecified"
+</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>                            |
+</span><span id="__span-17-9"><a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>                        Workup:
+</span><span id="__span-17-10"><a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>                          labs、imaging
+</span><span id="__span-17-11"><a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>                            |
+</span><span id="__span-17-12"><a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>                        Differential:
+</span><span id="__span-17-13"><a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>                          結果で更新
+</span><span id="__span-17-14"><a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>                            |
+</span><span id="__span-17-15"><a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>                        Working Dx:            Progress notes:
+</span><span id="__span-17-16"><a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>                          変わりうる           "Pneumonia suspected"
+</span><span id="__span-17-17"><a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>                            |
+</span><span id="__span-17-18"><a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>                        Final Dx:              Discharge Dx:
+</span><span id="__span-17-19"><a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a>                          ground truth と      "Pneumonia due to S. pneumoniae"
+</span><span id="__span-17-20"><a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a>                          異なりうる           (または 10% で "Fever, unresolved")
 </span></code></pre></div>
 <h4 id="3-つの-condition-生成器タイプ">3 つの condition 生成器タイプ<a class="headerlink" href="#3-つの-condition-生成器タイプ" title="Permanent link">&para;</a></h4>
 <p><strong>Type 1: 既知原因 condition</strong>
@@ -5784,31 +5843,31 @@ specific 疾患が状態変化を駆動。これは現行モデル。
 - 最終 dx: "R50.9 Fever, unspecified" (~10% のケースで退院時
   未解決)</p>
 <h4 id="ground-truth-vs-臨床診断">Ground truth vs 臨床診断<a class="headerlink" href="#ground-truth-vs-臨床診断" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nd">@dataclass</span>
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">ConditionEvent</span><span class="p">:</span>
-</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">    </span><span class="sd">"""患者に実際に起こること (hidden ground truth)。"""</span>
-</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>    <span class="n">condition_id</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>    <span class="n">condition_type</span><span class="p">:</span> <span class="nb">str</span>           <span class="c1"># "known_disease" | "mixed" | "unknown"</span>
-</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>    <span class="c1"># known_disease 用:</span>
-</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>    <span class="n">ground_truth_diseases</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>  <span class="c1"># ["bacterial_pneumonia"] or ["bacterial_pneumonia", "heart_failure_exacerbation"]</span>
-</span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
-</span><span id="__span-14-10"><a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>    <span class="c1"># unknown 用:</span>
-</span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>    <span class="n">symptom_pattern</span><span class="p">:</span> <span class="nb">str</span>          <span class="c1"># "fever_unknown" | "weight_loss" | "malaise"</span>
-</span><span id="__span-14-12"><a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
-</span><span id="__span-14-13"><a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>    <span class="c1"># 状態影響はタイプに関わらず適用される</span>
-</span><span id="__span-14-14"><a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>    <span class="n">state_impacts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span>   <span class="c1"># 全原因からの combined impact</span>
-</span><span id="__span-14-15"><a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>
-</span><span id="__span-14-16"><a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="nd">@dataclass</span>
-</span><span id="__span-14-17"><a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="k">class</span><span class="w"> </span><span class="nc">ClinicalDiagnosis</span><span class="p">:</span>
-</span><span id="__span-14-18"><a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="w">    </span><span class="sd">"""病院が結論すること (ground truth と異なりうる)。"""</span>
-</span><span id="__span-14-19"><a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>    <span class="n">admission_diagnosis</span><span class="p">:</span> <span class="nb">str</span>      <span class="c1"># 入院時 ICD コード (しばしば漠然)</span>
-</span><span id="__span-14-20"><a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>    <span class="n">working_diagnoses</span><span class="p">:</span> <span class="nb">list</span>       <span class="c1"># 滞在中に発展</span>
-</span><span id="__span-14-21"><a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>    <span class="n">discharge_diagnosis</span><span class="p">:</span> <span class="nb">str</span>      <span class="c1"># 退院時 ICD コード (依然漠然かも)</span>
-</span><span id="__span-14-22"><a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>
-</span><span id="__span-14-23"><a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a>    <span class="n">diagnosis_correct</span><span class="p">:</span> <span class="nb">bool</span>       <span class="c1"># 退院 dx が ground truth と一致するか? (CIF hidden field)</span>
-</span><span id="__span-14-24"><a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a>    <span class="n">missed_diagnoses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>   <span class="c1"># 識別されなかった ground truth 疾患</span>
-</span><span id="__span-14-25"><a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a>    <span class="n">overcalled_diagnoses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>  <span class="c1"># 診断されたが実際は存在しない</span>
+<div class="highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="nd">@dataclass</span>
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="k">class</span><span class="w"> </span><span class="nc">ConditionEvent</span><span class="p">:</span>
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">    </span><span class="sd">"""患者に実際に起こること (hidden ground truth)。"""</span>
+</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>    <span class="n">condition_id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>    <span class="n">condition_type</span><span class="p">:</span> <span class="nb">str</span>           <span class="c1"># "known_disease" | "mixed" | "unknown"</span>
+</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
+</span><span id="__span-18-7"><a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>    <span class="c1"># known_disease 用:</span>
+</span><span id="__span-18-8"><a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>    <span class="n">ground_truth_diseases</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>  <span class="c1"># ["bacterial_pneumonia"] or ["bacterial_pneumonia", "heart_failure_exacerbation"]</span>
+</span><span id="__span-18-9"><a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
+</span><span id="__span-18-10"><a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>    <span class="c1"># unknown 用:</span>
+</span><span id="__span-18-11"><a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>    <span class="n">symptom_pattern</span><span class="p">:</span> <span class="nb">str</span>          <span class="c1"># "fever_unknown" | "weight_loss" | "malaise"</span>
+</span><span id="__span-18-12"><a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>
+</span><span id="__span-18-13"><a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>    <span class="c1"># 状態影響はタイプに関わらず適用される</span>
+</span><span id="__span-18-14"><a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>    <span class="n">state_impacts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span>   <span class="c1"># 全原因からの combined impact</span>
+</span><span id="__span-18-15"><a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>
+</span><span id="__span-18-16"><a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a><span class="nd">@dataclass</span>
+</span><span id="__span-18-17"><a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a><span class="k">class</span><span class="w"> </span><span class="nc">ClinicalDiagnosis</span><span class="p">:</span>
+</span><span id="__span-18-18"><a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a><span class="w">    </span><span class="sd">"""病院が結論すること (ground truth と異なりうる)。"""</span>
+</span><span id="__span-18-19"><a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a>    <span class="n">admission_diagnosis</span><span class="p">:</span> <span class="nb">str</span>      <span class="c1"># 入院時 ICD コード (しばしば漠然)</span>
+</span><span id="__span-18-20"><a id="__codelineno-18-20" name="__codelineno-18-20" href="#__codelineno-18-20"></a>    <span class="n">working_diagnoses</span><span class="p">:</span> <span class="nb">list</span>       <span class="c1"># 滞在中に発展</span>
+</span><span id="__span-18-21"><a id="__codelineno-18-21" name="__codelineno-18-21" href="#__codelineno-18-21"></a>    <span class="n">discharge_diagnosis</span><span class="p">:</span> <span class="nb">str</span>      <span class="c1"># 退院時 ICD コード (依然漠然かも)</span>
+</span><span id="__span-18-22"><a id="__codelineno-18-22" name="__codelineno-18-22" href="#__codelineno-18-22"></a>
+</span><span id="__span-18-23"><a id="__codelineno-18-23" name="__codelineno-18-23" href="#__codelineno-18-23"></a>    <span class="n">diagnosis_correct</span><span class="p">:</span> <span class="nb">bool</span>       <span class="c1"># 退院 dx が ground truth と一致するか? (CIF hidden field)</span>
+</span><span id="__span-18-24"><a id="__codelineno-18-24" name="__codelineno-18-24" href="#__codelineno-18-24"></a>    <span class="n">missed_diagnoses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>   <span class="c1"># 識別されなかった ground truth 疾患</span>
+</span><span id="__span-18-25"><a id="__codelineno-18-25" name="__codelineno-18-25" href="#__codelineno-18-25"></a>    <span class="n">overcalled_diagnoses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>  <span class="c1"># 診断されたが実際は存在しない</span>
 </span></code></pre></div>
 <h4 id="診断精度パラメータ">診断精度パラメータ<a class="headerlink" href="#診断精度パラメータ" title="Permanent link">&para;</a></h4>
 <p>実世界診断精度は変動する。clinosim はこれを tunable パラメータとして
@@ -5925,8 +5984,8 @@ Mode 1 のスーパーセット。</p>
 <p>clinosim は患者を生成 <strong>しない</strong>。<strong>集団</strong> を生成し、人々に生活
 させ、病院訪問時に何が起こるかを観察する。これは他の合成データ
 生成器との根本的な違い。</p>
-<div class="highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>伝統的アプローチ:      患者 → 疾患 → 病院レコード    (逆向き)
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>clinosim アプローチ:   集団 → ライフイベント → 病院訪問 → レコード    (前向き、現実のように)
+<div class="highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>伝統的アプローチ:      患者 → 疾患 → 病院レコード    (逆向き)
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>clinosim アプローチ:   集団 → ライフイベント → 病院訪問 → レコード    (前向き、現実のように)
 </span></code></pre></div>
 <h3 id="2-層集団モデル">2 層集団モデル<a class="headerlink" href="#2-層集団モデル" title="Permanent link">&para;</a></h3>
 <p>各人を詳細にシミュレートするのは計算的に不可能。集団は 2 層
@@ -5945,15 +6004,15 @@ Mode 1 のスーパーセット。</p>
 - フル臨床シミュレーション: 生理、診断、治療、観察
 - 退院 + フォローアップ完了後、人は Layer 1 に戻る (履歴は保持)
 - 次の病院訪問で再アクティブ化 (全前データ intact で)</p>
-<div class="highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>集団レジストリ (Layer 1)
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>  │
-</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>  │ ← ライフイベントが受診行動を誘発
-</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>  ↓
-</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>アクティブ患者 (Layer 2) ──→ Encounter ──→ 臨床シミュレーション ──→ レコード
-</span><span id="__span-16-6"><a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>  │
-</span><span id="__span-16-7"><a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>  │ ← 退院 + フォローアップ完了
-</span><span id="__span-16-8"><a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>  ↓
-</span><span id="__span-16-9"><a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>集団レジストリ (Layer 1) [健康状態を更新]
+<div class="highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>集団レジストリ (Layer 1)
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>  │
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>  │ ← ライフイベントが受診行動を誘発
+</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>  ↓
+</span><span id="__span-20-5"><a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>アクティブ患者 (Layer 2) ──→ Encounter ──→ 臨床シミュレーション ──→ レコード
+</span><span id="__span-20-6"><a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>  │
+</span><span id="__span-20-7"><a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>  │ ← 退院 + フォローアップ完了
+</span><span id="__span-20-8"><a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>  ↓
+</span><span id="__span-20-9"><a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>集団レジストリ (Layer 1) [健康状態を更新]
 </span></code></pre></div>
 <h3 id="世帯ベース生成">世帯ベース生成<a class="headerlink" href="#世帯ベース生成" title="Permanent link">&para;</a></h3>
 <p>人は孤立した個人としてではなく <strong>世帯</strong> に属して生成される:</p>
@@ -5997,12 +6056,12 @@ Mode 1 のスーパーセット。</p>
 - 結果: 行動なし、self-care、外来訪問、ER 訪問、救急車呼び出し</p>
 <h3 id="紹介経路">紹介経路<a class="headerlink" href="#紹介経路" title="Permanent link">&para;</a></h3>
 <p>大半の病院患者は直接ではなく紹介経由で到着する:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>症状のある人
-</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>  ├── 軽度 → 地元クリニック / GP (かかりつけ医 / PCP)
-</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>  │     └── クリニックの capability を超える → 紹介状 → この病院
-</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>  ├── 中等度 → この病院外来 (紹介あり / なし)
-</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>  ├── 重度 → この病院 ER
-</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>  └── 緊急 → 救急車 → この病院 ER
+<div class="highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>症状のある人
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>  ├── 軽度 → 地元クリニック / GP (かかりつけ医 / PCP)
+</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>  │     └── クリニックの capability を超える → 紹介状 → この病院
+</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>  ├── 中等度 → この病院外来 (紹介あり / なし)
+</span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>  ├── 重度 → この病院 ER
+</span><span id="__span-21-6"><a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>  └── 緊急 → 救急車 → この病院 ER
 </span></code></pre></div>
 <p>紹介元クリニックは完全にはシミュレートされない — 以下として表現:
 - 基本情報付き紹介元 (クリニック名、紹介医)
@@ -6072,28 +6131,28 @@ Mode 1 のスーパーセット。</p>
 </tbody>
 </table>
 <h3 id="specmd-テンプレート">SPEC.md テンプレート<a class="headerlink" href="#specmd-テンプレート" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="gh"># Module Name</span>
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>
-</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="gu">## Purpose</span>
-</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>このモジュールが何をするか (1–2 文)。
-</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
-</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="gu">## Inputs</span>
-</span><span id="__span-18-7"><a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="k">-</span><span class="w"> </span>受け取るもの (データ型、ソースモジュール)
-</span><span id="__span-18-8"><a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>
-</span><span id="__span-18-9"><a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="gu">## Outputs</span>
-</span><span id="__span-18-10"><a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="k">-</span><span class="w"> </span>produce するもの (データ型、consumer モジュール)
-</span><span id="__span-18-11"><a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>
-</span><span id="__span-18-12"><a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="gu">## Dependencies</span>
-</span><span id="__span-18-13"><a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="k">-</span><span class="w"> </span>依存するモジュール
-</span><span id="__span-18-14"><a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>
-</span><span id="__span-18-15"><a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a><span class="gu">## Confirmed Specifications</span>
-</span><span id="__span-18-16"><a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>(確定した設計判断をここに追記)
-</span><span id="__span-18-17"><a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>
-</span><span id="__span-18-18"><a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a><span class="gu">## Open Questions</span>
-</span><span id="__span-18-19"><a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a>(モジュール固有の open question)
-</span><span id="__span-18-20"><a id="__codelineno-18-20" name="__codelineno-18-20" href="#__codelineno-18-20"></a>
-</span><span id="__span-18-21"><a id="__codelineno-18-21" name="__codelineno-18-21" href="#__codelineno-18-21"></a><span class="gu">## Design Notes</span>
-</span><span id="__span-18-22"><a id="__codelineno-18-22" name="__codelineno-18-22" href="#__codelineno-18-22"></a>(議論中のアイデアとオプション)
+<div class="highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="gh"># Module Name</span>
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>
+</span><span id="__span-22-3"><a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="gu">## Purpose</span>
+</span><span id="__span-22-4"><a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>このモジュールが何をするか (1–2 文)。
+</span><span id="__span-22-5"><a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>
+</span><span id="__span-22-6"><a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="gu">## Inputs</span>
+</span><span id="__span-22-7"><a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="k">-</span><span class="w"> </span>受け取るもの (データ型、ソースモジュール)
+</span><span id="__span-22-8"><a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>
+</span><span id="__span-22-9"><a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a><span class="gu">## Outputs</span>
+</span><span id="__span-22-10"><a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a><span class="k">-</span><span class="w"> </span>produce するもの (データ型、consumer モジュール)
+</span><span id="__span-22-11"><a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a>
+</span><span id="__span-22-12"><a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a><span class="gu">## Dependencies</span>
+</span><span id="__span-22-13"><a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a><span class="k">-</span><span class="w"> </span>依存するモジュール
+</span><span id="__span-22-14"><a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a>
+</span><span id="__span-22-15"><a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a><span class="gu">## Confirmed Specifications</span>
+</span><span id="__span-22-16"><a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a>(確定した設計判断をここに追記)
+</span><span id="__span-22-17"><a id="__codelineno-22-17" name="__codelineno-22-17" href="#__codelineno-22-17"></a>
+</span><span id="__span-22-18"><a id="__codelineno-22-18" name="__codelineno-22-18" href="#__codelineno-22-18"></a><span class="gu">## Open Questions</span>
+</span><span id="__span-22-19"><a id="__codelineno-22-19" name="__codelineno-22-19" href="#__codelineno-22-19"></a>(モジュール固有の open question)
+</span><span id="__span-22-20"><a id="__codelineno-22-20" name="__codelineno-22-20" href="#__codelineno-22-20"></a>
+</span><span id="__span-22-21"><a id="__codelineno-22-21" name="__codelineno-22-21" href="#__codelineno-22-21"></a><span class="gu">## Design Notes</span>
+</span><span id="__span-22-22"><a id="__codelineno-22-22" name="__codelineno-22-22" href="#__codelineno-22-22"></a>(議論中のアイデアとオプション)
 </span></code></pre></div>
 <hr />
 <h2 id="7-モジュール間-interface-規約">7. モジュール間 Interface 規約<a class="headerlink" href="#7-モジュール間-interface-規約" title="Permanent link">&para;</a></h2>
@@ -6113,44 +6172,44 @@ clinical_course → observation → validator</code>。<code>diagnosis</code> /
 Layer 2 → Layer 1 (更新履歴付き)。NO なら人は Layer 1 に留まる
 (病院データ生成なし)。Mode 2 では: ベッド競合、OR
 スケジューリング、スタッフワークロード、キュー追加。</p>
-<div class="highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>┌─── World Setup (一度) ───────────────────────────────────┐
-</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>│                                                          │
-</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>│  healthcare_system ──→ facility ──→ staff (roster)       │
-</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>│          │                                               │
-</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>│          └──→ population (catchment area 生成)           │
-</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>│                  │                                       │
-</span><span id="__span-19-7"><a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>│                  ├── households                          │
-</span><span id="__span-19-8"><a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>│                  └── person registry (Layer 1)           │
-</span><span id="__span-19-9"><a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>└──────────────────────────────────────────────────────────┘
-</span><span id="__span-19-10"><a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>
-</span><span id="__span-19-11"><a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>┌─── Time シミュレーション (連続) ────────────────────────────────────────┐
-</span><span id="__span-19-12"><a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>│                                                                          │
-</span><span id="__span-19-13"><a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>│  population ──→ ライフイベント (疾患発症、事故、加齢、…)                │
-</span><span id="__span-19-14"><a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>│       │              │                                                   │
-</span><span id="__span-19-15"><a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>│       │         受診決定                                                 │
-</span><span id="__span-19-16"><a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>│       │              │                                                   │
-</span><span id="__span-19-17"><a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>│       │         ┌────┴─── YES: 病院訪問 ────────┐                       │
-</span><span id="__span-19-18"><a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a>│       │         │                                 │                      │
-</span><span id="__span-19-19"><a id="__codelineno-19-19" name="__codelineno-19-19" href="#__codelineno-19-19"></a>│       │    patient (Layer 1 → Layer 2 アクティブ化) │                    │
-</span><span id="__span-19-20"><a id="__codelineno-19-20" name="__codelineno-19-20" href="#__codelineno-19-20"></a>│       │         │                                 │                      │
-</span><span id="__span-19-21"><a id="__codelineno-19-21" name="__codelineno-19-21" href="#__codelineno-19-21"></a>│       │    encounter ──→ clinical_course ──→ observation ──→ validator   │
-</span><span id="__span-19-22"><a id="__codelineno-19-22" name="__codelineno-19-22" href="#__codelineno-19-22"></a>│       │         │              ↑                  ↑              │       │
-</span><span id="__span-19-23"><a id="__codelineno-19-23" name="__codelineno-19-23" href="#__codelineno-19-23"></a>│       │      order ←─── diagnosis            treatment          │       │
-</span><span id="__span-19-24"><a id="__codelineno-19-24" name="__codelineno-19-24" href="#__codelineno-19-24"></a>│       │         │              │                  │              │       │
-</span><span id="__span-19-25"><a id="__codelineno-19-25" name="__codelineno-19-25" href="#__codelineno-19-25"></a>│       │      procedure     nursing               │              │       │
-</span><span id="__span-19-26"><a id="__codelineno-19-26" name="__codelineno-19-26" href="#__codelineno-19-26"></a>│       │         │              │                  │              │       │
-</span><span id="__span-19-27"><a id="__codelineno-19-27" name="__codelineno-19-27" href="#__codelineno-19-27"></a>│       │         └── staff (イベントごとに割当) ───┘              │       │
-</span><span id="__span-19-28"><a id="__codelineno-19-28" name="__codelineno-19-28" href="#__codelineno-19-28"></a>│       │                                                          │       │
-</span><span id="__span-19-29"><a id="__codelineno-19-29" name="__codelineno-19-29" href="#__codelineno-19-29"></a>│       │    disease (プロトコル) ──────────────────────────────────┘       │
-</span><span id="__span-19-30"><a id="__codelineno-19-30" name="__codelineno-19-30" href="#__codelineno-19-30"></a>│       │                                                                  │
-</span><span id="__span-19-31"><a id="__codelineno-19-31" name="__codelineno-19-31" href="#__codelineno-19-31"></a>│       │    ──→ output (FHIR / CSV)                                      │
-</span><span id="__span-19-32"><a id="__codelineno-19-32" name="__codelineno-19-32" href="#__codelineno-19-32"></a>│       │                                                                  │
-</span><span id="__span-19-33"><a id="__codelineno-19-33" name="__codelineno-19-33" href="#__codelineno-19-33"></a>│       │    ──→ 退院 ──→ Layer 2 → Layer 1 (更新履歴付き)                │
-</span><span id="__span-19-34"><a id="__codelineno-19-34" name="__codelineno-19-34" href="#__codelineno-19-34"></a>│       │                                                                  │
-</span><span id="__span-19-35"><a id="__codelineno-19-35" name="__codelineno-19-35" href="#__codelineno-19-35"></a>│       └── NO: 人は Layer 1 に留まる (病院データ生成なし)                │
-</span><span id="__span-19-36"><a id="__codelineno-19-36" name="__codelineno-19-36" href="#__codelineno-19-36"></a>│                                                                          │
-</span><span id="__span-19-37"><a id="__codelineno-19-37" name="__codelineno-19-37" href="#__codelineno-19-37"></a>│  Mode 2 では追加: ベッド競合、OR スケジューリング、スタッフ負荷、キュー │
-</span><span id="__span-19-38"><a id="__codelineno-19-38" name="__codelineno-19-38" href="#__codelineno-19-38"></a>└──────────────────────────────────────────────────────────────────────────┘
+<div class="highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>┌─── World Setup (一度) ───────────────────────────────────┐
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>│                                                          │
+</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>│  healthcare_system ──→ facility ──→ staff (roster)       │
+</span><span id="__span-23-4"><a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>│          │                                               │
+</span><span id="__span-23-5"><a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>│          └──→ population (catchment area 生成)           │
+</span><span id="__span-23-6"><a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>│                  │                                       │
+</span><span id="__span-23-7"><a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>│                  ├── households                          │
+</span><span id="__span-23-8"><a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>│                  └── person registry (Layer 1)           │
+</span><span id="__span-23-9"><a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>└──────────────────────────────────────────────────────────┘
+</span><span id="__span-23-10"><a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>
+</span><span id="__span-23-11"><a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>┌─── Time シミュレーション (連続) ────────────────────────────────────────┐
+</span><span id="__span-23-12"><a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>│                                                                          │
+</span><span id="__span-23-13"><a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>│  population ──→ ライフイベント (疾患発症、事故、加齢、…)                │
+</span><span id="__span-23-14"><a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a>│       │              │                                                   │
+</span><span id="__span-23-15"><a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a>│       │         受診決定                                                 │
+</span><span id="__span-23-16"><a id="__codelineno-23-16" name="__codelineno-23-16" href="#__codelineno-23-16"></a>│       │              │                                                   │
+</span><span id="__span-23-17"><a id="__codelineno-23-17" name="__codelineno-23-17" href="#__codelineno-23-17"></a>│       │         ┌────┴─── YES: 病院訪問 ────────┐                       │
+</span><span id="__span-23-18"><a id="__codelineno-23-18" name="__codelineno-23-18" href="#__codelineno-23-18"></a>│       │         │                                 │                      │
+</span><span id="__span-23-19"><a id="__codelineno-23-19" name="__codelineno-23-19" href="#__codelineno-23-19"></a>│       │    patient (Layer 1 → Layer 2 アクティブ化) │                    │
+</span><span id="__span-23-20"><a id="__codelineno-23-20" name="__codelineno-23-20" href="#__codelineno-23-20"></a>│       │         │                                 │                      │
+</span><span id="__span-23-21"><a id="__codelineno-23-21" name="__codelineno-23-21" href="#__codelineno-23-21"></a>│       │    encounter ──→ clinical_course ──→ observation ──→ validator   │
+</span><span id="__span-23-22"><a id="__codelineno-23-22" name="__codelineno-23-22" href="#__codelineno-23-22"></a>│       │         │              ↑                  ↑              │       │
+</span><span id="__span-23-23"><a id="__codelineno-23-23" name="__codelineno-23-23" href="#__codelineno-23-23"></a>│       │      order ←─── diagnosis            treatment          │       │
+</span><span id="__span-23-24"><a id="__codelineno-23-24" name="__codelineno-23-24" href="#__codelineno-23-24"></a>│       │         │              │                  │              │       │
+</span><span id="__span-23-25"><a id="__codelineno-23-25" name="__codelineno-23-25" href="#__codelineno-23-25"></a>│       │      procedure     nursing               │              │       │
+</span><span id="__span-23-26"><a id="__codelineno-23-26" name="__codelineno-23-26" href="#__codelineno-23-26"></a>│       │         │              │                  │              │       │
+</span><span id="__span-23-27"><a id="__codelineno-23-27" name="__codelineno-23-27" href="#__codelineno-23-27"></a>│       │         └── staff (イベントごとに割当) ───┘              │       │
+</span><span id="__span-23-28"><a id="__codelineno-23-28" name="__codelineno-23-28" href="#__codelineno-23-28"></a>│       │                                                          │       │
+</span><span id="__span-23-29"><a id="__codelineno-23-29" name="__codelineno-23-29" href="#__codelineno-23-29"></a>│       │    disease (プロトコル) ──────────────────────────────────┘       │
+</span><span id="__span-23-30"><a id="__codelineno-23-30" name="__codelineno-23-30" href="#__codelineno-23-30"></a>│       │                                                                  │
+</span><span id="__span-23-31"><a id="__codelineno-23-31" name="__codelineno-23-31" href="#__codelineno-23-31"></a>│       │    ──→ output (FHIR / CSV)                                      │
+</span><span id="__span-23-32"><a id="__codelineno-23-32" name="__codelineno-23-32" href="#__codelineno-23-32"></a>│       │                                                                  │
+</span><span id="__span-23-33"><a id="__codelineno-23-33" name="__codelineno-23-33" href="#__codelineno-23-33"></a>│       │    ──→ 退院 ──→ Layer 2 → Layer 1 (更新履歴付き)                │
+</span><span id="__span-23-34"><a id="__codelineno-23-34" name="__codelineno-23-34" href="#__codelineno-23-34"></a>│       │                                                                  │
+</span><span id="__span-23-35"><a id="__codelineno-23-35" name="__codelineno-23-35" href="#__codelineno-23-35"></a>│       └── NO: 人は Layer 1 に留まる (病院データ生成なし)                │
+</span><span id="__span-23-36"><a id="__codelineno-23-36" name="__codelineno-23-36" href="#__codelineno-23-36"></a>│                                                                          │
+</span><span id="__span-23-37"><a id="__codelineno-23-37" name="__codelineno-23-37" href="#__codelineno-23-37"></a>│  Mode 2 では追加: ベッド競合、OR スケジューリング、スタッフ負荷、キュー │
+</span><span id="__span-23-38"><a id="__codelineno-23-38" name="__codelineno-23-38" href="#__codelineno-23-38"></a>└──────────────────────────────────────────────────────────────────────────┘
 </span></code></pre></div>
 <h3 id="interface-設計原則">Interface 設計原則<a class="headerlink" href="#interface-設計原則" title="Permanent link">&para;</a></h3>
 <ol>

@@ -4299,7 +4299,7 @@ that carries the rest.</em></p>
 </tr>
 <tr>
 <td>Newborn <code>Patient</code> chain</td>
-<td>Baby id <code>&lt;mother&gt;-BABY</code> (<code>&lt;mother&gt;-&lt;N&gt;-BABY</code> for the N-th birth of the same mother), household inherited, sex drawn from the delivery's generator, birthDate = delivery date. The newborn enrolls in the simulated population the day after the birth stay ends (<code>PersonRecord.enrolled_from</code>) and is simulated like every other person from then on.</td>
+<td>Patient id <code>POP-NNNNNN</code> like every other patient (the mother is in <code>mother_patient_id</code>), household inherited, sex drawn from the delivery's generator, birthDate = delivery date. The newborn enrolls in the simulated population the day after the birth stay ends (<code>PersonRecord.enrolled_from</code>) and is simulated like every other person from then on.</td>
 <td><code>simulator/perinatal.py</code></td>
 </tr>
 <tr>

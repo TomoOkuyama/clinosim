@@ -4298,7 +4298,7 @@ schedule cannot cascade into unrelated patients' timelines
 <tr>
 <td><code>chronic_visit</code></td>
 <td>Anyone with a chronic condition present in <code>locale/shared/chronic_followup.yaml</code> (29 chronic codes, plus the Z34 / Z39 pregnancy entries) + flu vaccination (age ≥ 65 or ≥ 2 chronic conditions, Oct-Dec, at the immunization schedule's per-season coverage for the person's age / sex, else the locale's <code>preventive_care.flu_vaccination_probability</code>) + diabetic retinopathy screening (persons with <code>E11.9</code>, 60 %/yr)</td>
-<td><code>follow_up_interval_months</code> per chronic entry; capped at 6/year</td>
+<td><code>follow_up_interval_months</code> per chronic entry (a country may set its own interval); capped at 6/year (Japan: 12)</td>
 <td><code>_simulate_outpatient_visit(visit_type="chronic_followup")</code></td>
 </tr>
 <tr>

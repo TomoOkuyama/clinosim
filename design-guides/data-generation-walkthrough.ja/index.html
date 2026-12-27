@@ -4031,7 +4031,7 @@ hospital encounter に変換される。これにより疫学が人口レベル�
 <tr>
 <td><code>chronic_visit</code></td>
 <td><code>locale/shared/chronic_followup.yaml</code> にある慢性疾患保有者 (29 の慢性コード、他に Z34 / Z39 の妊娠エントリ) + インフル予防接種 (65 歳以上または慢性疾患 2 つ以上、10-12 月。接種率は予防接種スケジュールの年齢・性別ごとのシーズン接種率、無ければ locale の <code>preventive_care.flu_vaccination_probability</code>) + 糖尿病網膜症スクリーニング (<code>E11.9</code> を持つ人、60 %/年)</td>
-<td>慢性エントリ毎の <code>follow_up_interval_months</code>、年 6 回まで cap</td>
+<td>慢性エントリ毎の <code>follow_up_interval_months</code>、年 6 回まで cap (日本は 12 回。国ごとに間隔を置き換えられる)</td>
 <td><code>_simulate_outpatient_visit(visit_type="chronic_followup")</code></td>
 </tr>
 <tr>

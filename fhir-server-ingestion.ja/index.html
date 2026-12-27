@@ -3789,6 +3789,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#データセットホームの差分" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        データセットホームの差分
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#ロード後に出力を削除する" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4136,6 +4147,8 @@ US コホートには <code>Goal.ndjson</code> と <code>CarePlan.ndjson</code> 
 <p>再開した実行 (<code>simulate --resume</code>) は変化分だけを書き出し、存在しなくなったリソースを <code>fhir_r4/_deleted.ndjson</code> に 1 行 1 件の <code>{"resourceType": ..., "id": ...}</code> で列挙します (削除が無ければこのファイルはありません)。すべての upsert が成功した後、<code>clinosim load</code> はこれらを <code>DELETE [type]/[id]</code> エントリとして transaction Bundle (<code>--method batch</code> では batch Bundle) で送ります。順序はロード順の逆なので、参照する側のリソースが参照される側より先に消えます。<code>--method import</code> では、import ジョブの完了後にクライアントが送ります。upsert が 1 件でも失敗した場合、削除は送りません。</p>
 <p>サーバに (すでに) 無いリソースは削除済みとして数えるため、同じ差分をもう一度ロードできます。Bundle で削除できなかったものは、まとめて 1 つの Bundle でもう一度、次に 1 件ずつ試し、拒否されたものはリソースごとに表示します。削除の失敗はロードの失敗です (終了コード 1)。要約には型ごとに <code>&lt;type&gt; (delete)</code> の行が出ます。<code>--types</code> を指定すると、削除も指定した型だけになります。</p>
 <p>他のリソースから参照されているリソースの削除を、サーバが拒否することがあります (HAPI FHIR の設定 <code>hapi.fhir.enforce_referential_integrity_on_delete</code>、HTTP 409)。通常は差分が参照する側のリソースも削除または更新します。</p>
+<h3 id="データセットホームの差分">データセットホームの差分<a class="headerlink" href="#データセットホームの差分" title="Permanent link">&para;</a></h3>
+<p>データセットホーム (<code>simulate --save-state</code> / <code>--resume</code>) の出力では、サーバごとにどの差分までロードしたかをホームに記録します (<code>HOME/loaded.json</code>)。<code>clinosim load</code> はサーバにまだ無い過去の差分を古い順に先にロードし、ロード済みより古い差分は拒否します。<a href="../reference/incremental-generation.ja/#差分を-fhir-サーバにロードする">増分生成</a>を参照してください。</p>
 <h3 id="ロード後に出力を削除する">ロード後に出力を削除する<a class="headerlink" href="#ロード後に出力を削除する" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>clinosim<span class="w"> </span>load<span class="w"> </span>HOME/deltas/2026-01-02<span class="w"> </span>--server<span class="w"> </span>http://localhost:8080/fhir<span class="w"> </span>--delete-after-load
 </span></code></pre></div>

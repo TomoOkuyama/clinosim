@@ -3995,6 +3995,7 @@ structural CIF を生成、Stage 2 (<code>narrate</code>) と Stage 3 (<code>exp
 (<a href="https://github.com/TomoOkuyama/clinosim/tree/master/clinosim/simulator"><code>clinosim/simulator/</code></a>。<code>cli.py</code> は
 登録と dispatch のみ) と、<code>clinosim/{audit,eval,benchmarks}/cli.py</code>
 および <code>clinosim/dataset/__init__.py</code>。最新オプション一覧は <code>clinosim &lt;subcommand&gt; --help</code> で確認。</p>
+<p>どのコマンドの <code>--seed</code> も <code>[0, 4294967295]</code> の整数を取ります。範囲外の値は使い方の誤り (usage error) になります。</p>
 <h2 id="clinosim-simulate--stage-1-structural-シミュレーション"><code>clinosim simulate</code> — Stage 1 (structural シミュレーション)<a class="headerlink" href="#clinosim-simulate--stage-1-structural-シミュレーション" title="Permanent link">&para;</a></h2>
 <p>集団駆動シミュレーション。structural CIF を生成し、末尾で
 template Stage 2 narrative pass を自動実行するので
@@ -4390,7 +4391,7 @@ narrative version が与える) から emit。</p>
 </table>
 <h2 id="clinosim-list-diseases"><code>clinosim list-diseases</code><a class="headerlink" href="#clinosim-list-diseases" title="Permanent link">&para;</a></h2>
 <p>全 36 入院疾患プロトコル (<code>clinosim/modules/disease/reference_data/*.yaml</code>)
-+ 47 ED / 外来 encounter 症状
++ 48 ED / 外来 encounter 症状
 (<code>clinosim/modules/encounter/reference_data/*.yaml</code>) を表示。</p>
 <h2 id="clinosim-enumerate--網羅的デバッグ"><code>clinosim enumerate</code> — 網羅的デバッグ<a class="headerlink" href="#clinosim-enumerate--網羅的デバッグ" title="Permanent link">&para;</a></h2>
 <p>(疾患 × severity × course_archetype) と (encounter × severity) の
@@ -4493,7 +4494,7 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 </tbody>
 </table>
 <h2 id="clinosim-load--fhir-ndjson-を-fhir-サーバに送る"><code>clinosim load</code> — FHIR NDJSON を FHIR サーバに送る<a class="headerlink" href="#clinosim-load--fhir-ndjson-を-fhir-サーバに送る" title="Permanent link">&para;</a></h2>
-<p><code>&lt;output dir&gt;/fhir_r4/*.ndjson</code> を、<code>PUT &lt;type&gt;/&lt;id&gt;</code> エントリの transaction Bundle として FHIR R4 サーバに送ります。reference の多くがロード済みのリソースを指すロード順で送ります。標準の FHIR REST インターフェースだけを使います。詳細は <a href="../../fhir-server-ingestion.ja/">FHIR サーバへの読み込み</a> を参照。</p>
+<p><code>&lt;output dir&gt;/fhir_r4/*.ndjson</code> を、<code>PUT &lt;type&gt;/&lt;id&gt;</code> エントリの transaction Bundle として FHIR R4 サーバに送ります。reference の多くがロード済みのリソースを指すロード順で送ります。標準の FHIR REST インターフェースだけを使います。詳細は <a href="../../fhir-server-ingestion.ja/">FHIR サーバへの読み込み</a> を参照。データセットホーム (<code>--save-state</code> / <code>--resume</code>) の出力では、サーバごとにどの差分までロードしたかをホームに記録します。サーバにまだ無い過去の差分を古い順に先にロードし、ロード済みより古い差分は拒否します (<a href="../incremental-generation.ja/#差分を-fhir-サーバにロードする">詳細</a>)。</p>
 <table>
 <thead>
 <tr>

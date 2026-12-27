@@ -3261,6 +3261,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#deltas-of-a-dataset-home" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deltas of a dataset home
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#deleting-the-output-after-the-load" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4078,6 +4089,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#deltas-of-a-dataset-home" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deltas of a dataset home
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#deleting-the-output-after-the-load" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4426,6 +4448,8 @@ Bulk Data descriptor pointing at those files.</p>
 <p>A resumed run (<code>simulate --resume</code>) writes only what changed, and lists the resources that no longer exist in <code>fhir_r4/_deleted.ndjson</code>, one <code>{"resourceType": ..., "id": ...}</code> per line (no file when nothing was deleted). After every upsert succeeded, <code>clinosim load</code> sends them as <code>DELETE [type]/[id]</code> entries in transaction Bundles (batch Bundles with <code>--method batch</code>), in the reverse of the load order, so that a referencing resource goes before the resource it refers to. With <code>--method import</code> the client sends them after the import job completed. If any upsert failed, no delete is sent.</p>
 <p>A resource the server does not have (any more) counts as deleted, so a delta can be loaded again. What a Bundle could not delete is tried once more in one Bundle, then one resource at a time, and every refusal is printed with its resource. A failed delete is a load failure (exit code 1). The summary has a line <code>&lt;type&gt; (delete)</code> per type. <code>--types</code> limits the deletes to the named types.</p>
 <p>A server may refuse to delete a resource that another resource still refers to (HAPI FHIR: setting <code>hapi.fhir.enforce_referential_integrity_on_delete</code>, HTTP 409). The delta normally deletes or updates the referring resources too.</p>
+<h3 id="deltas-of-a-dataset-home">Deltas of a dataset home<a class="headerlink" href="#deltas-of-a-dataset-home" title="Permanent link">&para;</a></h3>
+<p>For the outputs of a dataset home (<code>simulate --save-state</code> / <code>--resume</code>), the home records per server which delta is loaded (<code>HOME/loaded.json</code>). <code>clinosim load</code> first loads, oldest first, every earlier delta the server does not have yet, and refuses a delta older than the loaded one. See <a href="../reference/incremental-generation/#loading-the-deltas-into-a-fhir-server">Incremental generation</a>.</p>
 <h3 id="deleting-the-output-after-the-load">Deleting the output after the load<a class="headerlink" href="#deleting-the-output-after-the-load" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>clinosim<span class="w"> </span>load<span class="w"> </span>HOME/deltas/2026-01-02<span class="w"> </span>--server<span class="w"> </span>http://localhost:8080/fhir<span class="w"> </span>--delete-after-load
 </span></code></pre></div>

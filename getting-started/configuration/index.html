@@ -3970,6 +3970,21 @@
 <td>(JP only, test-harness escape hatch, not for generating data) Continue without the JP-CLINS package, emitting legacy 5-digit JLAC10 codes that are not JP-CLINS compliant (otherwise a JP run without the package exits with an error)</td>
 </tr>
 <tr>
+<td><code>--save-state HOME</code></td>
+<td>unset</td>
+<td>Save the engine state of the run in the dataset home <code>HOME</code> so that it can be continued (<a href="../../reference/incremental-generation/">Incremental generation</a>)</td>
+</tr>
+<tr>
+<td><code>--resume HOME</code></td>
+<td>unset</td>
+<td>Continue the run saved in <code>HOME</code> to <code>--end</code> and write only what changed</td>
+</tr>
+<tr>
+<td><code>--full-recompute</code></td>
+<td>off</td>
+<td>With <code>--resume</code>: recompute every patient (a check; same result)</td>
+</tr>
+<tr>
 <td><code>--cache-dir PATH</code></td>
 <td>unset</td>
 <td>F4 memoize: reuse a previous snapshot output directory as a cache</td>

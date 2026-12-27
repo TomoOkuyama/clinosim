@@ -3763,6 +3763,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="はじめる">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#データセットに日数を追加する-増分生成" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        データセットに日数を追加する (増分生成)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3851,7 +3868,7 @@ PII を取り込み・参照・再現しません。出力は <strong>臨床用�
 <li><strong>JP + US ネイティブ対応。</strong> JP Core プロファイルがある FHIR リソース型には、
   JP 出力ですべて JP Core プロファイルを付与、JLAC10 / MHLW YJ コード、JP 氏名 / 住所
   / 保険を標準装備。</li>
-<li><strong>YAML 駆動拡張。</strong> 36 の入院疾患 + 47 の ED / 外来症例は全て
+<li><strong>YAML 駆動拡張。</strong> 36 の入院疾患 + 48 の ED / 外来症例は全て
   データファイルであり、コードではありません。</li>
 <li><strong>経年状態進展。</strong> AR(1) HbA1c 軌道、Markov stage ladder (CKD /
   CCS / NYHA / CDR / GOLD / 癌 AJCC/BCLC)、HTN + 脂質治療 escalation、
@@ -3868,6 +3885,12 @@ PII を取り込み・参照・再現しません。出力は <strong>臨床用�
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>clinosim<span class="w"> </span><span class="nb">eval</span><span class="w"> </span>-d<span class="w"> </span>./jp-100<span class="w">                                </span><span class="c1"># 評価</span>
 </span></code></pre></div>
 <p>米国向けは取得不要: <code>clinosim dataset build us-100 --output ./us-100</code>。詳しい手順: <a href="../getting-started/quick-start.ja/">Quick start</a>。</p>
+<h3 id="データセットに日数を追加する-増分生成">データセットに日数を追加する (増分生成)<a class="headerlink" href="#データセットに日数を追加する-増分生成" title="Permanent link">&para;</a></h3>
+<p><code>--save-state HOME</code> を付けて保存した実行は、<code>--resume HOME</code> で後の日付まで続けられます。再開した実行は前回からの変化分 (新規・変更されたリソースと、削除されたものの一覧) だけを書き出し、<code>clinosim load</code> がそれを FHIR サーバに反映するので、毎日のジョブでデータセットとサーバを最新に保てます。保存した状態を続けられるのは、それを書いたのと同じ clinosim のバージョンとコミットだけです。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-p<span class="w"> </span><span class="m">100</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">42</span><span class="w"> </span>--start<span class="w"> </span><span class="m">2025</span>-01-01<span class="w"> </span>--end<span class="w"> </span><span class="m">2025</span>-06-30<span class="w"> </span>--format<span class="w"> </span>fhir-r4<span class="w"> </span>--save-state<span class="w"> </span>./home
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>--resume<span class="w"> </span>./home<span class="w"> </span>--end<span class="w"> </span><span class="m">2025</span>-07-31<span class="w">   </span><span class="c1"># 出力: ./home/deltas/2025-07-31/</span>
+</span></code></pre></div>
+<p>手引き: <a href="../reference/incremental-generation.ja/">増分生成</a>。</p>
 <hr />
 <h2 id="次に読むもの">次に読むもの<a class="headerlink" href="#次に読むもの" title="Permanent link">&para;</a></h2>
 <div class="grid cards">

@@ -4261,6 +4261,7 @@ deprecated alias for <code>simulate</code>.</p>
 (<a href="https://github.com/TomoOkuyama/clinosim/tree/master/clinosim/simulator"><code>clinosim/simulator/</code></a>; <code>cli.py</code> only
 registers and dispatches them) plus <code>clinosim/{audit,eval,benchmarks}/cli.py</code>
 and <code>clinosim/dataset/__init__.py</code>; run <code>clinosim &lt;subcommand&gt; --help</code> for the up-to-date option list.</p>
+<p>Every <code>--seed</code> option takes an integer in <code>[0, 4294967295]</code>; a value outside that range is a usage error.</p>
 <h2 id="clinosim-simulate--stage-1-structural-simulation"><code>clinosim simulate</code> — Stage 1 (structural simulation)<a class="headerlink" href="#clinosim-simulate--stage-1-structural-simulation" title="Permanent link">&para;</a></h2>
 <p>Population-driven simulation. Produces the structural CIF; the
 template Stage 2 narrative pass runs automatically at the end so a
@@ -4658,7 +4659,7 @@ encounter YAML.</p>
 </table>
 <h2 id="clinosim-list-diseases"><code>clinosim list-diseases</code><a class="headerlink" href="#clinosim-list-diseases" title="Permanent link">&para;</a></h2>
 <p>Show all 36 inpatient disease protocols
-(<code>clinosim/modules/disease/reference_data/*.yaml</code>) + 47 ED /
+(<code>clinosim/modules/disease/reference_data/*.yaml</code>) + 48 ED /
 outpatient encounter conditions
 (<code>clinosim/modules/encounter/reference_data/*.yaml</code>).</p>
 <h2 id="clinosim-enumerate--exhaustive-debug"><code>clinosim enumerate</code> — exhaustive debug<a class="headerlink" href="#clinosim-enumerate--exhaustive-debug" title="Permanent link">&para;</a></h2>
@@ -4762,7 +4763,7 @@ day-N vs day-M append). Runs on already-exported FHIR directories.</p>
 </tbody>
 </table>
 <h2 id="clinosim-load--send-fhir-ndjson-to-a-fhir-server"><code>clinosim load</code> — send FHIR NDJSON to a FHIR server<a class="headerlink" href="#clinosim-load--send-fhir-ndjson-to-a-fhir-server" title="Permanent link">&para;</a></h2>
-<p>Sends <code>&lt;output dir&gt;/fhir_r4/*.ndjson</code> to a FHIR R4 server as transaction Bundles of <code>PUT &lt;type&gt;/&lt;id&gt;</code> entries, in a load order where most references point at resources already loaded; the resources a resumed run lists in <code>_deleted.ndjson</code> are then deleted. Uses only the standard FHIR REST interface; see <a href="../../fhir-server-ingestion/">Loading into a FHIR server</a>.</p>
+<p>Sends <code>&lt;output dir&gt;/fhir_r4/*.ndjson</code> to a FHIR R4 server as transaction Bundles of <code>PUT &lt;type&gt;/&lt;id&gt;</code> entries, in a load order where most references point at resources already loaded; the resources a resumed run lists in <code>_deleted.ndjson</code> are then deleted. Uses only the standard FHIR REST interface; see <a href="../../fhir-server-ingestion/">Loading into a FHIR server</a>. For an output of a dataset home (<code>--save-state</code> / <code>--resume</code>), the home records per server which delta is loaded: the command first loads the earlier deltas the server does not have, oldest first, and refuses a delta older than the loaded one (<a href="../incremental-generation/#loading-the-deltas-into-a-fhir-server">details</a>).</p>
 <table>
 <thead>
 <tr>

@@ -3907,7 +3907,7 @@
 </tr>
 </tbody>
 </table>
-<p>診断された有病率への調整のあとに残る較正の残差は <a href="https://github.com/TomoOkuyama/clinosim/issues/5076">#5076</a> にまとめてあります。利用者に関わる、この較正の性質が 2 つあります。</p>
+<p>検証スクリプトの範囲には、出典の文献が記録されていないものがあります (その行には <code>[no recorded source]</code> と表示されます。<a href="#疫学スクリプト">疫学スクリプト</a>を参照)。それらは較正の目標ではなく、妥当性の簡易確認です。利用者に関わる、この較正の性質が 2 つあります。</p>
 <ul>
 <li><strong>サンプルされる人口は国勢調査に従いますが、出力されるコホートは従いません。</strong> 年齢分布は人口サンプルへの入力です。受診した人だけが受診記録を持つため、出力される患者は国勢調査より高齢で病気がちになります。ロケールファイルはこれが意図したものであり、補正で消してはならないと書いています。JP のファイルは、出力患者のうち 65 歳以上が約 48〜56 % で、入力人口では 30 % だと記し、引用している厚生労働省 患者調査 2020 の割合に沿うとしています。</li>
 <li><strong>一部の目標は、一般人口ではなく病院の診療圏の目標です。</strong> US の COPD と脂質異常症、外来の割合、(JP の) 年齢の中央値と肺炎入院について、検証スクリプトは、一般人口の範囲か病院コホートの範囲のどちらかに入れば合格とします。これらの目標が、Medicare 利用者または病院診療圏の値だからです。US の糖尿病と JP の慢性疾患 (糖尿病、脂質異常症、COPD) は、YAML の値が診断された有病率なので、一般人口の範囲だけで判定します。基準値が人口あたりの率である行 (急性イベント、死亡率、US ではうつと外来受診も) は、患者数ではなくシミュレーションした住民数で割ります。</li>
@@ -3929,7 +3929,7 @@
 <ul>
 <li><strong>疫学データではありません。</strong> コホートは、シミュレートされた 1 つの病院の、受診する人の診療圏のコホートです。どのプリセットも実在の病院の記録と比較されておらず、上の公表統計を超える実データで生成器を学習・調整してもいません。</li>
 <li><strong>小さなプリセットは揺れが大きい。</strong> 100 人プリセットは患者 38 人と 50 人、入院は <code>us-100</code> が 0 件、<code>jp-100</code> が 2 件です。1000 人プリセットは患者 521 人と 671 人、入院 23 件と 26 件、死亡 5 件と 3 件です (コミット <code>8bd762ed9</code>)。同じプリセットでもバージョンが違えば件数が違います。ここから率を推定しないでください。sepsis ベンチマークの陽性は、<code>us-1000</code> のビルドで 5 件、<code>jp-1000</code> のビルドで 1 件です。</li>
-<li><strong>疾患の範囲は「プロトコルの一覧」であって、裾野まで網羅していません。</strong> 生成器には入院の疾患プロトコルが 36、救急・外来の病態が 47 あります。1000 人プリセットが届く入院プロトコルは、どちらも 12 です。</li>
+<li><strong>疾患の範囲は「プロトコルの一覧」であって、裾野まで網羅していません。</strong> 生成器には入院の疾患プロトコルが 36、救急・外来の病態が 48 あります。1000 人プリセットが届く入院プロトコルは、どちらも 12 です。</li>
 <li><strong>臨床的な現実性は、不変条件と出典を示したパラメータで確認しているのであって、全出力の臨床レビューではありません。</strong> <a href="../../clinical/README.ja/">臨床の方へ</a>は、臨床家が臨床内容をレビュー・修正する方法を説明しています。臨床家がレコードを読めば、不自然な点を見つけることがあります。そうした指摘は Issue として管理されています (下記)。</li>
 <li><strong>診断の誤りがほぼありません。</strong> そのため、誤診への対処をモデルに学習させることはできません (2 つの 1000 人ビルドの 3,747 レコードに 1 件もありません)。</li>
 <li><strong>自由記述はすべてのプリセットでテンプレート文です。</strong> 文法的に正しく構造化データと整合しますが、実際のノートより幅が狭く規則的です。</li>
@@ -3940,15 +3940,9 @@
 <p>既知のギャップは GitHub の Issue として、重大度 (<a href="../../development/issue-severity.ja/">Issue の重大度</a>に尺度) と領域のラベル付きで管理されています。すぐ古くなる一覧のコピーではなく、次のフィルタをたどってください。</p>
 <ul>
 <li><a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Adata-quality">未解決の <code>data-quality</code> Issue</a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Abug">未解決の <code>bug</code> Issue</a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aclinical-coherence"><code>clinical-coherence</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Astatistical-coherence"><code>statistical-coherence</code></a></li>
-<li>重大度別の未解決 Issue: <a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Alow"><code>low</code></a> (2026-12-21 時点で 25 件)、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Amedium"><code>medium</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Ahigh"><code>high</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Acritical"><code>critical</code></a> (2026-12-21 時点でいずれも 0 件)</li>
+<li>重大度別の未解決 Issue: <a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Alow"><code>low</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Amedium"><code>medium</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Ahigh"><code>high</code></a>、<a href="https://github.com/TomoOkuyama/clinosim/issues?q=is%3Aissue+is%3Aopen+label%3Aseverity%3Acritical"><code>critical</code></a></li>
 </ul>
-<p>2026-12-21 時点の未解決の <code>data-quality</code>、<code>bug</code>、較正の Issue です (重大度はすべて <code>low</code>。重大度を持たない META の #4977 を除く)。データ利用者が気づく内容ごとに分けました。</p>
-<ul>
-<li>出力の内容: <a href="https://github.com/TomoOkuyama/clinosim/issues/4764">#4764</a> と <a href="https://github.com/TomoOkuyama/clinosim/issues/4765">#4765</a> は、US と JP の出力にある網羅性・表示上のギャップをまとめたものです。<a href="https://github.com/TomoOkuyama/clinosim/issues/4977">#4977</a> は、日本の電子カルテが記録しないコードシステムを持つ JP 出力の要素を扱います。<a href="https://github.com/TomoOkuyama/clinosim/issues/4693">#4693</a> は、膝の注射の受診を <code>M17</code> ではなく <code>Z51.89</code> でコード化します。- 較正: <a href="https://github.com/TomoOkuyama/clinosim/issues/5076">#5076</a> は、残っている残差 (JP の心筋梗塞罹患率が範囲を下回ること、出典のない範囲で判定している行) をまとめています。</li>
-<li>抗菌薬のコース: <a href="https://github.com/TomoOkuyama/clinosim/issues/4716">#4716</a> (COPD 増悪の静注セフトリアキソンが経口薬に切り替わらない)、<a href="https://github.com/TomoOkuyama/clinosim/issues/4717">#4717</a> (経口への切り替えの数時間後に置かれたコースの増強が、切り替えと矛盾する)、<a href="https://github.com/TomoOkuyama/clinosim/issues/4721">#4721</a> (悪化アーキタイプで始まった抗菌薬が退院まで続く)。</li>
-<li>化学療法: <a href="https://github.com/TomoOkuyama/clinosim/issues/4704">#4704</a> (サイクル数がサイクルだけをキーにしていて、疾患や年で分かれない)。</li>
-<li>コマンドラインとツール: <a href="https://github.com/TomoOkuyama/clinosim/issues/4726">#4726</a> (<code>--seed</code> の範囲を検証しないので、派生する乱数列が重なりうる)、<a href="https://github.com/TomoOkuyama/clinosim/issues/4767">#4767</a> と <a href="https://github.com/TomoOkuyama/clinosim/issues/4709">#4709</a> (上の疫学スクリプトを参照)。</li>
-</ul>
+<p>2026-12-27 時点で、未解決の <code>data-quality</code>、<code>bug</code> の Issue はありません。未解決の Issue は生成レコードではなく第三者のコンテンツの利用条件に関するものです: <a href="https://github.com/TomoOkuyama/clinosim/issues/4924">#4924</a> (再配布を認めない条件のコンテンツを同梱しない) と <a href="https://github.com/TomoOkuyama/clinosim/issues/4936">#4936</a> (条件をまだ読めていないソースの扱いを決める。CPT、DICOM のコード、氏名の表など)。</p>
 <p>各リリースが何を直したかは<a href="../../development/changelog.ja/">変更履歴</a>にあります。</p>
 <h2 id="関連ページ">関連ページ<a class="headerlink" href="#関連ページ" title="Permanent link">&para;</a></h2>
 <ul>

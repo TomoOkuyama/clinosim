@@ -4372,7 +4372,7 @@ eReferral / 臨床ワークフロー要件を反映しています。</p>
 </span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>  .context.period             = { start, end }
 </span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>  .context.related[0]         = Procedure/&lt;id&gt;   (手術記録 / 処置記録)
 </span></code></pre></div>
-<p><code>docStatus</code> は、どのジェネレータがテキストを書いたかに関わらず、すべての文書で <code>final</code> です。文書は実行の出力であり、下書きではありません。文書を書いたジェネレータは FHIR ではなく narrative CIF に記録されます (<a href="#provenance">Provenance</a> 参照)。</p>
+<p><code>docStatus</code> は、どのジェネレータがテキストを書いたかに関わらず、すべての文書で <code>final</code> です。文書は実行の出力であり、下書きではありません。文書を書いたジェネレータは narrative CIF に記録されます (<a href="#provenance">Provenance</a> 参照)。FHIR で印が付くのは、言語モデルが本文を書いた <code>DocumentReference</code> だけです (<code>meta.tag</code>、system <code>urn:clinosim:narrative-generator</code>、code <code>llm-&lt;provider&gt;</code>)。</p>
 <p><strong>空 stub は emit されない。</strong> Stage 2 が実行されなかった / <code>narrate</code>
 がスキップされた / 文書 stub のテキストが空の場合、DocumentReference
 は生成されない。これは FHIR R4 profile 期待に合致 (空 <code>data</code> の

@@ -3885,7 +3885,7 @@
 </ol>
 <h2 id="2-パイプライン全体像">2. パイプライン全体像<a class="headerlink" href="#2-パイプライン全体像" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a> population(人口動態・世帯)                        Layer 0-1: reference YAML
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>   └→ scenario 発火(disease 36種 / encounter 47種)   (disease/encounter protocols,
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>   └→ scenario 発火(disease 36種 / encounter 48種)   (disease/encounter protocols,
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        └→ encounter simulation(inpatient/ED/outpatient) locale, codes)
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>             ├ physiology state 遷移(daily loop)
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>             ├ orders / labs / vitals / MAR / procedures
@@ -4037,7 +4037,7 @@
 の 3 層防御が全域に張られている。詳細 = <code>implementation-rules.md</code> §9。</p>
 <h2 id="7-現在地">7. 現在地<a class="headerlink" href="#7-現在地" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>version</strong>: リリース版は <code>clinosim.__version__</code> (履歴は <code>CHANGELOG.md</code>。直近のリリース以降の変更は同ファイルの <code>[Unreleased]</code> 節)。36 疾患 + 47 外来 / ED 病態、41 モジュールを扱い、最大 33 種の FHIR R4 resource 型を emit する (一部は US コホートのみ)。縦断サービスライン (腫瘍 + 産科 — がん chronic marker、化学療法 regimen サイクルと per-cycle の薬剤 MedicationRequest/Administration、放射線治療 Procedure、受精から妊婦健診 12/24/36 週、分娩 encounter、産褥までの時限 <code>TemporalStatePeriod</code> 妊娠 lifecycle、新生児 Patient chain、妊娠中絶 outcome、state_history 由来の Z37 過去出産 problem-list-item) は <code>docs/reference/oncology-obstetric-service-lines.ja.md</code> と AD-71 (<code>docs/architecture/architecture-notes.ja.md</code> §9) に記載。</li>
+<li><strong>version</strong>: リリース版は <code>clinosim.__version__</code> (履歴は <code>CHANGELOG.md</code>。直近のリリース以降の変更は同ファイルの <code>[Unreleased]</code> 節)。36 疾患 + 48 外来 / ED 病態、41 モジュールを扱い、最大 33 種の FHIR R4 resource 型を emit する (一部は US コホートのみ)。縦断サービスライン (腫瘍 + 産科 — がん chronic marker、化学療法 regimen サイクルと per-cycle の薬剤 MedicationRequest/Administration、放射線治療 Procedure、受精から妊婦健診 12/24/36 週、分娩 encounter、産褥までの時限 <code>TemporalStatePeriod</code> 妊娠 lifecycle、新生児 Patient chain、妊娠中絶 outcome、state_history 由来の Z37 過去出産 problem-list-item) は <code>docs/reference/oncology-obstetric-service-lines.ja.md</code> と AD-71 (<code>docs/architecture/architecture-notes.ja.md</code> §9) に記載。</li>
 <li><strong>厚労省帳票</strong>: 入院診療計画書、看護必要度評価票 (A・B・C 項目。公式には「D 表」という帳票は存在しない)、栄養管理計画書、リハビリテーション実施計画書を生成する。</li>
 <li><strong>FHIR completeness</strong>: 最終 FHIR 出力の不完全状態 (C1 silent-drop / C2 degenerate / C3 missing-structure) をゼロにする。重症度 single source (疾患 YAML canonical、<code>disease/severity.py</code>)、<code>archetype_modifiers</code> の配線、<code>DiseaseProtocol</code> <code>extra="forbid"</code>、completeness 不変則 gate (AD-67/68/69)。規約: <a href="../data-model-and-completeness-conventions.ja/"><code>data-model-and-completeness-conventions.md</code></a>。</li>
 <li><strong>未実装</strong>: FHIR R4 と CSV 以外の出力形式 (SS-MIX2、HL7 v2)。deferred の項目は GitHub Issues board で追跡する (<code>docs/roadmap.ja.md</code> 参照)。</li>

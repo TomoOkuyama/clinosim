@@ -1806,6 +1806,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#output-of-a-resumed-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Output of a resumed run
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4009,6 +4020,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#output-of-a-resumed-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Output of a resumed run
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4424,10 +4446,10 @@ described in
     day-surgery <code>Encounter</code> with O03.9 (spontaneous) or O04.5
     (induced). If fired, delivery + newborn chain are skipped and
     the period closes with <code>outcome="aborted"</code>.</li>
-<li>Newborn <code>Patient</code> (id <code>&lt;mother&gt;-BABY</code>; <code>&lt;mother&gt;-&lt;N&gt;-BABY</code> for
-    the N-th birth of the same mother) generated per delivery,
-    household + birthDate inherited, sex sampled via per-mother
-    sub-RNG. Newborn birth <code>Encounter</code> links back via
+<li>Newborn <code>Patient</code> generated per delivery, with a <code>POP-NNNNNN</code>
+    patient id like every other patient (the mother's id is in
+    <code>patient.mother_patient_id</code> in the CIF), household + birthDate
+    inherited, sex sampled via per-mother sub-RNG. Newborn birth <code>Encounter</code> links back via
     <code>admit_source = born</code> (<code>AdmitSource.BORN</code>) and
     <code>Encounter.partOf → Encounter/&lt;mother-delivery-encounter&gt;</code>, with
     discharge dx <code>Z38.0</code> (US: <code>Z38.00</code> vaginal / <code>Z38.01</code> cesarean, by the mother's
@@ -4517,6 +4539,9 @@ described in
 </span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>├── procedures.csv
 </span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>└── ...
 </span></code></pre></div>
+<p>Every table has a <code>record_id</code> column right after <code>patient_id</code> (the first column in a table without <code>patient_id</code>): the key of the CIF record the row comes from, which is the file name under <code>cif/structural/patients/</code>.</p>
+<h3 id="output-of-a-resumed-run">Output of a resumed run<a class="headerlink" href="#output-of-a-resumed-run" title="Permanent link">&para;</a></h3>
+<p><code>clinosim simulate --resume HOME</code> does not write the whole period again: it writes the difference from the previous run into <code>HOME/deltas/&lt;end date&gt;/</code>, in the formats above, plus <code>fhir_r4/_deleted.ndjson</code>, <code>cif/structural/_deleted_records.txt</code> and <code>csv/_replaced_records.csv</code>. See <a href="../incremental-generation/#what-a-resume-writes">Incremental generation</a>.</p>
 <hr />
 
 

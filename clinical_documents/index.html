@@ -4710,7 +4710,7 @@ is listed under <code>procedure_note_codes</code> in
 </span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>  .context.period             = { start, end }
 </span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>  .context.related[0]         = Procedure/&lt;id&gt;   (operative / procedure notes)
 </span></code></pre></div>
-<p><code>docStatus</code> is <code>final</code> for every document, whichever generator wrote the text: the document is the output of the run, not a draft. The generator that wrote a document is recorded in the narrative CIF (see <a href="#provenance">Provenance</a>), not in FHIR.</p>
+<p><code>docStatus</code> is <code>final</code> for every document, whichever generator wrote the text: the document is the output of the run, not a draft. The generator that wrote a document is recorded in the narrative CIF (see <a href="#provenance">Provenance</a>). In FHIR, only a <code>DocumentReference</code> whose text a language model wrote is marked, with <code>meta.tag</code> (system <code>urn:clinosim:narrative-generator</code>, code <code>llm-&lt;provider&gt;</code>).</p>
 <p><strong>Empty stubs are not emitted.</strong> If Stage 2 was never run, <code>narrate</code> was skipped,
 or a document stub has no text, no DocumentReference is produced. This matches
 FHIR R4 profile expectations (an attachment with empty <code>data</code> is semantically
