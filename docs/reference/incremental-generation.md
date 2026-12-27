@@ -87,7 +87,7 @@ Do not narrate the delta alone: a note draws on the patient's other encounters, 
 
 ### What deletions are
 
-A resource is deleted when the new run no longer exports its id. In the one case whose deletions were broken down by type (US, 100 people, 2025-02-28 to 2025-03-31: 203 Immunization and 3 Provenance, no deleted record) all of them were immunizations or their Provenance; the type breakdown at 1,000 people was not measured, only the totals in [Delta size](#delta-size). The cause: the vaccine history of a patient is generated from the patient's latest record, so when a patient gets a new record the whole history is drawn again, with other vaccines and dates and therefore other ids (the Provenance of those immunizations goes with them). It is not the same dose under a new id.
+A resource is deleted when the new run no longer exports its id. Deletions used to be common because the vaccine history was drawn again from the patient's latest record at every resume; since the history no longer depends on the end date of the run (#5163) a resume deletes nothing in the measurements below: every one of the four resumes of [Delta size](#delta-size), and every step of the release check (US and JP, 60 to 1,000 people, a day, a year end and three months added), reported 0 deleted resources and 0 deleted records. A deletion is still possible in principle — a stay or an order that a recomputed patient no longer has — so a consumer must still apply `deleted.ndjson`.
 
 ## Which patients a resume recomputes
 
@@ -200,13 +200,13 @@ The saved state is about 1 % of the run's outputs and grows in proportion to the
 
 ## Delta size
 
-Measured with `scripts/measure_delta_size.py` on a Mac (Apple M3 Max, 36 GiB memory; the script writes everything under a timestamped directory and deletes it at the end): `-p 1000`, seed 42, `--format fhir-r4 csv` (the `cif/` directory is always written), a first run over 2024-01-01 to 2024-12-31 (US 471.7 MB, JP 485.4 MB), then two independent resumes of a copy of that state, one to 2025-01-31 and one to 2025-12-31. "Full" is the first run's output with the delta applied.
+Measured with `scripts/measure_delta_size.py` on an EC2 r7iz.2xlarge (8 vCPU, 64 GiB memory; the script writes everything under a timestamped directory and deletes it at the end): `-p 1000`, seed 42, `--format fhir-r4 csv` (the `cif/` directory is always written), a first run over 2024-01-01 to 2024-12-31 (US 540.9 MB, JP 505.5 MB), then two independent resumes of a copy of that state, one to 2025-01-31 and one to 2025-12-31. "Full" is the first run's output with the delta applied.
 
 | Country | Resume | Resources new / changed / deleted | Records new / changed / deleted | `fhir_r4/` delta of full | `cif/` delta of full | `csv/` delta of full |
 |---|---|---|---|---|---|---|
-| US | to 2025-01-31 | 12,147 / 2,475 / 1,416 | 280 / 3,323 / 0 | 25.3 of 377.0 MB (6.7 %) | 100.6 of 107.1 MB (93.9 %) | 12.3 of 13.2 MB (92.8 %) |
-| US | to 2025-12-31 | 200,603 / 9,346 / 5,596 | 3,427 / 3,325 / 0 | 355.9 of 688.0 MB (51.7 %) | 194.1 of 200.6 MB (96.8 %) | 23.6 of 24.5 MB (96.2 %) |
-| JP | to 2025-01-31 | 12,603 / 1,632 / 507 | 381 / 4,213 / 0 | 30.4 of 365.5 MB (8.3 %) | 134.8 of 138.2 MB (97.6 %) | 18.5 of 18.9 MB (97.8 %) |
-| JP | to 2025-12-31 | 172,127 / 5,159 / 3,261 | 4,443 / 4,213 / 0 | 350.2 of 673.8 MB (52.0 %) | 257.3 of 260.7 MB (98.7 %) | 34.6 of 35.0 MB (98.8 %) |
+| US | to 2025-01-31 | 28,305 / 2,445 / 0 | 328 / 248 / 0 | 51.9 of 460.2 MB (11.3 %) | 18.1 of 125.0 MB (14.5 %) | 2.3 of 16.0 MB (14.4 %) |
+| US | to 2025-12-31 | 214,517 / 8,886 / 0 | 4,001 / 1,295 / 0 | 378.0 of 774.6 MB (48.8 %) | 154.1 of 226.6 MB (68.0 %) | 18.9 of 28.2 MB (67.0 %) |
+| JP | to 2025-01-31 | 15,409 / 1,693 / 0 | 411 / 374 / 0 | 35.6 of 385.8 MB (9.2 %) | 25.6 of 144.3 MB (17.7 %) | 3.5 of 20.0 MB (17.4 %) |
+| JP | to 2025-12-31 | 185,300 / 5,059 / 0 | 4,981 / 1,140 / 0 | 375.1 of 718.3 MB (52.2 %) | 182.8 of 280.1 MB (65.3 %) | 24.2 of 37.8 MB (64.2 %) |
 
-The FHIR delta is small for a short resume (7 to 8 % of the full output for one month) and about half of the full output for a year, which adds a year of care. The CIF and CSV deltas are almost the whole output, because almost every existing record counts as changed: the vaccine history is generated up to the end date of the run (`snapshot_date`), so a later end date draws every patient's history again, and the history is stored in every record of the patient. In the one case that was compared record by record (US, 100 people, 2025-02-28 to 2025-03-31) 53 of the 55 existing records differed only in `immunizations`. The same redraw is why most deleted FHIR resources are immunizations (and their Provenance). Until the history no longer depends on the end date, a CIF or CSV consumer should expect to replace most records at each resume.
+A month costs about a tenth of the full output and a year about half of it, in every format: the delta is the patients the new days touched, and the rest of the dataset is not rewritten. An existing record changes only when the new days changed it, so one month changes a few hundred records of the 4,000 or so in the dataset. (Before #5163 the CIF and CSV deltas were almost the whole output at every resume, because the vaccine history was drawn again for everyone.)
