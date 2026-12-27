@@ -85,3 +85,12 @@ def test_each_record_carries_the_doses_known_by_its_date(country: str, monkeypat
     at_vaccination = vaccination.immunizations[-1]
     assert at_vaccination.encounter_id == vaccination.encounters[0].encounter_id
     assert march.immunizations[-1].encounter_id == "ENC-A"
+
+
+def test_a_vaccination_visit_is_not_labelled_as_a_disease(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The hidden label of the visit record names the kind of visit, not ``known_disease`` without a disease."""
+    records = _run("US", date(2025, 6, 30), monkeypatch)
+    added = [r for r in records if r.encounters[0].encounter_id not in {"ENC-A", "ENC-B"}]
+    assert added
+    assert {r.condition_event.condition_type for r in added} == {"vaccination_visit"}
+    assert all(r.condition_event.ground_truth_diseases == [] for r in added)

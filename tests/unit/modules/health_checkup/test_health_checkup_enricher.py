@@ -93,6 +93,8 @@ def test_health_checkup_creates_new_record_for_selected_adult(select_all):
     assert len(checkup_record.encounters) == 1
     enc = checkup_record.encounters[0]
     assert enc.encounter_type == EncounterType.CHECKUP
+    # 健診は病気の受診ではない (隠れた真値のラベル)
+    assert checkup_record.condition_event.condition_type == "health_checkup"
     assert enc.department_id == "health_checkup"
     # sub-PR-D:age 45 は事業者健診に分類される(chief_complaint も反映)
     assert enc.chief_complaint == "事業者健診"
