@@ -23,6 +23,14 @@ The ledger is one SQLite file that is read and written row by row, so a run does
 A run that exports only some patients replaces the rows of those patients and adds or updates the shared rows it
 wrote (:func:`merge_ledger`). Shared rows are never removed by such a run: the patients it did not export may still
 refer to them.
+
+The hashes and the contributions state what the output *is*, so a resume and a full recompute of the same end date
+hold the same ones. A next-change date is a hint about when to look again, and a resume keeps the hint that the run
+which wrote the row gave it. Some of those dates are anchored on that run's end date rather than on the patient --
+the day an immunization history is drawn to, a dispense held at the end date, the season of a checkup two years out --
+so a kept hint can be older than the one a full recompute of the same end date writes. Reading a hint must therefore
+treat it as a lower bound: an older hint brings the next look at the row forward, which costs work but never skips
+any, while a hint later than the truth would miss a change. Nothing may turn a hint into a claim about the output.
 """
 
 from __future__ import annotations
