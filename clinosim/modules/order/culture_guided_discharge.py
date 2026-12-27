@@ -19,7 +19,12 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinosim.codes.drugs import drug_classes, drug_key
 from clinosim.datafiles import load_data_yaml
-from clinosim.modules.observation.microbiology import antibiotic_loinc_lookup, organism_snomed_by_name
+from clinosim.modules.observation.microbiology import (
+    antibiotic_loinc_lookup,
+    culture_results,
+    organism_snomed_by_name,
+    stay_culture_draws,
+)
 from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, apply_renal_dose
 from clinosim.types import MicrobiologyResult
@@ -105,6 +110,27 @@ def reported_isolates(cultures: Iterable[MicrobiologyResult], by: datetime) -> l
         for c in cultures
         if c.growth and c.collected_datetime and c.reported_datetime and c.reported_datetime <= by
     ]
+
+
+def derived_culture_results(
+    disease_id: str, orders: Iterable[Order], encounter_id: str, admission_time: datetime, seed: int
+) -> list[MicrobiologyResult]:
+    """The results of the stay's cultures, derived from its orders.
+
+    Each draw has its own seed, so this records nothing and draws nothing from the stay's stream. The discharge
+    prescription and the in-hospital step-down read the stay's cultures through this one derivation, so they
+    cannot disagree about what grew (Issue #5271).
+    """
+    draws, _ = stay_culture_draws(disease_id, list(orders), encounter_id, admission_time, seed)
+    return culture_results(disease_id, list(draws), encounter_id, seed)
+
+
+def derived_isolates(
+    disease_id: str, orders: Iterable[Order], encounter_id: str, admission_time: datetime, seed: int, by: datetime
+) -> list[Isolate]:
+    """The organisms of the stay's cultures whose result was reported by ``by``, from
+    :func:`derived_culture_results`."""
+    return reported_isolates(derived_culture_results(disease_id, orders, encounter_id, admission_time, seed), by)
 
 
 def is_judged(drug: str) -> bool:

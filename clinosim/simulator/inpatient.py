@@ -47,7 +47,7 @@ from clinosim.modules.drug_safety.daily_maximum import limit_to_daily_maximum
 from clinosim.modules.encounter.engine import create_inpatient_encounter
 from clinosim.modules.encounter.timing import EncounterWindow, place_in_window
 from clinosim.modules.observation.iv_intake import reconcile_iv_intake
-from clinosim.modules.order.culture_guided_discharge import StayCultures, stay_cultures
+from clinosim.modules.order.culture_guided_discharge import StayCultures, derived_culture_results, stay_cultures
 from clinosim.modules.order.engine import (
     drop_legacy_duplicate_imaging,
     first_line_alternative_groups,
@@ -413,10 +413,7 @@ def _stay_cultures(
 ) -> StayCultures:
     """What the discharge prescription reads of the stay's cultures: the results ``_derive_microbiology``
     records (each draw has its own seed), without recording anything."""
-    from clinosim.modules.observation.microbiology import culture_results, stay_culture_draws
-
-    draws, _ = stay_culture_draws(disease_id, orders, encounter_id, admission_time, config.random_seed)
-    results = culture_results(disease_id, list(draws), encounter_id, config.random_seed)
+    results = derived_culture_results(disease_id, orders, encounter_id, admission_time, config.random_seed)
     return stay_cultures(results, orders, discharge_time)
 
 
