@@ -82,10 +82,54 @@ def _open_stays(dataset: Path) -> int:
     return count
 
 
-def _ledger_rows(state: Path) -> list[str]:
-    """Every row of the ledger, in an order that does not depend on how the file was written."""
+# The ledger columns that hold a next-change hint rather than a fact about the output.
+_HINT_COLUMNS = {"records": ("next_change",), "patients": ("next_change", "bare_next_change")}
+
+
+def _ledger_tables(state: Path) -> dict[str, tuple[list[str], list[tuple]]]:
+    """Every table of the ledger with its column names and its rows, in an order that does not depend on how the file
+    was written."""
     with contextlib.closing(sqlite3.connect(state / "ledger.sqlite")) as db:
-        return sorted(db.iterdump())
+        names = sorted(str(r[0]) for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'"))
+        return {
+            name: (
+                [str(c[1]) for c in db.execute(f'PRAGMA table_info("{name}")')],
+                sorted(db.execute(f'SELECT * FROM "{name}"')),
+            )
+            for name in names
+        }
+
+
+def _ledger_rows(state: Path) -> dict[str, list[tuple]]:
+    """Every row of the ledger without its next-change hints, which :func:`_later_hints` compares instead.
+
+    A resume keeps the hint that the run which wrote a record or a patient gave it, and some of those dates are
+    anchored on that run's end date (the day an immunization history is drawn to, a dispense held at the end date, the
+    season of a checkup two years out), so a kept hint can be older than the one a full recompute writes. An older hint
+    only brings the next look at that record forward: it can cost work, never skip any. What the output is -- the
+    resources, the records, their hashes and their contributions to the cohort summary -- must match exactly.
+    """
+    return {
+        name: [tuple(v for c, v in zip(cols, row) if c not in _HINT_COLUMNS.get(name, ())) for row in rows]
+        for name, (cols, rows) in _ledger_tables(state).items()
+    }
+
+
+def _later_hints(resume: Path, full: Path) -> list[str]:
+    """The next-change hints of ``resume`` that are later than the ones ``full`` holds, which must be none: a hint a
+    resume keeps may be older than a full recompute's (see :func:`_ledger_rows`) but never newer, since a newer one
+    would put off a look that the full recompute asks for. An empty hint is no date at all, so it comes first."""
+    kept, fresh = (
+        {
+            (name, str(row[0]), col): str(value or "")
+            for name, (cols, rows) in _ledger_tables(state).items()
+            for col in _HINT_COLUMNS.get(name, ())
+            for row in rows
+            for value in [row[cols.index(col)]]
+        }
+        for state in (resume, full)
+    )
+    return [f"{key}: {kept[key]} is later than {fresh[key]}" for key in sorted(kept) if kept[key] > fresh.get(key, "")]
 
 
 def _checkpoint(state: Path, *unstable: str) -> dict:
@@ -125,6 +169,7 @@ def test_default_resume_equals_full_recompute_and_one_run(
         for name in STATE_FILES:
             assert (home / "state" / name).read_bytes() == (other / "state" / name).read_bytes(), (end, name)
         assert _ledger_rows(home / "state") == _ledger_rows(other / "state"), end
+        assert _later_hints(home / "state", other / "state") == [], end
         assert _checkpoint(home / "state") == _checkpoint(other / "state"), end
         apply_delta(dataset, mine)
         open_stays += _open_stays(dataset)
@@ -158,6 +203,7 @@ def test_resumes_in_separate_processes_save_the_same_state(tmp_path: Path, monke
         assert_same_outputs(mine, full, (sub,))
     assert_same_graph(_loaded(home / "state"), _loaded(other / "state"))
     assert _ledger_rows(home / "state") == _ledger_rows(other / "state")
+    assert _later_hints(home / "state", other / "state") == []
     unstable = ("core.pkl.gz", "queue.pkl.gz")
     assert _checkpoint(home / "state", *unstable) == _checkpoint(other / "state", *unstable)
 
