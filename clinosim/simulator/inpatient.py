@@ -47,6 +47,7 @@ from clinosim.modules.drug_safety.daily_maximum import limit_to_daily_maximum
 from clinosim.modules.encounter.engine import create_inpatient_encounter
 from clinosim.modules.encounter.timing import EncounterWindow, place_in_window
 from clinosim.modules.observation.iv_intake import reconcile_iv_intake
+from clinosim.modules.order.culture_guided_discharge import StayCultures, stay_cultures
 from clinosim.modules.order.engine import (
     drop_legacy_duplicate_imaging,
     first_line_alternative_groups,
@@ -400,6 +401,23 @@ def _state_implied_chronic_stages(patient: PatientProfile, added: list[Any], yea
             condition.stage = chronic_stage_at_year(patient, condition.code.split(".")[0], year)
 
 
+def _stay_cultures(
+    disease_id: str,
+    orders: list[Order],
+    encounter_id: str,
+    admission_time: datetime,
+    config: SimulatorConfig,
+    discharge_time: datetime,
+) -> StayCultures:
+    """What the discharge prescription reads of the stay's cultures: the results ``_derive_microbiology``
+    records (each draw has its own seed), without recording anything."""
+    from clinosim.modules.observation.microbiology import culture_results, stay_culture_draws
+
+    draws, _ = stay_culture_draws(disease_id, orders, encounter_id, admission_time, config.random_seed)
+    results = culture_results(disease_id, list(draws), encounter_id, config.random_seed)
+    return stay_cultures(results, orders, discharge_time)
+
+
 def _derive_microbiology(
     *,
     disease_id: str,
@@ -422,22 +440,15 @@ def _derive_microbiology(
     from clinosim.locale.i18n import t
     from clinosim.locale.loader import order_test_display
     from clinosim.modules.observation.microbiology import (
-        culture_draws,
         culture_results,
+        stay_culture_draws,
         workup_culture_order,
-        workup_culture_specimens,
-        workup_culture_window_hours,
     )
 
     enc_id = encounter.encounter_id
-    draws = culture_draws(orders, enc_id)
-    window = timedelta(hours=workup_culture_window_hours())
-    for spec in workup_culture_specimens(disease_id, enc_id, config.random_seed):
-        if any(s == spec and abs(when - admission_time) <= window for s, when in draws):
-            continue
+    draws, unordered = stay_culture_draws(disease_id, orders, enc_id, admission_time, config.random_seed)
+    for spec in unordered:
         name = workup_culture_order(spec)
-        if not name:
-            continue
         orders.append(
             Order(
                 order_id=f"ORD-{enc_id}-ADM-MB-{spec}",
@@ -453,8 +464,6 @@ def _derive_microbiology(
                 status=OrderStatus.PLACED,
             )
         )
-        draws.append((spec, admission_time))
-    draws.sort(key=lambda d: (d[1], d[0]))
     microbiology = culture_results(disease_id, list(draws), enc_id, config.random_seed)
     if death_time is not None:
         from clinosim.modules.clinical_course.terminal_course import drop_cultures_after_death
@@ -500,6 +509,7 @@ def _finalize_discharge(
     lab_results: list[OrderResult] | None = None,
     administrations: list[MedicationAdministration] | None = None,
     bleed_hold: StayBleedHold | None = None,
+    culture: StayCultures = StayCultures(),
 ) -> Any:
     """Build the discharge prescription + populate discharge-related
     ``encounter`` fields (physicians, admit source, disposition,
@@ -539,12 +549,12 @@ def _finalize_discharge(
             aki_active=aki_at_discharge,
             lactate_high=lactate_high_at_discharge,
             discharge_time=discharge_time,
+            culture=culture,
             # Issue #2992: a discharge hold names only a drug the patient took.
             ordered_drugs=[o.display_name for o in all_orders if o.order_type == OrderType.MEDICATION],
             severity=str(getattr(encounter, "severity", "") or ""),
-            # Issues #3864, #3896, #4201: what the stay's complications decide for the prescription
-            # (the anticoagulant a complication started continues, the antibiotics a C. difficile
-            # stop rules out, the decision on each home anticoagulant a bleed held).
+            # Issues #3864, #3896, #4201: what the stay's complications decide (a continued anticoagulant,
+            # antibiotics ruled out by a C. difficile stop, the home anticoagulants a bleed held).
             complication_effects=complication_discharge_effects(
                 all_orders,
                 patient,
@@ -557,8 +567,7 @@ def _finalize_discharge(
                 # Issue #4457: the stay's intracranial-bleed hold, also when it held no order.
                 bleed_hold=bleed_hold,
             ),
-            # Issue #4176: the stay's results, read for the creatinine clearance
-            # at discharge as the inpatient antibiotic dose reads them.
+            # Issue #4176: the stay's results, for the creatinine clearance at discharge.
             renal=RenalDoseContext(lab_results, country_key) if lab_results is not None else None,
             # Issues #4113, #4764: an oral course's days left, and a phase still to start.
             pending_phases=pending_phase_doses(all_orders, discharge_time),
@@ -1590,6 +1599,9 @@ def _record_discharge(
         # again for a day it was already given on.
         administrations=all_mars + doses_before_discharge(loop_result.discharge_day_mars, planned_discharge),
         bleed_hold=loop_result.bleed_hold,
+        culture=_stay_cultures(
+            disease_id, all_orders, encounter.encounter_id, admission_time, config, planned_discharge
+        ),
     )
 
     # Issue #4430: the doses of the discharge day up to the discharge (the day
