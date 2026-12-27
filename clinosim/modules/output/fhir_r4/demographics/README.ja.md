@@ -56,8 +56,8 @@ builder が唯一の emit path。
 周産期分娩 LifeEvent は CIF 上に対の新生児 `PatientProfile` を生成する
 (詳細:
 [`../../../patient/README.ja.md`](../../../patient/README.ja.md) —
-`id = "<mother_id>-BABY"` (多胎の 2 人目以降は
-`<mother_id>-<N>-BABY`)、`birthDate` = 分娩日、世帯は母親から継承)。
+他の患者と同じ `POP-NNNNNN` id を持ち、母親は
+`mother_patient_id` に入る (Issue #4764)、`birthDate` = 分娩日、世帯は母親から継承)。
 新規 Patient builder は不要 — 既存 `_build_patient` が CIF から他の
 患者と同様に新生児を拾う。母親↔新生児のリンクは新生児側の Encounter
 (`Encounter.partOf` → 母親の分娩 encounter) で表現され、これは兄弟の

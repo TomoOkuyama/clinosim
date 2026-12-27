@@ -139,8 +139,10 @@ The stroke-sequela stage tables other packages need (`I69_3_STAGES`, `I69_3_STAG
 - **Newborn Patient generation**: when a delivery fires, a paired
   newborn `PatientProfile` is built by
   [`clinosim/simulator/perinatal.py`](../../simulator/perinatal.py)
-  (`_build_newborn_patient`), not by `activate_patient`: id
-  `"<mother_id>-BABY"` (`"<mother_id>-<N>-BABY"` for later births),
+  (`_build_newborn_patient`), not by `activate_patient`: the next free
+  `POP-NNNNNN` id of the population, the mother in `mother_patient_id`
+  (Issue #4764; a record built without a population holding the mother
+  gets `<mother_id>-BABY`),
   household and family name inherited from the mother, sex sampled via
   a per-mother sub-RNG, `birthDate` = the delivery date, neonatal
   baseline vitals from `perinatal.yaml`. The delivery returns two

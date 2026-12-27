@@ -265,7 +265,7 @@ pH の結合 (Issue #4540) は 2 つの規則である。乳酸の項は、一�
 
 その他の検査 (トロポニン I と CK-MB、肝酵素の ALP・GGT・TP・LDH、脂質、warfarin 時の PT-INR、凝固系、電解質、HbA1c、血小板、化学療法の骨髄抑制を含む分画) は同じモジュールで導出される。`engine.py` と閾値ファイルを参照。小児の Creatinine、Hb、WBC、ALP は、`observation/reference_data/pediatric_reference_ranges.yaml` の年齢別の小児の区間に縮尺される (`pediatric_lab_scale`)。
 
-薬剤の効果は `medication_flags_from_context` から入る。`on_warfarin` と `warfarin_effect` (その日の効果の割合)、スタチンと ezetimibe による `ldl_reduction`。直接作用型経口抗凝固薬は、モデル上、INR を変えない。
+薬剤の効果は `medication_flags_from_context` から入る。`on_warfarin` と `warfarin_effect` (その日の効果の割合)、スタチンと ezetimibe による `ldl_reduction`。直接作用型経口抗凝固薬は、モデル上、INR を変えない。ワルファリンを使う患者の INR は、国・年齢・適応の治療域の中央を目標に生成する (`observation.true_labs`、Issue #5141)。
 
 ### 状態からバイタルサインへ (`derive_vital_signs`、`derive_observed_vitals`)
 

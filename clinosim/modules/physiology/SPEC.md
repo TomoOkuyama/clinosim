@@ -276,7 +276,7 @@ The disease then adds its effect: `apply_disease_onset(state, severity, initial_
 
 Further analytes (Troponin I and CK-MB, the liver enzymes ALP, GGT, TP and LDH, the lipid panel, PT-INR with warfarin, the coagulation panel, electrolytes, HbA1c, platelets and the differential with chemotherapy marrow suppression) are derived in the same module; see `engine.py` and the threshold files. A child's creatinine, Hb, WBC and ALP are scaled to the age-banded pediatric interval of `observation/reference_data/pediatric_reference_ranges.yaml` (`pediatric_lab_scale`).
 
-Medication effects enter through `medication_flags_from_context`: `on_warfarin` with `warfarin_effect` (the share of the effect on the day), and `ldl_reduction` from a statin and ezetimibe. A direct-acting oral anticoagulant does not change the INR in the model.
+Medication effects enter through `medication_flags_from_context`: `on_warfarin` with `warfarin_effect` (the share of the effect on the day), and `ldl_reduction` from a statin and ezetimibe. A direct-acting oral anticoagulant does not change the INR in the model. The INR a patient on warfarin is managed to is the middle of the therapeutic range of the country, age and indication (`observation.true_labs`, Issue #5141).
 
 ### State to vital signs (`derive_vital_signs`, `derive_observed_vitals`)
 

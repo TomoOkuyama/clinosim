@@ -57,9 +57,9 @@ builder is the only allergy emit path.
 Perinatal-delivery LifeEvents produce a paired newborn
 `PatientProfile` in the CIF (see
 [`../../../patient/README.md`](../../../patient/README.md) —
-`id = "<mother_id>-BABY"` (`<mother_id>-<N>-BABY` for later births
-of a multiple delivery), `birthDate` = delivery date, household
-inherited). No new Patient builder is needed — the existing
+a `POP-NNNNNN` id like every other
+patient, the mother in `mother_patient_id` (Issue #4764), `birthDate` =
+delivery date, household inherited). No new Patient builder is needed — the existing
 `_build_patient` picks the newborn up from the CIF like any other
 patient. The mother-newborn linkage is expressed on the newborn's
 Encounter (`Encounter.partOf` → mother's delivery encounter),

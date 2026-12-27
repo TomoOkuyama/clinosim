@@ -39,7 +39,7 @@ Flat, not a tree of packages: `cif_writer.py`, `cif_reader.py`, `adapter.py` (re
 
 ### Stage 1: CIF writer
 
-`write_cif(dataset: CIFDataset, output_dir, patients=None)` writes JSON only; with `patients`, only the record files of those patients are written (a resumed run). `metadata.json` carries `total_patients` (distinct patients) and `total_records` (record files). The record is `asdict` of the `CIFPatientRecord` without the simulator's internal bookkeeping (`cif_record_dict`), and the patient's `current_medications` are the medications the record's encounter began with. There is no `population_summary.json` and no `validation_report.json`; `clinosim validate` runs the data-quality checks on a freshly simulated cohort.
+`write_cif(dataset: CIFDataset, output_dir, patients=None)` writes JSON only; with `patients`, only the record files of those patients are written (a resumed run). `metadata.json` carries `total_patients` (distinct patients) and `total_records` (record files). The record is `asdict` of the `CIFPatientRecord` without the simulator's internal bookkeeping (`cif_record_dict`), and the patient's `current_medications` are the medications the record's encounter began with; `longitudinal_history` ends at the year of the record's visit (Issue #5171). There is no `population_summary.json` and no `validation_report.json`; `clinosim validate` runs the data-quality checks on a freshly simulated cohort.
 
 MessagePack and Parquet serialization were designed and are not implemented.
 

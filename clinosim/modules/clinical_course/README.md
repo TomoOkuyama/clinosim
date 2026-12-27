@@ -329,7 +329,12 @@ When the kind's actions carry over to the discharge prescription (a drug continu
   `prior_history_prevalence.yaml`, Issue #4677). The severity of an onset is
   drawn before that, at population time, so a severity modifier on a seeded name
   would read the stays of the simulated window only; no severity modifier may
-  name one (a test enforces it, Issue #4715).
+  name one (a test enforces it, Issue #4715). An entry of
+  `prior_history_prevalence.yaml` writes one earlier stay, or `count` of them
+  (the ketoacidosis history of three or more episodes), and applies to the
+  `countries` it lists, or to every country when it lists none. A value of
+  `archetype_modifier_prevalence.yaml` is one share for all countries, or one per
+  country; a country that is not listed has share 0.
 - **Condition names evaluated by other modules**
   ([`predicates.py`](predicates.py), Issue #4490): `NAMED_CONDITIONS` lists
   the device placement criteria (`devices.yaml`, evaluated by `device`) and

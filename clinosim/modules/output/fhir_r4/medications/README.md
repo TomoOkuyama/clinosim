@@ -47,6 +47,14 @@ prescribing encounter, the weight Observation of that encounter, Issue
 #3636; an adult keeps the profile body); `lib/dosage.prescribed_absolute_dose` is
 the shared rule.
 
+A prescription with a supply duration states `dispenseRequest.quantity`
+(Issue #4764): the dose times the whole doses in that supply. It is written
+only for a dose unit a pharmacy hands over (`{tablet}`, `{vial}`, `mL`;
+[`../reference_data/dispense-quantity-units.yaml`](../reference_data/dispense-quantity-units.yaml)),
+and not for an as-needed medicine. A phased discharge dose ("15mg PO BID x14
+days, then 20mg PO daily") gives one `dosageInstruction` per phase, each
+with the dose, frequency and length of its phase.
+
 ## Scope
 
 - **In scope**: `_build_medication_request` (root prescription

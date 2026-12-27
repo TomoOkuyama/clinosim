@@ -10,7 +10,9 @@ level は ESI v4 に従い (Issue #2864)、JTAS の level も同じ規則に従�
 
 1. severity による抽選を ED condition の範囲に制限する —
    `narrative.ed_triage_template.common_triage_levels` の範囲を
-   `triage_level_min` / `triage_level_max` で狭めたもの。
+   `triage_level_min` / `triage_level_max` で狭めたもの。ED condition の
+   ない ED 経由の入院は、疾患ファイルの `triage_level_max` を使う (急性脳卒中は
+   2、Issue #4764)。
 2. 抽選が 1 / 2 ならそのまま。3–5 なら resource level (decision
    point C) に置き換える: resource 種別 2 以上 → 3、1 → 4、0 → 5。
    種別は検査 (件数によらず 1)、画像 (ECG 含む)、非経口治療 (輸液、
