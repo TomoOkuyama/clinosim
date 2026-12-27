@@ -222,6 +222,49 @@ def patient_dict_factory():
 
 
 @pytest.fixture
+def cif_record_dict_factory():
+    """Return a callable that builds a CIF-shape structural record dict.
+
+    That is what the CIF reader reads from ``cif/structural/patients/<key>.json``, for the export tests that write
+    one to disk themselves. Args accepted:
+
+    - ``patient_id`` (default ``"P1"``), ``encounter_id`` (default ``"ENC-1"``)
+    - ``start`` — the encounter's ``admission_datetime`` (default ``"2025-01-05T09:00:00"``)
+    - ``encounter_type`` (default ``"outpatient"``)
+    - ``patient`` — merged into the patient dict
+    - ``**extra`` — merged into the record (``family_history``, ``lab_results`` and the like)
+    """
+
+    def _make(
+        patient_id: str = "P1",
+        encounter_id: str = "ENC-1",
+        start: str = "2025-01-05T09:00:00",
+        encounter_type: str = "outpatient",
+        patient: dict | None = None,
+        **extra: object,
+    ) -> dict:
+        record: dict = {
+            "patient": {
+                "patient_id": patient_id,
+                "date_of_birth": "1960-01-01",
+                "sex": "female",
+                **(patient or {}),
+            },
+            "encounters": [
+                {
+                    "encounter_id": encounter_id,
+                    "encounter_type": encounter_type,
+                    "admission_datetime": start,
+                }
+            ],
+        }
+        record.update(extra)
+        return record
+
+    return _make
+
+
+@pytest.fixture
 def stay_factory():
     """Return ``tests.factories.build_stay``: a forced stay that reaches its path by
     construction (a forced complication, hospital-acquired infection, death day or
