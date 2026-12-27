@@ -46,6 +46,7 @@ from clinosim.simulator.dialysis_visits import (
 from clinosim.simulator.outpatient import _simulate_outpatient_visit
 from clinosim.simulator.outpatient_dept import resolve_outpatient_department
 from clinosim.simulator.prescription_supply import note_supply
+from clinosim.simulator.record_collect import collect_record
 from clinosim.simulator.rehab_courses import REHAB_VISIT_EVENT
 from clinosim.simulator.rehab_courses import session_overlaps_stay as rehab_session_overlaps_stay
 from clinosim.simulator.screening_visit import screening_visit_spec
@@ -414,7 +415,7 @@ def dispatch_calendar_event(
                 ctx.inpatient_stays.records_of(ctx.patient_records, _r.patient.patient_id), _r, event.disease_id
             )
             if _post_hoc_overlap is None:
-                ctx.patient_records.append(_r)
+                collect_record(ctx.patient_records, _r)
                 note_visit_span(ctx.visit_day_spans, event.person_id, _r)
         return None
     elif event.event_type == "delivery":
@@ -440,7 +441,7 @@ def dispatch_calendar_event(
                 companions=companions,
             )
             if _post_hoc_overlap is None:
-                ctx.patient_records.append(mother_rec)
+                collect_record(ctx.patient_records, mother_rec)
                 # Issue #4764: the supply of the delivery's discharge prescription, read by the visits
                 # that renew it, as for any other stay.
                 rx = getattr(mother_rec, "discharge_prescription", None)
@@ -449,7 +450,7 @@ def dispatch_calendar_event(
                     ledger = getattr(patient, "visit_ledger", None)
                     note_supply(ledger, rx.items, stays[0].discharge_datetime.date(), replace=True)
             for _r in companions:
-                ctx.patient_records.append(_r)
+                collect_record(ctx.patient_records, _r)
         return None
     elif event.event_type == "chemo_visit":
         chemo_spec = chemo_visit_spec(
@@ -552,7 +553,7 @@ def dispatch_calendar_event(
     else:
         return None
 
-    ctx.patient_records.append(opd_record)
+    collect_record(ctx.patient_records, opd_record)
     note_visit_span(ctx.visit_day_spans, event.person_id, opd_record)
     if event.event_type == "chemo_visit":
         return chemo_recheck_event(patient, event, visit_time)
@@ -613,7 +614,7 @@ def dispatch_calendar_event(
                 config=ctx.config,
                 department_id=specialty_dept,
             )
-            ctx.patient_records.append(specialty_record)
+            collect_record(ctx.patient_records, specialty_record)
             note_visit_span(ctx.visit_day_spans, event.person_id, specialty_record)
             if specialty_record.encounters:
                 slot_end = specialty_record.encounters[0].discharge_datetime

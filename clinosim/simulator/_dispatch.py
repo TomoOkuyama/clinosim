@@ -28,6 +28,7 @@ from clinosim.modules.triage.engine import ed_arrival
 from clinosim.seeding import PHASE_INPATIENT_SIM, derive_phase_rng
 from clinosim.simulator.helpers import _deactivate_to_layer1, _select_secondary_disease, note_prior_stroke
 from clinosim.simulator.inpatient import _simulate_patient
+from clinosim.simulator.record_collect import collect_record
 from clinosim.simulator.unknown_condition import _simulate_unknown_condition
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.encounter import EncounterType
@@ -516,7 +517,7 @@ def _dispatch_hospital_events(
                     hospital_state.bed_occupancy = max(0.0, hospital_state.bed_occupancy - 1.0 / beds_total)
                     state.concurrent_patients = max(0, state.concurrent_patients - 1)
                     continue
-                patient_records.append(record)
+                collect_record(patient_records, record)
                 person.has_visited_hospital = True
                 person.visit_count += 1
                 # Issue #3633: a stay without a death course keeps the death out.
@@ -566,8 +567,9 @@ def _dispatch_hospital_events(
             state.concurrent_patients = max(0, state.concurrent_patients - 1)
             continue
         note_prior_stroke(person, disease_id, record)  # Issue #4764: a recurrent stroke
-        patient_records.append(record)
         _deactivate_to_layer1(person, record, disease_id, patient_cache=patient_cache)
+        # After the write-back, so the record holds the conditions and medications its own stay added.
+        collect_record(patient_records, record)
         if record.encounters and record.encounters[0].discharge_datetime:
             dc_date = record.encounters[0].discharge_datetime.date()
             state.active_discharges.append((dc_date, 1.0 / beds_total))

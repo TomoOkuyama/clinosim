@@ -105,6 +105,7 @@ from clinosim.simulator.forced_complications import forced_complication_protocol
 from clinosim.simulator.helpers import load_all_disease_protocols
 from clinosim.simulator.inpatient import _simulate_patient
 from clinosim.simulator.phases._forward_loop import ForwardContext, run_forward_loop
+from clinosim.simulator.record_collect import collect_record
 from clinosim.simulator.snapshot_view import view_records_at
 from clinosim.types.config import ForcedScenario, SimulatorConfig
 from clinosim.types.enricher import EnricherContext
@@ -687,7 +688,7 @@ def run_forced(scenario: ForcedScenario, config: SimulatorConfig | None = None) 
                     )
                 )
 
-        patient_records.append(record)
+        collect_record(patient_records, record)
 
     _require_forced_hai_event(scenario, patient_records)
 

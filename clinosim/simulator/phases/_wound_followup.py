@@ -47,6 +47,7 @@ from clinosim.simulator._scheduling_thresholds import (
 from clinosim.simulator._setup import _activate_cached_person
 from clinosim.simulator.outpatient import _simulate_outpatient_visit
 from clinosim.simulator.outpatient_dept import resolve_outpatient_department
+from clinosim.simulator.record_collect import collect_record
 from clinosim.simulator.screening_visit import screening_visit_spec
 from clinosim.types.output import CIFPatientRecord
 
@@ -161,7 +162,8 @@ def dispatch_wound_followup(item: WoundFollowup, ctx: ForwardContext) -> None:
     )
     spec["visit_reason"] = _visit_reason(item.protocol, item.closures)
     visit_time = place_outpatient_visit(ctx.visit_day_spans, item.person_id, item.when)
-    ctx.patient_records.append(
+    collect_record(
+        ctx.patient_records,
         _simulate_outpatient_visit(
             patient,
             WOUND_CARE_VISIT_TYPE,
@@ -173,6 +175,6 @@ def dispatch_wound_followup(item: WoundFollowup, ctx: ForwardContext) -> None:
             country=ctx.config.country,
             config=ctx.config,
             department_id=resolve_outpatient_department(WOUND_CARE_VISIT_TYPE, item.protocol, None, ctx.hospital_ops),
-        )
+        ),
     )
     note_visit_span(ctx.visit_day_spans, item.person_id, ctx.patient_records[-1])

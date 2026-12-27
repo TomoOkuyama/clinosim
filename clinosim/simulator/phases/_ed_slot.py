@@ -31,6 +31,7 @@ from clinosim.simulator.emergency import _simulate_ed_visit
 from clinosim.simulator.phases._forward_loop import monthly_ed_slot_count
 from clinosim.simulator.phases._healthcare_calendar import next_visit_start, note_visit_span, visit_clash_end
 from clinosim.simulator.phases._wound_followup import WoundFollowup, schedule_wound_followup
+from clinosim.simulator.record_collect import collect_record
 
 if TYPE_CHECKING:
     from clinosim.simulator.phases._forward_loop import ForwardContext
@@ -204,7 +205,7 @@ def dispatch_ed_slot(slot: EDSlot, sampler: EDSlotSampler) -> WoundFollowup | No
         count("ed.visit.moved_after_overlapping_visit")
         slot.rng.bit_generator.state = copy.deepcopy(rng_state)
     note_visit_span(ctx.visit_day_spans, slot.person_id, record)
-    ctx.patient_records.append(record)
+    collect_record(ctx.patient_records, record)
     return schedule_wound_followup(record, cond, ctx, slot.rng)
 
 
