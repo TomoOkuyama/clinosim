@@ -54,7 +54,7 @@ metadata:
 not_judged: [metronidazole, rifaximin]
 
 organisms:
-  "112283007":  # Escherichia coli
+  escherichia_coli:
     levofloxacin: [ciprofloxacin]
     ciprofloxacin: [ciprofloxacin]
     amoxicillin: [ampicillin]
@@ -65,7 +65,7 @@ organisms:
     ceftriaxone: [ceftriaxone]
     piperacillin_tazobactam: [piperacillin_tazobactam]
     meropenem: [meropenem]
-  "56415008":  # Klebsiella pneumoniae (intrinsically ampicillin resistant)
+  klebsiella_pneumoniae:  # intrinsically ampicillin resistant
     levofloxacin: [ciprofloxacin]
     ciprofloxacin: [ciprofloxacin]
     amoxicillin_clavulanate: [ceftriaxone]
@@ -75,7 +75,7 @@ organisms:
     ceftriaxone: [ceftriaxone]
     piperacillin_tazobactam: [piperacillin_tazobactam]
     meropenem: [meropenem]
-  "73457008":  # Proteus mirabilis
+  proteus_mirabilis:
     levofloxacin: [ciprofloxacin]
     ciprofloxacin: [ciprofloxacin]
     amoxicillin: [ampicillin]
@@ -85,7 +85,7 @@ organisms:
     cefcapene_pivoxil: [ceftriaxone]
     cefazolin: []
     ceftriaxone: [ceftriaxone]
-  "44470000":  # Haemophilus influenzae
+  haemophilus_influenzae:
     levofloxacin: [ciprofloxacin]
     ciprofloxacin: [ciprofloxacin]
     amoxicillin: [ampicillin]
@@ -94,7 +94,7 @@ organisms:
     cefditoren_pivoxil: [ceftriaxone]
     cefcapene_pivoxil: [ceftriaxone]
     ceftriaxone: [ceftriaxone]
-  "9861002":  # Streptococcus pneumoniae
+  streptococcus_pneumoniae:
     levofloxacin: []
     ciprofloxacin: []
     amoxicillin: [ampicillin]
@@ -105,7 +105,7 @@ organisms:
     ceftriaxone: [ceftriaxone]
     cefazolin: []
     vancomycin: [vancomycin]
-  "80166006":  # Streptococcus pyogenes
+  streptococcus_pyogenes:
     levofloxacin: []
     ciprofloxacin: []
     amoxicillin: [ampicillin]
@@ -114,7 +114,7 @@ organisms:
     cefazolin: []
     ceftriaxone: [ceftriaxone]
     vancomycin: [vancomycin]
-  "3092008":  # Staphylococcus aureus (cefazolin R stands for methicillin resistance)
+  staphylococcus_aureus:  # cefazolin R stands for methicillin resistance
     levofloxacin: [ciprofloxacin, cefazolin]
     ciprofloxacin: [ciprofloxacin, cefazolin]
     amoxicillin_clavulanate: [cefazolin]
@@ -122,13 +122,13 @@ organisms:
     trimethoprim_sulfamethoxazole: [trimethoprim_sulfamethoxazole]
     cefazolin: [cefazolin]
     vancomycin: [vancomycin]
-  "78065002":  # Enterococcus faecalis (no cephalosporin; a fluoroquinolone needs its own result)
+  enterococcus_faecalis:  # no cephalosporin; a fluoroquinolone needs its own result
     levofloxacin: [ciprofloxacin]
     ciprofloxacin: [ciprofloxacin]
     amoxicillin: [ampicillin]
     amoxicillin_clavulanate: [ampicillin]
     vancomycin: [vancomycin]
-  "52499004":  # Pseudomonas aeruginosa
+  pseudomonas_aeruginosa:
     levofloxacin: [ciprofloxacin]
     ciprofloxacin: [ciprofloxacin]
     piperacillin_tazobactam: [piperacillin_tazobactam]
@@ -137,7 +137,7 @@ organisms:
 # Organisms with no oral drug when they grew in blood, and the days of therapy counted from the collection
 # of the last positive blood culture.
 blood_parenteral_only:
-  "3092008": {total_days: 14}
+  staphylococcus_aureus: {total_days: 14}
 
 # Oral drugs tried after the protocol's own, narrowest first. US labels, Dosage and Administration:
 # amoxicillin 500 mg every 8 hours (severe genitourinary infection; the label does not dose bacteraemia);
