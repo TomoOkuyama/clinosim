@@ -1,12 +1,14 @@
 """Adds the history that precedes the simulated window: for each disease, the share of admitted
 patients known from published epidemiology to have an earlier stay for the same condition is given
-one earlier hospitalization. It affects the history that rules and documents of the generated data
+that earlier hospitalization (or several, when the published share is of a number of earlier stays). It affects
+the history that rules and documents of the generated data
 read.
 
 ``reference_data/prior_history_prevalence.yaml`` gives, per disease and history name, the share of the disease's
 admitted patients with a history that published epidemiology reports and the record of a simulated window cannot
 hold (no stay before the window). :func:`seed_prior_history` writes it at the admission of a patient of the disease:
-one earlier stay on ``visit_ledger.hospitalizations``, which the history names of
+one earlier stay (``count`` of them when the entry gives a number) on ``visit_ledger.hospitalizations``, which
+the history names of
 ``archetype_history_conditions.yaml`` read like any earlier stay, in every vocabulary.
 
 ``share`` is the share of the disease's admitted patients that holds the history in total; the record already holds a
@@ -17,7 +19,10 @@ ledger), which makes the total the published share. The stay is dated before the
 (:data:`PRE_WINDOW_DATE`) and is not added to ``PersonRecord.hospitalization_history``: the readmission and
 recurrence rules read that list and are about the stays the simulation ran.
 
-See Issue #4677.
+An entry with ``countries`` applies to those countries only (the published share is not known for the others): elsewhere
+nothing is drawn or written.
+
+See Issues #4677 and #4714.
 """
 
 from __future__ import annotations
@@ -32,14 +37,15 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
-from clinosim.modules.clinical_course.modifier_conditions import person_history_condition
+from clinosim.modules.clinical_course.modifier_conditions import SEVERITY_MODIFIER_PREDICATES
 from clinosim.types.population import HospitalizationSummary
 
 PRE_WINDOW_DATE = date(1900, 1, 1)
 """The date of a stay that precedes the window: only its order before every simulated admission matters."""
 
 SEEDED_ID_PREFIX = "pre-window:"
-"""``HospitalizationSummary.encounter_id`` prefix of a seeded stay (the rest is the history name)."""
+"""``HospitalizationSummary.encounter_id`` prefix of a seeded stay (the rest is the history name, and the
+number of the stay when the entry writes several)."""
 
 
 class PriorStay(BaseModel):
@@ -57,12 +63,18 @@ class PriorHistory(BaseModel):
     share: float = Field(gt=0.0, lt=1.0)
     recorded_share: float = Field(ge=0.0, lt=1.0)
     stay: PriorStay
+    count: int = Field(default=1, ge=1)
+    countries: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _share_exceeds_recorded(self) -> PriorHistory:
         if self.recorded_share >= self.share:
             raise ValueError("`recorded_share` must be below `share`: the record would hold more than the source")
         return self
+
+    def applies_to(self, country: str) -> bool:
+        """True when the entry gives no countries (every country) or names ``country``."""
+        return not self.countries or country.upper() in self.countries
 
     @property
     def added_share(self) -> float:
@@ -84,27 +96,35 @@ def prior_history_prevalence() -> PriorHistoryPrevalence:
     )
 
 
-def seed_prior_history(patient: Any, disease_id: str, rng: np.random.Generator) -> None:
-    """Write the earlier stays that precede the window for a patient admitted for ``disease_id``.
+def _holds(name: str, patient: Any) -> bool:
+    """True when the record already holds the history name or the comparison on the number of earlier stays."""
+    predicate = SEVERITY_MODIFIER_PREDICATES.resolve(name)
+    if predicate is None:
+        raise ValueError(f"prior_history_prevalence.yaml: unknown history {name!r}")
+    return bool(predicate.evaluate(patient))
 
-    One draw of ``rng`` (the stay's generator) per history name of the disease, at the first admission of the
-    person for it; the name is then marked decided on the ledger, so a later admission neither draws again nor
-    gives a second chance."""
+
+def seed_prior_history(patient: Any, disease_id: str, rng: np.random.Generator, country: str) -> None:
+    """Write the earlier stays that precede the window for a patient admitted for ``disease_id`` in ``country``.
+
+    One draw of ``rng`` (the stay's generator) per history name of the disease that applies to the country,
+    at the first admission of the person for it; the name is then marked decided on the ledger, so a later admission
+    neither draws again nor gives a second chance."""
     entries = prior_history_prevalence().prevalence.get(disease_id)
     ledger = getattr(patient, "visit_ledger", None)
     if not entries or ledger is None:
         return
     for name, entry in entries.items():
-        if name in ledger.prior_history_decided:
+        if name in ledger.prior_history_decided or not entry.applies_to(country):
             continue
         ledger.prior_history_decided.add(name)
         draw = rng.random()
-        if person_history_condition(name)(patient) or draw >= entry.added_share:
+        if _holds(name, patient) or draw >= entry.added_share:
             continue
         stay_id = SEEDED_ID_PREFIX + name
-        ledger.hospitalizations.append(
+        ledger.hospitalizations.extend(
             HospitalizationSummary(
-                encounter_id=stay_id,
+                encounter_id=stay_id if entry.count == 1 else f"{stay_id}:{i}",
                 disease_id=entry.stay.disease_id,
                 admission_date=PRE_WINDOW_DATE,
                 discharge_date=PRE_WINDOW_DATE,
@@ -112,5 +132,6 @@ def seed_prior_history(patient: Any, disease_id: str, rng: np.random.Generator) 
                 outcome="discharged",
                 discharge_diagnoses=[entry.stay.discharge_diagnosis],
             )
+            for i in range(1, entry.count + 1)
         )
         count(f"prior_history.seeded.{name}")

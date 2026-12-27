@@ -26,18 +26,18 @@
 # per country, the two countries summed; admitted patients per name, holds / patients:
 #   asthma_exacerbation prior_icu_for_asthma 2 / 126; cerebral_infarction prior_stroke 39 / 132;
 #   copd_exacerbation FEV1_below_30 16 / 243 and prior_icu_admission 27 / 243; deep_vein_thrombosis prior_vte 4 / 17;
-#   diabetic_ketoacidosis `prior_dka_episodes >= 3` 0 / 70; gi_bleeding anticoagulant_use 1 / 21 and
-#   peptic_ulcer_history 3 / 21; hemorrhagic_stroke anticoagulant_use 1 / 17.
-# `prior_dka_episodes >= 3: 0.0` is deliberate, not a missing value: no published share of DKA admissions
-# with three or more earlier DKA admissions was found (the studies found count patients by episodes over a study
-# period, not admissions by the number of earlier episodes), and none of the 70 admitted patients measured held it. The modifier of
-# diabetic_ketoacidosis.yaml therefore has no effect today (it fires for no one), and the disease file
-# keeps it for the day a share is available. It is a modelling choice to leave it inert rather than invent a share.
+#   gi_bleeding anticoagulant_use 1 / 21 and peptic_ulcer_history 3 / 21; hemorrhagic_stroke anticoagulant_use 1 / 17.
+# A share written as a map of country codes (`{US: 0.15}`) differs by country because the history written before the
+# window does; a country it does not list has share 0. `prior_dka_episodes >= 3` (Issue #4714) is the published share
+# `prior_history_prevalence.yaml` gives the United States, not the counted one: the admission step gives exactly that
+# share on average, and the count of a run is noisier (3 of 8 US patients at their first DKA admission in three runs
+# of 5,000 residents). Japan has no published figure, so no Japanese patient holds it and the modifier has no effect
+# there.
 # A share from fewer than 30 patients (deep_vein_thrombosis, gi_bleeding, hemorrhagic_stroke) is coarse; the disease
 # is rare in a 1000-person window. A share of 0 leaves the modifier with no effect on the mix (it fires for none).
-# The record holds the stays of the simulated window and, for `prior_stroke`, `prior_vte` and `peptic_ulcer_history`,
-# the history that precedes it with the share published epidemiology gives (`prior_history_prevalence.yaml`); the
-# other history shares are lower bounds of a real population's (no published share for the admitted patients was found).
+# The record holds the stays of the simulated window and, for `prior_stroke`, `prior_vte`, `peptic_ulcer_history` and
+# (United States) `prior_dka_episodes >= 3`, the history that precedes it with the share published epidemiology gives
+# (`prior_history_prevalence.yaml`, which also says why the ICU names are not given one).
 metadata:
   kind: reference
   name: archetype_modifier_prevalence
@@ -56,7 +56,7 @@ prevalence:
   deep_vein_thrombosis:
     prior_vte: 0.2353
   diabetic_ketoacidosis:
-    prior_dka_episodes >= 3: 0.0
+    prior_dka_episodes >= 3: {US: 0.15}
   gi_bleeding:
     anticoagulant_use: 0.0476
     peptic_ulcer_history: 0.1429

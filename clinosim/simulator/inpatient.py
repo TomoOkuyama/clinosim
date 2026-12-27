@@ -752,11 +752,12 @@ def _admission_state(
     forced_severity: str | None,
     forced_archetype: str | None,
     secondary_protocol: DiseaseProtocol | None,
+    country: str,
 ) -> tuple[str, str, PhysiologicalState, dict[str, float], str | None]:
     """Admission step 1 (Issue #4204): severity, archetype and the physiological state at onset."""
 
     # Issue #4677: the history that precedes the window, before the archetype modifiers read it.
-    seed_prior_history(patient, protocol.disease_id, rng)
+    seed_prior_history(patient, protocol.disease_id, rng, country)
 
     # Severity & archetype (may be forced)
     if forced_severity:
@@ -777,7 +778,7 @@ def _admission_state(
             protocol_archetypes=protocol.course_archetypes or None,
             protocol_modifiers=protocol.archetype_modifiers or None,
             patient=patient,
-            modifier_prevalence=archetype_modifier_prevalence(protocol.disease_id),
+            modifier_prevalence=archetype_modifier_prevalence(protocol.disease_id, country),
             admitted_on=event.timestamp,
         )
 
@@ -1332,6 +1333,7 @@ def _admit(
         forced_severity=forced_severity,
         forced_archetype=forced_archetype,
         secondary_protocol=secondary_protocol,
+        country=config.country,
     )
     admission_time, encounter, department, attending_id, country_key, los_cfg, target_los = _admission_encounter(
         patient,

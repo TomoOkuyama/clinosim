@@ -54,4 +54,4 @@ def test_prevalence_table_names_stay_conditions_of_the_disease() -> None:
         assert disease in known_disease_ids()
         used = {m["condition"] for m in load_data_yaml(disease_yaml_path(disease)).get("archetype_modifiers") or []}
         decided = {c for c in used if ARCHETYPE_MODIFIER_PREDICATES.resolve(c).kind in ARCHETYPE_STAY_KINDS}  # type: ignore[union-attr]
-        assert set(archetype_modifier_prevalence(disease)) == decided
+        assert set(archetype_modifier_prevalence(disease, "US")) == decided

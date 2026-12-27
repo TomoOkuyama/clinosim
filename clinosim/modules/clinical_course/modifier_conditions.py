@@ -42,7 +42,7 @@ from __future__ import annotations
 import functools
 from collections.abc import Callable
 from dataclasses import fields
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Literal, NamedTuple
 
@@ -250,6 +250,8 @@ def _earlier_stays(patient: Any, admitted_on: date | None, *, dated: bool) -> li
         return list(stays)
     if admitted_on is None:
         return []
+    if isinstance(admitted_on, datetime):  # a date-time does not compare with the date of a stay
+        admitted_on = admitted_on.date()
     return [h for h in stays if h.discharge_date <= admitted_on]
 
 
@@ -424,10 +426,12 @@ def _home_anticoagulant(f: ArchetypeFacts) -> bool:
 
 
 class ArchetypeModifierPrevalence(BaseModel):
-    """Schema of ``reference_data/archetype_modifier_prevalence.yaml``: disease -> condition -> share."""
+    """Schema of ``reference_data/archetype_modifier_prevalence.yaml``: disease -> condition -> share.
+
+    A share given per country is a map of country code to share."""
 
     model_config = ConfigDict(extra="forbid")
-    prevalence: dict[str, dict[str, float]]
+    prevalence: dict[str, dict[str, float | dict[str, float]]]
 
 
 @functools.cache
@@ -437,10 +441,12 @@ def _prevalence() -> ArchetypeModifierPrevalence:
     )
 
 
-def archetype_modifier_prevalence(disease_id: str) -> dict[str, float]:
-    """The share of the admitted patients of ``disease_id`` for whom each stay-decided archetype-modifier
-    condition holds (an empty dict when the disease has none)."""
-    return dict(_prevalence().prevalence.get(disease_id, {}))
+def archetype_modifier_prevalence(disease_id: str, country: str) -> dict[str, float]:
+    """The share of the admitted patients of ``disease_id`` in ``country`` for whom each stay-decided
+    archetype-modifier condition holds (an empty dict when the disease has none). A country that a per-country
+    share does not list has no such patient: share 0."""
+    shares = _prevalence().prevalence.get(disease_id, {})
+    return {c: s.get(country.upper(), 0.0) if isinstance(s, dict) else s for c, s in shares.items()}
 
 
 class SeverityModifierExpectation(BaseModel):
