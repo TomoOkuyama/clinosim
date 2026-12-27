@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-454537303841-06",
+  "encounter_id": "ENC-FORCED-0001-454537303841",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_4].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-19T22:14:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 4,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 5. Abnormal vital signs persisting (tachycardia); no improvement yet. Key labs worsening (K 5.0 → 5.3 mmol/L). Notable labs (past 24 h): pH 7.25 [L] (prior 7.24), K 5.3 mmol/L [H] (prior 5.0), PaCO2 30.5 mmHg [L] (prior 30.7), HCO3 12.1 mmol/L [L] (prior 12.1), glucose 422 mg/dL [H] (prior 360).",
+      "objective": "BP 101/77 mmHg, HR 103 bpm, RR 19 /min, SpO2 100% (RA), T 35.9°C (past 24 h: RR max 22 /min)",
+      "plan": "Continue current medications: Enoxaparin, Insulin, Regular, Human. Held: Potassium Chloride (K 5.0 mmol/L). Diet: Regular diet. Discharge planning in progress (home).",
+      "subjective": "Hospital day 5. Improving trend; discharge planning underway."
+    },
+    "text": "S: Hospital day 5. Improving trend; discharge planning underway.\nO: BP 101/77 mmHg, HR 103 bpm, RR 19 /min, SpO2 100% (RA), T 35.9°C (past 24 h: RR max 22 /min)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 5. Abnormal vital signs persisting (tachycardia); no improvement yet. Key labs worsening (K 5.0 → 5.3 mmol/L). Notable labs (past 24 h): pH 7.25 [L] (prior 7.24), K 5.3 mmol/L [H] (prior 5.0), PaCO2 30.5 mmHg [L] (prior 30.7), HCO3 12.1 mmol/L [L] (prior 12.1), glucose 422 mg/dL [H] (prior 360).\nP: Continue current medications: Enoxaparin, Insulin, Regular, Human. Held: Potassium Chloride (K 5.0 mmol/L). Diet: Regular diet. Discharge planning in progress (home)."
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-454537303841-01",
+  "encounter_id": "ENC-FORCED-0001-454537303841",
+  "narrative": {
+    "facts_used": [
+      "ctx.encounter.chief_complaint",
+      "disease_protocol.narrative.hpi_template.onset_type.subacute",
+      "ctx.patient.demographics",
+      "ctx.encounter.chief_complaint",
+      "ctx.patient.chronic_conditions",
+      "ctx.patient.chronic_conditions",
+      "ctx.patient.smoking_status",
+      "ctx.patient.alcohol_use",
+      "ctx.patient.occupation",
+      "ctx.vitals[day_0]",
+      "physical_exam_findings.disease_exam.diabetic_ketoacidosis",
+      "ctx.lab_results.known_at_note_time",
+      "ctx.imaging_studies.known_at_note_time",
+      "composed:cif_state_en"
+    ],
+    "generated_at": "2024-06-16T01:14:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "llm",
+      "lang": "en"
+    },
+    "sections": {
+      "admission_results": "Laboratory (abnormal): glucose 732 mg/dL [critical]; pH 7.03 [critical]; lactate 5.2 mmol/L [H]; K 5.5 mmol/L [H]; BUN 30.2 mg/dL [H]; HCO3 5.5 mmol/L [L]; +2 other abnormal. Imaging and studies: ECG (Sinus tachycardia without ischemic changes); chest X-ray AP (Left lower lobe consolidation)",
+      "allergies": "No known drug allergies (NKDA)",
+      "assessment_and_plan": "[Mock LLM response #1 — assessment_and_plan]",
+      "chief_complaint": "Nausea, vomiting, abdominal pain, polyuria, altered consciousness",
+      "family_history": "No significant family history",
+      "hpi": "[Mock LLM response #1 — hpi]",
+      "medications_at_home": "No home medications",
+      "past_medical_history": "Type 2 diabetes mellitus without complications [E11.9]; Hyperlipidemia, unspecified [E78.5]",
+      "physical_examination": "Vital signs: BP 75/63 mmHg, HR 142/min, T 36.2°C, SpO2 95% (RA), RR 23/min. General: drowsy, responds to voice, dehydrated, in distress. Skin: dry mucous membranes, decreased skin turgor. Respiratory: deep, rapid (Kussmaul) respirations, fruity breath odor. Abdomen: diffuse mild tenderness without guarding",
+      "social_history": "Smoking: Non-smoker; Alcohol: Non-drinker; Occupation: Other"
+    },
+    "text": ""
+  }
+}

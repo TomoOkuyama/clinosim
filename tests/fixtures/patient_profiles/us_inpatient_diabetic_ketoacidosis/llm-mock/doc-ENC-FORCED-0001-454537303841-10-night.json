@@ -1,0 +1,29 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-454537303841-10-night",
+  "encounter_id": "ENC-FORCED-0001-454537303841",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.medications.shift.not_given",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-16T08:00:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 1,
+      "generator": "template",
+      "lang": "en",
+      "shift": "night"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - night shift] Day 2\nRecorded by: Clara Pittman\nPatient status: BP 97/73, HR 118, SpO2 94%, T 36.5°C.\nMeds administered: Normal Saline, Insulin, Regular, Human.\nabdominal pain reported, NRS 2.\nPotassium Chloride dose held: K 5.5 mmol/L.\nPatient refused Insulin, Regular, Human dose.\nPrevious day (6/15) fluid balance: intake 1611 mL, output 1361 mL (urine 720 mL), net +250 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth.\nADL: Barthel Index 75/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
+  }
+}
