@@ -58,6 +58,17 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
+## Add days to a dataset (incremental generation)
+
+A run saved with `--save-state HOME` can be continued to a later date with `--resume HOME`. A resume writes only what changed since the previous run (new and changed resources, and the list of deleted ones), and `clinosim load` applies it to a FHIR server, so a daily job can keep a dataset and a server up to date. A saved state can be continued only by the clinosim version and commit that wrote it.
+
+```bash
+clinosim simulate --country US -p 100 --seed 42 --start 2025-01-01 --end 2025-06-30 --format fhir-r4 --save-state ./home
+clinosim simulate --resume ./home --end 2025-07-31   # output: ./home/deltas/2025-07-31/
+```
+
+Guide: [Incremental generation](docs/reference/incremental-generation.md).
+
 ## See it in action
 
 For a JP warfarin-anticoagulated patient, clinosim's physiology engine places the patient in the therapeutic PT-INR band and emits a lab value (e.g. `2.7`) inside that range — not by sampling a "PT-INR normal range", but because the hidden state chose it. Remove the warfarin and next run's INR drops back to ~1.0.
@@ -70,7 +81,7 @@ Most synthetic-EHR tools produce records by sampling from disease distributions.
 
 - **Clinical coherence by construction** — physiology model makes incoherent labs impossible.
 - **JP + US natively** — JP Core profiles on every FHIR resource type that has one in JP output, JLAC10 / MHLW YJ codes, JP names / addresses / insurance out of the box.
-- **YAML-driven extension** — 36 inpatient diseases + 47 ED / outpatient conditions are all data files, not code.
+- **YAML-driven extension** — 36 inpatient diseases + 48 ED / outpatient conditions are all data files, not code.
 - **Longitudinal service lines** — oncology (10 cancer sites incl. male breast, chemo regimen cycles, radiation therapy Procedure, tumor-marker labs) + obstetrics (pregnancy modelled as a time-boxed `TemporalStatePeriod` lifecycle — annual conception, prenatal visits at gestational weeks 12/24/36, mother-side delivery Encounter with Z37.0 discharge dx + delivery Procedure + newborn Patient chain, postpartum visits at 7 d / 28 d) emit at correct temporal cadence, not as flat annotations. See [`docs/reference/oncology-obstetric-service-lines.md`](docs/reference/oncology-obstetric-service-lines.md).
 
 Prior-art comparison (Synthea): [docs/synthea-comparison.md](docs/synthea-comparison.md).

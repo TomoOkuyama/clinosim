@@ -7,7 +7,7 @@ For each specialty: the inpatient diseases, the emergency (ED) and outpatient co
 Where the files are:
 
 - Inpatient diseases: `clinosim/modules/disease/reference_data/` (36 files, one complete protocol per file).
-- ED and outpatient conditions: `clinosim/modules/encounter/reference_data/` (47 files, one condition per file).
+- ED and outpatient conditions: `clinosim/modules/encounter/reference_data/` (48 files, one condition per file).
 - Chronic and long-term course: `clinosim/locale/shared/longitudinal/` (see [chronic diseases](#chronic-diseases-and-long-term-course)).
 
 How a disease file is laid out is explained in [editing and checking](editing-and-checking.md#how-a-disease-file-is-organized). ICD-10 primary codes are in brackets.

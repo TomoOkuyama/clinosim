@@ -49,7 +49,7 @@ design review):
 
 ```
  population (demographics / households)                   Layer 0-1: reference YAML
-   └→ scenario firing (36 diseases / 47 encounters)         (disease / encounter protocols,
+   └→ scenario firing (36 diseases / 48 encounters)         (disease / encounter protocols,
         └→ encounter simulation (inpatient / ED / outpatient) locale, codes)
              ├ physiology-state transition (daily loop)
              ├ orders / labs / vitals / MAR / procedures
@@ -188,7 +188,7 @@ validation, canonical constants, and firing counters. Details:
 
 ## 7. Current state
 
-- **Version**: the released version is `clinosim.__version__` (history in `CHANGELOG.md`; changes since the last release are in its `[Unreleased]` section). The generator covers 36 diseases and 47 outpatient / ED conditions, 41 modules, and emits up to 33 FHIR R4 resource types (some only for a US cohort). Longitudinal service lines (oncology and obstetrics: cancer chronic markers, chemo regimen cycles with per-cycle drug MedicationRequest / MedicationAdministration, radiation therapy Procedure, a time-boxed `TemporalStatePeriod` pregnancy lifecycle from conception through prenatal visits at gestational weeks 12/24/36 and the delivery encounter to postpartum, the newborn Patient chain, abortion outcome, and a Z37 past-birth problem-list-item derived from the state history) are described in `docs/reference/oncology-obstetric-service-lines.md` and in AD-71 (`docs/architecture/architecture-notes.md` §9).
+- **Version**: the released version is `clinosim.__version__` (history in `CHANGELOG.md`; changes since the last release are in its `[Unreleased]` section). The generator covers 36 diseases and 48 outpatient / ED conditions, 41 modules, and emits up to 33 FHIR R4 resource types (some only for a US cohort). Longitudinal service lines (oncology and obstetrics: cancer chronic markers, chemo regimen cycles with per-cycle drug MedicationRequest / MedicationAdministration, radiation therapy Procedure, a time-boxed `TemporalStatePeriod` pregnancy lifecycle from conception through prenatal visits at gestational weeks 12/24/36 and the delivery encounter to postpartum, the newborn Patient chain, abortion outcome, and a Z37 past-birth problem-list-item derived from the state history) are described in `docs/reference/oncology-obstetric-service-lines.md` and in AD-71 (`docs/architecture/architecture-notes.md` §9).
 - **MHLW forms**: the inpatient care plan, the nursing-need evaluation forms (A, B and C items; there is officially no "D table" form), the nutrition-management plan and the rehabilitation-implementation plan are generated.
 - **FHIR completeness**: the number of incompleteness states in the final FHIR output (C1 silent-drop, C2 degenerate, C3 missing-structure) is driven to zero through the severity single source (disease YAML canonical, `disease/severity.py`), wired `archetype_modifiers`, `DiseaseProtocol` `extra="forbid"`, and a completeness-invariant gate (AD-67 / 68 / 69). Conventions: [`data-model-and-completeness-conventions.md`](data-model-and-completeness-conventions.md).
 - **Not implemented**: output formats other than FHIR R4 and CSV (SS-MIX2, HL7 v2). Deferred items are tracked on the GitHub Issues board (see `docs/roadmap.md`).

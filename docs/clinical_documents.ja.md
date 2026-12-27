@@ -137,7 +137,7 @@ DocumentReference.id          = doc-<hash>
   .context.related[0]         = Procedure/<id>   (手術記録 / 処置記録)
 ```
 
-`docStatus` は、どのジェネレータがテキストを書いたかに関わらず、すべての文書で `final` です。文書は実行の出力であり、下書きではありません。文書を書いたジェネレータは FHIR ではなく narrative CIF に記録されます ([Provenance](#provenance) 参照)。
+`docStatus` は、どのジェネレータがテキストを書いたかに関わらず、すべての文書で `final` です。文書は実行の出力であり、下書きではありません。文書を書いたジェネレータは narrative CIF に記録されます ([Provenance](#provenance) 参照)。FHIR で印が付くのは、言語モデルが本文を書いた `DocumentReference` だけです (`meta.tag`、system `urn:clinosim:narrative-generator`、code `llm-<provider>`)。
 
 **空 stub は emit されない。** Stage 2 が実行されなかった / `narrate`
 がスキップされた / 文書 stub のテキストが空の場合、DocumentReference

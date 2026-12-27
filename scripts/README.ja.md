@@ -47,11 +47,7 @@ GitHub Actions のワークフロー (または docs のビルド) から呼ば�
 | [`full_run_ja.sh`](full_run_ja.sh) | JP の同じ処理。JP-CLINS パッケージ (`clinosim terminology fetch --country jp`) も必要 | AWS Bedrock クォータ、EC2 |
 | [`full_run_bedrock.sh`](full_run_bedrock.sh) | コホート全体 + Bedrock LLM による narrative | AWS Bedrock クォータ + `AWS_PROFILE` の設定 |
 | [`generate_with_bedrock.sh`](generate_with_bedrock.sh) | 上記の薄いラッパー | 同上 |
-| [`test_bedrock_connection.py`](test_bedrock_connection.py) | Bedrock への接続の smoke テスト | AWS Bedrock クォータ |
 | [`validate_bedrock_single.sh`](validate_bedrock_single.sh) | 1 患者の Bedrock narrative の検証 | AWS Bedrock クォータ |
-| [`validate_5types_bedrock.py`](validate_5types_bedrock.py) | 5 種類の文書型の Bedrock 検証マトリクス | AWS Bedrock クォータ |
-| [`run_ab_test_narrative.py`](run_ab_test_narrative.py) / [`.sh`](run_ab_test_narrative.sh) | template と LLM の A/B 実行と比較 | AWS Bedrock クォータ |
-| [`prepare_ab_test_prompts.py`](prepare_ab_test_prompts.py) | A/B テスト用のプロンプトコーパスの生成 | ローカルのみだが、上記と組で使う |
 | [`validate_ja_narratives.sh`](validate_ja_narratives.sh) / [`validate_ja_compact.sh`](validate_ja_compact.sh) / [`validate_ja_compact2.sh`](validate_ja_compact2.sh) | JP narrative の検証 (golden 出力と比較) | ローカルのみだが、参照パスがメンテナのディレクトリ構成に依存 |
 
 ## データの作成・更新用
@@ -68,6 +64,9 @@ GitHub Actions のワークフロー (または docs のビルド) から呼ば�
 | [`convert_ja_narrative_style.py`](convert_ja_narrative_style.py) | 1 回限りの文体変換 (JP narrative コーパス) |
 | [`audit_disease_narrative_en.py`](audit_disease_narrative_en.py) | 疾患 YAML の言語接尾辞付き narrative フィールド (`<key>_en` / `<key>_ja`) に、両方の variant があることを確認する |
 | [`audit_realworld_stats_jp.py`](audit_realworld_stats_jp.py) | JP コホートを実世界の統計 (厚生労働省の患者調査・接種率・慢性疾患) と比べる監査。予防接種は季節ごと、年齢分布は患者調査と比べ、一般の国勢調査とは比べない。ベンチマークの根拠は `clinosim/modules/immunization/README.ja.md` と `clinosim/modules/population/README.ja.md` を参照 |
+| [`medical_stats_multiseed.py`](medical_stats_multiseed.py) | `verify_medical_stats.py --multi` が使う複数シードの判定 (単独では実行しない) |
+| [`measure_delta_size.py`](measure_delta_size.py) | 再開の差分の大きさを全体の出力と比べて測る (`--scratch DIR`) |
+| [`compare_end_date_independence.py`](compare_end_date_independence.py) | 同じオプションの 2 つのコホートのレコードの違いを分類する (終了日に関わる変更の前後の比較) |
 | [`diagnose_triage_severity.py`](diagnose_triage_severity.py) | トリアージの重症度分布の診断 |
 | [`extract_5type_samples.sh`](extract_5type_samples.sh) | コホートから 5 種類の文書型のサンプルバンドルを取り出す |
 

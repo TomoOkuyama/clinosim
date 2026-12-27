@@ -58,6 +58,17 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
+## データセットに日数を追加する (増分生成)
+
+`--save-state HOME` を付けて保存した実行は、`--resume HOME` で後の日付まで続けられます。再開した実行は前回からの変化分 (新規・変更されたリソースと、削除されたものの一覧) だけを書き出し、`clinosim load` がそれを FHIR サーバに反映するので、毎日のジョブでデータセットとサーバを最新に保てます。保存した状態を続けられるのは、それを書いたのと同じ clinosim のバージョンとコミットだけです。
+
+```bash
+clinosim simulate --country US -p 100 --seed 42 --start 2025-01-01 --end 2025-06-30 --format fhir-r4 --save-state ./home
+clinosim simulate --resume ./home --end 2025-07-31   # 出力: ./home/deltas/2025-07-31/
+```
+
+手引き: [増分生成](docs/reference/incremental-generation.ja.md)。
+
 ## 実際の動き
 
 JP のワーファリン服用患者では、clinosim の生理学エンジンが患者を治療域 PT-INR に配置し、その範囲内の lab 値 (例: `2.7`) を発行します — "PT-INR 正常域からサンプリング" ではなく、隠れ状態がその値を選んだ結果です。ワーファリンを外せば、次回実行の INR は ~1.0 に戻ります。
@@ -70,7 +81,7 @@ JP のワーファリン服用患者では、clinosim の生理学エンジン�
 
 - **構造的な臨床整合性** — 生理学モデルにより非整合な lab は不可能。
 - **JP + US ネイティブ** — JP Core プロファイルがある FHIR resource type には、JP 出力ですべて JP Core プロファイルを付与、JLAC10 / MHLW YJ コード、JP の氏名 / 住所 / 保険を最初から。
-- **YAML 駆動の拡張** — 36 の入院疾患 + 47 の ED / 外来病態はすべてデータファイル、コードではない。
+- **YAML 駆動の拡張** — 36 の入院疾患 + 48 の ED / 外来病態はすべてデータファイル、コードではない。
 - **縦断サービスライン** — 腫瘍 (がん 10 部位 (男性乳がん含む)、化学療法 regimen サイクル、放射線治療 Procedure、腫瘍マーカー labs) + 産科 (妊娠を時限 `TemporalStatePeriod` lifecycle としてモデル化 — 年次 conception、妊娠週 12/24/36 の妊婦健診、母親側分娩 Encounter with Z37.0 discharge dx + 分娩 Procedure + 新生児 Patient chain、7 d / 28 d の産褥フォロー) を平坦な注釈ではなく正しい時間的頻度で出力する。詳細は [`docs/reference/oncology-obstetric-service-lines.ja.md`](docs/reference/oncology-obstetric-service-lines.ja.md)。
 
 先行事例 (Synthea) との比較: [docs/synthea-comparison.md](docs/synthea-comparison.ja.md)。

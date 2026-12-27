@@ -21,6 +21,8 @@ structural CIF を生成、Stage 2 (`narrate`) と Stage 3 (`export-fhir`)
 登録と dispatch のみ) と、`clinosim/{audit,eval,benchmarks}/cli.py`
 および `clinosim/dataset/__init__.py`。最新オプション一覧は `clinosim <subcommand> --help` で確認。
 
+どのコマンドの `--seed` も `[0, 4294967295]` の整数を取ります。範囲外の値は使い方の誤り (usage error) になります。
+
 ## `clinosim simulate` — Stage 1 (structural シミュレーション)
 
 集団駆動シミュレーション。structural CIF を生成し、末尾で
@@ -164,7 +166,7 @@ clinosim test-encounter migraine --age 35 --sex F
 ## `clinosim list-diseases`
 
 全 36 入院疾患プロトコル (`clinosim/modules/disease/reference_data/*.yaml`)
-+ 47 ED / 外来 encounter 症状
++ 48 ED / 外来 encounter 症状
 (`clinosim/modules/encounter/reference_data/*.yaml`) を表示。
 
 ## `clinosim enumerate` — 網羅的デバッグ
@@ -201,7 +203,7 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。
 
 ## `clinosim load` — FHIR NDJSON を FHIR サーバに送る
 
-`<output dir>/fhir_r4/*.ndjson` を、`PUT <type>/<id>` エントリの transaction Bundle として FHIR R4 サーバに送ります。reference の多くがロード済みのリソースを指すロード順で送ります。標準の FHIR REST インターフェースだけを使います。詳細は [FHIR サーバへの読み込み](../fhir-server-ingestion.ja.md) を参照。
+`<output dir>/fhir_r4/*.ndjson` を、`PUT <type>/<id>` エントリの transaction Bundle として FHIR R4 サーバに送ります。reference の多くがロード済みのリソースを指すロード順で送ります。標準の FHIR REST インターフェースだけを使います。詳細は [FHIR サーバへの読み込み](../fhir-server-ingestion.ja.md) を参照。データセットホーム (`--save-state` / `--resume`) の出力では、サーバごとにどの差分までロードしたかをホームに記録します。サーバにまだ無い過去の差分を古い順に先にロードし、ロード済みより古い差分は拒否します ([詳細](incremental-generation.ja.md#差分を-fhir-サーバにロードする))。
 
 | Option | Default | 説明 |
 | --- | --- | --- |

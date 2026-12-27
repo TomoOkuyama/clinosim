@@ -17,6 +17,9 @@ clinosim の評価・利用を検討中ならここから:
   CLI フラグと環境変数の完全リファレンス。
 - **[getting-started/first-cohort.md](getting-started/first-cohort.ja.md)** —
   FHIR 出力の読み方、生理駆動の PT-INR ウォークスルー。
+- **[reference/incremental-generation.md](reference/incremental-generation.ja.md)** —
+  保存したデータセットに日数を追加する: `clinosim simulate --resume HOME --end 2025-07-31`
+  は `--save-state HOME` で保存した実行を続け、変化分だけを書き出します。
 - **[index.md](index.ja.md)** — トッププロジェクト概要 (docs サイトの
   landing page と同内容)。
 - **[eval.md](eval.ja.md)** — `clinosim eval` フレームワーク: 何をスコア

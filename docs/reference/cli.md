@@ -22,6 +22,8 @@ The full authoritative source is the per-subcommand
 registers and dispatches them) plus `clinosim/{audit,eval,benchmarks}/cli.py`
 and `clinosim/dataset/__init__.py`; run `clinosim <subcommand> --help` for the up-to-date option list.
 
+Every `--seed` option takes an integer in `[0, 4294967295]`; a value outside that range is a usage error.
+
 ## `clinosim simulate` — Stage 1 (structural simulation)
 
 Population-driven simulation. Produces the structural CIF; the
@@ -167,7 +169,7 @@ Quality check generated data against published benchmarks.
 ## `clinosim list-diseases`
 
 Show all 36 inpatient disease protocols
-(`clinosim/modules/disease/reference_data/*.yaml`) + 47 ED /
+(`clinosim/modules/disease/reference_data/*.yaml`) + 48 ED /
 outpatient encounter conditions
 (`clinosim/modules/encounter/reference_data/*.yaml`).
 
@@ -205,7 +207,7 @@ day-N vs day-M append). Runs on already-exported FHIR directories.
 
 ## `clinosim load` — send FHIR NDJSON to a FHIR server
 
-Sends `<output dir>/fhir_r4/*.ndjson` to a FHIR R4 server as transaction Bundles of `PUT <type>/<id>` entries, in a load order where most references point at resources already loaded; the resources a resumed run lists in `_deleted.ndjson` are then deleted. Uses only the standard FHIR REST interface; see [Loading into a FHIR server](../fhir-server-ingestion.md).
+Sends `<output dir>/fhir_r4/*.ndjson` to a FHIR R4 server as transaction Bundles of `PUT <type>/<id>` entries, in a load order where most references point at resources already loaded; the resources a resumed run lists in `_deleted.ndjson` are then deleted. Uses only the standard FHIR REST interface; see [Loading into a FHIR server](../fhir-server-ingestion.md). For an output of a dataset home (`--save-state` / `--resume`), the home records per server which delta is loaded: the command first loads the earlier deltas the server does not have, oldest first, and refuses a delta older than the loaded one ([details](incremental-generation.md#loading-the-deltas-into-a-fhir-server)).
 
 | Option | Default | Description |
 |---|---|---|

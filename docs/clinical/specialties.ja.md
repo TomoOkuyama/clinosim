@@ -7,7 +7,7 @@
 ファイルの場所:
 
 - 入院疾患: `clinosim/modules/disease/reference_data/` (36 ファイル、1 ファイルが 1 つの完結したプロトコル)。
-- 救急・外来の病態: `clinosim/modules/encounter/reference_data/` (47 ファイル、1 ファイルが 1 つの病態)。
+- 救急・外来の病態: `clinosim/modules/encounter/reference_data/` (48 ファイル、1 ファイルが 1 つの病態)。
 - 慢性疾患と長期経過: `clinosim/locale/shared/longitudinal/` (後述の「慢性疾患と長期経過」)。
 
 疾患ファイルの構成は [編集と確認](editing-and-checking.ja.md) に説明があります。括弧内は ICD-10 の主コードです。
