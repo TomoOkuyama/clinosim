@@ -79,16 +79,28 @@ def holds_potassium_supplement(drug: str) -> bool:
     return bool(set(drug_classes(drug)) & set(hyperkalemia_rules().potassium_supplement_hold.classes))
 
 
+def holds_potassium_raising(drug: str) -> bool:
+    """True when the drug raises potassium and is left off a discharge
+    prescription or renewal while the potassium is high — it belongs to one of
+    ``potassium_raising_hold.classes`` (co-trimoxazole, Issue #5262)."""
+    return bool(set(drug_classes(drug)) & set(hyperkalemia_rules().potassium_raising_hold.classes))
+
+
 def holds_outpatient_renewal(drug: str, potassium: float | None) -> bool:
-    """True when an outpatient renewal leaves ``drug`` out (Issue #4759): the
-    patient's latest potassium is at or above the treatment threshold and the
-    drug is held for hyperkalemia (``hold_classes``) — the inpatient rule's
-    threshold and classes. ``None`` (no potassium on record) holds nothing."""
-    return (
-        potassium is not None
-        and potassium >= hyperkalemia_rules().treat_threshold_mmol_l
-        and holds_for_hyperkalemia(drug)
-    )
+    """True when an outpatient renewal or a discharge prescription leaves
+    ``drug`` out for the latest potassium. Two rules, both read from
+    ``hyperkalemia_response.yaml``: the potassium is at or above the treatment
+    threshold and the drug is held for hyperkalemia (``hold_classes``, Issue
+    #4759) — the inpatient rule's threshold and classes; or the potassium is at
+    or above the lower ``potassium_raising_hold`` level and the drug raises
+    potassium (co-trimoxazole, Issue #5262). ``None`` (no potassium on record)
+    holds nothing."""
+    if potassium is None:
+        return False
+    rules = hyperkalemia_rules()
+    if potassium >= rules.treat_threshold_mmol_l and holds_for_hyperkalemia(drug):
+        return True
+    return potassium >= rules.potassium_raising_hold.hold_at_or_above_mmol_l and holds_potassium_raising(drug)
 
 
 def note_potassium(patient: PatientProfile, results: Iterable[OrderResult]) -> None:

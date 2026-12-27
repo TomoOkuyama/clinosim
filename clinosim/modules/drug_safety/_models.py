@@ -342,6 +342,22 @@ class _PotassiumSupplementHold(BaseModel):
         return [_check_class(c) for c in v]
 
 
+class _PotassiumRaisingHold(BaseModel):
+    """The potassium-raising drug hold of ``hyperkalemia_response.yaml`` (Issue
+    #5262): the classes of drugs that raise potassium and the potassium level
+    (mmol/L) at or above which a discharge prescription or an outpatient
+    renewal leaves them off."""
+
+    model_config = ConfigDict(extra="forbid")
+    classes: list[str] = Field(min_length=1)
+    hold_at_or_above_mmol_l: float = Field(gt=0)
+
+    @field_validator("classes")
+    @classmethod
+    def _classes(cls, v: list[str]) -> list[str]:
+        return [_check_class(c) for c in v]
+
+
 class HyperkalemiaResponseFile(BaseModel):
     """Shape of ``hyperkalemia_response.yaml`` (Issue #2981): the potassium
     threshold, the catalog classes held and each country's order set."""
@@ -354,6 +370,9 @@ class HyperkalemiaResponseFile(BaseModel):
     hold_while_high_classes: list[str] = Field(default_factory=list)
     # Issue #4758: the potassium supplement held while the potassium is high.
     potassium_supplement_hold: _PotassiumSupplementHold
+    # Issue #5262: drugs that raise potassium (co-trimoxazole), left off a
+    # discharge prescription or renewal while the last potassium is high.
+    potassium_raising_hold: _PotassiumRaisingHold
     # Keyed by upper-case country code (``clinosim.countries.country_code``).
     treatment: dict[str, list[_HyperkalemiaTreatment]] = Field(min_length=1)
 
