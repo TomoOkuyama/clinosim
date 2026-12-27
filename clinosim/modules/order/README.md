@@ -155,6 +155,7 @@ from clinosim.modules.order.engine import (
     repeats_order,                      # (candidate, order) -> whether candidate repeats order exactly (same drug, dose, unit, route, frequency); such an order is not written (Issue #4083)
     protocol_medication_orders,         # (med_spec, *, order_id, encounter_id, patient_id, country, ordered_datetime, ordered_by, urgency="stat", order_set=...) -> list[Order]; one order, or a loading dose + maintenance order (Issue #3002); an entry's `frequency` key when its dose states no cadence, its `instruction` as the order note (Issue #4269); an antibiotic is named with its regimen, `regimen_order_name` (Issue #4341)
     first_line_alternative_groups,      # (protocol, encounter_id, country, id_infix="") -> tuple[tuple[order_id, ...], ...]; the order ids of a `drugs.first_line` block declared `select: one_of` (Issue #3274)
+    pre_incision_leads,                 # (protocol, encounter_id, country) -> {order_id: minutes before incision} of the pre-incision prophylaxis entries (`pre_incision_minutes`, Issue #5261)
     protocol_drug_order_code,           # (spec, country) -> the order code of a disease-YAML drug entry (Issue #2351)
     protocol_drug_order_code_system,    # (spec, country) -> its code-system key, "" when there is no code (Issue #2378)
     dosing_interval_days,               # (frequency) -> days between doses of a cadence longer than a day, None otherwise (Issue #2982; includes the 3-month / 6-month / yearly tokens, Issue #3912)

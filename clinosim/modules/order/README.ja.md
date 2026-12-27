@@ -143,6 +143,7 @@ from clinosim.modules.order.engine import (
     repeats_order,                      # (candidate, order) -> candidate が order を完全に繰り返すか (薬剤・用量・単位・経路・頻度が同じ)。そのオーダーは書かない (Issue #4083)
     protocol_medication_orders,         # (med_spec, *, order_id, encounter_id, patient_id, country, ordered_datetime, ordered_by, urgency="stat", order_set=...) -> list[Order]; 1 件のオーダー、または初回投与 + 維持のオーダー (Issue #3002)。用量に投与間隔がなければエントリーの `frequency` キー、`instruction` はオーダーの注記 (Issue #4269)。抗菌薬は用法を記した名前 `regimen_order_name` (Issue #4341)
     first_line_alternative_groups,      # (protocol, encounter_id, country, id_infix="") -> tuple[tuple[order_id, ...], ...]; `select: one_of` と宣言した `drugs.first_line` のオーダー ID (Issue #3274)
+    pre_incision_leads,                 # (protocol, encounter_id, country) -> {order_id: 切開前の分数}; 切開前の予防投与の項目 (`pre_incision_minutes`、Issue #5261)
     protocol_drug_order_code,           # (spec, country) -> 疾患 YAML の薬剤項目のオーダーコード (Issue #2351)
     protocol_drug_order_code_system,    # (spec, country) -> その code system キー、コードが無ければ "" (Issue #2378)
     dosing_interval_days,               # (frequency) -> 1 日より長い周期の投与間隔 (日)、それ以外は None (Issue #2982。3 か月 / 6 か月 / 年 1 回のトークンを含む、Issue #3912)

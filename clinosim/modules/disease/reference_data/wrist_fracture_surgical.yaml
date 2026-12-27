@@ -188,13 +188,15 @@ order_protocols:
       - {test: "Hb", frequency: "POD0 only"}
 
 drugs:
+  # Issue #5261: `pre_incision_minutes` makes the entry one surgical prophylaxis dose, given that many minutes
+  # before the incision. Source and choice of value: see the same key in elective_knee_arthroplasty.yaml.
   first_line:
     japan:
       - {drug_id: acetaminophen, dose: "1000mg PO q6h PRN", route: "PO"}
-      - {drug_id: cefazolin, dose: "1g IV", note: "pre-op prophylaxis single dose"}
+      - {drug_id: cefazolin, dose: "1g IV", note: "pre-op prophylaxis single dose", pre_incision_minutes: 45}
     us:
       - {drug_id: acetaminophen, dose: "1000mg PO q6h PRN", route: "PO"}
-      - {drug_id: cefazolin, dose: "2g IV", note: "pre-op prophylaxis single dose"}
+      - {drug_id: cefazolin, dose: "2g IV", note: "pre-op prophylaxis single dose", pre_incision_minutes: 45}
   post_op:
     japan:
       - {drug_id: loxoprofen, dose: "60mg PO tid", pregnancy_safe: false}

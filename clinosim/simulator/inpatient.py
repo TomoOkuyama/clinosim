@@ -52,6 +52,7 @@ from clinosim.modules.order.engine import (
     first_line_alternative_groups,
     place_admission_orders,
     place_imaging_orders,
+    pre_incision_leads,
 )
 from clinosim.modules.order.source_control_course import course_days_left_at_discharge
 from clinosim.modules.patient.medication_timeline import expire_ended_courses
@@ -112,6 +113,7 @@ from clinosim.simulator.inpatient_dialysis import discharge_day_records
 from clinosim.simulator.medication_pipeline import (
     _generate_home_medication_orders,
     reconcile_home_and_admission_orders,
+    time_pre_incision_doses,
 )
 from clinosim.simulator.mixed_condition import (
     CO_DISEASE_ID_INFIX,
@@ -1679,6 +1681,35 @@ def _keep_revascularization_in_stay(
     return kept
 
 
+def _time_prophylaxis_on_operation(
+    patient: PatientProfile,
+    protocol: DiseaseProtocol,
+    roster: StaffRoster,
+    *,
+    admission: _Admission,
+    procedures: list[ProcedureRecord],
+    orders: list[Order],
+    mars: list[MedicationAdministration],
+) -> list[MedicationAdministration]:
+    """The administrations with the pre-incision prophylaxis dose timed on the operation as the stay records
+    it (Issue #5261; the surgical path alone states an ASA class). Unchanged without an operation."""
+    encounter = admission.encounter
+    operation = next((p for p in procedures if p.asa_class), None)
+    leads = pre_incision_leads(protocol, encounter.encounter_id, admission.country_key)
+    if operation is None or not leads:
+        return mars
+    return time_pre_incision_doses(
+        patient,
+        orders,
+        mars,
+        leads,
+        operation.start_datetime,
+        roster=roster,
+        ward=encounter.ward_id or "",
+        department=admission.department,
+    )
+
+
 def _record_death(patient: PatientProfile, encounter: Encounter, death_occurred: bool) -> None:
     """Record assembly step 4 (Issue #4205): an in-hospital death is the patient's death."""
 
@@ -1813,6 +1844,9 @@ def _assemble_record(
         all_io=all_io,
         all_orders=all_orders,
         death_time=encounter.discharge_datetime if death_occurred else None,
+    )
+    all_mars = _time_prophylaxis_on_operation(
+        patient, protocol, roster, admission=admission, procedures=procedures, orders=all_orders, mars=all_mars
     )
 
     _record_death(patient, encounter, death_occurred)
