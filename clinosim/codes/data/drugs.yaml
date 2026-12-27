@@ -81,6 +81,8 @@
 #   antidepressant, antiparkinsonian, benzodiazepine, anxiolytic, lithium,
 #   mood_stabilizer, analgesic.non_opioid, macrolide, antihypertensive,
 #   antiarrhythmic.class4, bronchodilator.saba (short-acting beta2-agonist),
+#   trimethoprim (a drug that contains trimethoprim: co-trimoxazole; it raises
+#   potassium, Issue #5262),
 #   antibiotic.{penicillin.bli_combination (a penicillin with a beta-lactamase
 #   inhibitor, Issue #2983), cephalosporin.oral, carbapenem, ...}, ...
 #   Drug-safety rules (modules/drug_safety/reference_data/*.yaml) match by
@@ -1730,7 +1732,7 @@ drugs:
     codes:
       rxnorm: "10831"
       yj: {oral: "6290100F2115"}
-    classes: ["antibiotic.sulfonamide"]
+    classes: ["antibiotic.sulfonamide", "trimethoprim"]  # trimethoprim: blocks the epithelial sodium channel and raises potassium (Issue #5262)
     aliases: ["Trimethoprim/Sulfamethoxazole", "Trimethoprim-sulfamethoxazole"]  # slash + deprecated hyphen forms. META #1849 Phase 5 Step 2.
   ferrous_sulfate:
     names: {en: "Ferrous sulfate", ja: "硫酸第一鉄"}

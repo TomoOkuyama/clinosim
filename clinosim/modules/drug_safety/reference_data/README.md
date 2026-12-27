@@ -243,6 +243,11 @@ Inpatient response to a potassium result (Issue #2981), read by
   (`cardiac_glycoside`, Issue #3232), and each such dose states the latest
   potassium resulted before it. A `hold_classes` dose states the potassium
   that started the hold (Issue #4764).
+- `potassium_raising_hold` — `classes` (catalog classes of drugs that raise
+  potassium: `trimethoprim`, i.e. co-trimoxazole) and
+  `hold_at_or_above_mmol_l` (5.5, below the treatment threshold): such a drug
+  is left off a discharge prescription or an outpatient renewal while the
+  last potassium is at or above the level (Issue #5262).
 - `treatment.<US|JP>` — one-time orders: `drug_id` (catalog), `dose` (the
   parseable order dose, e.g. `1 g IV`) and `dose_text.{en,ja}` (the
   localised instruction); `ongoing: true` (the binder) repeats the entry

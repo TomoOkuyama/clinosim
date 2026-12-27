@@ -57,6 +57,13 @@ rule engine によって 0 件に低減する。薬剤 × 疾患状態
   - 退院処方: 退院時のその入院の最後の K を読み (`note_discharge_potassium`)、閾値以上なら
     `hold_classes` の薬剤を処方から外す (カウンタ `discharge.hold.potassium`、理由
     `K <値> mmol/L` の休薬を記録)。同じ呼び出しでその K を患者の外来受診台帳に記録する。
+  - コトリモキサゾール (Issue #5262): `potassium_raising_hold.classes` の薬剤
+    (class `trimethoprim`。トリメトプリムが上皮型ナトリウムチャネルを阻害して K を上げる)
+    は、同じ K が下位の `potassium_raising_hold.hold_at_or_above_mmol_l`
+    (5.5 mmol/L。米国の添付文書は数値を示さないため clinosim の設定値) 以上の間、
+    退院処方と外来の処方更新から外す。退院の休薬はカウンタ
+    `discharge.hold.potassium` を共用し、`holds_outpatient_renewal` が両方の規則を持つ。
+    入院中の MAR では休薬しない。
   - 外来の処方更新: その受診自身の K を最初に読む (`potassium_at`)。処方は到着時ではなく
     その結果が出た時刻に書く。受診自身の結果が無ければ受診台帳
     (`OutpatientVisitLedger.last_potassium`、前回の外来、または直近の入院の退院時に記録した K) を読む。

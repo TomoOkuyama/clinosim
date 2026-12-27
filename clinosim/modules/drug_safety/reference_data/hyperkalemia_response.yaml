@@ -16,7 +16,7 @@
 # Units: Potassium thresholds in mmol/L (millimoles per litre of blood). Doses are text with the unit
 #   written in (for example 1 g IV, 10 units IV, 50 mL IV). dose_text is the wording shown to the reader
 #   in English and Japanese.
-# Source: KDIGO 2024 CKD guideline; 2022 AHA/ACC/HFSA heart failure guideline; UK Kidney Association
+# Source: Sulfamethoxazole and trimethoprim US label; Perazella, Drug Saf 2000 (trimethoprim and potassium); KDIGO 2024 CKD guideline; 2022 AHA/ACC/HFSA heart failure guideline; UK Kidney Association
 #   acute hyperkalaemia guideline (2020, final version October 2023); LANOXIN US label; the 2024
 #   ADA/EASD/JBDS/AACE/DTS hyperglycaemic crises consensus report; potassium chloride and spironolactone
 #   labels; the Japanese CKD guideline 2023 (details in the notes below).
@@ -123,6 +123,28 @@
 #     outpatient hold uses the treatment threshold above.
 #   - JP: 日本腎臓学会「エビデンスに基づく CKD 診療ガイドライン 2023」;
 #     グルコン酸カルシウム静注・GI 療法・陽イオン交換樹脂 (ケイキサレート) を使用。
+#   - Potassium-raising antibiotic at discharge (Issue #5262): a drug in
+#     `potassium_raising_hold.classes` (co-trimoxazole, through its
+#     trimethoprim) is left off the discharge prescription, and an outpatient
+#     renewal, while the latest potassium is at or above
+#     `potassium_raising_hold.hold_at_or_above_mmol_l`. Mechanism: trimethoprim
+#     reduces renal potassium excretion by competitively inhibiting the
+#     epithelial sodium channel in the distal nephron, in the manner of
+#     amiloride (Perazella MA, Drug Saf 2000;22:227-236, PMID 10738846,
+#     abstract read). Sulfamethoxazole and trimethoprim US label (DailyMed set
+#     id 6d8710dd-2412-4d2a-acf4-06718b7409b7, read 2026-12-27), Precautions,
+#     Electrolyte Abnormalities: even recommended doses may cause hyperkalemia
+#     in patients with underlying disorders of potassium metabolism, with renal
+#     insufficiency, or on drugs known to induce hyperkalemia; close monitoring
+#     of serum potassium is warranted; "Discontinuation of sulfamethoxazole and
+#     trimethoprim treatment is recommended to help lower potassium serum
+#     levels". The label names no potassium value. The level 5.5 mmol/L is
+#     clinosim's own choice, between the potassium supplement level (5.0) and
+#     the treatment threshold (6.0): the label's wording is about a potassium
+#     that is already disturbed, so a drug that adds to it waits while the
+#     potassium is clearly high but below the level at which treatment starts.
+#     No guideline text stating a numeric stop level for co-trimoxazole was read;
+#     change the value here if a source is found.
 #   - The per-country drug choice follows the acute kidney injury protocol's
 #     `hyperkalemia_management` block (modules/disease/reference_data/
 #     acute_kidney_injury.yaml).
@@ -141,6 +163,12 @@
 #                            treatment threshold) and while no potassium has
 #                            resulted, with `awaiting_result_reason` as the
 #                            MAR hold reason in that case
+#   potassium_raising_hold — classes: drugs that raise potassium and are left
+#                            off a discharge prescription or an outpatient
+#                            renewal while the last potassium is at or above
+#                            `hold_at_or_above_mmol_l` (a level below the
+#                            treatment threshold); the first outpatient visit
+#                            rechecks the potassium
 #   treatment.<CC>         — one-time orders; `dose` is the parseable order
 #                            dose (EN), `dose_text` the localised instruction,
 #                            `ongoing` repeats the entry on consecutive days
@@ -165,6 +193,11 @@ potassium_supplement_hold:
     - potassium_supplement
   hold_at_or_above_mmol_l: 5.0  # mmol/L: potassium supplements wait while the potassium is at or above this
   awaiting_result_reason: "Potassium result awaited before potassium replacement"
+
+potassium_raising_hold:
+  classes:
+    - trimethoprim  # co-trimoxazole (sulfamethoxazole / trimethoprim): the trimethoprim blocks the epithelial sodium channel and raises potassium
+  hold_at_or_above_mmol_l: 5.5  # mmol/L: these drugs are left off while the last potassium is at or above this
 
 treatment:
   US:

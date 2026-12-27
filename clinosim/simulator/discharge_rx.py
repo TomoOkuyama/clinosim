@@ -295,7 +295,9 @@ def _potassium_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -
     """Issue #4873: True (and logged) when the stay's last potassium (the latest
     non-hemolyzed result at or before the discharge) is at or above the
     hyperkalemia treatment threshold and ``drug_name`` is one of its
-    ``hold_classes`` (ACE inhibitors, ARBs, potassium-sparing diuretics): the
+    ``hold_classes`` (ACE inhibitors, ARBs, potassium-sparing diuretics), or the
+    last potassium is at or above the lower ``potassium_raising_hold`` level and
+    ``drug_name`` is one of its classes (co-trimoxazole, Issue #5262): the
     drug stays a home medication but is left off the prescription, and the
     first outpatient visit rechecks the potassium (the same rule as the visit
     renewal, ``holds_outpatient_renewal``)."""

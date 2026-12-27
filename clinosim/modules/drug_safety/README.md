@@ -89,6 +89,14 @@ drug-vs-age/sex (`check_demographic_gate`) and drug-vs-recorded-allergy
     it is at or above the threshold (counter `discharge.hold.potassium`, a
     logged hold with the reason `K <value> mmol/L`). The same call notes that
     potassium on the patient's visit ledger.
+  - co-trimoxazole (Issue #5262): a drug of `potassium_raising_hold.classes`
+    (class `trimethoprim`; the trimethoprim blocks the epithelial sodium channel
+    and raises potassium) is left off a discharge prescription or an
+    outpatient renewal while the same potassium is at or above the lower
+    `potassium_raising_hold.hold_at_or_above_mmol_l` (5.5 mmol/L, clinosim's
+    choice; the US label names no value). The discharge hold reuses the
+    counter `discharge.hold.potassium`; `holds_outpatient_renewal` carries both
+    rules. The inpatient MAR does not hold it.
   - outpatient renewal: reads the visit's own potassium first (`potassium_at`);
     the prescription is written when that result is in, not at the arrival. Without
     an own result it reads the visit ledger (`OutpatientVisitLedger.last_potassium`),

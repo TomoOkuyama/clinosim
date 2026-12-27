@@ -240,6 +240,10 @@ active 薬と再照合する。最初に conflict の無い entry を採用す�
   カタログ class (`cardiac_glycoside`、Issue #3232)。休薬理由は投与前に
   結果が出た最新の K 値。`hold_classes` の投与の理由は休薬を始めた K 値
   (Issue #4764)。
+- `potassium_raising_hold` — `classes` (K を上げる薬のカタログ class:
+  `trimethoprim`、すなわちコトリモキサゾール) と `hold_at_or_above_mmol_l`
+  (5.5、治療閾値より低い): 最後の K がこの値以上の間、その薬は退院処方と
+  外来の処方更新から外す (Issue #5262)。
 - `treatment.<US|JP>` — 単回オーダー: `drug_id` (カタログ)、`dose`
   (解析可能なオーダー用量、例 `1 g IV`)、`dose_text.{en,ja}`
   (各言語の用法指示)、`ongoing: true` (K 吸着薬) は閾値以上が続く日に
