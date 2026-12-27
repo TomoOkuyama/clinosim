@@ -131,21 +131,12 @@ def _unhandled_child_drugs() -> set[str]:
 # to withheld_below_age_months) and remove it here.
 _KNOWN_GAPS = frozenset(
     {
-        "albuterol",
+        # Issue #5272 left these four: the two Japanese drugs need their package insert read, and
+        # ipratropium and phenazopyridine need a decision the label does not settle (#5295).
         "betahistine",
-        "dextromethorphan",
         "eperisone",
-        "hydroxyzine",
         "ipratropium",
-        "lorazepam",
-        "meclizine",
-        "morphine",
-        "naproxen",
-        "nitrofurantoin",
-        "oxycodone",
         "phenazopyridine",
-        "sumatriptan",
-        "tamsulosin",
         "foreign body removal with 25g needle",
     }
 )

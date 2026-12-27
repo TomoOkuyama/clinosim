@@ -75,6 +75,31 @@ drugs:
   # Report, Pediatrics 2017;139:e20164006) and IV in PALS, max 0.5 mg; the
   # written adult dose (0.3 mg IM) caps it further.
   oseltamivir: {mg_per_kg: 2, max_mg: 75, min_age_months: 0}
+  # Issue #5272. What these five are and why the number is what it is, with the label sentence the
+  # number comes from (every label here was read on openFDA, api.fda.gov/drug/label.json, 2026-12-27):
+  # - morphine (strong painkiller): "Initial dosing was approximately 0.15 mg/kg to 0.3 mg/kg" in the
+  #   label's own study of "pediatric patients 2 through 17 years of age with post-operative acute pain";
+  #   the lower figure is taken. The maximum is the label's pediatric dose, "15 mg every 4 hours" for a
+  #   child weighing at least 50 kg, below which "morphine sulfate tablets are not recommended ... as the
+  #   recommended dosage cannot be achieved with available tablet strengths". From 2 years, the youngest
+  #   age the study covered.
+  # - hydroxyzine (antihistamine, also used for anxiety and as premedication): "50 to 100 mg in adults,
+  #   and 0.6 mg/kg in children"; the maximum is the lower adult figure.
+  # - naproxen (anti-inflammatory painkiller): "The recommended total daily dose of naproxen is
+  #   approximately 10 mg/kg given in 2 divided doses", so 5 mg/kg per dose, and the label reports it as
+  #   "well tolerated in pediatric patients over 2 years of age". The maximum is the adult 500 mg dose.
+  # - nitrofurantoin (urinary antibiotic): "5 mg/kg to 7 mg/kg of body weight per 24 hours, given in four
+  #   divided doses (contraindicated under one month of age)", so 1.75 mg/kg per dose at the upper figure,
+  #   and from one month of age. The maximum is the adult 100 mg capsule.
+  # - lorazepam (sedative, also used for seizures): "the usual recommended dose of lorazepam for
+  #   intramuscular injection is 0.05 mg/kg up to a maximum of 4 mg"; the label adds that for a patient
+  #   under 18 "there are insufficient data to support efficacy or make dosage recommendations", so the
+  #   simulator writes the label's own weight-based figure rather than the adult fixed dose.
+  morphine: {mg_per_kg: 0.15, max_mg: 15, min_age_months: 24}
+  hydroxyzine: {mg_per_kg: 0.6, max_mg: 50, min_age_months: 0}
+  naproxen: {mg_per_kg: 5, max_mg: 500, min_age_months: 24}
+  nitrofurantoin: {mg_per_kg: 1.75, max_mg: 100, min_age_months: 1}
+  lorazepam: {mg_per_kg: 0.05, max_mg: 4, min_age_months: 0}
   cetirizine: {mg_per_kg: 0.25, max_mg: 10, min_age_months: 6}
   epinephrine: {mg_per_kg: 0.01, max_mg: 0.5, min_age_months: 0}
 
@@ -225,6 +250,30 @@ drugs:
 #     18 and over.
 withheld_below_age_months:
   levofloxacin: 216
+  # Issue #5272: drugs whose label gives no dose for a child of that age, so the simulator does not write
+  # them for one (216 months = 18 years, 144 = 12 years, 24 = 2 years). The sentence each age comes from,
+  # read on openFDA (api.fda.gov/drug/label.json) on 2026-12-27:
+  # - oxycodone (strong painkiller): "The safety and efficacy of oxycodone hydrochloride in pediatric
+  #   patients have not been evaluated."
+  # - meclizine (for dizziness): "Safety and effectiveness in pediatric patients have not been
+  #   established."
+  # - sumatriptan (for migraine): "Sumatriptan tablets are not recommended for use in patients younger
+  #   than 18 years of age."
+  # - tamsulosin (for an enlarged prostate): "Tamsulosin hydrochloride capsules are not indicated for use
+  #   in pediatric populations."
+  # - dextromethorphan (cough suppressant): the over-the-counter label's own dosing table reads "adults
+  #   and children 12 years and over 30 mL every 4 hours, children under 12 years of age: do not use".
+  # - albuterol (inhaled bronchodilator): "The safety and effectiveness of albuterol inhalation solution
+  #   in children below 2 years of age have not been established." Above that age it is deliberately not
+  #   in the `drugs` table above and keeps its written dose: the label gives a child the adult amount,
+  #   "the usual dosage for adults and for children weighing at least 15 kg is 2.5 mg of albuterol (one
+  #   vial) administered three to four times daily by nebulization".
+  oxycodone: 216
+  meclizine: 216
+  sumatriptan: 216
+  tamsulosin: 216
+  dextromethorphan: 144
+  albuterol: 24
   moxifloxacin: 216
   rifaximin: 216
   cyclobenzaprine: 180
