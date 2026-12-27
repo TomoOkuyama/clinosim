@@ -47,20 +47,20 @@ us-1000/
 
 ## Composition
 
-As built by `clinosim dataset build us-1000` at commit `8d1595bef`. The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build us-1000` at commit `43856c3c5`. The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
 | Patients in the output (catchment population 1000) | 670 (F 344, M 326) |
-| CIF records (encounter episodes) | 1,772 |
-| Encounters: outpatient / emergency / inpatient | 1,558 / 188 / 26 |
-| Inpatient stays | 26 of 26 finished, mean 7.67 days |
+| CIF records (encounter episodes) | 1,773 |
+| Encounters: outpatient / emergency / inpatient | 1,559 / 188 / 26 |
+| Inpatient stays | 26 of 26 finished, mean 7.37 days |
 | `clinosim eval -d` overall score | 95.5 (PASS) |
 | Deaths (all / in hospital) | 4 / 1 |
-| FHIR `Patient` / `Encounter` / `Condition` | 670 / 1,796 / 1,889 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 40,821 / 3,491 / 5,023 |
-| Narrative documents | 2,836 |
-| Unpacked FHIR files | 218 MB |
+| FHIR `Patient` / `Encounter` / `Condition` | 670 / 1,797 / 1,889 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 40,301 / 3,491 / 4,985 |
+| Narrative documents | 2,806 |
+| Unpacked FHIR files | 216 MB |
 
 **Narrative.** Template narratives only (English); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template` and the narrative `manifest.json` has `"generator": "template"`.
 

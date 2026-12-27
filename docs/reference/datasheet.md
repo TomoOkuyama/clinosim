@@ -2,7 +2,7 @@
 
 This is the datasheet of the four named presets `us-100`, `us-1000`, `jp-100` and `jp-1000`. It is organised as a datasheet is: motivation, composition, collection process, preprocessing, uses, known limitations, distribution and maintenance. It is shared by the four [dataset cards](datasets.md); a card adds what is specific to its preset. For how to use the data safely, read [Using the data](using-the-data.md); for what it is checked against, read [Validation and limitations](validation-and-limitations.md).
 
-Every figure below was counted on builds of the four presets made with `clinosim dataset build` at commit `8d1595bef`, by `scripts/dataset_figures.py`, which builds each preset and prints every figure on this page. The figures are re-checked at the release commit before each release, so a figure here can differ from what you get on a later version: a preset fixes its options, not its content, and the content changes with the clinosim version. Re-count on the version you use; every build writes `summary/cohort-summary.json` for that purpose.
+Every figure below was counted on builds of the four presets made with `clinosim dataset build` at commit `43856c3c5`, by `scripts/dataset_figures.py`, which builds each preset and prints every figure on this page. The figures are re-checked at the release commit before each release, so a figure here can differ from what you get on a later version: a preset fixes its options, not its content, and the content changes with the clinosim version. Re-count on the version you use; every build writes `summary/cohort-summary.json` for that purpose.
 
 ## Motivation
 
@@ -41,18 +41,18 @@ us-100/
 |---|---:|---:|---:|---:|
 | Window | 2026-01-01 to 2026-03-31 | 2026-01-01 to 2026-03-31 | 2026-01-01 to 2026-06-30 | 2026-01-01 to 2026-06-30 |
 | Patients in the output | 50 (F 27, M 23) | 38 (F 21, M 17) | 670 (F 344, M 326) | 529 (F 283, M 246) |
-| CIF records (encounter episodes) | 84 | 127 | 1,772 | 2,101 |
-| Encounters: outpatient / emergency / inpatient | 76 / 8 / 0 | 122 / 3 / 2 | 1,558 / 188 / 26 | 2,000 / 74 / 27 |
-| Finished inpatient stays; mean length of stay | none (no stay) | 2 of 2; 9.33 days | 26 of 26; 7.67 days | 24 of 27; 10.39 days |
+| CIF records (encounter episodes) | 84 | 127 | 1,773 | 2,101 |
+| Encounters: outpatient / emergency / inpatient | 76 / 8 / 0 | 122 / 3 / 2 | 1,559 / 188 / 26 | 2,000 / 74 / 27 |
+| Finished inpatient stays; mean length of stay | none (no stay) | 2 of 2; 9.33 days | 26 of 26; 7.37 days | 24 of 27; 10.39 days |
 | Deaths (all; in hospital) | 1; 0 | 0; 0 | 4; 1 | 5; 1 |
 | FHIR `Patient` | 50 | 38 | 670 | 529 |
-| FHIR `Encounter` | 84 | 129 | 1,796 | 2,128 |
+| FHIR `Encounter` | 84 | 129 | 1,797 | 2,128 |
 | FHIR `Condition` | 138 | 131 | 1,889 | 1,589 |
-| FHIR `Observation` | 1,056 | 1,890 | 40,821 | 36,497 |
+| FHIR `Observation` | 1,056 | 1,890 | 40,301 | 36,497 |
 | FHIR `MedicationRequest` | 162 | 271 | 3,491 | 4,466 |
-| FHIR `DiagnosticReport` | 114 | 346 | 5,023 | 5,394 |
-| Narrative documents (template) | 92 (en) | 212 (ja) | 2,836 (en) | 3,479 (ja) |
-| Size of the FHIR files, unpacked | 7.8 MB | 9.3 MB | 218 MB | 156 MB |
+| FHIR `DiagnosticReport` | 114 | 346 | 4,985 | 5,394 |
+| Narrative documents (template) | 92 (en) | 212 (ja) | 2,806 (en) | 3,479 (ja) |
+| Size of the FHIR files, unpacked | 7.8 MB | 9.3 MB | 216 MB | 156 MB |
 
 The counts of one preset move between versions, because a fix or a new model can change which people and events the same seed produces. A 100-patient preset is a smoke-test fixture, not a sample from which to estimate a rate. The FHIR `Encounter` count can exceed the CIF record count (for example the emergency phase of an admission through the emergency department is an `Encounter` of its own: `jp-100` has 3 emergency CIF records and 5 `EMER` encounters).
 
@@ -78,7 +78,7 @@ The counts of one preset move between versions, because a fix or a new model can
 
 ## Preprocessing, cleaning and labelling
 
-No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built **with the Japanese terminologies that `clinosim terminology fetch --country jp` installs** (the JP-CLINS, JP Core, JP-eCheckup and jpfhir-terminology packages, the MHLW Japanese ICD-10 names and the medical procedure master), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code; it carries no LOINC code (blood groups are the exception). `clinosim eval -d` on a `jp-100` build made with the packages passes the JP-CLINS laboratory axis for 366 of 366 laboratory Observations (and a `jp-1000` build for 6,926 of 6,926; counted at commit `8d1595bef`). See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
+No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built **with the Japanese terminologies that `clinosim terminology fetch --country jp` installs** (the JP-CLINS, JP Core, JP-eCheckup and jpfhir-terminology packages, the MHLW Japanese ICD-10 names and the medical procedure master), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code; it carries no LOINC code (blood groups are the exception). `clinosim eval -d` on a `jp-100` build made with the packages passes the JP-CLINS laboratory axis for 366 of 366 laboratory Observations (and a `jp-1000` build for 6,926 of 6,926; counted at commit `43856c3c5`). See [Evaluation](../eval.md) and [JP-CLINS](../jp-clins.md).
 
 ## Uses
 
@@ -103,8 +103,8 @@ The full list, with the sources of the calibration, is in [Validation and limita
 
 - **Care-seeking skew.** The sampled population follows the national census; the emitted patients are those who seek care, so the cohort is older and sicker than the census by design (the locale files state the target as a hospital catchment).
 - **One simulated hospital** per preset (hospital scale `medium`), with its own staff roster and locations.
-- **Small numbers.** 26 to 27 inpatient stays and 4 to 5 deaths in the 1000-patient presets; no inpatient stay in `us-100` and 2 in `jp-100` (counts at commit `8d1595bef`).
-- **Diagnostic error is almost absent.** The recorded diagnosis equals the generator's truth in all but one of the 3,873 records of the two 1000-patient builds (the exception is in `us-1000`).
+- **Small numbers.** 26 to 27 inpatient stays and 4 to 5 deaths in the 1000-patient presets; no inpatient stay in `us-100` and 2 in `jp-100` (counts at commit `43856c3c5`).
+- **Diagnostic error is almost absent.** The recorded diagnosis equals the generator's truth in all but one of the 3,874 records of the two 1000-patient builds (the exception is in `us-1000`).
 - **Template text.** Narratives are template-generated and consistent with the structured data by construction, so they are not a substitute for real clinical prose when training text models.
 - **Open known issues.** Known data-quality gaps are tracked as GitHub issues; the links are in [Validation and limitations](validation-and-limitations.md#known-limitations).
 
