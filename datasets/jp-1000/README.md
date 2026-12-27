@@ -26,7 +26,7 @@ Read first: the shared [datasheet](../../docs/reference/datasheet.md), [Using th
 Japan-specific features:
 
 - **JP Core FHIR profiles** declared on the resource types that have a JP Core profile (Patient / Condition / Encounter / Observation / MedicationRequest / DiagnosticReport / Procedure / Practitioner / ...).
-- **JLAC10** laboratory codes with **LOINC** dual coding. The preset is built with the JP-CLINS packages: a laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system (or the JP-CLINS uncoded code where no JLAC10 code applies), the JP-CLINS local code and LOINC. `clinosim eval -d` on a build with the packages passes the JP-CLINS laboratory axis for every laboratory Observation (11,642 of 11,642 in `jp-1000` at the time of writing). See [Terminology editions in the datasheet](../../docs/reference/datasheet.md#terminology-editions).
+- **JLAC10** laboratory codes with **LOINC** dual coding. The preset is built with the JP-CLINS packages: a laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system (or the JP-CLINS uncoded code where no JLAC10 code applies), the JP-CLINS local code and LOINC. `clinosim eval -d` on a build with the packages passes the JP-CLINS laboratory axis for every laboratory Observation (6,926 of 6,926 in `jp-1000` at commit `8d1595bef`). See [Terminology editions in the datasheet](../../docs/reference/datasheet.md#terminology-editions).
 - **YJ** drug codes with the product names of the MHLW drug price list (bundled unmodified). Most vaccines are not on the list and carry their name as text only.
 - Japanese names and addresses, with kanji (IDE) and kana (SYL) name variants in `family + given` order.
 - 保険者番号 / 被保険者番号 in FHIR `Coverage` (`--jp-insurance`, on by default for JP).
@@ -57,20 +57,20 @@ jp-1000/
 
 ## Composition
 
-As built by `clinosim dataset build jp-1000` at commit `8bd762ed9` (the v0.8.0 release candidate). The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build jp-1000` at commit `8d1595bef`. The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
-| Patients in the output (catchment population 1000) | 521 (F 276, M 245) |
-| CIF records (encounter episodes) | 2,050 |
-| Encounters: outpatient / emergency / inpatient | 1,967 / 74 / 26 |
-| Inpatient stays | 24 of 26 finished, mean 14.89 days |
-| `clinosim eval -d` overall score | 93.8 (PASS) |
-| Deaths (all / in hospital) | 3 / 1 |
-| FHIR `Patient` / `Encounter` / `Condition` | 521 / 2,093 / 1,566 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 42,564 / 4,404 / 5,658 |
-| Narrative documents | 3,801 |
-| Unpacked FHIR files | 171 MB |
+| Patients in the output (catchment population 1000) | 529 (F 283, M 246) |
+| CIF records (encounter episodes) | 2,101 |
+| Encounters: outpatient / emergency / inpatient | 2,000 / 74 / 27 |
+| Inpatient stays | 24 of 27 finished, mean 10.39 days |
+| `clinosim eval -d` overall score | 100.0 (PASS) |
+| Deaths (all / in hospital) | 5 / 1 |
+| FHIR `Patient` / `Encounter` / `Condition` | 529 / 2,128 / 1,589 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 36,497 / 4,466 / 5,394 |
+| Narrative documents | 3,479 |
+| Unpacked FHIR files | 156 MB |
 
 **Narrative.** Template narratives only (Japanese); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template` and the narrative `manifest.json` has `"generator": "template"`.
 
@@ -78,7 +78,7 @@ As built by `clinosim dataset build jp-1000` at commit `8bd762ed9` (the v0.8.0 r
 
 - Only persons with at least one record in the window are written, so there are fewer patients than the population, and the cohort skews towards people who seek care.
 - The preset holds few inpatient stays and deaths (see the table), so rare outcomes cannot be studied.
-- **Disease coverage.** The 26 inpatient stays of this build cover 12 of the 36 inpatient disease protocols; the preset does not reach the rare end of the disease list.
+- **Disease coverage.** The 27 inpatient stays of this build cover 11 of the 36 inpatient disease protocols; the preset does not reach the rare end of the disease list.
 - The recorded diagnosis equals the generator's truth in nearly every record, so the data does not model diagnostic error.
 - A stay still open on 2026-06-30 has no discharge (`period.end` is absent in FHIR).
 - The dataset is not an epidemiological dataset; see [Validation and limitations](../../docs/reference/validation-and-limitations.md).

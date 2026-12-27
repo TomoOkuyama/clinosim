@@ -30,20 +30,20 @@ us-100/
 
 ## 構成
 
-コミット `8bd762ed9` (v0.8.0 のリリース候補) で `clinosim dataset build us-100` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
+コミット `8d1595bef` で `clinosim dataset build us-100` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
 
 | | |
 |---|---:|
 | 出力の患者数 (診療圏人口 100) | 50 (女 27, 男 23) |
-| CIF レコード (受診エピソード) | 82 |
-| 受診: 外来 / 救急 / 入院 | 74 / 8 / 0 |
+| CIF レコード (受診エピソード) | 84 |
+| 受診: 外来 / 救急 / 入院 | 76 / 8 / 0 |
 | 入院 | なし |
 | `clinosim eval -d` の総合スコア | 87.8 (PASS) |
-| 死亡 (全体 / 院内) | 0 / 0 |
-| FHIR `Patient` / `Encounter` / `Condition` | 50 / 82 / 138 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,044 / 165 / 114 |
-| narrative 文書 | 90 |
-| 展開後の FHIR ファイル | 7.7 MB |
+| 死亡 (全体 / 院内) | 1 / 0 |
+| FHIR `Patient` / `Encounter` / `Condition` | 50 / 84 / 138 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,056 / 162 / 114 |
+| narrative 文書 | 92 |
+| 展開後の FHIR ファイル | 7.8 MB |
 
 **narrative。** テンプレート narrative のみ (英語) で、LLM が書いた文章は含みません。`cif/narratives/current_version.txt` は `template` で、narrative の `manifest.json` は `"generator": "template"` です。
 

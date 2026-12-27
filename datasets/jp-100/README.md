@@ -26,7 +26,7 @@ Read first: the shared [datasheet](../../docs/reference/datasheet.md), [Using th
 Japan-specific features:
 
 - **JP Core FHIR profiles** declared on the resource types that have a JP Core profile (Patient / Condition / Encounter / Observation / MedicationRequest / DiagnosticReport / Procedure / Practitioner / ...).
-- **JLAC10** laboratory codes with **LOINC** dual coding. The preset is built with the JP-CLINS packages: a laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system (or the JP-CLINS uncoded code where no JLAC10 code applies), the JP-CLINS local code and LOINC. `clinosim eval -d` on a build with the packages passes the JP-CLINS laboratory axis for every laboratory Observation (425 of 425 in `jp-100` at the time of writing). See [Terminology editions in the datasheet](../../docs/reference/datasheet.md#terminology-editions).
+- **JLAC10** laboratory codes with **LOINC** dual coding. The preset is built with the JP-CLINS packages: a laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system (or the JP-CLINS uncoded code where no JLAC10 code applies), the JP-CLINS local code and LOINC. `clinosim eval -d` on a build with the packages passes the JP-CLINS laboratory axis for every laboratory Observation (366 of 366 in `jp-100` at commit `8d1595bef`). See [Terminology editions in the datasheet](../../docs/reference/datasheet.md#terminology-editions).
 - **YJ** drug codes with the product names of the MHLW drug price list (bundled unmodified). Most vaccines are not on the list and carry their name as text only.
 - Japanese names and addresses, with kanji (IDE) and kana (SYL) name variants in `family + given` order.
 - 保険者番号 / 被保険者番号 in FHIR `Coverage` (`--jp-insurance`, on by default for JP).
@@ -57,20 +57,20 @@ jp-100/
 
 ## Composition
 
-As built by `clinosim dataset build jp-100` at commit `8bd762ed9` (the v0.8.0 release candidate). The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build jp-100` at commit `8d1595bef`. The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
 | Patients in the output (catchment population 100) | 38 (F 21, M 17) |
-| CIF records (encounter episodes) | 124 |
-| Encounters: outpatient / emergency / inpatient | 120 / 3 / 2 |
-| Inpatient stays | 2 of 2 finished, mean 7.77 days |
-| `clinosim eval -d` overall score | 93.8 (PASS) |
+| CIF records (encounter episodes) | 127 |
+| Encounters: outpatient / emergency / inpatient | 122 / 3 / 2 |
+| Inpatient stays | 2 of 2 finished, mean 9.33 days |
+| `clinosim eval -d` overall score | 96.9 (PASS) |
 | Deaths (all / in hospital) | 0 / 0 |
-| FHIR `Patient` / `Encounter` / `Condition` | 38 / 127 / 131 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,857 / 269 / 336 |
-| Narrative documents | 198 |
-| Unpacked FHIR files | 9.1 MB |
+| FHIR `Patient` / `Encounter` / `Condition` | 38 / 129 / 131 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,890 / 271 / 346 |
+| Narrative documents | 212 |
+| Unpacked FHIR files | 9.3 MB |
 
 **Narrative.** Template narratives only (Japanese); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template` and the narrative `manifest.json` has `"generator": "template"`.
 
