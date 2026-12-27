@@ -1,5 +1,6 @@
-"""Issue #3465: the next-visit line states the visit the patient is actually
-scheduled for, not an interval invented per encounter."""
+"""Issue #3465: the next-visit line states the interval the plan sets, not one invented per encounter.
+
+Issue #5280: it states what was planned at the visit, not the gap to the visit the patient turned out to keep."""
 
 from __future__ import annotations
 
@@ -74,44 +75,41 @@ def _line(ctx):
     return TemplateNarrativeGenerator()._compose_follow_up_line(ctx)
 
 
-def test_next_chronic_visit_of_the_same_condition_gives_the_real_days() -> None:
-    ctx = _ctx(
-        [
-            _other("A", "2026-03-12T10:00:00"),
-            _other("B", "2026-04-20T10:00:00"),
-            _other("C", "2026-03-05T10:00:00", cond="diabetes"),
-            _other("D", "2026-02-20T10:00:00"),
-        ]
-    )
-    assert "11日後" in _line(ctx)
-    assert "Next visit: in 11 days" in _line(_ctx(ctx.interval_encounters, lang="en"))
-
-
-def test_actual_next_visit_wins_over_the_chronic_schedule() -> None:
+def test_the_line_states_the_planned_interval_not_the_gap_to_a_later_visit() -> None:
+    """Issue #5280: a note states the return that was planned, not the gap to the visit the patient kept."""
     ctx = _ctx([_other("A", "2026-03-12T10:00:00")], code="I10")
-    assert "11日後" in _line(ctx) and "か月後" not in _line(ctx)
+    # 1 month: the Japanese hypertension interval (locale/jp/chronic_followup_interval.yaml), not 11 days.
+    assert "1か月後" in _line(ctx) and "11日後" not in _line(ctx)
+    assert "Next visit: in 1 month" in _line(_ctx(ctx.interval_encounters, code="I10", lang="en"))
 
 
-def test_emergency_or_other_series_visit_is_not_the_next_visit() -> None:
+def test_a_later_visit_does_not_change_the_line() -> None:
+    """A record that closed before the run's end must read the same however far the run goes on (Issue #5281)."""
+    without = _ctx([_other("D", "2026-02-20T10:00:00")], code="I10")
+    with_later = _ctx(
+        [_other("D", "2026-02-20T10:00:00"), _other("A", "2026-03-12T10:00:00"), _other("B", "2026-04-20T10:00:00")],
+        code="I10",
+    )
+    assert _line(without) == _line(with_later) != ""
+
+
+def test_a_visit_of_another_series_does_not_change_the_line() -> None:
     ctx = _ctx([_other("E", "2026-03-04T10:00:00", kind="emergency", visit_type="")], code="I10")
-    assert "1か月後" in _line(ctx)  # the Japanese hypertension interval (locale/jp/chronic_followup_interval.yaml)
+    assert "1か月後" in _line(ctx)
 
 
-def test_no_next_visit_and_no_schedule_states_none() -> None:
+def test_no_schedule_states_none() -> None:
     assert _line(_ctx([_other("P", "2026-02-01T10:00:00")])) == ""
 
 
-def test_vaccination_visit_reads_the_next_vaccination_visit() -> None:
+def test_a_vaccination_visit_states_none_without_a_schedule() -> None:
     ctx = _ctx(
-        [
-            _other("V2", "2026-03-06T10:00:00", visit_type="", cond="", vax=True),
-            _other("W", "2026-03-03T10:00:00", visit_type="pediatric_visit", cond="well_child_infant"),
-        ],
+        [_other("V2", "2026-03-06T10:00:00", visit_type="", cond="", vax=True)],
         visit_type="",
         cond="",
         immunizations=[SimpleNamespace(encounter_id="ENC-THIS")],
     )
-    assert "5日後" in _line(ctx)
+    assert _line(ctx) == ""
 
 
 def test_other_encounters_carry_the_visit_series() -> None:

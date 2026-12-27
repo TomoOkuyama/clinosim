@@ -291,7 +291,6 @@ clinosim/modules/document/narrative/
   _state_change.py                         Transition / classify_transition — the course words of the notes (new, persisting, improving, worsening, resolved, stable, ...) and the named rules that choose them: FindingCourseRule, LabFlagTrendRule, LabMeaningfulChangeRule, RespiratoryDirectionRule (Issue #4503)
   _outpatient_results.py                   known_labs / latest_lab_stage / note_time — the results and chronic stages known at an outpatient note
   _interval_events.py                      interval_event_line — the admissions and ED visits since the previous visit (Issue #3407)
-  _next_visit.py                           next_visit_days — the scheduled next visit (Issue #3465)
   _ros_contradictions.py                   contradicted — the ROS negatives the record contradicts (Issue #3391)
   _narrative_interpretation_thresholds.py  interpretation cutoff scalars (Issue #637)
   reference_data/
