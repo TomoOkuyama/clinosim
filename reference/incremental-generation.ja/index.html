@@ -3827,6 +3827,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#再開にかかる時間" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        再開にかかる時間
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#状態の置き換え方" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4026,6 +4037,14 @@
 <div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"affected"</span><span class="p">,</span><span class="w"> </span><span class="nt">"recomputed"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"total_patients"</span><span class="p">:</span><span class="w"> </span><span class="mi">78</span><span class="p">,</span><span class="w"> </span><span class="nt">"affected"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"state_changed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"next_change_date"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"no_next_change_date"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">}}</span>
 </span></code></pre></div>
 <p><code>--full-recompute</code> では <code>mode</code> が <code>full</code> になり、<code>affected</code> は上の規則が選んだはずの人数、<code>changed_outside_affected</code> は規則が取りこぼした患者 ID の一覧 (通常は空) です。</p>
+<h2 id="再開にかかる時間">再開にかかる時間<a class="headerlink" href="#再開にかかる時間" title="Permanent link">&para;</a></h2>
+<p>再開が新たにシミュレートするのは追加された日だけだが、影響を受けた患者については全期間の履歴を仕上げ・描画・出力する。ほぼ全患者が影響を受ける日 (年をまたぐ最初の再開、米国の 1 月 1 日、日本の 4 月 1 日) には、それはコホートのほぼ全体になる。</p>
+<p>2026-12-27 の計測 (米国、300 人、<code>--seed 7</code>、<code>--format fhir-r4 csv</code>、ノート PC で各 1 回ずつ。正確な秒数ではなく傾向として読むこと):</p>
+<ul>
+<li>1 年分の基準生成 (2024-01-01〜2024-12-31) は 32 秒。そこから 1 日 (2025-01-01 まで) 追加する再開は 31 秒、1 か月 (2025-01-31) は 33 秒、1 年 (2025-12-31) は 64 秒</li>
+<li>3 年分の基準生成 (2022-01-01〜2024-12-31) は 90 秒。そこから 1 日追加は 84 秒、1 か月は 89 秒、1 年は 128 秒</li>
+</ul>
+<p>つまり 3 年分に 1 か月を足す再開は、3 年分の生成自体とほぼ同じ時間がかかる。現時点で再開が節約しているのは過去の年のシミュレーションであって、その出力ではない。理由は 2 つ — レコードは同じ患者の他のレコードなしには描画できないこと、保険年度の切り替わりでほぼ全患者が影響を受けること — で、どう変えれば追加日数に比例した時間になるかは <a href="https://github.com/TomoOkuyama/clinosim/issues/5292">Issue #5292</a> にある。</p>
 <h2 id="状態の置き換え方">状態の置き換え方<a class="headerlink" href="#状態の置き換え方" title="Permanent link">&para;</a></h2>
 <p>実行中、状態は <code>HOME/state.new/</code> に書かれます。narrative パスとすべてのエクスポートが終わってはじめて、<code>HOME/state.new/</code> が <code>HOME/state/</code> に名前変更され、置き換えられた状態は <code>HOME/state.prev/</code> として残ります。実行が失敗した場合、<code>HOME/state/</code> は元のままです。同じ HOME での次の実行は、まず残った <code>HOME/state.new/</code> を片付けます。</p>
 <p>置き換えは 2 回の名前変更です (<code>HOME/state/</code> を <code>HOME/state.prev/</code> へ、続いて <code>HOME/state.new/</code> を <code>HOME/state/</code> へ)。この 2 回の間でプロセスが強制終了されると、<code>HOME/state.prev/</code> はあるのに <code>HOME/state/</code> がない状態になり、次の再開は「HOME に保存された状態がない」と答えます。復旧するには、<code>HOME/state.prev/</code> を <code>HOME/state/</code> に名前変更して戻します。</p>

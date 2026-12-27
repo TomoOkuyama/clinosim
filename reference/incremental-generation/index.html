@@ -1757,6 +1757,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-a-resume-costs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a resume costs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-the-state-is-replaced" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4065,6 +4076,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-a-resume-costs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a resume costs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-the-state-is-replaced" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4265,6 +4287,14 @@
 <div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"affected"</span><span class="p">,</span><span class="w"> </span><span class="nt">"recomputed"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"total_patients"</span><span class="p">:</span><span class="w"> </span><span class="mi">78</span><span class="p">,</span><span class="w"> </span><span class="nt">"affected"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"state_changed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"next_change_date"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"no_next_change_date"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">}}</span>
 </span></code></pre></div>
 <p>With <code>--full-recompute</code>, <code>mode</code> is <code>full</code>, <code>affected</code> counts what the rule would have selected, and <code>changed_outside_affected</code> lists the patient ids the rule missed (normally empty).</p>
+<h2 id="what-a-resume-costs">What a resume costs<a class="headerlink" href="#what-a-resume-costs" title="Permanent link">&para;</a></h2>
+<p>A resume simulates only the new days, but it finishes, renders and exports the whole history of every affected patient, and on the dates where almost every patient is affected -- the first resume into a new year, 1 January (US), 1 April (JP) -- that is almost the whole cohort.</p>
+<p>Measured on 2026-12-27 (US, 300 patients, <code>--seed 7</code>, <code>--format fhir-r4 csv</code>, one run of each on a laptop, so read the shape rather than the exact figures):</p>
+<ul>
+<li>a base of one year (2024-01-01 to 2024-12-31) takes 32 s; resuming it by one day (to 2025-01-01) takes 31 s, by one month (2025-01-31) 33 s, by one year (2025-12-31) 64 s</li>
+<li>a base of three years (2022-01-01 to 2024-12-31) takes 90 s; resuming it by one day takes 84 s, by one month 89 s, by one year 128 s</li>
+</ul>
+<p>So adding a month to a three-year run takes about as long as the three-year run itself: what a resume saves today is the simulation of the earlier years, not their export. <a href="https://github.com/TomoOkuyama/clinosim/issues/5292">Issue #5292</a> holds the two reasons -- a record cannot be rendered without the rest of its patient, and the plan-year rollover makes nearly every patient affected -- and what has to change for a resume to cost in proportion to the days it adds.</p>
 <h2 id="how-the-state-is-replaced">How the state is replaced<a class="headerlink" href="#how-the-state-is-replaced" title="Permanent link">&para;</a></h2>
 <p>The state is written to <code>HOME/state.new/</code> while the run is in progress. Only after the narrative pass and every export have finished is <code>HOME/state.new/</code> renamed to <code>HOME/state/</code>, and the state it replaces is kept as <code>HOME/state.prev/</code>. A run that fails leaves <code>HOME/state/</code> as it was; the next run with the same HOME clears the leftover <code>HOME/state.new/</code> first.</p>
 <p>The replacement is two renames (<code>HOME/state/</code> to <code>HOME/state.prev/</code>, then <code>HOME/state.new/</code> to <code>HOME/state/</code>). If the process is killed between them, <code>HOME/state.prev/</code> exists but <code>HOME/state/</code> does not, and the next resume says that HOME holds no saved state. To recover, rename <code>HOME/state.prev/</code> back to <code>HOME/state/</code>.</p>
