@@ -126,14 +126,21 @@ class CIFReader:
                 cif_dir,
             )
 
-    def iter_records(self) -> Iterator[tuple[str, dict[str, Any]]]:
+    def iter_records(self, first: Collection[str] | None = None) -> Iterator[tuple[str, dict[str, Any]]]:
         """Yield ``(record key, record dict)`` for each record, narrative merged in-place.
 
-        The key is the stem of the structural file (``structural/patients/<key>.json``), in sorted file order.
+        The key is the stem of the structural file (``structural/patients/<key>.json``), in sorted file order, except
+        that the keys in ``first`` come before the rest. A resource the patient has one of is built in every bundle of
+        that patient and kept from the first one written, so which record records it must not depend on which other
+        records the export holds (Issue #5281).
         """
         if not os.path.isdir(self.structural_dir):
             raise FileNotFoundError(f"CIF structural directory not found: {self.structural_dir}")
-        for filename in sorted(os.listdir(self.structural_dir)):
+        names = sorted(n for n in os.listdir(self.structural_dir) if n.endswith(".json"))
+        if first:
+            lead = frozenset(f"{key}.json" for key in first)
+            names = [n for n in names if n in lead] + [n for n in names if n not in lead]
+        for filename in names:
             if not filename.endswith(".json"):
                 continue
             with open(os.path.join(self.structural_dir, filename), encoding="utf-8") as f:
@@ -143,9 +150,9 @@ class CIFReader:
             self._merge_narrative_into(record)
             yield filename[: -len(".json")], record
 
-    def iter_patients(self) -> Iterator[dict[str, Any]]:
-        """Yield each patient record dict, merging narrative content in-place."""
-        for _key, record in self.iter_records():
+    def iter_patients(self, first: Collection[str] | None = None) -> Iterator[dict[str, Any]]:
+        """Yield each patient record dict, merging narrative content in-place; ``first`` as in :meth:`iter_records`."""
+        for _key, record in self.iter_records(first):
             yield record
 
     def _merge_narrative_into(self, record: dict[str, Any]) -> None:

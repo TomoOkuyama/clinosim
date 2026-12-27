@@ -16,7 +16,7 @@ import os
 import re
 import tempfile
 import uuid
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Iterable, Iterator
 from datetime import date, datetime
 from typing import Any
 
@@ -341,14 +341,17 @@ def convert_cif_to_fhir(
         # Issue #3694: a problem-list Condition is emitted once per patient and
         # dated at the patient's first recording, so the earliest Encounter
         # start across the patient's records is known before any bundle is built.
-        first_seen_by_patient = _first_seen_by_patient(reader.iter_patients())
+        # The record each patient-scoped resource is recorded at, fixed to the patient's earliest contact so that
+        # adding a later record does not move it (Issue #5281).
+        anchors: dict[str, str] = {}
+        first_seen_by_patient = _first_seen_by_patient(_record_anchors(reader.iter_records(), anchors))
         # Issue #4834: a US patient's advance directives agree with the code status of
         # every stay and depend on age and illness, so they are decided from all the
         # patient's records before any bundle is built.
         directive_facts = (
             directive_facts_by_patient(reader.iter_patients()) if country_profile(country).uses("us_core") else {}
         )
-        for record_key, record in reader.iter_records():
+        for record_key, record in reader.iter_records(first=sorted(anchors.values())):
             n_patients += 1
             owner = str((record.get("patient") or {}).get("patient_id", ""))
             with writing_record(record_key):
@@ -844,6 +847,28 @@ def _finalize_resource(resource: dict, country: str, roster_map: dict[str, dict]
     # (locale/<cc>/code_mapping_loinc.yaml).
     apply_country_loinc_policy(resource, country)
     return specimen
+
+
+def _record_anchors(records: Iterable[tuple[str, dict[str, Any]]], anchors: dict[str, str]) -> Iterator[dict[str, Any]]:
+    """Yield each record, filling ``anchors`` with the key of the earliest record of each patient.
+
+    A resource the patient has one of -- their blood type, their allergy, a problem-list entry -- is built in every
+    bundle of that patient and kept from the first one written (:func:`write`), so it is recorded at the contact the
+    export reaches first. In file order that is whichever record key sorts first, which moves when another record is
+    added and rewrites a fact of a day long past (Issue #5281). The earliest record is the contact at which the
+    patient was really first seen; ties go to the smaller key.
+    """
+    from clinosim.modules.output.fhir_r4.conditions.conditions import record_first_start
+
+    earliest: dict[str, tuple[str, str]] = {}
+    for key, record in records:
+        patient_id = str((record.get("patient") or {}).get("patient_id", ""))
+        if patient_id:
+            mark = (str(record_first_start(record) or "9999-12-31"), key)
+            if patient_id not in earliest or mark < earliest[patient_id]:
+                earliest[patient_id] = mark
+                anchors[patient_id] = key
+        yield record
 
 
 def _first_seen_by_patient(records: Any) -> dict[str, dict[str, str]]:
