@@ -237,10 +237,13 @@ class NarrativePass(ABC):
         patient_filter: str | None = None,
         concurrency: int = 1,
         patients: Collection[str] | None = None,
+        records: Collection[str] | None = None,
     ):
         self.cif_dir = cif_dir
         # With a set of patient ids, only their records are narrated; their documents are those of a full pass.
         self.patients = None if patients is None else frozenset(patients)
+        # With a set of record keys, only those records are narrated: what a resume regenerates (Issue #5275).
+        self.records = None if records is None else frozenset(records)
         # What each narrated record adds to the manifest's totals, by record key, filled by ``run``. Per record,
         # not per patient, so that a resume which regenerates some of a patient's records keeps the rest's counts
         # from the ledger (docs/reference/incremental-generation.md).
@@ -322,6 +325,8 @@ class NarrativePass(ABC):
             patient_files = self._apply_patient_filter(structural_dir, patient_files)
         if self.patients is not None:
             patient_files = [f for f in patient_files if self._patient_of(structural_dir, f) in self.patients]
+        if self.records is not None:
+            patient_files = [f for f in patient_files if f[: -len(".json")] in self.records]
 
         # Work plan: PATIENT-FIRST dispatch (perf fix 2026-10-17).
         #
@@ -1224,6 +1229,7 @@ class TemplateNarrativePass(NarrativePass):
         patient_filter: str | None = None,
         concurrency: int = 1,
         patients: Collection[str] | None = None,
+        records: Collection[str] | None = None,
     ):
         # F-5 adv-1: `self._rng` was allocated here from rng_seed but never
         # consumed — TemplateNarrativeGenerator is deterministic given the
@@ -1240,6 +1246,7 @@ class TemplateNarrativePass(NarrativePass):
             patient_filter=patient_filter,
             concurrency=concurrency,
             patients=patients,
+            records=records,
         )
 
     def _generator_name(self) -> str:

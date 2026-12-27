@@ -10,7 +10,10 @@ The ledger is one SQLite file that is read and written row by row, so a run does
   it, or ``""`` for a resource that belongs to no patient (facility, staff, payers, pharmacies), and ``record`` is
   the CIF record that emitted it (``""`` for a shared one), so the resources of a record that a resume did not
   regenerate can be told from those of a record that is gone.
-* ``records(key, patient, hash, next_change, contribution)``: one row per CIF record, with the first later end date
+* ``records(key, patient, hash, structural, next_change, contribution)``: one row per CIF record, with the digest of
+  its structural file alone beside the digest of all its output -- the narrative and the CSV rows of a record follow
+  from its structural file, so an unchanged structural digest means the rest is unchanged too -- the first later end
+  date
   at which the record's output changes with no new event (``""``: only a new record can change it; ``NULL``: no date
   was collected) and what the record adds to the cohort summary and the run totals (JSON).
 * ``csv_tables(name, header)``: every CSV table the dataset has had, so a delta holds the same tables whichever
@@ -61,7 +64,7 @@ _SCHEMA = (
     "CREATE TABLE IF NOT EXISTS fhir (type TEXT NOT NULL, id TEXT NOT NULL, patient TEXT NOT NULL, "
     "record TEXT NOT NULL DEFAULT '', hash BLOB NOT NULL, PRIMARY KEY (type, id)) WITHOUT ROWID",
     "CREATE TABLE IF NOT EXISTS records (key TEXT PRIMARY KEY, patient TEXT NOT NULL, hash BLOB NOT NULL, "
-    "next_change TEXT, contribution TEXT) WITHOUT ROWID",
+    "structural BLOB NOT NULL DEFAULT x'', next_change TEXT, contribution TEXT) WITHOUT ROWID",
     "CREATE TABLE IF NOT EXISTS patients (patient TEXT PRIMARY KEY, next_change TEXT, bare_next_change TEXT) "
     "WITHOUT ROWID",
     "CREATE TABLE IF NOT EXISTS csv_tables (name TEXT PRIMARY KEY, header TEXT NOT NULL) WITHOUT ROWID",
@@ -131,13 +134,13 @@ class Ledger:
         """``(type, id, patient, digest)`` of every resource, ordered by type and id."""
         yield from self.db.execute("SELECT type, id, patient, hash FROM fhir ORDER BY type, id")
 
-    def set_record(self, key: str, patient: str, digest: bytes) -> None:
-        """Store the digest of the CIF record ``key`` of ``patient``, keeping its next change date and its
-        contribution, which :meth:`set_record_contribution` writes in its own pass."""
+    def set_record(self, key: str, patient: str, digest: bytes, structural: bytes = _NO_DIGEST) -> None:
+        """Store the digest of the CIF record ``key`` of ``patient``, and of its structural file alone, keeping its
+        next change date and its contribution, which :meth:`set_record_contribution` writes in its own pass."""
         self.db.execute(
-            "INSERT INTO records VALUES (?, ?, ?, NULL, NULL) ON CONFLICT (key) DO UPDATE SET "
-            "patient = excluded.patient, hash = excluded.hash",
-            (key, patient, digest),
+            "INSERT INTO records VALUES (?, ?, ?, ?, NULL, NULL) ON CONFLICT (key) DO UPDATE SET "
+            "patient = excluded.patient, hash = excluded.hash, structural = excluded.structural",
+            (key, patient, digest, structural),
         )
 
     def set_record_contribution(
@@ -147,9 +150,9 @@ class Ledger:
         of its output (``""``: none; ``None``: not collected), keeping the digest when there is one."""
         text = json.dumps(contribution, sort_keys=True, ensure_ascii=False)
         self.db.execute(
-            "INSERT INTO records VALUES (?, ?, ?, ?, ?) ON CONFLICT (key) DO UPDATE SET "
+            "INSERT INTO records VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (key) DO UPDATE SET "
             "patient = excluded.patient, next_change = excluded.next_change, contribution = excluded.contribution",
-            (key, patient, _NO_DIGEST, next_change, text),
+            (key, patient, _NO_DIGEST, _NO_DIGEST, next_change, text),
         )
 
     def record_contributions(self) -> Iterator[tuple[str, dict[str, Any]]]:
@@ -170,6 +173,11 @@ class Ledger:
             if day and day <= end.isoformat():
                 due.add(key)
         return due, dated
+
+    def record_structurals(self) -> dict[str, bytes]:
+        """The digest of the structural file of every record, by record key; ``b""`` for a record whose structural
+        digest was never written (a ledger from before the column, or a row written by the contribution pass)."""
+        return dict(self.db.execute("SELECT key, structural FROM records"))
 
     def record_digests(self, patients: Collection[str] | None = None) -> dict[str, bytes]:
         """Digest by record key, of ``patients`` only when given."""
@@ -222,6 +230,14 @@ def _select(db: sqlite3.Connection, patients: Collection[str]) -> None:
     db.executemany("INSERT OR IGNORE INTO selected VALUES (?)", [(p,) for p in patients if p])
 
 
+def _select_keys(db: sqlite3.Connection, keys: Collection[str], table: str) -> None:
+    """Fill the temporary table ``table`` with the record keys ``keys``."""
+    db.execute(f"CREATE TEMP TABLE IF NOT EXISTS {table} (key TEXT PRIMARY KEY)")
+    db.execute(f"DELETE FROM {table}")
+    # "" stands for a resource that belongs to no single record and is never a record key.
+    db.executemany(f"INSERT OR IGNORE INTO {table} VALUES (?)", [(k,) for k in keys if k])
+
+
 def create_ledger(directory: Path) -> Ledger:
     """Start a new, empty ledger in ``directory``, replacing one that is there."""
     path = Path(directory) / LEDGER_FILE
@@ -237,11 +253,20 @@ def open_ledger(directory: Path) -> Ledger:
     return Ledger(path, read_only=True)
 
 
-def deleted_resources(previous: Path, current: Path, patients: Collection[str] | None) -> list[tuple[str, str]]:
+def deleted_resources(
+    previous: Path,
+    current: Path,
+    patients: Collection[str] | None,
+    records: Collection[str] | None = None,
+    whole_patients: Collection[str] = (),
+) -> list[tuple[str, str]]:
     """``(type, id)`` of the resources of the ledger in ``previous`` that the ledger in ``current`` no longer has.
 
     With ``patients`` only their resources count: the rest of the cohort and the shared resources were not exported,
-    so their absence says nothing.
+    so their absence says nothing. With ``records`` the export held those records only (a resume that regenerates
+    part of a patient, Issue #5275), and the same reasoning goes one level down: a resource is gone only if the
+    record it was recorded at was one of them. A resource that was recorded at no single record counts only for a
+    patient in ``whole_patients``, whose every record the export held and who therefore would have re-emitted it.
     """
     with Ledger(Path(current) / LEDGER_FILE) as ledger:
         db = ledger.db
@@ -250,6 +275,13 @@ def deleted_resources(previous: Path, current: Path, patients: Collection[str] |
         if patients is not None:
             _select(db, patients)
             where = "AND p.patient IN (SELECT patient FROM selected)"
+        if records is not None:
+            _select_keys(db, records, "selected_records")
+            _select_keys(db, whole_patients, "whole_patients")
+            where += (
+                " AND (p.record IN (SELECT key FROM selected_records)"
+                " OR (p.record = '' AND p.patient IN (SELECT key FROM whole_patients)))"
+            )
         gone = db.execute(
             "SELECT p.type, p.id FROM before.fhir AS p WHERE NOT EXISTS "
             f"(SELECT 1 FROM main.fhir AS c WHERE c.type = p.type AND c.id = p.id) {where} ORDER BY p.type, p.id"
@@ -299,12 +331,24 @@ def keep_next_changes(previous: Path, current: Path, recomputed: Collection[str]
         db.commit()
 
 
-def merge_ledger(previous: Path, current: Path, directory: Path, patients: Collection[str] | None) -> None:
+def merge_ledger(
+    previous: Path,
+    current: Path,
+    directory: Path,
+    patients: Collection[str] | None,
+    records: Collection[str] | None = None,
+    whole_patients: Collection[str] = (),
+) -> None:
     """Write the ledger of the next run into ``directory`` from the run's own ledger in ``current``.
 
     With every patient exported (``patients`` is ``None``) that is the run's ledger itself. With a subset it is the
     ledger in ``previous`` with the rows of ``patients`` replaced, and the shared resources the run wrote added or
     updated, in one transaction. Only those rows are written; two ledgers with the same rows need not be the same bytes.
+
+    With ``records`` the export held those records of those patients only (Issue #5275), so only their rows are
+    replaced: a record the run did not render keeps the row of the run that wrote it, hints included. ``records``
+    must also name the records that are gone, whose rows are dropped, and ``whole_patients`` the patients whose
+    every record the export held, the only ones whose record-less resources the run would have re-emitted.
     """
     target = Path(directory) / LEDGER_FILE
     if patients is None:
@@ -315,8 +359,28 @@ def merge_ledger(previous: Path, current: Path, directory: Path, patients: Colle
         db = ledger.db
         db.execute("ATTACH DATABASE ? AS run", (str(Path(current) / LEDGER_FILE),))
         _select(db, patients)
+        if records is None:
+            for table in _TABLES:
+                db.execute(f"DELETE FROM main.{table} WHERE patient IN (SELECT patient FROM selected)")
+        else:
+            _select_keys(db, records, "selected_records")
+            _select_keys(db, whole_patients, "whole_patients")
+            db.execute("DELETE FROM main.records WHERE key IN (SELECT key FROM selected_records)")
+            db.execute(
+                "DELETE FROM main.fhir WHERE record IN (SELECT key FROM selected_records)"
+                " OR (record = '' AND patient IN (SELECT key FROM whole_patients))"
+            )
+            db.execute("DELETE FROM main.patients WHERE patient IN (SELECT patient FROM selected)")
         for table in _TABLES:
-            db.execute(f"DELETE FROM main.{table} WHERE patient IN (SELECT patient FROM selected)")
+            if records is not None and table == "records":
+                # The contribution pass walks the whole CIF of the recomputed patients, so the run holds a row for
+                # a record it did not render too; that row carries no digest, and the row of the run that rendered
+                # the record is the one that stands.
+                db.execute(
+                    "INSERT OR REPLACE INTO main.records SELECT * FROM run.records "
+                    "WHERE key IN (SELECT key FROM selected_records)"
+                )
+                continue
             db.execute(f"INSERT OR REPLACE INTO main.{table} SELECT * FROM run.{table}")
         db.execute("INSERT OR REPLACE INTO main.csv_tables SELECT * FROM run.csv_tables")
         db.commit()

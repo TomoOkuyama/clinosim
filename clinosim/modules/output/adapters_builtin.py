@@ -29,6 +29,7 @@ class CsvAdapter:
             country=ctx.country,
             narrative_version=ctx.narrative_version,
             patients=ctx.patients,
+            records=ctx.records,
         )
 
 
@@ -48,6 +49,7 @@ class FhirR4Adapter:
             country=ctx.country,
             narrative_version=ctx.narrative_version,
             patients=ctx.patients,
+            records=ctx.records,
             on_resource=ctx.on_resource,
         )
 

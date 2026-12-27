@@ -39,6 +39,8 @@ class OutputContext:
     # format-specific extras (forward-compatible)
     options: dict[str, object] = field(default_factory=dict)
     patients: Collection[str] | None = None
+    # Export the records of these keys only, whatever their patient: what a resume regenerates (Issue #5275).
+    records: Collection[str] | None = None
     on_resource: Callable[[str, str, str, str], None] | None = None
 
 

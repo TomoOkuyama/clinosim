@@ -76,9 +76,17 @@ def resolve_current_narrative_dir(cif_dir: str) -> str:
 class CIFReader:
     """Single load path for two-layer CIF (structural + narrative)."""
 
-    def __init__(self, cif_dir: str, narrative_version: str = "current", patients: Collection[str] | None = None):
-        """Read ``cif_dir`` with the narrative layer ``narrative_version``; with ``patients``, only their records."""
+    def __init__(
+        self,
+        cif_dir: str,
+        narrative_version: str = "current",
+        patients: Collection[str] | None = None,
+        records: Collection[str] | None = None,
+    ):
+        """Read ``cif_dir`` with the narrative layer ``narrative_version``; with ``patients``, only their records,
+        and with ``records``, only the records of those keys (what a resume regenerates, Issue #5275)."""
         self.patients = None if patients is None else frozenset(patients)
+        self.records = None if records is None else frozenset(records)
         self.cif_dir = cif_dir
         self.structural_dir = os.path.join(cif_dir, "structural", "patients")
 
@@ -142,6 +150,8 @@ class CIFReader:
             names = [n for n in names if n in lead] + [n for n in names if n not in lead]
         for filename in names:
             if not filename.endswith(".json"):
+                continue
+            if self.records is not None and filename[: -len(".json")] not in self.records:
                 continue
             with open(os.path.join(self.structural_dir, filename), encoding="utf-8") as f:
                 record = json.load(f)

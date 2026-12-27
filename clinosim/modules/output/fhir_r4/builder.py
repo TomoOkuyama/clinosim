@@ -167,6 +167,7 @@ def convert_cif_to_fhir(
     country: str,
     narrative_version: str = "current",
     patients: Collection[str] | None = None,
+    records: Collection[str] | None = None,
     on_resource: Callable[[str, str, str, str], None] | None = None,
 ) -> None:
     """Read CIF structural data and write FHIR R4 Bulk Data Export NDJSON files.
@@ -188,6 +189,7 @@ def convert_cif_to_fhir(
         narrative_version: narrative layer to merge in — "current" (default,
             resolved via cif/narratives/current_version.txt, falling back to
             "template") or an explicit version_id.
+        records: export the records of these keys only, whatever their patient (Issue #5275).
         patients: export these patients only (their resources are those of a
             full export, plus the facility, staff and payer resources their
             records refer to); None exports everyone.
@@ -204,7 +206,7 @@ def convert_cif_to_fhir(
 
     reset_practitioner_cache()
 
-    reader = CIFReader(cif_dir, narrative_version=narrative_version, patients=patients)
+    reader = CIFReader(cif_dir, narrative_version=narrative_version, patients=patients, records=records)
 
     # Load hospital data (Practitioner roster + Organization/Location config)
     roster_map: dict[str, dict] = {}

@@ -32,6 +32,7 @@ def convert_cif_to_csv(
     country: str,
     narrative_version: str = "current",
     patients: Collection[str] | None = None,
+    records: Collection[str] | None = None,
 ) -> None:
     """Read CIF structural data and write flat CSV files.
 
@@ -43,14 +44,15 @@ def convert_cif_to_csv(
     content — a future documents.csv export would otherwise need a second,
     inconsistent load path.
 
-    With ``patients`` the tables hold the rows of those patients' records only.
+    With ``patients`` the tables hold the rows of those patients' records only, and with ``records`` the rows of
+    those record keys only (what a resume regenerates, Issue #5275).
     """
     # The same definition of a record's earliest contact as the FHIR path uses for a patient-level fact (#5281).
     from clinosim.modules.output.fhir_r4.conditions.conditions import record_first_start
 
     os.makedirs(output_dir, exist_ok=True)
 
-    reader = CIFReader(cif_dir, narrative_version=narrative_version, patients=patients)
+    reader = CIFReader(cif_dir, narrative_version=narrative_version, patients=patients, records=records)
 
     patients_rows: list[dict] = []
     encounters_rows: list[dict] = []

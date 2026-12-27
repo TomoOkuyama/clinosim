@@ -10,7 +10,7 @@ import shutil
 import sys
 import tempfile
 import time
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Mapping
 from contextlib import nullcontext
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -32,7 +32,11 @@ from clinosim.simulator.state.affected import REASONS, Affected, affected_patien
 from clinosim.simulator.state.checkpoint import StateError, read_checkpoint
 from clinosim.simulator.state.delta import (
     add_contributions,
+    gone_records,
     ledger_from_output,
+    patients_fully_rendered,
+    records_to_render,
+    structural_digests,
     write_catalog_from_delta,
     write_cohort_totals,
     write_fhir_delta,
@@ -307,12 +311,16 @@ def _write_outputs(
     config: SimulatorConfig | None,
     decision_arg: str | None,
     on_resource: Callable[[str, str, str, str], None] | None = None,
+    choose_records: Callable[[], Collection[str] | None] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Write the CIF, the cohort summary, the template narratives and the format exports of a finished run.
 
     ``config`` (a fresh run's) also gets the F4 cache manifest; a resume passes ``None`` and writes none.
     ``on_resource`` is told which patient each exported resource belongs to. Returns the narrative pass's
     per-patient counts.
+
+    ``choose_records`` is called once the structural CIF is written and names the records whose narrative and
+    exports this run produces; the rest keep the output of the run that wrote them (a resume, Issue #5275).
     """
     if decision_arg is not None:
         from clinosim import decision_log
@@ -339,11 +347,13 @@ def _write_outputs(
     # (or LLM-narrate, once the LLM pass lands) on top of an existing structural CIF.
     from clinosim.modules.document.narrative.passes import TemplateNarrativePass
 
+    records = choose_records() if choose_records is not None else None
     _narrative_pass = TemplateNarrativePass(
         cif_dir=cif_dir,
         version_id="template",
         country=country,
         rng_seed=seed,
+        records=records,
     )
     _narrative_pass.run()
     os.makedirs(os.path.join(cif_dir, "narratives"), exist_ok=True)
@@ -352,7 +362,7 @@ def _write_outputs(
 
     # Format exports via the adapter registry (AD-58). Add a format = register an adapter.
     # DocumentReference resources are emitted from record.documents (Stage 1 enricher).
-    _run_exports(formats, cif_dir, output, country, on_resource=on_resource)
+    _run_exports(formats, cif_dir, output, country, records=records, on_resource=on_resource)
     return _narrative_pass.record_counts
 
 
@@ -672,6 +682,18 @@ def export_delta(
     recorded in the delta; when it is given and ``patients`` is ``None`` (a full recompute), patients that changed
     outside it are reported.
     """
+    # The records whose output this run produces, chosen once the structural CIF is written: with every patient
+    # recomputed (a full recompute) that is all of them, and otherwise the records the ledger says have changed or
+    # are due (Issue #5275). ``structurals`` is read once here and handed to everything that needs it.
+    chosen: dict[str, Any] = {}
+
+    def choose_records() -> Collection[str] | None:
+        if patients is None:
+            return None
+        chosen["structurals"] = structural_digests(work)
+        chosen["records"] = records_to_render(work, previous, settings.end, chosen["structurals"])
+        return chosen["records"]
+
     with create_ledger(work) as ledger:
         narrative = _write_outputs(
             dataset,
@@ -682,15 +704,21 @@ def export_delta(
             config=None,
             decision_arg=decision_arg,
             on_resource=ledger.own_resource,
+            choose_records=choose_records,
         )
-    add_contributions(work, work, narrative, changes)
+    rendered: set[str] | None = chosen.get("records")
+    structurals = chosen.get("structurals")
+    add_contributions(work, work, narrative, changes, rendered)
     staging = work / "delta"
-    _write_delta(previous, work, staging, settings, patients)
+    whole = patients_fully_rendered(work, rendered, structurals) if rendered is not None else set()
+    _write_delta(previous, work, staging, settings, patients, rendered, whole, structurals)
     missed: list[str] = []
     if affected is not None and patients is None:
         missed = sorted(changed_patients(previous, work) - affected.patients)
         keep_next_changes(previous, work, affected.patients | set(missed))
-    merge_ledger(previous, work, new_state, patients)
+    # A record the run did not render keeps its row, and a record that is gone loses it.
+    merge_records = None if rendered is None else rendered | gone_records(previous, work, patients, structurals)
+    merge_ledger(previous, work, new_state, patients, merge_records, whole)
     # The totals of the whole cohort, from the ledger: a subset's export counts only its own patients, and a full
     # recompute writes them the same way so that both give the same files.
     write_cohort_totals(staging, new_state)
@@ -759,7 +787,14 @@ def _move_delta(staging: Path, output: Path, moved: list[Path]) -> None:
 
 
 def _write_delta(
-    previous: Path, full: Path, output: Path, settings: ResumeSettings, patients: Collection[str] | None
+    previous: Path,
+    full: Path,
+    output: Path,
+    settings: ResumeSettings,
+    patients: Collection[str] | None,
+    records: Collection[str] | None = None,
+    whole_patients: Collection[str] = (),
+    structurals: Mapping[str, tuple[str, bytes]] | None = None,
 ) -> None:
     """Write what differs from the run of the ledger in ``previous`` into ``output``, from the full export in ``full``.
 
@@ -776,10 +811,21 @@ def _write_delta(
             base_end=base_end,
             end=end,
             patients=patients,
+            records=records,
+            whole_patients=whole_patients,
         )
         write_catalog_from_delta(output / "fhir_r4")
         n_new, n_changed, n_deleted = counts.new, counts.changed, counts.deleted
-    record_counts = write_record_delta(full, previous, full, output, formats=settings.formats, patients=patients)
+    record_counts = write_record_delta(
+        full,
+        previous,
+        full,
+        output,
+        formats=settings.formats,
+        patients=patients,
+        records=records,
+        structurals=structurals,
+    )
     shutil.copytree(full / "summary", output / "summary")
     notice = full / NOTICE_FILENAME
     if notice.is_file():
