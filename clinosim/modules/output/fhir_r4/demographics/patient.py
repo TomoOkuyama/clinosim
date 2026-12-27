@@ -54,7 +54,7 @@ from clinosim.modules.output.fhir_r4.lib.ids import (
     wrap_as_identifier,
 )
 from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
-from clinosim.next_change import report
+from clinosim.next_change import report, writing_patient_level
 from clinosim.timeutil import parse_iso_date
 
 # === Issue #1344: US Core Patient extensions ===
@@ -470,7 +470,10 @@ def _coverage_status(patient_id: str, period_end: str, snapshot_date: str | None
     status = _derive_coverage_status(period_end, snapshot_date)
     ends = parse_iso_date(period_end)
     if status == "active" and snapshot_date and ends is not None:
-        report(patient_id, ends + timedelta(days=1))
+        # The Coverage is written once per patient, so the day it is cancelled belongs to the patient and not to
+        # the record being built, which would put it on every record of theirs (Issue #5275).
+        with writing_patient_level():
+            report(patient_id, ends + timedelta(days=1))
     return status
 
 

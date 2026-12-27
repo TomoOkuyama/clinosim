@@ -331,6 +331,40 @@ def keep_next_changes(previous: Path, current: Path, recomputed: Collection[str]
         db.commit()
 
 
+def lower_hints(previous: Path, directory: Path, patients: Collection[str]) -> None:
+    """Give each of ``patients`` in the ledger in ``directory`` the earlier of its own next-change dates and those
+    of the ledger in ``previous``.
+
+    A run that did not render a patient's records did not run the export passes that report their dates, so the
+    dates it computed for them can be later than the truth. A hint must never be later than the truth, only
+    earlier (see the module docstring), so the two are combined: not collected (``NULL``) wins over any date, a
+    date wins over none (``""``), and of two dates the earlier wins.
+    """
+
+    def earlier(a: str | None, b: str | None) -> str | None:
+        if a is None or b is None:
+            return None
+        if not a or not b:
+            return a or b
+        return min(a, b)
+
+    wanted = {p for p in patients if p}
+    if not wanted:
+        return
+    with open_ledger(previous) as before:
+        old = {
+            p: (n, b) for p, n, b in before.db.execute("SELECT patient, next_change, bare_next_change FROM patients")
+        }
+    with Ledger(Path(directory) / LEDGER_FILE) as ledger:
+        rows = ledger.db.execute("SELECT patient, next_change, bare_next_change FROM patients").fetchall()
+        for patient, next_change, bare in rows:
+            if patient not in wanted or patient not in old:
+                continue
+            was = old[patient]
+            ledger.set_patient_next_change(patient, earlier(next_change, was[0]), earlier(bare, was[1]))
+        ledger.db.commit()
+
+
 def merge_ledger(
     previous: Path,
     current: Path,

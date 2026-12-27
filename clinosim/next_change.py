@@ -74,6 +74,21 @@ def writing_record(record_key: str) -> Iterator[None]:
         _RECORD.reset(token)
 
 
+@contextmanager
+def writing_patient_level() -> Iterator[None]:
+    """Attribute what is reported inside the block to the patient and to no one record.
+
+    The export builds the resources it writes once per patient while it builds every record of theirs, so a date
+    reported there would land on all of them. It belongs to the record the export keeps them at, which the resume
+    finds for itself (Issue #5275).
+    """
+    token = _RECORD.set("")
+    try:
+        yield
+    finally:
+        _RECORD.reset(token)
+
+
 def report(patient_id: str, when: date | datetime | str | None) -> None:
     """The output of ``patient_id`` can change at ``when`` (a date, a datetime or an ISO 8601 string).
 

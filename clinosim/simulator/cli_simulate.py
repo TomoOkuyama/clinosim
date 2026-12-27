@@ -54,7 +54,13 @@ from clinosim.simulator.state.home import (
     prepare_fresh,
     prepare_resume,
 )
-from clinosim.simulator.state.ledger import changed_patients, create_ledger, keep_next_changes, merge_ledger
+from clinosim.simulator.state.ledger import (
+    changed_patients,
+    create_ledger,
+    keep_next_changes,
+    lower_hints,
+    merge_ledger,
+)
 from clinosim.simulator.state.loaded import stamp_output
 from clinosim.simulator.state.resume import ResumeSettings, resolve_resume
 from clinosim.types.config import SimulatorConfig
@@ -720,6 +726,10 @@ def export_delta(
     # A record the run did not render keeps its row, and a record that is gone loses it.
     merge_records = None if rendered is None else rendered | gone_records(previous, work, patients, structurals)
     merge_ledger(previous, work, new_state, patients, merge_records, whole)
+    if rendered is not None and patients is not None:
+        # A patient whose records the run did not all render has only some of the reports the export passes make,
+        # so their next-change dates are combined with the ones the run before wrote (Issue #5275).
+        lower_hints(previous, new_state, set(patients) - whole)
     # The totals of the whole cohort, from the ledger: a subset's export counts only its own patients, and a full
     # recompute writes them the same way so that both give the same files.
     write_cohort_totals(staging, new_state)

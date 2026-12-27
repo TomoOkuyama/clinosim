@@ -239,26 +239,31 @@ def records_to_render(
     """The records of the CIF in ``full_dir`` whose narrative and exports a resume has to produce again.
 
     A record is in when its structural file differs from the one the ledger in ``previous`` recorded (it is new, or
-    the simulation wrote it differently), when a next-change date says its output changes by ``end`` on its own,
-    when no such date was ever collected for it, or when a date reported outside any one record is due for its
-    patient. Everything else keeps the output of the run that wrote it, which is why that output must not depend on
-    the end date of the run (Issue #5281).
+    the simulation wrote it differently), when a next-change date of its own is due by ``end``, when no such date
+    was ever collected for it, or when a date reported for the patient outside any one record is due. Every
+    record of that patient is then in with it, because the export decides part of what a record holds from the
+    patient's other records: it closes a prescription against the visit that renews it, writes the resources of
+    the whole patient at their earliest record (Issue #5281) and reads every record for the advance directives.
+    The patient is therefore the unit a resume can leave alone, and one it leaves alone keeps the output of the
+    run that wrote it -- which is why that output must not depend on the end date of the run.
     """
     now = structural_digests(full_dir) if structurals is None else structurals
     with open_ledger(previous) as before:
         old = before.record_structurals()
         due, dated = before.record_next_changes(end)
         bare_due = before.bare_next_changes(end)
-    redo: set[str] = set()
+    changed: set[str] = set()
     for key, (patient, digest) in now.items():
-        if old.get(key, b"") != digest or key in due or key not in dated or patient in bare_due:
-            redo.add(key)
-    # The export writes a patient-level fact at the earliest record of the patient and keeps the first one written
-    # (Issue #5281), so that record is rendered whenever any record of that patient is: without it another record
-    # would carry the fact, and a later run would read it as having moved.
-    if anchors:
-        redo |= {anchors[patient] for key in list(redo) for patient in (now[key][0],) if patient in anchors}
-    return redo
+        if old.get(key, b"") != digest or key not in dated or key in due or patient in bare_due:
+            changed.add(key)
+    # A record the simulation wrote differently takes the rest of its patient with it: what a record holds is not
+    # settled by its own structural file alone, since the export closes a prescription against the visit that
+    # renews it, records a patient-level fact at the earliest record (Issue #5281) and decides the advance
+    # directives from every record. A record that only has a date of its own due is rendered alone: nothing else
+    # of the patient moved, so only its own as-of content changes. A patient with neither is skipped whole, which
+    # is what a resume gains here.
+    touched = {now[key][0] for key in changed}
+    return {key for key, (patient, _digest) in now.items() if patient in touched}
 
 
 def gone_records(
@@ -454,7 +459,8 @@ def add_contributions(
     ``narrative`` is the per-record counts of the narrative pass (``NarrativePass.record_counts``). ``changes`` holds
     the next change dates reported while the run was finished and exported; without it the ledger records that no date
     was collected, and the next resume recomputes these records. With ``records`` only those records are stored: the
-    others were not exported by this run (Issue #5275), and their rows of the run before stand.
+    others were not exported by this run (Issue #5275), and their rows of the run before stand; every patient of the
+    CIF still gets their next-change dates, which the run computed for all of them.
     """
     cif = Path(full_dir) / "cif"
     country = str(json.loads((cif / "metadata.json").read_text(encoding="utf-8")).get("country") or "")
@@ -462,9 +468,15 @@ def add_contributions(
     with Ledger(Path(run) / LEDGER_FILE) as current:
         for path in sorted((cif / "structural" / "patients").glob("*.json")):
             key = path.stem
+            record = json.loads(path.read_text(encoding="utf-8"))
             if records is not None and key not in records:
+                # The patient still gets their row below: their next-change dates come from the run that
+                # recomputed them, not from the records it rendered.
+                skipped = str((record.get("patient") or {}).get("patient_id") or "")
+                if skipped:
+                    seen.add(skipped)
                 continue
-            patient, summary = record_summary(json.loads(path.read_text(encoding="utf-8")), country=country)
+            patient, summary = record_summary(record, country=country)
             documents = narrative.get(key) or {}
             next_change = None
             if changes is not None:

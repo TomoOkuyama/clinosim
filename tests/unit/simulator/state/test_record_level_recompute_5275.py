@@ -51,20 +51,43 @@ def _structural(full: Path, key: str) -> bytes:
     return hashlib.sha256((full / "cif" / "structural" / "patients" / f"{key}.json").read_bytes()).digest()
 
 
-def test_a_record_whose_structural_file_is_unchanged_is_not_rendered_again(tmp_path: Path):
-    full = _cif(tmp_path / "full", {"r1": "P1", "r2": "P1"})
+def test_a_patient_whose_records_are_all_unchanged_is_not_rendered_again(tmp_path: Path):
+    full = _cif(tmp_path / "full", {"r1": "P1", "r2": "P1", "r3": "P2"})
     previous = _state(
         tmp_path / "before",
-        {"r1": ("P1", _structural(full, "r1"), ""), "r2": ("P1", b"other", "")},
-        {"P1": ("", "")},
+        {
+            "r1": ("P1", _structural(full, "r1"), ""),
+            "r2": ("P1", _structural(full, "r2"), ""),
+            "r3": ("P2", b"other", ""),
+        },
+        {"P1": ("", ""), "P2": ("", "")},
     )
-    assert records_to_render(full, previous, date(2025, 12, 31)) == {"r2"}
+    assert records_to_render(full, previous, date(2025, 12, 31)) == {"r3"}
+
+
+def test_a_changed_record_brings_the_rest_of_its_patient(tmp_path: Path):
+    full = _cif(tmp_path / "full", {"r1": "P1", "r2": "P1", "r3": "P2"})
+    previous = _state(
+        tmp_path / "before",
+        {
+            "r1": ("P1", _structural(full, "r1"), ""),
+            "r2": ("P1", b"other", ""),
+            "r3": ("P2", _structural(full, "r3"), ""),
+        },
+        {"P1": ("", ""), "P2": ("", "")},
+    )
+    # What a record holds is decided in part from the other records of the patient, so the patient is rendered whole.
+    assert records_to_render(full, previous, date(2025, 12, 31)) == {"r1", "r2"}
 
 
 def test_a_record_the_ledger_has_never_seen_is_rendered(tmp_path: Path):
-    full = _cif(tmp_path / "full", {"r1": "P1", "r2": "P1"})
-    previous = _state(tmp_path / "before", {"r1": ("P1", _structural(full, "r1"), "")}, {"P1": ("", "")})
-    assert records_to_render(full, previous, date(2025, 12, 31)) == {"r2"}
+    full = _cif(tmp_path / "full", {"r1": "P1", "r2": "P1", "r3": "P2"})
+    previous = _state(
+        tmp_path / "before",
+        {"r1": ("P1", _structural(full, "r1"), ""), "r3": ("P2", _structural(full, "r3"), "")},
+        {"P1": ("", ""), "P2": ("", "")},
+    )
+    assert records_to_render(full, previous, date(2025, 12, 31)) == {"r1", "r2"}
 
 
 def test_a_due_next_change_date_brings_a_record_back(tmp_path: Path):
@@ -74,7 +97,7 @@ def test_a_due_next_change_date_brings_a_record_back(tmp_path: Path):
         {"r1": ("P1", _structural(full, "r1"), "2025-06-01"), "r2": ("P1", _structural(full, "r2"), "2027-01-01")},
         {"P1": ("2025-06-01", "")},
     )
-    assert records_to_render(full, previous, date(2025, 12, 31)) == {"r1"}
+    assert records_to_render(full, previous, date(2025, 12, 31)) == {"r1", "r2"}
 
 
 def test_a_record_whose_date_was_never_collected_is_rendered(tmp_path: Path):
