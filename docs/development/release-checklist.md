@@ -21,6 +21,7 @@ Bumping `__version__`, replacing the CHANGELOG heading and pushing the tag happe
 - [ ] Generate the same cohort with the previous tag and with the release commit (same country, `--population`, `--seed`; one US and one JP run) and record wall-clock time and peak memory for CIF and FHIR generation.
 - [ ] Record template narrative (`clinosim narrate`) throughput the same way.
 - [ ] A slowdown above 20 % on either step is investigated before the release; it is either fixed or explained in the release notes.
+- [ ] Resume cost: generate a three-year US cohort with `--save-state`, resume it by one month, and record both wall-clock times; the ratio is compared with the one in `docs/reference/incremental-generation.md` ("What a resume costs") and a ratio that has grown is investigated before the release.
 - [ ] Add the measured numbers to the release PR so the next release has a baseline.
 
 ## 3. Quality gates are green on the release commit

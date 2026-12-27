@@ -109,6 +109,17 @@ The other patients' records are not finished or exported again, and their state 
 
 With `--full-recompute`, `mode` is `full`, `affected` counts what the rule would have selected, and `changed_outside_affected` lists the patient ids the rule missed (normally empty).
 
+## What a resume costs
+
+A resume simulates only the new days, but it finishes, renders and exports the whole history of every affected patient, and on the dates where almost every patient is affected -- the first resume into a new year, 1 January (US), 1 April (JP) -- that is almost the whole cohort.
+
+Measured on 2026-12-27 (US, 300 patients, `--seed 7`, `--format fhir-r4 csv`, one run of each on a laptop, so read the shape rather than the exact figures):
+
+- a base of one year (2024-01-01 to 2024-12-31) takes 32 s; resuming it by one day (to 2025-01-01) takes 31 s, by one month (2025-01-31) 33 s, by one year (2025-12-31) 64 s
+- a base of three years (2022-01-01 to 2024-12-31) takes 90 s; resuming it by one day takes 84 s, by one month 89 s, by one year 128 s
+
+So adding a month to a three-year run takes about as long as the three-year run itself: what a resume saves today is the simulation of the earlier years, not their export. [Issue #5292](https://github.com/TomoOkuyama/clinosim/issues/5292) holds the two reasons -- a record cannot be rendered without the rest of its patient, and the plan-year rollover makes nearly every patient affected -- and what has to change for a resume to cost in proportion to the days it adds.
+
 ## How the state is replaced
 
 The state is written to `HOME/state.new/` while the run is in progress. Only after the narrative pass and every export have finished is `HOME/state.new/` renamed to `HOME/state/`, and the state it replaces is kept as `HOME/state.prev/`. A run that fails leaves `HOME/state/` as it was; the next run with the same HOME clears the leftover `HOME/state.new/` first.
