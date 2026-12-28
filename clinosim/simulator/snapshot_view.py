@@ -35,7 +35,8 @@ from clinosim.fired_counters import count
 from clinosim.modules.clinical_course.complications import complication_names
 from clinosim.modules.clinical_course.delirium import delirium_code, has_delirium
 from clinosim.modules.hai import cut_at_snapshot
-from clinosim.next_change import report
+from clinosim.modules.output.cif_writer import record_key
+from clinosim.next_change import report, writing_record
 from clinosim.simulator.encounter_setup import fit_rehab_sessions_in_stay
 from clinosim.simulator.perinatal import NEWBORN_NAMING_WINDOW_DAYS
 from clinosim.timeutil import parse_iso_datetime
@@ -209,8 +210,10 @@ def view_records_at(records: list[CIFPatientRecord], cutoff: datetime) -> None:
     See the module docstring for the rules. A stay whose discharge is after ``cutoff`` is cut as an open stay; every
     record loses what is dated after ``cutoff``.
     """
-    for rec in records:
-        _view_record(rec, cutoff)
+    for index, rec in enumerate(records):
+        # What is cut belongs to the record too: a resume builds a record again once something it lacked is known.
+        with writing_record(record_key(rec, index)):
+            _view_record(rec, cutoff)
 
 
 def stay_open_at(rec: CIFPatientRecord, cutoff: datetime) -> bool:

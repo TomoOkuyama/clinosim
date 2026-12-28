@@ -110,10 +110,11 @@ class ExportFacts:
             code == DIALYSIS_CKD_CODE or is_complicated_diabetes_code(code) or changes_combined_code(code, self.country)
         )
 
-    def inputs(self, digests: dict[str, str]) -> Iterator[tuple[str, str]]:
+    def inputs(self, digests: dict[str, str], extracts: dict[str, str]) -> Iterator[tuple[str, str]]:
         """``(record key, inputs)`` of every record, the inputs as one canonical text.
 
-        ``digests`` holds the digest of each record's structural file.
+        ``digests`` holds the digest of each record's structural file, ``extracts`` that of the values the patient's
+        other records read of it.
         """
         closures: dict[str, list[tuple[int, dict[str, Any]]]] = {}
         for (encounter, seq), closure in sorted(self.closures.items()):
@@ -131,7 +132,7 @@ class ExportFacts:
                 "first_seen": self.first_seen_for(key),
                 "directives": plans.get(patient),
                 "family_history": self.family_history.get(patient) == key,
-                "earlier": [digests[k] for k in earlier],
+                "earlier": [extracts[k] for k in earlier],
             }
             yield key, json.dumps(values, sort_keys=True, ensure_ascii=False, default=str)
 

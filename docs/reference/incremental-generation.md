@@ -116,11 +116,13 @@ The narrative, the CSV rows and the FHIR resources of a record follow from its o
 1. its inputs differ from the stored ones, or it is new;
 2. its own next change date is on or before the new end, or the ledger holds none.
 
-Every other record of a recomputed patient keeps the output it had. A resource that several records build (an allergy, a problem-list entry, a coverage) is written at the earliest of them, and the ledger names that record, so a later record that is written again leaves it alone. When a record that is written again no longer builds such a resource, the remaining records of that patient are written too, because another of them may hold it.
+Every other record of a recomputed patient keeps the output it had. A visit that had ended by the saved end date is final, so its record is not even built again: the ledger keeps the few values of it that the patient's other records read, and the resume uses those. Only a record that something was still missing from at the saved end (an open stay, a result that came later) or whose patient reads differently now (a death) is built and compared.
+
+A resource that several records build (an allergy, a problem-list entry, a coverage) is written at the earliest of them, and the ledger names that record, so a later record that is written again leaves it alone. When a record that is written again no longer builds such a resource, the remaining records of that patient are written too, because another of them may hold it.
 
 ## What a resume costs
 
-A resume simulates only the new days and writes only the records above. It still restores the saved state and rebuilds the CIF of every affected patient over the whole period, so its cost grows with the length of the saved run, though much more slowly than that of a full run.
+A resume simulates only the new days and writes only the records above. It still restores the saved state and passes over all records of every affected patient, so its cost grows with the length of the saved run, though much more slowly than that of a full run.
 
 Measured on 2026-12-28 (one run of each on a laptop, so read the shape rather than the exact figures). US, 300 patients, `--seed 7`, `--format fhir-r4 csv`:
 

@@ -21,7 +21,7 @@ import os
 import re
 import threading
 from abc import ABC, abstractmethod
-from collections.abc import Collection
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
@@ -164,8 +164,13 @@ def _record_names_by_head(structural_dir: str, mtime_ns: int) -> dict[str, tuple
     made the narrative pass quadratic in the cohort size.
     """
     del mtime_ns  # cache key only
+    return _by_head(os.listdir(structural_dir))
+
+
+def _by_head(names: Iterable[str]) -> dict[str, tuple[str, ...]]:
+    """The record file ``names`` in sorted order, grouped by their head."""
     grouped: dict[str, list[str]] = {}
-    for name in sorted(os.listdir(structural_dir)):
+    for name in sorted(names):
         if not name.endswith(".json"):
             continue
         head, sep, tail = name[: -len(".json")].rpartition("-")
@@ -186,14 +191,23 @@ class _PatientRecordCache:
     The parsed dicts are shared between callers and must be treated as
     read-only. Created per pass (``run``), so a record rewritten between two
     passes is read afresh.
+
+    With ``extracts`` (by record key) nothing is read: they stand for the files of the patients' records, whose
+    directory then may hold the narrated records only (Issue #5273).
     """
 
-    def __init__(self, max_patients: int = 16) -> None:
+    def __init__(self, max_patients: int = 16, extracts: Mapping[str, dict[str, Any]] | None = None) -> None:
         self._max = max_patients
+        self._extracts = extracts or {}
+        self._extract_names = None if extracts is None else _by_head(f"{key}.json" for key in extracts)
         self._entries: dict[tuple[str, str], list[tuple[str, dict[str, Any]]]] = {}
         self._lock = threading.Lock()
 
-    def records(self, structural_dir: str, head: str, names: tuple[str, ...]) -> list[tuple[str, dict[str, Any]]]:
+    def records(self, structural_dir: str, head: str) -> list[tuple[str, dict[str, Any]]]:
+        """``(file name, record)`` of every record of the patient whose file names begin with ``head``."""
+        if self._extract_names is not None:
+            return [(n, self._extracts[n[: -len(".json")]]) for n in self._extract_names.get(head, ())]
+        names = _record_names_by_head(structural_dir, os.stat(structural_dir).st_mtime_ns).get(head, ())
         key = (structural_dir, head)
         with self._lock:
             found = self._entries.get(key)
@@ -238,12 +252,15 @@ class NarrativePass(ABC):
         concurrency: int = 1,
         patients: Collection[str] | None = None,
         records: Collection[str] | None = None,
+        extracts: Mapping[str, dict[str, Any]] | None = None,
     ):
         self.cif_dir = cif_dir
         # With a set of patient ids, only their records are narrated; their documents are those of a full pass.
         self.patients = None if patients is None else frozenset(patients)
         # With a set of record keys, only those records are narrated: what a resume writes again (Issue #5292).
         self.records = None if records is None else frozenset(records)
+        # The extracts of all the patients' records by record key; without them the notes read the record files.
+        self.extracts = extracts
         # What each narrated record adds to the manifest's totals, by record key, filled by ``run``. Per record,
         # not per patient, so that a resume which regenerates some of a patient's records keeps the rest's counts
         # from the ledger (docs/reference/incremental-generation.md).
@@ -359,7 +376,7 @@ class NarrativePass(ABC):
 
         # Issue #4755: a patient's record files are parsed once per pass, not
         # once per document context.
-        record_cache = _PatientRecordCache()
+        record_cache = _PatientRecordCache(extracts=self.extracts)
 
         def _run_patient(
             pf: str,
@@ -851,11 +868,10 @@ class NarrativePass(ABC):
         stem = own_file[: -len(".json")] if own_file.endswith(".json") else own_file
         head = stem.rsplit("-", 1)[0]
         patient_id = head[len("ENC-") :] if head.startswith("ENC-") else head
-        names = _record_names_by_head(structural_dir, os.stat(structural_dir).st_mtime_ns).get(head, ())
         if cache is None:
             cache = _PatientRecordCache(max_patients=1)
         records: list[dict[str, Any]] = []
-        for name, other in cache.records(structural_dir, head, names):
+        for name, other in cache.records(structural_dir, head):
             if name == own_file:
                 continue
             recorded = (other.get("patient") or {}).get("patient_id")
@@ -1230,6 +1246,7 @@ class TemplateNarrativePass(NarrativePass):
         concurrency: int = 1,
         patients: Collection[str] | None = None,
         records: Collection[str] | None = None,
+        extracts: Mapping[str, dict[str, Any]] | None = None,
     ):
         # F-5 adv-1: `self._rng` was allocated here from rng_seed but never
         # consumed — TemplateNarrativeGenerator is deterministic given the
@@ -1247,6 +1264,7 @@ class TemplateNarrativePass(NarrativePass):
             concurrency=concurrency,
             patients=patients,
             records=records,
+            extracts=extracts,
         )
 
     def _generator_name(self) -> str:

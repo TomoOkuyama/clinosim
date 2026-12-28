@@ -7,14 +7,14 @@ import hashlib
 import json
 import shutil
 from collections import Counter
-from collections.abc import Collection, Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 from clinosim.modules.output.cif_reader import DEFAULT_NARRATIVE_VERSION
-from clinosim.modules.output.cif_writer import compact_text, record_text
+from clinosim.modules.output.cif_writer import RecordWriter, compact_text, record_key, record_text
 from clinosim.modules.output.cohort_summary import merge_record_summaries, record_summary, write_cohort_summary
 from clinosim.modules.output.fhir_r4.export_facts import ExportFacts, gather_export_facts
 from clinosim.modules.output.fhir_r4.lib.used_codes import UsedCodesCatalog, catalog_path_for
@@ -22,10 +22,13 @@ from clinosim.next_change import NextChanges
 from clinosim.simulator.state.ledger import (
     LEDGER_FILE,
     Ledger,
+    RecordRow,
     deleted_resources,
     open_ledger,
     resource_hash,
 )
+from clinosim.simulator.state.record_extract import record_extract
+from clinosim.types.output import CIFDataset
 
 DELETED_FILE = "_deleted.ndjson"
 DELETED_RECORDS_FILE = "_deleted_records.txt"
@@ -201,6 +204,12 @@ class RecordInputs:
     # Per record key, its patient id and a SHA-256 over its inputs.
     digests: dict[str, tuple[str, bytes]]
     facts: ExportFacts
+    rows: dict[str, RecordRow]
+
+    @property
+    def extracts(self) -> dict[str, dict[str, Any]]:
+        """The extract of every record, by record key."""
+        return {key: row.extract for key, row in self.rows.items()}
 
 
 def record_inputs(cif_dir: Path, country: str, end: date) -> RecordInputs:
@@ -210,20 +219,76 @@ def record_inputs(cif_dir: Path, country: str, end: date) -> RecordInputs:
     The narrative, the CSV rows and the FHIR resources of a record follow from these and from the end date of the run,
     whose effect the next-change date of the record announces.
     """
-    digests: dict[str, str] = {}
+    paths = sorted((Path(cif_dir) / "structural" / "patients").glob("*.json"))
+    return _inputs_of({path.stem: _record_row(path.read_bytes()) for path in paths}, country, end)
 
-    def read() -> Iterator[tuple[str, dict[str, Any]]]:
-        for path in sorted((Path(cif_dir) / "structural" / "patients").glob("*.json")):
-            raw = path.read_bytes()
-            record = json.loads(raw)
-            digests[path.stem] = hashlib.sha256(compact_text(raw, record)).hexdigest()
-            yield path.stem, record
 
-    facts = gather_export_facts(read, country, end.isoformat())
-    inputs = {
-        key: (facts.patients[key], hashlib.sha256(text.encode("utf-8")).digest()) for key, text in facts.inputs(digests)
-    }
-    return RecordInputs(inputs, facts)
+def _record_row(raw: bytes) -> RecordRow:
+    """What is kept of the record in the structural file with the content ``raw``."""
+    record = json.loads(raw)
+    patient = record.get("patient") or {}
+    return RecordRow(
+        patient=str(patient.get("patient_id") or ""),
+        content=hashlib.sha256(compact_text(raw, record)).digest(),
+        patient_part=_text_digest(record_text(patient, indent=None)),
+        extract=record_extract(record),
+    )
+
+
+def _text_digest(text: str) -> bytes:
+    return hashlib.sha256(text.encode("utf-8")).digest()
+
+
+def _inputs_of(rows: dict[str, RecordRow], country: str, end: date) -> RecordInputs:
+    """The inputs of the records whose ``rows`` these are, which hold every record of their patients."""
+    extracts = {key: row.extract for key, row in rows.items()}
+    facts = gather_export_facts(extracts.items, country, end.isoformat())
+    texts = facts.inputs(
+        {key: row.content.hex() for key, row in rows.items()},
+        {key: _text_digest(json.dumps(e, sort_keys=True, ensure_ascii=False)).hex() for key, e in extracts.items()},
+    )
+    return RecordInputs({key: (facts.patients[key], _text_digest(text)) for key, text in texts}, facts, rows)
+
+
+class WorkingRecords:
+    """The record files a resume works with: the file of a record is written when something first needs it."""
+
+    def __init__(self, dataset: CIFDataset, cif_dir: Path) -> None:
+        """Start the CIF directory ``cif_dir`` of the finished ``dataset``, without any record."""
+        self._writer = RecordWriter(dataset, str(cif_dir), indent=None)
+        self._records = {record_key(record, index): record for index, record in enumerate(dataset.patients)}
+        self._written: set[str] = set()
+
+    def write(self, keys: Iterable[str]) -> None:
+        """Write the files of the records ``keys`` that are not there yet."""
+        for key in sorted(set(keys) - self._written):
+            self._write(key)
+
+    def _write(self, key: str) -> bytes:
+        self._written.add(key)
+        return self._writer.write(key, self._records[key]).encode("utf-8")
+
+    def inputs(self, previous: Path | None, country: str, end: date) -> RecordInputs:
+        """The inputs of every record of the dataset, a run to ``end``, as :func:`record_inputs` gives them.
+
+        A visit that had ended by the end date of the run before is final: its record is the one that run wrote, unless
+        its next-change date has come (something of it was after that end date, or it was still open) or its patient
+        reads differently now (a death). Its row is therefore taken from the ledger of ``previous``, and the record is
+        not built. Without ``previous`` (a full recompute) every record is built.
+        """
+        known: dict[str, RecordRow] = {}
+        if previous is not None:
+            with open_ledger(previous) as before:
+                due, dated = before.record_next_changes(end)
+                rows = before.record_rows({str(r.patient.patient_id) for r in self._records.values()})
+            known = {key: row for key, row in rows.items() if key in dated and key not in due}
+        rows = {}
+        for key in sorted(self._records):
+            row = known.get(key)
+            if row is None or row.patient_part != _text_digest(self._writer.patient_text(self._records[key])):
+                row = _record_row(self._write(key))
+            rows[key] = row
+        return _inputs_of(rows, country, end)
 
 
 def records_to_write(now: RecordInputs, previous: Path, end: date) -> set[str]:
@@ -350,7 +415,7 @@ def write_record_delta(
     digests = {} if inputs is None else inputs.digests
     with Ledger(Path(run) / LEDGER_FILE) as current:
         for key, (patient, digest) in now.items():
-            current.set_record(key, patient, digest, digests[key][1] if digests else b"")
+            _set_record(current, key, patient, digest, inputs)
         headers.update(_csv_headers(full_dir) if with_csv else {})
         for name, header in headers.items():
             current.set_csv_header(name, header)
@@ -417,11 +482,18 @@ def write_record_delta(
     return DeltaCounts(new=len(new_keys), changed=len(changed_keys), deleted=len(deleted_keys))
 
 
+def _set_record(ledger: Ledger, key: str, patient: str, digest: bytes, inputs: RecordInputs | None) -> None:
+    """Store the output ``digest`` of a record with what ``inputs`` holds of it."""
+    if inputs is None:
+        ledger.set_record(key, patient, digest)
+    else:
+        ledger.set_record(key, patient, digest, inputs.digests[key][1], inputs.rows[key])
+
+
 def ledger_from_output(output: Path, formats: Sequence[str], run: Path, inputs: RecordInputs | None = None) -> None:
     """Complete the ledger in ``run`` (the export's owners) with the digests of a full output directory and of the
     ``inputs`` of its records; without those the next resume writes every record of the patients it recomputes."""
     output = Path(output)
-    digests = {} if inputs is None else inputs.digests
     with Ledger(Path(run) / LEDGER_FILE) as current:
         if "fhir-r4" in formats:
             manifest = json.loads((output / "fhir_r4" / "manifest.json").read_text(encoding="utf-8"))
@@ -433,7 +505,7 @@ def ledger_from_output(output: Path, formats: Sequence[str], run: Path, inputs: 
                             resource = json.loads(line)
                             current.set_resource_digest(rtype, resource["id"], resource_hash(resource))
         for key, (patient, digest) in record_hashes(output, formats).items():
-            current.set_record(key, patient, digest, digests[key][1] if digests else b"")
+            _set_record(current, key, patient, digest, inputs)
         for name, header in _csv_headers(output).items():
             current.set_csv_header(name, header)
 

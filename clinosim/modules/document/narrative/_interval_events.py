@@ -50,7 +50,7 @@ def interval_events_config() -> IntervalEventsConfig:
     return IntervalEventsConfig.model_validate(load_data_yaml(_REF_FILE))
 
 
-_PROCEDURE_KEYS = (
+PROCEDURE_KEYS = (
     "procedure_type",
     "procedure_code",
     "procedure_code_jp",
@@ -74,7 +74,7 @@ def other_encounters(records: list[Any]) -> list[dict[str, Any]]:
         own_id = str(_o((_o(record, "encounters", []) or [{}])[0], "encounter_id", "") or "")
         diagnosis = _o(record, "clinical_diagnosis", None)
         code = str(_o(diagnosis, "discharge_diagnosis_code", "") or _o(diagnosis, "admission_diagnosis_code", "") or "")
-        procedures = [{k: _o(p, k, None) for k in _PROCEDURE_KEYS} for p in _o(record, "procedures", []) or []]
+        procedures = [{k: _o(p, k, None) for k in PROCEDURE_KEYS} for p in _o(record, "procedures", []) or []]
         for enc in _o(record, "encounters", []) or []:
             start = str(_o(enc, "admission_datetime", "") or "")
             enc_id = str(_o(enc, "encounter_id", "") or "")
