@@ -373,19 +373,23 @@ def medication_matches(med: Any, drugs: Any = (), classes: Any = ()) -> bool:
     """True when a medication record (object or dict with ``drug_id`` /
     ``drug_name``, or a plain name) is one of the catalog ``drugs`` or belongs
     to one of the catalog ``classes`` (Issue #2371)."""
+    drug_id = medication_drug(med)
+    return bool(drug_id) and (drug_id in drugs or not frozenset(drug_classes(drug_id)).isdisjoint(classes))
+
+
+def medication_drug(med: Any) -> str:
+    """The identity key of the drug of a medication record (object or dict with ``drug_id`` / ``drug_name``, or a
+    plain name), ``""`` when it names none."""
     if isinstance(med, str):
-        drug_id = drug_key(med)
-    else:
-        drug_id = (
-            str(get_attr_or_key(med, "drug_id", "") or "")
-            or drug_ref(str(get_attr_or_key(med, "drug_name", "") or ""))
-            or drug_key(str(get_attr_or_key(med, "drug_name_ja", "") or get_attr_or_key(med, "drug_name", "") or ""))
-        )
-    if not drug_id:
-        return False
-    return drug_id in set(drugs) or bool(set(classes) & set(drug_classes(drug_id)))
+        return drug_key(med)
+    return (
+        str(get_attr_or_key(med, "drug_id", "") or "")
+        or drug_ref(str(get_attr_or_key(med, "drug_name", "") or ""))
+        or drug_key(str(get_attr_or_key(med, "drug_name_ja", "") or get_attr_or_key(med, "drug_name", "") or ""))
+    )
 
 
+@cache
 def drug_classes(ref: str) -> tuple[str, ...]:
     """Catalog classes of the drug ``ref`` names (see :func:`identify_drug`),
     each followed by its dotted ancestors (``anticoagulant.vka`` also yields

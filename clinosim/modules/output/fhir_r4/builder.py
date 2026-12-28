@@ -250,8 +250,9 @@ def convert_cif_to_fhir(
     writers: dict[str, Any] = {}
     written_ids: dict[str, dict[str, str]] = {}  # per type, the record each id was written at
     invalid_id_counts: dict[str, int] = {}  # per-resource-type spec-violation tally
-    # Issue #3762: codes of the emitted resources; a working export has no use for them (Issue #5273).
-    used_codes = None if part is not None and part.working else UsedCodesCatalog()
+    # Issue #3762: codes of the emitted resources; the caller of a delta export writes them (Issue #5273).
+    changed = part.changed if part is not None else None
+    used_codes = UsedCodesCatalog() if changed is None else None
     with_narrative = country.upper() in narrative_countries()  # Issue #4836: dom-6
 
     owner = ""  # the patient whose record is being exported
@@ -292,6 +293,8 @@ def convert_cif_to_fhir(
             used_codes.observe(resource)
         if with_narrative:
             add_generated_narrative(resource)
+        if changed is not None and not changed(resource):
+            return
         if rt not in writers:
             path = os.path.join(output_dir, f"{rt}.ndjson")
             writers[rt] = open(path, "w", encoding="utf-8")
