@@ -120,14 +120,21 @@ Every other record of a recomputed patient keeps the output it had. A resource t
 
 ## What a resume costs
 
-A resume simulates only the new days and writes only the records above, but it still restores the saved state and finishes the whole history of every affected patient ([Issue #5276](https://github.com/TomoOkuyama/clinosim/issues/5276)).
+A resume simulates only the new days and writes only the records above. It still restores the saved state and rebuilds the CIF of every affected patient over the whole period, so its cost grows with the length of the saved run, though much more slowly than that of a full run.
 
-Measured on 2026-12-28 (US, 300 patients, `--seed 7`, `--format fhir-r4 csv`, one run of each on a laptop, so read the shape rather than the exact figures):
+Measured on 2026-12-28 (one run of each on a laptop, so read the shape rather than the exact figures). US, 300 patients, `--seed 7`, `--format fhir-r4 csv`:
 
-- a base of three years (2022-01-01 to 2024-12-31) takes 89 s; resuming it by one day takes 32 s, by one month 40 s, by one year 83 s
-- the same base taken to 2024-06-30 takes 75 s; resuming it by one day takes 11 s, by one month 26 s
+- a base of three years (2022-01-01 to 2024-12-31) takes 79 s; resuming it by one day takes 20 s, by one month 27 s, by one year 66 s
+- the same base taken to 2024-06-30 takes 67 s; resuming it by one day takes 6 s, by one month 17 s
 
 The first group crosses 1 January, when every adult's history gets the year's entry and the insurance plan year rolls over, so nearly every patient is recomputed (282 of 288 for the month); 613 of the 3,854 records are written. The second does not: the month recomputes 150 of 283 patients and writes 254 of the 3,171 records.
+
+Adding a year costs more than that year does in one long run, and the difference grows with the base (same population, `--format fhir-r4`):
+
+- a base of two years takes 48 s; resuming it by one year takes 64 s, where one run of all three years takes 83 s
+- a base of six years takes 185 s; resuming it by one year takes 100 s, where one run of all seven years takes 212 s
+
+[Issue #5300](https://github.com/TomoOkuyama/clinosim/issues/5300) holds what makes up the difference.
 
 ## How the state is replaced
 
