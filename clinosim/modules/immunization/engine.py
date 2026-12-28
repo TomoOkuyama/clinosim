@@ -387,6 +387,16 @@ def _pick_flu_month(
     return date(yr, m, 1)
 
 
+@lru_cache(maxsize=8192)
+def _clinic_days(lo: date, hi: date, country: str) -> tuple[date, ...]:
+    """The clinic days of ``country`` within ``lo`` .. ``hi``. Mostly whole months, asked for again for every patient
+    (Issue #5276)."""
+    from clinosim.locale.clinic_calendar import is_clinic_day
+
+    span = (lo + timedelta(days=n) for n in range((hi - lo).days + 1))
+    return tuple(d for d in span if is_clinic_day(d, country))
+
+
 def _clinic_day_in(lo: date, hi: date, country: str | None, *key: object) -> date | None:
     """A clinic day of ``country`` within ``lo`` .. ``hi`` chosen by sha256 of
     ``key`` (no rng draw); ``lo`` when the country is unknown; ``None`` when no
@@ -395,9 +405,7 @@ def _clinic_day_in(lo: date, hi: date, country: str | None, *key: object) -> dat
         return None
     if country is None:
         return lo
-    from clinosim.locale.clinic_calendar import is_clinic_day
-
-    days = [d for d in (lo + timedelta(days=n) for n in range((hi - lo).days + 1)) if is_clinic_day(d, country)]
+    days = _clinic_days(lo, hi, country)
     return days[_det_hash(*key) % len(days)] if days else None
 
 

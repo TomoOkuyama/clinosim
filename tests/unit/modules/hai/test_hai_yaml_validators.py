@@ -7,8 +7,8 @@ _validate_hai_lab_lift_config, HaiOrganisms reverse-coverage.
 from __future__ import annotations
 
 import pytest
-import yaml
 
+from clinosim import datafiles
 from clinosim.codes import code_exists
 from clinosim.codes.loader import _load_system
 from clinosim.codes.snomed import snomed_map
@@ -26,9 +26,9 @@ def _clear_hai_caches():
     cross-references (``icd-10-cm``, ``icd-10``, ``snomed-ct``) are
     pre-warmed with their real yaml contents BEFORE each test — the
     autouse fixture runs before the test body's
-    `monkeypatch.setattr(yaml, "safe_load", ...)`, so the real catalogs
+    `monkeypatch.setattr(datafiles, "_parse", ...)`, so the real catalogs
     are cached at that point and subsequent `Hai*` model calls see
-    them even when `yaml.safe_load` is monkeypatched inside the test.
+    them even when `datafiles._parse` is monkeypatched inside the test.
     Without this, the transitive `load_devices_config()` /
     `_code_in_data(...)` → `_load_system(...)` call in the validator
     reads the monkeypatched yaml on first use and the backing
@@ -85,7 +85,7 @@ def test_hai_rates_real_yaml_loads_clean() -> None:
 
 @pytest.mark.unit
 def test_hai_rates_rejects_empty_top_level(monkeypatch) -> None:
-    monkeypatch.setattr(yaml, "safe_load", lambda f: {"hai_rates": {}})
+    monkeypatch.setattr(datafiles, "_parse", lambda f: {"hai_rates": {}})
     with pytest.raises(ValueError, match="hai_rates.yaml top-level empty"):
         hai_engine.load_hai_rates()
 
@@ -93,8 +93,8 @@ def test_hai_rates_rejects_empty_top_level(monkeypatch) -> None:
 @pytest.mark.unit
 def test_hai_rates_rejects_unknown_hai_type(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "hai_rates": {
                 "clabsi": {"per_day_risk": 0.001, "source_device_type": "cvc"},
@@ -111,8 +111,8 @@ def test_hai_rates_rejects_unknown_hai_type(monkeypatch) -> None:
 @pytest.mark.unit
 def test_hai_rates_rejects_missing_hai_type_forward_coverage(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "hai_rates": {
                 "clabsi": {"per_day_risk": 0.001, "source_device_type": "cvc"},
@@ -127,8 +127,8 @@ def test_hai_rates_rejects_missing_hai_type_forward_coverage(monkeypatch) -> Non
 @pytest.mark.unit
 def test_hai_rates_rejects_per_day_risk_out_of_range(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "hai_rates": {
                 "clabsi": {"per_day_risk": 1.5, "source_device_type": "cvc"},
@@ -144,8 +144,8 @@ def test_hai_rates_rejects_per_day_risk_out_of_range(monkeypatch) -> None:
 @pytest.mark.unit
 def test_hai_rates_rejects_unknown_device_type(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "hai_rates": {
                 "clabsi": {"per_day_risk": 0.001, "source_device_type": "INVALID_DEVICE"},
@@ -172,7 +172,7 @@ def test_hai_codes_real_yaml_loads_clean() -> None:
 
 @pytest.mark.unit
 def test_hai_codes_rejects_empty_top_level(monkeypatch) -> None:
-    monkeypatch.setattr(yaml, "safe_load", lambda f: {"hai_codes": {}})
+    monkeypatch.setattr(datafiles, "_parse", lambda f: {"hai_codes": {}})
     with pytest.raises(ValueError, match="hai_codes.yaml top-level empty"):
         hai_engine.load_hai_codes()
 
@@ -184,7 +184,7 @@ def test_hai_codes_rejects_unknown_hai_type(monkeypatch) -> None:
         "cauti": {"icd10_us_billable": "T83.511A", "snomed": "68566005"},
         "vap": {"icd10_us_billable": "J95.851", "snomed": "429271009"},
     }
-    monkeypatch.setattr(yaml, "safe_load", lambda f: {"hai_codes": {**base, "INVALID": base["clabsi"]}})
+    monkeypatch.setattr(datafiles, "_parse", lambda f: {"hai_codes": {**base, "INVALID": base["clabsi"]}})
     with pytest.raises(ValueError, match="unknown hai_type 'INVALID'"):
         hai_engine.load_hai_codes()
 
@@ -192,8 +192,8 @@ def test_hai_codes_rejects_unknown_hai_type(monkeypatch) -> None:
 @pytest.mark.unit
 def test_hai_codes_rejects_missing_hai_type_forward_coverage(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "hai_codes": {
                 "clabsi": {"icd10_us_billable": "T80.211A", "snomed": "736442006"},
@@ -207,8 +207,8 @@ def test_hai_codes_rejects_missing_hai_type_forward_coverage(monkeypatch) -> Non
 @pytest.mark.unit
 def test_hai_codes_rejects_unknown_icd10_us(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "hai_codes": {
                 "clabsi": {"icd10_us_billable": "BOGUS.99", "snomed": "736442006"},
@@ -227,8 +227,8 @@ def test_hai_codes_rejects_unknown_icd10_jp(monkeypatch) -> None:
     # ICD-10 entry, so the JP code it passes through as is not registered.
     # (F10.20 folds to F10.2 for JP since Issue #3010.)
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "hai_codes": {
                 "clabsi": {"icd10_us_billable": "F11.20", "snomed": "736442006"},
@@ -244,8 +244,8 @@ def test_hai_codes_rejects_unknown_icd10_jp(monkeypatch) -> None:
 @pytest.mark.unit
 def test_hai_codes_rejects_unknown_snomed(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "hai_codes": {
                 "clabsi": {"icd10_us_billable": "T80.211A", "snomed": "9999999999"},
@@ -272,7 +272,7 @@ def test_hai_specimens_real_yaml_loads_clean() -> None:
 
 @pytest.mark.unit
 def test_hai_specimens_rejects_empty_top_level(monkeypatch) -> None:
-    monkeypatch.setattr(yaml, "safe_load", lambda f: {"hai_specimens": {}})
+    monkeypatch.setattr(datafiles, "_parse", lambda f: {"hai_specimens": {}})
     with pytest.raises(ValueError, match="hai_specimens.yaml top-level empty"):
         hai_engine.load_hai_specimens()
 
@@ -284,7 +284,7 @@ def test_hai_specimens_rejects_unknown_hai_type(monkeypatch) -> None:
         "cauti": {"specimen": "urine", "specimen_snomed": "122575003", "test_loinc": "630-4"},
         "vap": {"specimen": "sputum", "specimen_snomed": "119334006", "test_loinc": "624-7"},
     }
-    monkeypatch.setattr(yaml, "safe_load", lambda f: {"hai_specimens": {**base, "INVALID": base["clabsi"]}})
+    monkeypatch.setattr(datafiles, "_parse", lambda f: {"hai_specimens": {**base, "INVALID": base["clabsi"]}})
     with pytest.raises(ValueError, match="unknown hai_type 'INVALID'"):
         hai_engine.load_hai_specimens()
 
@@ -292,8 +292,8 @@ def test_hai_specimens_rejects_unknown_hai_type(monkeypatch) -> None:
 @pytest.mark.unit
 def test_hai_specimens_rejects_missing_hai_type_forward_coverage(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "hai_specimens": {
                 "clabsi": {"specimen": "blood", "specimen_snomed": "119297000", "test_loinc": "600-7"},
@@ -307,8 +307,8 @@ def test_hai_specimens_rejects_missing_hai_type_forward_coverage(monkeypatch) ->
 @pytest.mark.unit
 def test_hai_specimens_rejects_unknown_snomed(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "hai_specimens": {
                 "clabsi": {"specimen": "blood", "specimen_snomed": "9999999999", "test_loinc": "600-7"},
@@ -324,8 +324,8 @@ def test_hai_specimens_rejects_unknown_snomed(monkeypatch) -> None:
 @pytest.mark.unit
 def test_hai_specimens_rejects_unknown_loinc(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "hai_specimens": {
                 "clabsi": {"specimen": "blood", "specimen_snomed": "119297000", "test_loinc": "99999-99"},
@@ -363,7 +363,7 @@ def test_hai_lab_lift_real_yaml_loads_clean() -> None:
 
 @pytest.mark.unit
 def test_hai_lab_lift_rejects_empty_top_level(monkeypatch) -> None:
-    monkeypatch.setattr(yaml, "safe_load", lambda f: {})
+    monkeypatch.setattr(datafiles, "_parse", lambda f: {})
     with pytest.raises(ValueError, match="hai_lab_lift.yaml empty"):
         lab_lift_mod.load_hai_lab_lift_config()
 
@@ -371,8 +371,8 @@ def test_hai_lab_lift_rejects_empty_top_level(monkeypatch) -> None:
 @pytest.mark.unit
 def test_hai_lab_lift_rejects_zero_ramp(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "ramp_peak_days": 0,
             "hai_lift": {"clabsi": 0.35, "cauti": 0.20, "vap": 0.35},
@@ -385,8 +385,8 @@ def test_hai_lab_lift_rejects_zero_ramp(monkeypatch) -> None:
 @pytest.mark.unit
 def test_hai_lab_lift_rejects_unknown_hai_type(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "ramp_peak_days": 2,
             "hai_lift": {"clabsi": 0.35, "cauti": 0.20, "vap": 0.35, "INVALID": 0.5},
@@ -399,8 +399,8 @@ def test_hai_lab_lift_rejects_unknown_hai_type(monkeypatch) -> None:
 @pytest.mark.unit
 def test_hai_lab_lift_rejects_missing_hai_type_forward_coverage(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "ramp_peak_days": 2,
             "hai_lift": {"clabsi": 0.35},  # cauti + vap missing
@@ -413,8 +413,8 @@ def test_hai_lab_lift_rejects_missing_hai_type_forward_coverage(monkeypatch) -> 
 @pytest.mark.unit
 def test_hai_lab_lift_rejects_out_of_range_lift_value(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "ramp_peak_days": 2,
             "hai_lift": {"clabsi": 1.5, "cauti": 0.20, "vap": 0.35},
@@ -439,8 +439,8 @@ def test_hai_organisms_real_yaml_loads_clean() -> None:
 @pytest.mark.unit
 def test_hai_organisms_rejects_missing_hai_type_forward_coverage(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "hai_organisms": {
                 "clabsi": [{"snomed": "3092008", "weight": 1.0}],
@@ -471,8 +471,8 @@ def test_code_in_data_raises_on_unregistered_system() -> None:
 def test_hai_rates_rejects_missing_per_day_risk_field(monkeypatch) -> None:
     """pr121-adv-1 Agent 1 Minor #3: missing required field test."""
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "hai_rates": {
                 "clabsi": {"source_device_type": "cvc"},  # per_day_risk missing
@@ -488,8 +488,8 @@ def test_hai_rates_rejects_missing_per_day_risk_field(monkeypatch) -> None:
 @pytest.mark.unit
 def test_hai_codes_rejects_missing_icd10_us_field(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "hai_codes": {
                 "clabsi": {"snomed": "736442006"},  # us missing
@@ -505,8 +505,8 @@ def test_hai_codes_rejects_missing_icd10_us_field(monkeypatch) -> None:
 @pytest.mark.unit
 def test_hai_specimens_rejects_missing_specimen_snomed_field(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             "hai_specimens": {
                 "clabsi": {"specimen": "blood", "test_loinc": "600-7"},  # snomed missing
@@ -522,8 +522,8 @@ def test_hai_specimens_rejects_missing_specimen_snomed_field(monkeypatch) -> Non
 @pytest.mark.unit
 def test_hai_lab_lift_rejects_missing_ramp_peak_days_field(monkeypatch) -> None:
     monkeypatch.setattr(
-        yaml,
-        "safe_load",
+        datafiles,
+        "_parse",
         lambda f: {
             # ramp_peak_days missing
             "hai_lift": {"clabsi": 0.35, "cauti": 0.20, "vap": 0.35},

@@ -259,7 +259,7 @@ def write_cif(dataset: CIFDataset, output_dir: str, patients: Collection[str] | 
             doc["narrative"] = None
         filepath = os.path.join(structural_dir, f"{enc_id}.json")
         with open(filepath, "w", encoding="utf-8") as f:
-            json.dump(record_dict, f, cls=_CIFEncoder, indent=2, ensure_ascii=False)
+            f.write(json.dumps(record_dict, cls=_CIFEncoder, indent=2, ensure_ascii=False))
         bytes_out += os.path.getsize(filepath)
 
     elapsed = time.perf_counter() - t0
