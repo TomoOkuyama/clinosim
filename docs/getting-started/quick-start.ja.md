@@ -34,7 +34,7 @@ JP プリセットには、同梱されていない日本の用語体系が必�
 ```
 jp-100/
 ├── simulator.log                # 構造化 JSONL 実行ログ
-├── _cache_manifest.json         # --cache-dir が読む再利用マニフェスト
+├── _cache_manifest.json         # この実行の人数と設定
 ├── THIRD_PARTY_NOTICES.txt      # データが使う用語体系の帰属表示
 ├── cif/                         # canonical intermediate format
 ├── fhir_r4/

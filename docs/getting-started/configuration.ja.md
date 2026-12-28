@@ -20,7 +20,7 @@ machine-readable リストは `clinosim simulate --help` を実行。
 | `--save-state HOME` | 未設定 | 後で続けられるように、実行のエンジン状態をデータセットホーム `HOME` に保存する ([増分生成](../reference/incremental-generation.ja.md)) |
 | `--resume HOME` | 未設定 | `HOME` に保存した実行を `--end` まで続け、変化分だけを書き出す |
 | `--full-recompute` | off | `--resume` と併用: 全患者を再計算する (確認用。結果は同じ) |
-| `--cache-dir PATH` | 未設定 | F4 memoize: 以前のスナップショット出力ディレクトリをキャッシュとして再利用 |
+| `--cache-dir PATH` | 未設定 | 非推奨。`--save-state` と `--resume` を使う ([増分生成](../reference/incremental-generation.ja.md)) |
 | `--log-file PATH` | `<output>/simulator.log` | 構造化 JSONL シミュレータログ |
 | `--decision-log [RULE_PREFIXES]` | off | 患者ごとの判断ログを `<output>/decisions.log` に書く (大きい。生成レコードは変えない)。ルール接頭辞をカンマ区切りで渡すと、対象を絞って小さくできる |
 

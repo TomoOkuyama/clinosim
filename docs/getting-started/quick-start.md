@@ -34,7 +34,7 @@ Output layout:
 ```
 jp-100/
 ├── simulator.log                # structured JSONL run log
-├── _cache_manifest.json         # reuse manifest read by --cache-dir
+├── _cache_manifest.json         # population size and settings of the run
 ├── THIRD_PARTY_NOTICES.txt      # attributions for the terminologies the data uses
 ├── cif/                         # canonical intermediate format
 ├── fhir_r4/

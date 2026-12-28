@@ -99,7 +99,7 @@ Concrete consequences:
 - [`clinosim/seeding.py`](../seeding.py) (package-level, not inside
   `clinosim.simulator`) derives the per-phase / per-entity sub-RNGs
   (`derive_sub_seed`, `derive_phase_rng`); `memoize.py` provides F4
-  snapshot memoisation (`--cache-dir`). New randomness draws from the RNG
+  snapshot memoisation (`--cache-dir`, deprecated: use `--resume`). New randomness draws from the RNG
   in scope (the stay's for a stay decision, the visit's for an ED or
   outpatient visit); a change may move the values of other stays, which is
   allowed as long as the same options give the same data.
@@ -305,7 +305,7 @@ Pipelines (3 files):
 Determinism and instrumentation (2 files):
 
 ```
-  memoize.py             F4 snapshot memoisation (`--cache-dir`)
+  memoize.py             F4 snapshot memoisation (`--cache-dir`, deprecated)
   diff.py                snapshot diff → FHIR Bundle transaction (`clinosim diff`)
 ```
 
