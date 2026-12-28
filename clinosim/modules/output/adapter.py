@@ -25,12 +25,14 @@ class PartialExport:
 
     ``records`` are the keys of the records to write. ``facts`` is what their output takes from every record of
     their patients. ``held_elsewhere(type, id, record key)`` tells whether a resource that the record builds belongs
-    to an earlier record that is not in ``records``, whose copy stands.
+    to an earlier record that is not in ``records``, whose copy stands. ``working`` marks an output that only a
+    delta is made from: it gets no used-codes catalog, because the delta has its own.
     """
 
     records: Collection[str]
     facts: ExportFacts
     held_elsewhere: Callable[[str, str, str], bool]
+    working: bool = False
 
 
 @dataclass

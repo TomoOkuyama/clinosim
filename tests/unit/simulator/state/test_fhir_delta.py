@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from clinosim.simulator.state.delta import write_catalog_from_delta, write_fhir_delta
+from clinosim.simulator.state.delta import write_fhir_delta
 from clinosim.simulator.state.ledger import create_ledger, open_ledger, resource_hash
 
 
@@ -109,7 +109,6 @@ def test_catalog_from_delta_only_counts_delta_resources(tmp_path: Path):
     _write_full(full, [fhir_old, fhir_new])
     out = tmp_path / "run" / "fhir_r4"
     _delta(full, {("Condition", "c1"): resource_hash(fhir_old)}, out)
-    write_catalog_from_delta(out)
     text = (tmp_path / "run" / "catalog" / "codes-used.ndjson").read_text()
     codes = {json.loads(x)["code"] for x in text.splitlines()}
     assert "222" in codes and "111" not in codes

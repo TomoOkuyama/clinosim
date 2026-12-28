@@ -250,7 +250,8 @@ def convert_cif_to_fhir(
     writers: dict[str, Any] = {}
     written_ids: dict[str, dict[str, str]] = {}  # per type, the record each id was written at
     invalid_id_counts: dict[str, int] = {}  # per-resource-type spec-violation tally
-    used_codes = UsedCodesCatalog()  # Issue #3762: codes of the emitted resources
+    # Issue #3762: codes of the emitted resources; a working export has no use for them (Issue #5273).
+    used_codes = None if part is not None and part.working else UsedCodesCatalog()
     with_narrative = country.upper() in narrative_countries()  # Issue #4836: dom-6
 
     owner = ""  # the patient whose record is being exported
@@ -287,7 +288,8 @@ def convert_cif_to_fhir(
             if on_resource is not None:
                 on_resource(rt, rid, owner, record_key)
             resource_written(rt, rid)
-        used_codes.observe(resource)
+        if used_codes is not None:
+            used_codes.observe(resource)
         if with_narrative:
             add_generated_narrative(resource)
         if rt not in writers:
@@ -376,7 +378,8 @@ def convert_cif_to_fhir(
                 for bundle_entry in bundle.get("entry", []):
                     write(bundle_entry["resource"])
                     n_resources += 1
-                used_codes.end_bundle()
+                if used_codes is not None:
+                    used_codes.end_bundle()
             if n_patients % 1000 == 0:
                 print(
                     f"  FHIR export: {n_patients} patients, {n_resources} resources "
@@ -415,7 +418,8 @@ def convert_cif_to_fhir(
         # Issue #3762: the used-codes catalog, written once from the
         # accumulator fed by `write()`; it lives next to `fhir_r4/`, never in it.
         _catalog_path = catalog_path_for(output_dir)
-        used_codes.write(_catalog_path)
+        if used_codes is not None:
+            used_codes.write(_catalog_path)
         register_in_cif_metadata(cif_dir, _catalog_path)
     finally:
         # F2: close writers, then rewrite each NDJSON file with

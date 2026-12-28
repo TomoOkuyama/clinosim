@@ -89,6 +89,19 @@ def test_record_narrative_dirs_walk():
     assert record_narrative_dirs({"encounters": [{"encounter_id": "E"}], "documents": [{"document_id": "d"}]}) == ["E"]
 
 
+def test_a_compact_working_file_compares_equal_and_is_sent_indented(tmp_path: Path):
+    # A resume writes its working files on one line; the layout is not a change, and the delta holds the usual one.
+    record = _cif_file("a", ["E1"], note="line\nbreak, 日本語")
+    sent = json.dumps(record, indent=2, ensure_ascii=False)
+    indented, compact = tmp_path / "indented", tmp_path / "compact"
+    for full, text in ((indented, sent), (compact, json.dumps(record, ensure_ascii=False))):
+        _write_full(full, {"a": record})
+        (full / "cif" / "structural" / "patients" / "a.json").write_text(text, encoding="utf-8")
+    assert record_hashes(indented, ["cif"]) == record_hashes(compact, ["cif"])
+    _delta(compact, {}, tmp_path / "out", ["cif"])
+    assert (tmp_path / "out/cif/structural/patients/a.json").read_text(encoding="utf-8") == sent
+
+
 def test_record_delta_new_changed_deleted(tmp_path: Path):
     old = tmp_path / "old"
     _write_full(old, {"a": _cif_file("a", ["E1"]), "b": _cif_file("b", ["E2"]), "c": _cif_file("c", ["E3"])})

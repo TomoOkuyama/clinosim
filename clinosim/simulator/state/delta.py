@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from clinosim.modules.output.cif_reader import DEFAULT_NARRATIVE_VERSION
+from clinosim.modules.output.cif_writer import compact_text, record_text
 from clinosim.modules.output.cohort_summary import merge_record_summaries, record_summary, write_cohort_summary
 from clinosim.modules.output.fhir_r4.export_facts import ExportFacts, gather_export_facts
 from clinosim.modules.output.fhir_r4.lib.used_codes import UsedCodesCatalog, catalog_path_for
@@ -51,7 +52,8 @@ def write_fhir_delta(
     patients: Collection[str] | None = None,
     records: Collection[str] | None = None,
 ) -> DeltaCounts:
-    """Write the new and changed resources of ``full_fhir`` and the ids that are gone.
+    """Write the new and changed resources of ``full_fhir``, the ids that are gone and, next to ``out_fhir``, the
+    used-codes catalog of what was written.
 
     ``previous`` is the directory of the ledger of the run before. ``run`` is the directory of this run's own ledger, in
     which the export recorded who each resource belongs to; the digests are added to it here. When the export held
@@ -64,6 +66,7 @@ def write_fhir_delta(
     manifest = json.loads((full_fhir / "manifest.json").read_text(encoding="utf-8"))
     new = changed = 0
     written: list[str] = []
+    catalog = UsedCodesCatalog()
     with open_ledger(previous) as before, Ledger(Path(run) / LEDGER_FILE) as current:
         for entry in manifest.get("output", []):
             rtype = entry["type"]
@@ -88,10 +91,13 @@ def write_fhir_delta(
                         if handle is None:
                             handle = open(out_file, "w", encoding="utf-8")
                         handle.write(line if line.endswith("\n") else line + "\n")
+                        catalog.observe(resource)
             finally:
                 if handle is not None:
                     handle.close()
                     written.append(rtype)
+    catalog.end_bundle()
+    catalog.write(catalog_path_for(str(out_fhir)))
     gone = deleted_resources(previous, run, patients, records)
     if gone:
         with open(out_fhir / DELETED_FILE, "w", encoding="utf-8") as f:
@@ -111,20 +117,6 @@ def write_fhir_delta(
     if metadata.is_file():
         shutil.copyfile(metadata, out_fhir / "_generator_metadata.json")
     return counts
-
-
-def write_catalog_from_delta(out_fhir: Path) -> None:
-    """Write the used-codes catalog from the resources of the delta only."""
-    out_fhir = Path(out_fhir)
-    manifest = json.loads((out_fhir / "manifest.json").read_text(encoding="utf-8"))
-    catalog = UsedCodesCatalog()
-    for rtype in sorted(e["type"] for e in manifest.get("output", [])):
-        with open(out_fhir / f"{rtype}.ndjson", encoding="utf-8") as f:
-            for line in f:
-                if line.strip():
-                    catalog.observe(json.loads(line))
-    catalog.end_bundle()
-    catalog.write(catalog_path_for(str(out_fhir)))
 
 
 def _require_not_full(out: Path, full: Path) -> None:
@@ -223,8 +215,9 @@ def record_inputs(cif_dir: Path, country: str, end: date) -> RecordInputs:
     def read() -> Iterator[tuple[str, dict[str, Any]]]:
         for path in sorted((Path(cif_dir) / "structural" / "patients").glob("*.json")):
             raw = path.read_bytes()
-            digests[path.stem] = hashlib.sha256(raw).hexdigest()
-            yield path.stem, json.loads(raw)
+            record = json.loads(raw)
+            digests[path.stem] = hashlib.sha256(compact_text(raw, record)).hexdigest()
+            yield path.stem, record
 
     facts = gather_export_facts(read, country, end.isoformat())
     inputs = {
@@ -313,7 +306,7 @@ def record_hashes(
         raw = path.read_bytes()
         record = json.loads(raw)
         h = hashlib.sha256()
-        h.update(raw)
+        h.update(compact_text(raw, record))
         for enc in record_narrative_dirs(record):
             enc_dir = docs / enc
             if not enc_dir.is_dir():
@@ -373,11 +366,11 @@ def write_record_delta(
     if docs.is_dir():
         out_docs = out_cif / docs.relative_to(cif)
     for key in sorted(send):
-        src = cif / "structural" / "patients" / f"{key}.json"
-        shutil.copy2(src, patients_dir / src.name)
+        record = json.loads((cif / "structural" / "patients" / f"{key}.json").read_text(encoding="utf-8"))
+        (patients_dir / f"{key}.json").write_text(record_text(record), encoding="utf-8")
         if out_docs is None:
             continue
-        for enc in record_narrative_dirs(json.loads(src.read_text(encoding="utf-8"))):
+        for enc in record_narrative_dirs(record):
             if (docs / enc).is_dir():
                 shutil.copytree(docs / enc, out_docs / enc, dirs_exist_ok=True)
     for name in ("metadata.json", "hospital.json"):
