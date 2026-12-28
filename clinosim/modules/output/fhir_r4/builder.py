@@ -252,6 +252,7 @@ def convert_cif_to_fhir(
     invalid_id_counts: dict[str, int] = {}  # per-resource-type spec-violation tally
     # Issue #3762: codes of the emitted resources; the caller of a delta export writes them (Issue #5273).
     changed = part.changed if part is not None else None
+    written = part.written if part is not None else None
     used_codes = UsedCodesCatalog() if changed is None else None
     with_narrative = country.upper() in narrative_countries()  # Issue #4836: dom-6
 
@@ -295,6 +296,8 @@ def convert_cif_to_fhir(
             add_generated_narrative(resource)
         if changed is not None and not changed(resource):
             return
+        if written is not None:
+            written(resource)
         if rt not in writers:
             path = os.path.join(output_dir, f"{rt}.ndjson")
             writers[rt] = open(path, "w", encoding="utf-8")

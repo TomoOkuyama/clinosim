@@ -55,6 +55,42 @@ def test_shared_types_belong_to_no_patient(tmp_path: Path):
     assert _rows(one) == {("Organization", "o", ""), ("Patient", "P1", "P1")}
 
 
+def test_resources_written_in_several_parts_are_one_ledger(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """A run holds a number of resources in memory; where it writes them out makes no difference."""
+    steps = [
+        ("Condition", "c", "P1", "early"),
+        ("Patient", "P1", "P1", "early"),
+        ("Condition", "c", "P1", "late"),
+        ("Patient", "P1", "P1", "early"),
+        ("Organization", "o", "P1", "late"),
+        ("Observation", "x", "P2", ""),
+        ("Observation", "x", "P2", "late"),
+    ]
+    rows = {}
+    for held in (1, 2, 1000):
+        monkeypatch.setattr("clinosim.simulator.state.ledger._RESOURCES_HELD", held)
+        directory = tmp_path / str(held)
+        directory.mkdir()
+        with create_ledger(directory) as ledger:
+            for n, (rtype, rid, patient, record) in enumerate(steps):
+                ledger.own_resource(rtype, rid, patient, record)
+                if n < 2:
+                    ledger.digest_resource({"resourceType": rtype, "id": rid})
+            ledger.set_resource_digest("Device", "unnamed", DIGEST_B)
+            assert ledger.resource_record("Condition", "c") == "early"
+        with open_ledger(directory) as ledger:
+            rows[held] = ledger.db.execute("SELECT * FROM fhir ORDER BY type, id").fetchall()
+    digest = {r: resource_hash({"resourceType": r, "id": i}) for r, i in (("Condition", "c"), ("Patient", "P1"))}
+    assert rows[1] == rows[2] == rows[1000]
+    assert rows[1] == [
+        ("Condition", "c", "P1", "early", digest["Condition"], 1),
+        ("Device", "unnamed", "", "", DIGEST_B, 0),
+        ("Observation", "x", "P2", "", b"", 1),
+        ("Organization", "o", "", "", b"", 0),
+        ("Patient", "P1", "P1", "early", digest["Patient"], 0),
+    ]
+
+
 def test_the_first_owner_is_kept(tmp_path: Path):
     one = _ledger(tmp_path / "one", [("Device", "d", ""), ("Device", "d", "P1")], {})
     assert _rows(one) == {("Device", "d", "")}

@@ -29,6 +29,7 @@ class PartialExport:
     resources that a date alone can change are written (``next_change.REFRESHED_TYPES``). ``changed(resource)``,
     when given, is asked about each resource about to be written: the export leaves the unchanged ones out of its
     files and writes no used-codes catalog, because its output is then a delta, which has its own.
+    ``written(resource)``, when given, is told each resource the export writes.
     """
 
     records: Collection[str]
@@ -36,6 +37,7 @@ class PartialExport:
     held_elsewhere: Callable[[str, str, str], bool]
     refreshed: Collection[str] = ()
     changed: Callable[[dict[str, Any]], bool] | None = None
+    written: Callable[[dict[str, Any]], None] | None = None
 
 
 @dataclass

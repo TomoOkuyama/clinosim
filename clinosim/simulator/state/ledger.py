@@ -64,6 +64,12 @@ NO_LEDGER_MESSAGE = (
 # patient, whichever patient's record happened to emit them first.
 SHARED_RESOURCE_TYPES = frozenset({"Organization", "Location", "Practitioner", "PractitionerRole"})
 _NO_DIGEST = b""
+# How many resources a run holds in memory before it writes them to its ledger, in the order of the table.
+_RESOURCES_HELD = 50_000
+# A ledger is written into a directory that a killed run leaves behind and the next one discards, so it needs no
+# journal on disk to go back to; the page cache (KiB, negative by SQLite's convention) keeps the index in memory.
+_READING = f"PRAGMA mmap_size = {1 << 30}"  # an export looks up every resource, in no order of the file
+_WRITING = ("PRAGMA journal_mode = MEMORY", "PRAGMA cache_size = -65536")
 
 _SCHEMA = (
     "CREATE TABLE IF NOT EXISTS fhir (type TEXT NOT NULL, id TEXT NOT NULL, patient TEXT NOT NULL, "
@@ -110,10 +116,14 @@ class Ledger:
         """Open the ledger file ``path``, creating it and its tables unless ``read_only``."""
         if read_only:
             self.db = sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)
+            self.db.execute(_READING)
         else:
             self.db = sqlite3.connect(path)
-            for statement in _SCHEMA:
+            for statement in (*_WRITING, *_SCHEMA):
                 self.db.execute(statement)
+        # Resources not written yet: by type and id their patient, record (None: not named yet), digest and several.
+        self._held: dict[tuple[str, str], list[Any]] = {}
+        self._last: tuple[tuple[str, str], tuple[str, bytes] | None] | None = None
 
     def __enter__(self) -> Ledger:
         """The open ledger."""
@@ -124,6 +134,7 @@ class Ledger:
     ) -> None:
         """Commit (unless an exception leaves the block) and close."""
         if kind is None:
+            self._write_held()
             self.db.commit()
         self.db.close()
 
@@ -133,28 +144,60 @@ class Ledger:
         resource, it keeps the first and notes that there are several."""
         if rtype in SHARED_RESOURCE_TYPES:
             patient, record = "", ""
-        self.db.execute(
-            "INSERT INTO fhir VALUES (?, ?, ?, ?, ?, 0) ON CONFLICT (type, id) DO UPDATE SET several = 1 "
-            "WHERE record <> excluded.record",
-            (rtype, rid, patient, record, _NO_DIGEST),
+        held = self._hold(rtype, rid)
+        if held[1] is None:
+            held[0], held[1] = patient, record
+        elif held[1] != record:
+            held[3] = 1
+
+    def _hold(self, rtype: str, rid: str) -> list[Any]:
+        """The values of ``rtype/rid`` that wait to be written."""
+        held = self._held.get((rtype, rid))
+        if held is None:
+            if len(self._held) >= _RESOURCES_HELD:
+                self._write_held()
+            held = self._held[(rtype, rid)] = ["", None, _NO_DIGEST, 0]
+        return held
+
+    def _write_held(self) -> None:
+        """Write the resources held in memory; one that is in the file already keeps its patient and record."""
+        self.db.executemany(
+            "INSERT INTO fhir VALUES (?1, ?2, ?3, COALESCE(?4, ''), ?5, ?6) ON CONFLICT (type, id) DO UPDATE SET "
+            "several = several OR excluded.several OR (?4 IS NOT NULL AND record <> ?4), "
+            "hash = CASE WHEN excluded.hash = x'' THEN hash ELSE excluded.hash END",
+            ((*key, *self._held[key]) for key in sorted(self._held)),
         )
+        self._held.clear()
+
+    def _resource(self, rtype: str, rid: str) -> tuple[str, bytes] | None:
+        """The record and the digest of ``rtype/rid`` in the file. An export asks for the one and then for the other,
+        so the last answer is kept."""
+        key = (rtype, rid)
+        if self._held:
+            self._write_held()
+            self._last = None
+        if self._last is None or self._last[0] != key:
+            row = self.db.execute("SELECT record, hash FROM fhir WHERE type = ? AND id = ?", key).fetchone()
+            self._last = (key, row)
+        return self._last[1]
 
     def resource_record(self, rtype: str, rid: str) -> str:
         """The CIF record ``rtype/rid`` is written at, ``""`` when it is none or the ledger has no such resource."""
-        row = self.db.execute("SELECT record FROM fhir WHERE type = ? AND id = ?", (rtype, rid)).fetchone()
-        return "" if row is None else str(row[0])
+        row = self._resource(rtype, rid)
+        return "" if row is None else row[0]
 
     def set_resource_digest(self, rtype: str, rid: str, digest: bytes) -> None:
         """Store the digest of ``rtype/rid``; a resource the export named no patient for is a shared one."""
-        self.db.execute(
-            "INSERT INTO fhir VALUES (?, ?, '', '', ?, 0) ON CONFLICT (type, id) DO UPDATE SET hash = excluded.hash",
-            (rtype, rid, digest),
-        )
+        self._hold(rtype, rid)[2] = digest
+
+    def digest_resource(self, resource: dict) -> None:
+        """Store the digest of ``resource`` as it is written."""
+        self.set_resource_digest(resource["resourceType"], resource["id"], resource_hash(resource))
 
     def resource_digest(self, rtype: str, rid: str) -> bytes | None:
         """The stored digest of ``rtype/rid``, or ``None`` when the ledger has no such resource."""
-        row = self.db.execute("SELECT hash FROM fhir WHERE type = ? AND id = ?", (rtype, rid)).fetchone()
-        return None if row is None else row[0]
+        row = self._resource(rtype, rid)
+        return None if row is None else row[1]
 
     def fhir_rows(self) -> Iterator[tuple[str, str, str, bytes]]:
         """``(type, id, patient, digest)`` of every resource, ordered by type and id."""
