@@ -91,9 +91,13 @@ def _check_sources(meta: dict[str, Any], path: Path) -> None:
         raise ValueError(f"invalid metadata.sources in {path}: {exc}") from exc
 
 
+#: libyaml's safe loader where PyYAML was built with it: the same values as ``yaml.SafeLoader``, several times faster.
+_SAFE_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
 def _parse(path: Path) -> Any:
     with open(path, encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        return yaml.load(f, Loader=_SAFE_LOADER)  # noqa: S506 - a safe loader
 
 
 def load_data_yaml(path: Path) -> dict[str, Any]:

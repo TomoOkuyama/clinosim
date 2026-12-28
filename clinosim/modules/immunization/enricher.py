@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 from collections.abc import Callable
+from copy import copy
 from datetime import date, datetime, timedelta
 from functools import lru_cache, partial
 from pathlib import Path
@@ -988,9 +989,9 @@ def enrich_immunizations(ctx) -> None:
     vax_records: list[CIFPatientRecord] = []
     # Records of vaccination visits that give nothing (Issue #5185).
     empty_visits: list[Any] = []
-    for rec in ctx.records:
-        patient = _get(rec, "patient")
-        pid = _get(patient, "patient_id", "") if patient else ""
+
+    def _patient_history(rec: Any, patient: Any, pid: str) -> list[Any]:
+        """The dose list every record of the patient shares; its companion visits go to ``vax_records``."""
         source = _latest_rec.get(pid, rec)
         patient = _get(source, "patient") or patient
         rng = determinism.default_rng(
@@ -1114,6 +1115,16 @@ def enrich_immunizations(ctx) -> None:
             visit_record = _vaccination_visit_record(visit_patient, synth, _vit)
             visit_record.immunizations = _doses_of_record(visit_record, recs, sim_start)
             vax_records.append(visit_record)
+        return recs
+
+    # Drawn once per patient, not once per record (Issue #5276); each record gets its own copies.
+    histories: dict[str, list[Any]] = {}
+    for rec in ctx.records:
+        patient = _get(rec, "patient")
+        pid = _get(patient, "patient_id", "") if patient else ""
+        if not pid or pid not in histories:
+            histories[pid] = _patient_history(rec, patient, pid)
+        recs = [copy(dose) for dose in histories[pid]]
         if _visit_gives_nothing(rec, visits_by_patient.get(pid, []), recs):
             empty_visits.append(rec)
         own_doses = _doses_of_record(rec, recs, sim_start)
