@@ -131,6 +131,9 @@ class Package(_Model):
     # "dependency" = only placed in the validator's package cache (an IG depends on it);
     # omitted = the validators do not use it.
     validator: Literal["ig", "dependency"] | None = None
+    # Packages (``id: version``, as the validator knows them) this IG needs but its package.json
+    # does not declare; added to the package.json of the validator's copy only (spec section 4b).
+    validator_dependencies: dict[str, str] = Field(default_factory=dict)
     note: str | None = None
 
     @field_validator("version", "alias_version", mode="before")

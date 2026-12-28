@@ -557,7 +557,7 @@ _JP_YJ_CODE_URI = get_system_uri("yj")
 
 # #291 JP-CLINS eCS "nocoded" slice — code_mapping にヒットしない
 # 薬(ED 特異薬 等)の `medication[x].coding` min=1 を満たすための fallback。
-# spec: clinical-information-sharing#1.13.0/package/
+# spec: jp-eCSCLINS.r4#1.13.0/package/
 # CodeSystem-jp-eCS-medicationcode-nocoded-cs.json 権威 display "標準コードなし"。
 _JP_MEDICATION_CODE_NOCODED_CS = get_system_uri("medication-nocoded")
 _JP_MEDICATION_CODE_NOCODED_CODE = "NOCODED"
@@ -883,7 +883,7 @@ def _resolve_medication_concept(
         # ED 特異薬(点眼薬 / 泌尿器系一次治療薬 等)+ #283 で tx-server
         # 未収録 YJ code は eCS の "nocoded" slice に fallback。
         # slice fixedUri は spec:
-        # clinical-information-sharing#1.13.0/package/
+        # jp-eCSCLINS.r4#1.13.0/package/
         # CodeSystem-jp-eCS-medicationcode-nocoded-cs.json
         # #305 display は権威 CodeSystem 定義通り
         # "標準コードなし" 固定(NOCODED は 1 code / 1 display の required

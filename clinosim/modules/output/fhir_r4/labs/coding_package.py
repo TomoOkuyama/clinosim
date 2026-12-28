@@ -60,7 +60,7 @@ _INFECTIONLABO_JLAC11_CS_FILENAME = "CodeSystem-jp-clins-codesystem-JLAC11-infec
 
 # The package ids and editions are read from the terminology manifest
 # (``clinosim/codes/sources.yaml``, Issue #4813), the one place they are written.
-_JP_CLINS_PKG = package("jp-clins", "clinical-information-sharing")
+_JP_CLINS_PKG = package("jp-clins", "jp-eCSCLINS.r4")
 _JP_CLINS_TERMINOLOGY_PKG = package("jpfhir-terminology", "jpfhir-terminology")
 _JP_CLINS_PKG_ID = _JP_CLINS_PKG.id
 _JP_CLINS_PKG_VERSION = _JP_CLINS_PKG.version

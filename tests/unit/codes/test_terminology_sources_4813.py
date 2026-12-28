@@ -133,7 +133,7 @@ def test_jami_package_license_facts_are_recorded() -> None:
 def test_coding_package_reads_its_pins_from_the_manifest() -> None:
     from clinosim.modules.output.fhir_r4.labs import coding_package as cp
 
-    clins = package("jp-clins", "clinical-information-sharing")
+    clins = package("jp-clins", "jp-eCSCLINS.r4")
     term = package("jpfhir-terminology", "jpfhir-terminology")
     assert (cp._JP_CLINS_PKG_ID, cp._JP_CLINS_PKG_VERSION) == (clins.id, clins.version)
     assert (cp._JP_CLINS_TERMINOLOGY_PKG_ID, cp._JP_CLINS_TERMINOLOGY_PKG_VERSION) == (term.id, term.version)

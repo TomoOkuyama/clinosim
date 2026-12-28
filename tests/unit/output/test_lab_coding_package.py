@@ -185,19 +185,14 @@ def test_pkg_uncoded_slice_spec_pinned_literals(_pkg_or_skip):
 
 def test_pkg_value_set_url_preserved_verbatim(_pkg_or_skip):
     """Session 67 memo constraint: SD's binding.valueSet is preserved
-    exactly, including any version suffix (``|1.1.1`` in the pinned
-    package). Loader MUST
+    exactly (the pinned jp-eCSCLINS.r4 writes no version suffix; the IG
+    site's package.tgz writes ``|1.1.1``). Loader MUST
     NOT add or strip a version segment — SD is the single source of
     truth for the reference string."""
     pkg = _pkg_or_skip
     info = pkg.slice_info("coreLaboJLAC10/k")
     assert info is not None
-    # Sample assertion: the URL is non-empty and contains the version
-    # suffix as the SD carries it (``|1.1.1`` in the pinned eCS 1.13.0).
-    assert info.value_set_url != ""
-    assert info.value_set_url.endswith("_k_VS|1.1.1"), (
-        "SD carries the |1.1.1 suffix; loader must preserve verbatim (session 67 memo constraint)"
-    )
+    assert info.value_set_url.endswith("_k_VS"), "the SD names no version; the loader must not add one"
 
 
 # --------------------------------------------------------------------------- #

@@ -1162,19 +1162,19 @@ _JPFHIR_DOC_TYPECODES_SYSTEM = get_system_uri("jpfhir-doc-typecodes")
 
 # JP-CLINS eDS / eReferral pin
 # `Composition.identifier.system` to this URI (spec `fixedUri`, verified via
-# `clinical-information-sharing#1.13.0/package/StructureDefinition-JP-Composition-
+# `jp-eCSCLINS.r4#1.13.0/package/StructureDefinition-JP-Composition-
 # {eDischargeSummary,eReferral}.json`). Same URI as identifier
 # slices on Observation / Condition / AI / MR.
 _JP_COMPOSITION_IDENTIFIER_SYSTEM = JP_RESOURCE_INSTANCE_IDENTIFIER_SYSTEM
 
 # JP-CLINS eDS Composition required elements.
 # Extension URL for `Composition.extension:version` (spec `fixedUri` on the
-# slice discriminator). Verified via `clinical-information-sharing#1.13.0/
+# slice discriminator). Verified via `jp-eCSCLINS.r4#1.13.0/
 # package/StructureDefinition-JP-Composition-eDischargeSummary.json`.
 _JP_EDS_VERSION_EXTENSION_URL = "http://hl7.org/fhir/StructureDefinition/composition-clinicaldocument-versionNumber"
 # `Composition.category.coding` fixed system + fixed code per spec.
 # doc-subtypecodes CS authoritative display (spec:
-# `clinical-information-sharing#1.13.0/package/CodeSystem-jp-codeSystem-
+# `jp-eCSCLINS.r4#1.13.0/package/CodeSystem-jp-codeSystem-
 # documentSubTypeCode.json`) → DISCHARGE = "退院時文書"。旧値 "退院時サマリー"
 # は jpfhir-doc-typecodes CS(下記 `_JP_EDS_TYPE_DISPLAY_JA`)の display で
 # あり、doc-subtypecodes CS とは別軸。 (#267) で 1 定数を
@@ -1205,7 +1205,7 @@ def _section_title_from_section_display(display: str) -> str:
 # JP-CLINS 実 canonical URL は
 # `.../CodeSystem/document-section`(resource id `jp-codeSystem-clins-
 # document-section` を path に含めない)。iris4h-ai の
-# clinical-information-sharing#1.13.0/package/
+# jp-eCSCLINS.r4#1.13.0/package/
 # CodeSystem-jp-codeSystem-clins-document-section.json `.url` fixedUri
 # を直接引用。従来の id-in-URL 版は HAPI で 1272 warn。
 _JPFHIR_DOC_SECTION_SYSTEM = get_system_uri("jpfhir-doc-section")

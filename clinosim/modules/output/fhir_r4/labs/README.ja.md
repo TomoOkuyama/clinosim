@@ -44,7 +44,7 @@ ABO 式と RhD の Observation (LOINC 883-9, 10331-7) は、オーダに基づ�
   Observation (id prefix `BLOOD_ANTIBODY_SCREEN_OBS_ID_PREFIX = "blood-abs-"`) は
   LOINC + SNOMED のみを持ち、`post_process.profile._is_lab_observation` により
   JP-CLINS eCS lab profile の積み上げから除外される)、`coding_package`
-  (JP-CLINS `clinical-information-sharing` package +
+  (JP-CLINS `jp-eCSCLINS.r4` package +
   `jpfhir-terminology` package loader、env `CLINOSIM_JP_CLINS_PKG_DIR`
   で override 可)、`coding_strategy` (JP-CLINS lab-code dispatch:
   standard JLAC10 / uncoded / localcode fallback、
@@ -147,7 +147,7 @@ from clinosim.modules.output.fhir_r4.labs._reference_ranges import (
 - **`DICOM_UID_SYSTEM = "urn:dicom:uid"`** — `imaging` AD-60 audit
   plug-in の 15-check `lift_firing_proof` が import。
 - **JP-CLINS package 定数** (`coding_package.py`):
-  - `_JP_CLINS_PKG_ID = "clinical-information-sharing"` +
+  - `_JP_CLINS_PKG_ID = "jp-eCSCLINS.r4"` +
     `_JP_CLINS_PKG_VERSION = "1.13.0"`。
   - `_JP_CLINS_TERMINOLOGY_PKG_ID = "jpfhir-terminology"` +
     `_JP_CLINS_TERMINOLOGY_PKG_VERSION = "2.2608.0"`。

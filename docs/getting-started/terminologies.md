@@ -41,7 +41,7 @@ For Japan, `clinosim terminology fetch --country jp` fetches the packages below,
 
 | Package | What clinosim reads from it | Fetched by |
 |---|---|---|
-| JP-CLINS (`clinical-information-sharing`) | the structure of the Japanese laboratory result record | `--country jp` |
+| JP-CLINS (`jp-eCSCLINS.r4`) | the structure of the Japanese laboratory result record | `--country jp` |
 | jpfhir-terminology | the 17-digit JLAC10 laboratory code lists | `--country jp` |
 | JP Core, JP-eCheckup | only the FHIR validator uses them | `--country jp --with-validation` |
 
@@ -140,7 +140,7 @@ Change the edition in `clinosim/codes/sources.yaml` first, run the command, revi
 
 ## Offline and air-gapped machines
 
-On a machine with network access run `clinosim terminology fetch --country jp`, then copy the whole cache directory (see "Where the files go") to the same relative place on the offline machine, or set `CLINOSIM_TERMINOLOGY_DIR` to the copied folder. Alternatively copy a folder of the package files and point `CLINOSIM_JP_CLINS_PKG_DIR` at it, or place the packages under `~/.fhir/packages/<package id>#<version>/package/`. Check with `clinosim terminology status --country jp`; it prints the location it found and the version there. The package id and version to look for are in the status output (for example `clinical-information-sharing#1.13.0`).
+On a machine with network access run `clinosim terminology fetch --country jp`, then copy the whole cache directory (see "Where the files go") to the same relative place on the offline machine, or set `CLINOSIM_TERMINOLOGY_DIR` to the copied folder. Alternatively copy a folder of the package files and point `CLINOSIM_JP_CLINS_PKG_DIR` at it, or place the packages under `~/.fhir/packages/<package id>#<version>/package/`. Check with `clinosim terminology status --country jp`; it prints the location it found and the version there. The package id and version to look for are in the status output (for example `jp-eCSCLINS.r4#1.13.0`).
 
 ## Checking your output with the FHIR validator
 
