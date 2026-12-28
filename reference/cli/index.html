@@ -4324,7 +4324,7 @@ FHIR bundle. <code>clinosim generate</code> accepts the same options.</p>
 <tr>
 <td><code>--cache-dir DIR</code></td>
 <td>(unset)</td>
-<td>F4 memoize: reuse patients whose encounters completed before the prior snapshot's cursor. Enables daily-cron append (p=500k advance drops from ~13 h to ~minutes).</td>
+<td><strong>Deprecated</strong>, will be removed in a future release: use <code>--save-state</code> and <code>--resume</code> (<a href="../incremental-generation/">Incremental generation</a>). Reuses the finished stays of a previous output directory instead of simulating them again. The result can differ from one run over the whole period for a patient whose earlier stay is reused (conditions and medications that stay added are not carried forward).</td>
 </tr>
 <tr>
 <td><code>--save-state HOME</code></td>

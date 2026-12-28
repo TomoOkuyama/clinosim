@@ -4058,7 +4058,7 @@ template Stage 2 narrative pass を自動実行するので
 <tr>
 <td><code>--cache-dir DIR</code></td>
 <td>(未設定)</td>
-<td>F4 memoize: 前回 snapshot の cursor 前に完了した encounter を持つ患者を再利用。daily-cron 追記対応 (p=500k 追記が ~13 h → ~分)。</td>
+<td><strong>非推奨</strong>。今後のリリースで削除する。<code>--save-state</code> と <code>--resume</code> (<a href="../incremental-generation.ja/">増分生成</a>) を使う。前回の出力ディレクトリの終わった入院を、シミュレーションし直さずに再利用する。入院を再利用した患者では、その入院で加わった病名と薬が後に引き継がれず、全期間を一度に実行した結果と異なることがある。</td>
 </tr>
 <tr>
 <td><code>--save-state HOME</code></td>
