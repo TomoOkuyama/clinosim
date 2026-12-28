@@ -8,6 +8,7 @@ so repeated readmissions do not stack offsets.
 
 from __future__ import annotations
 
+import dataclasses
 from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 
@@ -118,7 +119,7 @@ def _admission(patient: object, when: datetime) -> PhysiologicalState:
 
     inputs = stay_inputs()
     inputs["patient"].visit_ledger = patient.visit_ledger  # type: ignore[attr-defined]
-    inputs["event"].timestamp = when
+    inputs["event"] = dataclasses.replace(inputs["event"], timestamp=when)
     _sev, _arch, state, _floor, _sec = inpatient._admission_state(
         inputs["patient"],
         inputs["event"],

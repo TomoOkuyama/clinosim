@@ -347,11 +347,12 @@ class PersonRecord:
         return [p for p in self.state_periods if p.state_type == state_type]
 
 
-@dataclass
+@dataclass(frozen=True)
 class LifeEvent:
     """A scheduled event in a person's life (an acute disease onset, a chronic visit, a screening, an ED visit and
-    so on)
-    with its date."""
+    so on) with its date.
+
+    A value: it cannot be changed, so two queued events can hold the same one."""
 
     person_id: str
     event_type: str  # "acute_disease_onset" | "chronic_exacerbation" | "trauma" |
