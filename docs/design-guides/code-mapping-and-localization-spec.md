@@ -272,8 +272,8 @@ Consumers resolve names only through these functions.
 | Function | Returns | Miss |
 |---|---|---|
 | `display(system, code, lang)` | display in `lang`, then English (§4.4) | `None` |
-| `code_exists(system, code, *, exact=False)` | registration check | `False`; raises on an unknown system |
-| `get_system_uri(system)` / `system_key_for_uri(uri)` | URI ↔ key | `urn:clinosim:<key>` / `None` |
+| `code_exists(system, code, *, exact=False)` | registration check (reads the registry only, not the owner's names) | `False`; raises on an unknown system |
+| `get_system_uri(system)` / `system_key_for_uri(uri)` | URI ↔ key (reads the registry only) | `urn:clinosim:<key>` / `None` |
 | `data_table(name)` | parsed `codes/data/<name>.yaml` for a table without its own accessor (a copy) | raises `FileNotFoundError` |
 | `system_key_for(kind, country)` | system key for a domain and country | raises on an unknown kind |
 | `is_english_only_system(key_or_uri)` | whether displays are English-only (§5.3) | — |

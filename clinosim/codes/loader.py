@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import copy
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cache
 from pathlib import Path
 from typing import Any, ClassVar, final
@@ -380,10 +380,12 @@ def _tho_codesystem_id(uri: str) -> str | None:
 
 
 @cache
-def _load_system(system_key: str) -> CodeSystem | None:
-    """Load a code system yaml file. Returns None if not found."""
-    if system_key in _fetched_bindings():
-        return _load_fetched_system(system_key)
+def _registered_system(system_key: str) -> CodeSystem | None:
+    """A code system as its registry file (``codes/data/``) has it: its URI, its codes and clinosim's own wording.
+
+    The owner's names are not read, which for some systems means a large file. What needs no name (a URI, whether a
+    code exists) is answered from here; :func:`_load_system` adds the names. None when the key has no registry file.
+    """
     data_key = _SYSTEM_DATA_ALIASES.get(system_key, system_key)
     path = _DATA_DIR / f"{data_key}.yaml"
     if not path.exists():
@@ -398,7 +400,26 @@ def _load_system(system_key: str) -> CodeSystem | None:
         uri = _BUILTIN_URIS.get(system_key, f"urn:clinosim:{system_key}")
     else:
         uri = meta.get("uri", f"urn:clinosim:{system_key}")
-    codes = data.get("codes", {}) or {}
+    return _system_class(system_key)(
+        key=system_key,
+        name=meta.get("name", system_key),
+        uri=uri,
+        version=meta.get("version", ""),
+        codes=data.get("codes", {}) or {},
+        siblings=_SYSTEM_LOOKUP_SIBLINGS.get(system_key, ()),
+        coding_display=bool(meta.get("coding_display", True)),
+    )
+
+
+@cache
+def _load_system(system_key: str) -> CodeSystem | None:
+    """A code system with the names its owner gives the codes. Returns None if not found."""
+    if system_key in _fetched_bindings():
+        return _load_fetched_system(system_key)
+    registered = _registered_system(system_key)
+    if registered is None:
+        return None
+    codes = registered.codes
     if system_key == "snomed-ct":
         # identifiers only in the registry; the texts are the bundled Global Patient Set's US preferred terms, or the
         # user's own SNOMED CT content when installed (upstream-files spec)
@@ -411,21 +432,20 @@ def _load_system(system_key: str) -> CodeSystem | None:
         # clinosim uses and its own (Japanese) wording
         shown = _UPSTREAM_DISPLAYS[system_key](list(codes))
         codes = {str(code): {**dict(entry or {}), **shown.get(str(code), {})} for code, entry in codes.items()}
-    elif (tho_id := _tho_codesystem_id(uri)) is not None:
+    elif (tho_id := _tho_codesystem_id(registered.uri)) is not None:
         # an HL7 Terminology CodeSystem: the English display is HL7's, read from its file bundled as published
         from clinosim.codes import tho
 
         shown = tho.displays(tho_id)
         codes = {str(code): {**dict(entry or {}), **shown.get(str(code), {})} for code, entry in codes.items()}
-    return _system_class(system_key)(
-        key=system_key,
-        name=meta.get("name", system_key),
-        uri=uri,
-        version=meta.get("version", ""),
-        codes=codes,
-        siblings=_SYSTEM_LOOKUP_SIBLINGS.get(system_key, ()),
-        coding_display=bool(meta.get("coding_display", True)),
-    )
+    else:
+        return registered
+    return replace(registered, codes=codes)
+
+
+def _system_without_names(system_key: str) -> CodeSystem | None:
+    """The code system for a question that needs no name; a fetched system has no registry file and is loaded whole."""
+    return _load_system(system_key) if system_key in _fetched_bindings() else _registered_system(system_key)
 
 
 def withholds_coding_display(system_key_or_uri: str) -> bool:
@@ -436,7 +456,7 @@ def withholds_coding_display(system_key_or_uri: str) -> bool:
     The name belongs in ``CodeableConcept.text``."""
     value = str(system_key_or_uri or "")
     key = system_key_for_uri(value) if value.startswith(("http://", "https://", "urn:")) else value
-    cs = _load_system(key) if key else None
+    cs = _system_without_names(key) if key else None
     return cs is not None and not cs.coding_display
 
 
@@ -520,7 +540,7 @@ def code_exists(system: str, code: str, *, exact: bool = False) -> bool:
     match); ``exact=True`` requires the code itself. Raises ``ValueError``
     when ``system`` is not a registered code system, so a typo fails loud.
     """
-    cs = _load_system(system)
+    cs = _system_without_names(system)
     if cs is None:
         raise ValueError(f"code system {system!r} is not registered in clinosim/codes/data/")
     return cs.code_exists(code, exact=exact)
@@ -553,7 +573,7 @@ def get_system_uri(system: str) -> str:
     """Get the FHIR canonical system URI for a code system key."""
     if system in _fetched_bindings():
         return _BUILTIN_URIS[system]
-    cs = _load_system(system)
+    cs = _registered_system(system)
     if cs:
         return cs.uri
     # Built-in fallbacks for known systems

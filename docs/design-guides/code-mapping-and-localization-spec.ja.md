@@ -272,8 +272,8 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 | 関数 | 返すもの | 見つからないとき |
 |---|---|---|
 | `display(system, code, lang)` | `lang` の表示名、なければ英語 (§4.4) | `None` |
-| `code_exists(system, code, *, exact=False)` | 登録の有無 | `False`。未知の system は例外 |
-| `get_system_uri(system)` / `system_key_for_uri(uri)` | URI ↔ キー | `urn:clinosim:<key>` / `None` |
+| `code_exists(system, code, *, exact=False)` | 登録の有無 (レジストリだけを読み、所有者の名称ファイルは読まない) | `False`。未知の system は例外 |
+| `get_system_uri(system)` / `system_key_for_uri(uri)` | URI ↔ キー (レジストリだけを読む) | `urn:clinosim:<key>` / `None` |
 | `data_table(name)` | 専用アクセサのない表の `codes/data/<name>.yaml` (コピー) | `FileNotFoundError` |
 | `system_key_for(kind, country)` | ドメインと国に対応するシステムキー | 未知の kind は例外 |
 | `is_english_only_system(key_or_uri)` | 表示名が英語のみの体系か (§5.3) | — |
