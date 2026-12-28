@@ -120,23 +120,21 @@ Every other record of a recomputed patient keeps the output it had. A visit that
 
 A resource that several records build (an allergy, a problem-list entry, a coverage) is written at the earliest of them, and the ledger names that record, so a later record that is written again leaves it alone. When a record that is written again no longer builds such a resource, the remaining records of that patient are written too, because another of them may hold it.
 
+On the day an insurance plan year ends, the status of the coverage changes and nothing else of the visit it was written with. The ledger keeps that date apart, and a resume then writes the patient's `Coverage` and `Patient` again and leaves the record as it was.
+
 ## What a resume costs
 
 A resume simulates only the new days and writes only the records above. It still restores the saved state and passes over all records of every affected patient, so its cost grows with the length of the saved run, though much more slowly than that of a full run.
 
-Measured on 2026-12-28 (one run of each on a laptop, so read the shape rather than the exact figures). US, 300 patients, `--seed 7`, `--format fhir-r4 csv`:
+Measured on 2026-12-28 on a laptop (one run of each, and a repeated run differed by up to 5 s, so read the shape rather than the exact figures). US, 300 patients, `--seed 7`, `--format fhir-r4`, every base ending on 2024-12-31:
 
-- a base of three years (2022-01-01 to 2024-12-31) takes 79 s; resuming it by one day takes 20 s, by one month 27 s, by one year 66 s
-- the same base taken to 2024-06-30 takes 67 s; resuming it by one day takes 6 s, by one month 17 s
+- a base of two years takes 43 s; resuming it by one day takes 4 s, by one year 41 s
+- a base of three years takes 72 s; resuming it by one day takes 5 s, by one year 39 s
+- a base of six years takes 161 s; resuming it by one day takes 11 s, by one year 55 s
 
-The first group crosses 1 January, when every adult's history gets the year's entry and the insurance plan year rolls over, so nearly every patient is recomputed (282 of 288 for the month); 613 of the 3,854 records are written. The second does not: the month recomputes 150 of 283 patients and writes 254 of the 3,171 records.
+That day is 1 January, when every adult's history gets the year's entry and the insurance plan year rolls over, so nearly every patient is recomputed. Of the 8,582 records of the six-year base, 4 are written, and the insurance of 264 others.
 
-Adding a year costs more than that year does in one long run, and the difference grows with the base (same population, `--format fhir-r4`):
-
-- a base of two years takes 48 s; resuming it by one year takes 64 s, where one run of all three years takes 83 s
-- a base of six years takes 185 s; resuming it by one year takes 100 s, where one run of all seven years takes 212 s
-
-[Issue #5300](https://github.com/TomoOkuyama/clinosim/issues/5300) holds what makes up the difference.
+One run of all seven years takes 189 s, so the seventh year costs about 28 s there and 55 s as a resume. About 11 s of the difference is the pass over the older records, which is the part that grows with the base; most of the rest goes to the older records the new year changes (a prescription that a new one closes, for example), the comparison with the ledger and the restored state.
 
 ## How the state is replaced
 
