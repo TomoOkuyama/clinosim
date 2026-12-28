@@ -370,7 +370,7 @@ def convert_cif_to_fhir(
                     snapshot_date,
                     snapshot_drop_counter=snapshot_drop_counter,
                     rx_closures=facts.closures,
-                    first_seen=facts.first_seen.get(owner, {}),
+                    first_seen=facts.first_seen_for(record_key),
                     directive_facts=facts.directives.get(owner),
                 )
                 for bundle_entry in bundle.get("entry", []):

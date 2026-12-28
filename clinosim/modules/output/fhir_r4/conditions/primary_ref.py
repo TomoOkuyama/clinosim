@@ -128,11 +128,11 @@ def end_stage_aware_codes(codes: list[str]) -> list[str]:
 
 
 def problem_codes_for_coding(record_codes: Sequence[str], first_seen: Mapping[str, str]) -> list[str]:
-    """The patient's problem-list codes across all records: this record's codes, then the codes
-    any record of the patient carries (the keys of ``first_seen``, Issue #3826). A Condition of the
-    problem list is one resource per patient (the first record's copy is the one kept), so a code
-    ICD-10-CM combines with a later-recorded one (US hypertension with kidney disease first
-    recorded in a later record, Issue #5089) is chosen from the whole list, in every record."""
+    """The patient's problem-list codes: this record's codes, then the codes of the patient's other records that this
+    record may read (the keys of ``first_seen``, Issue #3826; ``ExportFacts.first_seen_for``). A Condition of the
+    problem list is one resource per patient (the first record's copy is the one kept), so a code ICD-10-CM combines
+    with a later-recorded one (US hypertension with kidney disease first recorded in a later record, Issue #5089) is
+    chosen from the whole list, in every record."""
     extra = [c for c in first_seen if c and not c.startswith("birth:") and c not in record_codes]
     return [*record_codes, *extra]
 

@@ -88,6 +88,26 @@ def test_a_changed_record_brings_the_later_ones_whose_notes_read_it(
     assert records_to_write(last, state, END) == {"r2"}
 
 
+@pytest.mark.parametrize(
+    ("later", "brings_back"),
+    [
+        ("J45.909", False),  # asthma: says nothing about the earlier visits
+        ("E11.22", True),  # ends the uncomplicated diabetes of the earlier visits
+        ("N18.6", True),  # ends the staged kidney disease
+        ("N18.3", True),  # changes the code of hypertension (US)
+        ("I50.9", True),
+    ],
+)
+def test_a_new_condition_brings_back_only_what_it_changes(
+    tmp_path: Path, three: dict[str, dict[str, Any]], cif_record_dict_factory: Factory, later: str, brings_back: bool
+) -> None:
+    state = _state(tmp_path / "s", _inputs(tmp_path / "a", three))
+    new = cif_record_dict_factory("P1", "r4", "2025-11-10T09:00:00", patient={"chronic_conditions": [{"code": later}]})
+    now = _inputs(tmp_path / "b", {**three, "r4": new})
+    assert records_to_write(now, state, END) == ({"r1", "r2", "r4"} if brings_back else {"r4"})
+    assert (later in now.facts.first_seen_for("r1")) is brings_back
+
+
 def test_a_renewal_brings_back_the_record_whose_prescription_it_closes(
     tmp_path: Path, three: dict[str, dict[str, Any]], cif_record_dict_factory: Factory
 ) -> None:

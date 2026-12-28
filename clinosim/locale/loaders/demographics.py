@@ -306,6 +306,14 @@ def combined_diagnosis_code(code: str, country: str, chronic_codes: Sequence[str
     return targets.end_stage if end_stage else targets.stage_1_to_4
 
 
+def changes_combined_code(code: str, country: str) -> bool:
+    """Whether ``code`` on a patient's list can change what :func:`combined_diagnosis_code` returns for another code."""
+    rule = load_diagnosis_combinations(country_code(country)).hypertensive_ckd
+    if rule is None:
+        return False
+    return code.startswith((rule.ckd.prefix, rule.heart_failure.prefix)) or code in rule.ckd.end_stage_markers
+
+
 def map_diagnosis_code(code: str, country: str, sex: str = "", chronic_codes: Sequence[str] | None = None) -> str:
     """Translate an internal chronic/history diagnosis base code to its locale code.
 
