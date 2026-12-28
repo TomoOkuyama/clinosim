@@ -242,30 +242,21 @@ The maintainer does not want a population limit: a daily run must work at 100,00
 
 Both grow with population times history length, so a daily run at 1,000,000 people after a few years would take longer than a day. This section replaces those parts. A daily run must cost in proportion to the population (the daily simulation itself iterates over everyone) plus the day's activity. It must not cost in proportion to the stored history.
 
-**Partitioned state.** The state is split into:
-- a **core**, loaded in full every run. It holds:
-  - the persons (`PersonRecord`, which every month's life events and the ED sampler read);
-  - households, as lists of person ids, rebuilt into object references on load;
-  - `hospital_state`, `dispatch_state`, the event queue, the ED sampler state and the counters.
-- **patient partitions**, loaded only when needed. One unit per patient holds:
-  - the patient's profiles and records;
-  - the patient's FHIR, CIF and CSV ledger entries (kept in `ledger.sqlite`, keyed by patient; see 5.5);
-  - the patient's rendered narrative documents.
+**One row per person, record and queued day** (#5313, `simulator/state/store.py`; it replaces the core, queue and patient units of #5172 and #5201). `state.sqlite` holds:
+- `persons`: the `PersonRecord`, the yearly profiles, the visit times and the newborn screenings already given, in one pickle, so that what they share (the visit ledger, an onset table) stays shared with no bookkeeping;
+- `records`: one record per row, numbered by its place in the run's list, naming its person. The visit ledger a record holds is its person's, so it is left out and put back on reading;
+- `queue`: the pending events by day. A resume reads the days up to its new end and deletes them; new events are added as further rows. A follow-up names its record by number;
+- `core`: the hospital, the counters, the households (which name their members by id).
 
-  The units are stored in SQLite, one row per patient. References from a unit to objects in the core, such as a profile's `visit_ledger` shared with its person, are written as persistent references with `pickle`'s `persistent_id` and `persistent_load`, so identity survives across the split.
-
-  A record created during the run lives in memory until the run saves it into its patient's unit. Event-queue payloads that reference records, such as `post_discharge`, store the record key and are resolved through the store.
-
-**Stable names, hashes and partial save** (settled in #5172, `simulator/state/store.py`).
-- A person is referenced by id. Every other object of the core that a unit or the queue holds (visit ledger, longitudinal history, identity, chronic onsets, allergies, home, held and ledger medications, state periods, and whatever is added to a person later) gets a name `(person id, field, number)` the first time it is referenced. The core stores the table of names together with the objects, so a name does not depend on a position in a list and stays valid when the person drops the object. A full save keeps only the names in use; a partial save keeps all of them.
-- A mutable object that two of core, queue and units reach without a name fails the save ("has no stable name"): pickle would otherwise copy it silently. Records and profiles are never shared across patients.
-- A record key is `(patient id, first encounter id, number among that patient's records with that id)`. Records are only appended, so keys do not change.
-- Each unit has a SHA-256 and a digest of its layout; `checkpoint.json` records the digest of the unit index. A damaged unit is refused naming the patient: by `load_state` and `--full-recompute` before anything is unpickled, by a default resume when it reads the unit (#5201). The checkpoint schema is 3; an older state is refused.
-- `save_state_partial` writes into a new directory: it copies the unit store, replaces the given units in one transaction and writes the core and queue whole. The source directory is only read, and replacing `state/` by rename (5.9) stays the commit point, so a killed save leaves the previous state. It refuses a unit that gained, lost or moved an entry without being listed; a change inside an entry is the caller's responsibility to list (the digests of the affected-patient step). Copying the store is still proportional to its size; it involves no unpickling or compression.
-- The resume calls the partial save (#5192). A caller must keep the name table of the loaded `EngineState` (`shared`, `source`) up to the save.
+Rules:
+- An object that can change is in one row only. A save that finds one in two rows is refused, because loading would make two of it. Home medications and life events are frozen, so they are values and may be anywhere.
+- What to write is found by comparing a digest of each row taken when it was read with one taken after the loop. No caller lists what it changed, and a full save and a partial save are the same code.
+- Persons are read when they are looked up. A resume that begins a month draws that month's events for everyone and so reads them all; any other resume does not depend on the size of the population, apart from the copy of the file and the list of hashes.
+- Every row has a SHA-256, a person also one over their records, and `checkpoint.json` records the digest of these. The records are covered through their person, so checking the digest does not grow with the history.
+- A save writes into a new directory and the source is only read. Replacing `state/` by rename (5.9) stays the commit point.
 
 **Affected patients** (settled in #5192, `simulator/state/affected.py`). A daily run finishes, renders and exports only affected patients. A patient with records is affected when:
-1. anything the state holds about the patient changed in the forward loop: the person, the records, the profiles, the visit day spans or the newborn tracker entry. A SHA-256 of these objects, pickled together, is taken before and after the loop. This is the one place that marks a patient as touched. A new record, a disease merged into a running stay, a companion record's `partOf` rewritten, a value shared with the person (the end of a pregnancy period), a community death and the yearly aging of January are all covered without a list of the steps that make them. An object rebuilt with equal content costs a recompute and nothing else.
+1. anything the state holds about the patient changed in the forward loop: the person, the records, the profiles, the visit day spans or the newborn tracker entry. A SHA-256 of each row is taken when it is read and after the loop. This is the one place that marks a patient as touched. A new record, a disease merged into a running stay, a companion record's `partOf` rewritten, a value shared with the person (the end of a pregnancy period), a community death and the yearly aging of January are all covered without a list of the steps that make them. An object rebuilt with equal content costs a recompute and nothing else.
 2. the patient's **next change date** is on or before the new end date: the earliest end date on which the patient's output would differ without any new or modified record. It is stored per patient in the ledger.
    - The dates are not kept as a list. Each place that hides or changes something because of the end date reports the date itself (`clinosim/next_change.py`, `report(patient_id, when)`): the output view and the HAI cut, the death sync, the immunization and checkup enrichers, the CIF writer's baby anthropometry, the FHIR gates and reconcilers, Coverage status, prescription closure by supply, pharmacy fills and Provenance times. A new date-dependent view reports in the same place it hides.
    - A date that is too early only costs a recompute; a date that is too late leaves the output stale. A value that moves with every end date (a running procedure, a collection held at the end date) reports the next day.
@@ -274,10 +265,7 @@ Both grow with population times history length, so a daily run at 1,000,000 peop
 
 No post-loop pass reads another patient's records (family history is copied into the baby's own record at birth), so there are no links to follow. A pass that starts to read another patient's records must add that link to the affected set.
 
-**Units on demand** (settled in #5201). A default resume reads the core and the queue, and reads a patient's unit when an event of theirs is dispatched, when a pending follow-up in the queue refers to their record or profile, or when they are affected. An event works with its own person's data and with new patients only; `save` refuses entries added to a unit that was not read. Each entry keeps its stored position and the unit store holds the length of each list, so new entries are numbered without the other units. Each unit row also lists the other persons whose objects it refers to.
-- Rule 1 compares a digest of every person, and of each read unit's content as it was read. A unit left in the store cannot have been changed; a changed person marks the patients whose unit refers to them. A full recompute reads every unit and refuses a change to a unit that the loop did not ask for, so the two modes cannot drift apart unnoticed.
-- The state is saved with `save_state_partial` with the units the loop asked for and the new ones. The ledger is copied and only the rows of the recomputed patients are written, so two runs that end in the same rows need not end in the same bytes.
-- What still grows with the history: the population (read, digested and written whole), the event queue and the units its pending follow-ups refer to, the unit index, the copies of the unit store and the ledger, and the hashes of the state files.
+A default resume must not change a record of a patient it did not ask for: a full recompute, which reads every record, refuses such a change, so the two modes cannot drift apart unnoticed.
 
 The equivalence test `tests/integration/simulator/test_affected_recompute.py` is the guard that the affected set is never too small.
 

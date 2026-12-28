@@ -1,10 +1,10 @@
-"""Tests of the partitioned state store: round trip with sharing, queue references and the refusals."""
+"""The state store: round trip with sharing, reading and writing single rows, and the refusals (Issue #5313)."""
 
 from __future__ import annotations
 
-import gzip
 import hashlib
 import sqlite3
+from collections.abc import Callable
 from datetime import date, datetime
 from pathlib import Path
 
@@ -12,21 +12,21 @@ import pytest
 
 from clinosim.modules.population.engine import PopulationRegistry
 from clinosim.simulator._dispatch import _DispatchState
-from clinosim.simulator.phases._forward_loop import EventQueue
-from clinosim.simulator.state.checkpoint import StateError, verify_unit_store
+from clinosim.simulator.phases._forward_loop import EventQueue, QueuedEvent
+from clinosim.simulator.record_collect import collect_record
+from clinosim.simulator.state.checkpoint import STATE_FILE, StateError, verify_store
 from clinosim.simulator.state.store import (
-    CORE_FILE,
-    PATIENT_STORE,
-    QUEUE_FILE,
     EngineState,
+    StateUnits,
     load_state,
+    open_state,
+    save_changes,
     save_state,
-    save_state_partial,
 )
 from clinosim.types.patient import HomeMedication, PatientProfile
-from clinosim.types.population import PersonRecord
+from clinosim.types.population import LifeEvent, PersonRecord
 from tests.factories.records import build_record
-from tests.support.object_graph import assert_same_graph
+from tests.support.object_graph import assert_same_graph, state_graph
 
 
 def _person(pid: str) -> PersonRecord:
@@ -44,13 +44,13 @@ def _state() -> EngineState:
         profile.visit_ledger = persons[pid].visit_ledger
         profiles[(pid, 2025)] = profile
     profiles[("P1", None)] = profiles[("P1", 2025)]
-    r1 = build_record(patient=profiles[("P1", 2025)])
-    r2 = build_record(patient=profiles[("P1", 2025)])
-    r3 = build_record(patient=profiles[("P2", 2025)])
+    records: list = []
+    for pid in ("P1", "P2", "P1"):
+        collect_record(records, build_record(patient=profiles[(pid, 2025)]))
     queue = EventQueue()
     when = datetime(2026, 1, 5, 9)
-    queue.push(when, "post_discharge", (r2, when))
-    queue.push(when, "life", {"person": persons["P2"]})
+    queue.push(when, "post_discharge", (records[2], when))
+    queue.push(datetime(2026, 1, 7), "life", LifeEvent("P2", "trauma", date(2026, 1, 7)))
     heap, seq = queue.snapshot()
     return EngineState(
         population=population,
@@ -62,7 +62,7 @@ def _state() -> EngineState:
         known_persons={"P1", "P2"},
         n_life_events=4,
         n_hospital_events=2,
-        patient_records=[r1, r2, r3],
+        patient_records=records,
         patient_cache=profiles,
         visit_day_spans={("P1", date(2025, 3, 1)): [(datetime(2025, 3, 1, 9), datetime(2025, 3, 1, 10))]},
         perinatal_emitted={"P2": {"a"}, "P1": {"b", "c"}},
@@ -74,7 +74,7 @@ def test_round_trip_preserves_graph(tmp_path: Path) -> None:
     state = _state()
     save_state(state, tmp_path / "s")
     loaded = load_state(tmp_path / "s")
-    assert_same_graph(vars(state), vars(loaded))
+    assert_same_graph(state_graph(state), state_graph(loaded))
 
 
 def test_queue_record_payload_is_the_loaded_record(tmp_path: Path) -> None:
@@ -83,53 +83,7 @@ def test_queue_record_payload_is_the_loaded_record(tmp_path: Path) -> None:
     save_state(state, tmp_path / "s")
     loaded = load_state(tmp_path / "s")
     payloads = [e[-1].payload for e in loaded.queue_heap if e[-1].kind == "post_discharge"]
-    assert payloads[0][0] is loaded.patient_records[1]
-    life = [e[-1].payload for e in loaded.queue_heap if e[-1].kind == "life"][0]
-    assert life["person"] is loaded.population.persons["P2"]
-
-
-def test_cross_patient_reference_is_refused(tmp_path: Path) -> None:
-    """A profile holding another patient's record cannot be saved."""
-    state = _state()
-    state.patient_cache[("P1", 2025)].stray = state.patient_records[2]  # type: ignore[attr-defined]
-    with pytest.raises(StateError, match=r"P1.*P2"):
-        save_state(state, tmp_path / "s")
-
-
-def test_core_reaching_a_record_is_refused(tmp_path: Path) -> None:
-    """A record on a person would put it in the core, which must hold none."""
-    state = _state()
-    state.population.persons["P1"].stray = state.patient_records[0]  # type: ignore[attr-defined]
-    with pytest.raises(StateError, match="P1"):
-        save_state(state, tmp_path / "s")
-
-
-def test_unit_without_records_round_trips(tmp_path: Path) -> None:
-    """A patient with only day spans and a tracker entry is saved and loaded."""
-    state = _state()
-    state.visit_day_spans[("P9", date(2025, 4, 1))] = []
-    state.perinatal_emitted["P9"] = {"z"}
-    save_state(state, tmp_path / "s")
-    loaded = load_state(tmp_path / "s")
-    assert_same_graph(vars(state), vars(loaded))
-
-
-def test_classes_collected(tmp_path: Path) -> None:
-    """The result lists the record and profile classes."""
-    result = save_state(_state(), tmp_path / "s")
-    assert "clinosim.types.output:CIFPatientRecord" in result.classes
-    assert "clinosim.types.patient:PatientProfile" in result.classes
-    assert result.classes == sorted(result.classes)
-    assert set(result.files) == {CORE_FILE, QUEUE_FILE}  # the unit store has a digest of its own
-    assert result.units_digest
-
-
-def test_save_is_deterministic(tmp_path: Path) -> None:
-    """Saving the same state twice gives the same file hashes."""
-    state = _state()
-    a = save_state(state, tmp_path / "a")
-    b = save_state(state, tmp_path / "b")
-    assert a.files == b.files
+    assert payloads[0][0] is loaded.patient_records[2]
 
 
 def test_directory_must_be_empty(tmp_path: Path) -> None:
@@ -137,14 +91,6 @@ def test_directory_must_be_empty(tmp_path: Path) -> None:
     (tmp_path / "x").write_text("x")
     with pytest.raises(StateError):
         save_state(_state(), tmp_path)
-
-
-def test_one_unit_per_patient(tmp_path: Path) -> None:
-    """The store holds one gzip row per patient id."""
-    save_state(_state(), tmp_path / "s")
-    rows = sqlite3.connect(tmp_path / "s" / PATIENT_STORE).execute("SELECT patient_id, data FROM units").fetchall()
-    assert sorted(r[0] for r in rows) == ["P1", "P2"]
-    assert gzip.decompress(rows[0][1])
 
 
 def test_corrupt_queue_sequence_is_refused(tmp_path: Path) -> None:
@@ -165,37 +111,6 @@ def test_rng_proxy_survives_pickling() -> None:
     rng = default_rng(7)
     copy = pickle.loads(pickle.dumps(rng))
     assert copy.random() == rng.random()
-
-
-def test_queued_person_inner_object_is_the_loaded_one(tmp_path: Path) -> None:
-    """A queued payload holding an object inside a person loads as that person's own object, not a copy."""
-    state = _state()
-    person = state.population.persons["P2"]
-    person.chronic_onset = {"I10": date(2020, 1, 1)}
-    person.state_periods = [{"kind": "x"}]  # type: ignore[attr-defined]
-    when = datetime(2026, 2, 1, 9)
-    queue = EventQueue()
-    queue.push(when, "life", {"onset": person.chronic_onset, "period": person.state_periods[0]})  # type: ignore[attr-defined]
-    state.queue_heap, state.queue_next_seq = queue.snapshot()
-    save_state(state, tmp_path / "s")
-    loaded = load_state(tmp_path / "s")
-    new = loaded.population.persons["P2"]
-    payload = loaded.queue_heap[0][-1].payload
-    assert payload["onset"] is new.chronic_onset
-    assert payload["period"] is new.state_periods[0]  # type: ignore[attr-defined]
-    assert_same_graph(vars(state), vars(loaded))
-
-
-def test_unit_reaching_another_persons_inner_object_loads_as_that_object(tmp_path: Path) -> None:
-    """A profile of B holding an object inside person A loads as A's own object (a newborn sharing the mother's)."""
-    state = _state()
-    mother = state.population.persons["P1"]
-    mother.chronic_onset = {"I10": date(2020, 1, 1)}
-    state.patient_cache[("P2", 2025)].chronic_onset = mother.chronic_onset
-    save_state(state, tmp_path / "s")
-    loaded = load_state(tmp_path / "s")
-    assert loaded.patient_cache[("P2", 2025)].chronic_onset is loaded.population.persons["P1"].chronic_onset
-    assert_same_graph(vars(state), vars(loaded))
 
 
 def test_profile_sharing_an_object_with_its_own_person(tmp_path: Path) -> None:
@@ -221,225 +136,233 @@ def test_queue_refuses_a_record_not_in_the_state(tmp_path: Path) -> None:
         save_state(state, tmp_path / "s")
 
 
-def test_queued_newborn_style_profile_is_the_loaded_record_patient(tmp_path: Path) -> None:
-    """A queued profile that exists only as a record's patient loads as that loaded record's patient."""
+def _rows(directory: Path, table: str) -> dict[str, str]:
+    """The hash of every person, record or queue row, by its id."""
+    key = {"persons": "person_id", "records": "seq", "queue": "day || '#' || seq"}[table]
+    with sqlite3.connect(directory / STATE_FILE) as db:
+        return dict(db.execute(f"SELECT {key}, sha256 FROM {table}").fetchall())
+
+
+def _continue(
+    source: Path, target: Path, change: Callable[[StateUnits], None], through: date | None = None
+) -> set[str]:
+    """Open ``source``, let ``change`` work on it, save what changed into ``target``; returns the changed patients."""
+    units = open_state(source, through=through)
+    change(units)
+    changes = units.changes()
+    units.state.known_persons = set(units.state.population.persons)
+    result = save_changes(units.state, units, changes, target)
+    verify_store(target / STATE_FILE, result.digest)
+    return changes.patients
+
+
+def test_a_row_per_person_and_record(tmp_path: Path) -> None:
+    result = save_state(_state(), tmp_path / "s")
+    assert list(_rows(tmp_path / "s", "persons")) == ["P1", "P2"]
+    assert list(_rows(tmp_path / "s", "records")) == [0, 1, 2]
+    assert [day[:10] for day in _rows(tmp_path / "s", "queue")] == ["2026-01-05", "2026-01-07"]
+    assert "clinosim.types.output:CIFPatientRecord" in result.classes
+    assert "clinosim.types.patient:PatientProfile" in result.classes
+    assert result.classes == sorted(result.classes)
+    assert result.digest == save_state(_state(), tmp_path / "again").digest
+
+
+def test_a_saved_record_leaves_the_state_as_it_was(tmp_path: Path) -> None:
+    """The visit ledger is taken out of a record only while it is written."""
     state = _state()
-    newborn = PatientProfile(patient_id="P5", age=0, sex="M")
-    record = build_record(patient=newborn)
-    state.patient_records.append(record)
-    when = datetime(2026, 2, 1, 9)
-    queue = EventQueue()
-    queue.push(when, "life", {"profile": newborn})
-    state.queue_heap, state.queue_next_seq = queue.snapshot()
     save_state(state, tmp_path / "s")
-    loaded = load_state(tmp_path / "s")
-    assert loaded.queue_heap[0][-1].payload["profile"] is loaded.patient_records[3].patient
-    assert_same_graph(vars(state), vars(loaded))
+    ledger = state.population.persons["P1"].visit_ledger
+    assert state.patient_records[0].patient.visit_ledger is ledger
 
 
-def _shared_state() -> EngineState:
-    """``_state`` with P1's profile sharing containers and elements with its person, as activation leaves them."""
-    state = _state()
-    person = state.population.persons["P1"]
-    profile = state.patient_cache[("P1", 2025)]
-    person.current_medications = [HomeMedication(drug_name="a"), HomeMedication(drug_name="b")]
-    person.allergies = [HomeMedication(drug_name="allergy")]  # type: ignore[list-item]
-    person.held_medications = [HomeMedication(drug_name="held")]  # type: ignore[list-item]
-    person.state_periods = [HomeMedication(drug_name="period")]  # type: ignore[list-item]
-    person.chronic_onset = {"I10": date(2020, 1, 1)}
-    person.longitudinal_history = [HomeMedication(drug_name="year")]  # type: ignore[list-item]
-    person.identity = HomeMedication(drug_name="identity")  # type: ignore[assignment]
-    person.visit_ledger.medication_timeline = [(date(2025, 1, 1), (person.current_medications[1],))]
-    profile.current_medications = list(person.current_medications)
-    profile.allergies = list(person.allergies)
-    profile.held_medications = list(person.held_medications)
-    profile.state_periods = list(person.state_periods)
-    profile.chronic_onset = person.chronic_onset
-    profile.longitudinal_history = person.longitudinal_history
-    profile.identity = person.identity
-    return state
+def test_opening_reads_only_what_is_asked_for(tmp_path: Path) -> None:
+    save_state(_state(), tmp_path / "s")
+    units = open_state(tmp_path / "s", through=date(2026, 1, 4))
+    persons = units.state.population.persons
+    assert (list(persons), len(persons), "P2" in persons) == (["P1", "P2"], 2, True)
+    assert units.state.patient_records == [] and units.state.queue_heap == [] and dict(persons.held()) == {}
+
+    assert persons.get("P9") is None
+    assert persons["P2"].person_id == "P2"
+    assert list(units.state.patient_cache) == [("P2", 2025)] and units.state.patient_records == []
+    units.request("P2")
+    assert [r.patient.patient_id for r in units.state.patient_records] == ["P2"]
+    assert units.state.patient_records[0].patient.visit_ledger is persons["P2"].visit_ledger
+    assert [p.person_id for p in persons.values()] == ["P1", "P2"]
+    assert dict(persons)["P1"] is persons["P1"]
 
 
-def _blobs(directory: Path) -> dict[str, bytes]:
-    """The stored unit of every patient."""
-    with sqlite3.connect(directory / PATIENT_STORE) as db:
-        return dict(db.execute("SELECT patient_id, data FROM units").fetchall())
+def test_a_queued_follow_up_brings_the_records_of_its_patient(tmp_path: Path) -> None:
+    save_state(_state(), tmp_path / "s")
+    units = open_state(tmp_path / "s", through=date(2026, 1, 5))
+    (entry,) = units.state.queue_heap
+    assert entry[-1].payload[0] is units.state.patient_records[1]
+    assert units.loaded == {"P1"}
 
 
-def test_core_saved_after_lists_grow_keeps_identity_for_untouched_units(tmp_path: Path) -> None:
-    """A unit that is not rewritten still resolves to the same objects after the person's lists changed."""
-    save_state(_shared_state(), tmp_path / "a")
-    state = load_state(tmp_path / "a")
-    person = state.population.persons["P1"]
-    person.current_medications.insert(0, HomeMedication(drug_name="new"))
-    person.allergies.insert(0, HomeMedication(drug_name="new allergy"))
-    person.held_medications.insert(0, HomeMedication(drug_name="new held"))
-    person.state_periods.insert(0, HomeMedication(drug_name="new period"))
-    person.longitudinal_history.append(HomeMedication(drug_name="next year"))
-    person.chronic_onset["E11"] = date(2026, 1, 1)
-    person.visit_ledger.medication_timeline.insert(0, (date(2024, 1, 1), ()))
+def test_nothing_changed_writes_no_person_and_no_record(tmp_path: Path) -> None:
+    save_state(_state(), tmp_path / "a")
 
-    save_state_partial(state, tmp_path / "a", tmp_path / "b", [])
-    assert _blobs(tmp_path / "a") == _blobs(tmp_path / "b")
-    loaded = load_state(tmp_path / "b")
+    def look(units: StateUnits) -> None:
+        units.request("P1")
+        list(units.state.population.persons.values())
 
-    person = loaded.population.persons["P1"]
-    profile = loaded.patient_cache[("P1", 2025)]
-    assert profile.visit_ledger is person.visit_ledger
-    assert profile.identity is person.identity
-    assert profile.chronic_onset is person.chronic_onset
-    assert profile.longitudinal_history is person.longitudinal_history
-    assert [m is n for m, n in zip(profile.current_medications, person.current_medications[1:], strict=True)] == [
-        True,
-        True,
-    ]
-    assert profile.allergies[0] is person.allergies[1]
-    assert profile.held_medications[0] is person.held_medications[1]
-    assert profile.state_periods[0] is person.state_periods[1]
-    assert person.visit_ledger.medication_timeline[1][1][0] is profile.current_medications[1]
-    assert_same_graph(vars(state), vars(loaded))
+    assert _continue(tmp_path / "a", tmp_path / "b", look, date(2026, 1, 1)) == set()
+    for table in ("persons", "records", "queue"):
+        assert _rows(tmp_path / "a", table) == _rows(tmp_path / "b", table)
 
 
-def test_object_dropped_from_the_person_stays_one_object(tmp_path: Path) -> None:
-    """A list the person replaced is still the unit's list, shared by every unit that held it."""
-    state = _shared_state()
-    history = state.population.persons["P1"].longitudinal_history
-    state.patient_cache[("P2", 2025)].longitudinal_history = history
-    save_state(state, tmp_path / "a")
-    state = load_state(tmp_path / "a")
-    state.population.persons["P1"].longitudinal_history = []
+@pytest.mark.parametrize(
+    ("change", "patients", "persons", "records"),
+    [
+        (lambda s: s.population.persons["P2"].chronic_conditions.append("I10"), {"P2"}, {"P2"}, set()),
+        (lambda s: s.visit_day_spans[("P1", date(2025, 3, 1))].append((1, 2)), {"P1"}, {"P1"}, set()),
+        (
+            lambda s: s.patient_cache[("P1", 2025)].current_medications.append(HomeMedication("x")),
+            {"P1"},
+            {"P1"},
+            set(),
+        ),
+        (lambda s: s.patient_records[0].complications_occurred.append({"name": "x"}), {"P1"}, set(), {0}),
+    ],
+)
+def test_only_the_changed_rows_are_written(
+    tmp_path: Path, change: Callable, patients: set, persons: set, records: set
+) -> None:
+    """Each part of the state, changed alone, marks its patient and rewrites its own row."""
+    a, b = tmp_path / "a", tmp_path / "b"
+    save_state(_state(), a)
+    states = []
 
-    save_state_partial(state, tmp_path / "a", tmp_path / "b", [])
-    loaded = load_state(tmp_path / "b")
-    one = loaded.patient_cache[("P1", 2025)].longitudinal_history
-    assert one is loaded.patient_cache[("P2", 2025)].longitudinal_history
-    assert one[0].drug_name == "year"
-    assert_same_graph(vars(state), vars(loaded))
+    def work(units: StateUnits) -> None:
+        for pid in ("P1", "P2"):
+            units.request(pid)
+        units.order()
+        change(units.state)
+        states.append(units.state)
 
-    save_state(loaded, tmp_path / "c")  # a full save of the loaded state still names the detached list
-    again = load_state(tmp_path / "c")
-    assert_same_graph(vars(loaded), vars(again))
-    one = again.patient_cache[("P1", 2025)].longitudinal_history
-    assert one is again.patient_cache[("P2", 2025)].longitudinal_history
+    assert _continue(a, b, work) == patients
+    for table, changed in (("persons", persons), ("records", records)):
+        old, new = _rows(a, table), _rows(b, table)
+        assert {key for key in new if new[key] != old[key]} == changed
+    assert_same_graph(state_graph(states[0]), state_graph(load_state(b)))
 
 
-@pytest.mark.parametrize("where", ["another unit", "the core", "the queue"])
-def test_shared_object_without_a_name_is_refused(tmp_path: Path, where: str) -> None:
-    """An object two files reach, with no stable name, fails the save instead of being copied."""
+def test_new_persons_records_and_events_are_added(tmp_path: Path) -> None:
+    a, b = tmp_path / "a", tmp_path / "b"
+    save_state(_state(), a)
+
+    def work(units: StateUnits) -> None:
+        state = units.state
+        state.population.persons["P9"] = _person("P9")
+        collect_record(state.patient_records, build_record(patient=PatientProfile(patient_id="P9", age=0, sex="F")))
+        units.request("P2")
+        collect_record(state.patient_records, build_record(patient=state.patient_cache[("P2", 2025)]))
+        entry = (date(2026, 1, 7), 0, datetime(2026, 1, 7), state.queue_next_seq)
+        state.queue_heap.append((*entry, QueuedEvent(entry[2], "life", LifeEvent("P9", "trauma", entry[0]))))
+        state.queue_next_seq += 1
+
+    assert _continue(a, b, work, date(2026, 1, 1)) == {"P9", "P2"}
+    loaded = load_state(b)
+    assert list(loaded.population.persons) == ["P1", "P2", "P9"]
+    assert [r.patient.patient_id for r in loaded.patient_records] == ["P1", "P2", "P1", "P9", "P2"]
+    assert [e[-1].payload.person_id for e in loaded.queue_heap if e[-1].kind == "life"] == ["P2", "P9"]
+    assert _rows(b, "queue").keys() > _rows(a, "queue").keys()  # the day kept its row and got a second one
+
+
+def test_events_read_and_done_are_gone(tmp_path: Path) -> None:
+    save_state(_state(), tmp_path / "a")
+    _continue(tmp_path / "a", tmp_path / "b", lambda units: units.state.queue_heap.clear(), date(2026, 1, 5))
+    assert [day[:10] for day in _rows(tmp_path / "b", "queue")] == ["2026-01-07"]
+
+
+def test_a_record_changed_without_being_asked_for_is_refused(tmp_path: Path) -> None:
+    save_state(_state(), tmp_path / "s")
+    units = open_state(tmp_path / "s")
+    units.load_all()
+    units.requested = {"P1"}
+    units.state.patient_records[1].complications_occurred.append({"name": "x"})
+    with pytest.raises(StateError, match="patient P2 without reading"):
+        units.changes()
+
+
+@pytest.mark.parametrize("where", ["another person", "a record", "the core", "the queue"])
+def test_an_object_in_two_rows_is_refused(tmp_path: Path, where: str) -> None:
+    """Loading would make two of it."""
     state = _state()
     shared: list[str] = ["x"]
     state.patient_cache[("P1", 2025)].new_field = shared  # type: ignore[attr-defined]
-    if where == "another unit":
-        state.patient_cache[("P2", 2025)].new_field = shared  # type: ignore[attr-defined]
+    if where == "another person":
+        state.population.persons["P2"].new_field = shared  # type: ignore[attr-defined]
+    elif where == "a record":
+        state.patient_records[1].new_field = shared  # type: ignore[attr-defined]
     elif where == "the core":
         state.hospital_state["new_field"] = shared
     else:
-        queue = EventQueue()
-        queue.push(datetime(2026, 1, 5, 9), "life", {"new_field": shared})
-        state.queue_heap, state.queue_next_seq = queue.snapshot()
-    with pytest.raises(StateError, match="no stable name"):
+        event = QueuedEvent(datetime(2026, 1, 6), "life", shared)
+        state.queue_heap.append((date(2026, 1, 6), 0, event.when, 9, event))
+        state.queue_next_seq = 10
+    with pytest.raises(StateError, match="make two of"):
         save_state(state, tmp_path / "s")
 
 
-def test_shared_immutable_values_are_allowed(tmp_path: Path) -> None:
-    """Strings, dates and tuples may be written twice."""
+def test_values_may_be_in_several_rows(tmp_path: Path) -> None:
+    """A tuple, a home medication and the event that a stay and the visit before it both name."""
     state = _state()
-    shared = ("a", date(2025, 1, 1))
-    state.patient_cache[("P1", 2025)].new_field = shared  # type: ignore[attr-defined]
-    state.patient_cache[("P2", 2025)].new_field = shared  # type: ignore[attr-defined]
+    med = HomeMedication(drug_name="Amlodipine")
+    for pid in ("P1", "P2"):
+        state.population.persons[pid].current_medications = [med]
+        state.patient_cache[(pid, 2025)].new_field = ("a", med)  # type: ignore[attr-defined]
     save_state(state, tmp_path / "s")
+    assert load_state(tmp_path / "s").population.persons["P2"].current_medications == [med]
 
 
-def test_queue_refers_to_records_by_record_key(tmp_path: Path) -> None:
-    """Records of one patient that share an encounter id are still told apart."""
+def test_data_of_someone_outside_the_population_is_refused(tmp_path: Path) -> None:
     state = _state()
-    assert state.patient_records[0].encounters == state.patient_records[1].encounters  # no id tells them apart
-    save_state(state, tmp_path / "s")
-    loaded = load_state(tmp_path / "s")
-    payload = [e[-1].payload for e in loaded.queue_heap if e[-1].kind == "post_discharge"][0]
-    assert payload[0] is loaded.patient_records[1]
-
-
-def test_partial_save_rewrites_only_the_given_units(tmp_path: Path) -> None:
-    """The listed unit takes the change, the others keep their bytes."""
-    save_state(_shared_state(), tmp_path / "a")
-    state = load_state(tmp_path / "a")
-    record = build_record(patient=state.patient_cache[("P2", 2025)])
-    state.patient_records.append(record)
-    result = save_state_partial(state, tmp_path / "a", tmp_path / "b", ["P2"])
-    before, after = _blobs(tmp_path / "a"), _blobs(tmp_path / "b")
-    assert after["P1"] == before["P1"] and after["P2"] != before["P2"]
-    assert_same_graph(vars(state), vars(load_state(tmp_path / "b")))
-    assert result.units_digest != save_state(load_state(tmp_path / "a"), tmp_path / "c").units_digest
-    assert "clinosim.types.patient:PatientProfile" in result.classes
-
-
-def test_partial_save_adds_a_new_patient(tmp_path: Path) -> None:
-    """A patient with no unit yet is written when listed."""
-    save_state(_state(), tmp_path / "a")
-    state = load_state(tmp_path / "a")
     state.visit_day_spans[("P9", date(2025, 4, 1))] = []
-    save_state_partial(state, tmp_path / "a", tmp_path / "b", ["P9"])
-    assert sorted(_blobs(tmp_path / "b")) == ["P1", "P2", "P9"]
-    assert_same_graph(vars(state), vars(load_state(tmp_path / "b")))
+    with pytest.raises(StateError, match="P9"):
+        save_state(state, tmp_path / "s")
 
 
-def test_partial_save_refuses_a_changed_unit_that_is_not_listed(tmp_path: Path) -> None:
-    """A new record of a patient that is not listed would be lost."""
-    save_state(_state(), tmp_path / "a")
-    state = load_state(tmp_path / "a")
-    state.patient_records.append(build_record(patient=state.patient_cache[("P2", 2025)]))
-    with pytest.raises(StateError, match="P2"):
-        save_state_partial(state, tmp_path / "a", tmp_path / "b", ["P1"])
-
-
-def test_partial_save_refuses_a_state_from_elsewhere(tmp_path: Path) -> None:
-    """The unchanged units can only be kept for a state loaded from (or saved to) the source."""
-    save_state(_state(), tmp_path / "a")
-    with pytest.raises(StateError, match="was not loaded from"):
-        save_state_partial(_state(), tmp_path / "a", tmp_path / "b", ["P1"])
-
-
-def test_killed_partial_save_leaves_the_previous_state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A save that dies between two units changes nothing in the source."""
+def test_a_killed_save_leaves_the_previous_state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     import clinosim.simulator.state.store as store
 
-    save_state(_shared_state(), tmp_path / "a")
-    files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (tmp_path / "a").iterdir()}
-    state = load_state(tmp_path / "a")
-    real, calls = store._dumps, []
+    source = tmp_path / "a"
+    save_state(_state(), source)
+    before = hashlib.sha256((source / STATE_FILE).read_bytes()).hexdigest()
+    real = store._Rows.dump
 
-    def killed(*args: object, **kwargs: object) -> object:
-        """Die on the second unit."""
-        calls.append(1)
-        if len(calls) == 2:
+    def killed(rows: object, row: str, obj: object) -> object:
+        if row == "the core":
             raise KeyboardInterrupt
-        return real(*args, **kwargs)  # type: ignore[arg-type]
+        return real(rows, row, obj)  # type: ignore[arg-type]
 
-    monkeypatch.setattr(store, "_dumps", killed)
+    monkeypatch.setattr(store._Rows, "dump", killed)
     with pytest.raises(KeyboardInterrupt):
-        save_state_partial(state, tmp_path / "a", tmp_path / "b", ["P1", "P2"])
-    monkeypatch.undo()
-    assert {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (tmp_path / "a").iterdir()} == files
-    load_state(tmp_path / "a")
+        _continue(source, tmp_path / "b", lambda units: units.request("P1"))
+    assert hashlib.sha256((source / STATE_FILE).read_bytes()).hexdigest() == before
 
 
-def test_damaged_unit_is_refused_by_name(tmp_path: Path) -> None:
-    """Each unit has its own hash."""
+@pytest.mark.parametrize(
+    ("damage", "names"),
+    [
+        ("UPDATE persons SET data = X'00' WHERE person_id = 'P2'", "person P2"),
+        ("UPDATE records SET data = X'00' WHERE seq = 1", "record 1 of patient P2"),
+        ("UPDATE queue SET data = X'00'", "queue row 1"),
+        ("UPDATE core SET data = X'00'", "the core"),
+        ("DELETE FROM records WHERE seq = 1", "records of patient P2"),
+        ("UPDATE records SET person_id = 'P1' WHERE seq = 1", "records of patient P1"),
+        ("DELETE FROM persons WHERE person_id = 'P2'", "saved digest"),
+        ("UPDATE persons SET sha256 = 'x' WHERE person_id = 'P2'", "saved digest"),
+    ],
+)
+def test_a_damaged_missing_or_moved_row_is_refused(tmp_path: Path, damage: str, names: str) -> None:
     result = save_state(_state(), tmp_path / "s")
-    verify_unit_store(tmp_path / "s" / PATIENT_STORE, result.units_digest)
-    with sqlite3.connect(tmp_path / "s" / PATIENT_STORE) as db:
-        db.execute("UPDATE units SET data = X'00' WHERE patient_id = 'P2'")
-    with pytest.raises(StateError, match="patient P2"):
-        verify_unit_store(tmp_path / "s" / PATIENT_STORE, result.units_digest)
-    with pytest.raises(StateError, match="patient P2"):
-        load_state(tmp_path / "s")
-
-
-def test_missing_unit_is_refused(tmp_path: Path) -> None:
-    """The digest covers the set of units."""
-    result = save_state(_state(), tmp_path / "s")
-    with sqlite3.connect(tmp_path / "s" / PATIENT_STORE) as db:
-        db.execute("DELETE FROM units WHERE patient_id = 'P2'")
-    with pytest.raises(StateError, match="unit index"):
-        verify_unit_store(tmp_path / "s" / PATIENT_STORE, result.units_digest)
+    verify_store(tmp_path / "s" / STATE_FILE, result.digest)
+    with sqlite3.connect(tmp_path / "s" / STATE_FILE) as db:
+        db.execute(damage)
+    with pytest.raises(StateError, match=names):
+        verify_store(tmp_path / "s" / STATE_FILE, result.digest)
+    if "digest" not in names:  # the digest does not read the rows; loading them does
+        with pytest.raises(StateError, match=names):
+            load_state(tmp_path / "s")

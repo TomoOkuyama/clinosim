@@ -10,8 +10,9 @@ import pytest
 from clinosim.modules.output.cif_writer import write_cif
 from clinosim.simulator.engine import finish_run, simulate_forward
 from clinosim.simulator.state.engine_state import restore_forward_result, save_engine_state
+from clinosim.simulator.state.store import capture_state
 from clinosim.types.config import SimulatorConfig
-from tests.support.object_graph import assert_same_graph
+from tests.support.object_graph import assert_same_graph, state_graph
 
 COUNTRIES = ["US", "JP"]
 
@@ -57,15 +58,6 @@ def test_restored_context_is_same_graph(country: str, tmp_path: Path) -> None:
     save_engine_state(forward, tmp_path / "state", formats=["fhir-r4"])
     restored = restore_forward_result(tmp_path / "state")
     names = [
-        "population",
-        "patient_records",
-        "patient_cache",
-        "visit_day_spans",
-        "hospital_state",
-        "dispatch_state",
-        "known_persons",
-        "n_life_events",
-        "n_hospital_events",
         "roster",
         "protocols",
         "demo",
@@ -73,10 +65,8 @@ def test_restored_context_is_same_graph(country: str, tmp_path: Path) -> None:
         "hospital_ops",
         "followup_data",
     ]
-    original = {n: getattr(forward.ctx, n) for n in names}
-    loaded = {n: getattr(restored.ctx, n) for n in names}
-    original["queue"] = forward.ctx.queue.snapshot()
-    loaded["queue"] = restored.ctx.queue.snapshot()
-    original["ed"] = forward.ctx.ed_sampler.state()
-    loaded["ed"] = restored.ctx.ed_sampler.state()
+    original, loaded = (
+        {**state_graph(capture_state(ctx)), **{n: getattr(ctx, n) for n in names}}
+        for ctx in (forward.ctx, restored.ctx)
+    )
     assert_same_graph(original, loaded)

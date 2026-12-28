@@ -22,11 +22,10 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-from clinosim.simulator.state.checkpoint import CHECKPOINT_FILE, StateError
+from clinosim.simulator.state.checkpoint import CHECKPOINT_FILE, STATE_FILE, StateError
 from clinosim.simulator.state.ledger import LEDGER_FILE
-from clinosim.simulator.state.store import CORE_FILE, PATIENT_STORE, QUEUE_FILE
 
-STATE_FILES = (CHECKPOINT_FILE, CORE_FILE, QUEUE_FILE, PATIENT_STORE, LEDGER_FILE)
+STATE_FILES = (CHECKPOINT_FILE, STATE_FILE, LEDGER_FILE)
 
 
 @dataclass(frozen=True)

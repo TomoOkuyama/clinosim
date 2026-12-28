@@ -182,7 +182,7 @@ class TestAssignIdentitiesPass:
     def _registry(self) -> PopulationRegistry:
         reg = PopulationRegistry()
         members = [_person("P1", "HH1", 50), _person("P2", "HH1", 47, "F")]
-        reg.households = [Household(household_id="HH1", members=members)]
+        reg.households = [Household(household_id="HH1", member_ids=[m.person_id for m in members])]
         reg.persons = {m.person_id: m for m in members}
         return reg
 

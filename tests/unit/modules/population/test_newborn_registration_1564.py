@@ -44,7 +44,7 @@ def _mother(hh_id: str = "HH-1") -> PersonRecord:
 
 
 def _registry_with_mother(mother: PersonRecord) -> PopulationRegistry:
-    hh = Household(household_id=mother.household_id, members=[mother])
+    hh = Household(household_id=mother.household_id, member_ids=[mother.person_id])
     reg = PopulationRegistry(
         households=[hh],
         persons={mother.person_id: mother},
@@ -103,8 +103,7 @@ def test_register_newborn_joins_mother_household() -> None:
     assert record.household_id == mother.household_id
     # Mother + newborn now in the household
     hh = reg.households[0]
-    assert mother in hh.members
-    assert record in hh.members
+    assert reg.members_of(hh) == [mother, record]
 
 
 def test_register_newborn_is_idempotent() -> None:
@@ -118,7 +117,7 @@ def test_register_newborn_is_idempotent() -> None:
     assert first is second
     # Household still has exactly one entry for the newborn.
     hh = reg.households[0]
-    assert sum(1 for m in hh.members if m.person_id == newborn.patient_id) == 1
+    assert hh.member_ids.count(newborn.patient_id) == 1
 
 
 def test_register_newborn_not_in_initial_person_ids() -> None:
@@ -244,7 +243,7 @@ def test_newborn_affected_when_both_parents_cf_carriers() -> None:
         )
         father.race = "white"
         father.carrier_status = {"E84": "carrier", "D57.1": "normal"}
-        hh = Household(household_id=mother.household_id, members=[mother, father])
+        hh = Household(household_id=mother.household_id, member_ids=[mother.person_id, father.person_id])
         reg = PopulationRegistry(
             households=[hh],
             persons={mother.person_id: mother, father.person_id: father},
@@ -385,7 +384,7 @@ def test_newborn_atopic_predisposition_two_atopic_parents() -> None:
             clinical_status="active",
         )
     ]
-    hh = Household(household_id=mother.household_id, members=[mother, father])
+    hh = Household(household_id=mother.household_id, member_ids=[mother.person_id, father.person_id])
     reg = PopulationRegistry(households=[hh], persons={mother.person_id: mother, father.person_id: father})
     reg.initial_person_ids = set(reg.persons.keys())
     newborn = _newborn_profile(mother)
@@ -419,7 +418,7 @@ def test_newborn_atopic_predisposition_father_only_atopic() -> None:
             clinical_status="active",
         )
     ]
-    hh = Household(household_id=mother.household_id, members=[mother, father])
+    hh = Household(household_id=mother.household_id, member_ids=[mother.person_id, father.person_id])
     reg = PopulationRegistry(households=[hh], persons={mother.person_id: mother, father.person_id: father})
     reg.initial_person_ids = set(reg.persons.keys())
     newborn = _newborn_profile(mother)
@@ -457,7 +456,10 @@ def test_find_household_father_prefers_closest_in_age_male_adult() -> None:
         sex="M",
         date_of_birth=date(1976, 1, 1),
     )
-    hh = Household(household_id=mother.household_id, members=[mother, teen_son, partner, uncle])
+    hh = Household(
+        household_id=mother.household_id,
+        member_ids=[mother.person_id, teen_son.person_id, partner.person_id, uncle.person_id],
+    )
     reg = PopulationRegistry(
         households=[hh],
         persons={p.person_id: p for p in [mother, teen_son, partner, uncle]},

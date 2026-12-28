@@ -50,7 +50,7 @@ def _mother() -> PersonRecord:
 
 def _registry() -> PopulationRegistry:
     mother = _mother()
-    hh = Household(household_id=mother.household_id, members=[mother])
+    hh = Household(household_id=mother.household_id, member_ids=[mother.person_id])
     reg = PopulationRegistry(
         households=[hh],
         persons={mother.person_id: mother},

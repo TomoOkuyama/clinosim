@@ -34,7 +34,7 @@ def _make(**over: object) -> Checkpoint:
         terminology={"x": "y"},
         files={},
         classes=[],
-        units_digest="",
+        store_digest="",
         class_fingerprint=cp.class_fingerprint([]),
     )
     base.update(over)

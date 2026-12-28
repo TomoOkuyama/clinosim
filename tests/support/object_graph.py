@@ -146,6 +146,10 @@ def assert_same_graph(original: Mapping[str, Any], loaded: Mapping[str, Any]) ->
             if a != b:
                 raise AssertionError(f"{path}: {a!r} != {b!r}")
             continue
+        # Neither has sharing an object of a frozen dataclass (a home medication): only what it holds is compared.
+        if dataclasses.is_dataclass(a) and type(a).__dataclass_params__.frozen:  # type: ignore[attr-defined]
+            stack.extend(reversed(_children(path, a, b)))
+            continue
         ida, idb = id(a), id(b)
         if ida in forward:
             if forward[ida][0] != idb:
@@ -161,3 +165,23 @@ def assert_same_graph(original: Mapping[str, Any], loaded: Mapping[str, Any]) ->
         backward[idb] = (ida, path)
         keep.extend((a, b))
         stack.extend(reversed(_children(path, a, b)))
+
+
+def state_graph(state: Any) -> dict[str, Any]:
+    """An ``EngineState`` as a root mapping for :func:`assert_same_graph`.
+
+    The order of the profiles, the visit times and the newborn screenings means nothing (they are looked up by key),
+    nor does the order of the queue's list beyond that of its events, so these are sorted; the order of the persons
+    and of the records is kept.
+    """
+
+    def by_key(mapping: dict) -> dict:
+        return dict(sorted(mapping.items(), key=lambda item: str(item[0])))
+
+    fields = {f.name: getattr(state, f.name) for f in dataclasses.fields(state)}
+    population = vars(fields["population"])
+    fields["population"] = {**population, "persons": dict(population["persons"].items())}
+    for name in ("patient_cache", "visit_day_spans", "perinatal_emitted"):
+        fields[name] = by_key(fields[name])
+    fields["queue_heap"] = sorted(fields["queue_heap"], key=lambda entry: entry[:4])
+    return fields

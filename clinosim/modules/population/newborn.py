@@ -14,7 +14,7 @@ visits, no immunizations, no life events after discharge.
 
 ``register_newborn`` closes the gap by minting a ``PersonRecord`` from a
 freshly-built newborn ``PatientProfile`` and inserting it into both the
-registry's ``persons`` dict and the mother's ``Household.members`` list.
+registry's ``persons`` dict and the mother's ``Household.member_ids`` list.
 Downstream iteration over ``registry.persons.values()`` picks the
 newborn up on the next loop automatically.
 
@@ -86,7 +86,7 @@ def find_household_father(mother: PersonRecord, registry: PopulationRegistry) ->
         return None
     candidates = [
         m
-        for m in household.members
+        for m in registry.members_of(household)
         if m.person_id != mother.person_id and getattr(m, "age", 0) >= 18 and getattr(m, "sex", "") == "M"
     ]
     if not candidates:
@@ -149,7 +149,7 @@ def register_newborn(
     treat newborns as a separate stream.
 
     The mother's household is updated in-place: the newborn joins
-    ``Household.members`` (so household-scoped queries see the baby).
+    ``Household.member_ids`` (so household-scoped queries see the baby).
     If the mother's household is not resolvable from
     ``registry.households``, only ``registry.persons`` is updated — the
     sim still works but household membership is incomplete for that
@@ -285,8 +285,8 @@ def register_newborn(
     # Attach to the mother's household (same household_id as the mother).
     for household in registry.households:
         if household.household_id == mother.household_id:
-            if record not in household.members:
-                household.members.append(record)
+            if record.person_id not in household.member_ids:
+                household.member_ids.append(record.person_id)
             break
 
     # Biology init — matches the per-person state an initial-
