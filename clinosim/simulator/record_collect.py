@@ -24,9 +24,8 @@ def collect_record(records: list[Any], record: Any) -> None:
     """
     live = getattr(record, "patient", None)
     if live is not None:
-        snapshot = copy.deepcopy(live)
         ledger = getattr(live, "visit_ledger", None)
-        if ledger is not None:
-            snapshot.visit_ledger = ledger
-        record.patient = snapshot
+        # Named to deepcopy as already copied: it grows with every visit, so copying it only to put the original back
+        # made the cost of a run grow with the square of its length (Issue #5276).
+        record.patient = copy.deepcopy(live, {} if ledger is None else {id(ledger): ledger})
     records.append(record)
