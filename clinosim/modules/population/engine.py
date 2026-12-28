@@ -7,6 +7,7 @@ and produces care-seeking decisions that trigger hospital encounters.
 from __future__ import annotations
 
 import calendar
+import dataclasses
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -938,17 +939,16 @@ def generate_monthly_events(
                     )
                 )
 
-    for event in events:
-        _upgrade_to_mixed(event, registry, demo, rng)
-
-    return events
+    return [_upgraded_to_mixed(event, registry, demo, rng) for event in events]
 
 
-def _upgrade_to_mixed(event: LifeEvent, registry: PopulationRegistry, demo: dict, rng: np.random.Generator) -> None:
-    """Turn a hospitalised known-disease event of an older, multimorbid person into a mixed condition by chance."""
+def _upgraded_to_mixed(
+    event: LifeEvent, registry: PopulationRegistry, demo: dict, rng: np.random.Generator
+) -> LifeEvent:
+    """``event``; a hospitalised known-disease event of an older, multimorbid person becomes a mixed one by chance."""
     mixed_cfg = demo.get("mixed_conditions", {})
     if event.condition_type != "known_disease" or not event.requires_hospital:
-        return
+        return event
     person = registry.persons.get(event.person_id)
     if (
         person
@@ -957,7 +957,8 @@ def _upgrade_to_mixed(event: LifeEvent, registry: PopulationRegistry, demo: dict
         >= mixed_cfg.get("min_chronic_conditions", MIXED_CONDITIONS_MIN_CHRONIC_DEFAULT)
         and rng.random() < mixed_cfg.get("probability", MIXED_CONDITIONS_PROBABILITY_DEFAULT)
     ):
-        event.condition_type = "mixed"
+        return dataclasses.replace(event, condition_type="mixed")
+    return event
 
 
 def generate_elective_bookings(
@@ -1006,8 +1007,7 @@ def generate_elective_bookings(
                 inpatient_departments,
             )
             if event is not None:
-                _upgrade_to_mixed(event, registry, demo, rng)
-                events.append(event)
+                events.append(_upgraded_to_mixed(event, registry, demo, rng))
     return events
 
 

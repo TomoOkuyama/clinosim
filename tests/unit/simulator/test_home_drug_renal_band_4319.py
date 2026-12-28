@@ -16,6 +16,7 @@ temporary-band test below).
 
 from __future__ import annotations
 
+import dataclasses
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -217,7 +218,7 @@ def test_one_admission_renal_rule_per_drug() -> None:
 
 def _home_enoxaparin(patient_factory, dose: str = "40mg", frequency: str = "daily"):
     patient = _patient_on_home_drug(patient_factory, "Enoxaparin", dose, frequency)
-    patient.current_medications[0].route = "SC"
+    patient.current_medications[0] = dataclasses.replace(patient.current_medications[0], route="SC")
     return patient
 
 

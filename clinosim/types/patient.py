@@ -160,10 +160,13 @@ class ChronicCondition:
     glycemic_control: float | None = None  # E11/E10 only; 1.0=excellent .. 0.0=very poor
 
 
-@dataclass
+@dataclass(frozen=True)
 class HomeMedication:
     """A single active home medication with the structured fields the upstream
     YAML actually carries (Issue #452).
+
+    A value: it cannot be changed, so visits, profiles and persons can hold the same one, and a change of
+    dose or route is a new one (``dataclasses.replace``).
 
     Pre-#452, `current_medications` was `list[str]` (drug name only), which
     silently discarded `route` / `frequency` / `dose` at the two producer
@@ -201,7 +204,11 @@ class HomeMedication:
         if not self.drug_id and self.drug_name:
             from clinosim.codes.drugs import drug_ref
 
-            self.drug_id = drug_ref(self.drug_name)
+            object.__setattr__(self, "drug_id", drug_ref(self.drug_name))
+
+    def __deepcopy__(self, memo: dict[int, Any]) -> HomeMedication:
+        """A copy of a value is the value."""
+        return self
 
 
 # ``HeldMedication.reason`` of a home medication the discharge prescription
