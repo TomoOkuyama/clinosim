@@ -26,7 +26,7 @@ from typing import Any
 from clinosim.modules.output.cif_writer import _CIFEncoder, cif_record_dict
 from clinosim.modules.output.fhir_r4.demographics.patient import resolve_patient_id
 from clinosim.next_change import collecting
-from clinosim.simulator.cli_simulate import _write_outputs
+from clinosim.simulator.cli_simulate import _write_cif, _write_exports
 from clinosim.simulator.engine import finish_run, resume_forward, simulate_forward
 from clinosim.simulator.state.engine_state import restore_forward_result, save_engine_state
 from clinosim.simulator.state.ledger import resource_hash
@@ -251,15 +251,8 @@ def run_series(
             shutil.rmtree(out, ignore_errors=True)
             with collecting(end) as changes:
                 dataset = finish_run(forward)
-                _write_outputs(
-                    dataset,
-                    output=str(out),
-                    formats=formats,
-                    country=country,
-                    seed=seed,
-                    config=None,
-                    decision_arg=None,
-                )
+                cif_dir = _write_cif(dataset, output=str(out), config=None, decision_arg=None)
+                _write_exports(cif_dir, output=str(out), formats=formats, country=country, seed=seed)
             day = Day(end, raw, _split_output(out, raw), dict(changes.dates))
         if previous is not None:
             _compare(previous, day, result)

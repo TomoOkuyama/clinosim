@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from clinosim.modules.output.cif_reader import CIFReader
-from clinosim.modules.output.fhir_r4.builder import _record_anchors
+from clinosim.modules.output.fhir_r4.export_facts import ExportFacts
 
 pytestmark = pytest.mark.unit
 
@@ -33,9 +33,13 @@ def _keyed(patient_id: str, key: str, start: str) -> tuple[str, dict]:
 
 
 def _anchors(pairs: list[tuple[str, dict]]) -> dict[str, str]:
-    """The anchors :func:`_record_anchors` fills while the records are consumed."""
+    """The first record of each patient in the order an export writes them."""
+    facts = ExportFacts()
+    for key, record in pairs:
+        facts.add_record(key, record)
     found: dict[str, str] = {}
-    assert len(list(_record_anchors(iter(pairs), found))) == len(pairs)  # every record still passes through
+    for key in facts.order():
+        found.setdefault(facts.patients[key], key)
     return found
 
 
@@ -54,10 +58,10 @@ def test_a_later_record_does_not_move_the_anchor() -> None:
     assert _anchors(before) == _anchors(after) == {"P1": "ENC-B"}
 
 
-def test_a_record_without_a_patient_id_is_passed_through_without_an_anchor() -> None:
+def test_a_record_without_a_patient_id_is_still_written() -> None:
     key, record = _keyed("", "ENC-A", "2025-01-20T09:00:00")
     record["patient"] = {}
-    assert _anchors([(key, record)]) == {}
+    assert _anchors([(key, record)]) == {"": "ENC-A"}
 
 
 def test_the_reader_yields_the_anchor_records_first(tmp_path: Path) -> None:
@@ -71,4 +75,4 @@ def test_the_reader_yields_the_anchor_records_first(tmp_path: Path) -> None:
         (structural / f"{key}.json").write_text(json.dumps(record), encoding="utf-8")
     reader = CIFReader(str(tmp_path))
     assert [key for key, _ in reader.iter_records()] == ["ENC-A", "ENC-B", "ENC-C"]
-    assert [key for key, _ in reader.iter_records(first=["ENC-B", "ENC-C"])] == ["ENC-B", "ENC-C", "ENC-A"]
+    assert [key for key, _ in reader.iter_records(["ENC-B", "ENC-A"])] == ["ENC-B", "ENC-A"]

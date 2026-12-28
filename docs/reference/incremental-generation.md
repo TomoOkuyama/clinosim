@@ -50,7 +50,7 @@ HOME/deltas/<end>/
   cif/narratives/<version>/documents/<encounter>/   the narrative documents of those records
   cif/metadata.json, cif/hospital.json, cif/narratives/current_version.txt, cif/narratives/<version>/manifest.json   as of the new end
   summary/cohort-summary.json      the cohort summary of the whole dataset as of the new end
-  cif/recompute.json               how many patients were recomputed, and why
+  cif/recompute.json               how many patients were recomputed, and why; how many records were written again
   csv/<table>.csv                  the rows of the new and changed records (every table, with its header)
   csv/_replaced_records.csv        record_id column: the changed and deleted records
 ```
@@ -91,7 +91,7 @@ A resource is deleted when the new run no longer exports its id. Deletions used 
 
 ## Which patients a resume recomputes
 
-A resume finishes, renders and exports only the affected patients. A patient is affected when:
+A resume recomputes only the affected patients, and of those it writes only the [records whose output can have changed](#which-records-a-resume-writes). A patient is affected when:
 
 1. anything the state holds about the patient changed while the new days were simulated (the person, a record, a profile, the visit times of a day or the newborn screening entry). A digest of each patient's data is taken before and after those days, so no step of the simulation has to report what it changed;
 2. the patient's next change date is on or before the new end. Every run stores in the ledger, per patient, the first later end date at which the output differs with no new event (a stay that ends, a supply that runs out, a coverage that expires, a dose that falls due, a birthday);
@@ -104,23 +104,30 @@ The other patients' records are not finished or exported again, and their state 
 `cif/recompute.json` of a delta (copied into `incremental.recompute` of the FHIR manifest) records the run:
 
 ```json
-{"mode": "affected", "recomputed": 3, "total_patients": 78, "affected": {"state_changed": 1, "next_change_date": 2, "no_next_change_date": 0}}
+{"mode": "affected", "recomputed": 3, "total_patients": 78, "affected": {"state_changed": 1, "next_change_date": 2, "no_next_change_date": 0}, "written_records": 5, "total_records": 412}
 ```
 
 With `--full-recompute`, `mode` is `full`, `affected` counts what the rule would have selected, and `changed_outside_affected` lists the patient ids the rule missed (normally empty).
 
+## Which records a resume writes
+
+The narrative, the CSV rows and the FHIR resources of a record follow from its own CIF record, from the end date and from what they take of the patient's other records: the renewal that closes a prescription, the day a condition was first recorded, the advance directives, the record that carries the family history, and the earlier records the notes read. The ledger holds a digest of these inputs for every record. A resume writes a record again when
+
+1. its inputs differ from the stored ones, or it is new;
+2. its own next change date is on or before the new end, or the ledger holds none.
+
+Every other record of a recomputed patient keeps the output it had. A resource that several records build (an allergy, a problem-list entry, a coverage) is written at the earliest of them, and the ledger names that record, so a later record that is written again leaves it alone. When a record that is written again no longer builds such a resource, the remaining records of that patient are written too, because another of them may hold it.
+
 ## What a resume costs
 
-A resume simulates only the new days, but it finishes, renders and exports the whole history of every affected patient, and on the dates where almost every patient is affected -- the first resume into a new year, 1 January (US), 1 April (JP) -- that is almost the whole cohort.
+A resume simulates only the new days and writes only the records above, but it still restores the saved state and finishes the whole history of every affected patient ([Issue #5276](https://github.com/TomoOkuyama/clinosim/issues/5276)).
 
-Measured on 2026-12-27 (US, 300 patients, `--seed 7`, `--format fhir-r4 csv`, one run of each on a laptop, so read the shape rather than the exact figures):
+Measured on 2026-12-28 (US, 300 patients, `--seed 7`, `--format fhir-r4 csv`, one run of each on a laptop, so read the shape rather than the exact figures):
 
-- a base of one year (2024-01-01 to 2024-12-31) takes 32 s; resuming it by one day (to 2025-01-01) takes 31 s, by one month (2025-01-31) 33 s, by one year (2025-12-31) 64 s
-- a base of three years (2022-01-01 to 2024-12-31) takes 90 s; resuming it by one day takes 84 s, by one month 89 s, by one year 128 s
+- a base of three years (2022-01-01 to 2024-12-31) takes 89 s; resuming it by one day takes 32 s, by one month 40 s, by one year 83 s
+- the same base taken to 2024-06-30 takes 75 s; resuming it by one day takes 11 s, by one month 26 s
 
-Those resumes all cross 1 January, where the plan year rolls over and nearly every patient is affected. A resume that does not cross it costs less: the same three-year base taken to 2024-06-30 (75 s) and resumed by one month, to 2024-07-31, takes 54 s and renders 2,082 of the 3,171 records it then holds -- about 72 % of the run it extends, because only the affected patients are rendered.
-
-So adding a month to a three-year run that crosses the plan year takes about as long as the three-year run itself: what a resume saves today is the simulation of the earlier years, not their export. [Issue #5292](https://github.com/TomoOkuyama/clinosim/issues/5292) holds the two reasons -- a record cannot be rendered without the rest of its patient, and the plan-year rollover makes nearly every patient affected -- and what has to change for a resume to cost in proportion to the days it adds.
+The first group crosses 1 January, when every adult's history gets the year's entry and the insurance plan year rolls over, so nearly every patient is recomputed (282 of 288 for the month); 613 of the 3,854 records are written. The second does not: the month recomputes 150 of 283 patients and writes 254 of the 3,171 records.
 
 ## How the state is replaced
 

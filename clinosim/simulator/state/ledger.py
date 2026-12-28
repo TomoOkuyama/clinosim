@@ -6,19 +6,22 @@ field of a resource, so a re-export of unchanged content gives the same digest.
 
 The ledger is one SQLite file that is read and written row by row, so a run does not hold it in memory:
 
-* ``fhir(type, id, patient, record, hash)``: one row per resource. ``patient`` is the patient whose record emitted
-  it, or ``""`` for a resource that belongs to no patient (facility, staff, payers, pharmacies), and ``record`` is
-  the CIF record that emitted it (``""`` for a shared one), so the resources of a record that a resume did not
-  regenerate can be told from those of a record that is gone.
-* ``records(key, patient, hash, next_change, contribution)``: one row per CIF record, with the first later end date
-  at which the record's output changes with no new event (``""``: only a new record can change it; ``NULL``: no date
-  was collected) and what the record adds to the cohort summary and the run totals (JSON).
+* ``fhir(type, id, patient, record, hash, several)``: one row per resource. ``patient`` is the patient whose record
+  emitted it, or ``""`` for a resource that belongs to no patient (facility, staff, payers, pharmacies), and
+  ``record`` is the CIF record it is written at (``""`` for a shared one): the earliest record that builds it, so a
+  resume that writes some records leaves alone what the others hold. ``several`` is 1 when another record has built it
+  too, and so may hold it once the first one no longer does.
+* ``records(key, patient, hash, inputs, next_change, contribution)``: one row per CIF record, with the digest of its
+  output, the digest of what that output is made from (its structural file and what it takes from the patient's other
+  records, ``ExportFacts.inputs``), the first later end date at which the record's output changes with no new event
+  (``""``: only a new record can change it; ``NULL``: no date was collected) and what the record adds to the cohort
+  summary and the run totals (JSON).
 * ``csv_tables(name, header)``: every CSV table the dataset has had, so a delta holds the same tables whichever
   patients it was exported from.
-* ``patients(patient, next_change, bare_next_change)``: the first later end date at which the patient's output
-  changes with no new event (:mod:`clinosim.next_change`), and the earliest such date that was reported outside any
-  one record and so reaches every record of the patient: ``""`` when only a new record can change it, ``NULL`` when
-  no date was collected. What a patient adds to the cohort summary is the sum of their records' contributions.
+* ``patients(patient, next_change)``: the first later end date at which the patient's output changes with no new event
+  (:mod:`clinosim.next_change`), never later than the date of any of their records: ``""`` when only a new record can
+  change it, ``NULL`` when no date was collected. What a patient adds to the cohort summary is the sum of their
+  records' contributions.
 
 A run that exports only some patients replaces the rows of those patients and adds or updates the shared rows it
 wrote (:func:`merge_ledger`). Shared rows are never removed by such a run: the patients it did not export may still
@@ -59,11 +62,11 @@ _NO_DIGEST = b""
 
 _SCHEMA = (
     "CREATE TABLE IF NOT EXISTS fhir (type TEXT NOT NULL, id TEXT NOT NULL, patient TEXT NOT NULL, "
-    "record TEXT NOT NULL DEFAULT '', hash BLOB NOT NULL, PRIMARY KEY (type, id)) WITHOUT ROWID",
+    "record TEXT NOT NULL DEFAULT '', hash BLOB NOT NULL, several INTEGER NOT NULL DEFAULT 0, "
+    "PRIMARY KEY (type, id)) WITHOUT ROWID",
     "CREATE TABLE IF NOT EXISTS records (key TEXT PRIMARY KEY, patient TEXT NOT NULL, hash BLOB NOT NULL, "
-    "next_change TEXT, contribution TEXT) WITHOUT ROWID",
-    "CREATE TABLE IF NOT EXISTS patients (patient TEXT PRIMARY KEY, next_change TEXT, bare_next_change TEXT) "
-    "WITHOUT ROWID",
+    "inputs BLOB NOT NULL DEFAULT x'', next_change TEXT, contribution TEXT) WITHOUT ROWID",
+    "CREATE TABLE IF NOT EXISTS patients (patient TEXT PRIMARY KEY, next_change TEXT) WITHOUT ROWID",
     "CREATE TABLE IF NOT EXISTS csv_tables (name TEXT PRIMARY KEY, header TEXT NOT NULL) WITHOUT ROWID",
     "CREATE INDEX IF NOT EXISTS fhir_patient ON fhir (patient)",
     "CREATE INDEX IF NOT EXISTS records_patient ON records (patient)",
@@ -110,15 +113,25 @@ class Ledger:
 
     def own_resource(self, rtype: str, rid: str, patient: str, record: str = "") -> None:
         """Record that the export wrote ``rtype/rid`` for ``patient`` (``""``: no patient) from the CIF record
-        ``record`` (``""``: none); the digest comes later."""
+        ``record`` (``""``: none); the digest comes later. Called again for a later record that builds the same
+        resource, it keeps the first and notes that there are several."""
         if rtype in SHARED_RESOURCE_TYPES:
             patient, record = "", ""
-        self.db.execute("INSERT OR IGNORE INTO fhir VALUES (?, ?, ?, ?, ?)", (rtype, rid, patient, record, _NO_DIGEST))
+        self.db.execute(
+            "INSERT INTO fhir VALUES (?, ?, ?, ?, ?, 0) ON CONFLICT (type, id) DO UPDATE SET several = 1 "
+            "WHERE record <> excluded.record",
+            (rtype, rid, patient, record, _NO_DIGEST),
+        )
+
+    def resource_record(self, rtype: str, rid: str) -> str:
+        """The CIF record ``rtype/rid`` is written at, ``""`` when it is none or the ledger has no such resource."""
+        row = self.db.execute("SELECT record FROM fhir WHERE type = ? AND id = ?", (rtype, rid)).fetchone()
+        return "" if row is None else str(row[0])
 
     def set_resource_digest(self, rtype: str, rid: str, digest: bytes) -> None:
         """Store the digest of ``rtype/rid``; a resource the export named no patient for is a shared one."""
         self.db.execute(
-            "INSERT INTO fhir VALUES (?, ?, '', '', ?) ON CONFLICT (type, id) DO UPDATE SET hash = excluded.hash",
+            "INSERT INTO fhir VALUES (?, ?, '', '', ?, 0) ON CONFLICT (type, id) DO UPDATE SET hash = excluded.hash",
             (rtype, rid, digest),
         )
 
@@ -131,13 +144,13 @@ class Ledger:
         """``(type, id, patient, digest)`` of every resource, ordered by type and id."""
         yield from self.db.execute("SELECT type, id, patient, hash FROM fhir ORDER BY type, id")
 
-    def set_record(self, key: str, patient: str, digest: bytes) -> None:
-        """Store the digest of the CIF record ``key`` of ``patient``, keeping its next change date and its
-        contribution, which :meth:`set_record_contribution` writes in its own pass."""
+    def set_record(self, key: str, patient: str, digest: bytes, inputs: bytes = _NO_DIGEST) -> None:
+        """Store the digest of the output of the CIF record ``key`` of ``patient`` and of its inputs, keeping its
+        next change date and its contribution, which :meth:`set_record_contribution` writes in its own pass."""
         self.db.execute(
-            "INSERT INTO records VALUES (?, ?, ?, NULL, NULL) ON CONFLICT (key) DO UPDATE SET "
-            "patient = excluded.patient, hash = excluded.hash",
-            (key, patient, digest),
+            "INSERT INTO records VALUES (?, ?, ?, ?, NULL, NULL) ON CONFLICT (key) DO UPDATE SET "
+            "patient = excluded.patient, hash = excluded.hash, inputs = excluded.inputs",
+            (key, patient, digest, inputs),
         )
 
     def set_record_contribution(
@@ -147,9 +160,9 @@ class Ledger:
         of its output (``""``: none; ``None``: not collected), keeping the digest when there is one."""
         text = json.dumps(contribution, sort_keys=True, ensure_ascii=False)
         self.db.execute(
-            "INSERT INTO records VALUES (?, ?, ?, ?, ?) ON CONFLICT (key) DO UPDATE SET "
+            "INSERT INTO records VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (key) DO UPDATE SET "
             "patient = excluded.patient, next_change = excluded.next_change, contribution = excluded.contribution",
-            (key, patient, _NO_DIGEST, next_change, text),
+            (key, patient, _NO_DIGEST, _NO_DIGEST, next_change, text),
         )
 
     def record_contributions(self) -> Iterator[tuple[str, dict[str, Any]]]:
@@ -171,12 +184,16 @@ class Ledger:
                 due.add(key)
         return due, dated
 
+    def record_inputs(self) -> dict[str, bytes]:
+        """The digest of the inputs of every record, by record key; ``b""`` for a record that has none stored."""
+        return dict(self.db.execute("SELECT key, inputs FROM records"))
+
     def record_digests(self, patients: Collection[str] | None = None) -> dict[str, bytes]:
         """Digest by record key, of ``patients`` only when given."""
         if patients is None:
             return dict(self.db.execute("SELECT key, hash FROM records"))
-        _select(self.db, patients)
-        return dict(self.db.execute("SELECT key, hash FROM records WHERE patient IN (SELECT patient FROM selected)"))
+        _select(self.db, "selected", patients)
+        return dict(self.db.execute("SELECT key, hash FROM records WHERE patient IN (SELECT name FROM selected)"))
 
     def set_csv_header(self, name: str, header: list[str]) -> None:
         """Store the header of the CSV table ``name``."""
@@ -186,10 +203,9 @@ class Ledger:
         """The header of every CSV table by name."""
         return {name: json.loads(header) for name, header in self.db.execute("SELECT name, header FROM csv_tables")}
 
-    def set_patient_next_change(self, patient: str, next_change: str | None, bare: str | None) -> None:
-        """Store the next change date of ``patient``'s output and the earliest one reported outside any one record
-        (``""``: none; ``None``: not collected)."""
-        self.db.execute("INSERT OR REPLACE INTO patients VALUES (?, ?, ?)", (patient, next_change, bare))
+    def set_patient_next_change(self, patient: str, next_change: str | None) -> None:
+        """Store the next change date of ``patient``'s output (``""``: none; ``None``: not collected)."""
+        self.db.execute("INSERT OR REPLACE INTO patients VALUES (?, ?)", (patient, next_change))
 
     def next_changes(self, end: date) -> tuple[set[str], set[str], set[str]]:
         """The patients whose next change date is on or before ``end``, those whose date was collected, and all."""
@@ -205,21 +221,13 @@ class Ledger:
                 due.add(patient)
         return due, dated, known
 
-    def bare_next_changes(self, end: date) -> set[str]:
-        """The patients with a date on or before ``end`` that was reported outside any one record of theirs."""
-        return {
-            patient
-            for patient, day in self.db.execute("SELECT patient, bare_next_change FROM patients")
-            if day and day <= end.isoformat()
-        }
 
-
-def _select(db: sqlite3.Connection, patients: Collection[str]) -> None:
-    """Fill the temporary table ``selected`` with ``patients``."""
-    db.execute("CREATE TEMP TABLE IF NOT EXISTS selected (patient TEXT PRIMARY KEY)")
-    db.execute("DELETE FROM selected")
-    # "" stands for the shared resources and is never a patient.
-    db.executemany("INSERT OR IGNORE INTO selected VALUES (?)", [(p,) for p in patients if p])
+def _select(db: sqlite3.Connection, table: str, names: Collection[str]) -> None:
+    """Fill the temporary table ``table`` with ``names`` (patients or record keys)."""
+    db.execute(f"CREATE TEMP TABLE IF NOT EXISTS {table} (name TEXT PRIMARY KEY)")
+    db.execute(f"DELETE FROM {table}")
+    # "" stands for the shared resources and is never a patient or a record.
+    db.executemany(f"INSERT OR IGNORE INTO {table} VALUES (?)", [(n,) for n in names if n])
 
 
 def create_ledger(directory: Path) -> Ledger:
@@ -237,21 +245,35 @@ def open_ledger(directory: Path) -> Ledger:
     return Ledger(path, read_only=True)
 
 
-def deleted_resources(previous: Path, current: Path, patients: Collection[str] | None) -> list[tuple[str, str]]:
-    """``(type, id)`` of the resources of the ledger in ``previous`` that the ledger in ``current`` no longer has.
+def deleted_resources(
+    previous: Path,
+    current: Path,
+    patients: Collection[str] | None,
+    records: Collection[str] | None = None,
+    *,
+    several: bool = False,
+) -> list[tuple[str, str, str]]:
+    """``(type, id, patient)`` of the resources of the ledger in ``previous`` that the ledger in ``current`` no longer
+    has.
 
     With ``patients`` only their resources count: the rest of the cohort and the shared resources were not exported,
-    so their absence says nothing.
+    so their absence says nothing. With ``records`` the export wrote those records only, and a resource counts only if
+    it was written at one of them (Issue #5292). With ``several`` only a resource that more than one record had built.
     """
     with Ledger(Path(current) / LEDGER_FILE) as ledger:
         db = ledger.db
         db.execute("ATTACH DATABASE ? AS before", (str(Path(previous) / LEDGER_FILE),))
         where = ""
         if patients is not None:
-            _select(db, patients)
-            where = "AND p.patient IN (SELECT patient FROM selected)"
+            _select(db, "selected", patients)
+            where = "AND p.patient IN (SELECT name FROM selected)"
+        if records is not None:
+            _select(db, "selected_records", records)
+            where += " AND p.record IN (SELECT name FROM selected_records)"
+        if several:
+            where += " AND p.several"
         gone = db.execute(
-            "SELECT p.type, p.id FROM before.fhir AS p WHERE NOT EXISTS "
+            "SELECT p.type, p.id, p.patient FROM before.fhir AS p WHERE NOT EXISTS "
             f"(SELECT 1 FROM main.fhir AS c WHERE c.type = p.type AND c.id = p.id) {where} ORDER BY p.type, p.id"
         ).fetchall()
         db.commit()
@@ -289,22 +311,33 @@ def keep_next_changes(previous: Path, current: Path, recomputed: Collection[str]
     with Ledger(Path(current) / LEDGER_FILE) as ledger:
         db = ledger.db
         db.execute("ATTACH DATABASE ? AS before", (str(Path(previous) / LEDGER_FILE),))
-        _select(db, recomputed)
+        _select(db, "selected", recomputed)
         db.execute(
             "UPDATE main.patients SET next_change = "
             "(SELECT p.next_change FROM before.patients AS p WHERE p.patient = main.patients.patient) "
-            "WHERE patient NOT IN (SELECT patient FROM selected) "
+            "WHERE patient NOT IN (SELECT name FROM selected) "
             "AND patient IN (SELECT patient FROM before.patients)"
         )
         db.commit()
 
 
-def merge_ledger(previous: Path, current: Path, directory: Path, patients: Collection[str] | None) -> None:
+def merge_ledger(
+    previous: Path,
+    current: Path,
+    directory: Path,
+    patients: Collection[str] | None,
+    records: Collection[str] | None = None,
+    several: Collection[tuple[str, str]] = (),
+) -> None:
     """Write the ledger of the next run into ``directory`` from the run's own ledger in ``current``.
 
     With every patient exported (``patients`` is ``None``) that is the run's ledger itself. With a subset it is the
     ledger in ``previous`` with the rows of ``patients`` replaced, and the shared resources the run wrote added or
     updated, in one transaction. Only those rows are written; two ledgers with the same rows need not be the same bytes.
+
+    With ``records`` the export wrote those records of the patients only (Issue #5292): the other records and the
+    resources written at them keep their rows. ``records`` also names the records that are gone, whose rows are
+    dropped. ``several`` are the resources the run built but left to a record it did not write.
     """
     target = Path(directory) / LEDGER_FILE
     if patients is None:
@@ -314,12 +347,43 @@ def merge_ledger(previous: Path, current: Path, directory: Path, patients: Colle
     with Ledger(target) as ledger:
         db = ledger.db
         db.execute("ATTACH DATABASE ? AS run", (str(Path(current) / LEDGER_FILE),))
-        _select(db, patients)
-        for table in _TABLES:
-            db.execute(f"DELETE FROM main.{table} WHERE patient IN (SELECT patient FROM selected)")
-            db.execute(f"INSERT OR REPLACE INTO main.{table} SELECT * FROM run.{table}")
+        _select(db, "selected", patients)
+        if records is None:
+            for table in _TABLES:
+                db.execute(f"DELETE FROM main.{table} WHERE patient IN (SELECT name FROM selected)")
+                db.execute(f"INSERT OR REPLACE INTO main.{table} SELECT * FROM run.{table}")
+        else:
+            _select(db, "selected_records", records)
+            in_records = "IN (SELECT name FROM selected_records)"
+            db.execute(
+                f"CREATE TEMP TABLE shared AS SELECT type, id FROM main.fhir WHERE several AND record {in_records}"
+            )
+            db.executemany("INSERT INTO shared VALUES (?, ?)", several)
+            db.execute(f"DELETE FROM main.fhir WHERE record {in_records}")
+            db.execute("INSERT OR REPLACE INTO main.fhir SELECT * FROM run.fhir")
+            db.execute("UPDATE main.fhir SET several = 1 WHERE (type, id) IN (SELECT type, id FROM shared)")
+            db.execute(f"DELETE FROM main.records WHERE key {in_records}")
+            db.execute("INSERT OR REPLACE INTO main.records SELECT * FROM run.records")
+            db.execute("DELETE FROM main.patients WHERE patient IN (SELECT name FROM selected)")
+            db.execute("INSERT OR REPLACE INTO main.patients SELECT * FROM run.patients")
+            _bound_by_records(db)
         db.execute("INSERT OR REPLACE INTO main.csv_tables SELECT * FROM run.csv_tables")
         db.commit()
+
+
+def _bound_by_records(db: sqlite3.Connection) -> None:
+    """Bring the next-change date of the ``selected`` patients forward to the earliest one of their records.
+
+    The run that recomputed them wrote some of their records only, so the dates of the others are in the rows that an
+    earlier run wrote. A record whose date was never collected leaves the patient without one, too.
+    """
+    db.execute(
+        "UPDATE main.patients SET next_change = (SELECT CASE WHEN COUNT(*) > COUNT(d.day) THEN NULL "
+        "ELSE COALESCE(MIN(NULLIF(d.day, '')), '') END FROM "
+        "(SELECT main.patients.next_change AS day UNION ALL "
+        "SELECT r.next_change FROM main.records AS r WHERE r.patient = main.patients.patient) AS d) "
+        "WHERE patient IN (SELECT name FROM selected)"
+    )
 
 
 def check_ledger_readable(directory: Path) -> None:

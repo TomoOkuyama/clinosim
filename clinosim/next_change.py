@@ -15,6 +15,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import date, datetime, timedelta
+from typing import Any
 
 
 class NextChanges:
@@ -24,17 +25,12 @@ class NextChanges:
         self.end = end
         self.dates: dict[str, date] = {}
         self.record_dates: dict[str, date] = {}
-        self.bare_dates: dict[str, date] = {}
+        self.resource_dates: dict[tuple[str, str], date] = {}
 
     def next_change_date(self, patient_id: str) -> date | None:
         """The first end date on which the patient's output can differ with no new or modified record, or None when
         only such a record can change it."""
         return self.dates.get(patient_id)
-
-    def bare_next_change_date(self, patient_id: str) -> date | None:
-        """The earliest date the patient reported outside any record of theirs, which therefore reaches all of them;
-        None when every date of theirs belongs to a record."""
-        return self.bare_dates.get(patient_id)
 
     def record_next_change_date(self, record_key: str) -> date | None:
         """The same for one record, as the writers reported it inside :func:`writing_record`; None when the record
@@ -64,8 +60,8 @@ def collecting(end: date) -> Iterator[NextChanges]:
 def writing_record(record_key: str) -> Iterator[None]:
     """Attribute what is reported inside the block to the CIF record ``record_key`` as well as to its patient.
 
-    A resume regenerates a record whose date has come; a date reported outside such a block belongs to the patient
-    alone and so reaches every record of theirs.
+    A resume writes a record again when its date has come. A date reported outside such a block belongs to the patient
+    alone: the resume recomputes the patient and writes the records whose inputs that changed.
     """
     token = _RECORD.set(record_key)
     try:
@@ -74,11 +70,33 @@ def writing_record(record_key: str) -> Iterator[None]:
         _RECORD.reset(token)
 
 
-def report(patient_id: str, when: date | datetime | str | None) -> None:
+def resource_written(rtype: str, rid: str) -> None:
+    """The export wrote the resource ``rtype/rid`` at the record being written, so a date reported for the resource
+    belongs to that record.
+
+    A resource the patient has one of is built with every record of theirs and written at one of them; a date reported
+    for the record being built would bring all of them back (Issue #5292).
+    """
+    collector, record_key = _ACTIVE.get(), _RECORD.get()
+    if collector is None or not record_key:
+        return
+    day = collector.resource_dates.get((rtype, rid))
+    if day is not None:
+        _keep_earlier(collector.record_dates, record_key, day)
+
+
+def _keep_earlier(dates: dict[Any, date], key: Any, day: date) -> None:
+    known = dates.get(key)
+    if known is None or day < known:
+        dates[key] = day
+
+
+def report(patient_id: str, when: date | datetime | str | None, *, resource: tuple[str, str] | None = None) -> None:
     """The output of ``patient_id`` can change at ``when`` (a date, a datetime or an ISO 8601 string).
 
     A date on or before the end date means "on the next end date"; an empty value or patient id is ignored. Inside
-    :func:`writing_record` the date is kept for that record too.
+    :func:`writing_record` the date is kept for that record too, or, when it concerns only the ``resource``
+    ``(type, id)``, for the record that resource is written at (:func:`resource_written`).
     """
     collector = _ACTIVE.get()
     if collector is None or not patient_id or not when:
@@ -90,15 +108,12 @@ def report(patient_id: str, when: date | datetime | str | None) -> None:
     else:
         day = when
     day = max(day, collector.end + timedelta(days=1))
-    known = collector.dates.get(patient_id)
-    if known is None or day < known:
-        collector.dates[patient_id] = day
+    _keep_earlier(collector.dates, patient_id, day)
     record_key = _RECORD.get()
-    target = collector.record_dates if record_key else collector.bare_dates
-    marker = record_key or patient_id
-    seen = target.get(marker)
-    if seen is None or day < seen:
-        target[marker] = day
+    if resource is not None:
+        _keep_earlier(collector.resource_dates, resource, day)
+    elif record_key:
+        _keep_earlier(collector.record_dates, record_key, day)
 
 
 def report_next_birthday(patient_id: str, born: date, as_of: date) -> None:

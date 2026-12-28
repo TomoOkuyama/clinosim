@@ -7,13 +7,15 @@ import hashlib
 import json
 import shutil
 from collections import Counter
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 from clinosim.modules.output.cif_reader import DEFAULT_NARRATIVE_VERSION
 from clinosim.modules.output.cohort_summary import merge_record_summaries, record_summary, write_cohort_summary
+from clinosim.modules.output.fhir_r4.export_facts import ExportFacts, gather_export_facts
 from clinosim.modules.output.fhir_r4.lib.used_codes import UsedCodesCatalog, catalog_path_for
 from clinosim.next_change import NextChanges
 from clinosim.simulator.state.ledger import (
@@ -47,12 +49,14 @@ def write_fhir_delta(
     base_end: str,
     end: str,
     patients: Collection[str] | None = None,
+    records: Collection[str] | None = None,
 ) -> DeltaCounts:
     """Write the new and changed resources of ``full_fhir`` and the ids that are gone.
 
     ``previous`` is the directory of the ledger of the run before. ``run`` is the directory of this run's own ledger, in
     which the export recorded who each resource belongs to; the digests are added to it here. When the export held
-    ``patients`` only, a resource is gone only if it was one of theirs.
+    ``patients`` only, a resource is gone only if it was one of theirs, and when it wrote ``records`` only,
+    only if it had been written at one of them (Issue #5292).
     """
     full_fhir, out_fhir = Path(full_fhir), Path(out_fhir)
     _require_fresh(out_fhir, full_fhir)
@@ -88,10 +92,10 @@ def write_fhir_delta(
                 if handle is not None:
                     handle.close()
                     written.append(rtype)
-    gone = deleted_resources(previous, run, patients)
+    gone = deleted_resources(previous, run, patients, records)
     if gone:
         with open(out_fhir / DELETED_FILE, "w", encoding="utf-8") as f:
-            for rtype, rid in gone:
+            for rtype, rid, _patient in gone:
                 f.write(json.dumps({"resourceType": rtype, "id": rid}, ensure_ascii=False) + "\n")
     counts = DeltaCounts(new=new, changed=changed, deleted=len(gone))
     manifest["output"] = [e for e in manifest.get("output", []) if e["type"] in written]
@@ -198,8 +202,105 @@ def _csv_digests(full_dir: Path) -> dict[str, bytes]:
     return {k: h.digest() for k, h in hashers.items()}
 
 
-def record_hashes(full_dir: Path, formats: Sequence[str]) -> dict[str, tuple[str, bytes]]:
-    """Per CIF record key, its patient id and a SHA-256 over its structural file, narrative files and CSV rows."""
+@dataclass
+class RecordInputs:
+    """What the output of every record of a CIF is made from (:func:`record_inputs`)."""
+
+    # Per record key, its patient id and a SHA-256 over its inputs.
+    digests: dict[str, tuple[str, bytes]]
+    facts: ExportFacts
+
+
+def record_inputs(cif_dir: Path, country: str, end: date) -> RecordInputs:
+    """The inputs of every record of the CIF in ``cif_dir``, a run to ``end``: its structural file and what its output
+    takes from the patient's other records (:class:`ExportFacts`).
+
+    The narrative, the CSV rows and the FHIR resources of a record follow from these and from the end date of the run,
+    whose effect the next-change date of the record announces.
+    """
+    digests: dict[str, str] = {}
+
+    def read() -> Iterator[tuple[str, dict[str, Any]]]:
+        for path in sorted((Path(cif_dir) / "structural" / "patients").glob("*.json")):
+            raw = path.read_bytes()
+            digests[path.stem] = hashlib.sha256(raw).hexdigest()
+            yield path.stem, json.loads(raw)
+
+    facts = gather_export_facts(read, country, end.isoformat())
+    inputs = {
+        key: (facts.patients[key], hashlib.sha256(text.encode("utf-8")).digest()) for key, text in facts.inputs(digests)
+    }
+    return RecordInputs(inputs, facts)
+
+
+def records_to_write(now: RecordInputs, previous: Path, end: date) -> set[str]:
+    """The records whose narrative and exports a resume to ``end`` writes again.
+
+    A record is one of them when its inputs differ from those in the ledger of ``previous`` (it is new, the simulation
+    wrote it differently, or another record of the patient changed what it takes from them), when its own next-change
+    date has come, or when no such date was collected. Any other record has the output it had.
+    """
+    with open_ledger(previous) as before:
+        old = before.record_inputs()
+        due, dated = before.record_next_changes(end)
+    return {
+        key
+        for key, (_patient, digest) in now.digests.items()
+        if old.get(key) != digest or key in due or key not in dated
+    }
+
+
+class HeldElsewhere:
+    """Tells a partial export which resources belong to a record it does not write (``PartialExport.held_elsewhere``).
+
+    The ledger in ``previous`` names the record each resource was written at. When that record is still in the CIF, is
+    not written by this run and is earlier than the one that builds the resource now, its copy stands. The resources
+    left out this way are collected in ``several``: more than one record builds them.
+    """
+
+    def __init__(self, before: Ledger, facts: ExportFacts, records: Collection[str]) -> None:
+        self.before = before
+        self.marks = facts.marks
+        self.records = records
+        self.several: set[tuple[str, str]] = set()
+
+    def __call__(self, rtype: str, rid: str, record: str) -> bool:
+        """Whether an earlier record that this run does not write holds ``rtype/rid``."""
+        holder = self.before.resource_record(rtype, rid)
+        if not holder or holder in self.records or holder not in self.marks:
+            return False
+        if self.marks[holder] >= self.marks[record]:
+            return False
+        self.several.add((rtype, rid))
+        return True
+
+
+def patients_with_a_lost_resource(previous: Path, run: Path, now: RecordInputs, records: Collection[str]) -> set[str]:
+    """The patients of whom one of ``records`` no longer builds a resource that another record of theirs, not written
+    by this run, may build.
+
+    Only writing every record of such a patient tells whether the resource is gone or has moved. ``previous`` and
+    ``run`` are the directories of the two ledgers.
+    """
+    left_out = {patient for key, (patient, _digest) in now.digests.items() if key not in records}
+    lost = deleted_resources(previous, run, None, records, several=True)
+    return {patient for _type, _id, patient in lost} & left_out
+
+
+def gone_records(previous: Path, patients: Collection[str] | None, now: Collection[str]) -> set[str]:
+    """The records of the ledger in ``previous`` (of ``patients`` when given) that are not among the keys ``now``."""
+    with open_ledger(previous) as before:
+        return set(before.record_digests(patients)) - set(now)
+
+
+def record_hashes(
+    full_dir: Path, formats: Sequence[str], records: Collection[str] | None = None
+) -> dict[str, tuple[str, bytes]]:
+    """Per CIF record key, its patient id and a SHA-256 over its structural file, narrative files and CSV rows.
+
+    With ``records``, those records only: the output of the others was not produced by this run (Issue #5292), so
+    there is nothing of theirs to hash.
+    """
     full_dir = Path(full_dir)
     cif = full_dir / "cif"
     structural = cif / "structural" / "patients"
@@ -207,6 +308,8 @@ def record_hashes(full_dir: Path, formats: Sequence[str]) -> dict[str, tuple[str
     csv_digests = _csv_digests(full_dir) if "csv" in formats else {}
     out: dict[str, tuple[str, bytes]] = {}
     for path in sorted(structural.glob("*.json")):
+        if records is not None and path.stem not in records:
+            continue
         raw = path.read_bytes()
         record = json.loads(raw)
         h = hashlib.sha256()
@@ -231,11 +334,15 @@ def write_record_delta(
     *,
     formats: Sequence[str],
     patients: Collection[str] | None = None,
+    records: Collection[str] | None = None,
+    inputs: RecordInputs | None = None,
 ) -> DeltaCounts:
     """Write the CIF (and CSV) files of new and changed records of ``full_dir`` into the fresh ``out_dir``.
 
     ``previous`` is the directory of the ledger of the run before and ``run`` that of this run's own ledger, which
     receives the record digests. When the export held ``patients`` only, a record is deleted only if it was theirs.
+    With ``records`` the run wrote those records only (Issue #5292); ``inputs``, whose digests the ledger receives too,
+    then names every record of the CIF, and only a record that is not among them counts as deleted.
     """
     full_dir, out_dir = Path(full_dir), Path(out_dir)
     with_csv = "csv" in formats
@@ -246,16 +353,17 @@ def write_record_delta(
     with open_ledger(previous) as before:
         old = before.record_digests(patients)
         headers = before.csv_headers()
-    now = record_hashes(full_dir, formats)
+    now = record_hashes(full_dir, formats, records)
+    digests = {} if inputs is None else inputs.digests
     with Ledger(Path(run) / LEDGER_FILE) as current:
         for key, (patient, digest) in now.items():
-            current.set_record(key, patient, digest)
+            current.set_record(key, patient, digest, digests[key][1] if digests else b"")
         headers.update(_csv_headers(full_dir) if with_csv else {})
         for name, header in headers.items():
             current.set_csv_header(name, header)
     new_keys = sorted(k for k in now if k not in old)
     changed_keys = sorted(k for k in now if k in old and old[k] != now[k][1])
-    deleted_keys = sorted(set(old) - set(now))
+    deleted_keys = sorted(set(old) - set(digests or now))
     send = set(new_keys) | set(changed_keys)
 
     cif, out_cif = full_dir / "cif", out_dir / "cif"
@@ -316,9 +424,11 @@ def write_record_delta(
     return DeltaCounts(new=len(new_keys), changed=len(changed_keys), deleted=len(deleted_keys))
 
 
-def ledger_from_output(output: Path, formats: Sequence[str], run: Path) -> None:
-    """Complete the ledger in ``run`` (the export's owners) with the digests of a full output directory."""
+def ledger_from_output(output: Path, formats: Sequence[str], run: Path, inputs: RecordInputs | None = None) -> None:
+    """Complete the ledger in ``run`` (the export's owners) with the digests of a full output directory and of the
+    ``inputs`` of its records; without those the next resume writes every record of the patients it recomputes."""
     output = Path(output)
+    digests = {} if inputs is None else inputs.digests
     with Ledger(Path(run) / LEDGER_FILE) as current:
         if "fhir-r4" in formats:
             manifest = json.loads((output / "fhir_r4" / "manifest.json").read_text(encoding="utf-8"))
@@ -330,7 +440,7 @@ def ledger_from_output(output: Path, formats: Sequence[str], run: Path) -> None:
                             resource = json.loads(line)
                             current.set_resource_digest(rtype, resource["id"], resource_hash(resource))
         for key, (patient, digest) in record_hashes(output, formats).items():
-            current.set_record(key, patient, digest)
+            current.set_record(key, patient, digest, digests[key][1] if digests else b"")
         for name, header in _csv_headers(output).items():
             current.set_csv_header(name, header)
 
@@ -340,20 +450,27 @@ def add_contributions(
     run: Path,
     narrative: Mapping[str, Mapping[str, Any]],
     changes: NextChanges | None = None,
+    records: Collection[str] | None = None,
+    patients: Collection[str] = (),
 ) -> None:
     """Store in the ledger in ``run`` what each exported record adds to the cohort summary and the run totals.
 
     ``narrative`` is the per-record counts of the narrative pass (``NarrativePass.record_counts``). ``changes`` holds
     the next change dates reported while the run was finished and exported; without it the ledger records that no date
-    was collected, and the next resume recomputes these records.
+    was collected, and the next resume recomputes these records. With ``records`` only those records are stored: the
+    others were not written by this run (Issue #5292), and their rows of the run before stand. ``patients`` are further
+    patients the run recomputed, of whom it may have written no record; their next-change dates are stored too.
     """
     cif = Path(full_dir) / "cif"
     country = str(json.loads((cif / "metadata.json").read_text(encoding="utf-8")).get("country") or "")
-    seen: set[str] = set()
+    seen = {patient for patient in patients if patient}
     with Ledger(Path(run) / LEDGER_FILE) as current:
         for path in sorted((cif / "structural" / "patients").glob("*.json")):
             key = path.stem
-            patient, summary = record_summary(json.loads(path.read_text(encoding="utf-8")), country=country)
+            if records is not None and key not in records:
+                continue
+            record = json.loads(path.read_text(encoding="utf-8"))
+            patient, summary = record_summary(record, country=country)
             documents = narrative.get(key) or {}
             next_change = None
             if changes is not None:
@@ -373,12 +490,11 @@ def add_contributions(
             if patient:
                 seen.add(patient)
         for patient in sorted(seen):
-            dates: list[str | None] = [None, None]
+            next_change = None
             if changes is not None:
                 day = changes.next_change_date(patient)
-                bare = changes.bare_next_change_date(patient)
-                dates = [day.isoformat() if day else "", bare.isoformat() if bare else ""]
-            current.set_patient_next_change(patient, dates[0], dates[1])
+                next_change = day.isoformat() if day else ""
+            current.set_patient_next_change(patient, next_change)
 
 
 def write_cohort_totals(out_dir: Path, ledger_dir: Path) -> None:
