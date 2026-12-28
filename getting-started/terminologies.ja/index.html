@@ -3999,7 +3999,7 @@
 </thead>
 <tbody>
 <tr>
-<td>JP-CLINS (<code>clinical-information-sharing</code>)</td>
+<td>JP-CLINS (<code>jp-eCSCLINS.r4</code>)</td>
 <td>日本の検査結果レコードの構造</td>
 <td><code>--country jp</code></td>
 </tr>
@@ -4098,7 +4098,7 @@
 </span></code></pre></div>
 <p>先に <code>clinosim/codes/sources.yaml</code> の版を変え、コマンドを実行し、差分を確認してから <code>pytest tests/unit/codes -k terminology</code> を実行します。機械可読な公開サービスが無いソース (CPT、日本のマスター Excel など) は、手作業の手順を表示して終了コード 2 で終わります。取得パッケージ (JP-CLINS、JP Core など) は同梱しないため拒否されます。詳細は<a href="../../design-guides/terminology-sources-spec.ja/#4d-同梱ソースの更新">用語体系ソース仕様 §4d</a>にあります。</p>
 <h2 id="オフラインエアギャップ環境">オフライン・エアギャップ環境<a class="headerlink" href="#オフラインエアギャップ環境" title="Permanent link">&para;</a></h2>
-<p>ネットワークのあるマシンで <code>clinosim terminology fetch --country jp</code> を実行し、キャッシュディレクトリ全体 (「ファイルの置き場所」参照) をオフラインのマシンの同じ相対位置へコピーするか、コピーしたフォルダを <code>CLINOSIM_TERMINOLOGY_DIR</code> に設定します。あるいは、パッケージのファイルを置いたフォルダを <code>CLINOSIM_JP_CLINS_PKG_DIR</code> で指すか、<code>~/.fhir/packages/&lt;パッケージ id&gt;#&lt;版&gt;/package/</code> に置きます。<code>clinosim terminology status --country jp</code> で、見つかった場所とそこにある版を確認できます。探すパッケージ id と版は status の出力にあります (例: <code>clinical-information-sharing#1.13.0</code>)。</p>
+<p>ネットワークのあるマシンで <code>clinosim terminology fetch --country jp</code> を実行し、キャッシュディレクトリ全体 (「ファイルの置き場所」参照) をオフラインのマシンの同じ相対位置へコピーするか、コピーしたフォルダを <code>CLINOSIM_TERMINOLOGY_DIR</code> に設定します。あるいは、パッケージのファイルを置いたフォルダを <code>CLINOSIM_JP_CLINS_PKG_DIR</code> で指すか、<code>~/.fhir/packages/&lt;パッケージ id&gt;#&lt;版&gt;/package/</code> に置きます。<code>clinosim terminology status --country jp</code> で、見つかった場所とそこにある版を確認できます。探すパッケージ id と版は status の出力にあります (例: <code>jp-eCSCLINS.r4#1.13.0</code>)。</p>
 <h2 id="fhir-validator-で出力を検証する">FHIR validator で出力を検証する<a class="headerlink" href="#fhir-validator-で出力を検証する" title="Permanent link">&para;</a></h2>
 <p><code>clinosim terminology fetch --country CC --with-validation</code> は、validator プログラムと、それが必要とするガイドもダウンロードします。<code>clinosim terminology validator --country CC --jar</code> は validator プログラムのパスを表示し、<code>--home DIR</code> は validator が探す場所へガイドを導入します (<code>-Duser.home=DIR</code> を付けて実行します)。リポジトリのスクリプト <code>scripts/validate_jp.sh</code> と <code>scripts/validate_us.sh</code> がこれを行います。validator には Java が必要です。</p>
 <h2 id="リリース済みデータセットのビルドに使った版">リリース済みデータセットのビルドに使った版<a class="headerlink" href="#リリース済みデータセットのビルドに使った版" title="Permanent link">&para;</a></h2>

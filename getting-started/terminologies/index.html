@@ -4193,7 +4193,7 @@
 </thead>
 <tbody>
 <tr>
-<td>JP-CLINS (<code>clinical-information-sharing</code>)</td>
+<td>JP-CLINS (<code>jp-eCSCLINS.r4</code>)</td>
 <td>the structure of the Japanese laboratory result record</td>
 <td><code>--country jp</code></td>
 </tr>
@@ -4292,7 +4292,7 @@
 </span></code></pre></div>
 <p>Change the edition in <code>clinosim/codes/sources.yaml</code> first, run the command, review the diff, then run <code>pytest tests/unit/codes -k terminology</code>. A source that has no public machine-readable service (CPT, the JP master Excel files and others) prints a manual procedure instead and exits with status 2; a fetched package (JP-CLINS, JP Core, ...) is refused because it is never bundled. Details: <a href="../../design-guides/terminology-sources-spec/#4d-refreshing-a-bundled-source">terminology sources specification, section 4d</a>.</p>
 <h2 id="offline-and-air-gapped-machines">Offline and air-gapped machines<a class="headerlink" href="#offline-and-air-gapped-machines" title="Permanent link">&para;</a></h2>
-<p>On a machine with network access run <code>clinosim terminology fetch --country jp</code>, then copy the whole cache directory (see "Where the files go") to the same relative place on the offline machine, or set <code>CLINOSIM_TERMINOLOGY_DIR</code> to the copied folder. Alternatively copy a folder of the package files and point <code>CLINOSIM_JP_CLINS_PKG_DIR</code> at it, or place the packages under <code>~/.fhir/packages/&lt;package id&gt;#&lt;version&gt;/package/</code>. Check with <code>clinosim terminology status --country jp</code>; it prints the location it found and the version there. The package id and version to look for are in the status output (for example <code>clinical-information-sharing#1.13.0</code>).</p>
+<p>On a machine with network access run <code>clinosim terminology fetch --country jp</code>, then copy the whole cache directory (see "Where the files go") to the same relative place on the offline machine, or set <code>CLINOSIM_TERMINOLOGY_DIR</code> to the copied folder. Alternatively copy a folder of the package files and point <code>CLINOSIM_JP_CLINS_PKG_DIR</code> at it, or place the packages under <code>~/.fhir/packages/&lt;package id&gt;#&lt;version&gt;/package/</code>. Check with <code>clinosim terminology status --country jp</code>; it prints the location it found and the version there. The package id and version to look for are in the status output (for example <code>jp-eCSCLINS.r4#1.13.0</code>).</p>
 <h2 id="checking-your-output-with-the-fhir-validator">Checking your output with the FHIR validator<a class="headerlink" href="#checking-your-output-with-the-fhir-validator" title="Permanent link">&para;</a></h2>
 <p><code>clinosim terminology fetch --country CC --with-validation</code> also downloads the validator program and the guides it needs. <code>clinosim terminology validator --country CC --jar</code> prints the path of the validator program, and <code>--home DIR</code> installs the guides where the validator looks (run it with <code>-Duser.home=DIR</code>). The repository scripts <code>scripts/validate_jp.sh</code> and <code>scripts/validate_us.sh</code> do this for you. The validator needs Java.</p>
 <h2 id="what-the-released-datasets-were-built-with">What the released datasets were built with<a class="headerlink" href="#what-the-released-datasets-were-built-with" title="Permanent link">&para;</a></h2>
