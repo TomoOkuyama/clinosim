@@ -114,13 +114,3 @@ def report(patient_id: str, when: date | datetime | str | None, *, resource: tup
         _keep_earlier(collector.resource_dates, resource, day)
     elif record_key:
         _keep_earlier(collector.record_dates, record_key, day)
-
-
-def report_next_birthday(patient_id: str, born: date, as_of: date) -> None:
-    """Report the first birthday of ``born`` after ``as_of`` (a 29 February birthday counts from the 28th, which is
-    never too late)."""
-    for year in (as_of.year, as_of.year + 1):
-        birthday = born.replace(year=year, day=28) if (born.month, born.day) == (2, 29) else born.replace(year=year)
-        if birthday > as_of:
-            report(patient_id, birthday)
-            return

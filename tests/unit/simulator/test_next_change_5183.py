@@ -16,7 +16,7 @@ from clinosim.modules.order.prescription_supersede import _close_by_supply
 from clinosim.modules.output.fhir_r4.demographics.patient import _coverage_status
 from clinosim.modules.output.fhir_r4.medications.dispense import _plan_fills
 from clinosim.modules.population.vital_status import sync_profile_death_dates
-from clinosim.next_change import collecting, report, report_next_birthday
+from clinosim.next_change import collecting, report
 from clinosim.simulator.snapshot_view import view_records_at
 from tests.factories.views import delivery_records, inpatient_record
 
@@ -59,20 +59,6 @@ def test_a_newborn_is_named_the_day_after_the_naming_window() -> None:
     with collecting(END) as changes:
         view_records_at([baby], CUTOFF)
     assert changes.next_change_date(baby.patient.patient_id) == date(2025, 6, 25)
-
-
-@pytest.mark.parametrize(
-    ("born", "expected"),
-    [
-        (date(2025, 6, 10), date(2026, 6, 10)),
-        (date(2020, 8, 1), date(2025, 8, 1)),
-        (date(2024, 2, 29), date(2026, 2, 28)),
-    ],
-)
-def test_the_next_birthday(born: date, expected: date) -> None:
-    with collecting(END) as changes:
-        report_next_birthday("p", born, END)
-    assert changes.next_change_date("p") == expected
 
 
 def test_a_community_death_drawn_after_the_end_date() -> None:

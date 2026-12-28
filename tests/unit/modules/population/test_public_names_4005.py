@@ -25,7 +25,6 @@ _PUBLIC_NAMES = {
         "load_anthropometric_reference",
         "pediatric_bmi_params",
         "pediatric_height_params",
-        "pediatric_snapshot_profile",
     ),
     "clinosim.modules.population.encounter_anthropometry": ("parse_encounter_datetime",),
     "clinosim.modules.population._pregnancy": ("resolve_pregnancy_outcome",),

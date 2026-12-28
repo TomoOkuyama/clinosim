@@ -15,97 +15,38 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from clinosim import log as sim_log
-from clinosim.age_bands import age_in_years, pediatric_upper_age_years
+from clinosim.age_bands import age_in_years
 from clinosim.fired_counters import count
 from clinosim.modules.patient.medication_timeline import medications_of_record
-from clinosim.modules.population.pediatric_anthropometry import (
-    pediatric_snapshot_profile as _peds_snapshot_profile,
-)
-from clinosim.next_change import report_next_birthday, writing_record
+from clinosim.modules.population.encounter_anthropometry import child_encounter_body
 from clinosim.types.output import CIFDataset
 from clinosim.types.patient import OutpatientVisitLedger
 
 
-def _apply_baby_snapshot_anthropometry(
-    patient_dict: dict[str, Any],
-    snapshot_date: str | None,
-    country: str,
-    admission_datetime: datetime | None = None,
-) -> None:
-    """Patients born during the run (``mother_patient_id``) have a
-    ``PatientProfile`` initialised at delivery with newborn
-    anthropometry (``height_cm=50 w=3.2 bmi=12.8 age=0``). Nothing
-    advances those stored scalars as sim time moves forward, so a baby
-    born in sim year 1 and audited at sim year 5 still carries the
-    newborn snapshot even though the per-encounter FHIR anthropometric
-    emit already walks the growth chart by age-at-encounter. Patch the
-    stored CIF profile to the growth-chart median at
-    ``snapshot_date`` so direct consumers of the CIF JSON see a
-    plausible age-matched profile.
+def _set_newborn_patient_at_visit(patient: dict[str, Any], record: Any, country: str) -> None:
+    """Give a patient born during the run the age and body of the record's own visit.
 
-    Issue #1759 — ``admission_datetime`` guard: when the record being
-    written represents the DELIVERY encounter (admission within one
-    day of DOB), the patch is suppressed and the hardcoded newborn
-    scalars are preserved. Pre-fix this pass back-propagated the
-    end-of-sim age / height / weight onto the delivery record,
-    producing records like ``age=3, h=97.0, w=14.7`` on an encounter
-    whose own admission_datetime landed in the DOB month.
-
-    Scope: a patient with a ``mother_patient_id`` only — these are the
-    perinatal.py mid-sim-birth records whose stored anthropometry is
-    unambiguously frozen at birth. Pre-sim pediatric persons (sampled
-    at generation time with per-patient variability) are intentionally
-    left alone in this PR: overwriting them with the growth-chart
-    median would also discard their initial sampling noise and
-    broaden the scope beyond the audit's CRITICAL finding.
-
-    No-op when ``snapshot_date`` is missing, when the DOB is missing,
-    when the baby is already at or past the pediatric upper age at
-    snapshot time, when the growth-chart has no row for that age, or
-    (Issue #1759) when ``admission_datetime`` is within one day of DOB.
+    Such a patient (``mother_patient_id``) keeps the profile of the day of birth for the whole run (age 0, 50 cm,
+    3.2 kg). A later visit is written with the age on that day and the height, weight and BMI charted there, the values
+    of its FHIR body-measurement Observations (``encounter_anthropometrics``). They depend on the visit only, never on
+    the end date of the run, so taking a run further does not change a past record (Issue #5273). The delivery record
+    (admission within a day of birth) keeps the newborn values (Issue #1759), and from the age the growth charts end
+    at only the age is set. Children who were in the population from the start keep their profile.
     """
-    pid = patient_dict.get("patient_id") or ""
-    if not patient_dict.get("mother_patient_id"):
+    born = patient.get("date_of_birth")
+    visit = record.encounters[0] if record.encounters else None
+    if not patient.get("mother_patient_id") or visit is None or not isinstance(born, date):
         return
-    if not snapshot_date:
+    at = visit.admission_datetime
+    if at is None or at.date() <= born + timedelta(days=1):
         return
-    dob = patient_dict.get("date_of_birth")
-    if not dob:
+    body = child_encounter_body(patient, visit.encounter_id, at, country)
+    patient["age"] = age_in_years(born, at)
+    if body is None:
         return
-    try:
-        dob_d = date.fromisoformat(str(dob)[:10])
-        snap_d = date.fromisoformat(str(snapshot_date)[:10])
-    except ValueError:
-        return
-    # Issue #1759: delivery encounter guard. Preserve the newborn scalars
-    # when the record's own admission landed within one day of DOB — the
-    # catch-up is for LATER encounters of the same baby, not the one that
-    # recorded the birth itself.
-    if admission_datetime is not None:
-        try:
-            adm_d = (
-                admission_datetime.date()
-                if hasattr(admission_datetime, "date")
-                else date.fromisoformat(str(admission_datetime)[:10])
-            )
-        except (ValueError, AttributeError):
-            adm_d = None
-        if adm_d is not None and adm_d >= dob_d and (adm_d - dob_d) <= timedelta(days=1):
-            return
-    if snap_d < dob_d:
-        return
-    age = age_in_years(dob_d, snap_d)
-    patient_dict["age"] = age
-    if age >= pediatric_upper_age_years():
-        return
-    report_next_birthday(pid, dob_d, snap_d)
-    prof = _peds_snapshot_profile(country, patient_dict.get("sex", "M"), age)
-    if prof is None:
-        return
-    count("anthropometry.pediatric.snapshot_profile")
-    patient_dict["height_cm"] = prof["height_cm"]
-    patient_dict["weight_kg"] = prof["weight_kg"]
-    patient_dict["bmi"] = prof["bmi"]
+    count("anthropometry.newborn.at_visit")
+    height, weight = body
+    patient.update(height_cm=height, weight_kg=weight, bmi=round(weight / (height / 100) ** 2, 1))
 
 
 class _CIFEncoder(json.JSONEncoder):
@@ -255,20 +196,7 @@ def write_cif(dataset: CIFDataset, output_dir: str, patients: Collection[str] | 
             continue
         enc_id = patient_record.encounters[0].encounter_id if patient_record.encounters else f"{patient_id}-{idx:04d}"
         record_dict = cif_record_dict(patient_record)
-        # The next change dates the record's own writing reports belong to the record, so that a resume can
-        # regenerate it alone (docs/reference/incremental-generation.md).
-        # Issue #1759: pass the record's own first-encounter admission
-        # datetime so ``_apply_baby_snapshot_anthropometry`` can
-        # suppress the catch-up on the delivery encounter (admission
-        # within one day of DOB).
-        _first_adm = patient_record.encounters[0].admission_datetime if patient_record.encounters else None
-        with writing_record(enc_id):
-            _apply_baby_snapshot_anthropometry(
-                record_dict.get("patient") or {},
-                dataset.metadata.snapshot_date,
-                dataset.metadata.country,
-                admission_datetime=_first_adm,
-            )
+        _set_newborn_patient_at_visit(record_dict.get("patient") or {}, patient_record, dataset.metadata.country)
         # AD-65: strip narrative content from documents (Stage 2 writes separately)
         for doc in record_dict.get("documents", []) or []:
             doc["narrative"] = None

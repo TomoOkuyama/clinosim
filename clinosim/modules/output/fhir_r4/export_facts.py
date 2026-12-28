@@ -5,7 +5,8 @@ A record's output is a function of three things: its own CIF record, the end dat
 * the order in which a patient's records are written, earliest contact first, so that a resource several records
   build (an allergy, a problem-list entry, a Coverage) belongs to the earliest record that builds it;
 * the closing of each take-home prescription by a later renewal or by the end of its supply;
-* the day each condition of the patient was first recorded;
+* the day each condition of the patient was first recorded, as far as the record can read it (:meth:`ExportFacts.
+  first_seen_for`);
 * the plan behind the patient's advance directives;
 * the record that carries the patient's family history rows in the CSV export;
 * the earlier records of the patient, which the notes of a record draw on (past results, procedures and visits).
@@ -25,11 +26,13 @@ from datetime import date, datetime
 from typing import Any
 
 from clinosim.country_profile import country_profile
+from clinosim.locale.loader import changes_combined_code
 from clinosim.modules.order.prescription_supersede import prescription_closures
 from clinosim.modules.output.fhir_r4.conditions.advance_directive import DirectiveFacts, plan_for_patient
 from clinosim.modules.output.fhir_r4.conditions.conditions import _chronic_fields, record_first_start
-from clinosim.modules.output.fhir_r4.conditions.primary_ref import end_stage_aware_codes
+from clinosim.modules.output.fhir_r4.conditions.primary_ref import DIALYSIS_CKD_CODE, end_stage_aware_codes
 from clinosim.modules.output.fhir_r4.medications.dispense import authorized_refills
+from clinosim.modules.population.condition_mutex import is_complicated_diabetes_code
 
 # Where a record without any encounter start sorts: after every dated one.
 _UNDATED = "9999-12-31"
@@ -51,6 +54,7 @@ def _last_moment(record: dict[str, Any]) -> str:
 class ExportFacts:
     """The facts of a set of CIF records; build one with :func:`gather_export_facts`."""
 
+    country: str = ""
     # Per record key: the start of the record and the key itself, which orders the records.
     marks: dict[str, tuple[str, str]] = field(default_factory=dict)
     patients: dict[str, str] = field(default_factory=dict)
@@ -84,6 +88,28 @@ class ExportFacts:
                 self.family_history[patient] = key
         self.directives.setdefault(patient, DirectiveFacts()).add_record(record)
 
+    def first_seen_for(self, key: str) -> dict[str, str]:
+        """The part of the patient's table of first recordings that the output of record ``key`` may read.
+
+        A condition first recorded after the record began is not known at the record, so it is left out, with the
+        exceptions that reach back: a birth, and a condition that changes how an earlier one is stated (a diabetes
+        complication ends the uncomplicated diabetes, end stage ends the staged kidney disease, and kidney disease or
+        heart failure changes the code of hypertension). The export hands a record this table and no other, so what is
+        left out here can neither appear in a record nor make a resume write it again (Issue #5273).
+        """
+        start = self.marks[key][0]
+        return {
+            code: first
+            for code, first in self.first_seen.get(self.patients[key], {}).items()
+            if first <= start or code.startswith("birth:") or self._reaches_back(code)
+        }
+
+    def _reaches_back(self, code: str) -> bool:
+        """Whether a condition ``code`` changes how the records before it state another condition."""
+        return (
+            code == DIALYSIS_CKD_CODE or is_complicated_diabetes_code(code) or changes_combined_code(code, self.country)
+        )
+
     def inputs(self, digests: dict[str, str]) -> Iterator[tuple[str, str]]:
         """``(record key, inputs)`` of every record, the inputs as one canonical text.
 
@@ -102,7 +128,7 @@ class ExportFacts:
             values = {
                 "record": digests[key],
                 "closures": [closures[e] for e in self._encounters[key] if e in closures],
-                "first_seen": self.first_seen.get(patient),
+                "first_seen": self.first_seen_for(key),
                 "directives": plans.get(patient),
                 "family_history": self.family_history.get(patient) == key,
                 "earlier": [digests[k] for k in earlier],
@@ -117,7 +143,7 @@ def gather_export_facts(
 
     ``snapshot_date`` is the end date of the run (``YYYY-MM-DD``), by which a supply may have run out.
     """
-    facts = ExportFacts()
+    facts = ExportFacts(country=country)
 
     def noting() -> Iterator[dict[str, Any]]:
         for key, record in read():
