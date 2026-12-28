@@ -4740,12 +4740,12 @@
 </tr>
 <tr>
 <td><code>code_exists(system, code, *, exact=False)</code></td>
-<td>登録の有無</td>
+<td>登録の有無 (レジストリだけを読み、所有者の名称ファイルは読まない)</td>
 <td><code>False</code>。未知の system は例外</td>
 </tr>
 <tr>
 <td><code>get_system_uri(system)</code> / <code>system_key_for_uri(uri)</code></td>
-<td>URI ↔ キー</td>
+<td>URI ↔ キー (レジストリだけを読む)</td>
 <td><code>urn:clinosim:&lt;key&gt;</code> / <code>None</code></td>
 </tr>
 <tr>

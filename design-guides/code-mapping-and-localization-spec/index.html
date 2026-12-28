@@ -5303,12 +5303,12 @@
 </tr>
 <tr>
 <td><code>code_exists(system, code, *, exact=False)</code></td>
-<td>registration check</td>
+<td>registration check (reads the registry only, not the owner's names)</td>
 <td><code>False</code>; raises on an unknown system</td>
 </tr>
 <tr>
 <td><code>get_system_uri(system)</code> / <code>system_key_for_uri(uri)</code></td>
-<td>URI ↔ key</td>
+<td>URI ↔ key (reads the registry only)</td>
 <td><code>urn:clinosim:&lt;key&gt;</code> / <code>None</code></td>
 </tr>
 <tr>
