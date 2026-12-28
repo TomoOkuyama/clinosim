@@ -784,12 +784,12 @@ def test_clinical_axis_empty_rate_gate_excludes_no_panel_organisms(tmp_path) -> 
 
 def _prewarm_hai_organisms_cache() -> None:
     """Pre-warm ``load_hai_organisms`` cache before a monkeypatched
-    ``yaml.safe_load`` reaches its downstream call.
+    ``datafiles._parse`` reaches its downstream call.
 
     ``load_hai_antibiogram`` transitively calls ``load_hai_organisms``
     (via ``_organisms_by_hai_type``) during its validation. Both use
     ``@lru_cache``. If ``load_hai_organisms`` is not already cached at
-    the moment ``yaml.safe_load`` is monkeypatched, the monkeypatched
+    the moment ``datafiles._parse`` is monkeypatched, the monkeypatched
     loader returns the antibiogram-shaped test payload for the
     organisms yaml too, poisoning validation with a mis-shaped
     ``hai_organisms.yaml top-level empty`` ValueError that doesn't
@@ -808,12 +808,10 @@ def _prewarm_hai_organisms_cache() -> None:
 def test_load_hai_antibiogram_rejects_empty_top_level(monkeypatch) -> None:
     """I2 fix: empty antibiogram top-level must raise ValueError, not
     silently return {} (which would disable D2 panel-eligible filter)."""
-    import yaml
-
     import clinosim.modules.hai as hai_mod
 
     _prewarm_hai_organisms_cache()
-    monkeypatch.setattr(yaml, "safe_load", lambda f: {"hai_antibiogram": {}})
+    monkeypatch.setattr("clinosim.datafiles._parse", lambda f: {"hai_antibiogram": {}})
     hai_mod.load_hai_antibiogram.cache_clear()
     try:
         with pytest.raises(ValueError, match="hai_antibiogram.yaml top-level is empty"):
@@ -827,12 +825,10 @@ def test_load_hai_antibiogram_rejects_empty_per_hai_type_bucket(monkeypatch) -> 
     """pr112-adv-2 Agent 2 HIGH: per-hai_type bucket empty is same silent-no-op
     class as I2 top-level empty. `{hai_antibiogram: {clabsi: {}}}` would
     silently disable _panel_eligible_organisms for clabsi."""
-    import yaml
-
     import clinosim.modules.hai as hai_mod
 
     _prewarm_hai_organisms_cache()
-    monkeypatch.setattr(yaml, "safe_load", lambda f: {"hai_antibiogram": {"clabsi": {}}})
+    monkeypatch.setattr("clinosim.datafiles._parse", lambda f: {"hai_antibiogram": {"clabsi": {}}})
     hai_mod.load_hai_antibiogram.cache_clear()
     try:
         with pytest.raises(ValueError, match="'clabsi' bucket empty"):

@@ -9,6 +9,7 @@ import json
 import os
 import time
 from collections.abc import Collection
+from copy import copy
 from dataclasses import asdict, is_dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -22,6 +23,7 @@ from clinosim.modules.population.pediatric_anthropometry import (
 )
 from clinosim.next_change import report_next_birthday, writing_record
 from clinosim.types.output import CIFDataset
+from clinosim.types.patient import OutpatientVisitLedger
 
 
 def _apply_baby_snapshot_anthropometry(
@@ -142,6 +144,19 @@ def _cut_history_at_record(record_dict: dict[str, Any]) -> None:
         patient["longitudinal_history"] = [s for s in history if s["year"] <= when.year] or history[:1]
 
 
+def _without_visit_ledger(record: Any) -> Any:
+    """``record`` with a patient whose ``visit_ledger`` is empty; ``record`` itself is not changed. The ledger is not
+    written and grows with every visit, so copying it with each record made the cost of a run grow with the square of
+    its length (Issue #5276)."""
+    patient = getattr(record, "patient", None)
+    if patient is None or getattr(patient, "visit_ledger", None) is None:
+        return record
+    slim_patient, slim = copy(patient), copy(record)
+    slim_patient.visit_ledger = OutpatientVisitLedger()
+    slim.patient = slim_patient
+    return slim
+
+
 def cif_record_dict(record: Any) -> dict[str, Any]:
     """The CIF content of a patient record: ``asdict`` without the simulator's
     internal per-patient bookkeeping (``PatientProfile.visit_ledger``,
@@ -162,7 +177,7 @@ def cif_record_dict(record: Any) -> dict[str, Any]:
     which may name a drug first started after this encounter. Its
     ``longitudinal_history`` ends at the record's own date
     (``_cut_history_at_record``, Issue #5171)."""
-    record_dict = asdict(record)
+    record_dict = asdict(_without_visit_ledger(record))
     if record_dict.get("patient"):
         record_dict["patient"]["current_medications"] = [
             asdict(m) if is_dataclass(m) and not isinstance(m, type) else m for m in medications_of_record(record)
