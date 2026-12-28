@@ -141,17 +141,13 @@ def _inject_for_record(
         for analyte in existing:
             last_drawn[(pid_key, analyte)] = enc_dt
 
-    # Per-patient sub-RNG for enricher-scoped draws (scheduling jitter and lab noise).
-    pid = getattr(patient, "patient_id", "") or ""
-    enricher_rng = determinism.default_rng(
-        derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS["medication_monitoring"], pid or "x")
-    )
-
-    true_labs = _derive_true_labs_for_patient(patient, enc_dt)
     from clinosim.modules.monitoring.mapping import matched_medication_names, monitoring_lab_code
 
     patient_drug_names = matched_medication_names(meds, mapping)
 
+    # Made for the first lab that is injected: most records have every lab within its interval (Issue #5273).
+    enricher_rng: np.random.Generator | None = None
+    true_labs: dict[str, float] = {}
     injected_count = 0
     for drug in matched_drugs:
         drug_entry = mapping[drug]
@@ -166,6 +162,16 @@ def _inject_for_record(
             previous = last_drawn.get((pid_key, analyte))
             if interval and enc_dt is not None and previous is not None and months_between(previous, enc_dt) < interval:
                 continue  # drawn within the guideline interval
+            if enricher_rng is None:
+                # Per-patient sub-RNG for enricher-scoped draws (scheduling jitter and lab noise).
+                enricher_rng = determinism.default_rng(
+                    derive_sub_seed(
+                        master_seed,
+                        ENRICHER_SEED_OFFSETS["medication_monitoring"],
+                        getattr(patient, "patient_id", "") or "x",
+                    )
+                )
+                true_labs = _derive_true_labs_for_patient(patient, enc_dt)
             _inject_one_lab(
                 record=record,
                 encounter=encounter,
