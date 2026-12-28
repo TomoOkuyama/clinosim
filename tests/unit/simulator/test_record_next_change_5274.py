@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import date
 
+import pytest
+
 from clinosim.next_change import collecting, report, resource_written, writing_record
 
 
@@ -40,7 +42,8 @@ def test_the_earliest_date_of_a_record_wins_and_a_silent_record_has_none() -> No
 
 
 def test_a_date_of_a_resource_belongs_to_the_record_it_is_written_at() -> None:
-    """Both records build the Coverage and one writes it: only that one has to be written again (Issue #5292)."""
+    """Both records build the Coverage and one writes it: a resume writes it again there, and neither record
+    (Issues #5292, #5273)."""
     with collecting(date(2025, 6, 30)) as changes:
         for key in ("ENC-1", "ENC-2"):
             with writing_record(key):
@@ -48,6 +51,12 @@ def test_a_date_of_a_resource_belongs_to_the_record_it_is_written_at() -> None:
                 if key == "ENC-1":
                     resource_written("Coverage", "c1")
 
-    assert changes.record_next_change_date("ENC-1") == date(2026, 1, 1)
-    assert changes.record_next_change_date("ENC-2") is None
+    assert changes.record_refresh_date("ENC-1") == date(2026, 1, 1)
+    assert changes.record_refresh_date("ENC-2") is None
+    assert changes.record_next_change_date("ENC-1") is changes.record_next_change_date("ENC-2") is None
     assert changes.next_change_date("P1") == date(2026, 1, 1)
+
+
+def test_a_date_cannot_concern_a_resource_that_a_resume_would_not_build_alone() -> None:
+    with pytest.raises(ValueError, match="Condition"):
+        report("P1", date(2026, 1, 1), resource=("Condition", "c1"))

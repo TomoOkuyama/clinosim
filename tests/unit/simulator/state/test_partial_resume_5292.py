@@ -16,9 +16,17 @@ from clinosim.simulator.state.delta import (
     gone_records,
     patients_with_a_lost_resource,
     record_inputs,
+    records_to_refresh,
     records_to_write,
 )
-from clinosim.simulator.state.ledger import create_ledger, deleted_resources, merge_ledger, open_ledger
+from clinosim.simulator.state.ledger import (
+    LEDGER_FILE,
+    Ledger,
+    create_ledger,
+    deleted_resources,
+    merge_ledger,
+    open_ledger,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -228,6 +236,39 @@ def test_a_patient_is_looked_at_again_no_later_than_any_record(
     merge_ledger(state, run, after, {"P1"}, {"r2"})
     with open_ledger(after) as ledger:
         assert dict(ledger.db.execute("SELECT * FROM patients"))["P1"] == expected
+
+
+def test_a_date_that_changes_the_insurance_alone_does_not_write_the_record(
+    tmp_path: Path, three: dict[str, dict[str, Any]]
+) -> None:
+    """Issue #5273: the plan year of the Coverage written at r1 ends; r1 keeps its rows and gets the next date."""
+    inputs = _inputs(tmp_path / "a", three)
+    state = _state(tmp_path / "s", inputs)
+    with Ledger(state / LEDGER_FILE) as ledger:
+        for key, day in (("r1", "2025-12-31"), ("r2", "2026-12-31")):
+            ledger.set_record_contribution(key, "P1", {"summary": None}, "", day)
+        for rtype, rid, record in (("Coverage", "c", "r1"), ("Coverage", "c", "r2"), ("Encounter", "e", "r1")):
+            ledger.own_resource(rtype, rid, "P1", record)
+            ledger.set_resource_digest(rtype, rid, DIGEST)
+    assert records_to_write(inputs, state, END) == set()
+    assert records_to_refresh(inputs, state, END) == {"r1"}
+
+    run = _fhir(tmp_path / "run", [("Coverage", "c", "P1", "r1")], {})
+    with Ledger(run / LEDGER_FILE) as ledger:
+        ledger.set_resource_digest("Coverage", "c", b"n" * 32)
+        ledger.set_patient_next_change("P1", "")
+    (after := tmp_path / "after").mkdir()
+    merge_ledger(state, run, after, {"P1"}, set(), (), {"r1": "2027-01-01"})
+    with open_ledger(after) as ledger:
+        assert ledger.record_digests() == {"r1": DIGEST, "r2": DIGEST, "r3": DIGEST}
+        assert {rid: h for _t, rid, _p, h in ledger.fhir_rows()} == {"c": b"n" * 32, "e": DIGEST}
+        assert dict(ledger.db.execute("SELECT id, several FROM fhir")) == {"c": 1, "e": 0}
+        assert dict(ledger.db.execute("SELECT key, refresh FROM records")) == {
+            "r1": "2027-01-01",
+            "r2": "2026-12-31",
+            "r3": "",
+        }
+        assert dict(ledger.db.execute("SELECT * FROM patients"))["P1"] == "2026-12-31"
 
 
 def test_a_record_the_cif_no_longer_holds_is_gone(tmp_path: Path, three: dict[str, dict[str, Any]]) -> None:

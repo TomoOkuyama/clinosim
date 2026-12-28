@@ -16,7 +16,7 @@ import os
 import re
 import tempfile
 import uuid
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Sequence
 from datetime import datetime
 from typing import Any
 
@@ -145,7 +145,7 @@ from clinosim.modules.output.fhir_r4.procedures.oxygen_therapy import _bb_oxygen
 from clinosim.modules.output.fhir_r4.procedures.rehab_sessions import _bb_rehab_sessions
 from clinosim.modules.output.fhir_r4.procedures.surgical_specimens import _bb_procedure_specimens
 from clinosim.modules.output.fhir_r4.provenance import build_provenance_resources
-from clinosim.next_change import report, resource_written, writing_record
+from clinosim.next_change import REFRESHED_TYPES, report, resource_written, writing_record
 
 # FHIR R4 `Resource.id` type: `[A-Za-z0-9\-\.]{1,64}`. iris4h-ai P0 finding
 # (2026-07-17): 812,606 ids across the export violated this spec — `_` in id
@@ -362,7 +362,10 @@ def convert_cif_to_fhir(
             if part is not None
             else gather_export_facts(lambda: reader.iter_records(narrative=False), country, snapshot_date)
         )
-        order = facts.order() if part is None else [key for key in facts.order() if key in part.records]
+        refreshed = set(part.refreshed) if part is not None else set()
+        order = (
+            facts.order() if part is None else [key for key in facts.order() if key in part.records or key in refreshed]
+        )
         for record_key, record in reader.iter_records(order):
             n_patients += 1
             owner = str((record.get("patient") or {}).get("patient_id", ""))
@@ -377,8 +380,11 @@ def convert_cif_to_fhir(
                     rx_closures=facts.closures,
                     first_seen=facts.first_seen_for(record_key),
                     directive_facts=facts.directives.get(owner),
+                    builders=_REFRESHING_BUILDERS if record_key in refreshed else None,
                 )
                 for bundle_entry in bundle.get("entry", []):
+                    if record_key in refreshed and bundle_entry["resource"]["resourceType"] not in REFRESHED_TYPES:
+                        continue
                     write(bundle_entry["resource"])
                     n_resources += 1
                 if used_codes is not None:
@@ -728,6 +734,11 @@ _BUNDLE_BUILDERS: list[Callable[[BundleContext], list[dict]]] = [
 ]
 
 
+# What builds the resources a date alone can change (``next_change.REFRESHED_TYPES``), for a record of which a resume
+# writes nothing else (Issue #5273).
+_REFRESHING_BUILDERS: tuple[Callable[[BundleContext], list[dict]], ...] = (_bb_patient, _bb_coverage)
+
+
 # Import-time contract (Issue #558): every registry entry MUST use the `_bb_`
 # prefix. `_build_X` is reserved for single-resource helpers (returning a
 # `dict`); `_bb_X` marks a bundle-builder (returning `list[dict]`). Mixing the
@@ -873,8 +884,9 @@ def _build_bundle(
     rx_closures: dict[tuple[str, int], dict] | None = None,
     first_seen: dict[str, str] | None = None,
     directive_facts: DirectiveFacts | None = None,
+    builders: Sequence[Callable[[BundleContext], list[dict]]] | None = None,
 ) -> dict:
-    """Build a FHIR R4 Bundle from a CIF patient record by running the builder registry."""
+    """Build a FHIR R4 Bundle from a CIF patient record by running the builder registry, or ``builders`` of it."""
     if roster_map is None:
         roster_map = {}
     if hospital_config is None:
@@ -938,7 +950,7 @@ def _build_bundle(
     # (rather than on every builder) keeps the index O(N_entries), not
     # O(N_entries * N_builders).
     _composition_builder_names = {"_bb_compositions", "_bb_imaging_report_compositions"}
-    for builder in _BUNDLE_BUILDERS:
+    for builder in _BUNDLE_BUILDERS if builders is None else builders:
         if builder.__name__ in _composition_builder_names and ctx.encounter_resource_index is None:
             ctx.encounter_resource_index = _build_encounter_resource_index(
                 entries, home_medication_ids=home_medication_request_ids(record.get("orders") or [])
