@@ -24,7 +24,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, model_validator
 
-from clinosim.codes.drugs import drug_display, medication_matches
+from clinosim.codes.drugs import drug_classes, drug_display, medication_drug
 from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.loaders.demographics import load_code_mapping
 
@@ -152,14 +152,27 @@ def matched_medication_names(current_medications: list, mapping: dict[str, Any])
     drug catalog's (Issue #2271).
     """
     out: dict[str, tuple[str, str]] = {}
-    for drug, entry in mapping.items():
-        for med in current_medications or []:
-            name = str(getattr(med, "drug_name", None) or (med if isinstance(med, str) else ""))
-            if medication_matches(med, entry.get("drugs") or (), entry.get("classes") or ()):
-                name_ja = str(getattr(med, "drug_name_ja", "") or "")
-                if not name_ja:
-                    name_ja = drug_display(name, "ja") or ""
-                out[drug] = (name or drug, name_ja or name or drug)
+    for drug, med in _first_matches(current_medications, mapping).items():
+        name = str(getattr(med, "drug_name", None) or (med if isinstance(med, str) else ""))
+        name_ja = str(getattr(med, "drug_name_ja", "") or "") or drug_display(name, "ja") or ""
+        out[drug] = (name or drug, name_ja or name or drug)
+    return out
+
+
+def _first_matches(current_medications: list, mapping: dict[str, Any]) -> dict[str, Any]:
+    """Per monitoring rule that one of the medications matches, in rule order, the first medication that does.
+
+    Every record of a run is matched against every rule, so the drug and the classes of a medication are looked up
+    once for all rules (Issue #5273).
+    """
+    meds = [(med, drug_id) for med in current_medications or [] if (drug_id := medication_drug(med))]
+    known = [(med, drug_id, frozenset(drug_classes(drug_id))) for med, drug_id in meds]
+    out: dict[str, Any] = {}
+    for rule, entry in mapping.items():
+        drugs, classes = entry.get("drugs") or (), entry.get("classes") or ()
+        for med, drug_id, of_drug in known:
+            if drug_id in drugs or not of_drug.isdisjoint(classes):
+                out[rule] = med
                 break
     return out
 
@@ -176,13 +189,7 @@ def match_drugs(current_medications: list, mapping: dict[str, Any]) -> list[str]
     (with `.drug_name` attribute) or plain strings (defensive fallback for
     tests / legacy call sites); other shapes are silently skipped.
     """
-    matched: list[str] = []
-    for drug, entry in mapping.items():
-        for med in current_medications or []:
-            if medication_matches(med, entry.get("drugs") or (), entry.get("classes") or ()):
-                matched.append(drug)
-                break
-    return matched
+    return list(_first_matches(current_medications, mapping))
 
 
 def _validate_drug_selector(where: str, entry: dict[str, Any]) -> None:

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 if TYPE_CHECKING:
     from clinosim.modules.output.fhir_r4.export_facts import ExportFacts
@@ -25,14 +25,15 @@ class PartialExport:
 
     ``records`` are the keys of the records to write. ``facts`` is what their output takes from every record of
     their patients. ``held_elsewhere(type, id, record key)`` tells whether a resource that the record builds belongs
-    to an earlier record that is not in ``records``, whose copy stands. ``working`` marks an output that only a
-    delta is made from: it gets no used-codes catalog, because the delta has its own.
+    to an earlier record that is not in ``records``, whose copy stands. ``changed(resource)``, when
+    given, is asked about each resource about to be written: the export leaves the unchanged ones out of its files and
+    writes no used-codes catalog, because its output is then a delta, which has its own.
     """
 
     records: Collection[str]
     facts: ExportFacts
     held_elsewhere: Callable[[str, str, str], bool]
-    working: bool = False
+    changed: Callable[[dict[str, Any]], bool] | None = None
 
 
 @dataclass

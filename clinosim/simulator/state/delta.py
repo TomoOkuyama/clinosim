@@ -44,70 +44,71 @@ class DeltaCounts:
     deleted: int
 
 
+class ChangedResources:
+    """Tells the export of a resume which resources differ from the run before (``PartialExport.changed``), so that it
+    writes those only and nothing has to be read back (Issue #5273).
+
+    Every resource the export asks about gets its digest in this run's ledger. The changed ones are counted and feed the
+    used-codes catalog of the delta.
+    """
+
+    def __init__(self, before: Ledger, current: Ledger) -> None:
+        """Compare with the ledger ``before`` and store the digests in ``current``."""
+        self._before = before
+        self._current = current
+        self.new = self.changed = 0
+        self.catalog = UsedCodesCatalog()
+
+    def __call__(self, resource: dict) -> bool:
+        """Whether ``resource``, as the export is about to write it, is new or differs from the run before."""
+        rtype, rid = resource["resourceType"], resource["id"]
+        digest = resource_hash(resource)
+        self._current.set_resource_digest(rtype, rid, digest)
+        old = self._before.resource_digest(rtype, rid)
+        if old == digest:
+            return False
+        if old is None:
+            self.new += 1
+        else:
+            self.changed += 1
+        self.catalog.observe(resource)
+        return True
+
+
 def write_fhir_delta(
-    full_fhir: Path,
+    exported: Path,
     previous: Path,
     run: Path,
     out_fhir: Path,
+    changes: ChangedResources,
     *,
     base_end: str,
     end: str,
     patients: Collection[str] | None = None,
     records: Collection[str] | None = None,
 ) -> DeltaCounts:
-    """Write the new and changed resources of ``full_fhir``, the ids that are gone and, next to ``out_fhir``, the
-    used-codes catalog of what was written.
+    """Move the new and changed resources, which is what ``exported`` holds after an export that asked ``changes``,
+    to ``out_fhir``, and add the ids that are gone and, next to ``out_fhir``, the used-codes catalog of what was
+    written.
 
-    ``previous`` is the directory of the ledger of the run before. ``run`` is the directory of this run's own ledger, in
-    which the export recorded who each resource belongs to; the digests are added to it here. When the export held
-    ``patients`` only, a resource is gone only if it was one of theirs, and when it wrote ``records`` only,
+    ``previous`` is the directory of the ledger of the run before and ``run`` that of this run's own ledger. When the
+    export held ``patients`` only, a resource is gone only if it was one of theirs, and when it wrote ``records`` only,
     only if it had been written at one of them (Issue #5292).
     """
-    full_fhir, out_fhir = Path(full_fhir), Path(out_fhir)
-    _require_fresh(out_fhir, full_fhir)
+    exported, out_fhir = Path(exported), Path(out_fhir)
+    _require_fresh(out_fhir, exported)
     out_fhir.mkdir(parents=True, exist_ok=True)
-    manifest = json.loads((full_fhir / "manifest.json").read_text(encoding="utf-8"))
-    new = changed = 0
-    written: list[str] = []
-    catalog = UsedCodesCatalog()
-    with open_ledger(previous) as before, Ledger(Path(run) / LEDGER_FILE) as current:
-        for entry in manifest.get("output", []):
-            rtype = entry["type"]
-            out_file = out_fhir / f"{rtype}.ndjson"
-            handle = None
-            try:
-                with open(full_fhir / f"{rtype}.ndjson", encoding="utf-8") as src:
-                    for line in src:
-                        if not line.strip():
-                            continue
-                        resource = json.loads(line)
-                        rid = resource["id"]
-                        digest = resource_hash(resource)
-                        current.set_resource_digest(rtype, rid, digest)
-                        old = before.resource_digest(rtype, rid)
-                        if old == digest:
-                            continue
-                        if old is None:
-                            new += 1
-                        else:
-                            changed += 1
-                        if handle is None:
-                            handle = open(out_file, "w", encoding="utf-8")
-                        handle.write(line if line.endswith("\n") else line + "\n")
-                        catalog.observe(resource)
-            finally:
-                if handle is not None:
-                    handle.close()
-                    written.append(rtype)
-    catalog.end_bundle()
-    catalog.write(catalog_path_for(str(out_fhir)))
+    manifest = json.loads((exported / "manifest.json").read_text(encoding="utf-8"))
+    for entry in manifest.get("output", []):
+        shutil.move(exported / f"{entry['type']}.ndjson", out_fhir / f"{entry['type']}.ndjson")
+    changes.catalog.end_bundle()
+    changes.catalog.write(catalog_path_for(str(out_fhir)))
     gone = deleted_resources(previous, run, patients, records)
     if gone:
         with open(out_fhir / DELETED_FILE, "w", encoding="utf-8") as f:
             for rtype, rid, _patient in gone:
                 f.write(json.dumps({"resourceType": rtype, "id": rid}, ensure_ascii=False) + "\n")
-    counts = DeltaCounts(new=new, changed=changed, deleted=len(gone))
-    manifest["output"] = [e for e in manifest.get("output", []) if e["type"] in written]
+    counts = DeltaCounts(new=changes.new, changed=changes.changed, deleted=len(gone))
     manifest["incremental"] = {
         "base_end": base_end,
         "end": end,
@@ -116,7 +117,7 @@ def write_fhir_delta(
         "deleted": counts.deleted,
     }
     (out_fhir / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
-    metadata = full_fhir / "_generator_metadata.json"
+    metadata = exported / "_generator_metadata.json"
     if metadata.is_file():
         shutil.copyfile(metadata, out_fhir / "_generator_metadata.json")
     return counts

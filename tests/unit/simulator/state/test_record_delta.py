@@ -10,12 +10,13 @@ from pathlib import Path
 import pytest
 
 from clinosim.simulator.state.delta import (
+    ChangedResources,
     record_hashes,
     record_narrative_dirs,
     write_fhir_delta,
     write_record_delta,
 )
-from clinosim.simulator.state.ledger import create_ledger
+from clinosim.simulator.state.ledger import create_ledger, open_ledger
 
 VERSION = "template"
 
@@ -236,17 +237,19 @@ def test_fhir_delta_refuses_used_or_aliased_out_dir(tmp_path: Path):
     full = tmp_path / "fhir"
     full.mkdir()
     (full / "manifest.json").write_text(json.dumps({"output": []}))
+    ledgers, run = _ledger(tmp_path / "ledgers", {}), _ledger(tmp_path / "run", {})
+    with open_ledger(ledgers) as before, open_ledger(run) as current:
+        changed = ChangedResources(before, current)
     with pytest.raises(ValueError):
-        write_fhir_delta(full, full, full, full, base_end="a", end="b")
+        write_fhir_delta(full, full, full, full, changed, base_end="a", end="b")
     used = tmp_path / "used"
     used.mkdir()
     (used / "x").write_text("x")
     with pytest.raises(ValueError):
-        write_fhir_delta(full, full, full, used, base_end="a", end="b")
+        write_fhir_delta(full, full, full, used, changed, base_end="a", end="b")
     empty = tmp_path / "empty"
     empty.mkdir()
-    ledgers = _ledger(tmp_path / "ledgers", {})
-    write_fhir_delta(full, ledgers, _ledger(tmp_path / "run", {}), empty, base_end="a", end="b")
+    write_fhir_delta(full, ledgers, run, empty, changed, base_end="a", end="b")
 
 
 def test_ragged_csv_row_is_refused_naming_the_table(tmp_path: Path):

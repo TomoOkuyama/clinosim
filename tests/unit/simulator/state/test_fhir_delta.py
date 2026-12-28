@@ -5,11 +5,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from clinosim.simulator.state.delta import write_fhir_delta
-from clinosim.simulator.state.ledger import create_ledger, open_ledger, resource_hash
+from clinosim.simulator.state.delta import ChangedResources, write_fhir_delta
+from clinosim.simulator.state.ledger import LEDGER_FILE, Ledger, create_ledger, open_ledger, resource_hash
 
 
-def _write_full(directory: Path, resources: list[dict]) -> None:
+def _export(directory: Path, resources: list[dict], changed: ChangedResources) -> None:
+    """What the FHIR export of a resume leaves in ``directory``: the resources that ``changed`` says are."""
+    resources = [r for r in resources if changed(r)]
     directory.mkdir(parents=True)
     types: list[str] = []
     for r in resources:
@@ -36,12 +38,22 @@ def _previous(directory: Path, digests: dict[tuple[str, str], bytes]) -> Path:
     return directory
 
 
-def _delta(full: Path, digests: dict[tuple[str, str], bytes], out: Path, *, base_end: str = "a", end: str = "b"):
-    """Write the delta of ``full`` against ``digests``; returns the run's ledger directory and the counts."""
-    scratch = full.parent / f"ledgers-{out.name}"
+def _delta(
+    resources: list[dict],
+    digests: dict[tuple[str, str], bytes],
+    out: Path,
+    *,
+    base_end: str = "a",
+    end: str = "b",
+):
+    """Write the delta of ``resources`` against ``digests``; returns the run's ledger directory and the counts."""
+    scratch = out.parent / f"scratch-{out.name}"
     previous = _previous(scratch / "previous", digests)
     run = _previous(scratch / "run", {})
-    return run, write_fhir_delta(full, previous, run, out, base_end=base_end, end=end)
+    with open_ledger(previous) as before, Ledger(run / LEDGER_FILE) as current:
+        changed = ChangedResources(before, current)
+        _export(scratch / "fhir", resources, changed)
+    return run, write_fhir_delta(scratch / "fhir", previous, run, out, changed, base_end=base_end, end=end)
 
 
 P1 = {"resourceType": "Patient", "id": "p1", "gender": "male"}
@@ -52,8 +64,6 @@ E1 = {"resourceType": "Encounter", "id": "e1", "status": "finished"}
 
 
 def test_fhir_delta_new_changed_deleted(tmp_path: Path):
-    full = tmp_path / "full"
-    _write_full(full, [P1, P2_NEW, P3, E1])
     previous = {
         ("Patient", "p1"): resource_hash(P1),
         ("Patient", "p2"): resource_hash(P2),
@@ -61,7 +71,7 @@ def test_fhir_delta_new_changed_deleted(tmp_path: Path):
         ("Encounter", "e0"): b"gone",
     }
     out = tmp_path / "out"
-    run, counts = _delta(full, previous, out, base_end="2026-01-01", end="2026-02-01")
+    run, counts = _delta([P1, P2_NEW, P3, E1], previous, out, base_end="2026-01-01", end="2026-02-01")
     assert (counts.new, counts.changed, counts.deleted) == (1, 1, 1)
     lines = [json.loads(x) for x in (out / "Patient.ndjson").read_text().splitlines()]
     assert lines == [P2_NEW, P3]
@@ -87,10 +97,8 @@ def test_fhir_delta_new_changed_deleted(tmp_path: Path):
 
 
 def test_no_deletions_writes_no_deleted_file(tmp_path: Path):
-    full = tmp_path / "full"
-    _write_full(full, [P1])
     out = tmp_path / "out"
-    _, counts = _delta(full, {("Patient", "p1"): resource_hash(P1)}, out)
+    _, counts = _delta([P1], {("Patient", "p1"): resource_hash(P1)}, out)
     assert (counts.new, counts.changed, counts.deleted) == (0, 0, 0)
     assert not (out / "_deleted.ndjson").exists()
     assert json.loads((out / "manifest.json").read_text())["output"] == []
@@ -104,11 +112,9 @@ def test_catalog_from_delta_only_counts_delta_resources(tmp_path: Path):
             "code": {"coding": [{"system": "http://snomed.info/sct", "code": code, "display": "d"}]},
         }
 
-    full = tmp_path / "full"
     fhir_old, fhir_new = cond("c1", "111"), cond("c2", "222")
-    _write_full(full, [fhir_old, fhir_new])
     out = tmp_path / "run" / "fhir_r4"
-    _delta(full, {("Condition", "c1"): resource_hash(fhir_old)}, out)
+    _delta([fhir_old, fhir_new], {("Condition", "c1"): resource_hash(fhir_old)}, out)
     text = (tmp_path / "run" / "catalog" / "codes-used.ndjson").read_text()
     codes = {json.loads(x)["code"] for x in text.splitlines()}
     assert "222" in codes and "111" not in codes
