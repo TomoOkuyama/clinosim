@@ -17,6 +17,10 @@ from contextvars import ContextVar
 from datetime import date, datetime, timedelta
 from typing import Any
 
+# The resource types a date alone can change, without the record they are written at (``report(..., resource=...)``).
+# When such a date comes a resume builds these again and leaves the rest of the record as it was.
+REFRESHED_TYPES = frozenset({"Patient", "Coverage"})
+
 
 class NextChanges:
     """The dates reported while the output at end date ``end`` was produced, per patient and per record."""
@@ -26,6 +30,7 @@ class NextChanges:
         self.dates: dict[str, date] = {}
         self.record_dates: dict[str, date] = {}
         self.resource_dates: dict[tuple[str, str], date] = {}
+        self.refresh_dates: dict[str, date] = {}
 
     def next_change_date(self, patient_id: str) -> date | None:
         """The first end date on which the patient's output can differ with no new or modified record, or None when
@@ -36,6 +41,11 @@ class NextChanges:
         """The same for one record, as the writers reported it inside :func:`writing_record`; None when the record
         reported nothing, which includes everything a patient reported outside a record of theirs."""
         return self.record_dates.get(record_key)
+
+    def record_refresh_date(self, record_key: str) -> date | None:
+        """The first end date on which one of the ``REFRESHED_TYPES`` written at the record can differ, the record
+        being the same; None when only the record can change them."""
+        return self.refresh_dates.get(record_key)
 
 
 _ACTIVE: ContextVar[NextChanges | None] = ContextVar("clinosim_next_change", default=None)
@@ -72,7 +82,7 @@ def writing_record(record_key: str) -> Iterator[None]:
 
 def resource_written(rtype: str, rid: str) -> None:
     """The export wrote the resource ``rtype/rid`` at the record being written, so a date reported for the resource
-    belongs to that record.
+    belongs to that record (:meth:`NextChanges.record_refresh_date`).
 
     A resource the patient has one of is built with every record of theirs and written at one of them; a date reported
     for the record being built would bring all of them back (Issue #5292).
@@ -82,7 +92,7 @@ def resource_written(rtype: str, rid: str) -> None:
         return
     day = collector.resource_dates.get((rtype, rid))
     if day is not None:
-        _keep_earlier(collector.record_dates, record_key, day)
+        _keep_earlier(collector.refresh_dates, record_key, day)
 
 
 def _keep_earlier(dates: dict[Any, date], key: Any, day: date) -> None:
@@ -96,8 +106,11 @@ def report(patient_id: str, when: date | datetime | str | None, *, resource: tup
 
     A date on or before the end date means "on the next end date"; an empty value or patient id is ignored. Inside
     :func:`writing_record` the date is kept for that record too, or, when it concerns only the ``resource``
-    ``(type, id)``, for the record that resource is written at (:func:`resource_written`).
+    ``(type, id)`` (one of the ``REFRESHED_TYPES``), for the record that resource is written at
+    (:func:`resource_written`).
     """
+    if resource is not None and resource[0] not in REFRESHED_TYPES:
+        raise ValueError(f"a date cannot concern a {resource[0]} alone: a resume would not build it again")
     collector = _ACTIVE.get()
     if collector is None or not patient_id or not when:
         return

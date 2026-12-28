@@ -309,6 +309,13 @@ def records_to_write(now: RecordInputs, previous: Path, end: date) -> set[str]:
     }
 
 
+def records_to_refresh(now: RecordInputs, previous: Path, end: date) -> set[str]:
+    """The records at which the run of the ledger in ``previous`` wrote a Patient or a Coverage that the date changes by
+    ``end``: a resume that does not write the record writes those resources (``PartialExport.refreshed``)."""
+    with open_ledger(previous) as before:
+        return before.records_to_refresh(end) & now.digests.keys()
+
+
 class HeldElsewhere:
     """Tells a partial export which resources belong to a record it does not write (``PartialExport.held_elsewhere``).
 
@@ -538,10 +545,12 @@ def add_contributions(
             record = json.loads(path.read_text(encoding="utf-8"))
             patient, summary = record_summary(record, country=country)
             documents = narrative.get(key) or {}
-            next_change = None
+            next_change, refresh = None, ""
             if changes is not None:
                 day = changes.record_next_change_date(key)
                 next_change = day.isoformat() if day else ""
+                day = changes.record_refresh_date(key)
+                refresh = day.isoformat() if day else ""
             current.set_record_contribution(
                 key,
                 patient,
@@ -552,6 +561,7 @@ def add_contributions(
                     "document_encounters": len(documents.get("encounters") or ()),
                 },
                 next_change,
+                refresh,
             )
             if patient:
                 seen.add(patient)

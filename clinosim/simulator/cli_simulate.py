@@ -12,6 +12,7 @@ import tempfile
 import time
 from collections.abc import Callable, Collection, Mapping
 from contextlib import nullcontext
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -41,6 +42,7 @@ from clinosim.simulator.state.delta import (
     ledger_from_output,
     patients_with_a_lost_resource,
     record_inputs,
+    records_to_refresh,
     records_to_write,
     write_cohort_totals,
     write_fhir_delta,
@@ -385,7 +387,7 @@ def _write_exports(
 
 def _every_record(inputs: RecordInputs, changed: Callable[[dict[str, Any]], bool] | None = None) -> PartialExport:
     """An export of the whole CIF that does not gather the facts of ``inputs`` a second time."""
-    return PartialExport(frozenset(inputs.digests), inputs.facts, lambda _type, _id, _record: False, changed)
+    return PartialExport(frozenset(inputs.digests), inputs.facts, lambda _type, _id, _record: False, changed=changed)
 
 
 def run(args: Any, parser: argparse.ArgumentParser) -> None:
@@ -717,16 +719,20 @@ def export_delta(
     # The records this run writes: all of them in a full recompute, otherwise those whose output can have changed
     # (Issue #5292). The others, and the resources written at them, stand as the run before left them.
     records = None if patients is None else records_to_write(inputs, previous, settings.end)
-    narrative, several, changed = _export_records(working, work, settings, inputs, records, previous)
-    add_contributions(work, work, narrative, changes, records, patients or ())
+    exported = _export_records(working, work, settings, inputs, records, previous)
+    add_contributions(work, work, exported.narrative, changes, records, patients or ())
     staging = work / "delta"
-    _write_delta(previous, work, staging, settings, patients, records, inputs, changed)
+    _write_delta(previous, work, staging, settings, patients, records, inputs, exported.changed)
     missed: list[str] = []
     if affected is not None and patients is None:
         missed = sorted(changed_patients(previous, work) - affected.patients)
         keep_next_changes(previous, work, affected.patients | set(missed))
     replaced = None if records is None else records | gone_records(previous, patients, inputs.digests)
-    merge_ledger(previous, work, new_state, patients, replaced, several)
+    refreshed: dict[str, str] = {}
+    if changes is not None:
+        days = {key: changes.record_refresh_date(key) for key in exported.refreshed}
+        refreshed = {key: day.isoformat() if day else "" for key, day in days.items()}
+    merge_ledger(previous, work, new_state, patients, replaced, exported.several, refreshed)
     # The totals of the whole cohort, from the ledger: a subset's export counts only its own patients, and a full
     # recompute writes them the same way so that both give the same files.
     write_cohort_totals(staging, new_state)
@@ -744,6 +750,16 @@ def export_delta(
         raise
 
 
+@dataclass
+class _Exported:
+    """What :func:`_export_records` wrote."""
+
+    narrative: dict[str, dict[str, Any]]  # the narrative counts per record
+    several: set[tuple[str, str]]  # the resources that were left to a record not written
+    changed: ChangedResources
+    refreshed: set[str]  # the records of which only the resources a date changes alone were written
+
+
 def _export_records(
     working: WorkingRecords,
     work: Path,
@@ -751,12 +767,12 @@ def _export_records(
     inputs: RecordInputs,
     records: set[str] | None,
     previous: Path,
-) -> tuple[dict[str, dict[str, Any]], set[tuple[str, str]], ChangedResources]:
+) -> _Exported:
     """Export ``records`` (all when ``None``) of the ``working`` CIF in ``work`` into it, with the run's ledger.
 
     When one of them turns out to have lost a resource that a record left out may still build, the remaining records of
-    that patient are added to ``records`` and the export is made again. Returns the narrative counts per record, the
-    resources that were left to a record not written and what the export found changed.
+    that patient are added to ``records`` and the export is made again. Of the other records whose Patient or Coverage
+    the date changes, those resources are written (Issue #5273).
     """
     exports: dict[str, Any] = {
         "output": str(work),
@@ -765,22 +781,25 @@ def _export_records(
         "seed": settings.seed,
         "extracts": inputs.extracts,
     }
+    by_date = set() if records is None else records_to_refresh(inputs, previous, settings.end)
     while True:
-        working.write(inputs.digests if records is None else records)
+        refreshed = by_date - (records or set())
+        working.write(inputs.digests if records is None else records | refreshed)
         with open_ledger(previous) as before, create_ledger(work) as ledger:
             changed = ChangedResources(before, ledger)
             held = HeldElsewhere(before, inputs.facts, records or ())
             part = (
                 _every_record(inputs, changed)
                 if records is None
-                else PartialExport(records, inputs.facts, held, changed)
+                else PartialExport(records, inputs.facts, held, refreshed, changed)
             )
             narrative = _write_exports(str(work / "cif"), **exports, on_resource=ledger.own_resource, part=part)
         written = len(inputs.digests if records is None else records)
-        print(f"  Write: {written} of the {len(inputs.digests)} records of the recomputed patients", flush=True)
+        more = f", and the insurance of {len(refreshed)} others" if refreshed else ""
+        print(f"  Write: {written} of the {len(inputs.digests)} records of the recomputed patients{more}", flush=True)
         lost = patients_with_a_lost_resource(previous, work, inputs, records) if records is not None else set()
         if records is None or not lost:
-            return narrative, held.several, changed
+            return _Exported(narrative, held.several, changed, refreshed)
         records.update(key for key, (patient, _digest) in inputs.digests.items() if patient in lost)
 
 

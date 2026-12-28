@@ -84,7 +84,7 @@ def _open_stays(dataset: Path) -> int:
 
 # The ledger columns that hold a hint rather than a fact about the output: the next-change dates, and whether several
 # records have ever built a resource, which a resume never takes back.
-_HINT_COLUMNS = {"records": ("next_change",), "patients": ("next_change",), "fhir": ("several",)}
+_HINT_COLUMNS = {"records": ("next_change", "refresh"), "patients": ("next_change",), "fhir": ("several",)}
 
 
 def _ledger_tables(state: Path) -> dict[str, tuple[list[str], list[tuple]]]:
@@ -127,7 +127,7 @@ def _later_hints(resume: Path, full: Path) -> list[str]:
             (name, str(row[0]), col): "" if value is None else value or "never"
             for name, (cols, rows) in _ledger_tables(state).items()
             for col in _HINT_COLUMNS.get(name, ())
-            if col == "next_change"
+            if col in ("next_change", "refresh")
             for row in rows
             for value in [row[cols.index(col)]]
         }
