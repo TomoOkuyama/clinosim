@@ -464,13 +464,13 @@ def _derive_coverage_status(period_end: str | None, snapshot_date: str | None) -
     return "active" if period_end >= snapshot_date else "cancelled"
 
 
-def _coverage_status(patient_id: str, period_end: str, snapshot_date: str | None) -> str:
+def _coverage_status(patient_id: str, coverage_id: str, period_end: str, snapshot_date: str | None) -> str:
     """:func:`_derive_coverage_status`, reporting the day after ``period_end``, when an active Coverage of the patient
-    is cancelled, as a next change."""
+    is cancelled, as a next change of that Coverage (every record of the period builds it, one writes it)."""
     status = _derive_coverage_status(period_end, snapshot_date)
     ends = parse_iso_date(period_end)
     if status == "active" and snapshot_date and ends is not None:
-        report(patient_id, ends + timedelta(days=1))
+        report(patient_id, ends + timedelta(days=1), resource=("Coverage", coverage_id))
     return status
 
 
@@ -693,14 +693,15 @@ def _build_coverage_resources(
                 _effective_period_end = str(enr["valid_to"])
             else:
                 _effective_period_end = fy_end.isoformat()
+            _coverage_id = _resolve_coverage_id(_cov_structural_key)
             coverage: dict[str, Any] = {
                 "resourceType": "Coverage",
-                "id": _resolve_coverage_id(_cov_structural_key),
+                "id": _coverage_id,
                 "identifier": [
                     {"system": cfg.get("member_id_system", ""), "value": composite},
                     wrap_as_identifier(_cov_structural_key, COVERAGE_KEY_SYSTEM),
                 ],
-                "status": _coverage_status(pid, _effective_period_end, snapshot_date),
+                "status": _coverage_status(pid, _coverage_id, _effective_period_end, snapshot_date),
                 "subscriberId": subscriber,
                 # CY7-13 (Chain-7): Coverage.subscriber — the person carrying the
                 # policy. For "self" relationship the subscriber IS the beneficiary
@@ -1015,9 +1016,13 @@ def _build_patient(
     # identifier, the current Coverage's member identifier.
     if _patient_cfg.get("insured_identifier_from_coverage"):
         member_system = str((_identity_cfg(country).get("fhir_coverage") or {}).get("member_id_system", ""))
-        insured = _current_member_identifier(
-            _build_coverage_resources(p, country, encounters, snapshot_date), member_system
-        )
+        coverages = _build_coverage_resources(p, country, encounters, snapshot_date)
+        insured = _current_member_identifier(coverages, member_system)
+        if len({c.get("status") for c in coverages if c["resourceType"] == "Coverage"}) > 1:
+            # With an active and a cancelled Coverage, the end of the active one can move the identifier.
+            for active in (c for c in coverages if c.get("status") == "active"):
+                if ends := parse_iso_date(str((active.get("period") or {}).get("end") or "")):
+                    report(pid, ends + timedelta(days=1), resource=("Patient", str(resource["id"])))
         if insured is not None:
             resource["identifier"].append(insured)
 

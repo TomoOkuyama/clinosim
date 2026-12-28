@@ -82,8 +82,9 @@ def _open_stays(dataset: Path) -> int:
     return count
 
 
-# The ledger columns that hold a next-change hint rather than a fact about the output.
-_HINT_COLUMNS = {"records": ("next_change",), "patients": ("next_change", "bare_next_change")}
+# The ledger columns that hold a hint rather than a fact about the output: the next-change dates, and whether several
+# records have ever built a resource, which a resume never takes back.
+_HINT_COLUMNS = {"records": ("next_change",), "patients": ("next_change",), "fhir": ("several",)}
 
 
 def _ledger_tables(state: Path) -> dict[str, tuple[list[str], list[tuple]]]:
@@ -118,18 +119,28 @@ def _ledger_rows(state: Path) -> dict[str, list[tuple]]:
 def _later_hints(resume: Path, full: Path) -> list[str]:
     """The next-change hints of ``resume`` that are later than the ones ``full`` holds, which must be none: a hint a
     resume keeps may be older than a full recompute's (see :func:`_ledger_rows`) but never newer, since a newer one
-    would put off a look that the full recompute asks for. An empty hint is no date at all, so it comes first."""
+    would put off a look that the full recompute asks for. An uncollected date (``NULL``) asks for a look at once and
+    an empty one for none at all, so they come first and last. A resource that several records built must be known as
+    one, or a resume could take its loss at one record for its end."""
     kept, fresh = (
         {
-            (name, str(row[0]), col): str(value or "")
+            (name, str(row[0]), col): "" if value is None else value or "never"
             for name, (cols, rows) in _ledger_tables(state).items()
             for col in _HINT_COLUMNS.get(name, ())
+            if col == "next_change"
             for row in rows
             for value in [row[cols.index(col)]]
         }
         for state in (resume, full)
     )
-    return [f"{key}: {kept[key]} is later than {fresh[key]}" for key in sorted(kept) if kept[key] > fresh.get(key, "")]
+    late = [f"{key}: {kept[key]} is later than {fresh[key]}" for key in sorted(kept) if kept[key] > fresh.get(key, "")]
+    several = [
+        {(row[0], row[1]) for row in rows if row[cols.index("several")]}
+        for cols, rows in (_ledger_tables(state)["fhir"] for state in (resume, full))
+    ]
+    return late + [
+        f"{key} is not known to have been built by several records" for key in sorted(several[1] - several[0])
+    ]
 
 
 def _checkpoint(state: Path, *unstable: str) -> dict:
@@ -154,6 +165,7 @@ def test_default_resume_equals_full_recompute_and_one_run(
     _main(monkeypatch, *_options(country, _POPULATION[country]), "--end", ENDS[0], "--save-state", str(home))
     shutil.copytree(home / "deltas" / ENDS[0], dataset)
     partial, open_stays = 0, _open_stays(dataset)
+    shares: dict[str, float] = {}
     for end in ENDS[1:]:
         shutil.rmtree(other, ignore_errors=True)
         shutil.copytree(home, other)
@@ -164,6 +176,8 @@ def test_default_resume_equals_full_recompute_and_one_run(
         assert full_note["changed_outside_affected"] == [], end
         assert note["affected"] == full_note["affected"]
         partial += note["recomputed"] < note["total_patients"]
+        assert full_note["written_records"] == full_note["total_records"] == note["total_records"], end
+        shares[end] = note["written_records"] / note["total_records"]
         for sub in ("cif", "csv", "fhir_r4"):
             assert_same_outputs(mine, full, (sub,))
         for name in STATE_FILES:
@@ -173,6 +187,10 @@ def test_default_resume_equals_full_recompute_and_one_run(
         assert _checkpoint(home / "state") == _checkpoint(other / "state"), end
         apply_delta(dataset, mine)
         open_stays += _open_stays(dataset)
+    # What a resume writes follows the days it adds, not the history it extends (Issue #5292). Without that every record
+    # of a recomputed patient is written, which on 1 January is nearly all of them.
+    assert max(shares.values()) < 0.65, shares
+    assert max(shares[end] for end in ("2025-01-02", "2025-02-08", "2025-04-02")) < 0.1, shares
     assert partial >= 4, "the series must exercise resumes that leave patients out"
     assert open_stays, "the series must exercise a stay open at an end date"
 

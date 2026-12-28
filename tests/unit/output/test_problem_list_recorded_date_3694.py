@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.output.fhir_r4.builder import _first_seen_by_patient
 from clinosim.modules.output.fhir_r4.conditions.conditions import _build_conditions, record_first_start
+from clinosim.modules.output.fhir_r4.export_facts import first_seen_by_patient
 
 pytestmark = pytest.mark.unit
 
@@ -47,7 +47,7 @@ def test_first_seen_is_the_earliest_start_regardless_of_record_order() -> None:
         _record("2026-01-23T09:00:00", "E1"),
         _record("2026-04-30T08:00:00", "E2"),
     ]
-    assert _first_seen_by_patient(iter(recs))["P1"][""] == "2026-01-23T09:00:00"
+    assert first_seen_by_patient(iter(recs))["P1"][""] == "2026-01-23T09:00:00"
 
 
 @pytest.mark.parametrize("rec_start", ["2026-10-26T10:24:00", "2026-01-23T09:00:00"])

@@ -41,7 +41,7 @@ def _ledger(directory: Path, fhir: list[tuple[str, str, str]], records: dict[str
         for key, patient in records.items():
             ledger.set_record(key, patient, DIGEST_A)
             ledger.set_record_contribution(key, patient, {"summary": None}, "")
-            ledger.set_patient_next_change(patient, "", "")
+            ledger.set_patient_next_change(patient, "")
     return directory
 
 
@@ -67,9 +67,13 @@ def test_a_subset_reports_only_its_own_patients_as_deleted(tmp_path: Path):
         {"r1": "P1", "r2": "P2"},
     )
     now = _ledger(tmp_path / "now", [], {})
-    assert deleted_resources(before, now, {"P1"}) == [("Encounter", "e1")]
+    assert deleted_resources(before, now, {"P1"}) == [("Encounter", "e1", "P1")]
     assert deleted_resources(before, now, set()) == []
-    assert deleted_resources(before, now, None) == [("Encounter", "e1"), ("Encounter", "e2"), ("Practitioner", "d1")]
+    assert deleted_resources(before, now, None) == [
+        ("Encounter", "e1", "P1"),
+        ("Encounter", "e2", "P2"),
+        ("Practitioner", "d1", ""),
+    ]
 
 
 def test_merge_replaces_the_rows_of_the_exported_patients(tmp_path: Path):

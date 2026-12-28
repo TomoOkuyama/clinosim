@@ -13,7 +13,24 @@ from __future__ import annotations
 
 from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
+
+if TYPE_CHECKING:
+    from clinosim.modules.output.fhir_r4.export_facts import ExportFacts
+
+
+@dataclass(frozen=True)
+class PartialExport:
+    """The part of a CIF an export writes when the rest of its output stands from an earlier run (a resume).
+
+    ``records`` are the keys of the records to write. ``facts`` is what their output takes from every record of
+    their patients. ``held_elsewhere(type, id, record key)`` tells whether a resource that the record builds belongs
+    to an earlier record that is not in ``records``, whose copy stands.
+    """
+
+    records: Collection[str]
+    facts: ExportFacts
+    held_elsewhere: Callable[[str, str, str], bool]
 
 
 @dataclass
@@ -24,9 +41,11 @@ class OutputContext:
     ``country`` (pass it through to the converter), ``narrative_version`` (the narrative
     layer to merge, ``"current"`` by default), ``options`` (format-specific extras;
     unknown keys are to be ignored), ``patients`` (export these patients only; ``None``:
-    everyone) and ``on_resource`` (an adapter that writes resources with ids calls it with
-    ``(type, id, patient id, record key)`` for each, the patient id being ``""`` for a resource
-    of no patient and the record key the CIF record that emitted it (``""`` for a shared one).
+    everyone), ``part`` (export only some records, :class:`PartialExport`; ``None``: all) and
+    ``on_resource`` (an adapter that writes resources with ids calls it with ``(type, id, patient
+    id, record key)`` for each, the patient id being ``""`` for a resource of no patient and the
+    record key the CIF record it is written at (``""`` for a shared one), and again for each later
+    record that builds the same resource).
     New fields are added with defaults only.
     """
 
@@ -40,6 +59,7 @@ class OutputContext:
     options: dict[str, object] = field(default_factory=dict)
     patients: Collection[str] | None = None
     on_resource: Callable[[str, str, str, str], None] | None = None
+    part: PartialExport | None = None
 
 
 @runtime_checkable

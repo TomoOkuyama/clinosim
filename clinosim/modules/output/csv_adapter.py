@@ -13,6 +13,7 @@ from clinosim.locale.loaders.demographics import map_diagnosis_code
 from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.clinical_course.complications import complication_names as _complication_names_from_cif
+from clinosim.modules.output.adapter import PartialExport
 from clinosim.modules.output.cif_reader import CIFReader
 from clinosim.modules.output.fhir_r4.labs.microbiology import (
     resolve_culture_code,
@@ -26,12 +27,19 @@ def _record_start(record: dict) -> str:
     return min((s for s in starts if s), default="")
 
 
+def _holds_family_history(part: PartialExport | None, patient_id: str, record_id: str) -> bool:
+    """Whether the record may carry the family history rows of the patient: a whole export compares all their records
+    itself, a partial one is told which record it is."""
+    return part is None or part.facts.family_history.get(patient_id) == record_id
+
+
 def convert_cif_to_csv(
     cif_dir: str,
     output_dir: str,
     country: str,
     narrative_version: str = "current",
     patients: Collection[str] | None = None,
+    part: PartialExport | None = None,
 ) -> None:
     """Read CIF structural data and write flat CSV files.
 
@@ -43,7 +51,8 @@ def convert_cif_to_csv(
     content — a future documents.csv export would otherwise need a second,
     inconsistent load path.
 
-    With ``patients`` the tables hold the rows of those patients' records only.
+    With ``patients`` the tables hold the rows of those patients' records only, and with ``part`` those of its
+    records only (a resume, Issue #5292).
     """
     # The same definition of a record's earliest contact as the FHIR path uses for a patient-level fact (#5281).
     from clinosim.modules.output.fhir_r4.conditions.conditions import record_first_start
@@ -96,7 +105,7 @@ def convert_cif_to_csv(
         cl_rows,
     ]
 
-    for record_id, record in reader.iter_records():
+    for record_id, record in reader.iter_records(None if part is None else sorted(part.records)):
         starts = [len(t) for t in tables]
         patient = record.get("patient", {})
         patient_id = patient.get("patient_id", "")
@@ -413,7 +422,7 @@ def convert_cif_to_csv(
             )
 
         # Family history (one row per relative-condition; patient-level, held for the earliest record of the patient)
-        if patient_id and record.get("family_history"):
+        if patient_id and record.get("family_history") and _holds_family_history(part, patient_id, record_id):
             mark = (record_first_start(record) or "9999-12-31", record_id)
             held = family_history.get(patient_id)
             if held is None or mark < held[:2]:

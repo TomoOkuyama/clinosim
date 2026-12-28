@@ -111,7 +111,7 @@ def test_the_refills_a_course_authorises_carry_the_supply_past_the_end_date() ->
 
 def test_a_japanese_coverage_is_cancelled_on_the_first_of_april() -> None:
     with collecting(date(2026, 3, 30)) as changes:
-        assert _coverage_status("p", "2026-03-31", "2026-03-30") == "active"
+        assert _coverage_status("p", "cov-1", "2026-03-31", "2026-03-30") == "active"
     assert changes.next_change_date("p") == date(2026, 4, 1)
 
 

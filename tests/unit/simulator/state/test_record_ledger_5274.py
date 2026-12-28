@@ -39,14 +39,13 @@ def test_the_records_whose_date_has_come_are_those_a_resume_must_regenerate(tmp_
     assert dated == {"due", "later", "never"}
 
 
-def test_a_patient_keeps_the_dates_that_belong_to_no_one_record(tmp_path: Path) -> None:
+def test_the_patients_whose_date_has_come_are_those_a_resume_must_recompute(tmp_path: Path) -> None:
     with create_ledger(tmp_path) as ledger:
-        ledger.set_patient_next_change("P1", "2025-07-01", "2025-07-01")
-        ledger.set_patient_next_change("P2", "2025-07-01", "")
-        ledger.set_patient_next_change("P3", "2026-01-01", "2026-01-01")
+        ledger.set_patient_next_change("P1", "2025-07-01")
+        ledger.set_patient_next_change("P2", "2025-07-01")
+        ledger.set_patient_next_change("P3", "2026-01-01")
 
     with open_ledger(tmp_path) as ledger:
-        assert ledger.bare_next_changes(date(2025, 9, 30)) == {"P1"}
         due, dated, known = ledger.next_changes(date(2025, 9, 30))
 
     assert due == {"P1", "P2"}

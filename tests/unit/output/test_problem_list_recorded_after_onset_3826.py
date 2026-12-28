@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.output.fhir_r4.builder import _first_seen_by_patient
 from clinosim.modules.output.fhir_r4.conditions.conditions import _build_conditions
+from clinosim.modules.output.fhir_r4.export_facts import first_seen_by_patient
 
 pytestmark = pytest.mark.unit
 
@@ -57,21 +57,21 @@ def _recorded(rec: dict, first_seen: dict[str, str]) -> dict[str, str]:
 
 
 def test_first_seen_is_kept_per_condition_code() -> None:
-    first = _first_seen_by_patient(iter(_RECORDS))["P1"]
+    first = first_seen_by_patient(iter(_RECORDS))["P1"]
     assert first[""] == "2025-08-14T10:18:00"
     assert first["I10"] == "2025-08-14T10:18:00"
     assert first["E11.9"] == "2026-03-24T02:30:00"
 
 
 def test_a_condition_diagnosed_later_is_recorded_at_its_first_record() -> None:
-    first = _first_seen_by_patient(iter(_RECORDS))["P1"]
+    first = first_seen_by_patient(iter(_RECORDS))["P1"]
     dates = _recorded(_RECORDS[3], first)
     assert dates["E11.9"].startswith("2026-03-24T02:30:00")
     assert dates["I10"].startswith("2025-08-14T10:18:00")
 
 
 def test_no_problem_list_condition_is_recorded_before_its_onset() -> None:
-    first = _first_seen_by_patient(iter(_RECORDS))["P1"]
+    first = first_seen_by_patient(iter(_RECORDS))["P1"]
     for rec in _RECORDS:
         for code, recorded in _recorded(rec, first).items():
             onset = dict([_HTN, _DM_NEW])[code]
@@ -95,7 +95,7 @@ def test_a_past_birth_is_recorded_at_the_first_visit_after_the_delivery() -> Non
             ("2026-05-01T09:00:00", "E4"),
         )
     ]
-    first = _first_seen_by_patient(iter(recs))["P1"]
+    first = first_seen_by_patient(iter(recs))["P1"]
     assert first["birth:2026-02-03"] == "2026-02-10T09:15:00"
     births = [
         c["recordedDate"]
@@ -113,7 +113,7 @@ def test_a_birth_with_no_later_visit_is_not_yet_history() -> None:
             ("2026-06-03T10:21:00", "E2"),
         )
     ]
-    first = _first_seen_by_patient(iter(recs))["P1"]
+    first = first_seen_by_patient(iter(recs))["P1"]
     assert "birth:2026-06-25" not in first
     for rec in recs:
         ids = [str(c.get("id", "")) for c in _build_conditions(rec, "P1", "US", first)]
@@ -134,7 +134,7 @@ def test_a_record_before_the_delivery_dates_the_birth_after_it() -> None:
             ("2026-02-10T09:15:00", "E2"),
         )
     ]
-    first = _first_seen_by_patient(iter(recs))["P1"]
+    first = first_seen_by_patient(iter(recs))["P1"]
     births = [
         c["recordedDate"]
         for c in _build_conditions(recs[0], "P1", "US", first)

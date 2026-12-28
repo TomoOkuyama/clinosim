@@ -16,8 +16,8 @@ import os
 import re
 import tempfile
 import uuid
-from collections.abc import Callable, Collection, Iterable, Iterator
-from datetime import date, datetime
+from collections.abc import Callable, Collection
+from datetime import datetime
 from typing import Any
 
 from clinosim import log as sim_log
@@ -34,10 +34,11 @@ from clinosim.modules.newborn.fhir_emit import (
     _bb_newborn_metabolic_screen_specimen,
     _bb_newborn_screening_laboratory,
 )
+from clinosim.modules.output.adapter import PartialExport
 from clinosim.modules.output.cif_reader import CIFReader
 from clinosim.modules.output.fhir_r4.assessments.pregnancy import _bb_pregnancy_assessments
 from clinosim.modules.output.fhir_r4.assessments.screening import _bb_screening_assessments
-from clinosim.modules.output.fhir_r4.conditions.advance_directive import DirectiveFacts, directive_facts_by_patient
+from clinosim.modules.output.fhir_r4.conditions.advance_directive import DirectiveFacts
 from clinosim.modules.output.fhir_r4.conditions.advance_directive_resources import (
     _bb_advance_directives,
     _bb_portable_medical_orders,
@@ -68,6 +69,7 @@ from clinosim.modules.output.fhir_r4.encounters.care_team import _bb_care_teams
 from clinosim.modules.output.fhir_r4.encounters.encounter import discharge_death_codes, discharge_disposition_concept
 from clinosim.modules.output.fhir_r4.encounters.endpoint import _bb_endpoints
 from clinosim.modules.output.fhir_r4.encounters.facility import _build_facility_bundle
+from clinosim.modules.output.fhir_r4.export_facts import gather_export_facts
 from clinosim.modules.output.fhir_r4.labs.anthropometrics import _bb_anthropometrics
 from clinosim.modules.output.fhir_r4.labs.blood_type import _bb_blood_type
 from clinosim.modules.output.fhir_r4.labs.checkup_questionnaire import _bb_checkup_questionnaire
@@ -143,7 +145,7 @@ from clinosim.modules.output.fhir_r4.procedures.oxygen_therapy import _bb_oxygen
 from clinosim.modules.output.fhir_r4.procedures.rehab_sessions import _bb_rehab_sessions
 from clinosim.modules.output.fhir_r4.procedures.surgical_specimens import _bb_procedure_specimens
 from clinosim.modules.output.fhir_r4.provenance import build_provenance_resources
-from clinosim.next_change import report, writing_record
+from clinosim.next_change import report, resource_written, writing_record
 
 # FHIR R4 `Resource.id` type: `[A-Za-z0-9\-\.]{1,64}`. iris4h-ai P0 finding
 # (2026-07-17): 812,606 ids across the export violated this spec — `_` in id
@@ -168,6 +170,7 @@ def convert_cif_to_fhir(
     narrative_version: str = "current",
     patients: Collection[str] | None = None,
     on_resource: Callable[[str, str, str, str], None] | None = None,
+    part: PartialExport | None = None,
 ) -> None:
     """Read CIF structural data and write FHIR R4 Bulk Data Export NDJSON files.
 
@@ -193,7 +196,12 @@ def convert_cif_to_fhir(
             records refer to); None exports everyone.
         on_resource: called once per written resource with (resourceType, id,
             patient id of the record that emitted it and the key of that record;
-            both "" for the facility and its staff).
+            both "" for the facility and its staff). A resource that several
+            records build is written at the earliest of them; the call is made
+            again for each later one.
+        part: export some records of the CIF only, with the facts of all of
+            them and the resources that the other records hold (a resume,
+            Issue #5292).
     """
     os.makedirs(output_dir, exist_ok=True)
 
@@ -240,7 +248,7 @@ def convert_cif_to_fhir(
     # Open NDJSON file handles for each resource type
     # Use a writer cache to lazy-create files only for types we encounter
     writers: dict[str, Any] = {}
-    written_ids: dict[str, set[str]] = {}  # de-dup Patient and Practitioner
+    written_ids: dict[str, dict[str, str]] = {}  # per type, the record each id was written at
     invalid_id_counts: dict[str, int] = {}  # per-resource-type spec-violation tally
     used_codes = UsedCodesCatalog()  # Issue #3762: codes of the emitted resources
     with_narrative = country.upper() in narrative_countries()  # Issue #4836: dom-6
@@ -255,7 +263,10 @@ def convert_cif_to_fhir(
         # Enforce global Resource.id uniqueness within each type (FHIR requirement).
         # Patient-level resources (Patient, AllergyIntolerance, Coverage, occupation
         # Observation, ...) recur across a patient's per-encounter bundles; keep the
-        # first write only. Per-encounter resources have unique ids → never dropped.
+        # first write only, which is the one of the earliest record because the
+        # records are walked in that order. A partial export leaves out a resource
+        # that an earlier record it does not export holds (Issue #5292).
+        # Per-encounter resources have unique ids → never dropped.
         rid = resource.get("id", "")
         # FHIR R4 `Resource.id` spec check (iris4h-ai P0 finding, 2026-07-17).
         # Fail-soft: increment the per-type counter and log a warning at
@@ -265,12 +276,17 @@ def convert_cif_to_fhir(
         if rid and not _fhir_id_is_spec_valid(rid):
             invalid_id_counts[rt] = invalid_id_counts.get(rt, 0) + 1
         if rid:
-            ids = written_ids.setdefault(rt, set())
+            ids = written_ids.setdefault(rt, {})
             if rid in ids:
+                if on_resource is not None and ids[rid] != record_key:
+                    on_resource(rt, rid, owner, record_key)
                 return
-            ids.add(rid)
+            if part is not None and record_key and part.held_elsewhere(rt, rid, record_key):
+                return
+            ids[rid] = record_key
             if on_resource is not None:
                 on_resource(rt, rid, owner, record_key)
+            resource_written(rt, rid)
         used_codes.observe(resource)
         if with_narrative:
             add_generated_narrative(resource)
@@ -331,30 +347,18 @@ def convert_cif_to_fhir(
         # inpatient-loop cadence: a stdout print + sim_log event every
         # 1000 patients so `tail -f simulator.log` + the terminal both
         # see steady progress.
-        # Issue #2610: renewals and run-out supplies close take-home
-        # prescriptions across a patient's records, as of the snapshot.
-        from clinosim.modules.order.prescription_supersede import prescription_closures
-        from clinosim.modules.output.fhir_r4.medications.dispense import authorized_refills
-
-        rx_closures = prescription_closures(
-            reader.iter_patients(),
-            date.fromisoformat(snapshot_date) if snapshot_date else None,
-            authorized_refills(),
+        # What a record's bundle takes from the patient's other records is decided before
+        # any bundle is built: the closing of prescriptions (Issue #2610), the first
+        # recording of each condition (Issues #3694, #3826), the advance directives
+        # (Issue #4834) and the order of the records, which gives a resource that
+        # several of them build to the earliest (Issues #5281, #5292).
+        facts = (
+            part.facts
+            if part is not None
+            else gather_export_facts(lambda: reader.iter_records(narrative=False), country, snapshot_date)
         )
-        # Issue #3694: a problem-list Condition is emitted once per patient and
-        # dated at the patient's first recording, so the earliest Encounter
-        # start across the patient's records is known before any bundle is built.
-        # The record each patient-scoped resource is recorded at, fixed to the patient's earliest contact so that
-        # adding a later record does not move it (Issue #5281).
-        anchors: dict[str, str] = {}
-        first_seen_by_patient = _first_seen_by_patient(_record_anchors(reader.iter_records(), anchors))
-        # Issue #4834: a US patient's advance directives agree with the code status of
-        # every stay and depend on age and illness, so they are decided from all the
-        # patient's records before any bundle is built.
-        directive_facts = (
-            directive_facts_by_patient(reader.iter_patients()) if country_profile(country).uses("us_core") else {}
-        )
-        for record_key, record in reader.iter_records(first=sorted(anchors.values())):
+        order = facts.order() if part is None else [key for key in facts.order() if key in part.records]
+        for record_key, record in reader.iter_records(order):
             n_patients += 1
             owner = str((record.get("patient") or {}).get("patient_id", ""))
             with writing_record(record_key):
@@ -365,9 +369,9 @@ def convert_cif_to_fhir(
                     hospital_config,
                     snapshot_date,
                     snapshot_drop_counter=snapshot_drop_counter,
-                    rx_closures=rx_closures,
-                    first_seen=first_seen_by_patient.get(str((record.get("patient") or {}).get("patient_id", "")), {}),
-                    directive_facts=directive_facts.get(str((record.get("patient") or {}).get("patient_id", ""))),
+                    rx_closures=facts.closures,
+                    first_seen=facts.first_seen.get(owner, {}),
+                    directive_facts=facts.directives.get(owner),
                 )
                 for bundle_entry in bundle.get("entry", []):
                     write(bundle_entry["resource"])
@@ -850,73 +854,6 @@ def _finalize_resource(resource: dict, country: str, roster_map: dict[str, dict]
     # (locale/<cc>/code_mapping_loinc.yaml).
     apply_country_loinc_policy(resource, country)
     return specimen
-
-
-def _record_anchors(records: Iterable[tuple[str, dict[str, Any]]], anchors: dict[str, str]) -> Iterator[dict[str, Any]]:
-    """Yield each record, filling ``anchors`` with the key of the earliest record of each patient.
-
-    A resource the patient has one of -- their blood type, their allergy, a problem-list entry -- is built in every
-    bundle of that patient and kept from the first one written (:func:`write`), so it is recorded at the contact the
-    export reaches first. In file order that is whichever record key sorts first, which moves when another record is
-    added and rewrites a fact of a day long past (Issue #5281). The earliest record is the contact at which the
-    patient was really first seen; ties go to the smaller key.
-    """
-    from clinosim.modules.output.fhir_r4.conditions.conditions import record_first_start
-
-    earliest: dict[str, tuple[str, str]] = {}
-    for key, record in records:
-        patient_id = str((record.get("patient") or {}).get("patient_id", ""))
-        if patient_id:
-            mark = (str(record_first_start(record) or "9999-12-31"), key)
-            if patient_id not in earliest or mark < earliest[patient_id]:
-                earliest[patient_id] = mark
-                anchors[patient_id] = key
-        yield record
-
-
-def _first_seen_by_patient(records: Any) -> dict[str, dict[str, str]]:
-    """Per patient, the earliest Encounter start across the patient's records
-    under the key ``""`` (Issue #3694), and per chronic condition code the
-    earliest start of the records whose patient snapshot carries that code
-    (Issue #3826): a disease diagnosed later in the window is first recorded
-    then, not at the patient's first visit. A delivered pregnancy ending on
-    ``D`` gets the key ``birth:D``: the earliest record start on or after
-    ``D``, the first visit at which the birth is history."""
-    from datetime import datetime as _dt
-
-    from clinosim.modules.output.fhir_r4.conditions.conditions import _chronic_fields, record_first_start
-    from clinosim.modules.output.fhir_r4.conditions.primary_ref import end_stage_aware_codes
-
-    first: dict[str, dict[str, tuple[Any, str]]] = {}
-    starts: dict[str, list[tuple[Any, str]]] = {}
-    births: dict[str, set[str]] = {}
-    for rec in records:
-        pid = str((rec.get("patient") or {}).get("patient_id", ""))
-        start = record_first_start(rec)
-        if not pid or not start:
-            continue
-        parsed = _dt.fromisoformat(start.replace("Z", "+00:00")).replace(tzinfo=None)
-        codes = end_stage_aware_codes(
-            [_chronic_fields(c)[0] for c in (rec.get("patient") or {}).get("chronic_conditions") or []]
-        )
-        seen = first.setdefault(pid, {})
-        for key in ["", *(c for c in codes if c)]:
-            if key not in seen or parsed < seen[key][0]:
-                seen[key] = (parsed, start)
-        starts.setdefault(pid, []).append((parsed, start))
-        for period in (rec.get("patient") or {}).get("state_periods") or []:
-            if (
-                period.get("state_type") == "pregnancy"
-                and period.get("outcome") == "delivered"
-                and period.get("end_date")
-            ):
-                births.setdefault(pid, set()).add(str(period["end_date"])[:10])
-    for pid, ends in births.items():
-        for end in ends:
-            after = [s for s in starts[pid] if s[0].date().isoformat() >= end]
-            if after:
-                first[pid][f"birth:{end}"] = min(after)
-    return {pid: {key: v[1] for key, v in seen.items()} for pid, seen in first.items()}
 
 
 def _build_bundle(
