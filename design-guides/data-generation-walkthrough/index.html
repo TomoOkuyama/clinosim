@@ -4221,9 +4221,7 @@ steps in order:</p>
    within age band × sex), and advances the longitudinal state
    (adult chronic onset). Then the year's healthcare calendar
    (§1b.2) is generated and queued.</li>
-<li><strong>Monthly life events</strong>: <code>generate_monthly_events(registry,
-   year, month, rng, country,
-   inpatient_departments=…)</code> (below); events that need the hospital
+<li><strong>Monthly life events</strong>: <code>generate_monthly_events(registry, year, month, rng, country, inpatient_departments=…)</code> (below); events that need the hospital
    are queued.</li>
 <li><strong>ED visits</strong>: the month's ED slots are drawn from the persons in
    the population that month. The volume is
@@ -4389,24 +4387,21 @@ medications, allergies, baseline vitals.</p>
 <ol>
 <li><strong>Severity → course selection</strong>: <code>event.severity</code> (continuous
    score) becomes mild / moderate / severe via <code>category_from_score</code>.
-   <code>select_archetype(severity, profile, rng, protocol_archetypes=…,
-   protocol_modifiers=…, patient=…)</code>
+   <code>select_archetype(severity, profile, rng, protocol_archetypes=…, protocol_modifiers=…, patient=…)</code>
    (<code>clinical_course/engine.py</code>) draws <strong>that patient's course
    archetype</strong> (smooth_recovery / dip_then_recovery / … /
    sudden_deterioration) from the disease YAML's <code>course_archetypes</code>
    (probabilities over the 6 canonical archetypes + adjustments
    from <code>archetype_modifiers</code> based on patient risk factors,
    AD-68).</li>
-<li><strong>Initial physiological state</strong>: <code>apply_disease_onset(state,
-   severity, protocol.initial_state_impact, …)</code> reflects the
+<li><strong>Initial physiological state</strong>: <code>apply_disease_onset(state, severity, protocol.initial_state_impact, …)</code> reflects the
    disease onset into the physiology state
    (<code>inflammation_level</code> / <code>volume_status</code> / <code>perfusion_status</code> /
    <code>renal_function</code> / <code>cardiac_function</code> / …).</li>
 <li><strong>Advance state daily</strong>: <code>get_daily_directive(archetype, day, …)</code>
    interpolates the archetype's <code>trajectory</code> (per-state-variable
    daily deltas) and updates the state.</li>
-<li><strong>Complications</strong>: <code>evaluate_complications(day, state, patient,
-   protocol.complications, …, severity=…)</code> evaluates the disease
+<li><strong>Complications</strong>: <code>evaluate_complications(day, state, patient, protocol.complications, …, severity=…)</code> evaluates the disease
    YAML's <code>complications</code> (incidence, risk factors, state_impact,
    actions). A complication whose <code>actions</code> include
    <code>["icu_transfer"]</code> fires and triggers ICU transfer, and one that
@@ -4452,10 +4447,7 @@ modules</strong> run in three stages:</p>
   <code>k76_0_nafld(17)</code> / <code>g47_30_osa(18)</code>.</li>
 <li><strong>POST_ENCOUNTER</strong> (right after one visit's daily loop, inside
   the encounter simulator): the clinical cascade. Order is fixed:
-  <code>device(70) → prophylaxis(75) → hai(80) → antibiotic(85) →
-  imaging(90) → newborn(90) → discontinue_flip(91) →
-  supersede_orders(91) → triage(93) →
-  lab_derived_dx(94) → nursing_assignment(94) → document(95)</code>
+  <code>device(70) → prophylaxis(75) → hai(80) → antibiotic(85) → imaging(90) → newborn(90) → discontinue_flip(91) → supersede_orders(91) → triage(93) → lab_derived_dx(94) → nursing_assignment(94) → document(95)</code>
   (ties sort by name). Later stages read <code>extensions[X]</code> written by
   earlier ones (no HAI without a device, etc.).</li>
 <li><strong>POST_RECORDS</strong> (after all patients are simulated): cross-record.

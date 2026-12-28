@@ -5403,8 +5403,7 @@ lazy imports that avoid import cycles into eager ones. A name or a
 submodule that starts with <code>_</code> is private to its module. External
 code (outside this repository) uses <code>clinosim.api</code> only — it is the
 one stable surface (<code>tests/unit/api/test_public_api_surface.py</code>).</p>
-<p>Only the private-name rule is enforced: <code>python -m
-tests.unit.module_boundaries</code> fails when a package imports a
+<p>Only the private-name rule is enforced: <code>python -m tests.unit.module_boundaries</code> fails when a package imports a
 <code>_</code>-prefixed module or name of another package (rule 3 of
 <a href="../design-guides/implementation-rules/#21-module-boundaries">Module boundaries</a>).
 That <code>engine.py</code> imports only the public API of the modules declared
@@ -5673,8 +5672,7 @@ extend by adding one function and one entry, without editing
 (<code>COMPLICATION_ACTION_HANDLERS</code> in <code>complication_handlers/__init__.py</code>,
 each a <code>ComplicationActionHandler(kind, order, applies, run)</code> that runs
 in <code>order</code>) and the discharge criteria (<code>DISCHARGE_CRITERIA</code> in
-<code>discharge_criteria.py</code>, each a <code>DischargeCriterion(name, blocks_release,
-keeps_at_ceiling)</code>). See
+<code>discharge_criteria.py</code>, each a <code>DischargeCriterion(name, blocks_release, keeps_at_ceiling)</code>). See
 <a href="../recipes/complication/"><code>recipes/complication.md</code></a> and AD-72 in
 <a href="../architecture/adr-history/"><code>architecture/adr-history.md</code></a>. Every
 other in-stay step stays a fixed-order call in its owner module.</p>

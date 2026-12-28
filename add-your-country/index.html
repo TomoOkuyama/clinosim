@@ -4464,8 +4464,7 @@ This edits <code>clinosim/country_profile.py</code>, a core file.</p>
 but not in <code>_template/</code>; copy them from <code>us/</code> and replace the values.</p>
 <h3 id="what-fails-loudly-and-what-falls-back">What fails loudly and what falls back<a class="headerlink" href="#what-fails-loudly-and-what-falls-back" title="Permanent link">&para;</a></h3>
 <p>Observed by deleting one file at a time from a copy of <code>us/</code> registered as
-<code>XX</code> and running <code>clinosim simulate --country XX --population 5 --seed 42
---format fhir-r4</code>:</p>
+<code>XX</code> and running <code>clinosim simulate --country XX --population 5 --seed 42 --format fhir-r4</code>:</p>
 <table>
 <thead>
 <tr>
@@ -4759,8 +4758,7 @@ country check:</p>
 </ul>
 <h2 id="scaffold-template">Scaffold template<a class="headerlink" href="#scaffold-template" title="Permanent link">&para;</a></h2>
 <p><code>clinosim/locale/_template/</code> contains a placeholder set of YAMLs with schema
-comments. <strong>These placeholders are non-functional</strong> — running <code>clinosim simulate
---country _template</code> will fail because <code>_template</code> is not a country (the
+comments. <strong>These placeholders are non-functional</strong> — running <code>clinosim simulate --country _template</code> will fail because <code>_template</code> is not a country (the
 directory starts with an underscore, so <code>country_profile</code> rejects it), and the
 values are TODO markers, not data. The template exists purely to show the
 required schema shapes for authoring a real country pack.</p>

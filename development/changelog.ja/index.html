@@ -3774,8 +3774,7 @@
 <li><strong>PATCH</strong> — 後方互換なバグ修正、CIF / FHIR schema を変えない
   データ品質修正。</li>
 </ul>
-<p><strong>決定論保証</strong>: <code>(seed, hospital_config, country, start, end,
-population)</code> タプル固定で、同一 MINOR 系列内の PATCH-only リリース
+<p><strong>決定論保証</strong>: <code>(seed, hospital_config, country, start, end, population)</code> タプル固定で、同一 MINOR 系列内の PATCH-only リリース
 間で NDJSON 出力は byte-identical であること。MINOR リリースは
 byte 出力を変更してよいが、変更内容は英語版 CHANGELOG に記録される
 こと。</p>
@@ -3870,8 +3869,7 @@ JP 表示テキスト方針変更、JP 保険番号 opt-in 挙動変更等) が�
   系 YJ code が emit path で JP-CLINS eCS <code>nocoded</code> slice に downgrade
   され、MR 41.8 % / MA 25.1 % で医薬品識別不能状態。MEDIS 医薬品HOTコード
   マスター 2026-08-31 版から <code>content=complete</code> (23,923 concepts) の
-  clinosim-shipped CS を新設し、canonical URL (<code>http://capstandard.jp/
-  iyaku.info/CodeSystem/YJ-code</code>) は tx-server と同一 → downstream
+  clinosim-shipped CS を新設し、canonical URL (<code>http://capstandard.jp/ iyaku.info/CodeSystem/YJ-code</code>) は tx-server と同一 → downstream
   validator が clinosim CS を IG package で優先 load すれば <code>required</code>
   binding が完全解決。<strong>MR NOCODED 41.8 % → 0.49 %、MA NOCODED 25.1 %
   → 0.08 % (JP p=10k 実測)</strong>。同 PR 内で clinosim yj.yaml の 16 件
@@ -3971,8 +3969,7 @@ JP 表示テキスト方針変更、JP 保険番号 opt-in 挙動変更等) が�
   へ振り分け。JP p=10000 s500 sample で <strong>post_discharge 265 件 (34.2%) と
   chronic + screening 15,316 件 が正しい診療科へ再配置</strong>。
   <code>hospital_operations.yaml</code> / <code>hospital_small.yaml</code> の rollup に
-  <code>pediatrics: primary_care</code> / <code>obgyn: primary_care</code> / <code>dermatology:
-  primary_care</code> を追加 (この 50-bed 病院に無い OPD 専門科の fallback
+  <code>pediatrics: primary_care</code> / <code>obgyn: primary_care</code> / <code>dermatology: primary_care</code> を追加 (この 50-bed 病院に無い OPD 専門科の fallback
   先を明示化)。RNG 影響: <code>assign_staff("rounds", dept)</code> の pool が
   変わることで各 outpatient encounter 内の RNG stream が shift する
   が、per-encounter phase RNG なので他 encounter に伝播しない

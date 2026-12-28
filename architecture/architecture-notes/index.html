@@ -6029,8 +6029,7 @@ provider call when the cache is enabled.</p>
 <p>Cache location defaults to <code>&lt;cif&gt;/narratives/&lt;version&gt;/cache/</code> or an explicit
 <code>cache.directory</code> in the YAML config. Cache is disabled for template and mock modes.</p>
 <h3 id="data-model-llmservicecomplete_prompt">Data model: LLMService.complete_prompt<a class="headerlink" href="#data-model-llmservicecomplete_prompt" title="Permanent link">&para;</a></h3>
-<p><code>LLMService.complete_prompt(system, user, *, language, task_type, max_tokens=None,
-temperature=None)</code> is the single public call path. The caller (the narrative
+<p><code>LLMService.complete_prompt(system, user, *, language, task_type, max_tokens=None, temperature=None)</code> is the single public call path. The caller (the narrative
 pipeline behind <code>clinosim narrate</code>) renders its own prompt from
 <code>prompts/&lt;language&gt;/narrative_seed_bundle.yaml</code> / <code>narrative_seed.yaml</code>; the service
 adds provider selection by task category, retries, the <code>PromptCache</code> and token
@@ -6107,8 +6106,7 @@ lifecycle generators call.</p>
 - A single owner module writes to <code>state_periods</code> for the state.
   Pregnancy = <code>_pregnancy_lifecycle_events</code> in <code>modules/population/_pregnancy.py</code> (re-exported from the <code>population/engine.py</code> facade).
 - Draws come from the stream in scope (pregnancy draws from the person's
-  calendar stream; cancer uses <code>chemotherapy_regimen_seed(person_id,
-  cancer_code)</code>, which the activator also derives).
+  calendar stream; cancer uses <code>chemotherapy_regimen_seed(person_id, cancer_code)</code>, which the activator also derives).
 - The owner opens the period on the transition condition, closes it
   on the terminal condition, writes <code>outcome</code> and <code>end_date</code> at
   close, and appends to <code>person.state_periods</code>.</p>

@@ -3979,8 +3979,7 @@
    抽選し(<code>population/mortality.py</code>: 生命表 <code>qx</code> × 本人の慢性疾患 SMR を年齢帯 × 性別内で
    正規化)、縦断状態(成人の慢性疾患発症)を進める。続いてその年のヘルスケアカレンダー
    (§1b.2)を生成してキューに積む。</li>
-<li><strong>月次ライフイベント</strong>: <code>generate_monthly_events(registry, year, month, rng, country,
-   inpatient_departments=…)</code>(下記)。病院を要するイベントをキューに積む。</li>
+<li><strong>月次ライフイベント</strong>: <code>generate_monthly_events(registry, year, month, rng, country, inpatient_departments=…)</code>(下記)。病院を要するイベントをキューに積む。</li>
 <li><strong>ED 受診</strong>: その月に集団にいる人からその月の ED 枠を引く。件数は
    <code>locale/&lt;country&gt;/demographics.yaml</code> の <code>ed_visit_not_admitted.rate_per_1000_person_years</code>
    (JP 150、US 380)で、集団の増減に追従する。</li>
@@ -4111,8 +4110,7 @@ Layer 1 → Layer 2 <code>PatientProfile</code> に厚くなる:身長/体重、
 <p>入院の 1 日ループがデータの中心。おおまかに:</p>
 <ol>
 <li><strong>重症度 → コース選択</strong>: <code>event.severity</code>(連続 score)を <code>category_from_score</code> で
-   mild/moderate/severe に。<code>select_archetype(severity, profile, rng, protocol_archetypes=…,
-   protocol_modifiers=…, patient=…)</code>(<code>clinical_course/engine.py</code>)が疾患 YAML の
+   mild/moderate/severe に。<code>select_archetype(severity, profile, rng, protocol_archetypes=…, protocol_modifiers=…, patient=…)</code>(<code>clinical_course/engine.py</code>)が疾患 YAML の
    <code>course_archetypes</code>(6 正準アーキタイプの確率 + 患者リスク因子 <code>archetype_modifiers</code> 補正、
    AD-68)から <strong>その患者の経過アーキタイプ</strong>を 1 つ引く(smooth_recovery / dip_then_recovery /
    … / sudden_deterioration)。</li>
@@ -4151,9 +4149,7 @@ Layer 1 → Layer 2 <code>PatientProfile</code> に厚くなる:身長/体重、
 <li><strong>POST_POPULATION</strong>(人口生成後・シミュレーション前): <code>allergy(10)</code> / <code>identity(10)</code>(JP
   マイナンバー/保険)/ <code>e66_bmi(15)</code> / <code>e88_81_syndrome(16)</code> / <code>k76_0_nafld(17)</code> / <code>g47_30_osa(18)</code>。</li>
 <li><strong>POST_ENCOUNTER</strong>(1 受診の daily loop 完了直後、encounter simulator の内側): 臨床カスケード。
-  順序固定 <code>device(70) → prophylaxis(75) → hai(80) → antibiotic(85) → imaging(90) →
-  newborn(90) → discontinue_flip(91) → supersede_orders(91) → triage(93) → lab_derived_dx(94) → nursing_assignment(94)
-  → document(95)</code>(同 order は名前順)。前段の <code>extensions[X]</code> を読んで次段が動く
+  順序固定 <code>device(70) → prophylaxis(75) → hai(80) → antibiotic(85) → imaging(90) → newborn(90) → discontinue_flip(91) → supersede_orders(91) → triage(93) → lab_derived_dx(94) → nursing_assignment(94) → document(95)</code>(同 order は名前順)。前段の <code>extensions[X]</code> を読んで次段が動く
   (device なしに HAI なし等)。</li>
 <li><strong>POST_RECORDS</strong>(全患者シミュレーション後): cross-record。<code>nursing(20)</code> flowsheet /
   <code>immunization(30)</code> / <code>family_history(40)</code> / <code>code_status(50)</code> / <code>resuscitation(55)</code> /

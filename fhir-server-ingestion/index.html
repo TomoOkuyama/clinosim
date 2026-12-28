@@ -4629,8 +4629,7 @@ of higher wire overhead.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <h3 id="reference-integrity-errors">Reference integrity errors<a class="headerlink" href="#reference-integrity-errors" title="Permanent link">&para;</a></h3>
 <p>Symptom: <code>Invalid reference: Patient/… — no such resource</code>, or (HAPI
-FHIR) <code>HAPI-1094: Resource Condition/… not found, specified in path:
-Encounter.reasonReference</code> while loading <code>Encounter</code>.</p>
+FHIR) <code>HAPI-1094: Resource Condition/… not found, specified in path: Encounter.reasonReference</code> while loading <code>Encounter</code>.</p>
 <p>Cause: the server checks references on write, and the resource being
 loaded points at one that has not been loaded yet. Some of these
 forward references are unavoidable (see
@@ -4650,8 +4649,7 @@ match anything.</p>
 <code>PUT [base]/[type]/[id]</code> (or transaction Bundles of <code>PUT</code> entries) as
 shown above.</p>
 <h3 id="jp-core-profile-validation-failures">JP Core profile validation failures<a class="headerlink" href="#jp-core-profile-validation-failures" title="Permanent link">&para;</a></h3>
-<p>Symptom: <code>MalformedResourceException: does not conform to profile
-http://jpfhir.jp/fhir/core/StructureDefinition/JP_Patient</code>.</p>
+<p>Symptom: <code>MalformedResourceException: does not conform to profile http://jpfhir.jp/fhir/core/StructureDefinition/JP_Patient</code>.</p>
 <p>Cause: the target server does not have JP Core StructureDefinition
 resources loaded, so validation fails on any resource that declares a
 JP Core profile in <code>meta.profile</code>.</p>

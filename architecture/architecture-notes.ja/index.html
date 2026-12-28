@@ -5394,8 +5394,7 @@ cache が有効なとき全プロバイダ呼び出し前に read される。</
 は YAML config の明示的 <code>cache.directory</code>。Cache は template と
 mock モードで無効化。</p>
 <h3 id="データモデル-llmservicecomplete_prompt">データモデル: LLMService.complete_prompt<a class="headerlink" href="#データモデル-llmservicecomplete_prompt" title="Permanent link">&para;</a></h3>
-<p><code>LLMService.complete_prompt(system, user, *, language, task_type,
-max_tokens=None, temperature=None)</code> が唯一の公開呼び出し経路。呼び出し側
+<p><code>LLMService.complete_prompt(system, user, *, language, task_type, max_tokens=None, temperature=None)</code> が唯一の公開呼び出し経路。呼び出し側
 (<code>clinosim narrate</code> の narrative パイプライン) が
 <code>prompts/&lt;language&gt;/narrative_seed_bundle.yaml</code> / <code>narrative_seed.yaml</code>
 から自前でプロンプトを組み立て、サービスはタスク区分による provider 選択、
@@ -5467,8 +5466,7 @@ state</strong> を表現する汎用 <code>TemporalStatePeriod</code> dataclass 
 - 1 つの owner モジュールが state の <code>state_periods</code> に書く。妊娠 =
   <code>modules/population/_pregnancy.py::_pregnancy_lifecycle_events</code> (<code>population/engine.py</code> façade から re-export)。
 - Draw はスコープにある stream から引く (妊娠は人ごとのカレンダー
-  stream から引く; がんは <code>chemotherapy_regimen_seed(person_id,
-  cancer_code)</code> で、activator も同じ値を導く)。
+  stream から引く; がんは <code>chemotherapy_regimen_seed(person_id, cancer_code)</code> で、activator も同じ値を導く)。
 - Owner が遷移条件で period を open し、終了条件で close、close 時に
   <code>outcome</code> と <code>end_date</code> を書き、<code>person.state_periods</code> に append。</p>
 <p><strong>FHIR emit contract:</strong>

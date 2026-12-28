@@ -3901,8 +3901,7 @@
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>   └ CSV
 </span></code></pre></div>
 <ul>
-<li><strong>CLI 3-stage(AD-37)</strong>: <code>clinosim simulate</code>(→ structural CIF)→ <code>clinosim narrate
-  --provider template |mock |ollama |bedrock |vllm |openai_compatible</code>(→ narratives/<version>/)→
+<li><strong>CLI 3-stage(AD-37)</strong>: <code>clinosim simulate</code>(→ structural CIF)→ <code>clinosim narrate --provider template |mock |ollama |bedrock |vllm |openai_compatible</code>(→ narratives/<version>/)→
   <code>clinosim export-fhir --narrative-version X</code>。これがコンセプト 6(差し替え)の実体。</li>
 <li><strong>決定性(AD-16)</strong>: 全乱数は階層 sub-seed。同じオプションなら byte 同一の出力(wall-clock を読むコードはない)。</li>
 <li><strong>★ この図の詳細版</strong>(実ファイル/関数名つきの end-to-end トレース)=

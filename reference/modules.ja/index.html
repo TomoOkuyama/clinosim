@@ -3818,8 +3818,7 @@ simulator。<code>clinosim/modules/</code> 配下 <strong>41 テーマ別モジ�
 <li><strong>Output</strong> — <code>clinosim/modules/output/</code> アダプタが CIF を消費し
    FHIR R4 Bulk Data NDJSON / CIF-JSON / CSV に emit。</li>
 </ol>
-<p>データフロー: <code>population → patient activation → encounter loop →
-enrichers → CIF (canonical intermediate format) → output adapter</code>。</p>
+<p>データフロー: <code>population → patient activation → encounter loop → enrichers → CIF (canonical intermediate format) → output adapter</code>。</p>
 <p><strong>プロジェクト目標</strong>: CIF データを <strong>FHIR R4 + JP Core 準拠</strong>に変換
 しつつ、臨床リアリズム + JP localisation 品質を保つ。AD-60 audit
 framework (現在 registry 登録済み 6 per-module plug-in: <code>antibiotic</code>,

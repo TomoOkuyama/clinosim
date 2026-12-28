@@ -4499,8 +4499,7 @@ the logic to the owning module, or read the data through the owner's accessor).<
   <code>load_hospital_operations</code> / every other cached loader).</li>
 <li>Do not change enricher execution order (<code>stage</code> + <code>order</code>). Register
   a new enricher in <code>simulator/enrichers.py:register_builtin_enrichers</code>.</li>
-<li>The <code>NarrativePass</code> walk order (<code>(doc_type, language) → sorted
-  patients</code>) is optimised for the prompt cache; <strong>do not change it</strong>.</li>
+<li>The <code>NarrativePass</code> walk order (<code>(doc_type, language) → sorted patients</code>) is optimised for the prompt cache; <strong>do not change it</strong>.</li>
 </ul>
 <h2 id="4-canonical-single-source-helpers-re-implementation-and-inlining-absolutely-forbidden">4. Canonical single-source helpers (re-implementation and inlining absolutely forbidden)<a class="headerlink" href="#4-canonical-single-source-helpers-re-implementation-and-inlining-absolutely-forbidden" title="Permanent link">&para;</a></h2>
 <p>The same logic in two or more places is a violation. Every shared
@@ -4797,8 +4796,7 @@ The end-to-end implementation picture is in
    <code>lift_firing_proof</code>.</li>
 <li><strong>"Fired" counters / observability</strong>: fallbacks and skips are
    surfaced via counters + <code>manifest</code> / stderr (e.g.
-   <code>generator_fallback_docs</code>; WARN when <code>eligible &gt; 0</code> and <code>fired
-   == 0</code>).</li>
+   <code>generator_fallback_docs</code>; WARN when <code>eligible &gt; 0</code> and <code>fired == 0</code>).</li>
 <li><strong>No aspirational scaffolding</strong>: registered-but-unconsumed code
    (a seed offset, a config field, a strategy value) must be
    <strong>wired or removed</strong>. Do not ship it "for later".</li>

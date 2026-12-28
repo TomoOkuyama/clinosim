@@ -3803,8 +3803,7 @@ contract</strong>, since narrative CIF is generated from structured CIF via the
   module boundary (import path removals, function signature breaks).
   CIF/FHIR schema changes without API breaks stay at MINOR.</li>
 </ul>
-<p>Determinism guarantee: for a given <code>(seed, hospital_config, country,
-start, end, population)</code> tuple, the structured CIF must be byte-identical
+<p>Determinism guarantee: for a given <code>(seed, hospital_config, country, start, end, population)</code> tuple, the structured CIF must be byte-identical
 across PATCH-only releases within the same MINOR line. MINOR releases
 may change structured CIF but must document the drift here.</p>
 <p>Historical note: releases before v0.4.0 used a simpler "CIF or FHIR
@@ -5184,8 +5183,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
 <li><code>us_core_condition_category_system</code> — every US Condition category
      coding uses the FHIR <code>condition-category</code> CodeSystem.
   Wired into CI via a new <code>us-core-compliance-gate.yml</code> workflow
-  (US p=300 seed=300 → <code>clinosim eval --strict --only-axes
-  us_core_compliance</code>, ~1 min per PR). Full HL7 FHIR Validator
+  (US p=300 seed=300 → <code>clinosim eval --strict --only-axes us_core_compliance</code>, ~1 min per PR). Full HL7 FHIR Validator
   coverage for US Core stays on the roadmap as Phase 3 (Issue #1418).</li>
 <li><strong>JP Core narrow-gate compliance axis + CI gate</strong>
   (2026-09-14, Issue #1418 Phase 1). New
@@ -5210,8 +5208,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
 <li><code>jp_core_encounter_period_present</code></li>
 <li><code>jp_core_medicationrequest_medication_coding_present</code>
   Wired into CI via a new <code>jp-core-compliance-gate.yml</code> workflow
-  (JP p=300 s=300 <code>--allow-legacy</code> → <code>clinosim eval --strict
-  --only-axes jp_core_compliance</code>, ~1 min per PR). YJ/HOT drug code
+  (JP p=300 s=300 <code>--allow-legacy</code> → <code>clinosim eval --strict --only-axes jp_core_compliance</code>, ~1 min per PR). YJ/HOT drug code
   membership already covered in the <code>locale</code> axis so this new axis
   does not duplicate it.</li>
 <li><strong>US FHIR profile validator on-demand workflow</strong>
@@ -5392,8 +5389,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
 <li><code>SafetySkipEntry.EventType</code> gained a fifth value <code>"switch"</code>
     (neutral, spectrum-agnostic).</li>
 <li><code>discontinue_flip.enrich_discontinue_flip</code> (renamed helper
-    <code>_log_deescalation</code> → <code>_log_treatment_change</code>, <code>_find_narrower_
-    replacement</code> → <code>_find_replacement_agent</code>) now emits
+    <code>_log_deescalation</code> → <code>_log_treatment_change</code>, <code>_find_narrower_ replacement</code> → <code>_find_replacement_agent</code>) now emits
     <code>event_type="switch"</code> by default with <code>active_conflict</code> derived
     from the DISCONTINUE marker's <code>clinical_intent</code> archetype token
     ("treatment plan change (archetype: treatment_resistant)"), NOT
@@ -5411,10 +5407,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
     entries carrying <code>event_type="deescalate"</code> still render with the
     de-escalation cadence.</li>
 <li>New tests: <code>test_switch_with_day_and_replacement_en</code>,
-    <code>test_switch_ja_neutral_phrasing</code>, <code>test_switch_without_
-    replacement</code>, <code>test_discontinue_flip_emits_skip_log_with_switch_
-    event_type</code>, <code>test_extract_archetype_parses_daily_loop_clinical_
-    intent</code>.</li>
+    <code>test_switch_ja_neutral_phrasing</code>, <code>test_switch_without_ replacement</code>, <code>test_discontinue_flip_emits_skip_log_with_switch_ event_type</code>, <code>test_extract_archetype_parses_daily_loop_clinical_ intent</code>.</li>
 </ul>
 <h3 id="changed_11">Changed<a class="headerlink" href="#changed_11" title="Permanent link">&para;</a></h3>
 <ul>
@@ -5645,8 +5638,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
   (KDIGO 2012 § 3.5.2 recommends holding RAAS blockade in AKI).
   Extended the NSAID hold to also cover Diclofenac / Loxoprofen /
   Meloxicam / Ketorolac / Indomethacin so JP-specific NSAIDs and IV
-  Ketorolac are also held. Added <code>cerebral_infarction.yaml::
-  medication_holds</code> (previously absent) covering PO bisphosphonates
+  Ketorolac are also held. Added <code>cerebral_infarction.yaml:: medication_holds</code> (previously absent) covering PO bisphosphonates
   (Alendronate / Risedronate / Ibandronate / Minodronate) — dysphagia /
   NG-tube aspiration risk contraindicates PO bisphosphonates in acute
   stroke (finding on pt-8ad04d397d65). <code>simulator/discharge_rx</code>
@@ -5732,8 +5724,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
   threshold. When crossed AND no N17.x code is already on the encounter
   (admission / discharge / working_diagnoses) AND the patient does not
   carry CKD stage 4-5 or ESRD baseline (<code>N18.4/5/6</code>, <code>N19</code>), the
-  enricher appends an <code>{disease_id: "N17.9", source:
-  "lab_derived_aki_kdigo_stage3", …}</code> entry to
+  enricher appends an <code>{disease_id: "N17.9", source: "lab_derived_aki_kdigo_stage3", …}</code> entry to
   <code>clinical_diagnosis.working_diagnoses</code>. The existing FHIR <code>Condition</code>
   emit walker (Issue #1307) renders the paired secondary Condition —
   no new emit code path required. Fills the pre-existing gap where the
@@ -5767,8 +5758,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
   discriminator is surfaced on the encounter.</li>
 <li><strong>Drug-vs-disease-state contraindication gate</strong> (Issue #1350, Cluster A
   of META #1392). New engine function
-  <code>clinosim.modules.drug_safety.check_candidate_against_disease_state
-  (candidate, active_condition_codes)</code> reads a new YAML
+  <code>clinosim.modules.drug_safety.check_candidate_against_disease_state (candidate, active_condition_codes)</code> reads a new YAML
   <code>drug_safety/reference_data/disease_contraindications.yaml</code> and
   returns <code>SafetyVerdict</code> entries when the candidate's <code>drug_class</code>
   matches a rule AND the patient's active chronic-condition codes match
@@ -5830,8 +5820,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
   the escalation-without-de-escalation antibiotic concern that motivated
   the review is tracked separately in Issue #1346.</li>
 <li><strong>Clopidogrel 300 mg loading dose emitted as chronic maintenance
-  MR after cerebral infarction</strong> (Issue #1334 part 1). <code>cerebral_
-  infarction.yaml</code> discharge / DAPT block wrote the dose string as
+  MR after cerebral infarction</strong> (Issue #1334 part 1). <code>cerebral_ infarction.yaml</code> discharge / DAPT block wrote the dose string as
   <code>"300mg loading, then 75mg PO daily"</code>. The dose parser extracted
   the first quantity (300 mg) and emitted it as the chronic-Rx
   <code>doseQuantity.value</code> — a downstream reader saw the loading dose
@@ -6048,15 +6037,12 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
     <code>mcg/m2</code> / <code>ug/kg</code>. UCUM accepts these compound units so
     <code>build_ucum_quantity</code> emits them unchanged.</li>
 <li>The outpatient chemo emit path (<code>simulator/outpatient.py</code> cycle-
-    orders loop) now calls <code>enrich_medication_order(order,
-    dose_str=_dose)</code> right after constructing each cycle Order, so
+    orders loop) now calls <code>enrich_medication_order(order, dose_str=_dose)</code> right after constructing each cycle Order, so
     the parsed <code>dose_quantity</code> / <code>dose_unit</code> land on the Order
     fields the FHIR builder reads.</li>
 </ul>
 <p>Verification (p=500 s356 US): 46/46 chemo MRs now carry structured
-  <code>doseQuantity</code> (was 0/46). Sample: Oxaliplatin <code>{value: 85,
-  unit: "mg/m2", code: "mg/m2"}</code>, Leucovorin <code>{value: 400,
-  unit: "mg/m2"}</code>, 5-FU <code>{value: 400, unit: "mg/m2"}</code> (bolus dose;
+  <code>doseQuantity</code> (was 0/46). Sample: Oxaliplatin <code>{value: 85, unit: "mg/m2", code: "mg/m2"}</code>, Leucovorin <code>{value: 400, unit: "mg/m2"}</code>, 5-FU <code>{value: 400, unit: "mg/m2"}</code> (bolus dose;
   the 46-h infusion component remains in <code>.text</code> alongside).
   Un-parseable doses (<code>AUC5</code> for Carboplatin, BCG <code>1 vial (…)</code>)
   gracefully fall through to text-only, no regression.
@@ -6207,8 +6193,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
   #1339). When <code>simulator/inpatient.py</code>'s <code>_IMPLIED_CHRONIC_BY_DISEASE</code>
   branch fires (e.g. K85.9 pancreatitis admission → K74 cirrhosis on
   workup, K44.1 CAP → J44 COPD, I63.9 CVA → I25 CAD + I48 Afib), it
-  appended each implied ChronicCondition with <code>onset_date =
-  admission_date</code>, producing "chronic condition first appearing at the
+  appended each implied ChronicCondition with <code>onset_date = admission_date</code>, producing "chronic condition first appearing at the
   acute event" records. Exemplars at p=200/s356: pt-a16a514a4f93
   K74 cirrhosis onset = 2026-01-05 K85.9 admission; pt-8ad04d397d65 I25
   CAD + I48 Afib both onset = 2025-10-06 CVA admission.</p>
@@ -6687,8 +6672,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
   us-core-birthsex (Issue #1344). Every US Patient resource previously
   emitted with no extensions at all, so 100 % of the cohort failed US
   Core AllPatients profile conformance. Adds three
-  Extension builders in <code>clinosim/modules/output/fhir_r4/demographics/
-  patient.py</code> and wires them into <code>_build_patient</code> behind an
+  Extension builders in <code>clinosim/modules/output/fhir_r4/demographics/ patient.py</code> and wires them into <code>_build_patient</code> behind an
   <code>is_jp(country)</code> guard — US emit only; JP behaviour unchanged.</p>
 <p>Race and ethnicity source <code>PatientProfile.race</code> /
   <code>PatientProfile.ethnicity</code> (already sampled by
@@ -7028,10 +7012,8 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
   band (BMI 25-29.9 — ~30 % of US adults, ~20 % of JP adults) had no
   ICD Condition emitted at all. Downstream analytics keying on <code>E66.3</code>
   saw an empty cohort even though the BMI Observation itself was
-  correctly emitted. Fix adds the missing <code>elif bmi &gt;=
-  BMI_OVERWEIGHT_THRESHOLD</code> branch (deterministic, RNG-neutral —
-  same shape as the existing two branches) and registers <code>E66.3
-  Overweight / 過体重</code> in <code>codes/data/icd-10-cm.yaml</code>. Verified
+  correctly emitted. Fix adds the missing <code>elif bmi &gt;= BMI_OVERWEIGHT_THRESHOLD</code> branch (deterministic, RNG-neutral —
+  same shape as the existing two branches) and registers <code>E66.3 Overweight / 過体重</code> in <code>codes/data/icd-10-cm.yaml</code>. Verified
   end-to-end at s=352 p=1 000: US <code>E66.3=180 / E66.9=269 / E66.01=27</code>
   (was <code>0 / 269 / 27</code>); JP <code>E66.3=125 / E66.9=13</code> (was <code>0 / 13</code>).
   CIF <code>chronic_conditions</code> gains an <code>E66.3</code> entry for BMI 25-29.9
@@ -7049,9 +7031,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
   aggregate report) is emitted alongside the physical-event Procedure:</p>
 <ul>
 <li><code>ServiceRequest</code> — LOINC 54089-8 "Newborn screening panel", SNOMED
-  108252007 laboratory-procedure category, <code>status=completed /
-  intent=order</code>, <code>authoredOn=admission</code> + <code>occurrenceDateTime=heel-
-  stick</code>. <code>subject</code> + <code>encounter</code> refs to the newborn's Patient +
+  108252007 laboratory-procedure category, <code>status=completed / intent=order</code>, <code>authoredOn=admission</code> + <code>occurrenceDateTime=heel- stick</code>. <code>subject</code> + <code>encounter</code> refs to the newborn's Patient +
   birth admission.</li>
 <li><code>Specimen</code> — SNOMED 122554006 "Capillary blood specimen"
   (tx.fhir.org $lookup-verified 2026-09-11), <code>status=available</code>,
@@ -7070,8 +7050,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
   <code>Procedure.outcome.coding</code> are guaranteed byte-identical. Cross-ref IDs
   (<code>DR.basedOn → SR.id</code>, <code>DR.specimen → Specimen.id</code>) derived
   deterministically from <code>patient_id</code>. New per-locale yaml block under
-  <code>newborn_screening.yaml::metabolic_screen.{service_request, specimen,
-  diagnostic_report}</code> (all shared across JP / US; text-only body-site +
+  <code>newborn_screening.yaml::metabolic_screen.{service_request, specimen, diagnostic_report}</code> (all shared across JP / US; text-only body-site +
   method are locale-branched EN / JA). Verified end-to-end at s=351
   p=500: US 6/6 babies (6 SR + 6 Specimen + 6 DR + 6 Procedure), JP 3/3
   (3 SR + 3 Specimen + 3 DR + 3 Procedure); all cross-refs and verdict
@@ -7112,18 +7091,15 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
   miss <code>base_name</code> stays at <code>.split(" ")[0]</code>, so US newborn drugs shipped
   useless single-word <code>.text</code>:
   <code>"Vitamin K1 (phytonadione) 1 mg IM"</code> → <strong><code>"Vitamin"</code></strong> (indistinguishable
-  from adult Vitamin D supplement), and <code>"Erythromycin 0.5% ophthalmic
-  ointment (Ilotycin)"</code> → <strong><code>"Erythromycin"</code></strong> (indistinguishable from
+  from adult Vitamin D supplement), and <code>"Erythromycin 0.5% ophthalmic ointment (Ilotycin)"</code> → <strong><code>"Erythromycin"</code></strong> (indistinguishable from
   systemic erythromycin antibiotic). Fixed by adding two multi-word
-  catalog keys (<code>"Vitamin K1 (phytonadione)"</code> and <code>"Erythromycin 0.5%
-  ophthalmic ointment"</code>) — the resolver's longest-prefix match now lands
+  catalog keys (<code>"Vitamin K1 (phytonadione)"</code> and <code>"Erythromycin 0.5% ophthalmic ointment"</code>) — the resolver's longest-prefix match now lands
   on the clean drug identifier and populates <code>.coding</code> with the
   authoritative RxNorm SCD (312424 = "0.5 ML vitamin K1 2 MG/ML Injection"
   and 310149 = "erythromycin 0.005 MG/MG Ophthalmic Ointment"). <strong>Both
   RxCUIs verified 2026-09-11 via NLM RxNav <code>/REST/rxcui/&lt;cui&gt;.json</code>
   (TTY=SCD).</strong> The RxCUIs <code>977786</code> and <code>313418</code> previously declared in
-  <code>newborn_screening.yaml</code> at #1256 / #1262 were fabricated (<code>{"idGroup":
-  {}}</code> on RxNav lookup — no such concepts exist in RxNorm) and are
+  <code>newborn_screening.yaml</code> at #1256 / #1262 were fabricated (<code>{"idGroup": {}}</code> on RxNav lookup — no such concepts exist in RxNorm) and are
   replaced with the verified ones here; they were never actually reached
   by the FHIR emit path (the resolver reads the US drug catalog, not the
   yaml <code>rxnorm_code</code> field), so the correction is emit-invisible.
@@ -7135,20 +7111,16 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
 </li>
 <li>
 <p><strong>OPH (ophthalmic) route missing SNOMED coding on MedicationAdministration</strong>
-  (#1265 → PR). <code>_ROUTE_SNOMED</code> in <code>clinosim.modules.output.fhir_r4.lib
-  .reference_data</code> had no entry for <code>OPH</code>, so <code>build_route_concept</code> fell back
+  (#1265 → PR). <code>_ROUTE_SNOMED</code> in <code>clinosim.modules.output.fhir_r4.lib .reference_data</code> had no entry for <code>OPH</code>, so <code>build_route_concept</code> fell back
   to <code>{"text": "OPH"}</code> with no <code>coding</code> for the newborn erythromycin
   ophthalmic prophylaxis (#1252 N7 US). Companion drugs on the same run
   (Vitamin K IM etc.) shipped a proper SNOMED route — only OPH was
   text-only. Fixed by registering <code>OPH → 54485002</code> (SNOMED CT "Ophthalmic
   route"). Both invariants held: JP display <code>点眼</code> added to <code>_ROUTE_JA</code>
   (<code>_validate_route_maps</code> keys⊇ guard), and the SNOMED display is a
-  registered Synonym (verified 2026-09-11 via <code>tx.fhir.org/r4/CodeSystem
-  /$lookup?system=http://snomed.info/sct&amp;code=54485002</code> — module=core,
+  registered Synonym (verified 2026-09-11 via <code>tx.fhir.org/r4/CodeSystem /$lookup?system=http://snomed.info/sct&amp;code=54485002</code> — module=core,
   active, FSN <code>Ophthalmic route (qualifier value)</code>). Verified end-to-end
-  at s=351 p=500 US: 6/6 baby erythromycin MARs emit <code>{coding: [{system:
-  snomed.info/sct, code: 54485002, display: "Ophthalmic route"}], text:
-  "OPH"}</code>. <strong>PATCH-scope</strong>: FHIR-emit-only; no CIF change; JP unaffected
+  at s=351 p=500 US: 6/6 baby erythromycin MARs emit <code>{coding: [{system: snomed.info/sct, code: 54485002, display: "Ophthalmic route"}], text: "OPH"}</code>. <strong>PATCH-scope</strong>: FHIR-emit-only; no CIF change; JP unaffected
   (JP branch is a no-op for ophthalmic prophylaxis).</p>
 </li>
 <li>
@@ -7165,8 +7137,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
   double-space class. Fixed with a symmetric empty-severity guard on
   all three sites: when severity is empty the sentence becomes
   <code>"Patient presented for evaluation."</code> (US) / <code>"受診となった。"</code> (JP),
-  and <code>_build_present_illness</code> uses the <code>... for evaluation and
-  admission.</code> variant. Verified end-to-end at s=351 p=500 US: <strong>0/54
+  and <code>_build_present_illness</code> uses the <code>... for evaluation and admission.</code> variant. Verified end-to-end at s=351 p=500 US: <strong>0/54
   admission_hp</strong> now carry the doubled-space pattern; baby samples
   emit <code>"Patient presented for evaluation."</code>. <strong>PATCH-scope</strong>: narrative
   template-string fallback only; no CIF change; no RNG.</p>
@@ -7177,8 +7148,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
 <li><strong>Newborn bilirubin + CCHD SpO2 + US ophthalmic prophylaxis</strong> (#1252 →
   PR, sub-scope N7 — final slice of the newborn workup roadmap).</li>
 <li><strong>Transcutaneous bilirubin (TcB) daily monitoring</strong> — one reading
-    per birth-admission day (1 / 2 / 3, per <code>newborn_screening.yaml
-    ::bilirubin.schedule_days</code>), sampled from a normal distribution
+    per birth-admission day (1 / 2 / 3, per <code>newborn_screening.yaml ::bilirubin.schedule_days</code>), sampled from a normal distribution
     keyed on <code>patient_id</code>. Day-3 mean higher than day 1 (physiological
     jaundice peaks day 3-5). LOINC 58941-6, mg/dL (UCUM). New bundle-
     builder <code>_bb_newborn_bilirubin</code>.</li>
@@ -7200,12 +7170,10 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.</p>
 </li>
 <li>
 <p><strong>Newborn tandem-MS metabolic screening</strong> (#1252 → PR, sub-scope N6,
-  minimum-viable slice). <code>clinosim.modules.newborn.engine
-  .build_metabolic_screen_procedure</code> emits a <code>ProcedureRecord</code> for the
+  minimum-viable slice). <code>clinosim.modules.newborn.engine .build_metabolic_screen_procedure</code> emits a <code>ProcedureRecord</code> for the
   heel-stick capillary blood collection event of the neonatal
   metabolic mass-screening (新生児マス・スクリーニング) — day 4 of
-  birth admission by default (per <code>newborn_screening.yaml
-  ::metabolic_screen.schedule_day</code>), SNOMED procedure code 405058008
+  birth admission by default (per <code>newborn_screening.yaml ::metabolic_screen.schedule_day</code>), SNOMED procedure code 405058008
   (Neonatal screening test), category 103693007 (diagnostic).
   Result outcome sampled from yaml (fresh sub-seed keyed on
   <code>patient_id</code>): ~99.7 % pass (SNOMED 385669000) / ~0.3 % refer
@@ -7393,8 +7361,7 @@ schema-level breaks that trigger a MINOR bump.</p>
   <a href="https://github.com/TomoOkuyama/clinosim/pull/1224">#1224</a>). 5 IMP
   encounters in p=10k in-hospital-death cohorts were silently dropped
   because <code>Encounter.period.end</code> (body-out timestamp) exceeded dod.
-  New <code>_AFTER_DEATH_START_GATED_RESOURCE_TYPES = {Encounter, Coverage,
-  CareTeam}</code> gates on <code>period.start</code> only; <code>period.end</code> past dod stays
+  New <code>_AFTER_DEATH_START_GATED_RESOURCE_TYPES = {Encounter, Coverage, CareTeam}</code> gates on <code>period.start</code> only; <code>period.end</code> past dod stays
   legitimate. Bogus admission-after-death (<code>period.start &gt; dod</code>) still
   drops — Issue #926 invariant preserved.</li>
 <li><strong>Procedure.reasonReference Z-code visit-reason gate</strong> (PR
@@ -7462,8 +7429,7 @@ schema-level breaks that trigger a MINOR bump.</p>
   (first 2000/25,542 concepts, psychiatric/neurological drugs only),
   causing the emit path to route 41.8 % of MR / 25.1 % of MA to the
   JP-CLINS eCS <code>nocoded</code> slice for cardiovascular / respiratory /
-  oncology YJ codes. <code>clinosim/codes/authoritative/JP_MedicationCode
-  YJ_CS_full.json</code> (<code>content=complete</code>, 23,923 concepts, MEDIS-
+  oncology YJ codes. <code>clinosim/codes/authoritative/JP_MedicationCode YJ_CS_full.json</code> (<code>content=complete</code>, 23,923 concepts, MEDIS-
   sourced) replaces the tx-server-fragment dependency; the emit gate
   (<code>_is_yj_code_valid</code>) checks against the full CS. Also curates 16
   historical clinosim yj.yaml codes that had been fictitious to real
@@ -7854,11 +7820,9 @@ the 30+ PRs since 0.5.0 are RNG-cascade or CIF-shape changes; a fresh
 <li><strong><code>clinosim.types.encounter.Order</code> gains a <code>notes: list[dict]</code> field</strong>
   (empty default). MR builder passes non-empty entries into
   <code>MedicationRequest.note[]</code>.</li>
-<li><strong><code>clinosim.types.patient.PatientProfile</code> gains <code>safety_skip_log:
-  list[SafetySkipEntry]</code> field</strong> (empty default, TYPE_CHECKING import
+<li><strong><code>clinosim.types.patient.PatientProfile</code> gains <code>safety_skip_log: list[SafetySkipEntry]</code> field</strong> (empty default, TYPE_CHECKING import
   to break the types→modules cycle).</li>
-<li><strong><code>clinosim.types.document.NarrativeContext</code> gains <code>safety_skips:
-  list[dict]</code> field</strong> (encounter-filtered projection).</li>
+<li><strong><code>clinosim.types.document.NarrativeContext</code> gains <code>safety_skips: list[dict]</code> field</strong> (encounter-filtered projection).</li>
 <li><strong>Issue #437 sibling scope closed</strong>: the 4 previously-dead
   <code>alternative_*</code> block families in disease YAML now have a runtime
   reader (<code>disease.protocol.alternatives_by_indication</code>).</li>
@@ -8066,8 +8030,7 @@ the 30+ PRs since 0.5.0 are RNG-cascade or CIF-shape changes; a fresh
   encounters × cycle drugs = 609 CIF MARs + 609 CIF Orders</strong>
   (Trastuzumab_q3w single-drug regimen dominant); FHIR-side
   MedicationAdministration / MedicationRequest per-drug counts
-  match. Nurse assignment uses the same <code>medication_administration
-  / department</code> staffing pool as inpatient MAR. 2 new tests:
+  match. Nurse assignment uses the same <code>medication_administration / department</code> staffing pool as inpatient MAR. 2 new tests:
   single-drug + multi-drug (FOLFOX) regimens both assert 1 Order</li>
 <li>1 MAR per drug with matching <code>order_id</code>. Classification:
   <strong>MINOR</strong> — new MedicationRequest + MedicationAdministration
@@ -8198,8 +8161,7 @@ the 30+ PRs since 0.5.0 are RNG-cascade or CIF-shape changes; a fresh
   legitimate repeat imaging (≥ 6 h). Extreme audit sample
   <code>pt-02ee09c03138</code>: 3 head-CTs at 21:20 / 21:37 / 21:40 (medically
   impossible on one scanner). Fix: extend the Issue #822 dedup with
-  a wider <code>(encounter, modality, body_site) within
-  _SERIES_AS_STUDIES_WINDOW_MIN (60 min)</code> criterion; gated to
+  a wider <code>(encounter, modality, body_site) within _SERIES_AS_STUDIES_WINDOW_MIN (60 min)</code> criterion; gated to
   CT / MR / US / XA (CR chest-X-ray legitimate ICU repeats left
   alone). Regression tests cover the audit shape + retention of
   legitimate 6h-apart repeats. Classification: <strong>PATCH</strong> — no CIF
@@ -8228,8 +8190,7 @@ the 30+ PRs since 0.5.0 are RNG-cascade or CIF-shape changes; a fresh
   <code>GCS ≈ 15</code> records that were unpaired against real AVPU); (2)
   <code>vitals_pipeline.py</code> stabilizes AVPU per (patient, day) via an
   isolated per-day sub-RNG from <code>sha256("avpu:&lt;patient&gt;:&lt;day&gt;")</code> —
-  master-rng consumption preserved by still calling <code>_loc_for(state,
-  disease_id, day, rng)</code> and discarding (pattern per
+  master-rng consumption preserved by still calling <code>_loc_for(state, disease_id, day, rng)</code> and discarding (pattern per
   <code>feedback_rng_neutral_additive_field</code>); (3) <code>nursing.py</code> sets
   GCS = 15 strictly for AVPU = A (jitter skipped; <code>rng.integers</code>
   draw still consumed to preserve stream shape). Verified JP p=200:
@@ -8626,8 +8587,7 @@ the 30+ PRs since 0.5.0 are RNG-cascade or CIF-shape changes; a fresh
   canonical yaml <code>clinosim/locale/shared/icd10_sex_restrictions.yaml</code></li>
 <li><code>clinosim/simulator/sex_gating.py</code> (loader + two helpers:
   <code>is_sex_locked_for</code> / <code>pick_sex_compatible_dx_code</code>). The
-  differential picker in <code>modules/diagnosis/engine.py::
-  get_current_diagnosis_code</code> walks the already-probability-sorted
+  differential picker in <code>modules/diagnosis/engine.py:: get_current_diagnosis_code</code> walks the already-probability-sorted
   candidate list to the next sex-compatible entry — no fresh RNG
   state consumed, preserving cross-platform bit-reproducibility.
   Every candidate locked → falls back to <code>UNRESOLVED_DIAGNOSIS_ICD</code>
@@ -8643,8 +8603,7 @@ the 30+ PRs since 0.5.0 are RNG-cascade or CIF-shape changes; a fresh
   USPSTF / MHLW 高校 health-checkup) in
   <code>modules/sdoh/reference_data/social_history.yaml</code> — pediatric rows
   are now absent (spec-clean, no placeholder). New
-  <code>eligibility_gates</code> in <code>modules/care_level/reference_data/
-  care_level.yaml</code> implements the 介護保険 rules: 第1号被保険者 (universal)
+  <code>eligibility_gates</code> in <code>modules/care_level/reference_data/ care_level.yaml</code> implements the 介護保険 rules: 第1号被保険者 (universal)
   age ≥ 65; 第2号被保険者 (requires 相当疾病) age 40-64 with a
   chronic condition in the F00 / G30 / G20 / J44 / I60-I69 / G12.2 /
   M80 subset that clinosim actually emits. Eligibility filter runs
@@ -8814,8 +8773,7 @@ the 30+ PRs since 0.5.0 are RNG-cascade or CIF-shape changes; a fresh
   drop counts surface via <code>snapshot_filter_dropped</code> in <code>simulator.log</code>.
   RNG-shape neutral (post-process filter, no draws). JP p=1000 s=500
   verification: 437 event-typed entries with datetime &gt; snapshot →
-  0; filter log <code>{"ClinicalImpression": 51, "Observation": 182,
-  "DocumentReference": 204}</code>. <strong>PATCH</strong> per commit body. Closes #945.</li>
+  0; filter log <code>{"ClinicalImpression": 51, "Observation": 182, "DocumentReference": 204}</code>. <strong>PATCH</strong> per commit body. Closes #945.</li>
 <li><strong>Vulture false-positive whitelist for <code>load_allergens</code>.</strong>
   Vulture (60% confidence) reported <code>load_allergens</code> unused after
   #942 added a sibling <code>load_allergen_config</code>, splitting the intent
@@ -8855,8 +8813,7 @@ the 30+ PRs since 0.5.0 are RNG-cascade or CIF-shape changes; a fresh
   8287-5 69 records / 12 pediatric patients (age ≤ 3). BMI
   consistency spot-check within ±0.1 rounding. Introduces new
   CIF-independent Observations tied to encounter-time values →
-  <strong>MINOR</strong> (v0.6.0) per <code>feedback_versioning_policy_
-  cif_narrative_consistency</code>. Closes #946.</li>
+  <strong>MINOR</strong> (v0.6.0) per <code>feedback_versioning_policy_ cif_narrative_consistency</code>. Closes #946.</li>
 <li><strong>Issue #942 — AllergyIntolerance NKA positive assertion +
   polyallergy.</strong> Pre-fix, 84.9% of patients had zero
   <code>AllergyIntolerance</code> records (5,424/6,389 at JP p=1000 s=500) and
@@ -9385,8 +9342,7 @@ release renumbered to v0.4.1 to align with the new policy.</p>
 <li><code>Condition.id</code> now emits opaque <code>cond-&lt;12hex&gt;</code> (17 chars, fixed) instead
   of the pre-#854 compounds <code>cond-{encounter_id}-primary</code> (encounter-
   diagnosis path) and <code>cond-chronic-{patient_id}-{i:02d}</code> (chronic
-  problem-list path). New PUBLIC constant <code>CONDITION_KEY_SYSTEM =
-  "urn:clinosim:identifier:condition-key"</code> carries the pre-#854
+  problem-list path). New PUBLIC constant <code>CONDITION_KEY_SYSTEM = "urn:clinosim:identifier:condition-key"</code> carries the pre-#854
   structural key on <code>Condition.identifier[]</code> for round-trip. Resolver
   helpers <code>encounter_primary_condition_id</code> / <code>chronic_condition_id</code> /
   <code>_resolve_condition_id</code> in <code>conditions/primary_ref.py</code> — the existing
@@ -9494,13 +9450,11 @@ CIF-side field. Per the determinism guarantee at the top of this file, MINOR is 
 <li><strong>DiagnosticReport.conclusionCode now derives from result flags / impression negation</strong> (issue #846). The lab-panel DR emit path read the overall abnormality signal from <code>getattr(group, "any_abnormal", False)</code> — a field that was never set on the <code>_GroupedPanel</code> NamedTuple, so every lab DR emitted <code>conclusionCode = 17621005</code> (Normal) even when its own <code>.conclusion</code> listed <code>参照範囲外: XXX</code> and per-value <code>[H]</code> / <code>[L]</code> flags. 44.82 % of the 42,903 DRs in the JP p=10000 s500 sample carried this internal contradiction (19,229 Normal-verdict reports with abnormal markers in their own text). Additionally, the imaging-DR fallback path used a naive substring search that flipped <code>impression_text</code> to Abnormal whenever the text contained any of <code>異常</code> / <code>認め</code> / <code>consolidation</code> / <code>fracture</code> / <code>骨折</code> — regardless of negation. Radiology impressions such as <code>急性期異常所見を認めず</code> ("no acute abnormality found") were classified Abnormal because the search matched <code>異常</code> and <code>認め</code> without noticing the <code>認めず</code> negation (2,857 imaging DRs affected). Fix: <code>_build_lab_panel_conclusion</code> now returns <code>(text, has_abnormal)</code> so a single walk over the panel's Observations drives both the free-text summary and the SNOMED verdict — the code and the text cannot disagree within one resource by construction; and <code>_derive_imaging_conclusion_code</code> checks negation phrases (<code>認めず</code> / <code>認めない</code> / <code>所見なし</code> / <code>異常なし</code> / <code>正常</code> / <code>no acute</code> / <code>no evidence of</code> / <code>negative for</code> / <code>unremarkable</code> / <code>within normal limits</code> / <code>normal study</code>) BEFORE the abnormal-keyword scan, so <code>no acute consolidation</code> is Normal. When <code>orders</code> is unavailable to the lab path, <code>conclusionCode</code> is omitted rather than emitted with a value we cannot back with the resource's own data (FHIR cardinality is <code>0..*</code>). New: <code>tests/unit/output/test_fhir_dr_conclusion_code.py</code> (17 tests) covers all-normal / single-flag / critical-flag lab cases with both dataclass and dict fixtures, the code↔text single-walk invariant, JA and EN imaging negation phrases, JA and EN abnormal-keyword recognition, and empty-impression Normal defaults. Measured impact on the JP p=10000 s500 sample: Normal-with-abnormal-text drops <strong>19,229 → 0</strong>; residual 495 Abnormal-without-lab-marker reports are the correctly-Abnormal 134 microbiology growth-positives (culture wells emit no <code>[H]</code> / <code>[L]</code>) plus 361 imaging reports with genuine positive findings (fractures, edema, effusions, masses).</li>
 <li><strong>Outpatient follow-up department is now resolved per visit</strong> (this PR).
   <code>outpatient.py::_simulate_outpatient_visit</code> used to hard-code
-  <code>department_id="internal_medicine"</code> and <code>assign_staff("rounds",
-  "internal_medicine", ...)</code> for every outpatient follow-up encounter it
+  <code>department_id="internal_medicine"</code> and <code>assign_staff("rounds", "internal_medicine", ...)</code> for every outpatient follow-up encounter it
   produced, sending 100 % of them into 内科 regardless of the
   underlying inpatient service (for post-discharge visits) or the
   chronic condition being followed. A new resolver
-  <code>simulator/outpatient_dept.py::resolve_outpatient_department(visit_type,
-  code, prior_department_id, hospital_ops)</code> composes two layers: a
+  <code>simulator/outpatient_dept.py::resolve_outpatient_department(visit_type, code, prior_department_id, hospital_ops)</code> composes two layers: a
   disease/screening → clinical specialty map (chronic IHD/AFib/HF →
   cardiology; chronic gastro codes → gastroenterology; M81 osteoporosis
   → orthopedics; colonoscopy_screening → gastroenterology; well-child /
@@ -9509,8 +9463,7 @@ CIF-side field. Per the determinism guarantee at the top of this file, MINOR is 
   Japanese primary-care realism) and the existing
   <code>hospital_ops.resolve_department</code> (which consults
   <code>hospital_operations.yaml::department_rollup</code> — extended here with
-  <code>pediatrics: primary_care</code>, <code>obgyn: primary_care</code>, <code>dermatology:
-  primary_care</code> so OPD-only specialties that this small community
+  <code>pediatrics: primary_care</code>, <code>obgyn: primary_care</code>, <code>dermatology: primary_care</code> so OPD-only specialties that this small community
   hospital does not staff land in 総合診療外来 rather than falling
   through to 内科). Post-discharge follow-ups short-circuit both stages
   and inherit the prior inpatient encounter's <code>department_id</code>
@@ -9602,8 +9555,7 @@ CIF-side field. Per the determinism guarantee at the top of this file, MINOR is 
   unrelated patients' cohorts.</li>
 <li><strong><code>baseline_chronic_medications</code> immutable field</strong> on <code>PatientProfile</code>
   (Issue #433, PR #523): activation-time snapshot of the chronic
-  regimen. The discharge chronic loop iterates <code>baseline ∪
-  current_medications</code>, so a drug held during an AKI admission is
+  regimen. The discharge chronic loop iterates <code>baseline ∪ current_medications</code>, so a drug held during an AKI admission is
   re-emitted at the next admission when renal function recovers — the
   "chronic drug permanently lost after renal-hold" defect is fixed.</li>
 <li><strong><code>drug_name_ja</code> threading</strong> through <code>discharge_prescription.items[]</code>

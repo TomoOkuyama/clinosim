@@ -4338,8 +4338,7 @@ that carries the rest.</em></p>
   as <code>MedicationRequest</code> resources scoped to the prenatal visits
   themselves. Deferred to Incr 1.5.</li>
 <li><strong>Trimester-specific Z34.0X emit</strong> — currently every prenatal visit
-  emits <code>Z34</code> (unspecified trimester). Refining to <code>Z34.00 / Z34.01 /
-  Z34.02 / Z34.03</code> by gestational-age band is a small yaml + emit
+  emits <code>Z34</code> (unspecified trimester). Refining to <code>Z34.00 / Z34.01 / Z34.02 / Z34.03</code> by gestational-age band is a small yaml + emit
   change deferred to Incr 1.5.</li>
 <li><strong>Full prenatal cadence</strong> — Incr 1 uses a simplified 3-visit
   schedule at 12 / 24 / 36 weeks. Real practice is q4w until 28 wk,
@@ -4628,8 +4627,7 @@ long-term.</p>
 <p><code>clinosim/modules/monitoring/</code> maps chronic
 medications to per-visit monitoring labs. On every chronic-followup
 outpatient visit, the dispatch block in
-<code>simulator/phases/_healthcare_calendar.py</code> (the <code>event.event_type ==
-"chronic_visit"</code> branch) calls
+<code>simulator/phases/_healthcare_calendar.py</code> (the <code>event.event_type == "chronic_visit"</code> branch) calls
 <code>monitoring_labs_for_patient(patient.current_medications, ev_rng)</code>
 and merges the returned labs into the visit's <code>visit_labs</code>.</p>
 <p>Current mappings (in <code>modules/monitoring/reference_data/medication_monitoring.yaml</code>):</p>

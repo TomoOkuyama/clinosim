@@ -6164,8 +6164,7 @@ Mode 1 のスーパーセット。</p>
 <p><strong>Time シミュレーション (連続):</strong>
 <code>population → ライフイベント (疾患発症、事故、加齢、…)</code>
 → care-seeking 決定 → YES なら病院訪問:
-<code>patient (Layer 1 → Layer 2 アクティブ化) → encounter →
-clinical_course → observation → validator</code>。<code>diagnosis</code> /
+<code>patient (Layer 1 → Layer 2 アクティブ化) → encounter → clinical_course → observation → validator</code>。<code>diagnosis</code> /
 <code>treatment</code> / <code>order</code> / <code>procedure</code> / <code>nursing</code> が clinical_course
 とインタラクト。<code>staff</code> がイベントごとに割当。<code>disease</code> が
 プロトコル提供。最終的に <code>output (FHIR / CSV)</code> へ。退院 →

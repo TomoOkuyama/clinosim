@@ -4198,8 +4198,7 @@ emit。</p>
 <li><code>Composition.meta.profile</code> に
   <code>http://jpfhir.jp/fhir/eReferral/StructureDefinition/JP_Composition_eReferral</code>
   を含める</li>
-<li><code>Composition.type.coding[0]</code> = <code>{system: doc-typecodes, code: 57133-1,
-  display: 診療情報提供書}</code> (coding は 1 件のみ、別個の LOINC coding はなし)。</li>
+<li><code>Composition.type.coding[0]</code> = <code>{system: doc-typecodes, code: 57133-1, display: 診療情報提供書}</code> (coding は 1 件のみ、別個の LOINC coding はなし)。</li>
 <li><code>Composition.section</code> は 2 レベル tree:</li>
 <li>Top-level: <strong>920</strong> 紹介元 / <strong>910</strong> 紹介先 / <strong>300</strong> 構造情報</li>
 <li>300 の下: <strong>950</strong> 紹介目的 / <strong>340</strong> 傷病名・主訴 /
@@ -4242,8 +4241,7 @@ report)</strong> Composition を <code>JP_Composition_eCheckupGeneral</code>
 <ul>
 <li><code>Composition.meta.profile</code> =
   <code>http://jpfhir.jp/fhir/eCheckup/StructureDefinition/JP_Composition_eCheckupGeneral</code></li>
-<li><code>Composition.type.coding[0]</code> = <code>{system: doc-typecodes, code: 53576-5,
-  display: 検診・健診報告書}</code>。LOINC coding も secondary で併存。</li>
+<li><code>Composition.type.coding[0]</code> = <code>{system: doc-typecodes, code: 53576-5, display: 検診・健診報告書}</code>。LOINC coding も secondary で併存。</li>
 <li><code>Composition.section</code> は flat 2 個 (nesting なし):</li>
 <li><strong>01031</strong> 事業者健診検査結果セクション</li>
 <li><strong>01032</strong> 事業者健診問診結果セクション</li>

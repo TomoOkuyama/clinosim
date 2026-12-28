@@ -4329,8 +4329,7 @@ transaction Bundle) は update-as-create をサポートする任意のサーバ
 <h2 id="トラブルシューティング">トラブルシューティング<a class="headerlink" href="#トラブルシューティング" title="Permanent link">&para;</a></h2>
 <h3 id="reference-integrity-エラー">Reference integrity エラー<a class="headerlink" href="#reference-integrity-エラー" title="Permanent link">&para;</a></h3>
 <p>症状: <code>Invalid reference: Patient/… — no such resource</code>、または
-(HAPI FHIR) <code>Encounter</code> のロード中に <code>HAPI-1094: Resource
-Condition/… not found, specified in path: Encounter.reasonReference</code>。</p>
+(HAPI FHIR) <code>Encounter</code> のロード中に <code>HAPI-1094: Resource Condition/… not found, specified in path: Encounter.reasonReference</code>。</p>
 <p>原因: サーバが書き込み時に reference をチェックしており、ロード中の
 リソースがまだロードされていないリソースを指している。このような
 前方参照の一部は避けられない
@@ -4350,8 +4349,7 @@ loop の順序でロードする。以後の書き込みでチェックが必要
 Bundle) でロードし直す。</p>
 <h3 id="jp-core-プロファイル検証失敗">JP Core プロファイル検証失敗<a class="headerlink" href="#jp-core-プロファイル検証失敗" title="Permanent link">&para;</a></h3>
 <p>症状:
-<code>MalformedResourceException: does not conform to profile
-http://jpfhir.jp/fhir/core/StructureDefinition/JP_Patient</code>。</p>
+<code>MalformedResourceException: does not conform to profile http://jpfhir.jp/fhir/core/StructureDefinition/JP_Patient</code>。</p>
 <p>原因: ターゲットサーバに JP Core StructureDefinition リソースが
 ロードされていないので、<code>meta.profile</code> に JP Core プロファイルを
 宣言するあらゆるリソースで検証が失敗する。</p>

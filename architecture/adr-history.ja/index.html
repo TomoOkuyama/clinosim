@@ -4928,8 +4928,7 @@ active; (3) 統計的に誤り — Z34 は ~18 % で sample されるが実 MHLW
 <p><strong>Decision:</strong> <code>TemporalStatePeriod</code> を first-class data structure と
 して導入、state 毎の owner generator モデルを確立。</p>
 <ul>
-<li><code>TemporalStatePeriod(state_type, start_date, end_date, outcome,
-  metadata, period_seq)</code> は <code>PersonRecord.state_periods</code> と
+<li><code>TemporalStatePeriod(state_type, start_date, end_date, outcome, metadata, period_seq)</code> は <code>PersonRecord.state_periods</code> と
   <code>PatientProfile.state_periods</code> の両方に配置 (activator が mirror
   copy し、FHIR emit adapter が <code>record["patient"]["state_periods"]</code>
   として参照)。</li>

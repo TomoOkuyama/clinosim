@@ -3786,8 +3786,7 @@
 this document keeps the process light while still protecting the two hard
 properties the project relies on:</p>
 <ul>
-<li><strong>Determinism</strong> — for a given <code>(seed, config, country, start, end,
-  population)</code> tuple, output is byte-identical within a MINOR release line.
+<li><strong>Determinism</strong> — for a given <code>(seed, config, country, start, end, population)</code> tuple, output is byte-identical within a MINOR release line.
   Never introduce <code>random.random()</code> or globally-shared RNG state; draw
   from the generator already in scope, created with
   <code>clinosim.determinism.default_rng</code>, and add no new named seed function.

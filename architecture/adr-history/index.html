@@ -4859,8 +4859,7 @@ as device/hai/antibiotic/imaging precedents):</p>
    <code>--output</code> flag + standalone <code>narrate</code> verb enable narrative bug verification cycle to
    10–30 seconds (vs. 5–50 min full generate).</p>
 <p><strong>Consequences:</strong>
-- Narrative bug verification: <code>narrate --tasks &lt;task&gt;</code> (~30 sec) + structural via <code>test-disease
-  --format all</code> (~10 sec) = 100× faster development cycle.
+- Narrative bug verification: <code>narrate --tasks &lt;task&gt;</code> (~30 sec) + structural via <code>test-disease --format all</code> (~10 sec) = 100× faster development cycle.
 - FHIR builders now exclusively access narrative content via <code>doc.narrative.*</code> → single source
   of truth (prevents <code>document_enricher</code> and Stage 2 pass from conflicting).
 - β-JP-1 can implement <code>LLMNarrativePass</code> as drop-in subclass of <code>NarrativePass</code> base class,

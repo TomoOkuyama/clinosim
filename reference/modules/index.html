@@ -3837,8 +3837,7 @@ simulator, organized into <strong>41 themed modules</strong> (packages under
 <li><strong>Output</strong> — <code>clinosim/modules/output/</code> adapters consume CIF and
    emit FHIR R4 Bulk Data NDJSON, CIF-JSON, or CSV.</li>
 </ol>
-<p>Data flow: <code>population → patient activation → encounter loop →
-enrichers → CIF (canonical intermediate format) → output adapter</code>.</p>
+<p>Data flow: <code>population → patient activation → encounter loop → enrichers → CIF (canonical intermediate format) → output adapter</code>.</p>
 <p><strong>Project goal</strong>: convert CIF data into <strong>FHIR R4 + JP Core compliant</strong>
 output while preserving clinical realism and JP localisation quality.
 The AD-60 audit framework (six registered per-module plug-ins today:
