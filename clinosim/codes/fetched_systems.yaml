@@ -26,19 +26,19 @@ metadata:
   version: '2026-12-15'
 
 systems:
-  # ---- JP-CLINS 1.13.0 (source jp-clins, package clinical-information-sharing)
+  # ---- JP-CLINS 1.13.0 (source jp-clins, package jp-eCSCLINS.r4)
   jp-clins-lab-uncoded:
     resources:
-      - {source: jp-clins, package: clinical-information-sharing, file: CodeSystem-jp-clins-obslabresult-uncoded-cs.json}
+      - {source: jp-clins, package: jp-eCSCLINS.r4, file: CodeSystem-jp-clins-obslabresult-uncoded-cs.json}
   jpfhir-discharge-disposition:
     resources:
-      - {source: jp-clins, package: clinical-information-sharing, file: CodeSystem-jp-codeSystem-dischargeDisposition.json}
+      - {source: jp-clins, package: jp-eCSCLINS.r4, file: CodeSystem-jp-codeSystem-dischargeDisposition.json}
   jpfhir-doc-section:
     resources:
-      - {source: jp-clins, package: clinical-information-sharing, file: CodeSystem-jp-codeSystem-clins-document-section.json}
+      - {source: jp-clins, package: jp-eCSCLINS.r4, file: CodeSystem-jp-codeSystem-clins-document-section.json}
   jpfhir-doc-typecodes:
     resources:
-      - {source: jp-clins, package: clinical-information-sharing, file: CodeSystem-jp-codeSystem-documentTypeCode.json}
+      - {source: jp-clins, package: jp-eCSCLINS.r4, file: CodeSystem-jp-codeSystem-documentTypeCode.json}
       - {source: jp-echeckup, package: eCheckupReport, file: CodeSystem-jp-codeSystem-documentTypeCode.json}
     # Written by clinosim: the death certificate reuses the LOINC code under this system (see the FHIR death-certificate
     # composition); the title is the name of the form under the Japanese Medical Practitioners Act.
@@ -46,13 +46,13 @@ systems:
       "64297-5": {ja: 死亡診断書, en: Death certificate}
   jp-clins-blood-abo:
     resources:
-      - {source: jp-clins, package: clinical-information-sharing, file: CodeSystem-jp-clins-codesystem-resultclass-bldABO-cs.json}
+      - {source: jp-clins, package: jp-eCSCLINS.r4, file: CodeSystem-jp-clins-codesystem-resultclass-bldABO-cs.json}
   jp-clins-blood-rh:
     resources:
-      - {source: jp-clins, package: clinical-information-sharing, file: CodeSystem-jp-clins-codesystem-resultclass-bldRh-cs.json}
+      - {source: jp-clins, package: jp-eCSCLINS.r4, file: CodeSystem-jp-clins-codesystem-resultclass-bldRh-cs.json}
   medication-nocoded:
     resources:
-      - {source: jp-clins, package: clinical-information-sharing, file: CodeSystem-jp-eCS-medicationcode-nocoded-cs.json}
+      - {source: jp-clins, package: jp-eCSCLINS.r4, file: CodeSystem-jp-eCS-medicationcode-nocoded-cs.json}
 
   # ---- JP Core 1.1.2-clins (source jp-core, package jpfhir.jp.core)
   jp-document-codes:

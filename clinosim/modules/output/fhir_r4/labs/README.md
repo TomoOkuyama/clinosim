@@ -47,7 +47,7 @@ The ABO group and RhD Observations (LOINC 883-9, 10331-7) always carry the `labo
   antibody-screen Observation, id prefix `BLOOD_ANTIBODY_SCREEN_OBS_ID_PREFIX
   = "blood-abs-"`, carries LOINC + SNOMED only and is kept out of JP-CLINS
   eCS lab profile stacking by `post_process.profile._is_lab_observation`),
-  `coding_package` (JP-CLINS `clinical-information-sharing`
+  `coding_package` (JP-CLINS `jp-eCSCLINS.r4`
   package + `jpfhir-terminology` package loader — env-overridable
   via `CLINOSIM_JP_CLINS_PKG_DIR`), `coding_strategy`
   (JP-CLINS lab-code dispatch: standard JLAC10 / uncoded / localcode
@@ -154,7 +154,7 @@ Not applicable — pure builders over CIF + reference-range tables.
   `imaging` AD-60 audit plug-in for its 15-check
   `lift_firing_proof`.
 - **JP-CLINS package constants** (`coding_package.py`):
-  - `_JP_CLINS_PKG_ID = "clinical-information-sharing"` + `_JP_CLINS_PKG_VERSION = "1.13.0"`.
+  - `_JP_CLINS_PKG_ID = "jp-eCSCLINS.r4"` + `_JP_CLINS_PKG_VERSION = "1.13.0"`.
   - `_JP_CLINS_TERMINOLOGY_PKG_ID = "jpfhir-terminology"` + `_JP_CLINS_TERMINOLOGY_PKG_VERSION = "2.2608.0"`.
   - `_ECS_SD_FILENAME = "StructureDefinition-JP-Observation-LabResult-eCS.json"`.
   - `_SPECIMEN_MATERIAL_CS_FILENAME = "CodeSystem-jp-observation-samplematerial-codeJLAC10-cs.json"`.

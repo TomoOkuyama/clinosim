@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from clinosim.codes import terminology_cache as tc
-from clinosim.codes.sources import Package, Source, SourceManifest
+from clinosim.codes.sources import Package, Source, SourceManifest, load_sources
 from clinosim.simulator import cli_terminology
 from clinosim.simulator.cli import main
 
@@ -157,6 +157,29 @@ def test_a_loinc_codesystem_is_dropped_from_a_package_without_an_index(tmp_path)
     assert tc._drop_loinc_fragment(pkg) == ["CodeSystem-loinc.json"]
     assert (pkg / "CodeSystem-keep.json").is_file()
     assert not (pkg / "CodeSystem-loinc.json").exists()
+
+
+def test_undeclared_dependencies_are_added_to_the_validator_copy_only(world, tmp_path):
+    """jp-eCSCLINS.r4 declares only r4.core; the validator must still load JP Core and the terminology with it."""
+    manifest, _ = world
+    ig = manifest.sources[0].packages[0]
+    needs = ig.model_copy(update={"validator_dependencies": {"dep.r4": "2.0.0"}})
+    cached = tc.fetch_package(needs)[0] / "package" / "package.json"
+    before = cached.read_text(encoding="utf-8")
+    home = tmp_path / "home"
+    name = tc.install_for_validator(needs, home)
+    copied = json.loads((home / ".fhir" / "packages" / name / "package" / "package.json").read_text())
+    assert copied["dependencies"]["dep.r4"] == "2.0.0"
+    assert copied["name"] == json.loads(before)["name"]
+    assert cached.read_text(encoding="utf-8") == before
+
+
+def test_validator_dependencies_name_packages_the_manifest_installs():
+    """A dependency under a name nothing installs would be looked up online, unpinned."""
+    packages = [p for s in load_sources().sources for p in s.packages]
+    installed = {tc.validator_package_name(p) for p in packages if p.validator}
+    declared = {f"{i}#{v}" for p in packages for i, v in p.validator_dependencies.items()}
+    assert declared and declared <= installed
 
 
 def test_install_for_validator_needs_a_fetched_package(world, tmp_path):

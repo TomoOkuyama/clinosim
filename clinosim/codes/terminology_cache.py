@@ -550,6 +550,21 @@ def _drop_loinc_fragment(package_dir: Path) -> list[str]:
     return dropped
 
 
+def _add_validator_dependencies(package_dir: Path, pkg: Package) -> None:
+    """Declare the manifest's ``validator_dependencies`` in the package.json of a copy made for the validator.
+
+    The validator loads what package.json declares. An IG whose package.json omits packages its
+    profiles build on (jp-eCSCLINS.r4 omits JP Core and jpfhir-terminology) would be checked
+    without them. A dependency the owner declares is kept as declared.
+    """
+    if not pkg.validator_dependencies:
+        return
+    path = package_dir / "package.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["dependencies"] = {**pkg.validator_dependencies, **(data.get("dependencies") or {})}
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def install_for_validator(
     pkg: Package, home: str | os.PathLike[str], *, cache: str | os.PathLike[str] | None = None
 ) -> str:
@@ -572,4 +587,5 @@ def install_for_validator(
     dest.mkdir(parents=True)
     shutil.copytree(target / "package", dest / "package")
     _drop_loinc_fragment(dest / "package")
+    _add_validator_dependencies(dest / "package", pkg)
     return name

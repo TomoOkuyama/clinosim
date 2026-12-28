@@ -41,7 +41,7 @@ clinosim が使う用語体系の一覧は 1 つのファイル `clinosim/codes/
 
 | パッケージ | clinosim が読むもの | 取得するオプション |
 |---|---|---|
-| JP-CLINS (`clinical-information-sharing`) | 日本の検査結果レコードの構造 | `--country jp` |
+| JP-CLINS (`jp-eCSCLINS.r4`) | 日本の検査結果レコードの構造 | `--country jp` |
 | jpfhir-terminology | 17 桁 JLAC10 検査コードの一覧 | `--country jp` |
 | JP Core、JP-eCheckup | FHIR validator だけが使う | `--country jp --with-validation` |
 
@@ -140,7 +140,7 @@ clinosim terminology refresh yj-mhlw-price-list   # スクリプトの無いソ�
 
 ## オフライン・エアギャップ環境
 
-ネットワークのあるマシンで `clinosim terminology fetch --country jp` を実行し、キャッシュディレクトリ全体 (「ファイルの置き場所」参照) をオフラインのマシンの同じ相対位置へコピーするか、コピーしたフォルダを `CLINOSIM_TERMINOLOGY_DIR` に設定します。あるいは、パッケージのファイルを置いたフォルダを `CLINOSIM_JP_CLINS_PKG_DIR` で指すか、`~/.fhir/packages/<パッケージ id>#<版>/package/` に置きます。`clinosim terminology status --country jp` で、見つかった場所とそこにある版を確認できます。探すパッケージ id と版は status の出力にあります (例: `clinical-information-sharing#1.13.0`)。
+ネットワークのあるマシンで `clinosim terminology fetch --country jp` を実行し、キャッシュディレクトリ全体 (「ファイルの置き場所」参照) をオフラインのマシンの同じ相対位置へコピーするか、コピーしたフォルダを `CLINOSIM_TERMINOLOGY_DIR` に設定します。あるいは、パッケージのファイルを置いたフォルダを `CLINOSIM_JP_CLINS_PKG_DIR` で指すか、`~/.fhir/packages/<パッケージ id>#<版>/package/` に置きます。`clinosim terminology status --country jp` で、見つかった場所とそこにある版を確認できます。探すパッケージ id と版は status の出力にあります (例: `jp-eCSCLINS.r4#1.13.0`)。
 
 ## FHIR validator で出力を検証する
 

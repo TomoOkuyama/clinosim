@@ -1483,25 +1483,32 @@ sources:
     edition: 1.13.0
     notes: >-
       Not bundled: users fetch the package. Every code and display text of its CodeSystems is read from the fetched
-      package (clinosim/codes/fetched_systems.yaml). The versioned URL (igv1.13.0) and the
-      channel URL (igv1) served different tarballs of 1.13.0 as read on 2026-12-12
-      (package.json date 20260831230235 and 20260831023035); each URL has its own
-      SHA256. The loader reads StructureDefinition-JP-Observation-LabResult-eCS.json
-      from this package.
+      package (clinosim/codes/fetched_systems.yaml). The loader reads
+      StructureDefinition-JP-Observation-LabResult-eCS.json from this package.
+      JP-CLINS 1.13.0 is served as two packages. The one used here, jp-eCSCLINS.r4, is the one the owner's
+      validation guide names. The other, clinical-information-sharing (the package.tgz of the IG site,
+      https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz), was used until 2026-12-28; its laboratory value sets
+      select JP_CLINS_ObsLabResult_CoreLabo_CS at version 2026.08 only, so they do not resolve with a
+      jpfhir-terminology that carries another version. The value sets of jp-eCSCLINS.r4 name no version. Compared
+      resource by resource on 2026-12-28 (285 each, the same canonical URLs): the concepts of all 27 CodeSystems
+      are identical.
     packages:
-      - id: clinical-information-sharing
+      - id: jp-eCSCLINS.r4
         version: 1.13.0
-        url: https://jpfhir.jp/fhir/clins/igv1.13.0/package.tgz
-        sha256: 37ac6859086a16d276fabfb43616d127d40e326d78ceaf03a977705cc9c9a1cc
+        url: https://jpfhir.jp/fhir/clins/pkghistory/jp-eCSCLINS.r4-1.13.0.tgz
+        sha256: 235dd43e608beb6118eedc5d02b21f94bf870c58e2eaa47190dd1a0fbbd2ac5d
         role: JP-CLINS IG; the structure of JP Observation LabResult eCS; validator IG
         validator: ig
         env_dir_var: CLINOSIM_JP_CLINS_PKG_DIR
         required_files:
           - StructureDefinition-JP-Observation-LabResult-eCS.json
-        mirrors:
-          - url: https://jpfhir.jp/fhir/clins/igv1/package.tgz
-            sha256: 1a3a77f9a2f8923ef402c8920fc84a8beb859ff02a45b258cd3e611feb4f388c
-            note: channel URL; package.json date 20260831023035 (the versioned URL serves 20260831230235)
+        validator_dependencies:
+          jp-core.r4: 1.1.2-clins
+          jpfhir-terminology.r4: 2.0.0
+        note: >-
+          package.json declares only hl7.fhir.r4.core, while the ImplementationGuide resource in the package declares
+          (dependsOn) jp-core.r4 1.1.2-clins and jpfhir-terminology.r4 2.0.0. The validator reads package.json, so
+          the copy made for it gets those two (validator_dependencies); the cached package stays as published.
     update_check:
       kind: none
       note: >-
@@ -1512,15 +1519,17 @@ sources:
       url: https://jpfhir.jp/fhir/clins/igv1.13.0/
       read_on: 2026-12-12
       statements:
-        - where: package.json (package.tgz 1.13.0, both URLs)
+        - where: package.json (jp-eCSCLINS.r4-1.13.0.tgz, read 2026-12-28)
+          text: no license field
+        - where: package.json of the IG site's package.tgz 1.13.0
           text: "license: CC0-1.0"
-        - where: the IG page and its ValueSet / StructureDefinition resources (copyright)
+        - where: the IG page and the ValueSet / StructureDefinition resources of both packages (copyright)
           text: （一社）日本医療情報学会. CC BY-ND 4.0
           url: https://jpfhir.jp/fhir/clins/igv1.13.0/
       handled_as: CC-BY-ND-4.0
       note: >-
-        The package.json (CC0-1.0) and the resource copyright (CC BY-ND 4.0)
-        differ. Recorded as read. Maintainer decision: no inquiry to JAMI; the
+        The package.json of the IG site's package.tgz (CC0-1.0) and the resource copyright (CC BY-ND 4.0)
+        differ; the package.json of jp-eCSCLINS.r4 names no license. Recorded as read. Maintainer decision: no inquiry to JAMI; the
         stricter reading is applied (handled_as): the package is not bundled,
         extracted displays are kept verbatim (no modification), and where
         clinosim needs different wording it uses its own text. No legal
@@ -1540,17 +1549,15 @@ sources:
     notes: >-
       Not bundled: users fetch the package. Every code and display text of its CodeSystems that clinosim uses (JFAGY
       allergens, medication usage, strength type, MEDIS disease names, JLAC10) is read from the fetched package
-      (clinosim/codes/fetched_systems.yaml). The JP-CLINS 1.13.0 package declares
+      (clinosim/codes/fetched_systems.yaml). The JP-CLINS 1.13.0 ImplementationGuide declares
       its dependency as jpfhir-terminology.r4#2.0.0, which no registry serves, so
       the validator expands 2.2608.0 under that id and version (alias_id /
       alias_version). The loader reads the four JLAC10 / JLAC11 corelabo and
       infectionlabo CodeSystems from this package.
-      Why 2.2608.0 and not a newer release: JP-CLINS 1.13.0 (the revision for the 2026-09-01 release of the
-      electronic medical record information sharing service) lists JP_CLINS_ObsLabResult_CoreLabo_CS at version
-      2026.08 in its laboratory value sets, and the validator resolves a lab code against that exact version.
-      jpfhir-terminology 2.2608.0 (published as the edition for that release, "CLINS 1.13.0対応") carries the
-      CodeSystem at 2026.08; the later releases (2.2609.0 to 2.2611.0) carry newer CoreLabo versions that the
-      value sets do not select. Move the pin only together with a JP-CLINS revision that names the newer version.
+      Why 2.2608.0: it is the edition published for JP-CLINS 1.13.0 ("CLINS 1.13.0対応"), the revision for the
+      2026-09-01 release of the electronic medical record information sharing service. The laboratory value sets of
+      the pinned JP-CLINS package (jp-eCSCLINS.r4) name no CoreLabo version, so they do not hold this pin back;
+      check the CodeSystems clinosim reads before moving it to a newer release.
     packages:
       - id: jpfhir-terminology
         version: 2.2608.0
