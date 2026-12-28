@@ -72,19 +72,19 @@ def test_a_new_later_visit_leaves_the_earlier_records_alone(
     assert records_to_write(now, state, END) == {"r4"}
 
 
+@pytest.mark.parametrize(("lab", "cited"), [("HbA1c", True), ("Sodium", False)])
 def test_a_changed_record_brings_the_later_ones_whose_notes_read_it(
-    tmp_path: Path, three: dict[str, dict[str, Any]], cif_record_dict_factory: Factory
+    tmp_path: Path, three: dict[str, dict[str, Any]], cif_record_dict_factory: Factory, lab: str, cited: bool
 ) -> None:
     state = _state(tmp_path / "s", _inputs(tmp_path / "a", three))
+    labs = [{"lab_name": lab, "value": 7.1}]
     first = _inputs(
-        tmp_path / "b",
-        {**three, "r1": cif_record_dict_factory("P1", "r1", "2025-01-10T09:00:00", lab_results=[{"value": 1}])},
+        tmp_path / "b", {**three, "r1": cif_record_dict_factory("P1", "r1", "2025-01-10T09:00:00", lab_results=labs)}
     )
     last = _inputs(
-        tmp_path / "c",
-        {**three, "r2": cif_record_dict_factory("P1", "r2", "2025-05-10T09:00:00", lab_results=[{"value": 1}])},
+        tmp_path / "c", {**three, "r2": cif_record_dict_factory("P1", "r2", "2025-05-10T09:00:00", lab_results=labs)}
     )
-    assert records_to_write(first, state, END) == {"r1", "r2"}
+    assert records_to_write(first, state, END) == ({"r1", "r2"} if cited else {"r1"})
     assert records_to_write(last, state, END) == {"r2"}
 
 

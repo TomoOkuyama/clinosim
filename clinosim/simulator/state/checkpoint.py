@@ -25,7 +25,8 @@ CHECKPOINT_FILE = "checkpoint.json"
 UNIT_STORE_FILE = "patients.sqlite"
 # 2: stable names for the objects units share with the core, records by key in the queue, a hash per unit (#5172).
 # 3: the unit store holds the length of each list and the persons a unit refers to, so units load on demand (#5201).
-CHECKPOINT_SCHEMA = 3
+# 4: the ledger keeps the digests and the extract of each record, so finished visits stay closed (#5273).
+CHECKPOINT_SCHEMA = 4
 
 
 class StateError(Exception):

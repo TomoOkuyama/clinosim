@@ -10,7 +10,7 @@ import shutil
 import sys
 import tempfile
 import time
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Mapping
 from contextlib import nullcontext
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -34,6 +34,7 @@ from clinosim.simulator.state.checkpoint import StateError, read_checkpoint
 from clinosim.simulator.state.delta import (
     HeldElsewhere,
     RecordInputs,
+    WorkingRecords,
     add_contributions,
     gone_records,
     ledger_from_output,
@@ -313,27 +314,13 @@ def _write_cif(
     dataset: CIFDataset,
     *,
     output: str,
-    config: SimulatorConfig | None,
-    decision_arg: str | None,
+    config: SimulatorConfig,
 ) -> str:
-    """Write the CIF of a finished run and return the CIF directory.
-
-    ``config`` (a fresh run's) also gets the cohort summary and the F4 cache manifest. A resume passes ``None``: its
-    files are working files, written in the compact form, and its summary is that of the whole cohort
-    (:func:`write_cohort_totals`).
-    """
-    if decision_arg is not None:
-        from clinosim import decision_log
-
-        decision_log.configure(None)  # close and flush the decision log
-
+    """Write the CIF, the cohort summary and the F4 cache manifest of a fresh run and return the CIF directory."""
     from clinosim.modules.output.cif_writer import write_cif
     from clinosim.modules.output.cohort_summary import write_cohort_summary
 
     cif_dir = os.path.join(output, "cif")
-    if config is None:
-        write_cif(dataset, cif_dir, indent=None)
-        return cif_dir
     write_cif(dataset, cif_dir)
     write_cohort_summary(cif_dir)  # summary/cohort-summary.json, from the CIF just written
 
@@ -346,6 +333,14 @@ def _write_cif(
     return cif_dir
 
 
+def _close_decision_log(decision_arg: str | None) -> None:
+    """Close and flush the decision log, when the run kept one."""
+    if decision_arg is not None:
+        from clinosim import decision_log
+
+        decision_log.configure(None)
+
+
 def _write_exports(
     cif_dir: str,
     *,
@@ -355,10 +350,12 @@ def _write_exports(
     seed: int,
     on_resource: Callable[[str, str, str, str], None] | None = None,
     part: PartialExport | None = None,
+    extracts: Mapping[str, dict[str, Any]] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Write the template narratives and the format exports of the CIF in ``cif_dir``, of ``part`` of it when given.
 
-    ``on_resource`` is told which patient and record each exported resource belongs to. Returns the narrative pass's
+    ``on_resource`` is told which patient and record each exported resource belongs to. ``extracts`` stand
+    for the patients' other records, which the notes mention (:mod:`record_extract`). Returns the narrative pass's
     per-record counts.
     """
     # Stage 2 (AD-65): auto-invoke the template narrative pass so cohorts are
@@ -372,6 +369,7 @@ def _write_exports(
         country=country,
         rng_seed=seed,
         records=None if part is None else part.records,
+        extracts=extracts,
     )
     _narrative_pass.run()
     os.makedirs(os.path.join(cif_dir, "narratives"), exist_ok=True)
@@ -500,14 +498,19 @@ def _run_fresh(args: Any, parser: argparse.ArgumentParser, home: DatasetHome | N
         dataset = run_beta(
             config, hospital_config_path=hospital_ops, cache_dir=cache_dir_arg, on_forward_done=on_forward_done
         )
-        cif_dir = _write_cif(dataset, output=args.output, config=config, decision_arg=decision_arg)
+        _close_decision_log(decision_arg)
+        cif_dir = _write_cif(dataset, output=args.output, config=config)
         if home is None:
             _write_exports(cif_dir, **exports)
         else:
             inputs = record_inputs(Path(cif_dir), args.country, end_date)
             with create_ledger(home.new_state_dir) as ledger:
                 narrative = _write_exports(
-                    cif_dir, **exports, on_resource=ledger.own_resource, part=_every_record(inputs)
+                    cif_dir,
+                    **exports,
+                    on_resource=ledger.own_resource,
+                    part=_every_record(inputs),
+                    extracts=inputs.extracts,
                 )
     if home is not None:
         ledger_from_output(Path(args.output), args.format, home.new_state_dir, inputs)
@@ -707,12 +710,13 @@ def export_delta(
     recorded in the delta; when it is given and ``patients`` is ``None`` (a full recompute), patients that changed
     outside it are reported.
     """
-    cif_dir = _write_cif(dataset, output=str(work), config=None, decision_arg=decision_arg)
-    inputs = record_inputs(Path(cif_dir), settings.country, settings.end)
+    _close_decision_log(decision_arg)
+    working = WorkingRecords(dataset, work / "cif")
+    inputs = working.inputs(None if patients is None else previous, settings.country, settings.end)
     # The records this run writes: all of them in a full recompute, otherwise those whose output can have changed
     # (Issue #5292). The others, and the resources written at them, stand as the run before left them.
     records = None if patients is None else records_to_write(inputs, previous, settings.end)
-    narrative, several = _export_records(cif_dir, work, settings, inputs, records, previous)
+    narrative, several = _export_records(working, work, settings, inputs, records, previous)
     add_contributions(work, work, narrative, changes, records, patients or ())
     staging = work / "delta"
     _write_delta(previous, work, staging, settings, patients, records, inputs)
@@ -740,14 +744,14 @@ def export_delta(
 
 
 def _export_records(
-    cif_dir: str,
+    working: WorkingRecords,
     work: Path,
     settings: ResumeSettings,
     inputs: RecordInputs,
     records: set[str] | None,
     previous: Path,
 ) -> tuple[dict[str, dict[str, Any]], set[tuple[str, str]]]:
-    """Export ``records`` (all when ``None``) of the CIF in ``cif_dir`` into ``work``, with the run's ledger.
+    """Export ``records`` (all when ``None``) of the ``working`` CIF in ``work`` into it, with the run's ledger.
 
     When one of them turns out to have lost a resource that a record left out may still build, the remaining records of
     that patient are added to ``records`` and the export is made again. Returns the narrative counts per record and the
@@ -758,8 +762,10 @@ def _export_records(
         "formats": settings.formats,
         "country": settings.country,
         "seed": settings.seed,
+        "extracts": inputs.extracts,
     }
     while True:
+        working.write(inputs.digests if records is None else records)
         with open_ledger(previous) as before, create_ledger(work) as ledger:
             held = HeldElsewhere(before, inputs.facts, records or ())
             part = (
@@ -767,7 +773,7 @@ def _export_records(
                 if records is None
                 else PartialExport(records, inputs.facts, held, working=True)
             )
-            narrative = _write_exports(cif_dir, **exports, on_resource=ledger.own_resource, part=part)
+            narrative = _write_exports(str(work / "cif"), **exports, on_resource=ledger.own_resource, part=part)
         written = len(inputs.digests if records is None else records)
         print(f"  Write: {written} of the {len(inputs.digests)} records of the recomputed patients", flush=True)
         lost = patients_with_a_lost_resource(previous, work, inputs, records) if records is not None else set()

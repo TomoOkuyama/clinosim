@@ -11,11 +11,14 @@ The ledger is one SQLite file that is read and written row by row, so a run does
   ``record`` is the CIF record it is written at (``""`` for a shared one): the earliest record that builds it, so a
   resume that writes some records leaves alone what the others hold. ``several`` is 1 when another record has built it
   too, and so may hold it once the first one no longer does.
-* ``records(key, patient, hash, inputs, next_change, contribution)``: one row per CIF record, with the digest of its
+* ``records(key, patient, hash, inputs, next_change, contribution, content, patient_part, extract)``: one row per CIF
+  record, with the digest of its
   output, the digest of what that output is made from (its structural file and what it takes from the patient's other
   records, ``ExportFacts.inputs``), the first later end date at which the record's output changes with no new event
   (``""``: only a new record can change it; ``NULL``: no date was collected) and what the record adds to the cohort
-  summary and the run totals (JSON).
+  summary and the run totals (JSON). ``content`` and ``patient_part`` are digests of its structural file and of the
+  patient in it, and ``extract`` is what the patient's other records read of it (JSON, :mod:`record_extract`): with
+  them a resume does not build the record of a finished visit again (:class:`RecordRow`).
 * ``csv_tables(name, header)``: every CSV table the dataset has had, so a delta holds the same tables whichever
   patients it was exported from.
 * ``patients(patient, next_change)``: the first later end date at which the patient's output changes with no new event
@@ -43,6 +46,7 @@ import json
 import shutil
 import sqlite3
 from collections.abc import Collection, Iterator
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from types import TracebackType
@@ -65,7 +69,8 @@ _SCHEMA = (
     "record TEXT NOT NULL DEFAULT '', hash BLOB NOT NULL, several INTEGER NOT NULL DEFAULT 0, "
     "PRIMARY KEY (type, id)) WITHOUT ROWID",
     "CREATE TABLE IF NOT EXISTS records (key TEXT PRIMARY KEY, patient TEXT NOT NULL, hash BLOB NOT NULL, "
-    "inputs BLOB NOT NULL DEFAULT x'', next_change TEXT, contribution TEXT) WITHOUT ROWID",
+    "inputs BLOB NOT NULL DEFAULT x'', next_change TEXT, contribution TEXT, content BLOB, patient_part BLOB, "
+    "extract TEXT) WITHOUT ROWID",
     "CREATE TABLE IF NOT EXISTS patients (patient TEXT PRIMARY KEY, next_change TEXT) WITHOUT ROWID",
     "CREATE TABLE IF NOT EXISTS csv_tables (name TEXT PRIMARY KEY, header TEXT NOT NULL) WITHOUT ROWID",
     "CREATE INDEX IF NOT EXISTS fhir_patient ON fhir (patient)",
@@ -85,6 +90,16 @@ def resource_hash(resource: dict) -> bytes:
             resource["meta"] = kept
     text = json.dumps(resource, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(text.encode("utf-8")).digest()
+
+
+@dataclass(frozen=True)
+class RecordRow:
+    """What is kept of a CIF record so that a later run need not build it again."""
+
+    patient: str
+    content: bytes  # digest of the compact text of the structural file
+    patient_part: bytes  # digest of the compact text of its patient
+    extract: dict[str, Any]
 
 
 class Ledger:
@@ -144,14 +159,32 @@ class Ledger:
         """``(type, id, patient, digest)`` of every resource, ordered by type and id."""
         yield from self.db.execute("SELECT type, id, patient, hash FROM fhir ORDER BY type, id")
 
-    def set_record(self, key: str, patient: str, digest: bytes, inputs: bytes = _NO_DIGEST) -> None:
-        """Store the digest of the output of the CIF record ``key`` of ``patient`` and of its inputs, keeping its
-        next change date and its contribution, which :meth:`set_record_contribution` writes in its own pass."""
+    def set_record(
+        self, key: str, patient: str, digest: bytes, inputs: bytes = _NO_DIGEST, row: RecordRow | None = None
+    ) -> None:
+        """Store the digest of the output of the CIF record ``key`` of ``patient`` and of its inputs, and its ``row``,
+        keeping its next change date and its contribution, which :meth:`set_record_contribution` writes in its own
+        pass."""
+        kept: tuple[bytes | None, bytes | None, str | None] = (None, None, None)
+        if row is not None:
+            kept = (row.content, row.patient_part, json.dumps(row.extract, ensure_ascii=False))
         self.db.execute(
-            "INSERT INTO records VALUES (?, ?, ?, ?, NULL, NULL) ON CONFLICT (key) DO UPDATE SET "
-            "patient = excluded.patient, hash = excluded.hash, inputs = excluded.inputs",
-            (key, patient, digest, inputs),
+            "INSERT INTO records VALUES (?, ?, ?, ?, NULL, NULL, ?, ?, ?) ON CONFLICT (key) DO UPDATE SET "
+            "patient = excluded.patient, hash = excluded.hash, inputs = excluded.inputs, content = excluded.content, "
+            "patient_part = excluded.patient_part, extract = excluded.extract",
+            (key, patient, digest, inputs, *kept),
         )
+
+    def record_rows(self, patients: Collection[str]) -> dict[str, RecordRow]:
+        """The rows of the records of ``patients`` that have one, by record key."""
+        _select(self.db, "selected", patients)
+        return {
+            key: RecordRow(patient, content, part, json.loads(extract))
+            for key, patient, content, part, extract in self.db.execute(
+                "SELECT key, patient, content, patient_part, extract FROM records "
+                "WHERE extract IS NOT NULL AND patient IN (SELECT name FROM selected)"
+            )
+        }
 
     def set_record_contribution(
         self, key: str, patient: str, contribution: dict[str, Any], next_change: str | None
@@ -160,7 +193,7 @@ class Ledger:
         of its output (``""``: none; ``None``: not collected), keeping the digest when there is one."""
         text = json.dumps(contribution, sort_keys=True, ensure_ascii=False)
         self.db.execute(
-            "INSERT INTO records VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (key) DO UPDATE SET "
+            "INSERT INTO records VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, NULL) ON CONFLICT (key) DO UPDATE SET "
             "patient = excluded.patient, next_change = excluded.next_change, contribution = excluded.contribution",
             (key, patient, _NO_DIGEST, _NO_DIGEST, next_change, text),
         )

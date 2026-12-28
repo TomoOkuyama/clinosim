@@ -20,7 +20,7 @@ from clinosim.fired_counters import count
 from clinosim.modules.patient.medication_timeline import medications_of_record
 from clinosim.modules.population.encounter_anthropometry import child_encounter_body
 from clinosim.types.output import CIFDataset
-from clinosim.types.patient import OutpatientVisitLedger
+from clinosim.types.patient import OutpatientVisitLedger, PatientProfile
 
 
 def _set_newborn_patient_at_visit(patient: dict[str, Any], record: Any, country: str) -> None:
@@ -68,7 +68,7 @@ class _CIFEncoder(json.JSONEncoder):
         return super().default(obj)
 
 
-def _cut_history_at_record(record_dict: dict[str, Any]) -> None:
+def _cut_history_at_record(patient: dict[str, Any], record: Any) -> None:
     """Cut ``patient.longitudinal_history`` at the record's own date (Issue #5171).
 
     Every profile of a person shares the person's history, which gains a yearly
@@ -80,70 +80,81 @@ def _cut_history_at_record(record_dict: dict[str, Any]) -> None:
     its values are read from, ``longitudinal.latent_at``). A record without an
     encounter keeps the whole list. The profile itself is not changed.
     """
-    patient = record_dict.get("patient") or {}
     history = patient.get("longitudinal_history")
-    encounters = record_dict.get("encounters") or []
-    visit = encounters[0] if encounters else {}
-    when = visit.get("discharge_datetime") or visit.get("admission_datetime")
+    visit = record.encounters[0] if record.encounters else None
+    when = (visit.discharge_datetime or visit.admission_datetime) if visit is not None else None
     if history and isinstance(when, datetime):
         patient["longitudinal_history"] = [s for s in history if s["year"] <= when.year] or history[:1]
 
 
-def _without_visit_ledger(record: Any) -> Any:
-    """``record`` with a patient whose ``visit_ledger`` is empty; ``record`` itself is not changed. The ledger is not
-    written and grows with every visit, so copying it with each record made the cost of a run grow with the square of
-    its length (Issue #5276)."""
-    patient = getattr(record, "patient", None)
-    if patient is None or getattr(patient, "visit_ledger", None) is None:
-        return record
-    slim_patient, slim = copy(patient), copy(record)
-    slim_patient.visit_ledger = OutpatientVisitLedger()
-    slim.patient = slim_patient
-    return slim
+# The simulator's bookkeeping on a patient profile, which no CIF record holds, and the fields written only when set.
+_INTERNAL_PATIENT_FIELDS = ("visit_ledger", "chronic_onset", "anticoagulant_choice")
+_PATIENT_FIELDS_WHEN_SET = ("held_medications", "mother_patient_id", "maintenance_dialysis")
+_INTERNAL_ORDER_FIELDS = ("stop_action", "fluid_regimen", "supportive_type", "hemodialysis_supplemental_dose_mg")
+
+Profiles = dict[int, tuple[Any, dict[str, Any]]]
 
 
-def cif_record_dict(record: Any) -> dict[str, Any]:
-    """The CIF content of a patient record: ``asdict`` without the simulator's
-    internal per-patient bookkeeping (``PatientProfile.visit_ledger``,
-    ``PatientProfile.chronic_onset``, the forced-scenario knob ``PatientProfile.anticoagulant_choice``).
-    ``PatientProfile.held_medications``
-    (Issue #4243) is written only when the patient has one, so the record of
-    a patient without a held medication keeps its content. ``ProcedureRecord.outcome_pending``
-    (Issue #4387) likewise only when set. ``Order.stop_action`` (Issue #4337,
-    the complication stop action of a stop marker, read by the discharge in the
-    same run) is simulator-internal and not written; so is ``Order.fluid_regimen``
-    (Issue #4398, the regimen of a supportive IV fluid, read by the maintenance
-    fluid stop rule in the same run), ``Order.supportive_type`` and
-    ``Order.hemodialysis_supplemental_dose_mg`` (Issue #4657, the supplemental
-    dose charted after each hemodialysis session in the same run). The patient's
-    ``current_medications`` are those the record's encounter began with
-    (``medications_of_record``, Issue #4577): the profile the record shares
-    with the person's other records holds the list at the end of the run,
-    which may name a drug first started after this encounter. Its
-    ``longitudinal_history`` ends at the record's own date
-    (``_cut_history_at_record``, Issue #5171)."""
-    record_dict = asdict(_without_visit_ledger(record))
-    if record_dict.get("patient"):
-        record_dict["patient"]["current_medications"] = [
-            asdict(m) if is_dataclass(m) and not isinstance(m, type) else m for m in medications_of_record(record)
-        ]
-    _cut_history_at_record(record_dict)
+def cif_patient_dict(record: Any, profiles: Profiles | None = None) -> dict[str, Any]:
+    """The CIF content of the patient of ``record``: the profile without the simulator's own bookkeeping.
+
+    * ``PatientProfile.visit_ledger``, ``chronic_onset`` and the forced-scenario knob ``anticoagulant_choice`` (Issue
+      #4633) are never written. The ledger grows with every visit, so it is not even copied (Issue #5276).
+    * ``held_medications`` (Issue #4243), the mother link of a child born during the run (Issue #4764) and the
+      maintenance-dialysis marker (Issue #4644) are written only when the patient has one, so the record of a patient
+      without them keeps its content.
+    * ``current_medications`` are those the record's encounter began with (``medications_of_record``, Issue #4577): the
+      profile the record shares with the person's other records holds the list at the end of the run, which may name a
+      drug first started after this encounter.
+    * ``longitudinal_history`` ends at the record's own date (``_cut_history_at_record``, Issue #5171).
+
+    The records of a year share one profile. With ``profiles``, a dict the caller keeps while it writes and no profile
+    changes, a profile is read once; the result is then shared below its top level and must not be changed there.
+    """
+    profile = record.patient
+    if profile is None:
+        return {}
+    if not isinstance(profile, PatientProfile):
+        return dict(profile)
+    known = profiles.get(id(profile)) if profiles is not None else None
+    if known is None:
+        slim = profile
+        if getattr(profile, "visit_ledger", None) is not None:
+            slim = copy(profile)
+            slim.visit_ledger = OutpatientVisitLedger()
+        known = (profile, asdict(slim))  # the profile is held too, so its id stays its own
+        if profiles is not None:
+            profiles[id(profile)] = known
+    patient = dict(known[1])
+    patient["current_medications"] = [
+        asdict(m) if is_dataclass(m) and not isinstance(m, type) else m for m in medications_of_record(record)
+    ]
+    _cut_history_at_record(patient, record)
+    for name in _INTERNAL_PATIENT_FIELDS:
+        patient.pop(name, None)
+    for name in _PATIENT_FIELDS_WHEN_SET:
+        if not patient.get(name):
+            patient.pop(name, None)
+    return patient
+
+
+def cif_record_dict(record: Any, profiles: Profiles | None = None) -> dict[str, Any]:
+    """The CIF content of a patient record: ``asdict`` with the patient of :func:`cif_patient_dict` (which see for
+    ``profiles``) and without the fields the simulator keeps for its own use.
+
+    ``Order.stop_action`` (Issue #4337, the complication stop action of a stop marker, read by the discharge in the
+    same run) is not written; nor is ``Order.fluid_regimen`` (Issue #4398, the regimen of a supportive IV fluid, read by
+    the maintenance fluid stop rule in the same run), ``Order.supportive_type`` and
+    ``Order.hemodialysis_supplemental_dose_mg`` (Issue #4657, the supplemental dose charted after each hemodialysis
+    session in the same run). ``ProcedureRecord.outcome_pending`` (Issue #4387) is written only when set.
+    """
+    slim = copy(record)
+    slim.patient = None
+    record_dict = asdict(slim)
+    record_dict["patient"] = cif_patient_dict(record, profiles)
     for order in record_dict.get("orders") or []:
-        order.pop("stop_action", None)
-        order.pop("fluid_regimen", None)
-        order.pop("supportive_type", None)
-        order.pop("hemodialysis_supplemental_dose_mg", None)
-    (record_dict.get("patient") or {}).pop("visit_ledger", None)
-    (record_dict.get("patient") or {}).pop("chronic_onset", None)
-    (record_dict.get("patient") or {}).pop("anticoagulant_choice", None)  # forced-scenario knob (Issue #4633)
-    if not (record_dict.get("patient") or {}).get("held_medications"):
-        (record_dict.get("patient") or {}).pop("held_medications", None)
-    # Issue #4764: likewise the mother link of a child born during the run.
-    if not (record_dict.get("patient") or {}).get("mother_patient_id"):
-        (record_dict.get("patient") or {}).pop("mother_patient_id", None)
-    # Issue #4644: likewise the maintenance-dialysis marker, only when set.
-    if not (record_dict.get("patient") or {}).get("maintenance_dialysis"):
-        (record_dict.get("patient") or {}).pop("maintenance_dialysis", None)
+        for name in _INTERNAL_ORDER_FIELDS:
+            order.pop(name, None)
     for procedure in record_dict.get("procedures") or []:
         if not procedure.get("outcome_pending"):
             procedure.pop("outcome_pending", None)
@@ -166,9 +177,61 @@ def compact_text(raw: bytes, record: dict[str, Any]) -> bytes:
     return record_text(record, indent=None).encode("utf-8") if b"\n" in raw else raw
 
 
-def write_cif(
-    dataset: CIFDataset, output_dir: str, patients: Collection[str] | None = None, *, indent: int | None = INDENT
-) -> None:
+def record_key(record: Any, index: int) -> str:
+    """The key of a record, the stem of its file: its first encounter, else its patient and place in the dataset."""
+    if record.encounters:
+        return str(record.encounters[0].encounter_id)
+    return f"{record.patient.patient_id}-{index:04d}"
+
+
+class RecordWriter:
+    """Writes the files of one finished dataset into a CIF directory, record by record.
+
+    The records are final when it is created, so what several records share is read once (:func:`cif_patient_dict`).
+    ``indent=None`` writes the record files in the compact form (:func:`record_text`).
+    """
+
+    def __init__(self, dataset: CIFDataset, output_dir: str, *, indent: int | None = INDENT) -> None:
+        """Create the directory with ``metadata.json`` and ``hospital.json``, and no record yet."""
+        self.country = dataset.metadata.country
+        self.indent = indent
+        self.records_dir = os.path.join(output_dir, "structural", "patients")
+        self._profiles: Profiles = {}
+        os.makedirs(self.records_dir, exist_ok=True)
+        _write_json(os.path.join(output_dir, "metadata.json"), asdict(dataset.metadata))
+        if dataset.hospital_roster or dataset.hospital_config:
+            staff = [asdict(m) for m in dataset.hospital_roster] if dataset.hospital_roster else []
+            _write_json(
+                os.path.join(output_dir, "hospital.json"), {"staff": staff, "config": dataset.hospital_config or {}}
+            )
+
+    def patient_text(self, record: Any) -> str:
+        """The compact text of the patient part of ``record``, as its file holds it."""
+        return record_text(self._at_visit(cif_patient_dict(record, self._profiles), record), indent=None)
+
+    def write(self, key: str, record: Any) -> str:
+        """Write the file of ``record`` and return its text."""
+        record_dict = cif_record_dict(record, self._profiles)
+        self._at_visit(record_dict["patient"], record)
+        # AD-65: strip narrative content from documents (Stage 2 writes separately)
+        for doc in record_dict.get("documents", []) or []:
+            doc["narrative"] = None
+        text = record_text(record_dict, indent=self.indent)
+        with open(os.path.join(self.records_dir, f"{key}.json"), "w", encoding="utf-8") as f:
+            f.write(text)
+        return text
+
+    def _at_visit(self, patient: dict[str, Any], record: Any) -> dict[str, Any]:
+        _set_newborn_patient_at_visit(patient, record, self.country)
+        return patient
+
+
+def _write_json(path: str, content: dict[str, Any]) -> None:
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(content, f, cls=_CIFEncoder, indent=INDENT, ensure_ascii=False)
+
+
+def write_cif(dataset: CIFDataset, output_dir: str, patients: Collection[str] | None = None) -> None:
     """Write structural CIF to JSON files. Narrative content is stripped
     from documents[] — Stage 2 TemplateNarrativePass writes narrative
     separately to cif/narratives/<version>/documents/ (AD-65).
@@ -181,7 +244,7 @@ def write_cif(
         ``elapsed_s`` so profile tooling can bucket the write phase.
 
     With ``patients`` only the record files of those patients are written; ``metadata.json`` and ``hospital.json``
-    are those of ``dataset``. ``indent=None`` writes the record files in the compact form (:func:`record_text`).
+    are those of ``dataset``.
     """
     t0 = time.perf_counter()
     sim_log.info(
@@ -190,42 +253,11 @@ def write_cif(
         patients=len(dataset.patients),
         output_dir=output_dir,
     )
-    structural_dir = os.path.join(output_dir, "structural", "patients")
-    os.makedirs(structural_dir, exist_ok=True)
-
-    metadata_dict = asdict(dataset.metadata)
-    with open(os.path.join(output_dir, "metadata.json"), "w", encoding="utf-8") as f:
-        json.dump(metadata_dict, f, cls=_CIFEncoder, indent=2, ensure_ascii=False)
-
-    if dataset.hospital_roster or dataset.hospital_config:
-        roster_dict = [asdict(m) for m in dataset.hospital_roster] if dataset.hospital_roster else []
-        with open(os.path.join(output_dir, "hospital.json"), "w", encoding="utf-8") as f:
-            json.dump(
-                {
-                    "staff": roster_dict,
-                    "config": dataset.hospital_config or {},
-                },
-                f,
-                cls=_CIFEncoder,
-                indent=2,
-                ensure_ascii=False,
-            )
-
+    writer = RecordWriter(dataset, output_dir)
     bytes_out = 0
-    for idx, patient_record in enumerate(dataset.patients):
-        patient_id = patient_record.patient.patient_id
-        if patients is not None and patient_id not in patients:
-            continue
-        enc_id = patient_record.encounters[0].encounter_id if patient_record.encounters else f"{patient_id}-{idx:04d}"
-        record_dict = cif_record_dict(patient_record)
-        _set_newborn_patient_at_visit(record_dict.get("patient") or {}, patient_record, dataset.metadata.country)
-        # AD-65: strip narrative content from documents (Stage 2 writes separately)
-        for doc in record_dict.get("documents", []) or []:
-            doc["narrative"] = None
-        filepath = os.path.join(structural_dir, f"{enc_id}.json")
-        with open(filepath, "w", encoding="utf-8") as f:
-            f.write(record_text(record_dict, indent=indent))
-        bytes_out += os.path.getsize(filepath)
+    for index, record in enumerate(dataset.patients):
+        if patients is None or record.patient.patient_id in patients:
+            bytes_out += len(writer.write(record_key(record, index), record).encode("utf-8"))
 
     elapsed = time.perf_counter() - t0
     sim_log.info(
