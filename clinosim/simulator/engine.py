@@ -140,12 +140,10 @@ class ForwardResult:
     hospital_scale: str
     hospital_ops: dict[str, Any]
     roster: StaffRoster
-    # Of a restored run only: the names of the shared objects and the digest of the directory it was loaded from,
-    # which a save of the changed units needs (``state/store.py``), and the patients the resumed loop touched.
-    state_names: dict[tuple, Any] = dataclasses.field(default_factory=dict)
-    state_source: str | None = None
-    touched: set[str] | None = None
-    units: Any = None  # ``state.store.StateUnits``: the units of the patients, read on demand
+    # Of a restored run only: ``state.store.StateUnits``, which reads persons and records on demand, and, once the loop
+    # has run, ``state.store.Changes``: what it changed.
+    units: Any = None
+    changes: Any = None
 
 
 @dataclasses.dataclass
@@ -282,13 +280,12 @@ def run_resume(
     """Restore a saved state, continue it from the day after its saved end to ``end``, and finish the run.
 
     ``on_forward_done`` is called after the forward loop and before the finishing steps, as in :func:`run_beta`.
-    ``forward.touched`` then names the patients the resumed loop changed. ``select_patients`` is called after
+    ``forward.changes`` then says what the resumed loop changed. ``select_patients`` is called after
     ``on_forward_done`` and returns the patients to finish (``None``, and the default: everyone).
 
-    With ``on_demand`` only the units of the patients the run works with are read, and ``select_patients`` must name the
+    With ``on_demand`` only the patients the run works with are read, and ``select_patients`` must name the
     patients to finish. Raises :class:`ValueError` when ``end`` is not after the saved end.
     """
-    from clinosim.simulator.state.affected import person_digests, touched_patients
     from clinosim.simulator.state.checkpoint import read_checkpoint
     from clinosim.simulator.state.engine_state import restore_forward_result
 
@@ -296,15 +293,14 @@ def run_resume(
     if end <= saved_end:
         raise ValueError(f"end {end} is not after the saved end {saved_end}")
     forward = restore_forward_result(state_dir, hospital_config_path=hospital_config_path, end=end, on_demand=on_demand)
-    before = person_digests(forward.ctx.population)
     resume_forward(forward, saved_end + timedelta(days=1))
-    forward.touched = touched_patients(before, forward.ctx, forward.units)
+    forward.changes = forward.units.changes()
     if on_forward_done is not None:
         on_forward_done(forward)
     patients = select_patients(forward) if select_patients is not None else None
     if on_demand:
         if patients is None:
-            raise ValueError("a run that reads units on demand needs the patients to finish")
+            raise ValueError("a run that reads patients on demand needs the patients to finish")
         for patient_id in sorted(patients):
             forward.units.load(patient_id)
     forward.units.order()
@@ -490,11 +486,12 @@ def finish_run(forward: ForwardResult, patients: Collection[str] | None = None) 
     # Issue #3263: a chronic condition's onset never precedes an earlier
     # encounter of the same patient that did not list it.
     reconcile_chronic_onsets(patient_records)
-    sim_log.info(
-        "engine",
-        "deaths_by_place",
-        **death_counts_by_place(population, _window[0], _vital_as_of or _window[1]),
-    )
+    if patients is None:  # counts the whole population, which a run of some patients does not read
+        sim_log.info(
+            "engine",
+            "deaths_by_place",
+            **death_counts_by_place(population, _window[0], _vital_as_of or _window[1]),
+        )
 
     # Post-records enrichers (AD-56) — opt-in modules that read/extend finished records
     # (e.g. billing, devices, care-coordination write to CIFPatientRecord.extensions).

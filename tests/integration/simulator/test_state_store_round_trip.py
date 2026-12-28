@@ -2,21 +2,23 @@
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 import pytest
 
 from clinosim.simulator.engine import simulate_forward
+from clinosim.simulator.state.checkpoint import STATE_FILE
 from clinosim.simulator.state.store import (
-    PATIENT_STORE,
     capture_state,
     load_state,
+    open_state,
+    save_changes,
     save_state,
-    save_state_partial,
 )
 from clinosim.types.config import SimulatorConfig
-from clinosim.types.patient import HomeMedication
-from tests.support.object_graph import assert_same_graph
+from clinosim.types.patient import HomeMedication, TemporalStatePeriod
+from tests.support.object_graph import assert_same_graph, state_graph
 
 # (country, population, end). The year-end cases use 1000 persons so that they have newborns (200 had none).
 # The mid-year JP case leaves a post-discharge event and calendar events in the queue.
@@ -43,18 +45,19 @@ def test_real_state_round_trips(country: str, population: int, end: str, tmp_pat
     ]
     if end == "2025-12-31" and not newborn_profiles:
         pytest.fail(f"{country}: no newborn person with a record, the mother/newborn sharing path is unexercised")
-    result = save_state(state, tmp_path / "state")
+    save_state(state, tmp_path / "state")
     loaded = load_state(tmp_path / "state")
-    sizes = {name: (tmp_path / "state" / name).stat().st_size for name in [*result.files, PATIENT_STORE]}
-    print(f"{country}: records={len(state.patient_records)} queue_kinds={sorted(kinds)} sizes={sizes}")
-    assert_same_graph(vars(state), vars(loaded))
+    size = (tmp_path / "state" / STATE_FILE).stat().st_size
+    print(f"{country}: records={len(state.patient_records)} queue_kinds={sorted(kinds)} size={size}")
+    assert_same_graph(state_graph(state), state_graph(loaded))
 
-    # The core saved again after every person's lists grew at the front, with no unit rewritten: each unit still
-    # resolves to the very objects it held.
-    for person in loaded.population.persons.values():
+    # Every person changed and no record written again: the records still hold their person's visit ledger.
+    units = open_state(tmp_path / "state")
+    units.load_all()
+    for person in units.state.population.persons.values():
         person.current_medications.insert(0, HomeMedication(drug_name="added"))
-        if person.allergies:
-            person.allergies.insert(0, person.allergies[-1])
-        person.state_periods.insert(0, HomeMedication(drug_name="added"))  # type: ignore[arg-type]
-    save_state_partial(loaded, tmp_path / "state", tmp_path / "partial", [])
-    assert_same_graph(vars(loaded), vars(load_state(tmp_path / "partial")))
+        person.state_periods.insert(0, TemporalStatePeriod(state_type="added", start_date=date(2025, 1, 1)))
+    changes = units.changes()
+    assert changes.persons == set(units.state.population.persons) and not changes.records
+    save_changes(units.state, units, changes, tmp_path / "partial")
+    assert_same_graph(state_graph(units.state), state_graph(load_state(tmp_path / "partial")))

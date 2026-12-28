@@ -6,7 +6,7 @@
 
 ```
 HOME/
-  state/                 the saved state (checkpoint.json, core.pkl.gz, queue.pkl.gz, patients.sqlite, ledger.sqlite)
+  state/                 the saved state (checkpoint.json, state.sqlite, ledger.sqlite)
   state.prev/            the state the last replacement set aside
   deltas/<end date>/     the outputs of the run (cif/, fhir_r4/, ...), for example deltas/2025-03-31/
   deltas/latest          a symbolic link to the newest delta
@@ -97,7 +97,7 @@ A resume recomputes only the affected patients, and of those it writes only the 
 2. the patient's next change date is on or before the new end. Every run stores in the ledger, per patient, the first later end date at which the output differs with no new event (a stay that ends, a supply that runs out, a coverage that expires, a dose that falls due, a birthday);
 3. the ledger holds no such date for the patient.
 
-The other patients' records are not finished or exported again, and their state units are not written again. A patient's unit is read only when the resume needs it (an event of theirs falls in the added days, a pending follow-up refers to them, or their output is recomputed); the unit store and the ledger are copied and only the rows of the recomputed patients are written. The population itself, the event queue and the pending follow-ups' units are read on every resume. On some days most or all patients are affected: the first resume into a new year (every adult gets the year's history entry), and 1 January (US) or 1 April (JP), when insurance coverage changes status.
+The other patients' records are not finished or exported again. The state (`state.sqlite`) has a row per person, per patient record and per day of queued events. A resume reads the rows it needs: a person and their records when an event of theirs falls in the added days or their output is recomputed, and the events up to the new end. It copies the file and writes only the rows that changed. A resume that begins a new month reads every person, because that month's events are drawn for the whole population. On some days most or all patients are affected: the first resume into a new year (every adult gets the year's history entry), and 1 January (US) or 1 April (JP), when insurance coverage changes status.
 
 `--full-recompute` recomputes everybody. It writes the same delta and the same state, and it additionally reports every patient whose output changed although the patient was not in the affected set; such a patient is a defect in the rule above. It costs about as much as a run that exports the whole period, so run it from time to time (for example weekly) rather than daily. The one other difference: only a full recompute deletes a resource that belongs to no patient (an organization, a practitioner) once nothing refers to it any more.
 
@@ -205,7 +205,7 @@ The layout of the saved state has its own number, `schema` in `checkpoint.json`.
 
 ## Trust
 
-The state is a pickle. Load only a state you produced yourself. A pickle can run code when it is read, so never load a state from someone else. The content hashes recorded in the checkpoint are checked before the pickle is read, and a state that does not match them is refused. The patient store (`patients.sqlite`) has a hash for every patient's unit and the checkpoint records a digest of their index, so a damaged unit is refused naming the patient. A resume checks a unit's hash when it reads it, so damage in a unit it has no use for is found by a later run that reads it; `--full-recompute` reads and checks every unit before anything is written.
+The state is a pickle. Load only a state you produced yourself. A pickle can run code when it is read, so never load a state from someone else. The content hashes recorded in the checkpoint are checked before the pickle is read, and a state that does not match them is refused. Every row of `state.sqlite` has a hash and the checkpoint records a digest of them all, so a damaged row is refused naming the person or the record. A resume checks a row's hash when it reads it, so damage in a row it has no use for is found by a later run that reads it; `--full-recompute` reads and checks every row before anything is written.
 
 These hashes are an integrity check (they catch a damaged or half-copied file), not authentication. `checkpoint.json` itself is not signed, so anyone who can write to HOME can replace the state files and the hashes together, and the replaced state passes the check. The protection is that only you can write to HOME, not the hashes.
 

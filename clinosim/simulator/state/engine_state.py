@@ -41,7 +41,7 @@ from clinosim.simulator.state.ledger import (
     check_ledger_readable,
 )
 from clinosim.simulator.state.resume import check_terminology
-from clinosim.simulator.state.store import capture_state, open_state, save_state, save_state_partial
+from clinosim.simulator.state.store import capture_state, open_state, save_changes, save_state
 from clinosim.types.config import SimulatorConfig
 
 
@@ -51,33 +51,21 @@ def save_engine_state(
     *,
     formats: Sequence[str],
     end_chain: Sequence[str] = (),
-    previous: Path | None = None,
 ) -> Checkpoint:
     """Save the state the forward loop left, plus its checkpoint, into ``directory`` (new or empty).
 
     ``formats`` are the output formats the run writes and ``end_chain`` the end dates of earlier segments of the
-    same line of runs (empty for a first run). With ``previous``, the state directory ``forward`` was restored from,
-    only the units of the patients the forward loop touched (``forward.touched``) are written again; the others are
-    copied. Returns the checkpoint that was written.
+    same line of runs (empty for a first run). Of a run restored from a saved state and continued, only the rows the
+    forward loop changed (``forward.changes``) are written again. Returns the checkpoint that was written.
     """
     from clinosim.simulator._setup import _resolve_pop_size
 
     config = forward.config
     state = capture_state(forward.ctx)
-    state.shared, state.source = forward.state_names, forward.state_source
-    if previous is None or forward.touched is None:
+    if forward.units is None or forward.changes is None:
         result = save_state(state, directory)
     else:
-        state.loader = forward.units
-        units = {r.patient.patient_id for r in state.patient_records}
-        units.update(key[0] for key in state.patient_cache)
-        units.update(key[0] for key in state.visit_day_spans)
-        units.update(state.perinatal_emitted)
-        # The units the forward loop asked for and the new ones: the only ones it can have changed. A unit that lost
-        # all its entries is refused by the save.
-        new = units - (set() if forward.units is None else set(forward.units.stored))
-        asked = units if forward.units is None else forward.units.requested
-        result = save_state_partial(state, previous, directory, (units & asked) | new)
+        result = save_changes(state, forward.units, forward.changes, directory)
     checkpoint = Checkpoint(
         schema=CHECKPOINT_SCHEMA,
         clinosim_version=clinosim.__version__,
@@ -90,8 +78,8 @@ def save_engine_state(
         hospital_config_hash=hospital_config_hash(forward.hospital_ops),
         formats=list(formats),
         terminology=terminology_identity(config.country),
-        files=result.files,
-        units_digest=result.units_digest,
+        files={},
+        store_digest=result.digest,
         classes=result.classes,
         class_fingerprint=class_fingerprint(result.classes),
     )
@@ -100,18 +88,18 @@ def save_engine_state(
 
 
 def _check_restorable(
-    directory: Path, hospital_config_path: str | None, end: date | None, every_unit: bool
+    directory: Path, hospital_config_path: str | None, end: date | None, every_row: bool
 ) -> tuple[Checkpoint, SimulatorConfig, _ConfigSetup]:
     """The refusals before any state file is loaded, in their one order; returns the checkpoint, the config and setup.
 
-    The checkpoint must be from this version and commit, every file and every unit must match its
+    The checkpoint must be from this version and commit, every file and every row must match its
     recorded hash (checked before any class named in the checkpoint is imported), the class layout and the installed
     terminology must be the saved ones, and the hospital configuration must be the one saved. Raises
     :class:`StateError`.
     """
     checkpoint = read_checkpoint(directory)
     check_build(checkpoint)
-    verify_files(checkpoint, directory, units=every_unit)
+    verify_files(checkpoint, directory, rows=every_row)
     check_classes(checkpoint)
     check_terminology(checkpoint)
     config = SimulatorConfig.model_validate(checkpoint.config)
@@ -133,15 +121,13 @@ def _check_restorable(
     return checkpoint, config, setup
 
 
-def check_restorable(
-    directory: Path, *, hospital_config_path: str | None = None, every_unit: bool = True
-) -> Checkpoint:
+def check_restorable(directory: Path, *, hospital_config_path: str | None = None, every_row: bool = True) -> Checkpoint:
     """Run every refusal of :func:`restore_forward_result` without loading any state file; returns the checkpoint.
 
     Lets a caller stop on a state it cannot restore before it writes anything. A state without a ledger is refused
     too: a resume needs it to write the delta. The ledger is only opened to check its tables, not loaded.
     """
-    checkpoint = _check_restorable(directory, hospital_config_path, None, every_unit)[0]
+    checkpoint = _check_restorable(directory, hospital_config_path, None, every_row)[0]
     if LEDGER_FILE not in checkpoint.files:
         raise StateError(NO_LEDGER_MESSAGE)
     check_ledger_readable(directory)
@@ -167,17 +153,16 @@ def restore_forward_result(
     ``snapshot_date=end``; the window end, stop day and vital-status date follow from it. Everything else stays as
     saved.
 
-    With ``on_demand`` the patients' units stay in the store: ``ForwardResult.units`` reads them when the forward loop
-    or the caller asks, and a damaged unit is refused then.
+    With ``on_demand`` the persons and records stay in the store: ``ForwardResult.units`` reads them when the forward
+    loop or the caller asks, and a damaged row is refused then.
 
     Refuses (:class:`StateError`) as :func:`check_restorable` does, before reading any state file as objects.
     """
     _, config, setup = _check_restorable(directory, hospital_config_path, end, not on_demand)
 
     restore_perinatal_baseline({})
-    state = open_state(directory)
-    units = state.loader
-    assert units is not None
+    units = open_state(directory, through=end)
+    state = units.state
     if not on_demand:
         units.load_all()
     ctx = ForwardContext(
@@ -218,7 +203,5 @@ def restore_forward_result(
         hospital_scale=setup.hospital_scale,
         hospital_ops=setup.hospital_ops,
         roster=setup.roster,
-        state_names=state.shared,
-        state_source=state.source,
         units=units,
     )

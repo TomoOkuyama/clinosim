@@ -605,7 +605,7 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
         check_restorable(
             home.state_dir,
             hospital_config_path=hospital_ops,
-            every_unit=bool(getattr(args, "full_recompute", False)),
+            every_row=bool(getattr(args, "full_recompute", False)),
         )
         if args.output is None:
             args.output = str(home.delta_dir(settings.end))
@@ -634,7 +634,6 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
             new_state_dir,
             formats=settings.formats,
             end_chain=settings.end_chain,
-            previous=home.state_dir,
         )
 
     full = bool(getattr(args, "full_recompute", False))
@@ -643,7 +642,7 @@ def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -
     def select_patients(forward: Any) -> Collection[str] | None:
         """The patients to finish and export: the affected ones, or everyone with --full-recompute."""
         records = {r.patient.patient_id for r in forward.ctx.patient_records}
-        affected = affected_patients(forward.touched, records, home.state_dir, settings.end)
+        affected = affected_patients(forward.changes.patients, records, home.state_dir, settings.end)
         selected.append(affected)
         n = affected.total if full else len(affected.patients)
         counts = ", ".join(f"{len(affected.reasons[r])} {r}" for r in REASONS)

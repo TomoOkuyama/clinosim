@@ -54,7 +54,7 @@ def assign_identities(registry: Any, country: str, master_seed: int) -> None:
     rng = determinism.default_rng(master_seed + ENRICHER_SEED_OFFSETS["identity"])
 
     for household in registry.households:
-        members = household.members
+        members = registry.members_of(household)
         if not members:
             continue
         enrollments = provider.assign_household(members, rng, config)

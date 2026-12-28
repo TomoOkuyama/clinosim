@@ -203,7 +203,7 @@ class Household:
     """
 
     household_id: str
-    members: list[PersonRecord] = field(default_factory=list)
+    member_ids: list[str] = field(default_factory=list)  # ``PopulationRegistry.persons`` holds the persons
     region: str = "urban"
     # Issue #1581 — intra-household latent for identity-timeline sampling.
     # `assign_identities` stamps this on each household from a shared
@@ -234,6 +234,10 @@ class PopulationRegistry:
 
     def get_person(self, person_id: str) -> PersonRecord | None:
         return self.persons.get(person_id)
+
+    def members_of(self, household: Household) -> list[PersonRecord]:
+        """The persons living in ``household``, in the order they joined it."""
+        return [self.persons[person_id] for person_id in household.member_ids]
 
     @property
     def total_persons(self) -> int:
@@ -705,7 +709,7 @@ def generate_population(
             person_count += 1
             pid = f"POP-{person_count:06d}"
             person = _generate_person(src, draw, pid, m_idx, rng)
-            draw.household.members.append(person)
+            draw.household.member_ids.append(pid)
             registry.persons[pid] = person
 
         registry.households.append(draw.household)

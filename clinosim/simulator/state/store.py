@@ -1,77 +1,72 @@
-"""The engine state as files: a core, one unit per patient, and the event queue.
+"""The saved engine state: one SQLite file whose rows are written, and read, one by one.
 
-The state the forward loop leaves at the end date is written as three files so that a later step can load
-only what it needs and so that no single pickle holds the whole run:
+* ``persons`` holds a person in each row: the ``PersonRecord``, their yearly profiles, the times of their visits and
+  their newborn screenings already given. What these share (the visit ledger, an onset table) is in one pickle and
+  stays shared.
+* ``records`` holds a patient record in each row, numbered by its place in the run's list, with the id of its person.
+  A record holds the visit ledger of its person; it is left out and put back when the record is read.
+* ``queue`` holds pending events by day. A resume reads the days up to its new end, and those days are then gone.
+* ``core`` is one row: the hospital, the counters, the households.
 
-* ``core.pkl.gz``: the population, hospital state, dispatch state, ED sampler state, known persons, counters and
-  the table of named shared objects.
-* ``patients.sqlite``: table ``units`` with one gzip-pickled unit per patient (records, profiles, day spans and
-  the newborn tracker entry of that patient), each with its SHA-256, a digest of its layout and the ids of the other
-  persons whose objects it refers to; table ``counts`` holds the length of each of the run's lists, so that a new
-  entry gets its position without the other units; table ``classes`` lists the classes the units hold.
-* ``queue.pkl.gz``: the pending event heap, with records written as record keys.
+So a resume reads the persons it works with and writes the rows that changed, whatever the size of the population and
+the length of the history. Which rows changed is not reported by the simulation: a digest of each row taken when it is
+read is compared with one taken after the forward loop.
 
-References that cross a file are written as persistent ids:
+An object that can change must be in one row only, or loading would make two of it; a save that finds one in two rows is
+refused. Values (strings, dates, tuples, frozen dataclasses such as ``HomeMedication``) may be anywhere.
 
-* ``("person", id)``: a person of the population (in units and the queue).
-* ``("shared", person id, field, n)``: a mutable object that lives in the core and that a unit or the queue also
-  holds: the visit ledger, the longitudinal history, the identity timeline, the chronic onsets, the allergies, the
-  home, held and ledger medications, the state periods, and anything else inside a person. The name is given when the
-  object is first referenced and kept in the core's table with the object itself, so it does not depend on the
-  object's position in a list, and it stays valid when the person drops the object. ``n`` only tells apart the names
-  of one person field.
-* ``("record", pid, encounter id, n)``, ``("record_patient", pid, encounter id, n)`` and
-  ``("profile", (pid, year))``: in the queue only (``n`` counts a patient's records with that first encounter).
-
-A unit that reaches a record or profile of another patient, or the core reaching any record or profile, is refused.
-So is any other mutable object that two of the files reach: it has no stable name and would be copied silently.
-
-:func:`save_state` writes everything. :func:`save_state_partial` rewrites only the units it is given, in a new
-directory, so the state it starts from stays as it was until the caller replaces it.
-
-:func:`open_state` reads the core and the queue and leaves the units in the store: :class:`StateUnits` reads the unit of
-a patient when it is asked for, and checks its hash then. :func:`load_state` reads every unit at once.
+Each row has a SHA-256, a person also one over the rows of their records, and the checkpoint keeps the digest of them
+all (:func:`clinosim.simulator.state.checkpoint.store_digest`), so a damaged, missing or foreign row is refused before
+it is unpickled.
 """
 
 from __future__ import annotations
 
 import dataclasses
-import gzip
 import hashlib
-import io
-import json
 import pickle
 import shutil
 import sqlite3
 import types
+import zlib
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta, tzinfo
+from datetime import date, timedelta, tzinfo
 from decimal import Decimal
 from enum import Enum
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from clinosim.modules.newborn import mark_perinatal_baseline_emitted, perinatal_baseline_snapshot
 from clinosim.simulator._dispatch import _DispatchState
-from clinosim.simulator.phases._forward_loop import ForwardContext
+from clinosim.simulator.phases._forward_loop import _KIND_ORDER, ForwardContext, QueuedEvent
 from clinosim.simulator.state.checkpoint import (
-    UNIT_STORE_FILE,
+    STATE_FILE,
     StateError,
-    check_unit_data,
-    file_sha256,
-    unit_index_digest,
+    check_row,
+    connect_store,
+    records_digest,
+    store_digest,
 )
 from clinosim.types.output import CIFPatientRecord
 from clinosim.types.patient import PatientProfile
-
-CORE_FILE = "core.pkl.gz"
-QUEUE_FILE = "queue.pkl.gz"
-PATIENT_STORE = UNIT_STORE_FILE
+from clinosim.types.population import PersonRecord
 
 _PROTOCOL = 5
-_GZIP_LEVEL = 6
-_RECORD, _PROFILE = 1, 2
+_ZLIB_LEVEL = 3
+
+_TABLES = """
+CREATE TABLE core (data BLOB NOT NULL, sha256 TEXT NOT NULL);
+CREATE TABLE persons (seq INTEGER PRIMARY KEY, person_id TEXT NOT NULL UNIQUE, data BLOB NOT NULL,
+                      sha256 TEXT NOT NULL, records_sha256 TEXT NOT NULL);
+CREATE TABLE records (seq INTEGER PRIMARY KEY, person_id TEXT NOT NULL, data BLOB NOT NULL, sha256 TEXT NOT NULL);
+CREATE INDEX records_of ON records (person_id);
+CREATE TABLE queue (seq INTEGER PRIMARY KEY, day TEXT NOT NULL, data BLOB NOT NULL, sha256 TEXT NOT NULL);
+CREATE INDEX queue_day ON queue (day);
+CREATE TABLE classes (name TEXT PRIMARY KEY);
+"""
 
 
 @dataclass
@@ -91,20 +86,13 @@ class EngineState:
     patient_cache: dict[tuple[str, int | None], PatientProfile]
     visit_day_spans: dict[tuple[str, date], list]
     perinatal_emitted: dict[str, set[str]]
-    # Name -> object, for the objects of the core that units or the queue hold, as stored in the core.
-    shared: dict[tuple, Any] = field(default_factory=dict)
-    # The unit index digest of the saved directory these objects were loaded from or saved to.
-    source: str | None = None
-    # Of a state opened with its units left in the store: what reads them.
-    loader: StateUnits | None = None
 
 
 @dataclass
 class SaveResult:
-    """What a save wrote: the SHA-256 of the core and queue files, the unit index digest and the classes pickled."""
+    """What a save wrote: the digest of the store and the classes pickled into it."""
 
-    files: dict[str, str]
-    units_digest: str
+    digest: str
     classes: list[str]  # sorted "module:qualname"
 
 
@@ -130,89 +118,10 @@ def capture_state(ctx: ForwardContext) -> EngineState:
     )
 
 
-def _kind_of(t: type) -> int:
-    """1 for a patient record class, 2 for a patient profile class, 0 for anything else."""
-    if issubclass(t, CIFPatientRecord):
-        return _RECORD
-    if issubclass(t, PatientProfile):
-        return _PROFILE
-    return 0
+# --- pickling a row ---------------------------------------------------------------------------------------------------
 
-
-def _is_model(t: type) -> bool:
-    """Whether ``t`` is a dataclass or a pydantic model class."""
-    if dataclasses.is_dataclass(t):
-        return True
-    return hasattr(t, "model_fields") and hasattr(t, "model_dump")
-
-
-def _owner(obj: Any, kind: int) -> str:
-    """The patient id a record or profile belongs to."""
-    return str(obj.patient.patient_id if kind == _RECORD else obj.patient_id)
-
-
-class _Pickler(pickle.Pickler):
-    """A pickler whose ``persistent_id`` swaps shared objects for references and guards ownership."""
-
-    def __init__(
-        self,
-        file: io.BufferedIOBase,
-        refs: dict[int, tuple],
-        names: _Names | None,
-        classes: set[str],
-        *,
-        owner: str | None,
-        forbid_patients: bool,
-    ) -> None:
-        """``refs`` maps ``id(obj)`` to a record or profile reference; ``names`` names core objects (``None`` in
-        the core itself); ``owner`` is the unit's patient id, if a unit.
-        """
-        super().__init__(file, protocol=_PROTOCOL)
-        self._refs = refs
-        self._names = names
-        self._known = names.known if names is not None else {}
-        self._found = names.found if names is not None else {}
-        self._classes = classes
-        self._owner = owner
-        self._forbid = forbid_patients
-        self._types: dict[type, int] = {}
-        self.linked: set[str] = set()  # persons other than the unit's own that the unit refers to
-
-    def persistent_id(self, obj: Any) -> tuple | None:
-        """Return the reference for a shared object, collect its class, refuse records or profiles out of place."""
-        t = type(obj)
-        if t is str or t is int or t is float or t is bool:  # most of what is pickled; never shared by reference
-            return None
-        kind = self._types.get(t)
-        if kind is None:
-            kind = _kind_of(t)
-            self._types[t] = kind
-            if _is_model(t):
-                self._classes.add(f"{t.__module__}:{t.__qualname__}")
-        key = id(obj)
-        ref = self._refs.get(key)
-        if ref is None:
-            ref = self._known.get(key)
-            if ref is None and key in self._found:
-                ref = self._names.use(obj)  # type: ignore[union-attr]
-        if ref is not None:
-            if self._owner is not None and ref[0] in ("person", "shared") and ref[1] != self._owner:
-                self.linked.add(ref[1])
-            return ref
-        if kind:
-            who = _owner(obj, kind)
-            if self._forbid:
-                raise StateError(f"the core or the queue reaches a {t.__name__} of patient {who} that is not saved")
-            if self._owner is not None and who != self._owner:
-                raise StateError(
-                    f"the unit of patient {self._owner} reaches a {t.__name__} of patient {who}; "
-                    "units must not reference each other"
-                )
-        return None
-
-
-# Immutable values: writing one twice loses nothing. Tuples and frozensets are containers whose contents the pickler
-# visits on its own, so the mutable objects inside them are still checked.
+# Immutable values: writing one twice loses nothing. The pickler visits what a tuple holds on its own, so a mutable
+# object inside one is still checked.
 _IMMUTABLE = (
     str,
     bytes,
@@ -229,352 +138,519 @@ _IMMUTABLE = (
     tuple,
     frozenset,
     type,
-    types.FunctionType,
-    types.BuiltinFunctionType,
     types.ModuleType,
+    np.dtype,
+    np.generic,
 )
 
 
-class _Guard:
-    """Refuses a mutable object that two files reach without a reference: loading would give two copies of it."""
+_MUTABLE, _VALUE, _CLASS, _FROZEN = range(4)
+
+
+def _kind_of(obj: Any) -> int:
+    """What ``obj`` is: something that can change, a built-in value, a class or a frozen dataclass."""
+    t = type(obj)
+    if issubclass(t, type):
+        return _CLASS
+    if dataclasses.is_dataclass(t) and t.__dataclass_params__.frozen:  # type: ignore[attr-defined]
+        return _FROZEN
+    if issubclass(t, _IMMUTABLE) or (callable(obj) and hasattr(obj, "__qualname__")):  # a function, pickled by name
+        return _VALUE
+    return _MUTABLE
+
+
+def _is_model(t: type) -> bool:
+    """Whether ``t`` is a dataclass or a pydantic model class of clinosim."""
+    if t.__module__.partition(".")[0] != "clinosim":
+        return False
+    return dataclasses.is_dataclass(t) or (hasattr(t, "model_fields") and hasattr(t, "model_dump"))
+
+
+_LAST_DAY = "9999-12-31"
+
+
+class _Rows:
+    """Pickles rows, collects the classes in them and refuses a mutable object that two rows hold."""
 
     def __init__(self) -> None:
-        """Empty: no file written yet."""
-        self._writer: dict[int, str] = {}
+        """No row written yet."""
+        self.classes: set[str] = set()
+        self._row_of: dict[int, str] = {}
         self._alive: list[Any] = []  # keeps temporary objects the pickler made, so that no id is reused
-        self._immutable: dict[type, bool] = {}
+        self._kinds: dict[type, int] = {}
 
-    def add(self, writer: str, pickler: pickle.Pickler) -> None:
-        """Record what ``pickler`` wrote into its own file (its memo), refusing what another file already has."""
-        immutable = self._immutable
-        wrote: dict[int, Any] = {}
-        for key, (_, obj) in pickler.memo.copy().items():
+    def dump(self, row: str, obj: Any) -> tuple[bytes, str]:
+        """The compressed pickle of ``obj`` and its SHA-256; ``row`` names the row in a refusal."""
+        buffer = _Buffer()
+        pickler = pickle.Pickler(buffer, protocol=_PROTOCOL)
+        pickler.dump(obj)
+        self._note(row, [held for _, held in pickler.memo.copy().values()])
+        data = zlib.compress(b"".join(buffer.parts), _ZLIB_LEVEL)
+        return data, hashlib.sha256(data).hexdigest()
+
+    def _note(self, row: str, held: list[Any]) -> None:
+        """Record what the pickler wrote into ``row``, refusing what another row already has."""
+        kinds = self._kinds
+        mutable: dict[int, Any] = {}
+        inside_values: set[int] = set()  # the attribute dicts of frozen dataclasses
+        for obj in held:
             t = type(obj)
-            skip = immutable.get(t)
-            if skip is None:
-                skip = immutable[t] = issubclass(t, _IMMUTABLE)
-            if not skip:
-                wrote[key] = obj
-        both = wrote.keys() & self._writer.keys()
+            kind = kinds.get(t)
+            if kind is None:
+                kind = kinds[t] = _kind_of(obj)
+            if kind == _MUTABLE:
+                mutable[id(obj)] = obj
+            elif kind == _FROZEN and hasattr(obj, "__dict__"):
+                inside_values.add(id(vars(obj)))
+            elif kind == _CLASS and _is_model(obj):
+                self.classes.add(f"{obj.__module__}:{obj.__qualname__}")
+        for key in inside_values:
+            mutable.pop(key, None)
+        both = mutable.keys() & self._row_of.keys()
         if both:
             key = min(both)
             raise StateError(
-                f"a {type(wrote[key]).__name__} is shared by {self._writer[key]} and {writer} and has no stable name, "
-                "so loading would copy it; keep it inside a person of the population, or give it a name in the state "
-                "store"
+                f"a {type(mutable[key]).__name__} is in {self._row_of[key]} and in {row}, so loading would make two of "
+                "it; keep it in one of them, or make it a value that cannot change"
             )
-        self._writer.update(dict.fromkeys(wrote, writer))
-        self._alive.extend(wrote.values())
+        self._row_of.update(dict.fromkeys(mutable, row))
+        self._alive.extend(mutable.values())
 
 
-class _Unpickler(pickle.Unpickler):
-    """An unpickler that resolves persistent ids through a lookup function."""
+class _Buffer:
+    """The parts a pickler wrote (it writes large objects apart, so joining once avoids copying a growing buffer)."""
 
-    def __init__(self, file: io.BufferedIOBase, resolve: Any) -> None:
-        """``resolve(pid)`` returns the object a persistent id stands for."""
-        super().__init__(file)
-        self._resolve = resolve
+    def __init__(self) -> None:
+        self.parts: list[bytes] = []
 
-    def persistent_load(self, pid: Any) -> Any:
-        """Return the object for ``pid``."""
-        return self._resolve(pid)
-
-
-def _gzip_writer(target: Any) -> gzip.GzipFile:
-    """A gzip stream onto ``target`` (deterministic: fixed level, mtime 0, no file name in the header)."""
-    return gzip.GzipFile(filename="", mode="wb", compresslevel=_GZIP_LEVEL, fileobj=target, mtime=0)
+    def write(self, data: Any) -> int:
+        """Keep ``data``."""
+        self.parts.append(bytes(data))
+        return len(data)
 
 
-def _dump_file(
-    obj: Any,
-    path: Path,
-    refs: dict[int, tuple],
-    names: _Names | None,
-    classes: set[str],
-    guard: _Guard,
-    *,
-    writer: str,
-) -> None:
-    """Pickle ``obj`` (the core or the queue) straight into the gzip file ``path`` (streamed)."""
-    with path.open("wb") as raw, _gzip_writer(raw) as stream:
-        pickler = _Pickler(stream, refs, names, classes, owner=None, forbid_patients=True)
-        pickler.dump(obj)
-        guard.add(writer, pickler)
+def _loads(data: bytes) -> Any:
+    """Unpickle the bytes of one row; the caller has checked their hash."""
+    return pickle.loads(zlib.decompress(data))
 
 
-def _dumps(obj: Any, names: _Names, classes: set[str], guard: _Guard, *, owner: str) -> tuple[bytes, list[str]]:
-    """Pickle one patient unit; the gzip bytes (deterministic: mtime 0) and the other persons it refers to."""
-    buf = io.BytesIO()
-    with _gzip_writer(buf) as stream:
-        pickler = _Pickler(stream, {}, names, classes, owner=owner, forbid_patients=False)
-        pickler.dump(obj)
-        guard.add(f"the unit of patient {owner}", pickler)
-    return buf.getvalue(), sorted(pickler.linked)
+def _digest(obj: Any) -> bytes:
+    """A digest of what ``obj`` holds in memory; two are comparable only within one process."""
+    return hashlib.sha256(pickle.dumps(obj, protocol=_PROTOCOL)).digest()
 
 
-def _loads(data: bytes, resolve: Any) -> Any:
-    """Unpickle the gzip bytes of one patient unit, resolving persistent ids with ``resolve``."""
-    with gzip.GzipFile(fileobj=io.BytesIO(data), mode="rb") as stream:
-        return _Unpickler(stream, resolve).load()
+class _WithoutLedger:
+    """While the block runs, ``record`` does not hold the visit ledger of its person (``person``)."""
+
+    def __init__(self, record: CIFPatientRecord, person: PersonRecord) -> None:
+        """The ledger is taken out only when it is the person's own."""
+        self._patient = record.patient
+        self._ledger = person.visit_ledger if record.patient.visit_ledger is person.visit_ledger else None
+
+    def __enter__(self) -> None:
+        if self._ledger is not None:
+            self._patient.visit_ledger = None  # type: ignore[assignment]
+
+    def __exit__(self, *exc: object) -> None:
+        if self._ledger is not None:
+            self._patient.visit_ledger = self._ledger
 
 
-def _load_file(path: Path, resolve: Any) -> Any:
-    """Unpickle the gzip file ``path`` as a stream, resolving persistent ids with ``resolve``."""
-    try:
-        with gzip.open(path, "rb") as stream:
-            return _Unpickler(stream, resolve).load()
-    except (OSError, EOFError) as exc:
-        raise StateError(f"{path}: cannot read ({exc})") from exc
+def _person_row(
+    person: PersonRecord, profiles: Iterable[tuple], spans: Iterable[tuple], codes: Iterable[str]
+) -> dict[str, Any]:
+    """What the row of a person holds."""
+    return {"person": person, "profiles": list(profiles), "day_spans": list(spans), "perinatal": sorted(codes)}
 
 
-_VALUE_TYPES = (str, int, float, bool, bytes, date, datetime, Enum, type(None))
+# --- reading ----------------------------------------------------------------------------------------------------------
 
 
-def _inner_objects(roots: Iterable[Any], seen: set[int]) -> Iterator[Any]:
-    """Every mutable object reachable from ``roots``, depth first, each once.
+class SavedPersons(dict[str, PersonRecord]):
+    """The persons of a saved population, each read from the store when it is asked for.
 
-    Sets are not entered (their order is not stable); immutable values and empty tuples are not listed.
-    """
-    stack: list[Any] = list(roots)[::-1]
-    while stack:
-        obj = stack.pop()
-        if isinstance(obj, _VALUE_TYPES) or isinstance(obj, (type, types.FunctionType, types.ModuleType)):
-            continue
-        if id(obj) in seen:
-            continue
-        if isinstance(obj, (tuple, frozenset)) and not obj:
-            continue
-        seen.add(id(obj))
-        yield obj
-        if isinstance(obj, dict):
-            children = list(obj.values())
-        elif isinstance(obj, (list, tuple)):
-            children = list(obj)
-        elif _is_model(type(obj)) and hasattr(obj, "__dict__"):
-            children = list(vars(obj).values())
-        else:
-            continue
-        stack.extend(reversed(children))
-
-
-class _Names:
-    """The references for the persons and for the objects in the core that units and the queue hold.
-
-    Any object inside a person, or inside an object already named, can be referenced. A named object keeps its name;
-    a new one is named after the person and person field it was found under. ``table`` holds what goes to the core.
+    A person not read yet is held as ``None`` and never handed out: reading one key reads that person, going through
+    the values reads them all. The keys, their order and ``len`` need no reading.
     """
 
-    def __init__(self, population: Any, shared: dict[tuple, Any], *, keep_all: bool) -> None:
-        """``shared`` is the table the state was loaded with; with ``keep_all`` every entry of it is written again."""
-        self.table: dict[tuple, Any] = dict(shared) if keep_all else {}
-        # id -> reference, for what needs nothing more: the persons, and the named objects already used.
-        self.known: dict[int, tuple] = {id(person): ("person", pid) for pid, person in population.persons.items()}
-        # id -> its name, or (person id, field) of an object not named yet.
-        self.found: dict[int, tuple] = {}
-        self._next: dict[tuple[str, str], int] = {}
-        for pid, person in population.persons.items():
-            seen = {id(person)}
-            for attr, value in vars(person).items():
-                where = (pid, attr)
-                for obj in _inner_objects([value], seen):
-                    self.found[id(obj)] = where
-        # An object a person has dropped is reachable only through the table; so is everything inside it.
-        seen = set(self.found) | set(self.known)
-        for name, obj in shared.items():
-            key = (name[1], name[2])
-            self._next[key] = max(self._next.get(key, 0), name[3] + 1)
-            seen.discard(id(obj))
-            for inner in _inner_objects([obj], seen):
-                self.found.setdefault(id(inner), key)
-        for name, obj in shared.items():
-            self.found[id(obj)] = name
+    def __init__(self, units: StateUnits, person_ids: Iterable[str]) -> None:
+        """Hold ``person_ids``, none of them read."""
+        super().__init__(dict.fromkeys(person_ids))  # type: ignore[arg-type]
+        self._units = units
 
-    def use(self, obj: Any) -> tuple:
-        """The name of ``obj`` (which is in ``found``), given now if it has none; puts it in the table."""
-        key = id(obj)
-        name = self.found[key]
-        if len(name) == 2:
-            n = self._next.get(name, 0)
-            self._next[name] = n + 1
-            name = ("shared", *name, n)
-        self.table[name] = obj
-        self.known[key] = name
-        return name
+    def __getitem__(self, person_id: str) -> PersonRecord:
+        person = super().__getitem__(person_id)
+        return self._units.read_person(person_id) if person is None else person
+
+    def __iter__(self) -> Iterator[str]:  # so that dict(persons) reads the persons instead of copying the slots
+        return super().__iter__()
+
+    def get(self, person_id: str, default: Any = None) -> Any:
+        """The person, or ``default``."""
+        return self[person_id] if person_id in self else default
+
+    def values(self) -> Any:
+        """Every person."""
+        self._units.read_persons()
+        return super().values()
+
+    def items(self) -> Any:
+        """Every id with its person."""
+        self._units.read_persons()
+        return super().items()
+
+    def held(self) -> Iterator[tuple[str, PersonRecord]]:
+        """The persons read or added so far."""
+        return ((pid, person) for pid, person in super().items() if person is not None)
 
 
-def _record_keys(records: list[CIFPatientRecord]) -> list[tuple[str, str, int]]:
-    """A key per record, in list order: patient, first encounter id and a count of that patient's records with it.
+@dataclass
+class Changes:
+    """What the forward loop changed in an opened state."""
 
-    Records are only ever appended, so a record keeps its key.
+    persons: set[str] = field(default_factory=set)
+    records: dict[int, CIFPatientRecord] = field(default_factory=dict)  # by number, new ones included
+
+    @property
+    def patients(self) -> set[str]:
+        """Everyone with a changed person row or a changed or new record."""
+        return self.persons | {record.patient.patient_id for record in self.records.values()}
+
+
+class StateUnits:
+    """An opened state: reads persons and records into the state's lists when they are asked for.
+
+    ``requested`` are the patients the forward loop asked for with :meth:`request`: the only ones whose existing records
+    it may change.
     """
-    counts: dict[tuple[str, str], int] = {}
-    keys = []
-    for record in records:
-        pid = str(record.patient.patient_id)
-        encounter = str(record.encounters[0].encounter_id) if record.encounters else ""
-        n = counts.get((pid, encounter), 0)
-        counts[(pid, encounter)] = n + 1
-        keys.append((pid, encounter, n))
-    return keys
 
+    def __init__(self, directory: Path) -> None:
+        """Open the store in ``directory`` and read its core row; no person, record or event yet."""
+        self.directory = directory
+        self._db = connect_store(directory / STATE_FILE)
+        self.digest = store_digest(self._db)
+        self._persons: dict[str, tuple[int, str, str]] = {
+            pid: (seq, sha, records)
+            for seq, pid, sha, records in self._db.execute(
+                "SELECT seq, person_id, sha256, records_sha256 FROM persons ORDER BY seq"
+            )
+        }
+        self.n_records: int = self._db.execute("SELECT COALESCE(MAX(seq) + 1, 0) FROM records").fetchone()[0]
+        self.numbers: dict[int, int] = {}  # id of a record read from the store -> its number
+        self._records: dict[int, CIFPatientRecord] = {}  # the same records by number
+        self.queue_through = ""  # the events up to this day are read
+        self.loaded: set[str] = set()  # whose records are read
+        self.requested: set[str] = set()
+        self._person_digests: dict[str, bytes] = {}
+        self._record_digests: dict[int, bytes] = {}
+        self._all_persons = False
 
-def _resolver(population: Any, shared: dict[tuple, Any], **queue_objects: Any) -> Any:
-    """A ``persistent_load`` function for persons and named objects, plus records and profiles when given."""
-    persons = population.persons
-    records = queue_objects.get("records", {})
-    profiles = queue_objects.get("profiles", {})
-
-    def resolve(pid: Any) -> Any:
-        """Return the object a persistent id stands for; an unknown reference is an error."""
-        kind, *rest = pid
-        try:
-            if kind == "person":
-                return persons[rest[0]]
-            if kind == "shared":
-                return shared[pid]
-            if kind == "record":
-                return records[tuple(rest)]
-            if kind == "record_patient":
-                return records[tuple(rest)].patient
-            if kind == "profile":
-                return profiles[rest[0]]
-        except KeyError:
-            raise StateError(f"the saved state holds no object for the reference {pid!r}") from None
-        raise StateError(f"unknown persistent reference {pid!r}")
-
-    return resolve
-
-
-def _units(state: EngineState) -> dict[str, dict[str, Any]]:
-    """Group records, profiles, day spans and tracker entries by patient id (sorted by id).
-
-    Every entry carries its position in the run's list: the stored one for an entry read from the store, the next free
-    one, in list order, for a new entry.
-    """
-    units: dict[str, dict[str, Any]] = {}
-    loader = state.loader
-
-    def unit(pid: str) -> dict[str, Any]:
-        """The unit of ``pid``, created on first use."""
-        return units.setdefault(pid, {"records": [], "profiles": [], "day_spans": [], "perinatal": None})
-
-    def positions(what: str, keys: Iterable[Any]) -> Iterator[int]:
-        """The position of each entry of one list."""
-        stored = loader.positions[what] if loader else {}
-        free = loader.counts[what] if loader else 0
-        for key in keys:
-            at = stored.get(key)
-            if at is None:
-                at, free = free, free + 1
-            yield at
-
-    records = state.patient_records
-    for i, record in zip(positions("records", map(id, records)), records, strict=True):
-        unit(record.patient.patient_id)["records"].append((i, record))
-    for i, (key, profile) in zip(positions("profiles", state.patient_cache), state.patient_cache.items(), strict=True):
-        unit(key[0])["profiles"].append((i, key, profile))
-    spans_by_day = state.visit_day_spans
-    for i, (span_key, spans) in zip(positions("day_spans", spans_by_day), spans_by_day.items(), strict=True):
-        unit(span_key[0])["day_spans"].append((i, span_key, spans))
-    tracked = state.perinatal_emitted
-    for i, (pid, codes) in zip(positions("perinatal", tracked), tracked.items(), strict=True):
-        unit(pid)["perinatal"] = (i, codes)
-    if loader is not None:
-        for pid in units.keys() & loader.stored.keys() - loader.loaded:
-            raise StateError(f"unit of patient {pid}: entries were added to it without it being loaded")
-    return dict(sorted(units.items()))
-
-
-def _counts(state: EngineState) -> dict[str, int]:
-    """The length of each of the run's lists, the units left in the store included."""
-    loader = state.loader
-    now = {
-        "records": (state.patient_records, id),
-        "profiles": (state.patient_cache, None),
-        "day_spans": (state.visit_day_spans, None),
-        "perinatal": (state.perinatal_emitted, None),
-    }
-    if loader is None:
-        return {what: len(items) for what, (items, _) in now.items()}
-    out = {}
-    for what, (items, key) in now.items():
-        stored = loader.positions[what]
-        out[what] = loader.counts[what] + sum(1 for item in items if (key(item) if key else item) not in stored)
-    return out
-
-
-def _layout(unit: dict[str, Any]) -> str:
-    """A digest of which entries a unit holds and where they sit in the run's lists (not of their content)."""
-    perinatal = unit["perinatal"]
-    what = [
-        # A record's key counts its patient's records only, so the unit's own records give it.
-        [(i, key) for (i, _), key in zip(unit["records"], _record_keys([r for _, r in unit["records"]]), strict=True)],
-        [(i, key) for i, key, _ in unit["profiles"]],
-        [(i, key, len(spans)) for i, key, spans in unit["day_spans"]],
-        None if perinatal is None else (perinatal[0], sorted(perinatal[1])),
-    ]
-    return hashlib.sha256(json.dumps(what, default=str).encode("utf-8")).hexdigest()
-
-
-def _write_units(
-    db: sqlite3.Connection,
-    units: dict[str, dict[str, Any]],
-    patient_ids: Iterable[str],
-    names: _Names,
-    guard: _Guard,
-) -> None:
-    """Insert or replace the units of ``patient_ids``, in that order, and add their classes to the store's list."""
-    classes: set[str] = set()
-    for pid in patient_ids:
-        unit = units[pid]
-        data, linked = _dumps(unit, names, classes, guard, owner=pid)
-        db.execute(
-            "INSERT OR REPLACE INTO units (patient_id, data, sha256, layout, persons) VALUES (?, ?, ?, ?, ?)",
-            (pid, data, hashlib.sha256(data).hexdigest(), _layout(unit), json.dumps(linked)),
+        data, sha = self._db.execute("SELECT data, sha256 FROM core").fetchone()
+        check_row("the core", data, sha)
+        core = _loads(data)
+        self.persons = SavedPersons(self, self._persons)
+        population = core["population"]
+        population.persons = self.persons
+        population.initial_person_ids = set(core["initial_person_ids"])
+        self.state = EngineState(
+            population=population,
+            hospital_state=core["hospital_state"],
+            dispatch_state=core["dispatch_state"],
+            queue_heap=[],
+            queue_next_seq=core["queue_next_seq"],
+            ed_sampler_state=core["ed_sampler_state"],
+            known_persons=set(self._persons),
+            n_life_events=core["n_life_events"],
+            n_hospital_events=core["n_hospital_events"],
+            patient_records=[],
+            patient_cache={},
+            visit_day_spans={},
+            perinatal_emitted={},
         )
-    db.executemany("INSERT OR IGNORE INTO classes VALUES (?)", [(name,) for name in sorted(classes)])
+
+    def patients(self) -> set[str]:
+        """Everyone with a record in the store."""
+        return {pid for (pid,) in self._db.execute("SELECT DISTINCT person_id FROM records")}
+
+    def read_person(self, person_id: str) -> PersonRecord:
+        """Read the row of ``person_id`` into the state."""
+        (data,) = self._db.execute("SELECT data FROM persons WHERE seq = ?", (self._persons[person_id][0],)).fetchone()
+        return self._keep_person(person_id, data)
+
+    def read_persons(self) -> None:
+        """Read every person not read yet."""
+        if self._all_persons:
+            return
+        for pid, data in self._db.execute("SELECT person_id, data FROM persons ORDER BY seq"):
+            if pid not in self._person_digests:
+                self._keep_person(pid, data)
+        self._all_persons = True
+
+    def _keep_person(self, person_id: str, data: bytes) -> PersonRecord:
+        """Put what a person row holds into the state."""
+        check_row(f"person {person_id}", data, self._persons[person_id][1])
+        row = _loads(data)
+        state = self.state
+        dict.__setitem__(self.persons, person_id, row["person"])
+        for year, profile in row["profiles"]:
+            state.patient_cache[(person_id, year)] = profile
+        for day, spans in row["day_spans"]:
+            state.visit_day_spans[(person_id, day)] = spans
+        if row["perinatal"]:
+            state.perinatal_emitted[person_id] = set(row["perinatal"])
+            for code in row["perinatal"]:
+                mark_perinatal_baseline_emitted(person_id, code)
+        person: PersonRecord = row["person"]
+        self._person_digests[person_id] = _digest(
+            _person_row(person, row["profiles"], row["day_spans"], row["perinatal"])
+        )
+        return person
+
+    def request(self, patient_id: str) -> None:
+        """The run is about to work with ``patient_id``: read them and remember that they were asked for."""
+        self.requested.add(patient_id)
+        self.load(patient_id)
+
+    def load(self, patient_id: str) -> None:
+        """Read the person and the records of ``patient_id`` into the state's lists, once."""
+        if patient_id in self.loaded or patient_id not in self._persons:
+            return
+        self.loaded.add(patient_id)
+        person = self.persons[patient_id]
+        rows = self._db.execute(
+            "SELECT seq, data, sha256 FROM records WHERE person_id = ? ORDER BY seq", (patient_id,)
+        ).fetchall()
+        if records_digest((seq, sha) for seq, _, sha in rows) != self._persons[patient_id][2]:
+            raise StateError(f"file {STATE_FILE}: the records of patient {patient_id} are not the ones saved")
+        for seq, data, sha in rows:
+            check_row(f"record {seq} of patient {patient_id}", data, sha)
+            record: CIFPatientRecord = _loads(data)
+            self._record_digests[seq] = _digest(record)
+            if record.patient.visit_ledger is None:
+                record.patient.visit_ledger = person.visit_ledger
+            self.numbers[id(record)] = seq
+            self._records[seq] = record
+            self.state.patient_records.append(record)
+
+    def load_all(self) -> None:
+        """Read every person and record, in the saved order."""
+        self.read_persons()
+        for patient_id in self._persons:
+            self.load(patient_id)
+        self.order()
+
+    def order(self) -> None:
+        """Put the records in the order of the run's list: the saved ones by number, then the new ones."""
+        self.state.patient_records.sort(key=lambda record: self.numbers.get(id(record), self.n_records))
+
+    def read_queue(self, through: date | None) -> None:
+        """Read the events up to ``through`` (all when ``None``) and the records they refer to."""
+        state = self.state
+        self.queue_through = _LAST_DAY if through is None else through.isoformat()
+        rows = self._db.execute(
+            "SELECT seq, day, data, sha256 FROM queue WHERE day <= ? ORDER BY seq", (self.queue_through,)
+        )
+        for row, day, data, sha in rows.fetchall():
+            check_row(f"queue row {row} ({day})", data, sha)
+            for seq, kind, when, payload in _loads(data):
+                if kind == "post_discharge":
+                    payload = (self._queued_record(payload[0]), *payload[1:])
+                state.queue_heap.append(
+                    (when.date(), _KIND_ORDER[kind], when, seq, QueuedEvent(when, kind, payload)),
+                )
+        state.queue_heap.sort(key=lambda entry: entry[:4])
+        newest = max((entry[3] for entry in state.queue_heap), default=-1)
+        if state.queue_next_seq <= newest:
+            raise StateError(
+                f"the saved event queue is corrupt: next sequence number {state.queue_next_seq} is not above "
+                f"the largest in the queue ({newest})"
+            )
+
+    def _queued_record(self, number: int) -> CIFPatientRecord:
+        """The record an event names, with everything else of its patient."""
+        row = self._db.execute("SELECT person_id FROM records WHERE seq = ?", (number,)).fetchone()
+        if row is None:
+            raise StateError(f"file {STATE_FILE}: a queued event names record {number}, which is not saved")
+        self.load(row[0])
+        return self._records[number]
+
+    def changes(self) -> Changes:
+        """What differs from the store now.
+
+        Raises :class:`StateError` when the loop changed a record of a patient it had not asked for: a resume that
+        reads only the patients asked for would not have had that record.
+        """
+        state = self.state
+        out = Changes()
+        held = dict(self.persons.held())
+        for pid, row in _person_rows(state, held).items():
+            if self._person_digests.get(pid) != _digest(row):
+                out.persons.add(pid)
+        number = self.n_records
+        for record in state.patient_records:
+            seq = self.numbers.get(id(record))
+            if seq is None:
+                out.records[number] = record
+                number += 1
+                continue
+            pid = record.patient.patient_id
+            with _WithoutLedger(record, held[pid]):
+                changed = _digest(record) != self._record_digests[seq]
+            if changed:
+                if pid not in self.requested:
+                    raise StateError(
+                        f"the resumed days changed the data of patient {pid} without reading it first; "
+                        "this is a defect in clinosim"
+                    )
+                out.records[seq] = record
+        return out
 
 
-def _finish_save(
+def _person_rows(state: EngineState, persons: dict[str, PersonRecord]) -> dict[str, dict[str, Any]]:
+    """The row of each of ``persons``; a profile, visit time or screening of anyone else is refused."""
+    parts: dict[str, tuple[list, list, set]] = {pid: ([], [], set()) for pid in persons}
+    try:
+        for (pid, year), profile in state.patient_cache.items():
+            parts[pid][0].append((year, profile))
+        for (pid, day), spans in state.visit_day_spans.items():
+            parts[pid][1].append((day, spans))
+        for pid, codes in state.perinatal_emitted.items():
+            parts[pid][2].update(codes)
+    except KeyError as exc:
+        raise StateError(f"the state holds data of {exc}, who is not in the population or was not read") from None
+    return {pid: _person_row(person, *parts[pid]) for pid, person in persons.items()}
+
+
+def open_state(directory: Path, *, through: date | None = None) -> StateUnits:
+    """Open a saved state (the caller verified the digest) with the events up to ``through`` (all when ``None``);
+    persons and records stay in the store until they are asked for."""
+    units = StateUnits(directory)
+    units.read_queue(through)
+    return units
+
+
+def load_state(directory: Path) -> EngineState:
+    """Read the whole state back."""
+    units = open_state(directory)
+    units.load_all()
+    return units.state
+
+
+# --- writing ----------------------------------------------------------------------------------------------------------
+
+
+def save_state(state: EngineState, directory: Path) -> SaveResult:
+    """Write the whole of ``state`` into ``directory`` (new or empty)."""
+    _check_empty(directory)
+    db = sqlite3.connect(directory / STATE_FILE)
+    try:
+        db.execute("PRAGMA journal_mode=OFF")
+        db.executescript(_TABLES)
+        persons = dict(state.population.persons.items())
+        everything = Changes(persons=set(persons), records=dict(enumerate(state.patient_records)))
+        return _write(db, state, persons, everything, {}, _LAST_DAY)
+    finally:
+        db.close()
+
+
+def save_changes(state: EngineState, units: StateUnits, changes: Changes, directory: Path) -> SaveResult:
+    """Write ``state``, continued from the opened ``units``, into ``directory`` (new or empty): the store it was read
+    from with the rows of ``changes``, the events and the core replaced.
+
+    The store read from is not changed, and ``directory`` is a state only once its checkpoint is written, so a killed
+    save leaves the previous state as it was.
+    """
+    _check_empty(directory)
+    shutil.copyfile(units.directory / STATE_FILE, directory / STATE_FILE)
+    db = sqlite3.connect(directory / STATE_FILE)
+    try:
+        db.execute("PRAGMA journal_mode=OFF")
+        if store_digest(db) != units.digest:
+            raise StateError(f"{units.directory}: the state changed after it was read")
+        return _write(db, state, dict(units.persons.held()), changes, units.numbers, units.queue_through)
+    finally:
+        db.close()
+
+
+def _write(
+    db: sqlite3.Connection,
     state: EngineState,
-    directory: Path,
-    keys: list[tuple[str, str, int]],
-    names: _Names,
-    guard: _Guard,
-    index: list[tuple[str, str, str]],
-    unit_classes: Iterable[str],
+    persons: dict[str, PersonRecord],
+    changes: Changes,
+    saved_numbers: dict[int, int],
+    queue_through: str,
 ) -> SaveResult:
-    """Write the queue and the core (after the units, which name the core's objects) and report the save."""
-    classes = set(unit_classes)
-    refs: dict[int, tuple] = {}
-    for record, key in zip(state.patient_records, keys, strict=True):
-        refs[id(record)] = ("record", *key)
-    for profile_key, profile in state.patient_cache.items():
-        refs.setdefault(id(profile), ("profile", profile_key))
-    # A newborn's profile exists only as its record's patient: point to it through the record.
-    for record, key in zip(state.patient_records, keys, strict=True):
-        refs.setdefault(id(record.patient), ("record_patient", *key))
-    queue = {"heap": state.queue_heap, "next_seq": state.queue_next_seq}
-    # A record or profile the queue holds that is not in the lists would be copied: the pickler refuses it.
-    _dump_file(queue, directory / QUEUE_FILE, refs, names, classes, guard, writer="the queue")
-    del refs
+    """Write the changed persons and records, the pending events in memory and the core, in one transaction.
 
+    ``persons`` are the persons in memory, ``saved_numbers`` the numbers of the records read from the store, and
+    ``queue_through`` the day up to which its events were read: those days are replaced, the later ones stay.
+    """
+    if state.known_persons != set(state.population.persons):
+        raise StateError("the population holds a person who is not enrolled in the calendar")
+    rows = _Rows()
+    numbers = {**saved_numbers, **{id(record): seq for seq, record in changes.records.items()}}
+    for seq, record in sorted(changes.records.items()):
+        pid = record.patient.patient_id
+        if pid not in persons:
+            raise StateError(f"record {seq} is of {pid}, who is not in the population or was not read")
+        with _WithoutLedger(record, persons[pid]):
+            data, sha = rows.dump(f"record {seq} of patient {pid}", record)
+        db.execute("INSERT OR REPLACE INTO records VALUES (?, ?, ?, ?)", (seq, pid, data, sha))
+
+    saved = {pid: seq for pid, seq in db.execute("SELECT person_id, seq FROM persons")}
+    contents = _person_rows(state, persons)
+    with_records = {record.patient.patient_id for record in changes.records.values()}
+    for pid in state.population.persons:  # new persons are numbered in the order of the population
+        if pid in changes.persons or pid not in saved:
+            data, sha = rows.dump(f"person {pid}", contents[pid])
+            db.execute(
+                "INSERT INTO persons VALUES (?, ?, ?, ?, '') ON CONFLICT (seq) DO UPDATE SET data = excluded.data, "
+                "sha256 = excluded.sha256",
+                (saved.setdefault(pid, len(saved)), pid, data, sha),
+            )
+            with_records.add(pid)
+    for pid in sorted(with_records):
+        found = db.execute("SELECT seq, sha256 FROM records WHERE person_id = ? ORDER BY seq", (pid,))
+        db.execute("UPDATE persons SET records_sha256 = ? WHERE person_id = ?", (records_digest(found), pid))
+
+    db.execute("DELETE FROM queue WHERE day <= ?", (queue_through,))
+    for day, events in _events_by_day(state.queue_heap, numbers).items():
+        data, sha = rows.dump(f"the queue on {day}", events)
+        db.execute("INSERT INTO queue (day, data, sha256) VALUES (?, ?, ?)", (day, data, sha))
+    population = dataclasses.replace(state.population, persons={}, initial_person_ids=set())
     core = {
-        "population": state.population,
+        "population": population,
+        "initial_person_ids": sorted(state.population.initial_person_ids),
         "hospital_state": state.hospital_state,
         "dispatch_state": state.dispatch_state,
         "ed_sampler_state": state.ed_sampler_state,
-        "known_persons": state.known_persons,
+        "queue_next_seq": state.queue_next_seq,
         "n_life_events": state.n_life_events,
         "n_hospital_events": state.n_hospital_events,
-        "shared": sorted(names.table.items()),
     }
-    state.shared = dict(core["shared"])
-    _dump_file(core, directory / CORE_FILE, {}, None, classes, guard, writer="the core")
+    db.execute("DELETE FROM core")
+    db.execute("INSERT INTO core VALUES (?, ?)", rows.dump("the core", core))
+    db.executemany("INSERT OR IGNORE INTO classes VALUES (?)", [(name,) for name in sorted(rows.classes)])
+    db.commit()
+    return SaveResult(
+        digest=store_digest(db), classes=[name for (name,) in db.execute("SELECT name FROM classes ORDER BY name")]
+    )
 
-    state.source = unit_index_digest(index)
-    files = {name: file_sha256(directory / name) for name in (CORE_FILE, QUEUE_FILE)}
-    return SaveResult(files=files, units_digest=state.source, classes=sorted(classes))
+
+def _events_by_day(heap: list[tuple], numbers: dict[int, int]) -> dict[str, list[tuple]]:
+    """The events as (sequence number, kind, time, payload) by day; the record of a follow-up is given by number."""
+    days: dict[str, list[tuple]] = {}
+    for day, _, when, seq, event in sorted(heap, key=lambda entry: entry[:4]):
+        payload = event.payload
+        if event.kind == "post_discharge":
+            record = payload[0]
+            if id(record) not in numbers:
+                raise StateError(
+                    f"a queued event holds a record of patient {record.patient.patient_id} that is not in the state"
+                )
+            payload = (numbers[id(record)], *payload[1:])
+        days.setdefault(day.isoformat(), []).append((seq, event.kind, when, payload))
+    return days
 
 
 def _check_empty(directory: Path) -> None:
@@ -584,276 +660,15 @@ def _check_empty(directory: Path) -> None:
     directory.mkdir(parents=True, exist_ok=True)
 
 
-def _read_index(db: sqlite3.Connection) -> list[tuple[str, str, str]]:
-    """``(patient id, data hash, layout)`` of every stored unit."""
-    return list(db.execute("SELECT patient_id, sha256, layout FROM units ORDER BY patient_id"))
-
-
-def _read_classes(db: sqlite3.Connection) -> list[str]:
-    """The classes pickled into the units (after a partial save, of replaced units too)."""
-    return [name for (name,) in db.execute("SELECT name FROM classes")]
-
-
-def save_state(state: EngineState, directory: Path) -> SaveResult:
-    """Write the core, every per-patient unit and the queue into ``directory`` (new or empty)."""
-    if state.loader is not None and state.loader.stored.keys() - state.loader.loaded:
-        raise StateError("a full save needs every unit loaded")
-    _check_empty(directory)
-    units = _units(state)
-    keys = _record_keys(state.patient_records)
-    names = _Names(state.population, state.shared, keep_all=False)
-    guard = _Guard()
-    db = sqlite3.connect(directory / PATIENT_STORE)
-    try:
-        db.execute("PRAGMA journal_mode=OFF")
-        db.execute(
-            "CREATE TABLE units (patient_id TEXT PRIMARY KEY, data BLOB NOT NULL, sha256 TEXT NOT NULL, "
-            "layout TEXT NOT NULL, persons TEXT NOT NULL)"
-        )
-        db.execute("CREATE TABLE classes (name TEXT PRIMARY KEY)")
-        db.execute("CREATE TABLE counts (name TEXT PRIMARY KEY, n INTEGER NOT NULL)")
-        db.executemany("INSERT INTO counts VALUES (?, ?)", _counts(state).items())
-        _write_units(db, units, units, names, guard)
-        db.commit()
-        index, classes = _read_index(db), _read_classes(db)
-    finally:
-        db.close()
-    return _finish_save(state, directory, keys, names, guard, index, classes)
-
-
-def save_state_partial(state: EngineState, source: Path, directory: Path, patient_ids: Iterable[str]) -> SaveResult:
-    """Write ``state`` into ``directory`` (new or empty), rewriting only the units of ``patient_ids``.
-
-    ``state`` must have been loaded from (or saved to) ``source``. The other units are copied from ``source``
-    unchanged, so every patient whose records, profiles, day spans or tracker entry changed must be listed. A unit
-    that gained, lost or moved an entry without being listed is refused; a change inside an entry is not visible here.
-    ``source`` is only read, and ``directory`` is a state only once this returns and its checkpoint is written, so a
-    killed save leaves the previous state as it was. The core and the queue are always written whole.
-    """
-    _check_empty(directory)
-    units = _units(state)
-    keys = _record_keys(state.patient_records)
-    listed = sorted(set(patient_ids))
-    shutil.copyfile(source / PATIENT_STORE, directory / PATIENT_STORE)
-    names = _Names(state.population, state.shared, keep_all=True)
-    guard = _Guard()
-    db = sqlite3.connect(directory / PATIENT_STORE)
-    try:
-        db.execute("PRAGMA journal_mode=OFF")
-        saved = _read_index(db)
-        if state.source is None or unit_index_digest(saved) != state.source:
-            raise StateError(f"{source}: the state was not loaded from this directory, its other units cannot be kept")
-        layouts = {row[0]: row[2] for row in saved}
-        unknown = [pid for pid in listed if pid not in units and pid not in layouts]
-        if unknown:
-            raise StateError(f"unit of patient {unknown[0]}: listed to be saved, but there is no such patient")
-        # A unit left in the store was not read, so nothing of it changed.
-        held = set(layouts) if state.loader is None else set(layouts) & state.loader.loaded
-        for pid in sorted((set(units) | held) - set(listed)):
-            if pid not in units or layouts.get(pid) != _layout(units[pid]):
-                raise StateError(f"unit of patient {pid}: it changed but is not listed to be saved")
-        # One transaction: the rows of the listed patients are replaced together.
-        db.executemany("DELETE FROM units WHERE patient_id = ?", [(pid,) for pid in listed if pid not in units])
-        _write_units(db, units, [pid for pid in listed if pid in units], names, guard)
-        db.executemany("INSERT OR REPLACE INTO counts VALUES (?, ?)", _counts(state).items())
-        db.commit()
-        index, classes = _read_index(db), _read_classes(db)
-    finally:
-        db.close()
-    return _finish_save(state, directory, keys, names, guard, index, classes)
-
-
-def content_digest(unit: tuple[list, list, list, list]) -> bytes:
-    """A digest of what one patient's records, profiles, day spans and tracker entry hold, in memory."""
-    return hashlib.sha256(pickle.dumps(unit, protocol=_PROTOCOL)).digest()
-
-
-def _reorder(mapping: dict[Any, Any], stored: dict[Any, int], end: int) -> None:
-    """Order ``mapping`` in place: the stored keys by position, then the others in the order they had."""
-    items = sorted(mapping.items(), key=lambda item: stored.get(item[0], end))
-    mapping.clear()
-    mapping.update(items)
-
-
-class StateUnits:
-    """The units of an opened state, read into the state's lists when they are asked for.
-
-    ``requested`` are the patients the run asked for with :meth:`request`: the only ones whose unit it may change, and
-    the ones whose units a partial save writes again.
-    """
-
-    def __init__(self, state: EngineState, directory: Path) -> None:
-        """Read the index of the store in ``directory``; no unit yet."""
-        self.state = state
-        self._db = sqlite3.connect(f"{(directory / PATIENT_STORE).resolve().as_uri()}?mode=ro", uri=True)
-        # patient id -> (data hash, layout)
-        self.stored: dict[str, tuple[str, str]] = {}
-        # person id -> the patients whose unit refers to objects of that person
-        self.linked: dict[str, set[str]] = {}
-        for pid, saved, layout, persons in self._db.execute(
-            "SELECT patient_id, sha256, layout, persons FROM units ORDER BY patient_id"
-        ):
-            self.stored[pid] = (saved, layout)
-            for person in json.loads(persons):
-                self.linked.setdefault(person, set()).add(pid)
-        self.counts: dict[str, int] = dict(self._db.execute("SELECT name, n FROM counts"))
-        self.positions: dict[str, dict[Any, int]] = {
-            "records": {},
-            "profiles": {},
-            "day_spans": {},
-            "perinatal": {},
-        }
-        self.loaded: set[str] = set()
-        self.requested: set[str] = set()
-        self.digests: dict[str, bytes] = {}  # content_digest of each unit as it was read
-        self._records: dict[str, list] = {}
-        self._resolve = _resolver(state.population, state.shared)
-
-    def request(self, patient_id: str) -> None:
-        """The run is about to work with ``patient_id``: read their unit and remember that they were asked for."""
-        self.requested.add(patient_id)
-        self.load(patient_id)
-
-    def load(self, patient_id: str) -> None:
-        """Read the unit of ``patient_id`` into the state's lists, once; a patient without a unit has none to read."""
-        if patient_id in self.loaded or patient_id not in self.stored:
-            return
-        row = self._db.execute("SELECT data FROM units WHERE patient_id = ?", (patient_id,)).fetchone()
-        if row is None:
-            raise StateError(f"unit of patient {patient_id}: listed in the index, not in the store")
-        check_unit_data(patient_id, row[0], self.stored[patient_id][0])
-        unit = _loads(row[0], self._resolve)
-        state, positions = self.state, self.positions
-        records, profiles, spans, codes = [], [], [], []
-        for i, record in unit["records"]:
-            positions["records"][id(record)] = i
-            records.append(record)
-        state.patient_records.extend(records)
-        self._records[patient_id] = records
-        for i, key, profile in unit["profiles"]:
-            positions["profiles"][key] = i
-            state.patient_cache[key] = profile
-            profiles.append((key, profile))
-        for i, span_key, value in unit["day_spans"]:
-            positions["day_spans"][span_key] = i
-            state.visit_day_spans[span_key] = value
-            spans.append((span_key, value))
-        if unit["perinatal"] is not None:
-            positions["perinatal"][patient_id] = unit["perinatal"][0]
-            state.perinatal_emitted[patient_id] = unit["perinatal"][1]
-            for code in unit["perinatal"][1]:
-                mark_perinatal_baseline_emitted(patient_id, code)
-            codes = sorted(unit["perinatal"][1])
-        self.loaded.add(patient_id)
-        self.digests[patient_id] = content_digest((records, profiles, spans, codes))
-
-    def load_all(self) -> None:
-        """Read every unit and put the lists in their saved order, checking that no position is missing."""
-        for pid in self.stored:
-            self.load(pid)
-        self.order()
-        for what, stored in self.positions.items():
-            found = sorted(stored.values())
-            if found != list(range(self.counts[what])):
-                raise StateError(f"the saved {what.replace('_', ' ')} positions are not contiguous")
-
-    def order(self) -> None:
-        """Put the lists read so far in the run's order: stored entries by position, then the new ones as added."""
-        state, positions = self.state, self.positions
-        end = 1 << 62  # a new entry sorts after every stored one and keeps its order among the new ones
-        state.patient_records.sort(key=lambda r: positions["records"].get(id(r), end))
-        for name, mapping in (
-            ("profiles", state.patient_cache),
-            ("day_spans", state.visit_day_spans),
-            ("perinatal", state.perinatal_emitted),
-        ):
-            _reorder(mapping, positions[name], end)
-
-    def record(self, key: tuple[str, str, int]) -> Any:
-        """The record a queued event refers to; its patient's unit is read, not asked for."""
-        self.load(key[0])
-        records = self._records.get(key[0], [])
-        return dict(zip(_record_keys(records), records, strict=True))[key]
-
-    def profile(self, key: tuple[str, int | None]) -> Any:
-        """The profile a queued event refers to; its patient's unit is read, not asked for."""
-        self.load(key[0])
-        return self.state.patient_cache[key]
-
-
-class _Lookup:
-    """A mapping over a function, for the references of the queue."""
-
-    def __init__(self, get: Any) -> None:
-        self._get = get
-
-    def __getitem__(self, key: Any) -> Any:
-        return self._get(key)
-
-
-def open_state(directory: Path) -> EngineState:
-    """Read the core and the queue of a saved state (the caller verified those files); units stay in the store until
-    ``state.loader`` reads them. Reading the queue asks for the patients its events refer to."""
-    core = _load_file(directory / CORE_FILE, _resolver_none)
-    population = core["population"]
-    shared = dict(core["shared"])
-    state = EngineState(
-        population=population,
-        hospital_state=core["hospital_state"],
-        dispatch_state=core["dispatch_state"],
-        queue_heap=[],
-        queue_next_seq=0,
-        ed_sampler_state=core["ed_sampler_state"],
-        known_persons=core["known_persons"],
-        n_life_events=core["n_life_events"],
-        n_hospital_events=core["n_hospital_events"],
-        patient_records=[],
-        patient_cache={},
-        visit_day_spans={},
-        perinatal_emitted={},
-        shared=shared,
-    )
-    loader = state.loader = StateUnits(state, directory)
-    state.source = unit_index_digest((pid, *row) for pid, row in loader.stored.items())
-    queue = _load_file(
-        directory / QUEUE_FILE,
-        _resolver(population, shared, records=_Lookup(loader.record), profiles=_Lookup(loader.profile)),
-    )
-    state.queue_heap, state.queue_next_seq = queue["heap"], queue["next_seq"]
-    if state.queue_heap and state.queue_next_seq <= max(entry[3] for entry in state.queue_heap):
-        raise StateError(
-            f"the saved event queue is corrupt: next sequence number {state.queue_next_seq} is not above "
-            f"the largest in the heap ({max(entry[3] for entry in state.queue_heap)})"
-        )
-    return state
-
-
-def load_state(directory: Path) -> EngineState:
-    """Read the whole state back, every list and dict in its saved order (the caller verified the files)."""
-    state = open_state(directory)
-    loader = state.loader
-    assert loader is not None
-    loader.load_all()
-    state.loader = None
-    return state
-
-
-def _resolver_none(pid: Any) -> Any:
-    """The core holds no references; any persistent id in it is a corrupt file."""
-    raise StateError(f"the core holds an unexpected reference {pid!r}")
-
-
 __all__ = [
-    "CORE_FILE",
-    "PATIENT_STORE",
-    "QUEUE_FILE",
+    "Changes",
     "EngineState",
     "SaveResult",
-    "capture_state",
+    "SavedPersons",
     "StateUnits",
-    "content_digest",
+    "capture_state",
     "load_state",
     "open_state",
+    "save_changes",
     "save_state",
-    "save_state_partial",
 ]

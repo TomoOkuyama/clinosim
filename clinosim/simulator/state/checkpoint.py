@@ -1,13 +1,14 @@
 """The checkpoint of a saved engine state: what the state is, and the checks that refuse one from another build.
 
-``checkpoint.json`` sits beside the state files. It records the clinosim version and commit, the configuration, the
-end date, a SHA-256 per state file, a digest of the
-per-patient unit index and a fingerprint of the classes the state holds, so a later load can refuse a state written by
-a different version, commit or class layout instead of misreading it.
+``checkpoint.json`` sits beside the state file and the ledger. It records the clinosim version and commit, the
+configuration, the end date, a digest of the state file, the SHA-256 of the ledger and a fingerprint of the classes the
+state holds, so a later load can refuse a state written by a different version, commit or class layout instead of
+misreading it.
 """
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import hashlib
 import importlib
@@ -22,11 +23,12 @@ from typing import Any
 import clinosim
 
 CHECKPOINT_FILE = "checkpoint.json"
-UNIT_STORE_FILE = "patients.sqlite"
+STATE_FILE = "state.sqlite"
 # 2: stable names for the objects units share with the core, records by key in the queue, a hash per unit (#5172).
 # 3: the unit store holds the length of each list and the persons a unit refers to, so units load on demand (#5201).
 # 4: the ledger keeps the digests and the extract of each record, so finished visits stay closed (#5273).
-CHECKPOINT_SCHEMA = 5
+# 6: one state file with a row per person, record and queued day (#5313).
+CHECKPOINT_SCHEMA = 6
 
 
 class StateError(Exception):
@@ -48,8 +50,8 @@ class Checkpoint:
     hospital_config_hash: str
     formats: list[str]
     terminology: dict[str, str]
-    files: dict[str, str]  # SHA-256 per file; the unit store is covered by ``units_digest``
-    units_digest: str  # digest of the unit index of the patient store (:func:`unit_index_digest`)
+    files: dict[str, str]  # SHA-256 per file; the state file is covered by ``store_digest``
+    store_digest: str  # digest of the state file (:func:`store_digest`)
     classes: list[str]  # "module:qualname" of each pickled model class
     class_fingerprint: str
 
@@ -215,55 +217,80 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def unit_index_digest(rows: Iterable[tuple[str, str, str]]) -> str:
-    """SHA-256 of the unit index: ``(patient id, data hash, layout)`` of every unit, sorted by patient."""
+def check_row(row: str, data: bytes, saved: str) -> None:
+    """Refuse a row of the state whose bytes do not hash to ``saved``; ``row`` names it."""
+    current = hashlib.sha256(data).hexdigest()
+    if current != saved:
+        raise StateError(f"file {STATE_FILE}, {row}: saved hash {saved}, current {current}")
+
+
+def records_digest(records: Iterable[tuple[int, str]]) -> str:
+    """The digest of one person's records: ``(number, SHA-256)`` of each, by number."""
+    return hashlib.sha256("".join(f"{seq}:{sha}\n" for seq, sha in records).encode("ascii")).hexdigest()
+
+
+def connect_store(path: Path) -> sqlite3.Connection:
+    """Open the state file for reading only."""
+    if not path.is_file():
+        raise StateError(f"file {path.name}: saved, now missing")
+    return sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+
+
+def store_digest(db: sqlite3.Connection) -> str:
+    """SHA-256 over the hashes of the core, the persons (with those of their records) and the queued days.
+
+    The records are covered through their person, so this does not grow with the history.
+    """
     digest = hashlib.sha256()
-    for row in sorted(rows):
-        digest.update(json.dumps(row, ensure_ascii=False).encode("utf-8"))
-        digest.update(b"\n")
+    try:
+        for query in (
+            "SELECT 'core', sha256 FROM core",
+            "SELECT 'person', person_id, sha256, records_sha256 FROM persons ORDER BY seq",
+            "SELECT 'queue', day, sha256 FROM queue ORDER BY seq",
+        ):
+            for row in db.execute(query):
+                digest.update(json.dumps(row, ensure_ascii=False).encode("utf-8"))
+                digest.update(b"\n")
+    except sqlite3.Error as exc:
+        raise StateError(f"file {STATE_FILE}: cannot read the saved state ({exc})") from exc
     return digest.hexdigest()
 
 
-def check_unit_data(patient_id: str, data: bytes, saved: str) -> None:
-    """Refuse the stored unit of ``patient_id`` whose bytes do not hash to ``saved``."""
-    current = hashlib.sha256(data).hexdigest()
-    if current != saved:
-        raise StateError(f"file {UNIT_STORE_FILE}, unit of patient {patient_id}: saved hash {saved}, current {current}")
+def verify_store(path: Path, saved: str, *, rows: bool = True) -> None:
+    """Check the state file against ``saved`` (:func:`store_digest`) and every row against its own hash.
 
-
-def verify_unit_store(path: Path, digest: str, *, data: bool = True) -> None:
-    """Check every unit of the patient store against its own hash, then the unit index against ``digest``.
-
-    A damaged unit is refused naming its patient; an added, removed or re-hashed unit fails the index digest.
-    Nothing is unpickled. Without ``data`` only the index is checked and no unit is read; whoever reads a unit checks it
-    then (:func:`check_unit_data`).
+    Nothing is unpickled. Without ``rows`` only the hashes are read; whoever reads a row checks it then
+    (:func:`check_row`).
     """
-    if not path.is_file():
-        raise StateError(f"file {path.name}: saved, now missing")
-    index = []
-    try:
-        db = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+    with contextlib.closing(connect_store(path)) as db:
+        current = store_digest(db)
+        if current != saved:
+            raise StateError(f"file {path.name}: saved digest {saved}, current {current}")
+        if not rows:
+            return
         try:
-            column = "data" if data else "NULL"
-            for pid, blob, saved, layout in db.execute(
-                f"SELECT patient_id, {column}, sha256, layout FROM units ORDER BY patient_id"
-            ):
-                if data:
-                    check_unit_data(pid, blob, saved)
-                index.append((pid, saved, layout))
-        finally:
-            db.close()
-    except sqlite3.Error as exc:
-        raise StateError(f"file {path.name}: cannot read the unit store ({exc})") from exc
-    current = unit_index_digest(index)
-    if current != digest:
-        raise StateError(f"file {path.name}: saved unit index {digest}, current {current}")
+            for data, sha in db.execute("SELECT data, sha256 FROM core"):
+                check_row("the core", data, sha)
+            for number, day, data, sha in db.execute("SELECT seq, day, data, sha256 FROM queue"):
+                check_row(f"queue row {number} ({day})", data, sha)
+            records: dict[str, list[tuple[int, str]]] = {}
+            for number, pid, data, sha in db.execute("SELECT seq, person_id, data, sha256 FROM records ORDER BY seq"):
+                check_row(f"record {number} of patient {pid}", data, sha)
+                records.setdefault(pid, []).append((number, sha))
+            for pid, data, sha, of_records in db.execute("SELECT person_id, data, sha256, records_sha256 FROM persons"):
+                check_row(f"person {pid}", data, sha)
+                if records_digest(records.pop(pid, [])) != of_records:
+                    raise StateError(f"file {path.name}: the records of patient {pid} are not the ones saved")
+        except sqlite3.Error as exc:
+            raise StateError(f"file {path.name}: cannot read the saved state ({exc})") from exc
+        if records:
+            raise StateError(f"file {path.name}: it holds records of {min(records)}, who is not in the population")
 
 
-def verify_files(checkpoint: Checkpoint, directory: Path, *, units: bool = True) -> None:
-    """Check every listed file and every stored unit has its recorded hash; raises :class:`StateError`.
+def verify_files(checkpoint: Checkpoint, directory: Path, *, rows: bool = True) -> None:
+    """Check every listed file and every row of the state file has its recorded hash; raises :class:`StateError`.
 
-    Without ``units`` the units are not read, only their index is checked.
+    Without ``rows`` the rows are not read, only their hashes are checked.
     """
     for name, saved in sorted(checkpoint.files.items()):
         path = directory / name
@@ -272,5 +299,5 @@ def verify_files(checkpoint: Checkpoint, directory: Path, *, units: bool = True)
         current = file_sha256(path)
         if current != saved:
             raise StateError(f"file {name}: saved hash {saved}, current {current}")
-    if checkpoint.units_digest:
-        verify_unit_store(directory / UNIT_STORE_FILE, checkpoint.units_digest, data=units)
+    if checkpoint.store_digest:
+        verify_store(directory / STATE_FILE, checkpoint.store_digest, rows=rows)

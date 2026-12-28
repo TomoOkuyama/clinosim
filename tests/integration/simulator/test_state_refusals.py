@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import shutil
+import sqlite3
 from pathlib import Path
 
 import pytest
@@ -13,9 +15,8 @@ from clinosim.simulator.state import checkpoint as checkpoint_module
 from clinosim.simulator.state import engine_state as engine_state_module
 from clinosim.simulator.state import resume as resume_module
 from clinosim.simulator.state import store as store_module
-from clinosim.simulator.state.checkpoint import CHECKPOINT_FILE, StateError
+from clinosim.simulator.state.checkpoint import CHECKPOINT_FILE, STATE_FILE, StateError
 from clinosim.simulator.state.engine_state import restore_forward_result, save_engine_state
-from clinosim.simulator.state.store import CORE_FILE, PATIENT_STORE, QUEUE_FILE
 from clinosim.types.config import SimulatorConfig
 
 HOSPITAL_CONFIG = Path(__file__).resolve().parents[3] / "clinosim" / "config" / "hospital_small.yaml"
@@ -52,14 +53,9 @@ def _edit_checkpoint(directory: Path, **fields: object) -> None:
     path.write_text(json.dumps(data), encoding="utf-8")
 
 
-@pytest.mark.parametrize("name", [CORE_FILE, QUEUE_FILE, PATIENT_STORE])
-def test_damaged_state_file_is_refused_before_loading(name: str, copy: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """One flipped byte of any state file is refused, naming the file, before the store starts loading.
-
-    The store unpickles through its own ``_Unpickler``, so the loader entry points of the store (and the engine
-    state module that imported ``load_state``) are patched to fail, as is ``_Unpickler.load`` itself.
-    """
-    path = copy / name
+def test_damaged_state_file_is_refused_before_loading(copy: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """One flipped byte of the state file is refused, naming the file, before a row is unpickled."""
+    path = copy / STATE_FILE
     raw = bytearray(path.read_bytes())
     raw[len(raw) // 2] ^= 0xFF
     path.write_bytes(bytes(raw))
@@ -69,10 +65,8 @@ def test_damaged_state_file_is_refused_before_loading(name: str, copy: Path, mon
 
     monkeypatch.setattr(store_module, "open_state", fail)
     monkeypatch.setattr(engine_state_module, "open_state", fail)
-    monkeypatch.setattr(store_module, "_load_file", fail)
     monkeypatch.setattr(store_module, "_loads", fail)
-    monkeypatch.setattr(store_module._Unpickler, "load", fail)
-    with pytest.raises(StateError, match=name.replace(".", r"\.")):
+    with pytest.raises(StateError, match=STATE_FILE.replace(".", r"\.")):
         restore_forward_result(copy)
 
 
@@ -91,7 +85,6 @@ def test_terminology_change_refused_before_loading(copy: Path, monkeypatch: pyte
 
     monkeypatch.setattr(engine_state_module, "open_state", fail)
     monkeypatch.setattr(store_module, "open_state", fail)
-    monkeypatch.setattr(store_module._Unpickler, "load", fail)
     with pytest.raises(StateError, match="terminology snomed"):
         restore_forward_result(copy)
 
@@ -112,14 +105,15 @@ def test_fingerprint_mismatch_refused(copy: Path) -> None:
 
 def test_tampered_file_refused_before_any_class_is_imported(copy: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A damaged state file is refused on its hash before the checkpoint's class names are resolved."""
-    path = copy / QUEUE_FILE
-    path.write_bytes(path.read_bytes() + b"x")
+    with contextlib.closing(sqlite3.connect(copy / STATE_FILE)) as db:
+        db.execute("UPDATE queue SET data = data || x'00'")
+        db.commit()
 
     def fail(*args: object, **kwargs: object) -> None:
         pytest.fail("a class named in the checkpoint was resolved before the file hashes were checked")
 
     monkeypatch.setattr(checkpoint_module, "_resolve_class", fail)
-    with pytest.raises(StateError, match=QUEUE_FILE.replace(".", r"\.")):
+    with pytest.raises(StateError, match=STATE_FILE.replace(".", r"\.")):
         restore_forward_result(copy)
 
 
@@ -139,7 +133,7 @@ def test_hospital_config_mismatch_refused(saved: Path) -> None:
 
 
 def test_checkpoint_fields_filled(saved: Path) -> None:
-    """The checkpoint carries the end date, formats, the state files, the unit index digest and the classes."""
+    """The checkpoint carries the end date, formats, the digest of the state file and the classes."""
     from clinosim.simulator.state.checkpoint import read_checkpoint
 
     cp = read_checkpoint(saved)
@@ -148,6 +142,6 @@ def test_checkpoint_fields_filled(saved: Path) -> None:
     assert cp.formats == ["fhir-r4"]
     assert cp.first_start == "2025-01-01"
     assert cp.catchment_population > 0
-    assert sorted(cp.files) == sorted([CORE_FILE, QUEUE_FILE])
-    assert cp.units_digest  # the patient store has a hash per unit and this digest of their index
+    assert cp.files == {}  # the ledger joins once the outputs are written
+    assert cp.store_digest
     assert cp.classes
