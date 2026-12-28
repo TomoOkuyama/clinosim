@@ -41,7 +41,7 @@ template Stage 2 narrative pass を自動実行するので
 | `--format ...` | `cif` (`--resume` 時は保存値) | `cif` / `csv` / `fhir-r4` (alias: `fhir`) から 1 個以上。出力アダプタのレジストリに `OutputAdapter` を登録することで追加できる。 |
 | `-s, --seed N` | `42` (`--resume` 時は保存値) | ランダム seed |
 | `--jp-insurance / --no-jp-insurance` | on (JP のみ) | JP 保険加入 / 被保険者番号 の含有 (FHIR `Coverage` として emit)。非 JP では無視。 |
-| `--cache-dir DIR` | (未設定) | F4 memoize: 前回 snapshot の cursor 前に完了した encounter を持つ患者を再利用。daily-cron 追記対応 (p=500k 追記が ~13 h → ~分)。 |
+| `--cache-dir DIR` | (未設定) | **非推奨**。今後のリリースで削除する。`--save-state` と `--resume` ([増分生成](incremental-generation.ja.md)) を使う。前回の出力ディレクトリの終わった入院を、シミュレーションし直さずに再利用する。入院を再利用した患者では、その入院で加わった病名と薬が後に引き継がれず、全期間を一度に実行した結果と異なることがある。 |
 | `--save-state HOME` | (未設定) | 実行のエンジン状態をデータセットホーム `HOME` に保存 (`HOME/state/`。すべての出力を書き終えてから置き換える。`-o` なしの出力先は `HOME/deltas/<終了日>/`)。`--cache-dir`、`--resume` とは併用不可。[増分生成](incremental-generation.ja.md) を参照。 |
 | `--full-recompute` | off | `--resume` と併用: 影響のある患者だけでなく全患者を再計算する。差分と状態は同じで、影響ありに含まれず取りこぼされた患者を報告する。[増分生成](incremental-generation.ja.md#再開が再計算する患者) を参照。 |
 | `--resume HOME` | (未設定) | データセットホーム `HOME` に保存された実行を、保存された終了日の翌日から `--end` (既定は昨日) まで続ける。指定しなかったオプション (`--seed`、`--country`、`-p`、`--format`、`--jp-insurance`) は保存された状態から引き継ぎ、指定した値が異なれば拒否する。保存された終了日と同じ `--end` はやることがなく、終了コード 0 で終わる。出力は差分 (前回の実行と違うものだけ: 新規・変更されたリソースとレコード、`_deleted.ndjson`、`_deleted_records.txt`、`_replaced_records.csv`、マニフェストの `incremental`) で、空か新規でなければならない `HOME/deltas/<終了日>/` に書かれ、状態とその台帳は差分を書き終えてから置き換わる。`--save-state`、`--cache-dir` とは併用不可。[増分生成](incremental-generation.ja.md) を参照。 |

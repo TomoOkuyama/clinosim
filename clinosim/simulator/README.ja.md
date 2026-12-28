@@ -96,7 +96,7 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
 - [`clinosim/seeding.py`](../seeding.py) (`clinosim.simulator` 外の
   パッケージ直下) が per-phase / per-entity サブ RNG を派生
   (`derive_sub_seed` / `derive_phase_rng`)。`memoize.py` は F4
-  スナップショット memoize (`--cache-dir`) を提供。新しい乱数は
+  スナップショット memoize (`--cache-dir`、非推奨。`--resume` を使う) を提供。新しい乱数は
   スコープにある RNG (入院の判断なら入院の RNG、ED・外来の受診ならその
   受診の RNG) から引く。他の入院の値が動くことは、同一オプションなら
   同一データである限り許される。
@@ -286,7 +286,7 @@ forward ループとフェーズ (`phases/`、7 モジュール + `__init__.py`)
 決定性とインストルメンテーション (2 ファイル):
 
 ```
-  memoize.py             F4 スナップショット memoize (`--cache-dir`)
+  memoize.py             F4 スナップショット memoize (`--cache-dir`、非推奨)
   diff.py                スナップショット差分 → FHIR Bundle transaction (`clinosim diff`)
 ```
 

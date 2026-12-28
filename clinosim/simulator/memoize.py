@@ -1,5 +1,8 @@
 """F4 snapshot memoisation — reuse the previous snapshot's output as a cache.
 
+Deprecated: ``--save-state`` / ``--resume`` (``clinosim.simulator.state``) continue a run and give the data of one
+longer run, which this cache does not guarantee (see the limitation below).
+
 The core primitive that makes daily cron feasible for large populations.
 A patient whose every encounter was already discharged as of the previous
 snapshot produces bit-identical output on the next cursor advance

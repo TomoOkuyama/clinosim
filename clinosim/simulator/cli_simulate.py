@@ -202,11 +202,9 @@ def register(sub: argparse._SubParsersAction) -> None:
     gen.add_argument(
         "--cache-dir",
         default=None,
-        help="F4 memoize: path to a previous snapshot output "
-        "directory. When provided and valid (same seed / config / country), "
-        "patients whose encounters completed before the previous cursor are "
-        "loaded from cache instead of re-simulated. Enables daily-cron append for "
-        "large populations (p=500k advance drops from ~13h to ~minutes).",
+        help="Deprecated: use --save-state and --resume, which give the data of one longer run; this option can differ "
+        "from it for a patient whose earlier stay is reused. Path to a previous output directory; with the same seed, "
+        "configuration and country, its finished stays are loaded instead of simulated again.",
     )
     gen.add_argument(
         "--save-state",
@@ -422,6 +420,12 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
         parser.error("--resume cannot be combined with --save-state")
     if resume_arg is not None and getattr(args, "cache_dir", None):
         parser.error("--resume cannot be combined with --cache-dir")
+    if getattr(args, "cache_dir", None):
+        print(
+            "clinosim: DeprecationWarning: '--cache-dir' is deprecated and will be removed in a future release; "
+            "use '--save-state' and '--resume', which give the same data as one longer run.",
+            file=sys.stderr,
+        )
     if resume_arg is None and getattr(args, "full_recompute", False):
         parser.error("--full-recompute needs --resume")
     root = resume_arg if resume_arg is not None else save_state_arg

@@ -93,6 +93,21 @@ def test_generate_alias_emits_deprecation_warning(tmp_path):
 
 
 @pytest.mark.unit
+def test_cache_dir_emits_deprecation_warning(tmp_path):
+    """`--cache-dir` still runs and names the options that replace it."""
+    r = subprocess.run(
+        [sys.executable, "-m", "clinosim.simulator.cli", "simulate", "-p", "7", "--country", "US"]
+        + ["-o", str(tmp_path / "out"), "--format", "cif", "--cache-dir", str(tmp_path / "earlier")],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert r.returncode == 0, r.stderr
+    assert "DeprecationWarning" in r.stderr and "'--cache-dir'" in r.stderr
+    assert "--save-state" in r.stderr and "--resume" in r.stderr
+
+
+@pytest.mark.unit
 def test_simulate_no_deprecation_warning(tmp_path):
     """`simulate`(canonical)使用時は deprecation warning が出ない。"""
     r = subprocess.run(
