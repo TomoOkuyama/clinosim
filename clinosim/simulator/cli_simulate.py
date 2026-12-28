@@ -40,7 +40,6 @@ from clinosim.simulator.state.delta import (
     patients_with_a_lost_resource,
     record_inputs,
     records_to_write,
-    write_catalog_from_delta,
     write_cohort_totals,
     write_fhir_delta,
     write_record_delta,
@@ -317,9 +316,11 @@ def _write_cif(
     config: SimulatorConfig | None,
     decision_arg: str | None,
 ) -> str:
-    """Write the CIF and the cohort summary of a finished run and return the CIF directory.
+    """Write the CIF of a finished run and return the CIF directory.
 
-    ``config`` (a fresh run's) also gets the F4 cache manifest; a resume passes ``None`` and writes none.
+    ``config`` (a fresh run's) also gets the cohort summary and the F4 cache manifest. A resume passes ``None``: its
+    files are working files, written in the compact form, and its summary is that of the whole cohort
+    (:func:`write_cohort_totals`).
     """
     if decision_arg is not None:
         from clinosim import decision_log
@@ -330,16 +331,18 @@ def _write_cif(
     from clinosim.modules.output.cohort_summary import write_cohort_summary
 
     cif_dir = os.path.join(output, "cif")
+    if config is None:
+        write_cif(dataset, cif_dir, indent=None)
+        return cif_dir
     write_cif(dataset, cif_dir)
     write_cohort_summary(cif_dir)  # summary/cohort-summary.json, from the CIF just written
 
     # F4: write _cache_manifest.json alongside the output so a
     # future `run_beta(..., cache_dir=args.output)` call (later cursor / cron
     # advance) can validate + reuse already-discharged patients from this run.
-    if config is not None:
-        from clinosim.simulator.memoize import write_cache_manifest
+    from clinosim.simulator.memoize import write_cache_manifest
 
-        write_cache_manifest(Path(output), config)
+    write_cache_manifest(Path(output), config)
     return cif_dir
 
 
@@ -381,9 +384,9 @@ def _write_exports(
     return _narrative_pass.record_counts
 
 
-def _every_record(inputs: RecordInputs) -> PartialExport:
+def _every_record(inputs: RecordInputs, *, working: bool = False) -> PartialExport:
     """An export of the whole CIF that does not gather the facts of ``inputs`` a second time."""
-    return PartialExport(frozenset(inputs.digests), inputs.facts, lambda _type, _id, _record: False)
+    return PartialExport(frozenset(inputs.digests), inputs.facts, lambda _type, _id, _record: False, working)
 
 
 def run(args: Any, parser: argparse.ArgumentParser) -> None:
@@ -759,7 +762,11 @@ def _export_records(
     while True:
         with open_ledger(previous) as before, create_ledger(work) as ledger:
             held = HeldElsewhere(before, inputs.facts, records or ())
-            part = _every_record(inputs) if records is None else PartialExport(records, inputs.facts, held)
+            part = (
+                _every_record(inputs, working=True)
+                if records is None
+                else PartialExport(records, inputs.facts, held, working=True)
+            )
             narrative = _write_exports(cif_dir, **exports, on_resource=ledger.own_resource, part=part)
         written = len(inputs.digests if records is None else records)
         print(f"  Write: {written} of the {len(inputs.digests)} records of the recomputed patients", flush=True)
@@ -849,7 +856,6 @@ def _write_delta(
             patients=patients,
             records=records,
         )
-        write_catalog_from_delta(output / "fhir_r4")
         n_new, n_changed, n_deleted = counts.new, counts.changed, counts.deleted
     record_counts = write_record_delta(
         full,
@@ -861,7 +867,6 @@ def _write_delta(
         records=records,
         inputs=inputs,
     )
-    shutil.copytree(full / "summary", output / "summary")
     notice = full / NOTICE_FILENAME
     if notice.is_file():
         shutil.copyfile(notice, output / NOTICE_FILENAME)

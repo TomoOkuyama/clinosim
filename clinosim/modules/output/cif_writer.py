@@ -49,6 +49,10 @@ def _set_newborn_patient_at_visit(patient: dict[str, Any], record: Any, country:
     patient.update(height_cm=height, weight_kg=weight, bmi=round(weight / (height / 100) ** 2, 1))
 
 
+# The indentation of the record files of an output.
+INDENT = 2
+
+
 class _CIFEncoder(json.JSONEncoder):
     """JSON encoder that handles datetime, date, timedelta, and Enum objects."""
 
@@ -146,7 +150,25 @@ def cif_record_dict(record: Any) -> dict[str, Any]:
     return record_dict
 
 
-def write_cif(dataset: CIFDataset, output_dir: str, patients: Collection[str] | None = None) -> None:
+def record_text(record: dict[str, Any], *, indent: int | None = INDENT) -> str:
+    """The text of a CIF record file. ``indent=None`` is the compact form, one line, of the working files of a
+    resume (:func:`compact_text`)."""
+    return json.dumps(record, cls=_CIFEncoder, indent=indent, ensure_ascii=False)
+
+
+def compact_text(raw: bytes, record: dict[str, Any]) -> bytes:
+    """The compact form of a record file, given its bytes and what they parse to.
+
+    A resume writes its working files in this form, because Python writes it several times faster than the indented
+    one, and compares records by it, so both layouts of a record compare equal (Issue #5273).
+    """
+    # JSON text holds a line break only between its elements, so a file without one is compact already.
+    return record_text(record, indent=None).encode("utf-8") if b"\n" in raw else raw
+
+
+def write_cif(
+    dataset: CIFDataset, output_dir: str, patients: Collection[str] | None = None, *, indent: int | None = INDENT
+) -> None:
     """Write structural CIF to JSON files. Narrative content is stripped
     from documents[] — Stage 2 TemplateNarrativePass writes narrative
     separately to cif/narratives/<version>/documents/ (AD-65).
@@ -159,7 +181,7 @@ def write_cif(dataset: CIFDataset, output_dir: str, patients: Collection[str] | 
         ``elapsed_s`` so profile tooling can bucket the write phase.
 
     With ``patients`` only the record files of those patients are written; ``metadata.json`` and ``hospital.json``
-    are those of ``dataset``.
+    are those of ``dataset``. ``indent=None`` writes the record files in the compact form (:func:`record_text`).
     """
     t0 = time.perf_counter()
     sim_log.info(
@@ -202,7 +224,7 @@ def write_cif(dataset: CIFDataset, output_dir: str, patients: Collection[str] | 
             doc["narrative"] = None
         filepath = os.path.join(structural_dir, f"{enc_id}.json")
         with open(filepath, "w", encoding="utf-8") as f:
-            f.write(json.dumps(record_dict, cls=_CIFEncoder, indent=2, ensure_ascii=False))
+            f.write(record_text(record_dict, indent=indent))
         bytes_out += os.path.getsize(filepath)
 
     elapsed = time.perf_counter() - t0
