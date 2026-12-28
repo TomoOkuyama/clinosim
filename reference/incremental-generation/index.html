@@ -4315,9 +4315,10 @@
 <li>its inputs differ from the stored ones, or it is new;</li>
 <li>its own next change date is on or before the new end, or the ledger holds none.</li>
 </ol>
-<p>Every other record of a recomputed patient keeps the output it had. A resource that several records build (an allergy, a problem-list entry, a coverage) is written at the earliest of them, and the ledger names that record, so a later record that is written again leaves it alone. When a record that is written again no longer builds such a resource, the remaining records of that patient are written too, because another of them may hold it.</p>
+<p>Every other record of a recomputed patient keeps the output it had. A visit that had ended by the saved end date is final, so its record is not even built again: the ledger keeps the few values of it that the patient's other records read, and the resume uses those. Only a record that something was still missing from at the saved end (an open stay, a result that came later) or whose patient reads differently now (a death) is built and compared.</p>
+<p>A resource that several records build (an allergy, a problem-list entry, a coverage) is written at the earliest of them, and the ledger names that record, so a later record that is written again leaves it alone. When a record that is written again no longer builds such a resource, the remaining records of that patient are written too, because another of them may hold it.</p>
 <h2 id="what-a-resume-costs">What a resume costs<a class="headerlink" href="#what-a-resume-costs" title="Permanent link">&para;</a></h2>
-<p>A resume simulates only the new days and writes only the records above. It still restores the saved state and rebuilds the CIF of every affected patient over the whole period, so its cost grows with the length of the saved run, though much more slowly than that of a full run.</p>
+<p>A resume simulates only the new days and writes only the records above. It still restores the saved state and passes over all records of every affected patient, so its cost grows with the length of the saved run, though much more slowly than that of a full run.</p>
 <p>Measured on 2026-12-28 (one run of each on a laptop, so read the shape rather than the exact figures). US, 300 patients, <code>--seed 7</code>, <code>--format fhir-r4 csv</code>:</p>
 <ul>
 <li>a base of three years (2022-01-01 to 2024-12-31) takes 79 s; resuming it by one day takes 20 s, by one month 27 s, by one year 66 s</li>
