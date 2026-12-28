@@ -9,6 +9,7 @@ audit / dataset / eval / benchmark commands are defined by their packages.
 from __future__ import annotations
 
 import argparse
+import gc
 import sys
 
 from clinosim.simulator import (
@@ -29,9 +30,15 @@ from clinosim.simulator import (
 
 __all__ = ["main"]
 
+# How often Python looks for reference cycles (allocations before a young collection, and how many of those before an
+# older one). A run keeps nearly everything it allocates, so at the default of 700 it spends a tenth of its time
+# walking objects that stay. Measured on 300 people over seven years: 10 % faster, 3 % more memory.
+_GC_THRESHOLD = (20_000, 20, 50)
+
 
 def main() -> None:
     """CLI entry point: clinosim [command] [options]"""
+    gc.set_threshold(*_GC_THRESHOLD)
     parser = argparse.ArgumentParser(
         prog="clinosim",
         description="Clinically Realistic Hospital Data Simulator",

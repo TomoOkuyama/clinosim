@@ -444,8 +444,9 @@ def write_record_delta(
         if out_docs is None:
             continue
         for enc in record_narrative_dirs(record):
-            if (docs / enc).is_dir():
-                shutil.copytree(docs / enc, out_docs / enc, dirs_exist_ok=True)
+            if (docs / enc).is_dir():  # two records can name one visit; the first has moved it
+                out_docs.mkdir(parents=True, exist_ok=True)
+                (docs / enc).rename(out_docs / enc)
     for name in ("metadata.json", "hospital.json"):
         if (cif / name).is_file():
             shutil.copy2(cif / name, out_cif / name)
@@ -499,19 +500,11 @@ def _set_record(ledger: Ledger, key: str, patient: str, digest: bytes, inputs: R
 
 
 def ledger_from_output(output: Path, formats: Sequence[str], run: Path, inputs: RecordInputs | None = None) -> None:
-    """Complete the ledger in ``run`` (the export's owners) with the digests of a full output directory and of the
-    ``inputs`` of its records; without those the next resume writes every record of the patients it recomputes."""
+    """Complete the ledger in ``run``, which has the resources of a full export, with the digests of the records in its
+    output directory and of their ``inputs``; without those the next resume writes every record of the patients it
+    recomputes."""
     output = Path(output)
     with Ledger(Path(run) / LEDGER_FILE) as current:
-        if "fhir-r4" in formats:
-            manifest = json.loads((output / "fhir_r4" / "manifest.json").read_text(encoding="utf-8"))
-            for entry in manifest.get("output", []):
-                rtype = entry["type"]
-                with open(output / "fhir_r4" / f"{rtype}.ndjson", encoding="utf-8") as f:
-                    for line in f:
-                        if line.strip():
-                            resource = json.loads(line)
-                            current.set_resource_digest(rtype, resource["id"], resource_hash(resource))
         for key, (patient, digest) in record_hashes(output, formats).items():
             _set_record(current, key, patient, digest, inputs)
         for name, header in _csv_headers(output).items():

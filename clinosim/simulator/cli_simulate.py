@@ -383,9 +383,19 @@ def _write_exports(
     return _narrative_pass.record_counts
 
 
-def _every_record(inputs: RecordInputs, changed: Callable[[dict[str, Any]], bool] | None = None) -> PartialExport:
+def _every_record(
+    inputs: RecordInputs,
+    changed: Callable[[dict[str, Any]], bool] | None = None,
+    written: Callable[[dict[str, Any]], None] | None = None,
+) -> PartialExport:
     """An export of the whole CIF that does not gather the facts of ``inputs`` a second time."""
-    return PartialExport(frozenset(inputs.digests), inputs.facts, lambda _type, _id, _record: False, changed=changed)
+    return PartialExport(
+        frozenset(inputs.digests),
+        inputs.facts,
+        lambda _type, _id, _record: False,
+        changed=changed,
+        written=written,
+    )
 
 
 def run(args: Any, parser: argparse.ArgumentParser) -> None:
@@ -516,7 +526,7 @@ def _run_fresh(args: Any, parser: argparse.ArgumentParser, home: DatasetHome | N
                     cif_dir,
                     **exports,
                     on_resource=ledger.own_resource,
-                    part=_every_record(inputs),
+                    part=_every_record(inputs, written=ledger.digest_resource),
                     extracts=inputs.extracts,
                 )
     if home is not None:
