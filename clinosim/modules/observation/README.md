@@ -235,6 +235,7 @@ from clinosim.modules.observation.true_labs import (
 - `clinosim.modules.physiology` — also `derive_lab_values`, `hba1c_latent_at` (`engine.py`) and `estimated_gfr` (`egfr.py`), in `true_labs.py`; `clinosim.codes.valuesets` — `has_condition`; `clinosim.countries` — `country_code`; `clinosim.fired_counters` — `count`.
 - `clinosim.modules.disease.traits` — `traits_of` (`avpu.py`, the `neurological_hypoperfusion` trait, Issue #4499).
 - `clinosim.modules.physiology` — also `ldl_latent_at` (`engine.py`), in `true_labs.py`: the untreated LDL latent of the year (Issue #4550).
+- `clinosim.modules.physiology` — also `chronic_bnp_level` (`chronic_bnp.py`), in `true_labs.py`: the stable BNP of a person with chronic heart failure (Issue #5327).
 
 ## Constants and configuration
 

@@ -1152,8 +1152,12 @@ def _add_renal_labs(labs: dict[str, float], state: PhysiologicalState, sex: str)
     labs["Na"] = clamp(labs["Na"], SODIUM_MIN_MEQ_L, SODIUM_MAX_MEQ_L)
 
 
-def _add_cardiac_labs(labs: dict[str, float], state: PhysiologicalState, myocardial_injury: bool) -> None:
-    """BNP, troponin I and CK-MB."""
+def _add_cardiac_labs(
+    labs: dict[str, float], state: PhysiologicalState, myocardial_injury: bool, chronic_bnp: float | None = None
+) -> None:
+    """BNP, troponin I and CK-MB. ``chronic_bnp`` (Issue #5327) is the stable BNP of a
+    person with chronic heart failure (``chronic_bnp.chronic_bnp_level``): the rise the
+    state gives above the healthy baseline is added on top of it."""
     renal = state.renal_function
     cardiac = state.cardiac_function
     # BNP reflects ventricular wall stress = volume/pressure load ON a stressed ventricle.
@@ -1179,6 +1183,10 @@ def _add_cardiac_labs(labs: dict[str, float], state: PhysiologicalState, myocard
         (1 - cardiac) * BNP_CARDIAC_EXP_SCALE
         + max(0.0, state.volume_status) * (1 - cardiac) * BNP_VOLUME_CARDIAC_EXP_SCALE
     )
+    if chronic_bnp is not None:
+        # Issue #5327: chronic level plus the acute rise. The formula alone gives a
+        # compensated NYHA IV patient 26 pg/mL, a value of a person without heart failure.
+        labs["BNP"] = chronic_bnp + max(0.0, labs["BNP"] - BNP_BASELINE_PG_ML)
     # Cardiac injury markers. Normal heart (cardiac≈1.0) stays negative so troponin
     # rule-outs in non-cardiac disease read normal; acute injury (MI: cardiac 0.3–0.5)
     # elevates strongly. Steep (^4) so only meaningful dysfunction lifts troponin.
@@ -1623,8 +1631,12 @@ def derive_lab_values(
     sao2_pct: float | None = None,
     ldl_latent: float | None = None,
     marrow_suppression: MarrowSuppression | None = None,
+    chronic_bnp: float | None = None,
 ) -> dict[str, float]:
     """Derive lab values from physiological state. Returns 'true' values before noise.
+
+    ``chronic_bnp`` (Issue #5327) is the stable BNP of a person with chronic heart failure
+    (:func:`clinosim.modules.physiology.chronic_bnp.chronic_bnp_level`); ``None`` for anyone else.
 
     ``marrow_suppression`` (Issue #4687) is the chemotherapy effect of the visit's cycle day:
     the neutrophils, the other white cells and the platelets fall by its factors
@@ -1644,7 +1656,7 @@ def derive_lab_values(
     labs: dict[str, float] = {}
     _add_inflammation_labs(labs, state, hai_inflammation_lift)
     _add_renal_labs(labs, state, sex)
-    _add_cardiac_labs(labs, state, myocardial_injury)
+    _add_cardiac_labs(labs, state, myocardial_injury, chronic_bnp)
     _add_hepatic_labs(labs, state, sex)
     labs.update(lipid_panel(sex, has_diabetes, has_dyslipidemia, ldl_reduction, ldl_latent))
     _add_pt_inr(labs, state, on_warfarin, warfarin_effect, warfarin_target)

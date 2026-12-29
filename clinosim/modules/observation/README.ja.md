@@ -218,6 +218,7 @@ from clinosim.modules.observation.true_labs import (
 - `clinosim.modules.physiology` — 追加で `derive_lab_values`, `hba1c_latent_at` (`engine.py`) と `estimated_gfr` (`egfr.py`)。`true_labs.py` が使う。`clinosim.codes.valuesets` — `has_condition`、`clinosim.countries` — `country_code`、`clinosim.fired_counters` — `count`。
 - `clinosim.modules.disease.traits` — `traits_of` (`avpu.py`、trait `neurological_hypoperfusion`、Issue #4499)。
 - `clinosim.modules.physiology` — `true_labs.py` で `ldl_latent_at` (`engine.py`) も使う。その年の未治療 LDL latent (Issue #4550)。
+- `clinosim.modules.physiology` — `true_labs.py` で `chronic_bnp_level` (`chronic_bnp.py`) も使う。慢性心不全の人の安定時の BNP (Issue #5327)。
 
 ## 定数と設定
 

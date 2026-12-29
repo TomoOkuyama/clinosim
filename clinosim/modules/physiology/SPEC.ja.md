@@ -256,7 +256,7 @@ pH の結合 (Issue #4540) は 2 つの規則である。乳酸の項は、一�
 | eGFR | Creatinine に対する国の式 (`egfr.py`。`observation.true_labs` で適用)。エンジン自身の値は仮の `120 * renal` |
 | K (mmol/L) | `4.0 + (1 - renal) * 2.2 + max(0, -ph) * 0.8 + potassium_status * 2.5`、2.5〜8.0 |
 | Na (mmol/L) | `140 + 14 * sodium_status - 3 * (1 - renal)`、120〜160 |
-| BNP (pg/mL) | `15 * exp(2 * (1 - cardiac) + 5 * max(0, volume) * (1 - cardiac))` |
+| BNP (pg/mL) | `15 * exp(2 * (1 - cardiac) + 5 * max(0, volume) * (1 - cardiac))`。慢性心不全の人は `chronic_heart_failure_bnp.yaml` の NYHA 分類別の値に、この式の 15 を超える分を加える (`chronic_bnp.py`、`observation.true_labs` が渡す) |
 | AST, ALT (U/L), T-Bil (mg/dL) | `25 / 20 / 0.8` + `hep_injury` x `500 / 400 / 15`。`hep_injury = max(0, 0.7 - hepatic) / 0.7` |
 | Hb (g/dL) | `base * (1 - 0.7 * anemia)`。base は 15 (男性) / 13 (女性)、下限 3。Hct = 3 x Hb |
 | 乳酸 (mmol/L) | `1.0 + 12 * lactate_perfusion_deficit` |
