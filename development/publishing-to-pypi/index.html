@@ -3939,8 +3939,8 @@ on PyPI differ, PyPI rejects the token exchange.</p>
 <li>Bump <code>clinosim/__init__.py::__version__</code> (e.g. <code>0.2.0 → 0.3.0</code>)</li>
 <li>Move <code>## [Unreleased]</code> content in <code>CHANGELOG.md</code> under a new
    <code>## [X.Y.Z] - YYYY-MM-DD</code> heading</li>
-<li><code>git commit -am "release: vX.Y.Z"</code> + push to master</li>
-<li><code>git tag -a vX.Y.Z -m "clinosim vX.Y.Z"</code> + <code>git push origin vX.Y.Z</code></li>
+<li>Commit on a branch (<code>git commit --signoff -am "release: vX.Y.Z"</code>), open a pull request and merge it once CI is green; master accepts no direct push</li>
+<li>On the merged commit: <code>git tag -a vX.Y.Z -m "clinosim vX.Y.Z"</code> + <code>git push origin vX.Y.Z</code></li>
 <li><code>release.yml</code> fires on the tag push and:</li>
 <li>Verifies <code>tag == clinosim.__version__</code> (refuses mismatch)</li>
 <li>Builds sdist + wheel and runs <code>twine check</code></li>

@@ -4015,8 +4015,7 @@
 <h1 id="clinosim-出力を-fhir-サーバに読み込む">clinosim 出力を FHIR サーバに読み込む<a class="headerlink" href="#clinosim-出力を-fhir-サーバに読み込む" title="Permanent link">&para;</a></h1>
 <p>clinosim は <a href="https://hl7.org/fhir/uv/bulkdata/">HL7 FHIR R4 Bulk Data Access</a>
 NDJSON — <code>resourceType</code> ごとに 1 ファイル — を emit します。この形式は
-<a href="https://hl7.org/fhir/uv/bulkdata/OperationDefinition-import.html"><code>$import</code></a>
-オペレーションで FHIR サーバに投入するために設計されています。本
+一括の <code>$import</code> オペレーションで FHIR サーバに投入できます (ガイド自体が定めるのはエクスポートだけで、HAPI FHIR は<a href="https://hapifhir.io/hapi-fhir/docs/server_jpa/bulk_data_import.html">自身の <code>$import</code></a> を文書化しています)。本
 ページは <code>datasets/jp-100</code> を汎用 FHIR サーバ (HAPI FHIR を具体例に
 使用; 他の FHIR-R4 準拠サーバも同様) に読み込む手順を示します。</p>
 <div class="admonition note">
@@ -4302,9 +4301,8 @@ Bundle を送る標準の方法であり、内部の <code>PUT</code> エント�
 </span><span id="__span-12-13"><a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.entry[0].resource.meta.profile'</span>
 </span></code></pre></div>
 <h2 id="option-b--他の-fhir-r4-サーバ">Option B — 他の FHIR R4 サーバ<a class="headerlink" href="#option-b--他の-fhir-r4-サーバ" title="Permanent link">&para;</a></h2>
-<p>FHIR R4 Bulk Data Access
-<a href="https://hl7.org/fhir/uv/bulkdata/OperationDefinition-import.html"><code>$import</code></a>
-オペレーションをサポートする任意のサーバが同じ NDJSON ペイロードを
+<p>Bulk Data の NDJSON を一括で取り込む <a href="https://hapifhir.io/hapi-fhir/docs/server_jpa/bulk_data_import.html"><code>$import</code></a>
+オペレーションを持つ任意のサーバが同じ NDJSON ペイロードを
 受け付けます。例:</p>
 <ul>
 <li><strong>HAPI FHIR</strong> (OSS リファレンス、上で walk-through 済み)。</li>

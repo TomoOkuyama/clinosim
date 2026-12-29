@@ -5511,10 +5511,10 @@ CRP が Day 0-2 上昇、ピーク、14 日にわたって減少を検証。</p>
 3. 意図した変更なら golden ファイルを更新し、理由を書いてコミット
 4. 意図しない変更なら回帰を直す</p>
 <h4 id="テスト実行戦略">テスト実行戦略<a class="headerlink" href="#テスト実行戦略" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>make test-unit          # &lt; 30 秒。各コミットで実行。
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>make test-integration   # &lt; 5 分。各 PR で実行。
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>make test-e2e           # &lt; 30 分。main へのマージで実行。
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>make test-all           # 全て。
+<div class="highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>make test-unit          # tests/unit を 1 プロセスで実行 (`pytest tests/unit -n 4` なら約 5 分)。CI は pull request ごとに実行。
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>make test-integration   # tests/integration: より長い。CI は pull request ごとに 4 分割で実行。
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>make test-e2e           # tests/e2e: golden ファイルとの比較。
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>make test-all           # tests/ 以下の全て。
 </span></code></pre></div>
 <hr />
 <h3 id="実装規約">実装規約<a class="headerlink" href="#実装規約" title="Permanent link">&para;</a></h3>

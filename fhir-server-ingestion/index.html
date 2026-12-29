@@ -4315,8 +4315,7 @@
 <h1 id="loading-clinosim-output-into-a-fhir-server">Loading clinosim output into a FHIR server<a class="headerlink" href="#loading-clinosim-output-into-a-fhir-server" title="Permanent link">&para;</a></h1>
 <p>clinosim emits <a href="https://hl7.org/fhir/uv/bulkdata/">HL7 FHIR R4 Bulk Data Access</a>
 NDJSON — one file per <code>resourceType</code>. That format is designed to be
-ingested by a FHIR server via the <a href="https://hl7.org/fhir/uv/bulkdata/OperationDefinition-import.html"><code>$import</code></a>
-operation. This page walks through loading <code>datasets/jp-100</code> into a
+ingested by a FHIR server through a bulk <code>$import</code> operation (the guide itself defines only the export; HAPI FHIR documents <a href="https://hapifhir.io/hapi-fhir/docs/server_jpa/bulk_data_import.html">its <code>$import</code></a>). This page walks through loading <code>datasets/jp-100</code> into a
 generic FHIR server (HAPI FHIR is used as the concrete example; other
 FHIR-R4-conformant servers work the same way).</p>
 <div class="admonition note">
@@ -4603,9 +4602,8 @@ is loaded, all references resolve.</p>
 </span><span id="__span-12-13"><a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.entry[0].resource.meta.profile'</span>
 </span></code></pre></div>
 <h2 id="option-b--other-fhir-r4-servers">Option B — Other FHIR R4 servers<a class="headerlink" href="#option-b--other-fhir-r4-servers" title="Permanent link">&para;</a></h2>
-<p>Any server that supports the FHIR R4 Bulk Data Access
-<a href="https://hl7.org/fhir/uv/bulkdata/OperationDefinition-import.html"><code>$import</code></a>
-operation accepts the same NDJSON payload. Examples include:</p>
+<p>Any server that offers a bulk <a href="https://hapifhir.io/hapi-fhir/docs/server_jpa/bulk_data_import.html"><code>$import</code></a>
+operation for Bulk Data NDJSON accepts the same NDJSON payload. Examples include:</p>
 <ul>
 <li><strong>HAPI FHIR</strong> (the OSS reference, walked through above).</li>
 <li><strong>Microsoft FHIR Server</strong> (Azure API for FHIR).</li>

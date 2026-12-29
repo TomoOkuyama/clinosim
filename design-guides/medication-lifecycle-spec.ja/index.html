@@ -4444,6 +4444,11 @@
 <td><code>tests/unit/simulator/test_discharge_day_mar_4430.py</code>, <code>tests/integration/test_discharge_day_doses_4430.py</code></td>
 </tr>
 <tr>
+<td><code>pre_incision_minutes</code> を持つ <code>drugs.first_line</code> の項目は、手術の予防投与である (Issue #5261)。単回のオーダー (<code>single_dose</code>) で、後の日に繰り返さない。入院に手術があるときは、その 1 回の投与を、オーダーの時刻ではなく、入院に記録された切開 (<code>fit_procedures_in_stay</code> の後) のその分数だけ前にする。日々の MAR が通常の時刻に記録した投与は移し、記録できなかった投与 (退院日の手術) は追加する。手術がなければ、ほかの単回投与と同じく 1 回投与する。乱数は引かない。</td>
+<td><code>modules/order/engine.py::pre_incision_leads</code>; <code>simulator/medication_pipeline.py::time_pre_incision_doses</code></td>
+<td><code>tests/unit/simulator/test_pre_incision_dose_5261.py</code></td>
+</tr>
+<tr>
 <td>オーダーの開始時の初回投与 (<code>first_dose_at_start</code>、<code>administer_from</code> に記録: 改善した糖尿病ケトアシドーシスの基礎インスリン (Issue #4402)、ヘパリンの導入期間のあとの経口薬 (Issue #4088)、静注の投与期間のあとの経口への切り替え (Issue #4104)、腎機能による用量変更の後継オーダー (Issue #4316)) のあと、以後の投与は初回投与の時刻を保ち、投与間隔ごとに行う (Issue #4440)。初回投与にオーダーの枠の間隔 (24 時間をその日の枠の数で割った時間、1 日より長い投与頻度ではその間隔) の倍数を足した時刻で、オーダーの終わりまで通常の枠の代わりに使う。これで二つの投与の間はすべて投与間隔になる。初回投与のあとも通常の枠のままにすると、1 日 1 回の枠の直後に初回投与があれば 2 回目が投与間隔のほぼ 2 倍遅れ、直前にあれば早すぎる (1 日 1 回の薬を 20:00 に初回投与し、次が 08:00 で 12 時間) ことになる。乱数は引かない: 時刻は算術で、記録時刻のゆらぎは投与のハッシュ。</td>
 <td><code>modules/order/mar_schedule.py::anchored_dose_times</code>, <code>modules/order/mar.py::generate_mar</code></td>
 <td><code>tests/unit/modules/order/test_first_dose_at_start_anchor_4440.py</code>, <code>tests/integration/test_dka_basal_second_dose_4440.py</code></td>

@@ -4367,14 +4367,23 @@ Reference integrity を維持。</p>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>├── patients.csv
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>├── encounters.csv
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>├── diagnoses.csv
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>├── lab_results.csv
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>├── vital_signs.csv
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>├── orders.csv
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>├── medication_administrations.csv
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>├── procedures.csv
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>└── ...
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>├── orders.csv
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>├── lab_results.csv
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>├── microbiology.csv
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>├── vital_signs.csv
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>├── medication_administrations.csv
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>├── prescriptions.csv
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>├── procedures.csv
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>├── intake_output.csv
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>├── adl_assessments.csv
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>├── nursing_risk.csv
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>├── code_status.csv
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>├── immunizations.csv
+</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>├── family_history.csv
+</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>├── rehab_sessions.csv
+</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>└── care_level.csv
 </span></code></pre></div>
-<p>どの表にも <code>patient_id</code> の直後 (<code>patient_id</code> が無い表では先頭) に <code>record_id</code> 列があります。行の元になった CIF レコードのキーで、<code>cif/structural/patients/</code> のファイル名です。</p>
+<p>どの表にも <code>patient_id</code> の直後 (<code>patient_id</code> が無い表では先頭) に <code>record_id</code> 列があります。行の元になった CIF レコードのキーで、<code>cif/structural/patients/</code> のファイル名です。各ファイルの 1 行目が列名です。列の一覧表は別にはありません。コホートに行が 1 つも無い表は書き出しません (リハビリの記録が無いときの <code>rehab_sessions.csv</code>、US コホートの <code>care_level.csv</code> など)。</p>
 <h3 id="再開した実行の出力">再開した実行の出力<a class="headerlink" href="#再開した実行の出力" title="Permanent link">&para;</a></h3>
 <p><code>clinosim simulate --resume HOME</code> は期間全体を書き直さず、前回の実行との差分を上の形式で <code>HOME/deltas/&lt;終了日&gt;/</code> に書きます。あわせて <code>fhir_r4/_deleted.ndjson</code>、<code>cif/structural/_deleted_records.txt</code>、<code>csv/_replaced_records.csv</code> を書きます。<a href="../incremental-generation.ja/#再開が書き出すもの">増分生成</a>を参照してください。</p>
 <hr />

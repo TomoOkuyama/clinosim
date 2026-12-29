@@ -6425,10 +6425,10 @@ Present generated records alongside real (anonymized) records to clinicians. If 
 3. If changes are intentional: update golden file, commit with explanation
 4. If changes are unintentional: fix the regression</p>
 <h4 id="test-execution-strategy">Test execution strategy<a class="headerlink" href="#test-execution-strategy" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>make test-unit          # &lt; 30s. Run on every commit.
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>make test-integration   # &lt; 5 min. Run on every PR.
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>make test-e2e           # &lt; 30 min. Run on merge to main.
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>make test-all           # Everything.
+<div class="highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>make test-unit          # tests/unit, one process (`pytest tests/unit -n 4` takes about 5 minutes). CI runs it on every pull request.
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>make test-integration   # tests/integration: longer. CI runs it on every pull request, in four shards.
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>make test-e2e           # tests/e2e: golden file comparison.
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>make test-all           # Everything under tests/.
 </span></code></pre></div>
 <hr />
 <h3 id="implementation-conventions">Implementation conventions<a class="headerlink" href="#implementation-conventions" title="Permanent link">&para;</a></h3>

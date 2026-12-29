@@ -3768,7 +3768,8 @@
 プロジェクトが依拠する 2 つの hard property を保護します:</p>
 <ul>
 <li><strong>決定論</strong> — <code>(seed, config, country, start, end, population)</code>
-  タプル固定で、同一 MINOR release 系列内は出力 byte-identical。
+  タプルが同じなら、同じ clinosim バージョンはどのマシンでも同じデータを出す
+  (<a href="../../reference/using-the-data.ja/#決定性-同じデータとは何か">「同じデータ」とは何か</a>)。
   <code>random.random()</code> や global 共有 RNG state を絶対に導入しない。
   乱数はスコープにある生成器 (<code>clinosim.determinism.default_rng</code> で作ったもの)
   から引き、名前付きシード関数は新たに足さない。決定論とは、同じオプションなら
@@ -3796,7 +3797,7 @@
   <a href="../../architecture/architecture-notes.ja/"><code>docs/architecture/architecture-notes.md</code></a> の要約表にある。
   日本語版: <a href="https://github.com/TomoOkuyama/clinosim/blob/master/DESIGN.ja.md"><code>DESIGN.ja.md</code></a>。</li>
 <li><a href="https://github.com/TomoOkuyama/clinosim/blob/master/AGENTS.md"><code>AGENTS.md</code></a> — repo 全体の規約と invariant
-  (<a href="https://agentmd.dev">AGENTS.md convention</a> 準拠の
+  (<a href="https://agents.md">AGENTS.md convention</a> 準拠の
   canonical AI-agent instruction; <code>CLAUDE.md</code> は本 file への
   thin pointer)。</li>
 <li><a href="https://github.com/TomoOkuyama/clinosim/blob/master/.github/TEMPLATE_MODULE_README.md"><code>.github/TEMPLATE_MODULE_README.md</code></a>

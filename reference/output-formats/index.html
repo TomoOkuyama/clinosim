@@ -4532,14 +4532,23 @@ described in
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>├── patients.csv
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>├── encounters.csv
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>├── diagnoses.csv
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>├── lab_results.csv
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>├── vital_signs.csv
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>├── orders.csv
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>├── medication_administrations.csv
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>├── procedures.csv
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>└── ...
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>├── orders.csv
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>├── lab_results.csv
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>├── microbiology.csv
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>├── vital_signs.csv
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>├── medication_administrations.csv
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>├── prescriptions.csv
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>├── procedures.csv
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>├── intake_output.csv
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>├── adl_assessments.csv
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>├── nursing_risk.csv
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>├── code_status.csv
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>├── immunizations.csv
+</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>├── family_history.csv
+</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>├── rehab_sessions.csv
+</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>└── care_level.csv
 </span></code></pre></div>
-<p>Every table has a <code>record_id</code> column right after <code>patient_id</code> (the first column in a table without <code>patient_id</code>): the key of the CIF record the row comes from, which is the file name under <code>cif/structural/patients/</code>.</p>
+<p>Every table has a <code>record_id</code> column right after <code>patient_id</code> (the first column in a table without <code>patient_id</code>): the key of the CIF record the row comes from, which is the file name under <code>cif/structural/patients/</code>. The first line of each file names its columns; there is no separate column reference. A table with no rows in the cohort is not written (for example <code>rehab_sessions.csv</code> without a rehabilitation session, <code>care_level.csv</code> in a US cohort).</p>
 <h3 id="output-of-a-resumed-run">Output of a resumed run<a class="headerlink" href="#output-of-a-resumed-run" title="Permanent link">&para;</a></h3>
 <p><code>clinosim simulate --resume HOME</code> does not write the whole period again: it writes the difference from the previous run into <code>HOME/deltas/&lt;end date&gt;/</code>, in the formats above, plus <code>fhir_r4/_deleted.ndjson</code>, <code>cif/structural/_deleted_records.txt</code> and <code>csv/_replaced_records.csv</code>. See <a href="../incremental-generation/#what-a-resume-writes">Incremental generation</a>.</p>
 <hr />

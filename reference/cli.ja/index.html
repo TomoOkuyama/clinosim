@@ -4701,8 +4701,8 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 </tr>
 <tr>
 <td><code>clinosim terminology fetch [SOURCE_ID ...]</code></td>
-<td><code>--country CC</code>, <code>--with-validation</code>, <code>--dir DIR</code>, <code>--force</code>, <code>--accept-license SOURCE_ID</code>, <code>--snomed-rf2 PATH</code>, <code>--tx-server URL</code>, <code>--tx-delay SECONDS</code></td>
-<td>国の生成に必要なパッケージ (<code>--with-validation</code> で検証ツール専用のパッケージも) または指定した用語体系をダウンロード。取得済みで検証済みのものは飛ばします。後ろの 4 つのオプションは、利用者がライセンスを持つ任意の SNOMED CT 用です (<code>fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct</code>、またはライセンスを持つターミノロジーサーバーの <code>--tx-server URL</code>)。<a href="../../getting-started/terminologies.ja/">用語体系</a>参照</td>
+<td><code>--country CC</code>, <code>--with-validation</code>, <code>--dir DIR</code>, <code>--force</code>, <code>--accept-license SOURCE_ID</code>, <code>--snomed-rf2 PATH</code>, <code>--tx-server URL</code>, <code>--tx-delay SECONDS</code>, <code>--update</code></td>
+<td>国の生成に必要なパッケージ (<code>--with-validation</code> で検証ツール専用のパッケージも) または指定した用語体系をダウンロード。取得済みで検証済みのものは飛ばします。<code>--update</code> は、提供元が更新のたびにファイルを置き換える用語体系 (診療行為マスター) 用で、提供元のページを読み、キャッシュに無い版が出ていればそれをダウンロードします。後ろの 4 つのオプションは、利用者がライセンスを持つ任意の SNOMED CT 用です (<code>fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct</code>、またはライセンスを持つターミノロジーサーバーの <code>--tx-server URL</code>)。<a href="../../getting-started/terminologies.ja/">用語体系</a>参照</td>
 </tr>
 <tr>
 <td><code>clinosim terminology import SOURCE_ID PATH</code></td>
@@ -4725,9 +4725,9 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 <td>メンテナ向け: マニフェストが指定するスクリプトで同梱スナップショットを作り直す (リポジトリのチェックアウトとネットワークが必要)</td>
 </tr>
 <tr>
-<td><code>clinosim terminology provenance</code></td>
-<td></td>
-<td>同梱コードレジストリの表示文字列の出どころを表示</td>
+<td><code>clinosim terminology provenance [FILE]</code></td>
+<td><code>--code CODE</code> (<code>FILE</code> と併用: 説明するコード)、<code>--json</code></td>
+<td>同梱コードレジストリの表示文字列の出どころを表示。<code>FILE</code> は <code>icd-10.yaml</code> のようなレジストリのファイル名</td>
 </tr>
 </tbody>
 </table>

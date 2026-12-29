@@ -4971,8 +4971,8 @@ for the workflow.</p>
 </tr>
 <tr>
 <td><code>clinosim terminology fetch [SOURCE_ID ...]</code></td>
-<td><code>--country CC</code>, <code>--with-validation</code>, <code>--dir DIR</code>, <code>--force</code>, <code>--accept-license SOURCE_ID</code>, <code>--snomed-rf2 PATH</code>, <code>--tx-server URL</code>, <code>--tx-delay SECONDS</code></td>
-<td>Download the packages generation needs for a country (<code>--with-validation</code> adds the packages only validators use) or the named sources; installed and verified packages are skipped. The last four options are for the optional, user-licensed SNOMED CT content (<code>fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct</code>, or <code>--tx-server URL</code> for a terminology server you are licensed to use); see <a href="../../getting-started/terminologies/">Terminologies</a></td>
+<td><code>--country CC</code>, <code>--with-validation</code>, <code>--dir DIR</code>, <code>--force</code>, <code>--accept-license SOURCE_ID</code>, <code>--snomed-rf2 PATH</code>, <code>--tx-server URL</code>, <code>--tx-delay SECONDS</code>, <code>--update</code></td>
+<td>Download the packages generation needs for a country (<code>--with-validation</code> adds the packages only validators use) or the named sources; installed and verified packages are skipped. <code>--update</code> is for a source whose owner replaces its file at every update (the procedure master): it reads the owner's page and downloads the edition offered there when the cache does not hold it. The last four options are for the optional, user-licensed SNOMED CT content (<code>fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct</code>, or <code>--tx-server URL</code> for a terminology server you are licensed to use); see <a href="../../getting-started/terminologies/">Terminologies</a></td>
 </tr>
 <tr>
 <td><code>clinosim terminology import SOURCE_ID PATH</code></td>
@@ -4995,9 +4995,9 @@ for the workflow.</p>
 <td>Maintainers: rebuild the bundled snapshots of one source with the script its manifest entry names (needs a checkout and network access)</td>
 </tr>
 <tr>
-<td><code>clinosim terminology provenance</code></td>
-<td></td>
-<td>Where the display texts of the bundled code registries come from</td>
+<td><code>clinosim terminology provenance [FILE]</code></td>
+<td><code>--code CODE</code> (with <code>FILE</code>: the code to explain), <code>--json</code></td>
+<td>Where the display texts of the bundled code registries come from; <code>FILE</code> is a registry file name such as <code>icd-10.yaml</code></td>
 </tr>
 </tbody>
 </table>

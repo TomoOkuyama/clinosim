@@ -3842,8 +3842,8 @@ Release を作成し、同じジョブ内で wheel + sdist を PyPI にアップ
 <li><code>clinosim/__init__.py::__version__</code> を bump (例: <code>0.2.0 → 0.3.0</code>)</li>
 <li><code>CHANGELOG.md</code> の <code>## [Unreleased]</code> 内容を新しい
    <code>## [X.Y.Z] - YYYY-MM-DD</code> 見出しの下に移動</li>
-<li><code>git commit -am "release: vX.Y.Z"</code> + master に push</li>
-<li><code>git tag -a vX.Y.Z -m "clinosim vX.Y.Z"</code> +
+<li>ブランチで commit し (<code>git commit --signoff -am "release: vX.Y.Z"</code>)、pull request を開いて CI が通ったら merge する。master は直接 push を受け付けない</li>
+<li>merge されたコミットで <code>git tag -a vX.Y.Z -m "clinosim vX.Y.Z"</code> +
    <code>git push origin vX.Y.Z</code></li>
 <li><code>release.yml</code> がタグ push で発火し以下を実行:</li>
 <li><code>tag == clinosim.__version__</code> を検証 (不一致は拒否)</li>
