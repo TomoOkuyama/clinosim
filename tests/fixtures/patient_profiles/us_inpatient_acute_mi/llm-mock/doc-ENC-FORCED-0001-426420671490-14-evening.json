@@ -9,6 +9,7 @@
       "ctx.icu_transferred_day",
       "ctx.vitals.shift.pain",
       "ctx.vitals.shift.consciousness",
+      "ctx.medications.shift.not_given",
       "ctx.devices.shift",
       "ctx.orders.diet.shift",
       "ctx.adl_assessments.shift",
@@ -24,6 +25,6 @@
       "shift": "evening"
     },
     "sections": {},
-    "text": "[Nursing Shift Note - evening shift] Day 1\nRecorded by: Stacy French\nPatient status: BP 60/37, HR 122, SpO2 96%, T 37.5°C.\nMeds administered: Ticagrelor, Heparin, Nitroglycerin, Norepinephrine 0.05ug/kg/min IV drip.\nIn the ICU (transferred on hospital day 1).\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nLevel of consciousness remains decreased (AVPU P).\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth. Oral medications given with sips of water.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness."
+    "text": "[Nursing Shift Note - evening shift] Day 1\nRecorded by: Stacy French\nPatient status: BP 60/37, HR 122, SpO2 96%, T 37.5°C.\nMeds administered: Ticagrelor, Heparin, Norepinephrine 0.05ug/kg/min IV drip.\nIn the ICU (transferred on hospital day 1).\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nLevel of consciousness remains decreased (AVPU P).\nNitroglycerin dose held: low blood pressure (SBP below 90).\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth. Oral medications given with sips of water.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness."
   }
 }
