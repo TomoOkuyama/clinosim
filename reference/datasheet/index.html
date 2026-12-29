@@ -4024,7 +4024,7 @@
 
 <h1 id="datasheet-for-the-clinosim-dataset-presets">Datasheet for the clinosim dataset presets<a class="headerlink" href="#datasheet-for-the-clinosim-dataset-presets" title="Permanent link">&para;</a></h1>
 <p>This is the datasheet of the four named presets <code>us-100</code>, <code>us-1000</code>, <code>jp-100</code> and <code>jp-1000</code>. It is organised as a datasheet is: motivation, composition, collection process, preprocessing, uses, known limitations, distribution and maintenance. It is shared by the four <a href="../datasets/">dataset cards</a>; a card adds what is specific to its preset. For how to use the data safely, read <a href="../using-the-data/">Using the data</a>; for what it is checked against, read <a href="../validation-and-limitations/">Validation and limitations</a>.</p>
-<p>Every figure below was counted on builds of the four presets made with <code>clinosim dataset build</code> at commit <code>f2f25f56a</code>, by <code>scripts/dataset_figures.py</code>, which builds each preset and prints every figure on this page. The figures are re-checked at the release commit before each release, so a figure here can differ from what you get on a later version: a preset fixes its options, not its content, and the content changes with the clinosim version. Re-count on the version you use; every build writes <code>summary/cohort-summary.json</code> for that purpose.</p>
+<p>Every figure below was counted on builds of the four presets made with <code>clinosim dataset build</code> at commit <code>a347a8fd4</code>, by <code>scripts/dataset_figures.py</code>, which builds each preset and prints every figure on this page. The figures are re-checked at the release commit before each release, so a figure here can differ from what you get on a later version: a preset fixes its options, not its content, and the content changes with the clinosim version. Re-count on the version you use; every build writes <code>summary/cohort-summary.json</code> for that purpose.</p>
 <h2 id="motivation">Motivation<a class="headerlink" href="#motivation" title="Permanent link">&para;</a></h2>
 <p><strong>Why was the dataset created?</strong> To give software and models something realistic to run on without real patient data. clinosim generates synthetic hospital records by forward simulation of a virtual population: each patient carries a hidden physiological state, and labs, vitals, medications and diagnoses are derived from it. The primary uses named by the project are training and testing data for medical AI and ML, EHR system testing and QA, clinical-research method development and educational case data (<a href="https://github.com/TomoOkuyama/clinosim/blob/master/README.md">README</a>). The presets are the small, named, reproducible slices of the generator's output.</p>
 <p><strong>Who created it?</strong> clinosim is an independent personal project, released under the MIT License, and is not an official product of any company or organisation (see the disclaimer on the <a href="../../">home page</a>). The maintainer and contributors are listed in the repository.</p>
@@ -4127,21 +4127,21 @@
 <td>FHIR <code>Observation</code></td>
 <td style="text-align: right;">1,056</td>
 <td style="text-align: right;">1,890</td>
-<td style="text-align: right;">40,301</td>
+<td style="text-align: right;">40,251</td>
 <td style="text-align: right;">36,497</td>
 </tr>
 <tr>
 <td>FHIR <code>MedicationRequest</code></td>
 <td style="text-align: right;">162</td>
 <td style="text-align: right;">271</td>
-<td style="text-align: right;">3,491</td>
-<td style="text-align: right;">4,466</td>
+<td style="text-align: right;">3,486</td>
+<td style="text-align: right;">4,465</td>
 </tr>
 <tr>
 <td>FHIR <code>DiagnosticReport</code></td>
 <td style="text-align: right;">114</td>
 <td style="text-align: right;">346</td>
-<td style="text-align: right;">4,985</td>
+<td style="text-align: right;">4,983</td>
 <td style="text-align: right;">5,394</td>
 </tr>
 <tr>
@@ -4153,9 +4153,9 @@
 </tr>
 <tr>
 <td>Size of the FHIR files, unpacked</td>
-<td style="text-align: right;">7.8 MB</td>
+<td style="text-align: right;">7.9 MB</td>
 <td style="text-align: right;">9.3 MB</td>
-<td style="text-align: right;">216 MB</td>
+<td style="text-align: right;">218 MB</td>
 <td style="text-align: right;">156 MB</td>
 </tr>
 </tbody>
@@ -4172,7 +4172,7 @@
 <p><strong>Over what time frame?</strong> The simulated window is 3 months (<code>-100</code> presets) or 6 months (<code>-1000</code> presets) starting 2026-01-01. The dates are simulated dates, not collection dates; the generator has not observed any real period.</p>
 <p><strong>Were there ethical reviews or consent processes?</strong> Not applicable: no human subjects or real records are involved.</p>
 <h2 id="preprocessing-cleaning-and-labelling">Preprocessing, cleaning and labelling<a class="headerlink" href="#preprocessing-cleaning-and-labelling" title="Permanent link">&para;</a></h2>
-<p>No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built <strong>with the Japanese terminologies that <code>clinosim terminology fetch --country jp</code> installs</strong> (the JP-CLINS, JP Core, JP-eCheckup and jpfhir-terminology packages, the MHLW Japanese ICD-10 names and the medical procedure master), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code; it carries no LOINC code (blood groups are the exception). <code>clinosim eval -d</code> on a <code>jp-100</code> build made with the packages passes the JP-CLINS laboratory axis for 366 of 366 laboratory Observations (and a <code>jp-1000</code> build for 6,926 of 6,926; counted at commit <code>f2f25f56a</code>). See <a href="../../eval/">Evaluation</a> and <a href="../../jp-clins/">JP-CLINS</a>.</p>
+<p>No raw data is cleaned: there is none. The FHIR export is derived from the CIF by the output module, and JP output follows JP Core profiles. The JP presets are built <strong>with the Japanese terminologies that <code>clinosim terminology fetch --country jp</code> installs</strong> (the JP-CLINS, JP Core, JP-eCheckup and jpfhir-terminology packages, the MHLW Japanese ICD-10 names and the medical procedure master), so a JP laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system, or the JP-CLINS uncoded code where no JLAC10 code applies, together with the JP-CLINS local code; it carries no LOINC code (blood groups are the exception). <code>clinosim eval -d</code> on a <code>jp-100</code> build made with the packages passes the JP-CLINS laboratory axis for 366 of 366 laboratory Observations (and a <code>jp-1000</code> build for 6,926 of 6,926; counted at commit <code>a347a8fd4</code>). See <a href="../../eval/">Evaluation</a> and <a href="../../jp-clins/">JP-CLINS</a>.</p>
 <h2 id="uses">Uses<a class="headerlink" href="#uses" title="Permanent link">&para;</a></h2>
 <p><strong>Intended uses.</strong></p>
 <ul>
@@ -4194,7 +4194,7 @@
 <ul>
 <li><strong>Care-seeking skew.</strong> The sampled population follows the national census; the emitted patients are those who seek care, so the cohort is older and sicker than the census by design (the locale files state the target as a hospital catchment).</li>
 <li><strong>One simulated hospital</strong> per preset (hospital scale <code>medium</code>), with its own staff roster and locations.</li>
-<li><strong>Small numbers.</strong> 26 to 27 inpatient stays and 4 to 5 deaths in the 1000-patient presets; no inpatient stay in <code>us-100</code> and 2 in <code>jp-100</code> (counts at commit <code>f2f25f56a</code>).</li>
+<li><strong>Small numbers.</strong> 26 to 27 inpatient stays and 4 to 5 deaths in the 1000-patient presets; no inpatient stay in <code>us-100</code> and 2 in <code>jp-100</code> (counts at commit <code>a347a8fd4</code>).</li>
 <li><strong>Diagnostic error is almost absent.</strong> The recorded diagnosis equals the generator's truth in all but one of the 3,874 records of the two 1000-patient builds (the exception is in <code>us-1000</code>).</li>
 <li><strong>Template text.</strong> Narratives are template-generated and consistent with the structured data by construction, so they are not a substitute for real clinical prose when training text models.</li>
 <li><strong>Open known issues.</strong> Known data-quality gaps are tracked as GitHub issues; the links are in <a href="../validation-and-limitations/#known-limitations">Validation and limitations</a>.</li>

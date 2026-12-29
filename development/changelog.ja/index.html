@@ -3795,8 +3795,17 @@ JP 表示テキスト方針変更、JP 保険番号 opt-in 挙動変更等) が�
 <li><strong>術前予防抗菌薬が単回投与になりました</strong> (#5268): 膝関節置換術・手首骨折手術のセファゾリンが、切開の 45 分前に 1 回だけになりました (以前は入院中毎朝繰り返し)。JP は手術前日入院が多いため影響が大きく、1 入院あたり 15〜32 回から 1 回になります。CIF 変化。</li>
 <li><strong>高カリウム血症では ST 合剤を退院処方に載せません</strong> (#5266): 入院中最後の K が 5.5 mmol/L 以上のとき、トリメトプリムを含む薬を退院処方と外来の処方更新から外します。CIF 変化。</li>
 <li><strong>常用アスピリンの用量が国別になりました</strong> (#5264): JP は 100mg のまま、US が 81mg になりました。JP の出力は変わりません。</li>
+<li><strong>JP-CLINS のパッケージが <code>jp-eCSCLINS.r4</code> 1.13.0 になりました</strong> (#5306): 日本向けのデータを作る前に <code>clinosim terminology fetch --country jp</code> をもう一度実行してください。生成されるデータは変わりません。</li>
+<li><strong>レコードの患者情報がその受診時点のものになりました</strong> (#5285, #5302): 同じ年の後の受診で加わった病名・常用薬は、それより前のレコードには載りません。期間中に生まれた子の年齢・身長・体重・BMI も受診時点の値です。CIF 変化。</li>
+<li><strong>小児に成人用量で出ていた薬をすべて見直しました</strong> (#5296, #5320): 5 種類は体重あたりの用量にし、9 種類は決めた年齢未満には処方しません (日本のベタヒスチンとエペリゾンは 15 歳未満)。CIF 変化。</li>
+<li><strong>期間中に発症した慢性腎臓病は G1〜G3a から始まります</strong> (#5321): これまでは透析患者を含む構成比から病期を引いていたため、腎機能がほぼ正常だった人が発症と同時に末期腎不全になることがありました。CIF 変化。</li>
+<li><strong>消化管出血の入院では、持参の抗凝固薬と NSAID を止めます</strong> (#5325): アピキサバン・リバーロキサバン・ダビガトラン・エドキサバン・ワルファリンは入院中、NSAID は入院中と退院処方で止めます。これまでは出血中の 13 日間セレコキシブが投与され、退院処方にも載っている患者がいました。CIF 変化。</li>
+<li><strong>収縮期血圧が 90 mmHg 未満のときは、血圧を下げる薬を投与しません</strong> (#5326): 降圧薬・β遮断薬・利尿薬・硝酸薬が対象で、来院当日、深夜の測定の直後、死亡前の数時間、入院にならない救急外来の受診も含みます。1,000 人のコホートで US 12 回・日本 11 回あった投与が 0 回になり、保留として記録されます (#5335 を含む)。CIF 変化。</li>
+<li><strong>慢性心不全の患者の BNP は、増悪していないときも NYHA 分類に応じた値になります</strong> (#5330): 分類 I〜IV の中央値は 83、235、459、1,119 pg/mL です。これまではほぼ毎回、正常範囲でした。CIF 変化。</li>
+<li><strong>BNP の結果が 0.0 pg/mL になりません</strong> (#5338): BNP の個人内のばらつき (約 40%) を対数スケールで引くようにしました。平均とばらつきの大きさは同じです。3,000 人のコホートで US 394 件中 2 件・日本 888 件中 4 件あった 0.0 が 0 件になりました。CIF 変化 (BNP の結果)。</li>
+<li><strong>ふだんの血圧を、小児は年齢の正常範囲に合わせ、脈圧が小さくなりすぎないようにしました</strong> (#5331): 正常上限を超える小児は 12〜20 % から約 5 % になり、「105/94」のような上下の差が極端に小さい値は出なくなります。CIF 変化。</li>
 <li><strong>JP の慢性疾患・通院・人名など、0.8.0 以降の CIF 変化は英語版 <a href="https://github.com/TomoOkuyama/clinosim/blob/master/CHANGELOG.md"><code>CHANGELOG.md</code></a> の "What changed in the data (CIF drift)" にまとめています。</strong></li>
-<li><strong>増分生成 (<code>--save-state</code> / <code>--resume</code>) と <code>clinosim load</code></strong> が JP でも使えます。再開は削除を出さず、1 か月の追加で書き出されるのはデータセットの約 1 割です (<a href="../../reference/incremental-generation.ja/">増分生成</a>)。</li>
+<li><strong>増分生成 (<code>--save-state</code> / <code>--resume</code>) と <code>clinosim load</code></strong> が JP でも使えます。再開は削除を出さず、1 か月の追加で書き出されるのはデータセットの約 1 割で、追加にかかる時間も短くなりました (<a href="../../reference/incremental-generation.ja/">増分生成</a>)。</li>
 </ul>
 <h2 id="080---2026-12-24-jp-load-bearing-追記">[0.8.0] - 2026-12-24 (JP load-bearing 追記)<a class="headerlink" href="#080---2026-12-24-jp-load-bearing-追記" title="Permanent link">&para;</a></h2>
 <ul>
