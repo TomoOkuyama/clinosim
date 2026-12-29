@@ -99,6 +99,7 @@ def _build_markov_body(body_dict: dict[str, Any]) -> tuple[MarkovSpec, dict[str,
         "states": body_dict.pop("states"),
         "initial_distribution": body_dict.pop("initial_distribution"),
         "initial_distribution_by_age": body_dict.pop("initial_distribution_by_age", []) or [],
+        "new_case_states": body_dict.pop("new_case_states", []) or [],
         "transitions": body_dict.pop("transitions", {}) or {},
     }
     return MarkovSpec(**body_payload), {"noise": None, "narrative": narrative, "source": source}

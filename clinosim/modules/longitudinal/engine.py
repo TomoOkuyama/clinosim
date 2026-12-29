@@ -241,6 +241,7 @@ def _apply_pattern(
     multiplier: float = 1.0,
     person: PersonRecord | None = None,
     country: str,
+    new_case: bool = False,
 ) -> None:
     """Dispatch to the pattern's `initial` (prev is None) or `step`
     (prev provided). Mutates ``snapshot`` in place. Event-pattern
@@ -249,6 +250,10 @@ def _apply_pattern(
     ``multiplier`` is passed into the Markov step as a per-icd rate
     scalar (AR1 ignores it in Phase 2; could compose later as drift
     multiplier if ever needed). Default 1.0 preserves pre-Phase 2 behavior.
+
+    ``new_case`` marks a staged disease that joined this very year, in the first
+    snapshot too; a stage missing in ``prev_snapshot`` is one as well. Its first
+    stage is limited to the ``new_case_states`` of the disease (Issue #5318).
     """
     handler = PATTERN_REGISTRY[spec.pattern]
     if spec.pattern == "ar1":
@@ -273,12 +278,12 @@ def _apply_pattern(
         age = _age_at_year(person, snapshot.year) if person is not None else None
         body = _country_stage_body(spec.body, country)
         if prev_snapshot is None:
-            stage_value = handler["initial"](rng, body, age=age)
+            stage_value = handler["initial"](rng, body, age=age, new_case=new_case)
         else:
             prev_stage = prev_snapshot.chronic_stages.get(icd)
             if prev_stage is None:
                 # mid-sim scope entry: fall through to initial draw
-                stage_value = handler["initial"](rng, body, age=age)
+                stage_value = handler["initial"](rng, body, age=age, new_case=True)
             else:
                 stage_value = handler["step"](prev_stage, rng, spec.body, multiplier=multiplier)
         snapshot.chronic_stages[icd] = stage_value
@@ -438,7 +443,7 @@ def initial_snapshot(
             assert isinstance(spec.body, MarkovSpec)
             if spec.body.icd_base in snap.chronic_stages:
                 continue
-            _apply_pattern(spec, snap, init_rng, prev_snapshot=None, person=person, country=country)
+            _apply_pattern(spec, snap, init_rng, prev_snapshot=None, person=person, country=country, new_case=True)
     person.longitudinal_history.append(snap)
     return snap
 
@@ -552,7 +557,7 @@ def seed_missing_stages(
     next year boundary advanced the person. The ladder starts at ``year``, the
     year the code is first on the list: the stage is drawn from the code's own
     ``initial_distribution`` (the one the engine draws a mid-run scope entry
-    from, by age when the YAML gives bands) with a generator seeded by
+    from, by age when the YAML gives bands, limited to its ``new_case_states``) with a generator seeded by
     ``seeding.longitudinal_stage_seed(person_id, code)``, so no shared stream
     moves, and written into the first snapshot of ``year`` or later (the latest
     one when none), where the next yearly step continues from it. A code that
@@ -593,7 +598,7 @@ def seed_missing_stages(
             continue
         rng = determinism.default_rng(longitudinal_stage_seed(person_id, icd))
         stage = PATTERN_REGISTRY["markov"]["initial"](
-            rng, _country_stage_body(spec.body, country), age=_age_at_year(view, snap.year)
+            rng, _country_stage_body(spec.body, country), age=_age_at_year(view, snap.year), new_case=True
         )
         snap.chronic_stages[icd] = stage
         written[icd] = stage

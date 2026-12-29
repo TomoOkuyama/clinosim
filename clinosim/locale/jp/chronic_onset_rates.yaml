@@ -17,8 +17,8 @@
 #
 # Why it differs from the shared rate (0.2 % a year at ages 18-59, derived from US screening
 # prevalence): applied to Japan it would add in one year more than half of the diagnosed prevalence
-# of ages 40-59 (0.34 %), and each new case is drawn from the starting stage mix, which is mostly
-# stage G5 here. The rate below is the rise of the diagnosed prevalence from ages 20-39 to 40-59
+# of ages 40-59 (0.34 %). A new case starts at stage G1 to G3a (new_case_states of the CKD stage
+# file). The rate below is the rise of the diagnosed prevalence from ages 20-39 to 40-59
 # spread over the years of age between them. From age 60 the shared rate is 0 as well.
 n18_onset:
   base_rate_by_age_band:

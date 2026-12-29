@@ -6,7 +6,7 @@
 # Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
 #   (the keys are explained in the "How to read these files" section of the directory README.md).
 # How to edit: Text edit only. Keep the states list in order from mildest to most severe; every key
-#   in initial_distribution and transitions must be one of the states, and initial_distribution
+#   in initial_distribution, new_case_states and transitions must be one of the states, and initial_distribution
 #   should add up to 1.0.
 # Units: All numbers are probabilities: initial_distribution = share of people starting in each
 #   stage; transitions = chance per person per year of moving to the stated stage (0.0 to 1.0).
@@ -66,6 +66,12 @@ initial_distribution_by_age:
   - age_lo: 40
     age_hi: 59
     distribution: {"CKD G1": 0.431, "CKD G2": 0.299, "CKD G3a": 0.184, "CKD G3b": 0.068, "CKD G4": 0.015, "CKD G5": 0.003}
+# A case that begins during the run starts in one of these stages, in the proportions of the mix above (or of
+# the country's own mix). KDIGO defines CKD by an eGFR below 60 or a marker of kidney damage for more than three
+# months, so a person without CKD the year before has an eGFR of 60 or more: the first stage is G1 or G2 (a marker
+# of damage) or G3a (an eGFR of 45 to 59), and G3b to G5 are reached by the yearly transitions. That G3a is the
+# most severe start is a modelling choice.
+new_case_states: ["CKD G1", "CKD G2", "CKD G3a"]
 transitions:
   "CKD G1": {"CKD G2": 0.015}
   "CKD G2": {"CKD G3a": 0.025}
