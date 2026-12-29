@@ -82,7 +82,7 @@ from clinosim.modules.drug_safety.hyperkalemia import (
     potassium_history,
     respond_to_hyperkalemia,
 )
-from clinosim.modules.drug_safety.vital_holds import apply_vital_holds
+from clinosim.modules.drug_safety.vital_holds import apply_vital_holds, doses_to_judge
 from clinosim.modules.metabolic.ketoacidosis_resolution import (
     ketoacidosis_resolution_rules,
     ketoacidosis_transition_time,
@@ -3221,7 +3221,8 @@ def _run_daily_loop(
         _record_bedside_observations(stay, run, day)
         # Issue #3233: the vital-sign hold parameters read the vital signs
         # recorded before each dose (today's are recorded after the MAR).
-        apply_vital_holds(mars_today, run.vitals, patient.baseline_vitals, run.orders)
+        due = doses_to_judge(run.mars, admission_time, day)
+        apply_vital_holds(due, run.vitals, patient.baseline_vitals, run.orders)
         if comp_list and day >= 1:
             _apply_complications(stay, run, day, comp_list)
         _escalate_airway_and_icu(stay, run, day)

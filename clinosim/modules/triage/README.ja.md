@@ -34,7 +34,8 @@ enricher は ED 来院時のバイタルセットを `record.vital_signs` に追
 (疾患 protocol が `ventricular_rate` を持つ場合 (心房細動 RVR、Issue #3274)
 は来院時の心室応答数も反映)、
 FHIR 出力が ED bridge Encounter に載せられるよう
-`data_source = ED_TRIAGE_DATA_SOURCE` (`"ed_triage"`) を付ける。この入院
+`data_source = ED_TRIAGE_DATA_SOURCE` (`"ed_triage"`) を付ける。病棟での最初の測定より前の投与は、この値で判定し直す
+(`drug_safety.vital_holds.apply_arrival_vital_holds`、Issue #5323)。この入院
 では ESI resource は初期 order set (`order_set == "admission_initial"`、
 ED の order) のみを数え、vitals 上限は来院時セットのみを読む。その他の
 encounter は no-op。
@@ -136,6 +137,7 @@ from clinosim.modules.triage.arrival_vitals import (
   `narrative.ed_triage_template.common_triage_levels` /
   `high_risk_orders`)。
 - `yaml`, `numpy`。
+- `clinosim.modules.drug_safety.vital_holds` — `apply_arrival_vital_holds`（関数内の遅延 import、Issue #5323）。
 - `clinosim.modules.staff` — 追加で `assign_ed_physician`（関数内の遅延 import）。
 - `clinosim.modules.physiology` — 追加で `PAIN_SCORE_SCALE`。
 

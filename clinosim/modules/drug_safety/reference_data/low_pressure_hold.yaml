@@ -1,0 +1,28 @@
+# What it is: The systolic blood pressure below which a hospital dose of a pressure-lowering medicine
+#   is not given.
+# Affects: Inpatient medication administration records: a scheduled dose of these medicines is
+#   charted as held ("SBP < 90") while the latest measured systolic pressure is below the limit.
+# Read by: clinosim/modules/drug_safety/vital_holds.py (LowPressureHoldRules, mar_vital_hold_reason).
+# How to edit: Text edit only. Class names must exist in the drug catalog (clinosim/codes/data/drugs.yaml).
+#   A limit for one drug alone is written in hold_conditions of
+#   clinosim/locale/shared/chronic_medications.yaml and is read first.
+# Units: systolic_below in mmHg.
+# Source: Read on openFDA on 2026-12-29. The US nitroglycerin label (set id
+#   041f127e-5166-4484-bc1a-0a373d1187ae, section 5) warns of severe hypotension in patients who are
+#   already hypotensive. The US metoprolol injection label (set id
+#   05946833-9d66-4832-a0d8-b91b1ff01b8b, section 4) names a systolic pressure below 100 mmHg as a
+#   contraindication. The single limit of 90 mmHg for all classes is a modelling choice: it is the
+#   limit hold_conditions already gives for amlodipine, candesartan, enalapril and furosemide.
+# Terms: SBP = systolic blood pressure, the higher of the two numbers of a blood pressure reading.
+#   held_classes = the drug groups that are held (the same groups as in vasoactive_hold.yaml).
+#   General medical words are in docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: low_pressure_hold
+  source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
+held_classes: [antihypertensive, beta_blocker, diuretic, nitrate]
+systolic_below: 90  # mmHg; a dose is held below this value and given at it

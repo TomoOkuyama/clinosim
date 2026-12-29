@@ -124,7 +124,7 @@ def _simulate_unknown_condition(
     # Post-PR-B (`vitals_pipeline`) + PR-C (`medication_pipeline`), both
     # helpers live in their own topic modules and unknown_condition no longer
     # needs `inpatient.py` at all — direct imports from the topic modules.
-    from clinosim.modules.drug_safety.vital_holds import apply_vital_holds
+    from clinosim.modules.drug_safety.vital_holds import apply_vital_holds, doses_to_judge
     from clinosim.modules.order.dose_placement import decide_dose_at_placement
     from clinosim.modules.order.mar import generate_mar
     from clinosim.modules.order.pediatric_dose import child_dosing
@@ -410,8 +410,9 @@ def _simulate_unknown_condition(
             child=child,
         )
         # Issue #3233: vital-sign holds read the vital signs recorded before each dose.
-        apply_vital_holds(mars_today, all_vitals, patient.baseline_vitals, all_orders)
         all_mars.extend(mars_today)
+        due = doses_to_judge(all_mars, admission_time, day)
+        apply_vital_holds(due, all_vitals, patient.baseline_vitals, all_orders)
 
     planned_discharge = admission_time + timedelta(days=target_los, hours=UNK_DISCHARGE_HOUR)
     # The stay is simulated whole whatever the end date is; the output view cuts it (``snapshot_view``).

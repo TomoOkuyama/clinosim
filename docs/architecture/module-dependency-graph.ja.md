@@ -96,7 +96,7 @@ flowchart TD
 | `resuscitation` | — | `code_status`, `order` |
 | `sdoh` | — | — |
 | `staff` | — | — |
-| `triage` | `observation`, `physiology` | `disease`, `encounter`, `staff` |
+| `triage` | `observation`, `physiology` | `disease`, `drug_safety`, `encounter`, `staff` |
 | `validator` | `clinical_course`, `observation` | `disease`, `encounter`, `pediatric` |
 <!-- END GENERATED: python -m tests.unit.module_edges --markdown -->
 

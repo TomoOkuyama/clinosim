@@ -401,8 +401,10 @@ def _record_ed_arrival_vitals(ctx: Any, record: Any, enc: Any, arrival: datetime
     after ``arrival`` from the state the patient was admitted in
     (``physiological_states[0]``; the nurse is also recorded as
     ``enc.triage_nurse_id``, Issue #3703), with its GCS when AVPU is recorded, and
-    the protocol's presenting ventricular rate (Issue #3274). No-op without a
-    recorded state."""
+    the protocol's presenting ventricular rate (Issue #3274). The doses given
+    before the first ward reading are then judged on it (Issue #5323). No-op
+    without a recorded state."""
+    from clinosim.modules.drug_safety.vital_holds import apply_arrival_vital_holds
     from clinosim.modules.observation.nursing import compute_gcs
     from clinosim.modules.staff.engine import assign_staff
     from clinosim.modules.triage._triage_thresholds import ED_VITALS_OFFSET_MIN
@@ -433,7 +435,16 @@ def _record_ed_arrival_vitals(ctx: Any, record: Any, enc: Any, arrival: datetime
     )
     if vitals.consciousness_level:
         vitals.gcs_score = compute_gcs(vitals.consciousness_level, perfusion_status=1.0, rng=rng)
-    get_or_create_container(record, "vital_signs", list).append(vitals)
+    recorded = get_or_create_container(record, "vital_signs", list)
+    recorded.append(vitals)
+    # Issue #5323: the first doses of the stay are judged on this reading.
+    apply_arrival_vital_holds(
+        _o(record, "medication_administrations", []) or [],
+        recorded,
+        vitals,
+        _o(_o(record, "patient", None), "baseline_vitals", None),
+        _o(record, "orders", []) or [],
+    )
 
 
 def triage_enricher(ctx: Any) -> None:
