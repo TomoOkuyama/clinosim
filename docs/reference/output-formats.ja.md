@@ -302,15 +302,24 @@ output/csv/
 ├── patients.csv
 ├── encounters.csv
 ├── diagnoses.csv
-├── lab_results.csv
-├── vital_signs.csv
 ├── orders.csv
+├── lab_results.csv
+├── microbiology.csv
+├── vital_signs.csv
 ├── medication_administrations.csv
+├── prescriptions.csv
 ├── procedures.csv
-└── ...
+├── intake_output.csv
+├── adl_assessments.csv
+├── nursing_risk.csv
+├── code_status.csv
+├── immunizations.csv
+├── family_history.csv
+├── rehab_sessions.csv
+└── care_level.csv
 ```
 
-どの表にも `patient_id` の直後 (`patient_id` が無い表では先頭) に `record_id` 列があります。行の元になった CIF レコードのキーで、`cif/structural/patients/` のファイル名です。
+どの表にも `patient_id` の直後 (`patient_id` が無い表では先頭) に `record_id` 列があります。行の元になった CIF レコードのキーで、`cif/structural/patients/` のファイル名です。各ファイルの 1 行目が列名です。列の一覧表は別にはありません。コホートに行が 1 つも無い表は書き出しません (リハビリの記録が無いときの `rehab_sessions.csv`、US コホートの `care_level.csv` など)。
 
 ### 再開した実行の出力
 

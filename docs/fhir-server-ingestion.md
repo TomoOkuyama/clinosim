@@ -2,8 +2,7 @@
 
 clinosim emits [HL7 FHIR R4 Bulk Data Access](https://hl7.org/fhir/uv/bulkdata/)
 NDJSON — one file per `resourceType`. That format is designed to be
-ingested by a FHIR server via the [`$import`](https://hl7.org/fhir/uv/bulkdata/OperationDefinition-import.html)
-operation. This page walks through loading `datasets/jp-100` into a
+ingested by a FHIR server through a bulk `$import` operation (the guide itself defines only the export; HAPI FHIR documents [its `$import`](https://hapifhir.io/hapi-fhir/docs/server_jpa/bulk_data_import.html)). This page walks through loading `datasets/jp-100` into a
 generic FHIR server (HAPI FHIR is used as the concrete example; other
 FHIR-R4-conformant servers work the same way).
 
@@ -301,9 +300,8 @@ curl -s "${BASE}/Patient?_count=1" \
 
 ## Option B — Other FHIR R4 servers
 
-Any server that supports the FHIR R4 Bulk Data Access
-[`$import`](https://hl7.org/fhir/uv/bulkdata/OperationDefinition-import.html)
-operation accepts the same NDJSON payload. Examples include:
+Any server that offers a bulk [`$import`](https://hapifhir.io/hapi-fhir/docs/server_jpa/bulk_data_import.html)
+operation for Bulk Data NDJSON accepts the same NDJSON payload. Examples include:
 
 - **HAPI FHIR** (the OSS reference, walked through above).
 - **Microsoft FHIR Server** (Azure API for FHIR).

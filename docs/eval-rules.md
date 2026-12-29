@@ -79,7 +79,7 @@ The pairing names its lab by LOINC, and the check finds that lab in a cohort by 
 | `t2dm_hba1c` | E11.9 (uncontrolled T2DM) | 4548-4 (HbA1c) | **≥ 6.5%** | [ADA diagnostic threshold](https://diabetesjournals.org/care/article/47/Supplement_1/S20/153954) |
 | `bacterial_pneumonia_wbc` | J13, J14, J15 | 6690-2 (WBC) | **> 12.0 × 10⁹/L** | SIRS / infection response |
 | `anemia_hgb` | D50–D53, D62–D64 | 718-7 (Hb) | **< 13.0 g/dL** (the higher, men's cutoff, because the check does not know the sex) | [WHO anemia cutoffs](https://www.who.int/publications/i/item/9789240088542) |
-| `chf_bnp` | I50.* | 30934-4 (BNP) | **> 100 pg/mL** | Framingham / [ACC-AHA HF guidelines](https://www.acc.org/latest-in-cardiology/ten-points-to-remember/2022/04/06/12/57/2022-aha-acc-hfsa-guideline-for-the-management-of-hf) |
+| `chf_bnp` | I50.* | 30934-4 (BNP) | **> 100 pg/mL** | Framingham / [2022 AHA/ACC/HFSA heart failure guideline](https://doi.org/10.1161/CIR.0000000000001063) |
 
 The pairings are loaded from
 [`clinosim/eval/reference_data/condition-lab-pairings.yaml`](https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/eval/reference_data/condition-lab-pairings.yaml)

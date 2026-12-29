@@ -295,15 +295,24 @@ output/csv/
 ├── patients.csv
 ├── encounters.csv
 ├── diagnoses.csv
-├── lab_results.csv
-├── vital_signs.csv
 ├── orders.csv
+├── lab_results.csv
+├── microbiology.csv
+├── vital_signs.csv
 ├── medication_administrations.csv
+├── prescriptions.csv
 ├── procedures.csv
-└── ...
+├── intake_output.csv
+├── adl_assessments.csv
+├── nursing_risk.csv
+├── code_status.csv
+├── immunizations.csv
+├── family_history.csv
+├── rehab_sessions.csv
+└── care_level.csv
 ```
 
-Every table has a `record_id` column right after `patient_id` (the first column in a table without `patient_id`): the key of the CIF record the row comes from, which is the file name under `cif/structural/patients/`.
+Every table has a `record_id` column right after `patient_id` (the first column in a table without `patient_id`): the key of the CIF record the row comes from, which is the file name under `cif/structural/patients/`. The first line of each file names its columns; there is no separate column reference. A table with no rows in the cohort is not written (for example `rehab_sessions.csv` without a rehabilitation session, `care_level.csv` in a US cohort).
 
 ### Output of a resumed run
 

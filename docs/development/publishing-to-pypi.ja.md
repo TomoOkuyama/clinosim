@@ -33,8 +33,8 @@ PyPI アップロードは Trusted Publishing を使います。GitHub OIDC で
 1. `clinosim/__init__.py::__version__` を bump (例: `0.2.0 → 0.3.0`)
 2. `CHANGELOG.md` の `## [Unreleased]` 内容を新しい
    `## [X.Y.Z] - YYYY-MM-DD` 見出しの下に移動
-3. `git commit -am "release: vX.Y.Z"` + master に push
-4. `git tag -a vX.Y.Z -m "clinosim vX.Y.Z"` +
+3. ブランチで commit し (`git commit --signoff -am "release: vX.Y.Z"`)、pull request を開いて CI が通ったら merge する。master は直接 push を受け付けない
+4. merge されたコミットで `git tag -a vX.Y.Z -m "clinosim vX.Y.Z"` +
    `git push origin vX.Y.Z`
 5. `release.yml` がタグ push で発火し以下を実行:
    - `tag == clinosim.__version__` を検証 (不一致は拒否)

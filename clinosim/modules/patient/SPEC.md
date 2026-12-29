@@ -78,7 +78,9 @@ The vitals are drawn from the stream `seeding.baseline_vitals_seed(master_seed, 
 | Respiratory rate | 16 | 2 |
 | SpO2 (%, 1 decimal) | 97.5, capped at 99 | 1.0 |
 
-A child's heart rate, SBP, DBP and respiratory rate are centred on the age-band median of `observation.pediatric_ranges` (age in months = `age * 12 + 6`) instead of the adult formula; the child's SpO2 mean is 99.0 with ceiling 100. `reference_age_months` records the age the child's heart and respiratory rate were set for, so later measurements follow the age at the visit.
+A child's heart rate, SBP, DBP and respiratory rate are centred on the age-band median of `observation.pediatric_ranges` (age in months = `age * 12 + 6`) instead of the adult formula; the child's SpO2 mean is 99.0 with ceiling 100. `reference_age_months` records the age the child's heart and respiratory rate were set for, so later measurements follow the age at the visit. The SD of a child's SBP and DBP draw is `(high - median) / 1.645` of the age band (`PEDIATRIC_BASELINE_PRESSURE_LIMIT_Z`; the upper limit is taken as the 95th centile, so about 1 child in 20 is above the range for the age) instead of the adult 10 and 7 (Issue #5328).
+
+The two pressures are drawn apart, so after the hypertension adjustment below the DBP is lowered, where it is above it, to `SBP - ceil(0.25 * SBP)`: the usual pulse pressure is at least a quarter of the SBP (`BASELINE_MIN_PULSE_PRESSURE_RATIO`, Issue #5332). It draws nothing.
 
 Condition adjustments (all draws are taken whether or not the condition applies elsewhere in the stream):
 

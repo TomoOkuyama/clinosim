@@ -435,10 +435,10 @@ Golden file update process (original plan):
 #### Test execution strategy
 
 ```
-make test-unit          # < 30s. Run on every commit.
-make test-integration   # < 5 min. Run on every PR.
-make test-e2e           # < 30 min. Run on merge to main.
-make test-all           # Everything.
+make test-unit          # tests/unit, one process (`pytest tests/unit -n 4` takes about 5 minutes). CI runs it on every pull request.
+make test-integration   # tests/integration: longer. CI runs it on every pull request, in four shards.
+make test-e2e           # tests/e2e: golden file comparison.
+make test-all           # Everything under tests/.
 ```
 
 ---

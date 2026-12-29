@@ -513,10 +513,10 @@ Golden ファイルの更新手順 (当初の計画):
 #### テスト実行戦略
 
 ```
-make test-unit          # < 30 秒。各コミットで実行。
-make test-integration   # < 5 分。各 PR で実行。
-make test-e2e           # < 30 分。main へのマージで実行。
-make test-all           # 全て。
+make test-unit          # tests/unit を 1 プロセスで実行 (`pytest tests/unit -n 4` なら約 5 分)。CI は pull request ごとに実行。
+make test-integration   # tests/integration: より長い。CI は pull request ごとに 4 分割で実行。
+make test-e2e           # tests/e2e: golden ファイルとの比較。
+make test-all           # tests/ 以下の全て。
 ```
 
 ---
