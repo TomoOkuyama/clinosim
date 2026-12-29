@@ -12,7 +12,7 @@
 
 ## 見通し
 
-- 次のリリースは v0.8.0 の次の版です。範囲は open の issue と、CHANGELOG の [`[Unreleased]`](https://github.com/TomoOkuyama/clinosim/blob/master/CHANGELOG.md) の節です。リリース時期はメンテナが決めるもので、ここでは約束しません。
+- 次のリリースは v0.9.0 の次の版です。範囲は open の issue と、CHANGELOG の [`[Unreleased]`](https://github.com/TomoOkuyama/clinosim/blob/master/CHANGELOG.md) の節です。リリース時期はメンテナが決めるもので、ここでは約束しません。
 - [#4753](https://github.com/TomoOkuyama/clinosim/issues/4753) (クローズ済み) で、Python にあった臨床の値の最初のまとまりを、出典付きの検証済み YAML に移しました。臨床の方がデータとして編集できます。いまもコードにあり、編集ではなく issue が必要なものは、[編集と確認](clinical/editing-and-checking.ja.md#コードにあるものと変更の依頼方法) の一覧にあります。
 - 外部の貢献者による臨床内容の訂正は、いつでも歓迎します。[臨床の方へ](clinical/README.ja.md) を参照してください。
 

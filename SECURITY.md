@@ -8,8 +8,8 @@ version**. Anything older should upgrade first.
 
 | Version | Supported |
 |---------|-----------|
-| 0.8.x (latest) | ✅ |
-| < 0.8   | ❌ |
+| 0.9.x (latest) | ✅ |
+| < 0.9   | ❌ |
 
 ## Reporting a vulnerability
 

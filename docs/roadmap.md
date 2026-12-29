@@ -12,7 +12,7 @@ The authoritative roadmap for **clinosim** is the issue tracker on GitHub. This 
 
 ## Outlook
 
-- The next release follows v0.8.0; its scope is the open issues and the [`[Unreleased]`](https://github.com/TomoOkuyama/clinosim/blob/master/CHANGELOG.md) section of the CHANGELOG. Release timing is decided by the maintainer and is not promised here.
+- The next release follows v0.9.0; its scope is the open issues and the [`[Unreleased]`](https://github.com/TomoOkuyama/clinosim/blob/master/CHANGELOG.md) section of the CHANGELOG. Release timing is decided by the maintainer and is not promised here.
 - [#4753](https://github.com/TomoOkuyama/clinosim/issues/4753) (closed) moved a first set of clinical values from Python into validated YAML with sources, so that clinicians can edit them as data. The list in [editing and checking](clinical/editing-and-checking.md#what-lives-in-code-and-how-to-request-a-change) shows what still lives in code and needs an issue instead of an edit.
 - Clinical corrections from outside contributors are welcome at any time: see [for clinicians](clinical/README.md).
 

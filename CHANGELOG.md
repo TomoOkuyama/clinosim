@@ -39,6 +39,8 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-30
+
 ### Highlights
 
 - **Incremental generation (META #5132).** `clinosim simulate --save-state HOME` saves the engine state of a run, and `--resume HOME --end DATE` continues it and writes only what changed (new and changed resources, a list of deleted ones). The first output with its deltas applied equals one run over the whole period, only the patients the new days affect are recomputed, and only their records whose output can have changed are written (#5157, #5159, #5165, #5179, #5188, #5198, #5210, #5298, #5303, #5304, #5315). On a laptop, one more day takes 5 s after six years of 300 US patients, and one more year 40 s; that year takes about 23 s of one long run.
@@ -96,7 +98,8 @@ Counted with `scripts/dataset_figures.py`; the presets are rebuilt and re-counte
 
 - In a Japanese run of many years the number of patients on maintenance dialysis may fall slowly: 5 to 5 and 6 to 4 over five years in two cohorts of 3,000 people, against about 8 in the registry figure (#5318).
 - Open: #4936 (a terminology owner's permission) and #4924 (the same for another source).
-- Low-severity points of the release review, each plausible in a single record (#5329): every admission starts nil by mouth whatever the diagnosis; a child's take-home antibiotic states the unrounded weight-based dose; the stated stage of chronic kidney disease can change inside a year when the eGFR disagrees with the yearly stage.
+- Low-severity points of the release review, each plausible in a single record (#5329): every admission starts nil by mouth whatever the diagnosis (#5345); a child's take-home antibiotic states the unrounded weight-based dose (#5344); the stated stage of chronic kidney disease can change inside a year when the eGFR disagrees with the yearly stage (#5347); a thiazide and an angiotensin receptor blocker continue at a low sodium and a high potassium (#5346); only the hospital among the organizations has an address and a telephone number (#5348).
+- The CSV tables have no column reference yet; the first line of each file names its columns (#5343).
 - Japanese cohorts have slightly more chronic kidney disease and slightly less anxiety than the published bands; US chronic obstructive pulmonary disease admissions have a higher share of an intensive-care stay in the previous year than the published 2.1 to 2.3 % (#4714 did not change it).
 
 ### CIF drift (why this release is numbered as a MINOR)
