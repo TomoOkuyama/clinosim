@@ -60,7 +60,8 @@ This section is written for people who use the generated data. The entries furth
 - Medication. Archetype-started intravenous antibiotics end when the patient has improved, a COPD exacerbation steps down to an oral antibiotic in hospital, a discharge no longer restarts a held drug beside one it must not be combined with or before the kidneys have recovered, orders stay inside their stay, and Japanese warfarin patients have their INR around the middle of their own Japanese range.
 - Vaccination. Dates, lots and the number of doses differ; the hidden label of a vaccination visit is `vaccination_visit` and of a health checkup `health_checkup`, not `known_disease`; a record lists only the doses known by its own date; a synthesised vaccination visit is its own record; empty vaccination visits are gone. US infant pneumococcal doses from 2023-06-27 are PCV20.
 - The patient in a record. A record holds the patient as they were at its own visit: a condition, home medication or drug-safety entry that a later visit of the same year adds is no longer in the records before it, and the age, height, weight and BMI of a child born during the run are those of the visit.
-- Children. Morphine, hydroxyzine, naproxen, nitrofurantoin and lorazepam are dosed by weight, and six more drugs are not given below the age their label covers.
+- Children. Morphine, hydroxyzine, naproxen, nitrofurantoin and lorazepam are dosed by weight, and nine more drugs are not given below an age.
+- Chronic kidney disease that begins during the run starts mild, so a patient with near-normal kidney function no longer reaches kidney failure within weeks. The number of Japanese dialysis patients no longer grows year by year in a long run.
 - Newborns. A child born during the simulation has a `POP-NNNNNN` id and MRN like every other patient, with the mother in `mother_patient_id` (before: `<mother>-BABY`).
 - Visits. New burn dressing checks and cessation follow-ups; the knee injection visit is coded M17, and in Japan is held at the Japanese rate and gives sodium hyaluronate; Japanese health checkups happen once per person and fiscal year on a clinic day between May and December; an elective admission no longer repeats the tests of its pre-operative visit.
 - History. A stroke after a stroke is recorded as a recurrence; a record's longitudinal history ends at the year of its visit; a condition a stay adds is on later records of the same year; 15 % of US ketoacidosis admissions have three earlier ones.
@@ -80,9 +81,9 @@ This section is written for people who use the generated data. The entries furth
 - What the presets depend on is unchanged: US presets need nothing downloaded first; JP presets need `clinosim terminology fetch --country jp` once. Releases attach no dataset files or code catalogs: build your own with `clinosim dataset build <preset>`.
 - Japanese data is now generated and validated with the JP-CLINS package `jp-eCSCLINS.r4` 1.13.0, the one the owner's validation guide names. Run `clinosim terminology fetch --country jp` once after upgrading. The generated data does not change (#5306).
 
-### Preset figures (commit `c81468a73`)
+### Preset figures (commit `216bb8083`)
 
-Counted with `scripts/dataset_figures.py`; the presets are rebuilt and re-counted at the release commit. `us-100`: 50 patients, 84 records, no inpatient stay, eval 87.8 (PASS). `us-1000`: 670 patients, 1,773 records, 26 stays (mean 7.4 days), 4 deaths, eval 93.5 (WARN). `jp-100`: 38 patients, 127 records, 2 stays, eval 96.9 (PASS, was 93.8). `jp-1000`: 529 patients, 2,101 records, 27 stays (24 finished, mean 10.4 days), 5 deaths, eval 96.9 (FAIL, was 93.8). The JP-CLINS laboratory axis passes for every laboratory Observation of both JP presets (366 of 366, 6,926 of 6,926) and the strict gate exits 0. The WARN and the FAIL are one patient each in the condition-lab check: a chronic kidney disease that begins during the run starts at too severe a stage (#5318).
+Counted with `scripts/dataset_figures.py`; the presets are rebuilt and re-counted at the release commit. `us-100`: 50 patients, 84 records, no inpatient stay, eval 87.8 (PASS). `us-1000`: 670 patients, 1,773 records, 26 stays (mean 7.4 days), 4 deaths, eval 95.5 (PASS). `jp-100`: 38 patients, 127 records, 2 stays, eval 96.9 (PASS, was 93.8). `jp-1000`: 529 patients, 2,101 records, 27 stays (24 finished, mean 10.4 days), 5 deaths, eval 100.0 (PASS, was 93.8). The JP-CLINS laboratory axis passes for every laboratory Observation of both JP presets (366 of 366, 6,926 of 6,926) and the strict gate exits 0.
 
 ### Cohort checks
 
@@ -92,7 +93,7 @@ Counted with `scripts/dataset_figures.py`; the presets are rebuilt and re-counte
 
 ### Known issues
 
-- A chronic kidney disease that begins during the run takes its first stage from the mix of long-standing patients, so a person with near-normal kidney function can start at stage G4 or G5 (3 of 8 new Japanese cases among 3,000 people over two years started at G5); 0.8.0 does the same (#5318). The creatinine bound of the matching `clinosim eval` check is too strict for older women (#5319).
+- In a Japanese run of many years the number of patients on maintenance dialysis may fall slowly: 5 to 5 and 6 to 4 over five years in two cohorts of 3,000 people, against about 8 in the registry figure (#5318).
 - Open: #4936 (a terminology owner's permission) and #4924 (the same for another source).
 - Japanese cohorts have slightly more chronic kidney disease and slightly less anxiety than the published bands; US chronic obstructive pulmonary disease admissions have a higher share of an intensive-care stay in the previous year than the published 2.1 to 2.3 % (#4714 did not change it).
 
@@ -126,7 +127,8 @@ Simulation (CIF drift unless stated):
 - A child is no longer given the adult dose of an anti-infective. Every anti-infective a protocol can write now carries a weight-based dose, a neonatal dose or an age below which it is withheld; levofloxacin, moxifloxacin and rifaximin are withheld below 18 years and a withheld drug is replaced by one a child can take, so a six-year-old is no longer discharged on levofloxacin 750 mg (#5265).
 - The discharge antibiotic follows the culture: when the susceptibilities reported during the stay do not support the protocol's oral drug, the prescription takes an oral drug they do support or stays intravenous, and a Staphylococcus aureus bacteraemia leaves on 14 days of intravenous therapy counted from the last positive blood culture. In a US cohort of 600 the stays with a positive blood culture that left on a supported antibiotic went from 1 of 6 to 6 of 6 (#5267).
 - A stay no longer steps down to an oral antibiotic that its own culture reports as resistant; CIF drift (#5294).
-- Eleven drugs that reached a child at the adult dose are dosed by weight or not given at that age; CIF drift (#5296).
+- Every drug that reached a child at the adult dose has a rule from a source: five are dosed by weight, nine are not given below an age, and ipratropium keeps its nebuliser dose, which is also a child's dose; CIF drift (#5296, #5320).
+- A chronic kidney disease that begins during the run starts at stage G1 to G3a. Its stage was drawn from the mix of long-standing patients, so 17 of 29 such Japanese patients started at G4 or G5; CIF drift (#5321).
 - A record holds the patient as they were at its own visit; what a later visit of the same year adds no longer appears in it (#5285), and a child born during the run has the age, height, weight and BMI of the visit in the CIF and in `patients.csv` (#5302); CIF drift.
 - Surgical prophylaxis is given once, timed on the incision, instead of being repeated every morning of the stay (#5268).
 - Co-trimoxazole is left off the discharge prescription and the outpatient renewal while the last potassium of the stay is at or above 5.5 mmol/L, because trimethoprim raises potassium (#5266).
@@ -164,7 +166,7 @@ Tools:
 
 - `--seed` accepts 0 to 4294967295 in every command and in dataset manifests; other values give a usage error (#5139).
 - `simulate` refuses an output directory inside the state or work directories of a dataset home, and the guide says what to run for LLM narratives after a resume (#5215).
-- `clinosim eval` finds the condition-lab and warfarin results of a Japanese cohort by their JLAC10 coding and judges the INR by the Japanese range, so the clinical axis of a Japanese cohort is scored again (#5137, #5142).
+- `clinosim eval` finds the condition-lab and warfarin results of a Japanese cohort by their JLAC10 coding and judges the INR by the Japanese range, so the clinical axis of a Japanese cohort is scored again (#5137, #5142). It judges the CKD and creatinine pairing by the eGFR for the patient's age and sex (#5321).
 - `clinosim audit run` judges the HAI and antibiotic gates by events and reports "not evaluated" below 5 events; accepted Japanese-record notation is no longer reported (#5212).
 - `scripts/verify_medical_stats.py`: `--multi` judges every band over several seeds (#5151); population rates are per simulated resident (#5217); mortality is judged from the deaths of all residents against the life table at the cohort's ages (#5154, #5246); US trauma counts emergency-department stays (#5152); the Japanese median-age, CKD and myocardial infarction rows have derived or registry bands (#5153, #5155, #5225); contraindicated pairs count only overlapping requests of two different drugs (#5138, #5236).
 
