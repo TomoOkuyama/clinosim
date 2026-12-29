@@ -274,6 +274,20 @@ withheld_below_age_months:
   tamsulosin: 216
   dextromethorphan: 144
   albuterol: 24
+  # Issue #5295, read on 2026-12-29:
+  # - phenazopyridine (for the pain of a urinary infection): the over-the-counter label gives the adult dose to
+  #   "adults and children 12 years and over" and says "children under 12 years: consult a doctor" (openFDA).
+  # - betahistine (for dizziness, Japan): "小児等を対象とした臨床試験は実施していない" (no clinical trial was done
+  #   in children), section 9.7 of the package insert of Merislon tablets.
+  # - eperisone (muscle relaxant, Japan): the same sentence, section 9.7 of the package insert of Myonal.
+  #   Neither insert names an age. 15 years (180 months) is a choice of this simulator: below it a patient
+  #   counts as a child in Japanese paediatric care.
+  # Ipratropium (inhaled bronchodilator) is deliberately in neither table and keeps its written 0.5 mg: the
+  # MSD Manual table "Pharmacologic Treatment of Asthma Exacerbations" gives a child "0.25-0.5 mg every 20
+  # minutes for 3 doses" by nebuliser and an adult 0.5 mg.
+  phenazopyridine: 144
+  betahistine: 180
+  eperisone: 180
   moxifloxacin: 216
   rifaximin: 216
   cyclobenzaprine: 180

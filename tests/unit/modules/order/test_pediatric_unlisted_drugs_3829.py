@@ -95,11 +95,22 @@ def test_loperamide_is_0_1_mg_per_kg_from_two_years() -> None:
         ("Buscopan 20mg IV", 7 * 12, False),
         ("Buscopan 20mg IV", 17 * 12, False),
         ("Buscopan 20mg IV", 18 * 12, True),
+        ("Phenazopyridine 200mg", 11 * 12, False),  # Issue #5295
+        ("Phenazopyridine 200mg", 12 * 12, True),
+        ("Betahistine 6mg", 14 * 12, False),
+        ("Betahistine 6mg", 15 * 12, True),
+        ("Eperisone 50mg", 14 * 12, False),
+        ("Eperisone 50mg", 15 * 12, True),
+        ("Ipratropium bromide 0.5mg nebulized", 6 * 12, True),  # the written dose is a child dose
     ],
 )
 def test_drugs_without_a_pediatric_dose_are_withheld_below_their_age(name: str, age_months: int, given: bool) -> None:
     out = pediatric_order_name(name, age_months, 30.0, country="US")
     assert (out == name) is given and (out is not None) is given
+
+
+# Drugs whose written adult dose is also the dose of a child, with the source beside the table (Issue #5295).
+_WRITTEN_DOSE_FITS_A_CHILD = {"ipratropium"}
 
 
 def _unhandled_child_drugs() -> set[str]:
@@ -108,6 +119,7 @@ def _unhandled_child_drugs() -> set[str]:
     pediatric table neither doses nor withholds."""
     table = _table()
     handled = set(table["drugs"]) | set(table["neonatal_drugs"]) | set(table.get("withheld_below_age_months") or {})
+    handled |= _WRITTEN_DOSE_FITS_A_CHILD
     for overrides in (table.get("country_overrides") or {}).values():
         handled |= set(overrides)
     gaps: set[str] = set()
@@ -131,12 +143,6 @@ def _unhandled_child_drugs() -> set[str]:
 # to withheld_below_age_months) and remove it here.
 _KNOWN_GAPS = frozenset(
     {
-        # Issue #5272 left these four: the two Japanese drugs need their package insert read, and
-        # ipratropium and phenazopyridine need a decision the label does not settle (#5295).
-        "betahistine",
-        "eperisone",
-        "ipratropium",
-        "phenazopyridine",
         "foreign body removal with 25g needle",
     }
 )
