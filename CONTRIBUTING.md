@@ -7,7 +7,8 @@ this document keeps the process light while still protecting the two hard
 properties the project relies on:
 
 - **Determinism** — for a given `(seed, config, country, start, end,
-  population)` tuple, output is byte-identical within a MINOR release line.
+  population)` tuple, the same clinosim version gives the same data on any
+  machine ([what "the same data" means](docs/reference/using-the-data.md#determinism-what-the-same-data-means)).
   Never introduce `random.random()` or globally-shared RNG state; draw
   from the generator already in scope, created with
   `clinosim.determinism.default_rng`, and add no new named seed function.
@@ -38,7 +39,7 @@ If you're going to work on the code, please also read:
   [`docs/architecture/design-principles.md`](docs/architecture/design-principles.md) and
   [`docs/architecture/architecture-notes.md`](docs/architecture/architecture-notes.md).
 - [`AGENTS.md`](AGENTS.md) — repo-wide conventions and invariants
-  (canonical AI-agent instructions per the [AGENTS.md convention](https://agentmd.dev);
+  (canonical AI-agent instructions per the [AGENTS.md convention](https://agents.md);
   `CLAUDE.md` is a thin pointer to this file).
 - [`.github/TEMPLATE_MODULE_README.md`](.github/TEMPLATE_MODULE_README.md)
   — boilerplate for a new module directory.
