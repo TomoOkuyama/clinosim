@@ -1,0 +1,30 @@
+# What it is: The BNP (a blood test that rises when the heart is under strain) that a person with
+#   chronic heart failure has when the condition is stable, by NYHA class.
+# Affects: The BNP results of patients with a heart failure problem, in every kind of visit. A patient
+#   without heart failure is not affected.
+# Read by: clinosim/modules/physiology/chronic_bnp.py (chronic_bnp_level), passed to the BNP
+#   derivation (_add_cardiac_labs in clinosim/modules/physiology/engine.py) by
+#   clinosim/modules/observation/true_labs.py.
+# How to edit: Text edit only. Keys are the exact stage names of a heart failure problem
+#   ("NYHA I" to "NYHA IV"). The acute rise of an exacerbation is added on top of this value.
+# Units: pg/mL.
+# Source: Wieczorek SJ et al., Am Heart J 2002;144:834-839 (abstract read on 2026-12-29): the median
+#   BNP was 83.1, 235, 459 and 1,119 pg/mL in NYHA classes I to IV (interquartile ranges 49.4-137,
+#   137-391, 200-871 and 728 to above 1,300) and 9.29 pg/mL in people without heart failure. Using the
+#   class median for every patient of the class is a modelling choice: the spread between patients
+#   comes only from the variation of the measurement.
+# Terms: NYHA class = a four-step scale of how much heart failure limits activity (I = no limit,
+#   IV = symptoms at rest). General medical words are in docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: chronic_heart_failure_bnp
+  source: clinosim
+  sources:
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
+stage_bnp_pg_ml:
+  "NYHA I": 83.1
+  "NYHA II": 235
+  "NYHA III": 459
+  "NYHA IV": 1119

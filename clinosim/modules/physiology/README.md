@@ -277,6 +277,7 @@ clinosim/modules/physiology/
   statin_response.py                 statin / ezetimibe LDL reduction (Issues #2917, #2947)
   egfr.py                            estimated_gfr — eGFR from serum creatinine, age, sex (and height for children) by the country's equation (Issue #3019)
   ckd_anemia.py                      ckd_anemia_rules: the anemia lift of a CKD stage and the hemoglobin target of a person on maintenance dialysis (Issues #4670, #4674)
+  chronic_bnp.py                     chronic_bnp_level: the stable BNP of a person with chronic heart failure, by NYHA class (Issue #5327)
   chemo_myelosuppression.py          marrow-suppression factors of a chemotherapy cycle day from a per-course patient sensitivity (Issue #4687)
   neutrophil_count.py                neutrophil_fraction: the neutrophil share of the white-cell count, for the absolute neutrophil count (Issue #4688)
   reference_data/
@@ -284,6 +285,7 @@ clinosim/modules/physiology/
     state_variable_ranges.yaml       per-state-variable min / max ranges
     statin_ldl_response.yaml         LDL reduction by statin intensity + add-on (StatinLdlResponse)
     ckd_anemia.yaml                  anemia lift by CKD stage and by maintenance dialysis (ckd_anemia.py)
+    chronic_heart_failure_bnp.yaml   stable BNP by NYHA class (chronic_bnp.py)
     chemo_myelosuppression.yaml      depth of marrow suppression by cycle day and the distribution of patient sensitivity (chemo_myelosuppression.py)
     neutrophil_fraction.yaml         baseline neutrophil share of the white-cell count and its rise with inflammation (neutrophil_count.py)
   SPEC.md                            what the engine does: state variables, couplings, derivations, reader tables

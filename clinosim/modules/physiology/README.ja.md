@@ -266,6 +266,7 @@ clinosim/modules/physiology/
   statin_response.py                 statin / ezetimibe による LDL 低下 (Issue #2917, #2947)
   egfr.py                            estimated_gfr — 血清クレアチニン・年齢・性別 (小児は身長も) から国別の式で eGFR を求める (Issue #3019)
   ckd_anemia.py                      ckd_anemia_rules: CKD stage ごとの貧血の持ち上げ幅と、維持透析中の人のヘモグロビン目標 (Issue #4670, #4674)
+  chronic_bnp.py                     chronic_bnp_level: 慢性心不全の人の安定時の BNP (NYHA 分類別) (Issue #5327)
   chemo_myelosuppression.py          化学療法サイクル日の骨髄抑制係数 (コースごとの患者感受性から) (Issue #4687)
   neutrophil_count.py                neutrophil_fraction: 白血球数に占める好中球の割合 (絶対好中球数用) (Issue #4688)
   reference_data/
@@ -273,6 +274,7 @@ clinosim/modules/physiology/
     state_variable_ranges.yaml       state 変数ごとの min / max range
     statin_ldl_response.yaml         statin 強度別 + 追加薬の LDL 低下率 (StatinLdlResponse)
     ckd_anemia.yaml                  CKD stage 別・維持透析の貧血の持ち上げ幅 (ckd_anemia.py)
+    chronic_heart_failure_bnp.yaml   NYHA 分類別の安定時の BNP (chronic_bnp.py)
     chemo_myelosuppression.yaml      サイクル日ごとの骨髄抑制の深さと患者感受性の分布 (chemo_myelosuppression.py)
     neutrophil_fraction.yaml         白血球数に占める好中球割合の基準値と炎症による上昇 (neutrophil_count.py)
   SPEC.md                            このエンジンの動作 (state 変数、coupling、導出式、reader 表)

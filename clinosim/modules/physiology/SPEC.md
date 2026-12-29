@@ -267,7 +267,7 @@ The disease then adds its effect: `apply_disease_onset(state, severity, initial_
 | eGFR | the country's equation on the creatinine (`egfr.py`, applied in `observation.true_labs`); the engine's own value is the placeholder `120 * renal` |
 | K (mmol/L) | `4.0 + (1 - renal) * 2.2 + max(0, -ph) * 0.8 + potassium_status * 2.5`, 2.5-8.0 |
 | Na (mmol/L) | `140 + 14 * sodium_status - 3 * (1 - renal)`, 120-160 |
-| BNP (pg/mL) | `15 * exp(2 * (1 - cardiac) + 5 * max(0, volume) * (1 - cardiac))` |
+| BNP (pg/mL) | `15 * exp(2 * (1 - cardiac) + 5 * max(0, volume) * (1 - cardiac))`; for a person with chronic heart failure, the NYHA class level of `chronic_heart_failure_bnp.yaml` plus the rise of this formula above 15 (`chronic_bnp.py`, passed in by `observation.true_labs`) |
 | AST, ALT (U/L), T-Bil (mg/dL) | `25 / 20 / 0.8` + `hep_injury` x `500 / 400 / 15`, with `hep_injury = max(0, 0.7 - hepatic) / 0.7` |
 | Hb (g/dL) | `base * (1 - 0.7 * anemia)`, base 15 (male) / 13 (female), floor 3; Hct = 3 x Hb |
 | Lactate (mmol/L) | `1.0 + 12 * lactate_perfusion_deficit` |

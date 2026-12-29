@@ -18,6 +18,7 @@
 | `state_variable_ranges.yaml` | 各状態変数の許容範囲。 |
 | `chronic_glycemic_thresholds.yaml` | HbA1c・空腹時血糖・酸塩基の数値。 |
 | `ckd_anemia.yaml` | 腎臓病の病期と透析によるヘモグロビン。 |
+| `chronic_heart_failure_bnp.yaml` | 慢性心不全の安定時の BNP (NYHA 分類別)。 |
 | `discharge_carry.yaml` | 急性疾患のどれだけが次の受診に持ち越されるか。 |
 | `chemo_myelosuppression.yaml` | 化学療法中の血球数の低下。 |
 | `neutrophil_fraction.yaml` | 白血球中の好中球の割合。 |

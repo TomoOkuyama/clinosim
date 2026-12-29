@@ -18,6 +18,7 @@ The physiology module keeps a small set of numbers per patient that describe the
 | `state_variable_ranges.yaml` | Allowed range of every state variable. |
 | `chronic_glycemic_thresholds.yaml` | HbA1c, fasting glucose and acid-base numbers. |
 | `ckd_anemia.yaml` | Haemoglobin by kidney-disease stage and dialysis. |
+| `chronic_heart_failure_bnp.yaml` | Stable BNP of chronic heart failure by NYHA class. |
 | `discharge_carry.yaml` | How much of an acute illness is carried into the next visit. |
 | `chemo_myelosuppression.yaml` | Blood-count fall during chemotherapy. |
 | `neutrophil_fraction.yaml` | Share of neutrophils among white cells. |
