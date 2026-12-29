@@ -6,6 +6,7 @@ Three sources: biological variation (CVi), pre-analytical, analytical (CVa).
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
@@ -81,6 +82,9 @@ SERIAL_BIOLOGICAL_CV: dict[str, float] = dict(_LAB_CONSTANTS["serial_biological_
 
 ANALYTICAL_CV: dict[str, float] = dict(_LAB_CONSTANTS["analytical_cv"])
 
+# Analytes whose variation is drawn on the log scale (Issue #5337).
+LOG_SCALE_VARIATION: frozenset[str] = frozenset(_LAB_CONSTANTS["log_scale_variation"])
+
 PRECISION: dict[str, int] = dict(_LAB_CONSTANTS["precision"])
 
 LAB_UNITS: dict[str, str] = dict(_LAB_CONSTANTS["units"])
@@ -131,6 +135,10 @@ def apply_realistic_variability(
     ``serial_biological_cv`` uses it instead of the unselected-subject CV, since
     the course of the stay already comes from the physiological state (Issue
     #3870). Both normal draws are taken either way, so the stream is unchanged.
+
+    An analyte of ``log_scale_variation`` turns the same two draws into one
+    log-normal factor of the same mean and CV, so a result with a wide variation
+    stays above zero (Issue #5337).
     """
     if true_value <= 0:
         return 0.0
@@ -143,6 +151,12 @@ def apply_realistic_variability(
     bio_noise = rng.normal(0, true_value * cvi)
     analytical_noise = rng.normal(0, true_value * cva)
 
+    if lab_name in LOG_SCALE_VARIATION:
+        cv = math.hypot(cvi, cva)
+        if cv > 0:
+            log_sd = math.sqrt(math.log1p(cv * cv))
+            standard = (bio_noise + analytical_noise) / (true_value * cv)
+            return clamp_to_physiologic_limits(lab_name, true_value * math.exp(log_sd * standard - log_sd * log_sd / 2))
     observed = true_value + bio_noise + analytical_noise
     return clamp_to_physiologic_limits(lab_name, observed)
 

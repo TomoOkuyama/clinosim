@@ -43,6 +43,7 @@
 - 定性検査 (`Urinalysis`、`Urine_culture`、`Rapid_Strep`、`Tetanus_status`、`Urine_drug_screen`) は、`_variability_defaults.py` の固定分布からカテゴリ文字列を返す (例: `Rapid_Strep` は 85 % が `Negative`、15 % が `Positive`)。
 - 数値検査で真の値が 0 以下なら 0 を返す。そうでなければ `apply_realistic_variability` が独立な 2 つの正規乱数 `Normal(0, true * CVi)` (生物学的、日間変動) と `Normal(0, true * CVa)` (分析的、機器の精度) を足し、合計を項目の生理的限界 (`clamp_to_physiologic_limits`、`lab_constants.yaml` の `physiologic_limits`。負の値にはならない) に clamp し、`round_to_precision` が項目の小数桁数 (`precision`、既定 1) に丸める。
 - `CVi` は項目の `biological_cv`、`CVa` は `analytical_cv`。エントリの無い項目は 0.05 (`DEFAULT_BIOLOGICAL_CV`) と 0.03 (`DEFAULT_ANALYTICAL_CV`) を使う。`serial=True` (入院 1 回の中での繰り返し採血) では、`serial_biological_cv` を持つ項目はそちらを使う。現在は CRP だけが持ち (0.11。選ばれていない被験者の 0.423 に対して)、入院中の経過は生理学的状態から既に来ているためである。どちらの場合も 2 つの正規乱数を引くので、乱数列は `serial` に依存しない。
+- `log_scale_variation` に名前のある項目 (現在は BNP) は、同じ 2 つの乱数を対数スケールの 1 つの係数に変える。`CV = sqrt(CVi² + CVa²)`、`s = sqrt(ln(1 + CV²))`、`z = (bio_noise + analytical_noise) / (true × CV)` として `observed = true × exp(s × z − s² / 2)`。結果の平均は `true`、ばらつきは `CV` のままで、0 を下回らない。そのままのノイズでは BNP のばらつき 0.40 で 0.0 pg/mL の結果が出ていた (Issue #5337)。
 
 係数の例 (割合。値は YAML による):
 

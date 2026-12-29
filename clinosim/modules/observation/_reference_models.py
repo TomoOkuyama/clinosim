@@ -69,6 +69,7 @@ class LabConstants(BaseModel):
 
     biological_cv: dict[_Name, _NonNegFloat] = Field(min_length=1)
     serial_biological_cv: dict[_Name, _NonNegFloat] = Field(default_factory=dict)
+    log_scale_variation: list[_Name] = Field(default_factory=list)
     analytical_cv: dict[_Name, _NonNegFloat] = Field(min_length=1)
     precision: dict[_Name, _NonNegInt] = Field(min_length=1)
     units: dict[_Name, StrictStr] = Field(min_length=1)
@@ -99,6 +100,9 @@ class LabConstants(BaseModel):
             no_unit = sorted(set(getattr(self, section)) - set(self.units))
             if no_unit:
                 raise ValueError(f"{section}: analytes without a unit in `units`: {no_unit}")
+        no_cv = sorted(set(self.log_scale_variation) - set(self.biological_cv))
+        if no_cv:
+            raise ValueError(f"log_scale_variation: analytes without a `biological_cv`: {no_cv}")
         return self
 
 

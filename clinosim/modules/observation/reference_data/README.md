@@ -8,7 +8,7 @@ All files are edited as text only (loading and re-dumping YAML loses the comment
 
 | File | What it holds |
 |---|---|
-| `lab_constants.yaml` | Per-test constants in sections: `biological_cv`, `serial_biological_cv`, `analytical_cv` (variation as a fraction), `precision` (decimals), `units` (UCUM), `physiologic_limits` ([low, high] clamp), `baseline_normals`, `panic_thresholds` ([low, high] critical cut-offs, `null` = none). |
+| `lab_constants.yaml` | Per-test constants in sections: `biological_cv`, `serial_biological_cv`, `analytical_cv` (variation as a fraction), `log_scale_variation` (tests whose variation is drawn on the log scale), `precision` (decimals), `units` (UCUM), `physiologic_limits` ([low, high] clamp), `baseline_normals`, `panic_thresholds` ([low, high] critical cut-offs, `null` = none). |
 | `lab_panels.yaml` | Panel definitions: code, display names, components, minimum components. |
 | `lab_aliases.yaml` | Alternative order names -> canonical test name. |
 | `order_routing.yaml` | Protocol lab-list items that are not a single lab test (vital signs, history, imaging, groups). |
