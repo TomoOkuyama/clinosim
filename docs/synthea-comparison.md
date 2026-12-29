@@ -24,7 +24,7 @@ per-patient Bundle output into the per-`ResourceType` NDJSON layout
 | Native FHIR R4 output | Bulk Data Access NDJSON, one file per ResourceType | FHIR R4 JSON per patient |
 | JP Core profile compliance | Every resource type that has a JP Core profile carries it in JP output | Not a design goal |
 | Multi-locale (US + JP) | Both first-class; JP names, addresses, insurance, JLAC10, MHLW YJ | US-first; internationalization via community modules |
-| Determinism guarantee | Byte-identical output within a MINOR release for the same seed | Deterministic per-run seed |
+| Determinism guarantee | The same version with the same options (seed included) gives byte-identical output | Deterministic per-run seed |
 | Extension model | YAML-driven (edit a file, no code) | Java module (`.json` state machines + code) |
 | Runtime | Python 3.11+ | Java 11+ |
 | License | MIT | Apache 2.0 |

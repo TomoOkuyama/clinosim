@@ -7,7 +7,8 @@
 プロジェクトが依拠する 2 つの hard property を保護します:
 
 - **決定論** — `(seed, config, country, start, end, population)`
-  タプル固定で、同一 MINOR release 系列内は出力 byte-identical。
+  タプルが同じなら、同じ clinosim バージョンはどのマシンでも同じデータを出す
+  ([「同じデータ」とは何か](docs/reference/using-the-data.ja.md#決定性-同じデータとは何か))。
   `random.random()` や global 共有 RNG state を絶対に導入しない。
   乱数はスコープにある生成器 (`clinosim.determinism.default_rng` で作ったもの)
   から引き、名前付きシード関数は新たに足さない。決定論とは、同じオプションなら
@@ -36,7 +37,7 @@
   [`docs/architecture/architecture-notes.md`](docs/architecture/architecture-notes.ja.md) の要約表にある。
   日本語版: [`DESIGN.ja.md`](DESIGN.ja.md)。
 - [`AGENTS.md`](AGENTS.md) — repo 全体の規約と invariant
-  ([AGENTS.md convention](https://agentmd.dev) 準拠の
+  ([AGENTS.md convention](https://agents.md) 準拠の
   canonical AI-agent instruction; `CLAUDE.md` は本 file への
   thin pointer)。
 - [`.github/TEMPLATE_MODULE_README.md`](.github/TEMPLATE_MODULE_README.md)
