@@ -30,7 +30,7 @@ us-1000/
 
 ## 構成
 
-コミット `216bb8083` で `clinosim dataset build us-1000` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
+コミット `a347a8fd4` で `clinosim dataset build us-1000` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
 
 | | |
 |---|---:|
@@ -41,9 +41,9 @@ us-1000/
 | `clinosim eval -d` の総合スコア | 95.5 (PASS) |
 | 死亡 (全体 / 院内) | 4 / 1 |
 | FHIR `Patient` / `Encounter` / `Condition` | 670 / 1,797 / 1,889 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 40,301 / 3,487 / 4,985 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 40,251 / 3,486 / 4,983 |
 | narrative 文書 | 2,806 |
-| 展開後の FHIR ファイル | 219 MB |
+| 展開後の FHIR ファイル | 218 MB |
 
 **narrative。** テンプレート narrative のみ (英語) で、LLM が書いた文章は含みません。`cif/narratives/current_version.txt` は `template` で、narrative の `manifest.json` は `"generator": "template"` です。
 
