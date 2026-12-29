@@ -81,13 +81,14 @@ This section is written for people who use the generated data. The entries furth
 - What the presets depend on is unchanged: US presets need nothing downloaded first; JP presets need `clinosim terminology fetch --country jp` once. Releases attach no dataset files or code catalogs: build your own with `clinosim dataset build <preset>`.
 - Japanese data is now generated and validated with the JP-CLINS package `jp-eCSCLINS.r4` 1.13.0, the one the owner's validation guide names. Run `clinosim terminology fetch --country jp` once after upgrading. The generated data does not change (#5306).
 
-### Preset figures (commit `216bb8083`)
+### Preset figures (commit `a347a8fd4`)
 
 Counted with `scripts/dataset_figures.py`; the presets are rebuilt and re-counted at the release commit. `us-100`: 50 patients, 84 records, no inpatient stay, eval 87.8 (PASS). `us-1000`: 670 patients, 1,773 records, 26 stays (mean 7.4 days), 4 deaths, eval 95.5 (PASS). `jp-100`: 38 patients, 127 records, 2 stays, eval 96.9 (PASS, was 93.8). `jp-1000`: 529 patients, 2,101 records, 27 stays (24 finished, mean 10.4 days), 5 deaths, eval 100.0 (PASS, was 93.8). The JP-CLINS laboratory axis passes for every laboratory Observation of both JP presets (366 of 366, 6,926 of 6,926) and the strict gate exits 0.
 
 ### Cohort checks
 
-- Five seeds of 3,000 people over two years, both countries: `scripts/verify_medical_stats.py --multi` puts the median inside the band in 25 of 25 US rows and 23 of 24 JP rows (Japanese anxiety prevalence sits just below its band).
+- Three seeds of 3,000 people over two years, both countries: `scripts/verify_medical_stats.py --multi` puts the median inside the band in 25 of 25 US rows and 24 of 24 JP rows, and no row is wider over the seeds than its band. In the same six cohorts no dose of an antihypertensive, beta blocker, diuretic or nitrate is given at a latest systolic pressure below 90 mmHg.
+- A per-patient reading of stratified samples of both countries found the six clinical defects fixed above (#5325, #5326, #5330, #5331, #5335, #5338); the remaining low-severity points are collected in #5329.
 - Nightly jobs, the US Core and JP compliance gates, the JP and US FHIR validations and the HAPI FHIR load all pass on the release commit.
 - Two runs with the same options are byte-identical apart from the metadata files that carry the run time.
 
@@ -95,6 +96,7 @@ Counted with `scripts/dataset_figures.py`; the presets are rebuilt and re-counte
 
 - In a Japanese run of many years the number of patients on maintenance dialysis may fall slowly: 5 to 5 and 6 to 4 over five years in two cohorts of 3,000 people, against about 8 in the registry figure (#5318).
 - Open: #4936 (a terminology owner's permission) and #4924 (the same for another source).
+- Low-severity points of the release review, each plausible in a single record (#5329): every admission starts nil by mouth whatever the diagnosis; a child's take-home antibiotic states the unrounded weight-based dose; the stated stage of chronic kidney disease can change inside a year when the eGFR disagrees with the yearly stage.
 - Japanese cohorts have slightly more chronic kidney disease and slightly less anxiety than the published bands; US chronic obstructive pulmonary disease admissions have a higher share of an intensive-care stay in the previous year than the published 2.1 to 2.3 % (#4714 did not change it).
 
 ### CIF drift (why this release is numbered as a MINOR)
@@ -129,6 +131,11 @@ Simulation (CIF drift unless stated):
 - A stay no longer steps down to an oral antibiotic that its own culture reports as resistant; CIF drift (#5294).
 - Every drug that reached a child at the adult dose has a rule from a source: five are dosed by weight, nine are not given below an age, and ipratropium keeps its nebuliser dose, which is also a child's dose; CIF drift (#5296, #5320).
 - A chronic kidney disease that begins during the run starts at stage G1 to G3a. Its stage was drawn from the mix of long-standing patients, so 17 of 29 such Japanese patients started at G4 or G5; CIF drift (#5321).
+- During a gastrointestinal bleed the patient's own anticoagulant and anti-inflammatory painkiller are held: apixaban, rivaroxaban, dabigatran, edoxaban and warfarin for the stay, and NSAIDs for the stay and on the discharge prescription. A Japanese patient was given celecoxib on 13 days of a bleed and discharged on it (#5325).
+- A dose of a blood-pressure-lowering drug (antihypertensive, beta blocker, diuretic or nitrate) is held when the latest systolic pressure is below 90 mmHg, also on the day of arrival, after the midnight round, in the final hours before a death and in an emergency department visit. 12 US and 11 Japanese doses in cohorts of 1,000 were given at such a pressure; now none is, and 76 and 61 are charted as held (#5326, #5335).
+- The BNP of a patient with chronic heart failure stays at the level of the NYHA class (median 83, 235, 459 and 1,119 pg/mL for classes I to IV) outside an exacerbation and returns to it afterwards; it was in the normal range at almost every measurement (#5330).
+- A BNP result is no longer reported as 0.0 pg/mL: the within-person variation of BNP (about 40%) is drawn on the log scale, with the same average and spread. 2 of 394 US and 4 of 888 Japanese results in cohorts of 3,000 were 0.0; now none is (#5338). CIF drift: BNP results.
+- A usual blood pressure is drawn within the normal range for a child's age (12 to 20 % of the children were above the upper limit, now about 5 %) and keeps a pulse pressure of at least a quarter of the systolic value (3.8 % of the adults had one below 25 mmHg, for example 105/94) (#5331).
 - A record holds the patient as they were at its own visit; what a later visit of the same year adds no longer appears in it (#5285), and a child born during the run has the age, height, weight and BMI of the visit in the CIF and in `patients.csv` (#5302); CIF drift.
 - Surgical prophylaxis is given once, timed on the incision, instead of being repeated every morning of the stay (#5268).
 - Co-trimoxazole is left off the discharge prescription and the outpatient renewal while the last potassium of the stay is at or above 5.5 mmol/L, because trimethoprim raises potassium (#5266).

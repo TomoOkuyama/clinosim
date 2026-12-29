@@ -26,7 +26,7 @@ Read first: the shared [datasheet](../../docs/reference/datasheet.md), [Using th
 Japan-specific features:
 
 - **JP Core FHIR profiles** declared on the resource types that have a JP Core profile (Patient / Condition / Encounter / Observation / MedicationRequest / DiagnosticReport / Procedure / Practitioner / ...).
-- **JLAC10** laboratory codes. The preset is built with the JP-CLINS packages: a laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system (or the JP-CLINS uncoded code where no JLAC10 code applies) and the JP-CLINS local code; it carries no LOINC code (blood groups are the exception). `clinosim eval -d` on a build with the packages passes the JP-CLINS laboratory axis for every laboratory Observation (6,926 of 6,926 in `jp-1000` at commit `216bb8083`). See [Terminology editions in the datasheet](../../docs/reference/datasheet.md#terminology-editions).
+- **JLAC10** laboratory codes. The preset is built with the JP-CLINS packages: a laboratory Observation carries the 17-digit JLAC10 code of the JP-CLINS CoreLabo code system (or the JP-CLINS uncoded code where no JLAC10 code applies) and the JP-CLINS local code; it carries no LOINC code (blood groups are the exception). `clinosim eval -d` on a build with the packages passes the JP-CLINS laboratory axis for every laboratory Observation (6,926 of 6,926 in `jp-1000` at commit `a347a8fd4`). See [Terminology editions in the datasheet](../../docs/reference/datasheet.md#terminology-editions).
 - **YJ** drug codes with the product names of the MHLW drug price list (bundled unmodified). Most vaccines are not on the list and carry their name as text only.
 - Japanese names and addresses, with kanji (IDE) and kana (SYL) name variants in `family + given` order.
 - 保険者番号 / 被保険者番号 in FHIR `Coverage` (`--jp-insurance`, on by default for JP).
@@ -57,7 +57,7 @@ jp-1000/
 
 ## Composition
 
-As built by `clinosim dataset build jp-1000` at commit `216bb8083`. The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build jp-1000` at commit `a347a8fd4`. The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
