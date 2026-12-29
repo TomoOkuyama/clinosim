@@ -40,6 +40,7 @@ __all__ = [
     "BASELINE_SBP_AGE_SCALE",
     "BASELINE_SBP_BASE",
     "BASELINE_SBP_SAMPLE_SD",
+    "PEDIATRIC_BASELINE_PRESSURE_LIMIT_Z",
     "BASELINE_SPO2_CEILING",
     "BASELINE_SPO2_MEAN",
     "BASELINE_SPO2_SD",
@@ -348,6 +349,15 @@ sample uses a gentler slope than SBP)."""
 
 BASELINE_DBP_SAMPLE_SD: int = 7
 """Standard deviation (mmHg) of the baseline DBP draw."""
+
+PEDIATRIC_BASELINE_PRESSURE_LIMIT_Z: float = 1.645
+"""Standard deviations between the median and the upper limit of a child's
+normal blood pressure for the age (Issue #5328).
+
+1.645 is the 95th centile of a normal distribution: the standard deviation of a
+child's baseline systolic and diastolic draw is (upper limit - median) / 1.645,
+so about 1 child in 20 is above the normal range. A modelling choice: the range
+table (``pediatric_reference_ranges.yaml``, PALS 2020) states no centile."""
 
 PEDIATRIC_BASELINE_MID_YEAR_MONTHS: int = 6
 """Months added to ``age * 12`` to place a child within their year of age
