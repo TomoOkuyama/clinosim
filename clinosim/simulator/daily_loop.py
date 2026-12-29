@@ -3231,6 +3231,10 @@ def _run_daily_loop(
         if _dies_today(stay, run, day, expected_mortality_multiplier):
             run.death_occurred = True
             _record_terminal_course(stay, run, day)
+            # Issue #5334: the final hours' pressures are rewritten after the day's doses were judged.
+            apply_vital_holds(
+                doses_to_judge(run.mars, admission_time, day), run.vitals, patient.baseline_vitals, run.orders
+            )
             _hold_oral_intake(stay, run, day)
             # Issue #3332: the terminal hypotension is treated like any other.
             day_start = hospital_day_start(stay.admission_time, day)

@@ -18,6 +18,7 @@ from clinosim.locale.i18n import t
 from clinosim.locale.loader import order_test_display, treatment_intent_display
 from clinosim.modules._shared import normalize_probabilities
 from clinosim.modules.disease.severity import sample_severity_category
+from clinosim.modules.drug_safety.vital_holds import apply_vital_holds
 from clinosim.modules.encounter.engine import create_inpatient_encounter
 from clinosim.modules.encounter.protocol import (
     DOSE_IN_NAME,
@@ -810,6 +811,8 @@ def _simulate_ed_visit(
                 if encounter.discharge_datetime is not None:
                     given = min(given, encounter.discharge_datetime)
                 ed_mars.extend(administrations_for(o, [given], ed_nurse_id))
+    # Issue #5334: a dose of the visit is judged on the vital signs recorded before it.
+    apply_vital_holds(ed_mars, vitals, patient.baseline_vitals, orders)
     attach_orders(orders, encounter)
     # An ED visit is not an admission: it has no admit source (Issue #2878;
     # a via-ED admission's inpatient encounter carries ``emd``).
