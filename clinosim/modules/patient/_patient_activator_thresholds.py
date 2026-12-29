@@ -34,6 +34,7 @@ __all__ = [
     "BASELINE_HR_BASE_FEMALE",
     "BASELINE_HR_BASE_MALE",
     "BASELINE_HR_SAMPLE_SD",
+    "BASELINE_MIN_PULSE_PRESSURE_RATIO",
     "BASELINE_RR_MEAN",
     "BASELINE_RR_SD",
     "BASELINE_SBP_AGE_REFERENCE",
@@ -349,6 +350,15 @@ sample uses a gentler slope than SBP)."""
 
 BASELINE_DBP_SAMPLE_SD: int = 7
 """Standard deviation (mmHg) of the baseline DBP draw."""
+
+BASELINE_MIN_PULSE_PRESSURE_RATIO: float = 0.25
+"""Smallest pulse pressure (systolic minus diastolic) of a baseline blood
+pressure, as a share of the systolic pressure (Issue #5332).
+
+The two pressures are drawn independently, which gave 3.8 % of the adults a
+usual pulse pressure below 25 mmHg (105/94 at the extreme). The diastolic
+baseline is lowered to systolic x (1 - 0.25) when it is above it. A modelling
+choice of this simulator."""
 
 PEDIATRIC_BASELINE_PRESSURE_LIMIT_Z: float = 1.645
 """Standard deviations between the median and the upper limit of a child's
