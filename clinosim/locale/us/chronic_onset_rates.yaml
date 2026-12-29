@@ -18,8 +18,8 @@
 #
 # Why it differs from the shared rate (0.2 % a year at ages 18-59, derived from the rise of the
 # NHANES screening prevalence from 6.3 % to 10.4 %): applied to the diagnosed prevalence it would add
-# in one year about a tenth of all diagnosed CKD of ages 18-59 (2 % at most), and each new case is
-# drawn from the starting stage mix. The rate below is the rise of the diagnosed prevalence from ages
+# in one year about a tenth of all diagnosed CKD of ages 18-59 (2 % at most). A new case
+# starts at stage G1 to G3a (new_case_states of the CKD stage file). The rate below is the rise of the diagnosed prevalence from ages
 # 18-39 to 40-59 spread over the years of age between them. From age 60 the shared rate is 0 as well.
 n18_onset:
   base_rate_by_age_band:

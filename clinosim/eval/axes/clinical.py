@@ -16,6 +16,7 @@ from clinosim.eval.axes.locale import _detect_country_from_cohort
 from clinosim.eval.engine import EvalCheck, Outcome, Severity
 from clinosim.locale.icd10_form import mhlw_icd10_code
 from clinosim.locale.loader import load_code_mapping
+from clinosim.modules.physiology.egfr import estimated_gfr
 from clinosim.reference_data import load_reference_yaml
 from clinosim.timeutil import parse_iso_date
 
@@ -129,6 +130,7 @@ class _CondLabPairing:
     direction: str  # "high" (expect above low), "low" (expect below high), "band" (expect between)
     rationale: str
     stage_in: tuple[str, ...] = ()  # when set, Condition.stage[].summary.text must be one of these
+    judge_by: str = "value"  # "value" = the lab value; "egfr" = the eGFR of the creatinine value (Issue #5319)
 
 
 # Window (± days) around Condition.onsetDateTime in which the lab is
@@ -163,6 +165,7 @@ def _condition_lab_pairings_from_yaml() -> tuple[_CondLabPairing, ...]:
                 direction=str(row.get("direction") or ""),
                 rationale=str(row.get("rationale") or ""),
                 stage_in=tuple(str(s) for s in (row.get("stage_in") or [])),
+                judge_by=str(row.get("judge_by") or "value"),
             )
         )
     return tuple(out)
@@ -544,11 +547,34 @@ def _condition_matches_pairing(cond: dict, pairing: _CondLabPairing) -> bool:
     return bool(stages & set(pairing.stage_in))
 
 
+def _patient_sexes(cohort: Cohort, country: str) -> dict[str, str]:
+    """Patient.id → administrative gender."""
+    rows = cohort.ndjson(country, "Patient", skip_malformed=True)
+    return {str(r["id"]): str(r.get("gender") or "") for r in rows if r.get("id")}
+
+
+def _as_egfr(
+    readings: list[tuple[date | None, float]], birth: date | None, sex: str, country: str
+) -> list[tuple[date | None, float]]:
+    """Creatinine readings (mg/dL) as eGFR with the country's equation. A reading without the date, the birth
+    date or the sex the equation needs, or of a child, whose equation needs the height, is left out."""
+    if birth is None or not sex:
+        return []
+    out: list[tuple[date | None, float]] = []
+    for day, value in readings:
+        egfr = estimated_gfr(value, age_in_years(birth, day), sex, None, country) if day is not None else None
+        if egfr is not None:
+            out.append((day, egfr))
+    return out
+
+
 def _check_condition_lab_coherence(cohort: Cohort, country: str) -> EvalCheck:
     # Pre-index Observations by (patient_id, loinc_code) for the LOINCs
     # any pairing cares about — one pass, then O(1) lookups downstream.
     interesting_loincs = {p.loinc for p in _CONDITION_LAB_PAIRINGS}
-    analyte_index = _analyte_index(_detect_country_from_cohort(cohort, country), frozenset(interesting_loincs))
+    detected = _detect_country_from_cohort(cohort, country)
+    analyte_index = _analyte_index(detected, frozenset(interesting_loincs))
+    births, sexes = _patient_birth_dates(cohort, country), _patient_sexes(cohort, country)
     obs_by_patient_loinc: dict[tuple[str, str], list[tuple[date | None, float]]] = {}
     recognized_labs = 0
     for row in cohort.ndjson(country, "Observation", skip_malformed=True):
@@ -581,6 +607,8 @@ def _check_condition_lab_coherence(cohort: Cohort, country: str) -> EvalCheck:
             onset = parse_iso_date(cond.get("onsetDateTime", ""))
             obs_list = obs_by_patient_loinc.get((pid, pairing.loinc), [])
             related = _within_window(obs_list, onset, _LAB_WINDOW_DAYS)
+            if pairing.judge_by == "egfr":
+                related = _as_egfr(related, births.get(pid), sexes.get(pid, ""), detected or "US")
             if not related:
                 continue  # no eligible lab — skip (not a violation)
             eligible += 1

@@ -29,7 +29,7 @@
 
 `pattern: ar1` (HbA1c、LDL、収縮期血圧、BMI などの連続値): 翌年の値 = `phi` x (今年の値と `mean_reversion_target` の差) + 標準偏差 `sigma` のランダムな変化。`clamp` は上下限、`initial` は開始値 (対数正規分布。`mu` と `sigma` は自然対数スケール)。AR(1) は 1 次の自己回帰 (前年だけが効く) の意味。
 
-`pattern: markov` (疾患ステージ): `states` は軽い順のステージ一覧、`initial_distribution` は各ステージで開始する人の割合 (合計 1.0)、`transitions` は各ステージから次のステージへ 1 年で進む確率。`{}` は終末ステージ。`initial_distribution_by_age` は年齢帯ごとに開始時の割合を上書きする。`icd_base` は対応する ICD-10 コード。
+`pattern: markov` (疾患ステージ): `states` は軽い順のステージ一覧、`initial_distribution` は各ステージで開始する人の割合 (合計 1.0)、`new_case_states` (任意) は期間中に発症した場合に始まりうるステージ、`transitions` は各ステージから次のステージへ 1 年で進む確率。`{}` は終末ステージ。`initial_distribution_by_age` は年齢帯ごとに開始時の割合を上書きする。`icd_base` は対応する ICD-10 コード。
 
 `pattern: event` (新規診断や薬剤追加など 1 回だけ起こる事象): `event_name` は事象名、`emits_icd` は追加される診断、`emits_meds` / `removes_meds` は処方リストへ追加 / 削除する薬剤、`base_annual_rate` は年間確率、`base_rate_by_age_band` は年齢別の確率 (`age_lo` から `age_hi`、`rate`)、`rate_modifiers` は他の属性が `when` 条件を満たすとき確率を `factor` 倍する (`operator` は `>` または `<=`。0.0 で発火を止める)、`one_shot: true` は 1 人 1 回のみ、`fire_marker` は発火時に残す印、`latent_effect` は事象後に追跡値を `delta` だけ動かす (その値自身の単位)。
 
