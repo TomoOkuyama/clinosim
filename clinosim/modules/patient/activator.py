@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import math
 from datetime import date, timedelta
 from functools import lru_cache
 from typing import TYPE_CHECKING, Any
@@ -37,6 +38,7 @@ from clinosim.modules.patient._patient_activator_thresholds import (
     BASELINE_HR_BASE_FEMALE,
     BASELINE_HR_BASE_MALE,
     BASELINE_HR_SAMPLE_SD,
+    BASELINE_MIN_PULSE_PRESSURE_RATIO,
     BASELINE_RR_MEAN,
     BASELINE_RR_SD,
     BASELINE_SBP_AGE_REFERENCE,
@@ -599,6 +601,12 @@ def _pediatric_pressure_sd(vital: str, age_months: int, adult: float) -> float:
     return adult if band is None else (band.high - band.median) / PEDIATRIC_BASELINE_PRESSURE_LIMIT_Z
 
 
+def _highest_diastolic(systolic: int) -> int:
+    """The highest baseline diastolic pressure beside ``systolic`` (Issue #5332): the pulse
+    pressure is at least ``BASELINE_MIN_PULSE_PRESSURE_RATIO`` of the systolic pressure."""
+    return systolic - math.ceil(systolic * BASELINE_MIN_PULSE_PRESSURE_RATIO)
+
+
 def _baseline_spo2_mean_and_ceiling(age_months: int) -> tuple[float, float]:
     """Mean and ceiling of the baseline SpO2 draw: a child's (below the pediatric cut-off,
     Issue #2987) or the adult one."""
@@ -868,6 +876,9 @@ def activate_patient(
         if sbp_latent is None:  # Issue #4550: the latent already holds the hypertension
             vitals.systolic_bp += int(round(I10_SBP_BASE_LIFT + _i10_sev * I10_SBP_SEVERITY_SCALE))
         vitals.diastolic_bp += int(round(I10_DBP_BASE_LIFT + _i10_sev * I10_DBP_SEVERITY_SCALE))
+    # Issue #5332: the two pressures are drawn apart, so the diastolic one is kept a
+    # set share of the systolic one below it (no draw).
+    vitals.diastolic_bp = min(vitals.diastolic_bp, _highest_diastolic(vitals.systolic_bp))
     if "I48" in person.chronic_conditions:
         # irregularly irregular
         vitals.heart_rate += int(vitals_rng.integers(I48_HR_LIFT_MIN, I48_HR_LIFT_MAX_EXCLUSIVE))
