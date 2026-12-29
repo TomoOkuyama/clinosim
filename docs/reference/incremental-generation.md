@@ -124,17 +124,17 @@ On the day an insurance plan year ends, the status of the coverage changes and n
 
 ## What a resume costs
 
-A resume simulates only the new days and writes only the records above. It still restores the saved state and passes over all records of every affected patient, so its cost grows with the length of the saved run, though much more slowly than that of a full run.
+A resume simulates only the new days and writes only the records above. It reads the persons and records it works with and passes over all records of every affected patient, so its cost grows with the length of the saved run, though much more slowly than that of a full run.
 
-Measured on 2026-12-28 on a laptop (one run of each, and a repeated run differed by up to 5 s, so read the shape rather than the exact figures). US, 300 patients, `--seed 7`, `--format fhir-r4`, every base ending on 2024-12-31:
+Measured on 2026-12-29 on a laptop (one run of each, and a repeated run can differ by some seconds, so read the shape rather than the exact figures). US, 300 patients, `--seed 7`, `--format fhir-r4`, every base ending on 2024-12-31:
 
-- a base of two years takes 43 s; resuming it by one day takes 4 s, by one year 41 s
-- a base of three years takes 72 s; resuming it by one day takes 5 s, by one year 39 s
-- a base of six years takes 161 s; resuming it by one day takes 11 s, by one year 55 s
+- a base of two years takes 38 s; resuming it by 1 January takes 6 s, by one more day 4 s, and by the whole year 36 s
+- a base of three years takes 61 s; the same resumes take 7 s, 4 s and 35 s
+- a base of six years takes 139 s; the same resumes take 10 s, 5 s and 40 s
 
-That day is 1 January, when every adult's history gets the year's entry and the insurance plan year rolls over, so nearly every patient is recomputed. Of the 8,582 records of the six-year base, 4 are written, and the insurance of 264 others.
+On 1 January every adult's history gets the year's entry and the insurance plan year rolls over, so nearly every patient is recomputed. Of the 7,834 records of those patients in the six-year base, 4 are written, and the insurance of 264 others. On the day after, few patients are affected and the length of the base hardly matters; about 4 s of any resume is start-up.
 
-One run of all seven years takes 189 s, so the seventh year costs about 28 s there and 55 s as a resume. About 11 s of the difference is the pass over the older records, which is the part that grows with the base; most of the rest goes to the older records the new year changes (a prescription that a new one closes, for example), the comparison with the ledger and the restored state.
+Without a saved state, one run of six years takes 123 s and one of seven years 146 s, so the seventh year costs about 23 s there and 40 s as a resume. The difference is the pass over the older records, which is the part that grows with the base, the older records the new year changes (a prescription that a new one closes, for example), the comparison with the ledger and the start-up.
 
 ## How the state is replaced
 
