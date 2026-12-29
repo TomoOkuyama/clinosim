@@ -41,12 +41,12 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.
 
 ### Highlights
 
-- **Incremental generation (META #5132).** `clinosim simulate --save-state HOME` saves the engine state of a run, and `--resume HOME --end DATE` continues it and writes only what changed (new and changed resources, a list of deleted ones). The first output with its deltas applied equals one run over the whole period, and only the patients the new days affect are recomputed (#5157, #5159, #5165, #5179, #5188, #5198, #5210).
+- **Incremental generation (META #5132).** `clinosim simulate --save-state HOME` saves the engine state of a run, and `--resume HOME --end DATE` continues it and writes only what changed (new and changed resources, a list of deleted ones). The first output with its deltas applied equals one run over the whole period, only the patients the new days affect are recomputed, and only their records whose output can have changed are written (#5157, #5159, #5165, #5179, #5188, #5198, #5210, #5298, #5303, #5304, #5315). On a laptop, one more day takes 5 s after six years of 300 US patients, and one more year 40 s; that year takes about 23 s of one long run.
 - **Loading into a FHIR server.** The new `clinosim load` sends a generated cohort to any FHIR R4 server, applies deltas and deletions, remembers per server what it has loaded, and can use the Bulk Data `$import` operation (#5125, #5176, #5200, #5208).
 - **The simulation no longer depends on the end date.** A stay open at the end is simulated whole and shown as in progress, and vaccination, checkup and scheduled-visit dates are the same whatever the end date is (#5143, #5178, #5181, #5191, #5229).
 - **Lower, better-founded inpatient mortality and stay lengths.** No death hazard is added after the planned stay, the drawn stay length is rounded instead of cut, and a compressed course covers all of its authored days (#5187, #5213, #5234, #5240).
 - **New clinical content.** Acute myocardial infarction stays record their PCI, CABG or drug treatment; Japan has elective knee admissions; FOLFOX, CarboPem and temozolomide lower the blood counts; smoking-cessation visits prescribe (#5164, #5167, #5168, #5180).
-- **Faster generation of large populations** (#5221, #5222, #5239).
+- **Faster generation**, of large populations and long periods most of all, and commands start about a second faster (#5221, #5222, #5239, #5299, #5309, #5316).
 - **More values in YAML.** The remaining tunable clinical values of the simulator and the modules moved from Python into validated YAML files (#5174, #5182, #5189, #5195, #5216, #5220).
 
 ### For data users
@@ -59,6 +59,8 @@ This section is written for people who use the generated data. The entries furth
 - Inpatient stays. Heart-failure patients are no longer diuresed past normal and discharged tachycardic, and their physiology at discharge is normal; mortality falls, mostly in the United States (for example acute MI from about 9 % to about 5 %, bypass stays from about 19 % to about 5 %); the drawn stay length is rounded to the nearest day instead of cut; compressed courses sum the days they cover.
 - Medication. Archetype-started intravenous antibiotics end when the patient has improved, a COPD exacerbation steps down to an oral antibiotic in hospital, a discharge no longer restarts a held drug beside one it must not be combined with or before the kidneys have recovered, orders stay inside their stay, and Japanese warfarin patients have their INR around the middle of their own Japanese range.
 - Vaccination. Dates, lots and the number of doses differ; the hidden label of a vaccination visit is `vaccination_visit` and of a health checkup `health_checkup`, not `known_disease`; a record lists only the doses known by its own date; a synthesised vaccination visit is its own record; empty vaccination visits are gone. US infant pneumococcal doses from 2023-06-27 are PCV20.
+- The patient in a record. A record holds the patient as they were at its own visit: a condition, home medication or drug-safety entry that a later visit of the same year adds is no longer in the records before it, and the age, height, weight and BMI of a child born during the run are those of the visit.
+- Children. Morphine, hydroxyzine, naproxen, nitrofurantoin and lorazepam are dosed by weight, and six more drugs are not given below the age their label covers.
 - Newborns. A child born during the simulation has a `POP-NNNNNN` id and MRN like every other patient, with the mother in `mother_patient_id` (before: `<mother>-BABY`).
 - Visits. New burn dressing checks and cessation follow-ups; the knee injection visit is coded M17, and in Japan is held at the Japanese rate and gives sodium hyaluronate; Japanese health checkups happen once per person and fiscal year on a clinic day between May and December; an elective admission no longer repeats the tests of its pre-operative visit.
 - History. A stroke after a stroke is recorded as a recurrence; a record's longitudinal history ends at the year of its visit; a condition a stay adds is on later records of the same year; 15 % of US ketoacidosis admissions have three earlier ones.
@@ -76,10 +78,11 @@ This section is written for people who use the generated data. The entries furth
 
 - No bundled edition changed. LOINC 2.83 (published 2026-08-19) is still the newest LOINC release on 2026-12-27 (#5092).
 - What the presets depend on is unchanged: US presets need nothing downloaded first; JP presets need `clinosim terminology fetch --country jp` once. Releases attach no dataset files or code catalogs: build your own with `clinosim dataset build <preset>`.
+- Japanese data is now generated and validated with the JP-CLINS package `jp-eCSCLINS.r4` 1.13.0, the one the owner's validation guide names. Run `clinosim terminology fetch --country jp` once after upgrading. The generated data does not change (#5306).
 
-### Preset figures (commit `f2f25f56a`)
+### Preset figures (commit `c81468a73`)
 
-Counted with `scripts/dataset_figures.py`; the presets are rebuilt and re-counted at the release commit. `us-100`: 50 patients, 84 records, no inpatient stay, eval 87.8 (PASS). `us-1000`: 670 patients, 1,773 records, 26 stays (mean 7.4 days), 4 deaths, eval 95.5 (PASS). `jp-100`: 38 patients, 127 records, 2 stays, eval 96.9 (PASS, was 93.8). `jp-1000`: 529 patients, 2,101 records, 27 stays (24 finished, mean 10.4 days), 5 deaths, eval 100.0 (PASS, was 93.8). The JP-CLINS laboratory axis passes for every laboratory Observation of both JP presets (366 of 366, 6,926 of 6,926) and the strict gate exits 0.
+Counted with `scripts/dataset_figures.py`; the presets are rebuilt and re-counted at the release commit. `us-100`: 50 patients, 84 records, no inpatient stay, eval 87.8 (PASS). `us-1000`: 670 patients, 1,773 records, 26 stays (mean 7.4 days), 4 deaths, eval 93.5 (WARN). `jp-100`: 38 patients, 127 records, 2 stays, eval 96.9 (PASS, was 93.8). `jp-1000`: 529 patients, 2,101 records, 27 stays (24 finished, mean 10.4 days), 5 deaths, eval 96.9 (FAIL, was 93.8). The JP-CLINS laboratory axis passes for every laboratory Observation of both JP presets (366 of 366, 6,926 of 6,926) and the strict gate exits 0. The WARN and the FAIL are one patient each in the condition-lab check: a chronic kidney disease that begins during the run starts at too severe a stage (#5318).
 
 ### Cohort checks
 
@@ -89,6 +92,7 @@ Counted with `scripts/dataset_figures.py`; the presets are rebuilt and re-counte
 
 ### Known issues
 
+- A chronic kidney disease that begins during the run takes its first stage from the mix of long-standing patients, so a person with near-normal kidney function can start at stage G4 or G5 (3 of 8 new Japanese cases among 3,000 people over two years started at G5); 0.8.0 does the same (#5318). The creatinine bound of the matching `clinosim eval` check is too strict for older women (#5319).
 - Open: #4936 (a terminology owner's permission) and #4924 (the same for another source).
 - Japanese cohorts have slightly more chronic kidney disease and slightly less anxiety than the published bands; US chronic obstructive pulmonary disease admissions have a higher share of an intensive-care stay in the previous year than the published 2.1 to 2.3 % (#4714 did not change it).
 
@@ -98,9 +102,9 @@ Entries marked "CIF drift" below change the structured CIF for the same `(seed, 
 
 ### Added
 
-- `clinosim simulate --save-state HOME` saves the engine state of a run next to its outputs, one unit per patient, replaced only after every output is written; output without the option is unchanged (#5157, #5179).
+- `clinosim simulate --save-state HOME` saves the engine state of a run next to its outputs, one row per person, record and day of queued events, replaced only after every output is written; output without the option is unchanged (#5157, #5179, #5315).
 - `clinosim simulate --resume HOME [--end DATE]` continues a saved run and writes the delta since the previous run to `HOME/deltas/<end>/`: new and changed FHIR resources with `_deleted.ndjson` and an `incremental` manifest block, the CIF and CSV of changed records, a catalog and `summary/cohort-summary.json`. Options not given come from the saved state, conflicting ones are refused, `--end` defaults to yesterday (#5159, #5165, #5188).
-- A resume recomputes, exports and saves only the affected patients and reads only the units it needs; `--full-recompute` recomputes everybody, gives the same delta and reports any patient the rule missed (#5190, #5198, #5210).
+- A resume recomputes only the affected patients, reads and saves only the rows it needs, writes only the records whose output can have changed and reports their number in `cif/recompute.json`; `--full-recompute` recomputes everybody, gives the same delta and reports any patient the rule missed (#5190, #5198, #5210, #5279, #5298, #5302, #5303, #5304).
 - `clinosim load OUTPUT --server URL` sends the generated FHIR NDJSON to any FHIR R4 server as Bundles of `PUT <type>/<id>` entries, with a dry run, retries, header and bearer-token authentication and a per-type summary (#5125).
 - `clinosim load` applies `fhir_r4/_deleted.ndjson` after all upserts succeeded, records per server which delta is loaded, loads the pending ones first and refuses an older one; `--delete-after-load` removes the loaded files; a dataset home is locked while a command works on it, `HOME/deltas/latest` points to the newest delta, and the guide has a cron script (#5200, #5208).
 - `clinosim load --method import` loads a cohort with the FHIR Bulk Data `$import` operation (tested with HAPI FHIR), with `--source-base-url` and `--import-timeout` (#5176).
@@ -121,6 +125,9 @@ Simulation (CIF drift unless stated):
 
 - A child is no longer given the adult dose of an anti-infective. Every anti-infective a protocol can write now carries a weight-based dose, a neonatal dose or an age below which it is withheld; levofloxacin, moxifloxacin and rifaximin are withheld below 18 years and a withheld drug is replaced by one a child can take, so a six-year-old is no longer discharged on levofloxacin 750 mg (#5265).
 - The discharge antibiotic follows the culture: when the susceptibilities reported during the stay do not support the protocol's oral drug, the prescription takes an oral drug they do support or stays intravenous, and a Staphylococcus aureus bacteraemia leaves on 14 days of intravenous therapy counted from the last positive blood culture. In a US cohort of 600 the stays with a positive blood culture that left on a supported antibiotic went from 1 of 6 to 6 of 6 (#5267).
+- A stay no longer steps down to an oral antibiotic that its own culture reports as resistant; CIF drift (#5294).
+- Eleven drugs that reached a child at the adult dose are dosed by weight or not given at that age; CIF drift (#5296).
+- A record holds the patient as they were at its own visit; what a later visit of the same year adds no longer appears in it (#5285), and a child born during the run has the age, height, weight and BMI of the visit in the CIF and in `patients.csv` (#5302); CIF drift.
 - Surgical prophylaxis is given once, timed on the incision, instead of being repeated every morning of the stay (#5268).
 - Co-trimoxazole is left off the discharge prescription and the outpatient renewal while the last potassium of the stay is at or above 5.5 mmol/L, because trimethoprim raises potassium (#5266).
 - Chronic aspirin carries the low-dose tablet of its country: 81 mg in the United States, 100 mg in Japan (#5264).
@@ -144,6 +151,9 @@ Simulation (CIF drift unless stated):
 
 FHIR output and documents:
 
+- A fact that a patient has once, such as the blood type, an allergy or a problem-list entry, is recorded at the earliest visit that carries it (#5284, #5298), and the family history rows of the CSV export sit with the earliest visit (#5287).
+- A chronic prescription stays valid for the refills it authorises, so the pharmacy refills appear when they are due and not only after the next visit (#5290).
+- An outpatient note states the follow-up interval planned at the visit, not the number of days to the visit the patient turned out to keep (#5283).
 - A phased discharge dose is one dosage instruction per phase, and US influenza vaccine orders are coded with CVX; the ED disposition of an admitted patient names the ED diagnosis (#5233).
 - `MedicationRequest.dispenseRequest.quantity` is stated for a dose in tablets, vials or mL with an exact count, eye-drop and ointment sigs carry a coded dose, and a bare amount in a Japanese administration reads as one dose (#5219).
 - Procedures carry a category and no placeholder body site; Japanese dosage text and held-dose reasons use chart notation and words; a superseded order phase ends when it was stopped; blood gas and metabolic panel reports list their own requests; the type-and-screen report has a conclusion (#5175). A basic metabolic panel request is referenced by one report only (#5243).
@@ -162,15 +172,16 @@ Tools:
 
 - The simulation is independent of the end date: a stay open at the end is simulated whole and shown as in progress, results reported after the end day are withheld, and community deaths are drawn for whole calendar years; CIF drift (#5143).
 - Generation of large populations is faster: admission checks use an index, newborn enrollment no longer walks the population after every event, and the FHIR export does less repeated work; output is unchanged (#5221, #5222, #5239).
+- `clinosim simulate --cache-dir` is deprecated: `--save-state` and `--resume` give the same data as one longer run. The option will be removed in a future release (#5310).
 - Tunable values moved into validated YAML files, with generated data unchanged: nursing scores (`nursing_scores.yaml`, #5174), narrowed antibiotic doses (`narrow_dose.yaml`, #5182), surgery, bedside procedures and rehabilitation (`procedure_parameters.yaml`, #5189), the module values outside the simulator (#5195), and the inpatient, vital-sign, emergency, outpatient and imaging values of the simulator (#5216, #5220).
 - The LOINC update reminder opens in February and August, the release months LOINC names (#5247).
-- The user-facing documentation is brought up to this release: the module and user pages (#5249), the measured delta sizes and deletions of incremental generation (#5254) and the preset figures of the dataset cards, datasheet and ML guide (#5255).
+- The user-facing documentation is brought up to this release: the module and user pages (#5249), the measured delta sizes, deletions and running times of incremental generation (#5254, #5293, #5297, #5301, #5317) and the preset figures of the dataset cards, datasheet and ML guide (#5255).
 
 ### Development and documentation
 
 - The HAPI FHIR load runs on pull requests that change the loading code (#5206); the resume equivalence tests are split by topic and chain three resumes over a year for both countries (#5231, #5244); the unit tests of a master push have 45 minutes (#5224); `.test_durations` is refreshed (#5144, #5235) and ruff is 0.17.8 (#5241).
 - The FHIR server loading guide says that resource ids are unique within one dataset only, so each dataset needs its own server, database or partition (#5130); the design of incremental generation is documented (#5133).
-- A test keeps severity modifiers off the seeded histories (#5230). A change that stored resource digests as the export writes them was reverted before this release (#5237, #5242).
+- A test keeps severity modifiers off the seeded histories (#5230). Home medications and life events are immutable values (#5314).
 
 ## [0.8.0] - 2026-12-24
 
