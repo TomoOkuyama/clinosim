@@ -8,7 +8,7 @@
 
 | ファイル | 内容 |
 |---|---|
-| `lab_constants.yaml` | 項目ごとの定数。セクション: `biological_cv`、`serial_biological_cv`、`analytical_cv` (ばらつき、割合)、`precision` (小数桁数)、`units` (UCUM 単位)、`physiologic_limits` ([下限, 上限] の範囲制限)、`baseline_normals` (基準値)、`panic_thresholds` ([下限, 上限] の緊急値、`null` は上限・下限なし)。 |
+| `lab_constants.yaml` | 項目ごとの定数。セクション: `biological_cv`、`serial_biological_cv`、`analytical_cv` (ばらつき、割合)、`log_scale_variation` (ばらつきを対数スケールで引く項目)、`precision` (小数桁数)、`units` (UCUM 単位)、`physiologic_limits` ([下限, 上限] の範囲制限)、`baseline_normals` (基準値)、`panic_thresholds` ([下限, 上限] の緊急値、`null` は上限・下限なし)。 |
 | `lab_panels.yaml` | パネル (検査セット) の定義: コード、表示名、構成項目、最小構成数。 |
 | `lab_aliases.yaml` | 別名のオーダー名 -> 正規の検査名。 |
 | `order_routing.yaml` | プロトコルの検査リストにあるが単一の検査ではないもの (バイタル、問診、画像、検査グループ)。 |

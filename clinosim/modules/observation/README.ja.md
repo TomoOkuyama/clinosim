@@ -80,7 +80,7 @@ from clinosim.modules.observation.engine import (
     reported_lab_value,                  # (lab_name, value, unit, country) -> 国の報告単位の (value, unit) (Issue #3011)
     reported_lab_results,                # (lab_results, country) -> 報告単位に換算した複製 (ナラティブ用)
     clamp_to_physiologic_limits,         # (lab_name, value) -> float
-    apply_realistic_variability,         # (lab_name, true_value, rng, *, serial=False) -> float; serial=True は serial_biological_cv を使う (入院中の連続採血、CRP のみ、#3870)
+    apply_realistic_variability,         # (lab_name, true_value, rng, *, serial=False) -> float; serial=True は serial_biological_cv を使う (入院中の連続採血、CRP のみ、#3870)。log_scale_variation の項目 (BNP) は対数スケールでばらつく (#5337)
     round_to_precision,                  # (lab_name, value) -> float
     format_lab_value,                    # (lab_name, value, unit="") -> 報告桁数の文字列 (Issue #3230)
     panic_side,                          # (lab_name, value) -> "low" | "high" | None (パニック値の側)
