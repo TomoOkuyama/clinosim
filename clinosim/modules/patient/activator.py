@@ -89,6 +89,7 @@ from clinosim.modules.patient._patient_activator_thresholds import (
     J45_RR_LIFT_MAX_EXCLUSIVE,
     J45_RR_LIFT_MIN,
     PEDIATRIC_BASELINE_MID_YEAR_MONTHS,
+    PEDIATRIC_BASELINE_PRESSURE_LIMIT_Z,
     PEDIATRIC_BASELINE_SPO2_CEILING,
     PEDIATRIC_BASELINE_SPO2_MEAN,
     RESERVE_FLOOR,
@@ -588,6 +589,16 @@ def _pediatric_median(vital: str, age_months: int, adult: float) -> float:
     return adult if band is None else band.median
 
 
+def _pediatric_pressure_sd(vital: str, age_months: int, adult: float) -> float:
+    """The standard deviation of a child's baseline blood-pressure draw, else the ``adult`` one
+    (Issue #5328): the distance from the age-band median to its upper limit, taken as the 95th
+    centile, so that about 1 child in 20 is above the normal range for the age."""
+    from clinosim.modules.observation.pediatric_ranges import pediatric_vital_range
+
+    band = pediatric_vital_range(vital, age_months)
+    return adult if band is None else (band.high - band.median) / PEDIATRIC_BASELINE_PRESSURE_LIMIT_Z
+
+
 def _baseline_spo2_mean_and_ceiling(age_months: int) -> tuple[float, float]:
     """Mean and ceiling of the baseline SpO2 draw: a child's (below the pediatric cut-off,
     Issue #2987) or the adult one."""
@@ -834,11 +845,13 @@ def activate_patient(
     # Issue #4561: the vitals have a stream of their own, set by the person and
     # the run seed, not by the draws of the conditions before them.
     vitals_rng = determinism.default_rng(baseline_vitals_seed(master_seed, person.person_id))
+    sbp_sd, dbp_sd = float(BASELINE_SBP_SAMPLE_SD), float(BASELINE_DBP_SAMPLE_SD)
     vitals = BaselineVitals(
         temperature=round(float(vitals_rng.normal(BASELINE_TEMPERATURE_MEAN, BASELINE_TEMPERATURE_SD)), 1),
         heart_rate=int(vitals_rng.normal(hr_base, BASELINE_HR_SAMPLE_SD)),
-        systolic_bp=int(vitals_rng.normal(sbp_base, BASELINE_SBP_SAMPLE_SD)),
-        diastolic_bp=int(vitals_rng.normal(dbp_base, BASELINE_DBP_SAMPLE_SD)),
+        # Issue #5328: a child's spread follows the normal range for the age; same draws.
+        systolic_bp=int(vitals_rng.normal(sbp_base, _pediatric_pressure_sd("systolic_bp", _age_months, sbp_sd))),
+        diastolic_bp=int(vitals_rng.normal(dbp_base, _pediatric_pressure_sd("diastolic_bp", _age_months, dbp_sd))),
         respiratory_rate=int(vitals_rng.normal(rr_base, BASELINE_RR_SD)),
         spo2=round(float(min(spo2_ceiling, vitals_rng.normal(spo2_base, BASELINE_SPO2_SD))), 1),
         # Issue #2988: a child's HR / RR follow the age at each visit.
