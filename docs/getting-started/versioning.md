@@ -42,13 +42,19 @@ never drift.
 $EDITOR clinosim/__init__.py       # e.g. __version__ = "0.3.0"
 $EDITOR CHANGELOG.md               # move [Unreleased] entries under [0.3.0] - YYYY-MM-DD
 
-# 2. Commit and tag
+# 2. Commit on a branch and merge it through a pull request
+#    (master accepts no direct push)
+git switch -c release/v0.3.0
 git add clinosim/__init__.py CHANGELOG.md
-git commit -m "release: v0.3.0"
-git tag -a v0.3.0 -m "clinosim v0.3.0"
-git push origin master --tags
+git commit --signoff -m "release: v0.3.0"
+git push -u origin release/v0.3.0      # open the pull request, wait for CI, merge
 
-# 3. The release workflow fires automatically:
+# 3. Tag the merged commit
+git switch master && git pull --ff-only
+git tag -a v0.3.0 -m "clinosim v0.3.0"
+git push origin v0.3.0
+
+# 4. The release workflow fires automatically:
 #    - builds sdist + wheel
 #    - twine-checks metadata
 #    - creates a GitHub Release with wheel + sdist (no dataset files)

@@ -172,6 +172,21 @@ offset).
   `LAB_DERIVED_AKI_DIAGNOSIS_CODE = "N17.9"`, source tag
   `lab_derived_aki_kdigo_stage3`.
 
+## A specific visit diagnosis beside a general problem-list entry (Issue #4891)
+
+A visit diagnosis and a problem-list entry of the same three-character category are matched by one rule (`is_general_code`, `_matching_chronic_index` and `specific_problem_code` in `output/fhir_r4/conditions/primary_ref.py`). A code is general when it is the three-character category itself (`N18`) or the unspecified `.9` (`F32.9`).
+
+| Visit code | Problem list | Result |
+|---|---|---|
+| General (`I50.9`, `N18`) | The same code, or a code of the same family | The visit is about that problem-list Condition. Inpatient and outpatient references point at it, and when the entry is more specific (`N18.6`, `F32.2`) the reason for the visit names that code too (Issue #4879) |
+| Specific (`J44.1`, `F32.2`, `E11.10`, `N18.3`) | A general entry (`J44`, `F32`, `E11`, `N18`) | The visit has a Condition with its own code. `Encounter.diagnosis` (discharge diagnosis), `reasonReference` and the references of procedures, orders and documents point at it, and no extra Condition is made for the admission diagnosis |
+
+The problem-list entry stays as it is. Which kind of Condition a specific visit code is comes from `reference_data/visit_diagnosis_refinement.yaml`: an *episode* (the default: an acute exacerbation of COPD `J44.1`, a severe depressive episode `F32.2`, ketoacidosis `E11.10`; resolved when the stay ends) or a *refinement* of the ongoing disease (a CKD stage `N18.x`, the chronic complications of diabetes `E11.2` to `E11.5`, the type of heart failure `I50`, chronic ischemic heart disease `I25`, the type of atrial fibrillation `I48`; still active after the stay). Add to `refines_problem` only prefixes that name a lasting state of the disease. A Condition has one code, so the problem-list entry is not re-coded (the same reason as for the end-stage renal disease problem, Issue #4648). Test: `tests/unit/output/test_specific_visit_diagnosis_4891.py`.
+
+## `Encounter.diagnosis` has one entry per code and role (Issue #4911)
+
+`_set_diagnoses` (`output/fhir_r4/encounters/encounter.py`) looks at the code after it is converted to the country's code system and lists one entry per code and role. When the code of the discharge diagnosis is also on the problem list under another source code (ICD-10-CM M54.50 and M54.59 are both M54.5 in Japan), it is listed as the discharge diagnosis only. A general comorbidity (`generalises` in `primary_ref.py`: `F32.9`, `J44.9`, `E11.9`, the unspecified `J45.909`) beside a more specific code of the discharge diagnosis or of a comorbidity (`F32.2`, `J44.1`, `E11.10`, `J45.901`) is not listed (it stays on the problem list). A general admission diagnosis (`A41.9`) with a specific discharge diagnosis (`A41.81`) keeps both: the roles differ, and the diagnosis became more specific during the stay. Only problem-list comorbidities are left out, so every encounter-diagnosis Condition is still referenced from its Encounter (Issue #3597). Test: `tests/unit/output/test_encounter_diagnosis_roles.py`.
+
 ## Directory contents
 
 ```

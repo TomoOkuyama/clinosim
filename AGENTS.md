@@ -1,7 +1,7 @@
 # clinosim — AGENTS.md
 
 > **AI coding agents**: this is the canonical instructions file for automated
-> coding agents working on clinosim. It follows the [AGENTS.md convention](https://agentmd.dev)
+> coding agents working on clinosim. It follows the [AGENTS.md convention](https://agents.md)
 > and applies to all agents (Claude Code, Codex, Cursor, Gemini CLI, Copilot,
 > ...). Non-agent contributors: read [`CONTRIBUTING.md`](CONTRIBUTING.md).
 >

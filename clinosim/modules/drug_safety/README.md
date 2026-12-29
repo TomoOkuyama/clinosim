@@ -258,6 +258,11 @@ are recorded, over `doses_to_judge` (the doses since the day before, because the
 midnight round may be charted before midnight). The triage enricher calls `apply_arrival_vital_holds` when it adds
 the emergency-department arrival vital signs, which the loop does not have, so
 the doses given before the first ward reading are judged on them (Issue #5323).
+Two more places judge doses because they write vital signs or doses outside that
+pass (Issue #5334): the daily loop calls `apply_vital_holds` again after the
+terminal course has rewritten the last hours before a death, and an emergency
+department visit that is not admitted (`simulator/emergency.py::_simulate_ed_visit`)
+calls it on its own one-time doses.
 Whether a listed drug is held for renal function at admission,
 at discharge and at the outpatient visit that re-evaluates a renal hold is
 `renal_list_hold(drug, country, value_of) -> bool` (Issues #4394, #4548): the

@@ -276,12 +276,12 @@ audit はモジュールごとのプラグインで動く。現在登録済み�
 | サブコマンド | オプション | 説明 |
 |---|---|---|
 | `clinosim terminology status` | `--country CC`, `--dir DIR`, `--json` | 用語体系ごとに、扱い方・固定した版・インストール先・ライセンスを表示 |
-| `clinosim terminology fetch [SOURCE_ID ...]` | `--country CC`, `--with-validation`, `--dir DIR`, `--force`, `--accept-license SOURCE_ID`, `--snomed-rf2 PATH`, `--tx-server URL`, `--tx-delay SECONDS` | 国の生成に必要なパッケージ (`--with-validation` で検証ツール専用のパッケージも) または指定した用語体系をダウンロード。取得済みで検証済みのものは飛ばします。後ろの 4 つのオプションは、利用者がライセンスを持つ任意の SNOMED CT 用です (`fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct`、またはライセンスを持つターミノロジーサーバーの `--tx-server URL`)。[用語体系](../getting-started/terminologies.ja.md)参照 |
+| `clinosim terminology fetch [SOURCE_ID ...]` | `--country CC`, `--with-validation`, `--dir DIR`, `--force`, `--accept-license SOURCE_ID`, `--snomed-rf2 PATH`, `--tx-server URL`, `--tx-delay SECONDS`, `--update` | 国の生成に必要なパッケージ (`--with-validation` で検証ツール専用のパッケージも) または指定した用語体系をダウンロード。取得済みで検証済みのものは飛ばします。`--update` は、提供元が更新のたびにファイルを置き換える用語体系 (診療行為マスター) 用で、提供元のページを読み、キャッシュに無い版が出ていればそれをダウンロードします。後ろの 4 つのオプションは、利用者がライセンスを持つ任意の SNOMED CT 用です (`fetch snomed-ct --snomed-rf2 PATH --accept-license snomed-ct`、またはライセンスを持つターミノロジーサーバーの `--tx-server URL`)。[用語体系](../getting-started/terminologies.ja.md)参照 |
 | `clinosim terminology import SOURCE_ID PATH` | `--dir DIR` | ご自身のライセンスで入手したファイルを、`user-imported` ソースのキャッシュフォルダへコピーする |
 | `clinosim terminology update --check` | `--country CC`, `--json`, `--fail-on-newer`, `--timeout S` (既定 10) | 用語体系ごとに、提供元がマニフェストの記録より新しい版を公開しているかを報告。ダウンロードも変更もせず、失敗した用語体系だけを「不明」にします |
 | `clinosim terminology validator --country CC` | `--jar` / `--args` / `--home HOME` のどれか、`--dir DIR` | FHIR validator の jar のパス、その国の追加フラグを表示、または検証用パッケージを `HOME/.fhir/packages` に配置 |
 | `clinosim terminology refresh SOURCE_ID` | `--dry-run` | メンテナ向け: マニフェストが指定するスクリプトで同梱スナップショットを作り直す (リポジトリのチェックアウトとネットワークが必要) |
-| `clinosim terminology provenance` | | 同梱コードレジストリの表示文字列の出どころを表示 |
+| `clinosim terminology provenance [FILE]` | `--code CODE` (`FILE` と併用: 説明するコード)、`--json` | 同梱コードレジストリの表示文字列の出どころを表示。`FILE` は `icd-10.yaml` のようなレジストリのファイル名 |
 
 ## `clinosim dataset` — 名前付きプリセット dataset builder
 

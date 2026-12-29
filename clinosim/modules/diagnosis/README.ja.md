@@ -183,7 +183,7 @@ problem list の項目はそのまま残る。詳細な受診コードがどの�
 
 ## `Encounter.diagnosis` はコードと役割ごとに 1 件 (Issue #4911)
 
-`_set_diagnosis` (`output/fhir_r4/encounters/encounter.py`) は、国のコード体系に変換した後の
+`_set_diagnoses` (`output/fhir_r4/encounters/encounter.py`) は、国のコード体系に変換した後の
 コードを見て、コードと役割ごとに 1 件だけ載せる。退院時診断のコードが problem list に別の元コードで
 も入っている場合 (ICD-10-CM の M54.50 と M54.59 は JP でどちらも M54.5) は退院時診断としてだけ
 載せる。退院時診断または併存症の、より詳細なコード (`F32.2`・`J44.1`・`E11.10`・`J45.901`) の隣に

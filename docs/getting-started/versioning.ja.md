@@ -40,13 +40,19 @@ PyPI メタデータ / `pip show clinosim` /
 $EDITOR clinosim/__init__.py       # 例: __version__ = "0.3.0"
 $EDITOR CHANGELOG.md               # [Unreleased] エントリを [0.3.0] - YYYY-MM-DD の下に移動
 
-# 2. commit + tag
+# 2. ブランチで commit し、pull request で merge する
+#    (master は直接 push を受け付けない)
+git switch -c release/v0.3.0
 git add clinosim/__init__.py CHANGELOG.md
-git commit -m "release: v0.3.0"
-git tag -a v0.3.0 -m "clinosim v0.3.0"
-git push origin master --tags
+git commit --signoff -m "release: v0.3.0"
+git push -u origin release/v0.3.0      # pull request を開き、CI を待って merge
 
-# 3. release ワークフローが自動発火:
+# 3. merge されたコミットに tag を付ける
+git switch master && git pull --ff-only
+git tag -a v0.3.0 -m "clinosim v0.3.0"
+git push origin v0.3.0
+
+# 4. release ワークフローが自動発火:
 #    - sdist + wheel をビルド
 #    - twine でメタデータ check
 #    - wheel + sdist 付きの GitHub Release を作成 (データセットのファイルは付けない)

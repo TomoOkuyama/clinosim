@@ -30,8 +30,8 @@ Complete the [release checklist](release-checklist.md) first; every item in it i
 1. Bump `clinosim/__init__.py::__version__` (e.g. `0.2.0 → 0.3.0`)
 2. Move `## [Unreleased]` content in `CHANGELOG.md` under a new
    `## [X.Y.Z] - YYYY-MM-DD` heading
-3. `git commit -am "release: vX.Y.Z"` + push to master
-4. `git tag -a vX.Y.Z -m "clinosim vX.Y.Z"` + `git push origin vX.Y.Z`
+3. Commit on a branch (`git commit --signoff -am "release: vX.Y.Z"`), open a pull request and merge it once CI is green; master accepts no direct push
+4. On the merged commit: `git tag -a vX.Y.Z -m "clinosim vX.Y.Z"` + `git push origin vX.Y.Z`
 5. `release.yml` fires on the tag push and:
    - Verifies `tag == clinosim.__version__` (refuses mismatch)
    - Builds sdist + wheel and runs `twine check`

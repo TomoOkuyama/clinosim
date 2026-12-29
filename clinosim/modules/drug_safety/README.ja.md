@@ -228,6 +228,10 @@ clinosim.modules.drug_safety.hold_conditions import hold_conditions`
 トリアージの enricher は、ループが持たない ED 来院時のバイタルを追加した時に
 `apply_arrival_vital_holds` を呼び、病棟での最初の測定より前の投与をその値で
 判定し直す (Issue #5323)。
+この判定の外でバイタルや投与を書く場所が 2 つあり、そこでも判定する (Issue #5334):
+入院ループは、死亡前の数時間のバイタルを終末期の経過が書き換えた後にもう一度
+`apply_vital_holds` を呼び、入院にならない救急外来の受診
+(`simulator/emergency.py::_simulate_ed_visit`) は自分の単回投与に対して呼ぶ。
 一覧の薬を入院時・退院時・腎機能による保留を見直す外来受診で腎機能を理由に
 保留するかは `renal_list_hold(drug, country, value_of) -> bool` が決める
 (Issue #4394、#4548)。呼び出し側は `value_of(measure)` として、その判断時点の
