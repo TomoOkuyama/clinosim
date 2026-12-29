@@ -47,7 +47,7 @@ us-1000/
 
 ## Composition
 
-As built by `clinosim dataset build us-1000` at commit `f2f25f56a`. The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build us-1000` at commit `c81468a73`. The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
@@ -55,12 +55,12 @@ As built by `clinosim dataset build us-1000` at commit `f2f25f56a`. The figures 
 | CIF records (encounter episodes) | 1,773 |
 | Encounters: outpatient / emergency / inpatient | 1,559 / 188 / 26 |
 | Inpatient stays | 26 of 26 finished, mean 7.37 days |
-| `clinosim eval -d` overall score | 95.5 (PASS) |
+| `clinosim eval -d` overall score | 93.5 (WARN) |
 | Deaths (all / in hospital) | 4 / 1 |
 | FHIR `Patient` / `Encounter` / `Condition` | 670 / 1,797 / 1,889 |
-| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 40,301 / 3,491 / 4,985 |
+| FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 40,301 / 3,487 / 4,985 |
 | Narrative documents | 2,806 |
-| Unpacked FHIR files | 216 MB |
+| Unpacked FHIR files | 219 MB |
 
 **Narrative.** Template narratives only (English); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template` and the narrative `manifest.json` has `"generator": "template"`.
 

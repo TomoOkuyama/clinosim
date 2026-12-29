@@ -47,7 +47,7 @@ us-100/
 
 ## Composition
 
-As built by `clinosim dataset build us-100` at commit `f2f25f56a`. The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build us-100` at commit `c81468a73`. The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
@@ -60,7 +60,7 @@ As built by `clinosim dataset build us-100` at commit `f2f25f56a`. The figures a
 | FHIR `Patient` / `Encounter` / `Condition` | 50 / 84 / 138 |
 | FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,056 / 162 / 114 |
 | Narrative documents | 92 |
-| Unpacked FHIR files | 7.8 MB |
+| Unpacked FHIR files | 7.9 MB |
 
 **Narrative.** Template narratives only (English); the preset contains no LLM-written text. `cif/narratives/current_version.txt` reads `template` and the narrative `manifest.json` has `"generator": "template"`.
 

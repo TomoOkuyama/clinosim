@@ -30,7 +30,7 @@ us-100/
 
 ## 構成
 
-コミット `f2f25f56a` で `clinosim dataset build us-100` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
+コミット `c81468a73` で `clinosim dataset build us-100` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
 
 | | |
 |---|---:|
@@ -43,7 +43,7 @@ us-100/
 | FHIR `Patient` / `Encounter` / `Condition` | 50 / 84 / 138 |
 | FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 1,056 / 162 / 114 |
 | narrative 文書 | 92 |
-| 展開後の FHIR ファイル | 7.8 MB |
+| 展開後の FHIR ファイル | 7.9 MB |
 
 **narrative。** テンプレート narrative のみ (英語) で、LLM が書いた文章は含みません。`cif/narratives/current_version.txt` は `template` で、narrative の `manifest.json` は `"generator": "template"` です。
 

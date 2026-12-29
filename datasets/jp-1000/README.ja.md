@@ -7,7 +7,7 @@
 日本向けの特徴:
 
 - JP Core プロファイルがあるリソース種別 (Patient / Condition / Encounter / Observation / MedicationRequest / DiagnosticReport / Procedure / Practitioner など) に **JP Core FHIR プロファイル**を宣言。
-- **JLAC10** 検査コード。プリセットは JP-CLINS パッケージを使ってビルドされ、検査 Observation は JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と JP-CLINS のローカルコードを持ちます。LOINC コードは持ちません (血液型は例外)。パッケージを入れた環境のビルドに `clinosim eval -d` を実行すると、JP-CLINS 検査の軸はすべての検査 Observation で通ります (コミット `f2f25f56a` で `jp-1000` は 6,926 件中 6,926 件)。[データシートの用語体系の版](../../docs/reference/datasheet.ja.md#用語体系の版)を参照してください。
+- **JLAC10** 検査コード。プリセットは JP-CLINS パッケージを使ってビルドされ、検査 Observation は JP-CLINS CoreLabo コード体系の 17 桁 JLAC10 コード (JLAC10 が当てはまらない場合は JP-CLINS の未コード化コード) と JP-CLINS のローカルコードを持ちます。LOINC コードは持ちません (血液型は例外)。パッケージを入れた環境のビルドに `clinosim eval -d` を実行すると、JP-CLINS 検査の軸はすべての検査 Observation で通ります (コミット `c81468a73` で `jp-1000` は 6,926 件中 6,926 件)。[データシートの用語体系の版](../../docs/reference/datasheet.ja.md#用語体系の版)を参照してください。
 - **YJ** 薬価基準コードと、厚生労働省の薬価基準収載品目リスト (無改変で同梱) の品名。リストに載らないワクチンの多くは、コードなしで名称のみを持ちます。
 - 日本語の氏名・住所。漢字 (IDE) とカナ (SYL) の氏名を、姓 + 名の順で持ちます。
 - FHIR `Coverage` に保険者番号 / 被保険者番号 (`--jp-insurance`。JP では既定でオン)。
@@ -38,7 +38,7 @@ jp-1000/
 
 ## 構成
 
-コミット `f2f25f56a` で `clinosim dataset build jp-1000` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
+コミット `c81468a73` で `clinosim dataset build jp-1000` が作ったビルドの値です。数字はリリースのコミットで数え直して確かめます。件数はバージョンで変わるので、使うバージョンで数え直してください。
 
 | | |
 |---|---:|
@@ -46,7 +46,7 @@ jp-1000/
 | CIF レコード (受診エピソード) | 2,101 |
 | 受診: 外来 / 救急 / 入院 | 2,000 / 74 / 27 |
 | 入院 | 27 件 (退院済み 24 件、平均在院 10.39 日) |
-| `clinosim eval -d` の総合スコア | 100.0 (PASS) |
+| `clinosim eval -d` の総合スコア | 96.9 (FAIL) |
 | 死亡 (全体 / 院内) | 5 / 1 |
 | FHIR `Patient` / `Encounter` / `Condition` | 529 / 2,128 / 1,589 |
 | FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 36,497 / 4,466 / 5,394 |
