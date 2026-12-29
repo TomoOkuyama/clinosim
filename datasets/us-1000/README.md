@@ -47,7 +47,7 @@ us-1000/
 
 ## Composition
 
-As built by `clinosim dataset build us-1000` at commit `c81468a73`. The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
+As built by `clinosim dataset build us-1000` at commit `216bb8083`. The figures are re-checked at the release commit; the counts change with the version, so re-count on the version you use.
 
 | | |
 |---|---:|
@@ -55,7 +55,7 @@ As built by `clinosim dataset build us-1000` at commit `c81468a73`. The figures 
 | CIF records (encounter episodes) | 1,773 |
 | Encounters: outpatient / emergency / inpatient | 1,559 / 188 / 26 |
 | Inpatient stays | 26 of 26 finished, mean 7.37 days |
-| `clinosim eval -d` overall score | 93.5 (WARN) |
+| `clinosim eval -d` overall score | 95.5 (PASS) |
 | Deaths (all / in hospital) | 4 / 1 |
 | FHIR `Patient` / `Encounter` / `Condition` | 670 / 1,797 / 1,889 |
 | FHIR `Observation` / `MedicationRequest` / `DiagnosticReport` | 40,301 / 3,487 / 4,985 |
