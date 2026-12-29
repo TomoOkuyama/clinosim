@@ -75,6 +75,12 @@ reasons:
   "Active intracranial hemorrhage — antiplatelet contraindicated":
     en: "active intracranial hemorrhage (antiplatelet contraindicated)"
     ja: "頭蓋内出血の活動性 (抗血小板薬は禁忌)"
+  "Active gastrointestinal bleeding — anticoagulation contraindicated":
+    en: "active gastrointestinal bleeding (anticoagulant contraindicated)"
+    ja: "消化管出血の活動性 (抗凝固薬は禁忌)"
+  "Active gastrointestinal bleeding — NSAID stopped":
+    en: "active gastrointestinal bleeding (NSAID stopped)"
+    ja: "消化管出血の活動性 (NSAID は中止)"
   "Acute HF exacerbation — oral diuretic replaced by IV furosemide":
     en: "acute HF exacerbation (oral diuretic held, IV furosemide substituted)"
     ja: "急性心不全増悪 (内服利尿薬を静注フロセミドに変更)"

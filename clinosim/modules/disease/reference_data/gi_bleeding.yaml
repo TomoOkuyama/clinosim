@@ -22,6 +22,29 @@ encounter_type: medical
 requires_surgery: false  # endoscopy is interventional, not surgical
 readmission_eligible: true  # high readmission rate ~15%
 
+# Home medicines that are not given because of the bleed (Issue #5322).
+#   drugs = the medicines; reason = the text shown on the held order;
+#   applies_at_discharge = also left off the discharge prescription; resume = when it may restart.
+# Anticoagulants: held during the stay. Sources read on 2026-12-29 (openFDA): the US apixaban label
+# (set id 095a08ac-cf0e-497e-a682-ddef38d6b29c, section 4) names active pathological bleeding as a
+# contraindication; the US heparin label (set id 02fb700d-a28c-4d45-b78d-382dc0d5986c, section 4)
+# names an uncontrolled active bleeding state. The drug is prescribed again at discharge: a
+# modelling choice, because the ACG-CAG guideline (Abraham et al., Am J Gastroenterol
+# 2022;117:542-558, abstract read) gives no restart time after an acute bleed.
+# NSAIDs: stopped and not restarted (`never`, a modelling choice). Source: the US celecoxib label
+# (set id 00e67d5e-df6f-4dfd-8c2d-a001c8a99af0, section 5.2) asks to discontinue the drug when a
+# serious gastrointestinal adverse event is suspected and to consider other therapies in patients
+# with active gastrointestinal bleeding.
+# Not listed: aspirin (the same guideline suggests against holding it for secondary prevention) and
+# the P2Y12 inhibitors (its abstract gives no recommendation for them during an acute bleed).
+medication_holds:
+  - drugs: ["Apixaban", "Rivaroxaban", "Dabigatran", "Edoxaban", "Warfarin"]
+    reason: "Active gastrointestinal bleeding — anticoagulation contraindicated"
+  - drugs: ["Celecoxib", "Ibuprofen", "Naproxen", "Diclofenac", "Loxoprofen", "Meloxicam", "Ketorolac", "Indomethacin"]
+    reason: "Active gastrointestinal bleeding — NSAID stopped"
+    applies_at_discharge: true
+    resume: {when: never}
+
 icd_codes:
   primary: "K92.2"  # Gastrointestinal hemorrhage, unspecified
   # Codes the discharge diagnosis may refine the primary to (organism, etiology, severity); see diagnosis_progression.
