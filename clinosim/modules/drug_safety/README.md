@@ -246,14 +246,19 @@ imported the same way: `from clinosim.modules.drug_safety.admission_holds
 import renal_medication_rules, renal_admission_hold_reason, renal_list_hold,
 renal_hold_limit` (also `RenalMedicationRules`, `RenalMeasure`), `from
 clinosim.modules.drug_safety.vital_holds import apply_vital_holds,
-latest_vitals_at, mar_vital_hold_reason`, and `from
+apply_arrival_vital_holds, doses_to_judge, latest_vitals_at, mar_vital_hold_reason,
+low_pressure_hold_rules` (also `LowPressureHoldRules`), and `from
 clinosim.modules.drug_safety.hold_conditions import hold_conditions` (the
 `hold_conditions` entries of `locale/shared/chronic_medications.yaml`).
 The simulator applies the renal holds to the home medications at admission
 (`medication_pipeline._generate_home_medication_orders`; the same drug list is
 the discharge prescription's renal hold list, `discharge_rx.renal_hold_drugs`),
 and both inpatient loops call `apply_vital_holds` once the day's vital signs
-are recorded. Whether a listed drug is held for renal function at admission,
+are recorded, over `doses_to_judge` (the doses since the day before, because the
+midnight round may be charted before midnight). The triage enricher calls `apply_arrival_vital_holds` when it adds
+the emergency-department arrival vital signs, which the loop does not have, so
+the doses given before the first ward reading are judged on them (Issue #5323).
+Whether a listed drug is held for renal function at admission,
 at discharge and at the outpatient visit that re-evaluates a renal hold is
 `renal_list_hold(drug, country, value_of) -> bool` (Issues #4394, #4548): the
 caller passes `value_of(measure)`, the patient's eGFR (`"egfr"`,
@@ -401,6 +406,10 @@ Ten YAML files plus the drug catalog:
   `held_classes` held while one runs, and the `reason` (a key of
   `locale/shared/medication_hold_reasons.yaml`), validated by
   `VasoactiveHoldRules` in `vasoactive_hold.py` (Issue #3233, #4209).
+- `reference_data/low_pressure_hold.yaml` — the `held_classes` whose doses are
+  held while the latest systolic pressure is below `systolic_below`, validated
+  by `LowPressureHoldRules` in `vital_holds.py` (Issue #5323). A limit of one
+  drug alone stays in `hold_conditions` and is read first.
 - `reference_data/renal_medication_rules.yaml` — the list of renally relevant
   drugs (`renal_drugs`: NSAIDs, metformin, alendronate, perindopril,
   enoxaparin; a drug with a label rule below, and no category: Issue #4623), and the `admission_hold_reason` logged for a held drug (a key of
@@ -446,7 +455,7 @@ clinosim/modules/drug_safety/
 ├── vasoactive_hold.py     # vasoactive dose hold: rules model, infusions, reason (Issue #4209)
 ├── hold_conditions.py     # reader of the hold_conditions of chronic_medications.yaml (Issue #4207)
 ├── admission_holds.py     # admission renal holds: RenalMedicationRules, renal_medication_rules, metformin threshold (Issue #4207)
-├── vital_holds.py         # vital-sign dose holds: apply_vital_holds, latest_vitals_at, mar_vital_hold_reason (Issue #4207)
+├── vital_holds.py         # vital-sign dose holds: apply_vital_holds, apply_arrival_vital_holds, latest_vitals_at, mar_vital_hold_reason, LowPressureHoldRules (Issue #4207, #5323)
 ├── _hyperkalemia_thresholds.py  # order-timing offset
 ├── _models.py             # Pydantic models of the six reference YAMLs
 ├── audit.py               # audit_drug_safety(patients) → list[AuditFinding]
@@ -458,6 +467,7 @@ clinosim/modules/drug_safety/
 │   ├── drug_substitution.yaml
 │   ├── hyperkalemia_response.yaml
 │   ├── vasoactive_hold.yaml
+│   ├── low_pressure_hold.yaml
 │   ├── renal_medication_rules.yaml
 │   ├── README.md          # YAML schemas
 │   └── README.ja.md

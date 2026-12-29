@@ -215,13 +215,19 @@ is_vasoactive_infusion, vasoactive_hold_reason, vasoactive_infusions` も同様�
 import renal_medication_rules, renal_admission_hold_reason, renal_list_hold,
 renal_hold_limit` (ほかに `RenalMedicationRules`、`RenalMeasure`)、`from
 clinosim.modules.drug_safety.vital_holds import apply_vital_holds,
-latest_vitals_at, mar_vital_hold_reason`、`from
+apply_arrival_vital_holds, doses_to_judge, latest_vitals_at, mar_vital_hold_reason,
+low_pressure_hold_rules` (ほかに `LowPressureHoldRules`)、`from
 clinosim.modules.drug_safety.hold_conditions import hold_conditions`
 (`locale/shared/chronic_medications.yaml` の `hold_conditions`)。
 シミュレータは入院時に在宅薬へ腎機能による保留を適用し
 (`medication_pipeline._generate_home_medication_orders`。同じ薬剤一覧が退院時
 処方の腎機能による保留一覧 `discharge_rx.renal_hold_drugs` になる)、2 つの
-入院ループはその日のバイタルを記録した後に `apply_vital_holds` を呼ぶ。
+入院ループはその日のバイタルを記録した後に、`doses_to_judge` が返す投与 (前日以降の
+投与。0 時の測定は 0 時より前の時刻で記録されることがある) に対して
+`apply_vital_holds` を呼ぶ。
+トリアージの enricher は、ループが持たない ED 来院時のバイタルを追加した時に
+`apply_arrival_vital_holds` を呼び、病棟での最初の測定より前の投与をその値で
+判定し直す (Issue #5323)。
 一覧の薬を入院時・退院時・腎機能による保留を見直す外来受診で腎機能を理由に
 保留するかは `renal_list_hold(drug, country, value_of) -> bool` が決める
 (Issue #4394、#4548)。呼び出し側は `value_of(measure)` として、その判断時点の
@@ -356,6 +362,10 @@ YAML 10 ファイル + 薬剤カタログ:
   `trigger_classes` (昇圧薬・強心薬)、持続静注の間保留する `held_classes`、
   `reason` (`locale/shared/medication_hold_reasons.yaml` のキー)。
   `vasoactive_hold.py` の `VasoactiveHoldRules` で検証する (Issue #3233, #4209)。
+- `reference_data/low_pressure_hold.yaml` — 直近の収縮期血圧が
+  `systolic_below` を下回る間、投与を保留する薬の分類 `held_classes`。
+  `vital_holds.py` の `LowPressureHoldRules` で検証する (Issue #5323)。1 剤だけの
+  基準は `hold_conditions` に置き、そちらを先に読む。
 - `reference_data/renal_medication_rules.yaml` — 腎機能に関わる薬剤の一覧
   (`renal_drugs`: NSAID、メトホルミン、アレンドロン酸、ペリンドプリル、
   エノキサパリン。下の添付文書の規則を持つ薬で、区分は持たない。Issue #4623)。保留した薬に記録する
@@ -398,7 +408,7 @@ clinosim/modules/drug_safety/
 ├── vasoactive_hold.py     # 昇圧薬・強心薬の投与保留: 規則 model、持続静注、理由 (Issue #4209)
 ├── hold_conditions.py     # chronic_medications.yaml の hold_conditions の読み込み (Issue #4207)
 ├── admission_holds.py     # 入院時の腎機能による保留: RenalMedicationRules、renal_medication_rules、メトホルミン閾値 (Issue #4207)
-├── vital_holds.py         # バイタルによる投与保留: apply_vital_holds、latest_vitals_at、mar_vital_hold_reason (Issue #4207)
+├── vital_holds.py         # バイタルによる投与保留: apply_vital_holds、apply_arrival_vital_holds、latest_vitals_at、mar_vital_hold_reason、LowPressureHoldRules (Issue #4207, #5323)
 ├── _hyperkalemia_thresholds.py  # オーダー時刻のオフセット
 ├── _models.py             # reference YAML 6 種の Pydantic model
 ├── audit.py               # audit_drug_safety(patients) → list[AuditFinding]
@@ -410,6 +420,7 @@ clinosim/modules/drug_safety/
 │   ├── drug_substitution.yaml
 │   ├── hyperkalemia_response.yaml
 │   ├── vasoactive_hold.yaml
+│   ├── low_pressure_hold.yaml
 │   ├── renal_medication_rules.yaml
 │   ├── README.md          # YAML スキーマ
 │   └── README.ja.md

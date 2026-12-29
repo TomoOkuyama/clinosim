@@ -266,7 +266,7 @@ sdoh/              └── (no other module)
                        L0: codes, datafiles
 staff/             └── (no other module)
                        L0: country_profile, locale, seeding, types
-triage/            └── modules: observation, physiology; lazy: disease, encounter, staff
+triage/            └── modules: observation, physiology; lazy: disease, drug_safety, encounter, staff
                        L0: country_profile, datafiles, determinism, seeding, types; also: audit, fired_counters
 validator/         └── modules: clinical_course, observation; lazy: disease, encounter, pediatric
                        L0: codes, countries, datafiles, types; also: fired_counters

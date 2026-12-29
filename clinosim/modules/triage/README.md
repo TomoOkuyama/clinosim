@@ -38,7 +38,9 @@ at the triage-vitals offset, with its GCS and, when the disease protocol
 declares a `ventricular_rate` (atrial fibrillation with RVR, Issue #3274),
 its presenting ventricular rate, and marked
 `data_source = ED_TRIAGE_DATA_SOURCE` (`"ed_triage"`) so the FHIR output
-places it on the ED bridge Encounter. For such a stay the ESI resources
+places it on the ED bridge Encounter. The doses given before the first ward
+reading are then judged on it
+(`drug_safety.vital_holds.apply_arrival_vital_holds`, Issue #5323). For such a stay the ESI resources
 count only its initial order set (`order_set == "admission_initial"`,
 the ED orders) and the vitals cap reads only the arrival set. Other
 encounters are a no-op.
@@ -141,6 +143,7 @@ from clinosim.modules.triage.arrival_vitals import (
   `narrative.ed_triage_template.common_triage_levels` /
   `high_risk_orders`).
 - `yaml`, `numpy`.
+- `clinosim.modules.drug_safety.vital_holds` — `apply_arrival_vital_holds` (lazy, in-function import, Issue #5323).
 - `clinosim.modules.staff` — also `assign_ed_physician` (lazy, in-function import).
 - `clinosim.modules.physiology` — also `PAIN_SCORE_SCALE`.
 
