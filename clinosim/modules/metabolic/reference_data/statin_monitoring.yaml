@@ -142,7 +142,7 @@ countries:
       - {value_set: coronary_heart_disease, ldl_mg_dl: 100, tier: secondary_prevention}
       - {value_set: prior_ischemic_stroke, ldl_mg_dl: 100, tier: secondary_prevention}
       - {value_set: diabetes, ldl_mg_dl: 120, tier: high_risk_primary_prevention}
-      - {value_set: CKD, ldl_mg_dl: 120, tier: high_risk_primary_prevention}
+      - {value_set: ckd, ldl_mg_dl: 120, tier: high_risk_primary_prevention}
       - {value_set: peripheral_vascular_disease, ldl_mg_dl: 120, tier: high_risk_primary_prevention}
       - {ldl_mg_dl: 140, tier: primary_prevention}
     steps:
