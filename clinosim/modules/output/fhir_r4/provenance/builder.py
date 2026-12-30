@@ -11,7 +11,7 @@ What it decides (details in ``provenance/README.md``):
 
 * **Author** of a resource: the Practitioner the resource itself names
   (``requester``, ``recorder``, ``performer`` ... per
-  ``reference_data/provenance-authorship.yaml``). A resource with no such
+  ``reference_data/provenance_authorship.yaml``). A resource with no such
   Practitioner gets no Provenance: an unknown author is left unknown, never
   invented. The facility registers the Patient, Coverage and RelatedPerson, so
   for those the author is the facility Organization.
@@ -59,7 +59,7 @@ from clinosim.timeutil import parse_iso_date, parse_iso_datetime
 
 __all__ = ["build_provenance_resources"]
 
-_AUTHORSHIP_YAML = Path(__file__).resolve().parents[1] / "reference_data" / "provenance-authorship.yaml"
+_AUTHORSHIP_YAML = Path(__file__).resolve().parents[1] / "reference_data" / "provenance_authorship.yaml"
 _PARTICIPANT_TYPE_SYSTEM = "hl7-provenance-participant-type"
 _TZ_TAIL = re.compile(r"(Z|[+-]\d{2}:\d{2})$")
 
@@ -75,7 +75,7 @@ class _TypeAuthorship(BaseModel):
 
 
 class _AuthorshipTable(BaseModel):
-    """Shape of ``reference_data/provenance-authorship.yaml``."""
+    """Shape of ``reference_data/provenance_authorship.yaml``."""
 
     model_config = ConfigDict(extra="forbid")
 

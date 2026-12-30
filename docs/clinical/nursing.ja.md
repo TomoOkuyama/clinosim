@@ -23,12 +23,12 @@
 
 | 臨床項目 | ファイル | 内容 |
 |---|---|---|
-| 看護診断、看護計画、患者教育 | `clinosim/modules/document/reference_data/clinosim-nursing-content.yaml` | 疾患別 (`acute_disease`)、慢性疾患別、新生児の看護診断・計画・教育。急性の項目が先、慢性の項目が後に並ぶ。慢性の項目が急性疾患に加わるのは、併存症として印が付いている場合のみ |
+| 看護診断、看護計画、患者教育 | `clinosim/modules/document/reference_data/clinosim_nursing_content.yaml` | 疾患別 (`acute_disease`)、慢性疾患別、新生児の看護診断・計画・教育。急性の項目が先、慢性の項目が後に並ぶ。慢性の項目が急性疾患に加わるのは、併存症として印が付いている場合のみ |
 | 勤務帯記録の項目 | `clinosim/modules/document/reference_data/nursing_shift_items.yaml` | 勤務帯記録が付け加える観察項目 (発熱、SpO2 低下、疼痛など) と、書かれる条件。各項目は、その勤務帯の記録に該当がある場合にだけ書かれる |
 | 勤務帯記録の項目の文言 | `clinosim/locale/shared/narrative_phrases.yaml` (`nursing_shift_items` ブロック) | 英語と日本語の文 |
 | 栄養ケア計画 | `clinosim/modules/document/reference_data/nutrition_care_plan.yaml` | 食事・栄養ケアの内容 |
 | 食事の名称 | `clinosim/locale/shared/diet_type_display.yaml` | 食事種別の表示名 |
-| 退院時の教育 | `clinosim/modules/document/reference_data/clinosim-discharge-instruction.yaml` | 退院時に患者へ伝える内容 (医師と共通) |
+| 退院時の教育 | `clinosim/modules/document/reference_data/clinosim_discharge_instruction.yaml` | 退院時に患者へ伝える内容 (医師と共通) |
 
 ## 要介護度 (日本)
 

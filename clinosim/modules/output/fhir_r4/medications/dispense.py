@@ -75,7 +75,7 @@ ADHERENCE_EXTENSION_URL = "http://hl7.org/fhir/us/core/StructureDefinition/us-co
 DISPENSE_ID_PREFIX = "mdsp-"
 _DISPENSE_KEY_KIND = "medication-dispense-key"
 _TAKE_HOME_PREFIXES = (DISCHARGE_RX_ID_PREFIX, OUTPATIENT_RX_ID_PREFIX)
-_CONFIG_YAML = Path(__file__).resolve().parents[1] / "reference_data" / "us-medication-dispense.yaml"
+_CONFIG_YAML = Path(__file__).resolve().parents[1] / "reference_data" / "us_medication_dispense.yaml"
 _TZ_TAIL = re.compile(r"(Z|[+-]\d{2}:\d{2})$")
 
 # SNOMED CT codes of the US Core medication adherence value set (VSAC
@@ -137,7 +137,7 @@ class _Adherence(BaseModel):
 
 
 class _Config(BaseModel):
-    """Shape of ``reference_data/us-medication-dispense.yaml``."""
+    """Shape of ``reference_data/us_medication_dispense.yaml``."""
 
     model_config = ConfigDict(extra="forbid")
 

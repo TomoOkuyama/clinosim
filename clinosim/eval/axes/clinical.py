@@ -68,7 +68,7 @@ _JP_MEDICATION_SYSTEM_URIS: frozenset[str] = frozenset(get_system_uri(k) for k i
 #     (``mg/dL`` / ``g/dL``); no alias.
 #   - PT-INR: unit-less (``{INR}`` in UCUM); value taken as-is.
 # LOINC → {unit_string: (min, max)} — authoritative yaml at
-# `reference_data/lab-plausibility-bounds.yaml`
+# `reference_data/lab_plausibility_bounds.yaml`
 # (hardcoded-review Phase A13, CRITICAL C6). The emit site tries both
 # `valueQuantity.unit` (human-readable) and `.code` (UCUM) in order,
 # so each LOINC enumerates every representation clinosim emits.
@@ -79,7 +79,7 @@ def _lab_bounds_from_yaml() -> dict[str, dict[str, tuple[float, float]]]:
     """LOINC → {unit: (min, max)}. For the unit clinosim emits (and its UCUM
     code) the bounds are the generator's ``physiologic_limits``
     (``observation/reference_data/lab_constants.yaml``) mapped through the US
-    lab code mapping; ``lab-plausibility-bounds.yaml`` adds only the other unit
+    lab code mapping; ``lab_plausibility_bounds.yaml`` adds only the other unit
     spellings, used to score third-party cohorts (Issue #2332)."""
     from clinosim.codes.ucum import ucum_code
     from clinosim.locale.loader import load_code_mapping
@@ -94,7 +94,7 @@ def _lab_bounds_from_yaml() -> dict[str, dict[str, tuple[float, float]]]:
         inner = out.setdefault(str(loinc), {})
         inner[unit] = inner[ucum_code(unit)] = (float(lo), float(hi))
 
-    raw = load_reference_yaml(Path(__file__).resolve().parents[1] / "reference_data" / "lab-plausibility-bounds.yaml")
+    raw = load_reference_yaml(Path(__file__).resolve().parents[1] / "reference_data" / "lab_plausibility_bounds.yaml")
     for loinc, unit_map in (raw.get("loincs", {}) or {}).items():
         if not isinstance(unit_map, dict):
             continue
@@ -141,14 +141,14 @@ _LAB_WINDOW_DAYS = 7
 
 
 # Condition × lab pairings — authoritative yaml at
-# `reference_data/condition-lab-pairings.yaml`
+# `reference_data/condition_lab_pairings.yaml`
 # (hardcoded-review Phase A13, CRITICAL C6). Each entry preserves the
 # original tuple shape consumed by _check_condition_lab_coherence.
 
 
 @cache
 def _condition_lab_pairings_from_yaml() -> tuple[_CondLabPairing, ...]:
-    raw = load_reference_yaml(Path(__file__).resolve().parents[1] / "reference_data" / "condition-lab-pairings.yaml")
+    raw = load_reference_yaml(Path(__file__).resolve().parents[1] / "reference_data" / "condition_lab_pairings.yaml")
     out: list[_CondLabPairing] = []
     for name, row in (raw.get("pairings", {}) or {}).items():
         if not isinstance(row, dict):

@@ -41,9 +41,9 @@ shared/chemo_regimens.yaml
 shared/chronic_followup.yaml
 shared/chronic_medications.yaml
 shared/chronic_onset_min_age.yaml
-shared/clinosim-admin-form-display.yaml
-shared/clinosim-allergen-substance.yaml
-shared/clinosim-procedure-phrase.yaml
+shared/clinosim_admin_form_display.yaml
+shared/clinosim_allergen_substance.yaml
+shared/clinosim_procedure_phrase.yaml
 shared/comorbidity_progression_multipliers.yaml
 shared/condition_mortality_smr.yaml
 shared/condition_stage_labels.yaml

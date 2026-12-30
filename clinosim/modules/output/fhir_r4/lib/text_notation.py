@@ -1,6 +1,6 @@
 """Chart notation of emitted medication text in the output language.
 
-The rules are data (``reference_data/emitted-text-notation.yaml``); a language
+The rules are data (``reference_data/emitted_text_notation.yaml``); a language
 without rules keeps the text as written.
 """
 
@@ -14,7 +14,7 @@ from typing import Any
 from clinosim.countries import lang_for
 from clinosim.datafiles import load_data_yaml
 
-_DATA_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "emitted-text-notation.yaml"
+_DATA_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "emitted_text_notation.yaml"
 
 
 @lru_cache(maxsize=1)

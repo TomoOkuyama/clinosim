@@ -100,7 +100,7 @@ DiagnosticReport の `conclusionCode` は engine が引いた読影に従う
 全疾患の impression template を通して所見文から判定を復元する
 (正常 template の impression は正常読影、それ以外の template 由来の
 impression (`{side}` 置換後を含む) は異常読影)。どの template も書いていない
-文 (汎用・心臓系レポート) だけが `imaging-impression-keywords.yaml` の
+文 (汎用・心臓系レポート) だけが `imaging_impression_keywords.yaml` の
 キーワード分類に fallback する。
 
 ## 決定論
@@ -223,7 +223,7 @@ clinosim/modules/imaging/
     cardiac_reports.yaml           ECG・冠動脈造影・心不全心エコーの report 内容
     view_labels.yaml               series description 用の en / ja view 名 (series_view_display、Issue #3030)
     bedside_examinations.yaml      画像検査ではなくベッドサイド診察である work-up order 名 (bedside_examination_names、Issue #2796)
-    imaging-impression-keywords.yaml  放射線 DiagnosticReport conclusionCode 用の正常 / 異常 impression 語句 (output/fhir_r4/labs/diagnostic_report.py が読む)
+    imaging_impression_keywords.yaml  放射線 DiagnosticReport conclusionCode 用の正常 / 異常 impression 語句 (output/fhir_r4/labs/diagnostic_report.py が読む)
 ```
 
 **`enricher.py` は存在しない** — enricher entry は `engine.py`、

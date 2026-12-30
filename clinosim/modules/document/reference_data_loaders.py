@@ -71,7 +71,7 @@ _LangPhrases = dict[str, list[str]]
 class _PlanMedication(BaseModel):
     """A drug class a chronic plan may say is continued (Issue #4875): found
     in the patient's medications by catalog drug classes, catalog drugs or a
-    ``chronic-med-class-hints.yaml`` key."""
+    ``chronic_med_class_hints.yaml`` key."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -268,7 +268,7 @@ def load_physical_exam_findings() -> dict[str, Any]:
 
 
 # ─────────────────────────────────────────────────────────────────
-# clinosim-discharge-instruction.yaml
+# clinosim_discharge_instruction.yaml
 # ─────────────────────────────────────────────────────────────────
 
 
@@ -409,7 +409,7 @@ class DischargeSlot(BaseModel):
 
 
 class DischargeInstructions(BaseModel):
-    """Shape of clinosim-discharge-instruction.yaml: a baseline with at least
+    """Shape of clinosim_discharge_instruction.yaml: a baseline with at least
     the hydrate / rest / follow_up instructions, and a ``disease_specific``
     section (possibly empty, entries possibly null); every instruction has
     an ``en`` and a ``ja`` text and an optional ``applies_when`` gate."""
@@ -429,26 +429,26 @@ class DischargeInstructions(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _non_empty(cls, data: Any) -> Any:
-        return _not_empty(data, "clinosim-discharge-instruction.yaml")
+        return _not_empty(data, "clinosim_discharge_instruction.yaml")
 
     @field_validator("baseline")
     @classmethod
     def _required_instructions(cls, baseline: dict[str, _BilingualText]) -> dict[str, _BilingualText]:
         for key in _DISCHARGE_BASELINE_REQUIRED_KEYS:
             if key not in baseline:
-                raise ValueError(f"clinosim-discharge-instruction.yaml: baseline missing required key '{key}'")
+                raise ValueError(f"clinosim_discharge_instruction.yaml: baseline missing required key '{key}'")
         return baseline
 
 
 @lru_cache(maxsize=1)
 def load_discharge_instructions() -> dict[str, Any]:
-    """Load clinosim-discharge-instruction.yaml + validate. Cached singleton.
+    """Load clinosim_discharge_instruction.yaml + validate. Cached singleton.
 
     Returns the full top-level dict (with 'baseline' and 'disease_specific' keys).
     TemplateNarrativeGenerator merges baseline + disease_specific entries,
     with disease_specific taking precedence for shared keys.
     """
-    data: dict[str, Any] = load_reference_yaml(_REF_DIR / "clinosim-discharge-instruction.yaml")
+    data: dict[str, Any] = load_reference_yaml(_REF_DIR / "clinosim_discharge_instruction.yaml")
     DischargeInstructions.model_validate(data)
     return data
 
@@ -895,7 +895,7 @@ def load_bedside_procedure_codes() -> dict[str, frozenset[str]]:
 
 
 # ─────────────────────────────────────────────────────────────────
-# clinosim-nursing-content.yaml
+# clinosim_nursing_content.yaml
 # ─────────────────────────────────────────────────────────────────
 
 _TextList = Annotated[list[_Text], Field(min_length=1)]
@@ -959,7 +959,7 @@ class _NursingCategoryEntry(_NursingContentEntry):
 
 
 class NursingContent(BaseModel):
-    """Shape of clinosim-nursing-content.yaml: at least
+    """Shape of clinosim_nursing_content.yaml: at least
     one of the ``acute_disease`` / ``chronic_icd10`` axes, each a non-empty
     mapping whose entries carry nursing diagnoses, care plan and patient
     education as non-empty ``ja`` and ``en`` string lists."""
@@ -974,10 +974,10 @@ class NursingContent(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _an_axis(cls, data: Any) -> Any:
-        _not_empty(data, "clinosim-nursing-content.yaml")
+        _not_empty(data, "clinosim_nursing_content.yaml")
         if "acute_disease" not in data and "chronic_icd10" not in data:
             raise ValueError(
-                "clinosim-nursing-content.yaml: missing both 'acute_disease' and 'chronic_icd10' top-level axes"
+                "clinosim_nursing_content.yaml: missing both 'acute_disease' and 'chronic_icd10' top-level axes"
             )
         return data
 
@@ -985,27 +985,27 @@ class NursingContent(BaseModel):
     @classmethod
     def _present_axis_is_a_mapping(cls, entries: Any) -> Any:
         if not entries or not isinstance(entries, dict):
-            raise ValueError("clinosim-nursing-content.yaml: axis is empty or not a mapping")
+            raise ValueError("clinosim_nursing_content.yaml: axis is empty or not a mapping")
         return entries
 
 
 @lru_cache(maxsize=1)
 def load_nursing_content() -> dict[str, Any]:
-    """Load clinosim-nursing-content.yaml + validate. Cached singleton.
+    """Load clinosim_nursing_content.yaml + validate. Cached singleton.
 
     Returns the full top-level dict with `acute_disease` and
     `chronic_icd10` axes. Consumers (`section_builders.nursing.build_*`)
     merge acute-first then chronic-second, per-lang, deduplicating and
     capping the merged list.
     """
-    data: dict[str, Any] = load_reference_yaml(_REF_DIR / "clinosim-nursing-content.yaml")
+    data: dict[str, Any] = load_reference_yaml(_REF_DIR / "clinosim_nursing_content.yaml")
     NursingContent.model_validate(data)
     return data
 
 
 # ─────────────────────────────────────────────────────────────────
 # Narrative keyword tables read by their own narrative helpers
-# (cc-pe-consistency-keywords, chronic-med-class-hints,
+# (cc_pe_consistency_keywords, chronic_med_class_hints,
 # ja_only_fallback_sections, narrative_extras_whitelists)
 # ─────────────────────────────────────────────────────────────────
 
@@ -1024,7 +1024,7 @@ class _NegationTokens(BaseModel):
 
 
 class CcPeConsistencyKeywords(BaseModel):
-    """Shape of cc-pe-consistency-keywords.yaml: the chief-complaint keywords
+    """Shape of cc_pe_consistency_keywords.yaml: the chief-complaint keywords
     and their right-adjacent negation tokens, and the JP physical-exam
     replacement pools (per condition, and per recorded AVPU level)."""
 
@@ -1049,7 +1049,7 @@ class _ChronicMedClassHint(BaseModel):
 
 
 class ChronicMedClassHints(BaseModel):
-    """Shape of chronic-med-class-hints.yaml: per chronic-condition class, the
+    """Shape of chronic_med_class_hints.yaml: per chronic-condition class, the
     medication-name hints in English and Japanese (and the ICD-10 prefix the
     class documents)."""
 
@@ -1067,7 +1067,7 @@ class _AsthmaControlBand(BaseModel):
 
 
 class AsthmaControlInstruments(BaseModel):
-    """Shape of asthma-control-instruments.yaml: the control-instrument phrase
+    """Shape of asthma_control_instruments.yaml: the control-instrument phrase
     of an outpatient asthma note by age band, in match order (Issue #3264)."""
 
     model_config = ConfigDict(extra="forbid")

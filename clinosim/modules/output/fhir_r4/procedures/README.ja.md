@@ -19,7 +19,7 @@ FHIR taxonomy が Immunization を Procedure ファミリに配置している
   / bedside / rehab dispatch、US は CPT、JP は厚労省 診療報酬 K-code
   (`k-codes`)。部位の記録がない Procedure には `bodySite` を付けず、左右だけは
   出さない。`category` は記録の `category_code`、なければ
-  `reference_data/procedure-category.yaml` が `procedure_type` に与える区分。registry wrapper `_bb_procedures` は
+  `reference_data/procedure_category.yaml` が `procedure_type` に与える区分。registry wrapper `_bb_procedures` は
   [`../lib/inline_bb.py`](../lib/inline_bb.py));
   `procedure_type` が phrase に一致したときに `_build_procedure` が
   付与する副 SNOMED coding (これとは別に CIF の `target_vessel` (SNOMED CT の血管) と
@@ -176,7 +176,7 @@ from clinosim.modules.output.fhir_r4.procedures.oxygen_therapy import (
   プレフィックスが割り当てられていない) と架空のメーカーで構成する。後の版で
   割り当てられる可能性はある。制限流通番号 `04` は同文書が GTIN での使用を
   禁じる (2.1.8.1、1.4.1.2 節) ため使わない。機器一覧 (SNOMED コード、メーカー、型番、
-  使用期限) は `../reference_data/implant-devices.yaml`。製造日は手技の
+  使用期限) は `../reference_data/implant_devices.yaml`。製造日は手技の
   30〜540 日前、有効期限は製造日から使用期限月数後で、留置日に期限内となる。
   US 出力のみ (`profile.uses("us_core")`)。`device.py` の ICU 機器は
   従来どおり US Core profile を宣言しない。snapshot 日より後の手技は

@@ -500,8 +500,8 @@ _AUTHORED = frozenset(
         "codes/data/drugs.yaml",
         "codes/data/rxnorm.yaml",
         "locale/shared/lab_display.yaml",
-        "locale/shared/clinosim-procedure-phrase.yaml",
-        "modules/output/fhir_r4/reference_data/clinosim-drug-dosing-conventions.yaml",
+        "locale/shared/clinosim_procedure_phrase.yaml",
+        "modules/output/fhir_r4/reference_data/clinosim_drug_dosing_conventions.yaml",
         # the plain textbook terms (a laboratory test, a drug substance, a short procedure name) that the owner-text
         # policy of Issue #4935 lists so that they are not treated as an owner's text
         "simulator/reference_data/owner_text_policy.yaml",

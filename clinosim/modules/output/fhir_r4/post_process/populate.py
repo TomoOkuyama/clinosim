@@ -87,8 +87,8 @@ _JP_CLINS_MEDICATION_USAGE_UNCODED_CS = get_system_uri("jp-clins-medication-usag
 @cache
 def _jp_dosage_ecs() -> dict[str, Any]:
     """JP_MedicationDosage_eCS shapes and fixed values (Issue #3130):
-    ``reference_data/jp-medication-dosage-ecs.yaml``."""
-    return load_reference_yaml(Path(__file__).resolve().parents[1] / "reference_data" / "jp-medication-dosage-ecs.yaml")
+    ``reference_data/jp_medication_dosage_ecs.yaml``."""
+    return load_reference_yaml(Path(__file__).resolve().parents[1] / "reference_data" / "jp_medication_dosage_ecs.yaml")
 
 
 _JP_CLINS_MEDICATION_USAGE_UNCODED_CODE = str(_jp_dosage_ecs()["uncoded_usage"]["code"])
@@ -96,7 +96,7 @@ _JP_CLINS_MEDICATION_USAGE_UNCODED_CODE = str(_jp_dosage_ecs()["uncoded_usage"][
 
 # The usage text when nothing more specific is known (用法未指定), written to
 # timing.code.text. The unCoded coding itself carries the display the profile
-# fixes (ダミー用法コード, jp-medication-dosage-ecs.yaml; Issue #3130 — the
+# fixes (ダミー用法コード, jp_medication_dosage_ecs.yaml; Issue #3130 — the
 # Issue #782 factual display in the coding is no longer allowed).
 _JP_CLINS_MEDICATION_USAGE_UNCODED_DISPLAY = t("fhir_emit_text.usage_uncoded", "ja")
 
@@ -173,7 +173,7 @@ _JP_MHLW_MEDICATION_USAGE_EPRESCRIPTION_CS = get_system_uri("jp-medication-usage
 
 # Drug-specific JA dosing conventions (QD/BID/TID meal-context,
 # QD/BID/TID implied-freq, and PRN MHLW condition codes) are
-# consolidated in `reference_data/clinosim-drug-dosing-conventions.yaml`.
+# consolidated in `reference_data/clinosim_drug_dosing_conventions.yaml`.
 # The module-level dicts below are retained as thin yaml-backed
 # aliases so every existing consumer (`_resolve_mhlw_usage_code` and
 # `_resolve_implied_freq`) keeps working with no call-site changes.
@@ -183,7 +183,7 @@ _JP_MHLW_MEDICATION_USAGE_EPRESCRIPTION_CS = get_system_uri("jp-medication-usage
 def _drug_dosing_conventions() -> dict[str, dict[str, Any]]:
 
     raw = load_reference_yaml(
-        Path(__file__).resolve().parents[1] / "reference_data" / "clinosim-drug-dosing-conventions.yaml"
+        Path(__file__).resolve().parents[1] / "reference_data" / "clinosim_drug_dosing_conventions.yaml"
     )
     drugs = raw.get("drugs") or {}
     out: dict[str, dict[str, Any]] = {}
@@ -227,12 +227,12 @@ _DRUG_PRN_MHLW_CODE: dict[str, str] = _drug_prn_mhlw_code()
 
 
 # MHLW eCS non-oral route markers live in
-# `fhir_r4/reference_data/mhlw-ecs-non-oral-route-markers.yaml` (Finding 3).
+# `fhir_r4/reference_data/mhlw_ecs_non_oral_route_markers.yaml` (Finding 3).
 @cache
 def _non_oral_route_markers() -> frozenset[str]:
 
     raw = load_reference_yaml(
-        Path(__file__).resolve().parents[1] / "reference_data" / "mhlw-ecs-non-oral-route-markers.yaml"
+        Path(__file__).resolve().parents[1] / "reference_data" / "mhlw_ecs_non_oral_route_markers.yaml"
     )
     return frozenset(str(m) for m in (raw.get("non_oral_route_markers", []) or []))
 

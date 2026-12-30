@@ -215,19 +215,19 @@ _V2_0074_DISPLAYS = {"PF": tho.display("v2-0074", "PF")}
 @lru_cache(maxsize=1)
 def _evaluation_orders() -> dict[str, dict[str, Any]]:
     """Issue #2789: lab-path orders that are evaluation procedures
-    (``reference_data/evaluation-orders.yaml``). Imaging-path bedside
+    (``reference_data/evaluation_orders.yaml``). Imaging-path bedside
     examinations are the imaging module's ``bedside_examination_names()``."""
     from pathlib import Path
 
     from clinosim.datafiles import load_data_yaml
 
-    data = load_data_yaml(Path(__file__).resolve().parents[1] / "reference_data" / "evaluation-orders.yaml")
+    data = load_data_yaml(Path(__file__).resolve().parents[1] / "reference_data" / "evaluation_orders.yaml")
     out = {"lab_orders": dict(data.get("lab_orders") or {})}
     for table in out.values():
         for key, entry in table.items():
             section = (entry or {}).get("v2_0074")
             if section and section not in _V2_0074_DISPLAYS:
-                raise ValueError(f"evaluation-orders.yaml: {key!r} has unknown v2-0074 section {section!r}")
+                raise ValueError(f"evaluation_orders.yaml: {key!r} has unknown v2-0074 section {section!r}")
     return out
 
 

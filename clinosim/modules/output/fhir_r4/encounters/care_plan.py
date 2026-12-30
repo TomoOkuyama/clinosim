@@ -11,7 +11,7 @@ Everything comes from the CIF record (the patient's chronic conditions and
 medicines, the visit's laboratory results and vital signs, the discharge
 prescription); nothing is drawn at random. US output only.
 
-Which encounters get a plan (care-goals.yaml ``care_plan``): an outpatient visit
+Which encounters get a plan (care_goals.yaml ``care_plan``): an outpatient visit
 of a chronic-follow-up kind, and an inpatient stay that ended alive. An emergency
 visit, an acute outpatient visit and a stay still in progress at the snapshot get
 none. A plan with nothing to say (no chronic problem, no goal, no medicine) is not

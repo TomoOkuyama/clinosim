@@ -44,7 +44,7 @@ def test_a_recorded_category_wins_and_a_vaginal_delivery_has_none() -> None:
 
 
 def test_every_scheduled_procedure_name_has_a_category() -> None:
-    """A procedure added to a follow-up or chemotherapy schedule needs a row in procedure-category.yaml."""
+    """A procedure added to a follow-up or chemotherapy schedule needs a row in procedure_category.yaml."""
     names: set[str] = set()
 
     def walk(node: Any) -> None:

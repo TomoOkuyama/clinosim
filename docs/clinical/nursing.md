@@ -23,12 +23,12 @@ Three nursing documents are produced in the United States and Japan: the admissi
 
 | Clinical item | File | What it holds |
 |---|---|---|
-| Nursing diagnoses, care plan, patient education | `clinosim/modules/document/reference_data/clinosim-nursing-content.yaml` | For each disease (`acute_disease`), for each chronic condition and for newborns, the nursing diagnoses, plan and education. Acute items come first, then chronic ones; a chronic entry joins an acute disease only when marked as a comorbidity |
+| Nursing diagnoses, care plan, patient education | `clinosim/modules/document/reference_data/clinosim_nursing_content.yaml` | For each disease (`acute_disease`), for each chronic condition and for newborns, the nursing diagnoses, plan and education. Acute items come first, then chronic ones; a chronic entry joins an acute disease only when marked as a comorbidity |
 | Items in a shift note | `clinosim/modules/document/reference_data/nursing_shift_items.yaml` | Which observations a shift note adds (for example fever, low SpO2, pain) and when each is written. Each item is written only when the record of that shift shows it |
 | Wording of shift-note items | `clinosim/locale/shared/narrative_phrases.yaml` (block `nursing_shift_items`) | English and Japanese phrases |
 | Nutrition care plan | `clinosim/modules/document/reference_data/nutrition_care_plan.yaml` | Diet and nutrition care content |
 | Diet names | `clinosim/locale/shared/diet_type_display.yaml` | Display names of diet types |
-| Discharge education | `clinosim/modules/document/reference_data/clinosim-discharge-instruction.yaml` | What the patient is told at discharge (shared with the physician) |
+| Discharge education | `clinosim/modules/document/reference_data/clinosim_discharge_instruction.yaml` | What the patient is told at discharge (shared with the physician) |
 
 ## Care level (Japan)
 

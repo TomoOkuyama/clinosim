@@ -29,7 +29,7 @@ _SOURCES = (
     "locale/shared/narrative_stage_tokens.yaml",
     "locale/shared/condition_stage_labels.yaml",
     "modules/document/reference_data/chronic_soap_templates.yaml",
-    "modules/document/reference_data/cc-pe-consistency-keywords.yaml",
+    "modules/document/reference_data/cc_pe_consistency_keywords.yaml",
 )
 # Issue #3107: the Japanese labels (``ja`` keys) of the order-reason, dose-text
 # and free-text-name sources; their citation fields (``source``) are not text
@@ -37,7 +37,7 @@ _SOURCES = (
 _JA_KEY_SOURCES = (
     "locale/shared/treatment_intents.yaml",
     "locale/shared/medication_hold_reasons.yaml",
-    "locale/shared/clinosim-procedure-phrase.yaml",
+    "locale/shared/clinosim_procedure_phrase.yaml",
     "locale/shared/diet_type_display.yaml",
     "locale/shared/med_terms.yaml",
     "codes/data/clinosim-procedure-catalog.yaml",

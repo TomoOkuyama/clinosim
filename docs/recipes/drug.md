@@ -27,7 +27,7 @@ A drug without a YJ code is not an error: a JP order of it is emitted in the JP-
 
 ## Use it
 
-Name the drug through `drug_id`: in a disease protocol (`drugs.first_line`, `post_op`, `discharge_oral`, ...), in `clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml`, or in a rule file of `clinosim/modules/drug_safety/reference_data/`. A misspelt id (`fondaparinx` in the `hip_fracture` protocol of the example) loads without an error and is caught by `tests/unit/codes/test_catalog_referential_integrity_1792_phase6.py::test_every_drug_id_reference_resolves_against_catalog`, which names the file and line. Using a drug in a protocol changes what is generated: that is a behavior change with its own evidence (cohort comparison, regression goldens).
+Name the drug through `drug_id`: in a disease protocol (`drugs.first_line`, `post_op`, `discharge_oral`, ...), in `clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml`, or in a rule file of `clinosim/modules/drug_safety/reference_data/`. A misspelt id (`fondaparinx` in the `hip_fracture` protocol of the example) loads without an error and is caught by `tests/unit/codes/test_catalog_referential_integrity_phase6_1792.py::test_every_drug_id_reference_resolves_against_catalog`, which names the file and line. Using a drug in a protocol changes what is generated: that is a behavior change with its own evidence (cohort comparison, regression goldens).
 
 ## Order
 
@@ -38,7 +38,7 @@ Name the drug through `drug_id`: in a disease protocol (`drugs.first_line`, `pos
 ## Check
 
 ```bash
-pytest tests/unit/codes tests/unit/codes/test_drugs_catalog_1792.py tests/unit/codes/test_catalog_referential_integrity_1792_phase6.py tests/unit/codes/test_codes_yj_hot7_split.py
+pytest tests/unit/codes tests/unit/codes/test_drugs_catalog_1792.py tests/unit/codes/test_catalog_referential_integrity_phase6_1792.py tests/unit/codes/test_codes_yj_hot7_split.py
 ```
 
 The full unit suite (`pytest tests/unit`) passed on the example with rows 1 to 3 (US only: 23500 tests). With the JP rows added, the only failure was the pin of row 6, which was then changed and checked with the targeted tests above.

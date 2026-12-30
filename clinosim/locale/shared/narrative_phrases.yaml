@@ -1924,7 +1924,7 @@ chronic_monitoring:
     en: "; ongoing renal function monitoring."
   # Issue #3652: the visit records no CAT / mMRC / ACT / C-ACT score, so these
   # phrases state only a clinician review of symptoms and control, never a
-  # scored instrument (the keys keep their names; asthma-control-instruments.yaml
+  # scored instrument (the keys keep their names; asthma_control_instruments.yaml
   # still picks the phrase by age).
   cat_mmrc_review:
     ja: "、息切れ・咳・増悪の有無を確認。"

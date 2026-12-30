@@ -110,7 +110,7 @@ _COINCIDENCES: dict[str, list[tuple[str, str]]] = {
     "clinosim/codes/data/k-codes.yaml": [
         ("(left heart)", "clinosim's English label of its own procedure; the plain procedure name"),
     ],
-    "clinosim/locale/shared/clinosim-procedure-phrase.yaml": [
+    "clinosim/locale/shared/clinosim_procedure_phrase.yaml": [
         (
             "hold_nephrotoxins: Hold NSAIDs",
             "clinosim's Japanese sentence; the drug class is named as a clinician writes it",

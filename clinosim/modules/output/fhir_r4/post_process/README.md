@@ -64,7 +64,7 @@ resource — not as a separate pass over an assembled bundle.
     `MedicationUsage_ePrescription` code. The resolver dispatch order
     is: (1) **route filter** — non-oral routes
     (`_non_oral_route_markers()`, loaded from
-    `clinosim/modules/output/fhir_r4/reference_data/mhlw-ecs-non-oral-route-markers.yaml`: 静注/皮下注/筋注/吸入/舌下/貼付/塗布/
+    `clinosim/modules/output/fhir_r4/reference_data/mhlw_ecs_non_oral_route_markers.yaml`: 静注/皮下注/筋注/吸入/舌下/貼付/塗布/
     点眼/直腸/経腸/etc.) always return dummy because the MHLW oral CS
     has no code family for them, (2) **PRN condition codes**
     (アセトアミノフェン→発熱時、サルブタモール→喘息発作時) via
@@ -78,7 +78,7 @@ resource — not as a separate pass over an assembled bundle.
     `_DRUG_IMPLIED_FREQ_{QD,BID,TID}` sets. These dispatch tables are
     yaml-backed module constants loaded from
     `clinosim/codes/data/clinosim-jp-medication-usage-codes.yaml` and
-    `clinosim/modules/output/fhir_r4/reference_data/clinosim-drug-dosing-conventions.yaml`. A real code is emitted only when it is semantically right: the MHLW oral
+    `clinosim/modules/output/fhir_r4/reference_data/clinosim_drug_dosing_conventions.yaml`. A real code is emitted only when it is semantically right: the MHLW oral
     code goes only on `route.text=="経口"`, and routes the MHLW CodeSystem
     cannot map (inhaled, intravenous, subcutaneous, …) keep the dummy code,
     which the JP-CLINS fixture allows. The module also holds the

@@ -119,12 +119,12 @@ if TYPE_CHECKING:
 
 @cache
 def _chronic_med_class_hints_raw() -> dict[str, dict[str, Any]]:
-    """Load `reference_data/chronic-med-class-hints.yaml`.
+    """Load `reference_data/chronic_med_class_hints.yaml`.
 
     Returns a `{class_key: {prefix, en: [...], ja: [...]}}` dict.
     """
     raw = load_reference_yaml(
-        Path(__file__).resolve().parents[4] / "document" / "reference_data" / "chronic-med-class-hints.yaml"
+        Path(__file__).resolve().parents[4] / "document" / "reference_data" / "chronic_med_class_hints.yaml"
     )
     ChronicMedClassHints.model_validate(raw)
     classes = raw.get("classes") or {}
@@ -137,7 +137,7 @@ def _chronic_med_class_hints_raw() -> dict[str, dict[str, Any]]:
 
 def _chronic_med_class_hints(class_key: str, lang: str) -> tuple[str, ...]:
     """Medication-name hints of a chronic-condition class in ``lang`` (then
-    English), from `chronic-med-class-hints.yaml` (`hypertension`, `diabetes`,
+    English), from `chronic_med_class_hints.yaml` (`hypertension`, `diabetes`,
     `dyslipidemia`, `afib_anticoagulation`, `copd`, `asthma`). The hints match
     the medication names as rendered in that language; a missing list returns
     `()`, which `_pick_med_containing` treats as "no med cited"."""
@@ -150,9 +150,9 @@ def _chronic_med_class_hints(class_key: str, lang: str) -> tuple[str, ...]:
 
 @cache
 def _asthma_control_bands() -> tuple[dict[str, Any], ...]:
-    """Age bands of `asthma-control-instruments.yaml` (Issue #3264)."""
+    """Age bands of `asthma_control_instruments.yaml` (Issue #3264)."""
     raw = load_reference_yaml(
-        Path(__file__).resolve().parents[4] / "document" / "reference_data" / "asthma-control-instruments.yaml"
+        Path(__file__).resolve().parents[4] / "document" / "reference_data" / "asthma_control_instruments.yaml"
     )
     AsthmaControlInstruments.model_validate(raw)
     return tuple(raw["bands"])
@@ -858,7 +858,7 @@ def _chronic_assessment(ctx: NarrativeContext, skip_code: str = "") -> _ChronicA
     def _pick_med_by_class(class_key: str) -> str | None:
         """Every current medication of a chronic-condition class, joined
         (Issue #3250: all the drugs of the class, not the first): a name
-        containing a hint of ``chronic-med-class-hints.yaml`` (in the output
+        containing a hint of ``chronic_med_class_hints.yaml`` (in the output
         language) or a drug of the class's catalog drug classes."""
         hints = _chronic_med_class_hints(class_key, lang)
         classes = tuple(_chronic_med_class_hints_raw().get(class_key, {}).get("drug_classes") or ())
@@ -1554,7 +1554,7 @@ def _plan_continued_line(soap: Any, ctx: NarrativeContext) -> str:
     template whose class the patient has an active prescription of at the visit
     (the medications at its start or the prescription it issues); empty when
     none is (Issue #4875). The class is found by catalog drug class, catalog
-    drug or the name hints of ``chronic-med-class-hints.yaml``."""
+    drug or the name hints of ``chronic_med_class_hints.yaml``."""
     entries = _o(soap, "plan_medications", None) or []
     if not entries:
         return ""

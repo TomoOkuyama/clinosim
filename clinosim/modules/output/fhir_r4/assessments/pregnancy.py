@@ -11,7 +11,7 @@ when its date falls in a pregnancy period of the patient's state history (from
 conception to the delivery or abortion encounter), else not pregnant. So the status
 always agrees with the pregnancy Conditions, the delivery and the abortion of the
 record. The intention is asked of women in the age range who are not pregnant, and is
-chosen by a hash of the patient id by age band (``health-assessments.yaml``).
+chosen by a hash of the patient id by age band (``health_assessments.yaml``).
 
 US output only. Public API: :func:`_bb_pregnancy_assessments`, :func:`is_pregnant_on`.
 """

@@ -25,7 +25,7 @@ All files are edited as text only (never load and re-dump them, which would lose
 | `exam_region_patterns.yaml` | Order-name patterns that name a region or a reason (for example `CT pulmonary angiography`). |
 | `bedside_examinations.yaml` | Orders on the imaging list that are bedside examinations and get no imaging study. |
 | `impression_templates.yaml` | The findings and impression text of the radiology reports, by disease and study, en and ja. |
-| `imaging-impression-keywords.yaml` | The word lists that decide Normal or Abnormal for a report text. |
+| `imaging_impression_keywords.yaml` | The word lists that decide Normal or Abnormal for a report text. |
 | `follow_up_consistency.yaml` | How long an abnormal read of a body site carries over to a later study. |
 | `cardiac_reports.yaml` | The content rules of ECG, coronary angiography and echocardiography reports. |
 

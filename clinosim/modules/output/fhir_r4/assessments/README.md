@@ -16,7 +16,7 @@ output is unchanged.
 - **In scope**: `screening.py` (`_bb_screening_assessments`), `pregnancy.py`
   (`_bb_pregnancy_assessments`, `is_pregnant_on`), `common.py` (the visit and the
   Observation shell), `data.py` (typed loader) and the table
-  `../reference_data/health-assessments.yaml` (rates, codes, sources).
+  `../reference_data/health_assessments.yaml` (rates, codes, sources).
 - **Out of scope**: smoking and alcohol (`../demographics/smoking_alcohol.py`),
   the pregnancy periods and deliveries themselves (the population and perinatal
   modules), the JP health-checkup questionnaire (`../labs/checkup_questionnaire.py`).
@@ -54,7 +54,7 @@ output is unchanged.
 
 ## Constants
 
-[`../reference_data/health-assessments.yaml`](../reference_data/health-assessments.yaml). Each
+[`../reference_data/health_assessments.yaml`](../reference_data/health_assessments.yaml). Each
 number says `basis: <source id>` (CMS Accountable Health Communities fact sheet; NCHS Data
 Brief 527 for PHQ-9; CDC Disability and Health Data System; NCHS Data Brief 443 for
 physical activity) or `basis: modelling-choice` (uptake at the visit, payer split of social

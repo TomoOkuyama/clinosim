@@ -23,8 +23,8 @@ A disease id also appears in the tables below. A change to a disease may need a 
 | Chief-complaint wording (Japanese variants) | `clinosim/modules/document/narrative/reference_data/chief_complaint_variants.yaml` | Alternative phrasings of the presenting complaint |
 | Admission physical examination | `clinosim/modules/document/reference_data/disease_exam.yaml` | Examination findings per disease |
 | Pertinent negatives in the history | `clinosim/modules/document/reference_data/hpi_pertinent_negatives.yaml` | Negatives recorded in the history of present illness |
-| Nursing diagnoses, care plan, patient education | `clinosim/modules/document/reference_data/clinosim-nursing-content.yaml` | Per-disease nursing content (see [nursing](nursing.md)) |
-| Discharge instructions | `clinosim/modules/document/reference_data/clinosim-discharge-instruction.yaml` | Baseline text plus disease-specific text |
+| Nursing diagnoses, care plan, patient education | `clinosim/modules/document/reference_data/clinosim_nursing_content.yaml` | Per-disease nursing content (see [nursing](nursing.md)) |
+| Discharge instructions | `clinosim/modules/document/reference_data/clinosim_discharge_instruction.yaml` | Baseline text plus disease-specific text |
 | Time scale of the stay | `clinosim/modules/clinical_course/reference_data/course_time_scale.yaml` | Ratio of Japanese to US stay length per disease and severity |
 | Radiology report text | `clinosim/modules/imaging/reference_data/impression_templates.yaml` | Report templates per disease and modality (a new disease also needs a list entry in code, see [editing and checking](editing-and-checking.md#what-lives-in-code-and-how-to-request-a-change)) |
 | Expected prevalence of risk factors and modifiers | `clinosim/modules/clinical_course/reference_data/archetype_modifier_prevalence.yaml`, `risk_factor_expectation.yaml`, `severity_modifier_expectation.yaml`, `prior_history_prevalence.yaml` | Calibration targets for the risk factors a disease file names |
@@ -63,7 +63,7 @@ A disease id also appears in the tables below. A change to a disease may need a 
 | Pulmonary embolism [I26.9] | `clinosim/modules/disease/reference_data/pulmonary_embolism.yaml` | Anticoagulation and thrombolysis |
 | Mild asthma attack, COPD exacerbation (ED) | `clinosim/modules/encounter/reference_data/asthma_attack_mild.yaml`, `copd_exacerbation_ed.yaml` | ED versions treated and discharged |
 | Chronic onset and stages | `clinosim/locale/shared/longitudinal/event/j44_onset.yaml`, `j45_onset.yaml`, `clinosim/locale/shared/longitudinal/stage/copd_j44.yaml` | Incidence and COPD stages |
-| Asthma control instruments | `clinosim/modules/document/reference_data/asthma-control-instruments.yaml` | Control questionnaires used in outpatient notes |
+| Asthma control instruments | `clinosim/modules/document/reference_data/asthma_control_instruments.yaml` | Control questionnaires used in outpatient notes |
 | Sleep apnea study | `clinosim/simulator/reference_data/sleep_study.yaml` | |
 | Oxygen weaning | `clinosim/modules/critical_care/reference_data/oxygen_course.yaml` | How oxygen is reduced during recovery (see [cross-cutting](cross-cutting.md#critical-care-resuscitation-and-code-status)) |
 

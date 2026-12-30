@@ -25,7 +25,7 @@
 | `exam_region_patterns.yaml` | 部位や目的を含むオーダー名のパターン (例: CT 肺動脈造影)。 |
 | `bedside_examinations.yaml` | 画像オーダー欄にあるが画像検査ではなく診察室での診察であるもの (画像検査を作らない)。 |
 | `impression_templates.yaml` | 疾患と検査ごとの読影レポート (所見と診断) の文言 (英語・日本語)。 |
-| `imaging-impression-keywords.yaml` | レポート文から正常か異常かを判定する語のリスト。 |
+| `imaging_impression_keywords.yaml` | レポート文から正常か異常かを判定する語のリスト。 |
 | `follow_up_consistency.yaml` | ある部位の異常所見を後続の検査にどのくらい引き継ぐか。 |
 | `cardiac_reports.yaml` | 心電図・冠動脈造影・心エコーのレポート内容のルール。 |
 

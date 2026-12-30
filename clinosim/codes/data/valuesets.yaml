@@ -25,7 +25,7 @@
 #   members: ICD-10 codes or prefixes.
 #   patient_condition: optional, default true. `false` keeps an internal group out of
 #            the names a disease YAML may use as a patient condition (it only selects
-#            data, e.g. the care goals of care-goals.yaml).
+#            data, e.g. the care goals of care_goals.yaml).
 #
 # Read through clinosim.codes.valuesets (concept_group / has_condition).
 # Every internal group is a named patient condition that disease YAMLs can use
@@ -48,10 +48,10 @@ groups:
   diabetes: {space: internal, match: prefix, members: [E11, E10, E13]}
   dyslipidemia: {space: internal, match: prefix, members: [E78]}
   # Issue #4830: essential and secondary hypertension (I10-I15); the group the
-  # blood-pressure care goal is selected by (care-goals.yaml).
+  # blood-pressure care goal is selected by (care_goals.yaml).
   hypertension: {space: internal, match: prefix, members: [I10, I11, I12, I13, I15], patient_condition: false}
   # Issue #4830: tobacco use disorder and nicotine dependence (F17); the group
-  # the tobacco-cessation care goal is selected by (care-goals.yaml).
+  # the tobacco-cessation care goal is selected by (care_goals.yaml).
   tobacco_use: {space: internal, match: prefix, members: [F17], patient_condition: false}
   heart_failure: {space: internal, match: prefix, members: [I50]}
   # Issue #3554: the acute event (STEMI/NSTEMI and subsequent MI), not the old-MI code I25.2.

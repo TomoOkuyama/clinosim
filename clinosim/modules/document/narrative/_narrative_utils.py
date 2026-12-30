@@ -420,7 +420,7 @@ def _neonatal_period_days() -> int:
 # keeps the transform deterministic (no random stream).
 
 # CC keyword / PE replacement pools now live in
-# `reference_data/cc-pe-consistency-keywords.yaml`. The accessors
+# `reference_data/cc_pe_consistency_keywords.yaml`. The accessors
 # below load them lazily; the clinical rationale (altered consciousness
 # CC must not co-exist with 「意識清明」 PE; severe dyspnea CC must not
 # co-exist with 「呼吸音清明」 PE; replacement is deterministic via
@@ -429,10 +429,10 @@ def _neonatal_period_days() -> int:
 
 @cache
 def _cc_pe_consistency_keywords() -> dict[str, Any]:
-    """Load `reference_data/cc-pe-consistency-keywords.yaml`."""
+    """Load `reference_data/cc_pe_consistency_keywords.yaml`."""
 
     data = load_reference_yaml(
-        Path(__file__).resolve().parents[1] / "reference_data" / "cc-pe-consistency-keywords.yaml"
+        Path(__file__).resolve().parents[1] / "reference_data" / "cc_pe_consistency_keywords.yaml"
     )
     CcPeConsistencyKeywords.model_validate(data)
     return data

@@ -193,11 +193,11 @@ _DISEASE_TABLES: tuple[Table, ...] = (
     ),
     Table(
         "nursing content of an acute disease",
-        f"{_DOC_REF}/clinosim-nursing-content.yaml",
+        f"{_DOC_REF}/clinosim_nursing_content.yaml",
         "acute_disease",
-        _mapping_keys(f"{_DOC_REF}/clinosim-nursing-content.yaml", "acute_disease"),
+        _mapping_keys(f"{_DOC_REF}/clinosim_nursing_content.yaml", "acute_disease"),
         True,
-        discovered_as=(f"{_DOC_REF}/clinosim-nursing-content.yaml", ("acute_disease",)),
+        discovered_as=(f"{_DOC_REF}/clinosim_nursing_content.yaml", ("acute_disease",)),
     ),
     Table(
         "length-of-stay scale Japan / US",
@@ -228,12 +228,12 @@ _DISEASE_TABLES: tuple[Table, ...] = (
     ),
     Table(
         "discharge instruction, disease specific",
-        f"{_DOC_REF}/clinosim-discharge-instruction.yaml",
+        f"{_DOC_REF}/clinosim_discharge_instruction.yaml",
         "disease_specific",
-        _mapping_keys(f"{_DOC_REF}/clinosim-discharge-instruction.yaml", "disease_specific"),
+        _mapping_keys(f"{_DOC_REF}/clinosim_discharge_instruction.yaml", "disease_specific"),
         True,
         allowed=_NO_DISCHARGE_INSTRUCTION,
-        discovered_as=(f"{_DOC_REF}/clinosim-discharge-instruction.yaml", ("disease_specific",)),
+        discovered_as=(f"{_DOC_REF}/clinosim_discharge_instruction.yaml", ("disease_specific",)),
     ),
     Table(
         "US seasonal modifiers",

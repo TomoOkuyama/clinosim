@@ -2,7 +2,7 @@
 
 In plain terms: which questions a clinic asks at a wellness visit, how often a
 patient answers each way, and the codes that name them. The numbers live in
-``reference_data/health-assessments.yaml`` (every one cites a source or says it
+``reference_data/health_assessments.yaml`` (every one cites a source or says it
 is a modelling choice); this module loads that file once, checks its shape and
 that every code is registered, and hands the builders a typed view. It draws no
 random number.
@@ -24,7 +24,7 @@ from clinosim.datafiles import data_metadata, load_validated_yaml
 
 __all__ = ["MODELLING_CHOICE", "Assessments", "Question", "Sourced", "load_assessments"]
 
-_DATA_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "health-assessments.yaml"
+_DATA_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "health_assessments.yaml"
 
 # ``basis`` of a number that no source read supports (the YAML header explains it).
 MODELLING_CHOICE = "modelling-choice"
@@ -173,7 +173,7 @@ class _Pregnancy(BaseModel):
 
 
 class Assessments(BaseModel):
-    """The validated content of ``health-assessments.yaml``."""
+    """The validated content of ``health_assessments.yaml``."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -190,7 +190,7 @@ class Assessments(BaseModel):
     def _codes_and_value_sets_exist(self) -> Assessments:
         for system, code in self._coded_values():
             if not code_exists(system, code, exact=True):
-                raise ValueError(f"health-assessments.yaml: {system} code {code!r} is not registered in codes/data/")
+                raise ValueError(f"health_assessments.yaml: {system} code {code!r} is not registered in codes/data/")
         for question in self.disability.questions.values():
             for group in question.conditions:
                 concept_group(group)  # KeyError names the group the file got wrong
@@ -231,7 +231,7 @@ def _bases(model: BaseModel) -> list[str]:
 
 @cache
 def load_assessments() -> Assessments:
-    """The assessments of ``reference_data/health-assessments.yaml``.
+    """The assessments of ``reference_data/health_assessments.yaml``.
 
     Raises ``ValueError`` when a ``basis`` is neither a ``metadata.sources`` id
     nor ``modelling-choice``, or a code is not registered.
@@ -243,8 +243,8 @@ def load_assessments() -> Assessments:
         for scope in (table.visits, table.disability, table.pregnancy):
             value = getattr(scope, field, None)
             if value is not None and value != MODELLING_CHOICE and value not in sources:
-                raise ValueError(f"health-assessments.yaml: {field} {value!r} is not in metadata.sources")
+                raise ValueError(f"health_assessments.yaml: {field} {value!r} is not in metadata.sources")
     for basis in _bases(table):
         if basis != MODELLING_CHOICE and basis not in sources:
-            raise ValueError(f"health-assessments.yaml: basis {basis!r} is not in metadata.sources")
+            raise ValueError(f"health_assessments.yaml: basis {basis!r} is not in metadata.sources")
     return table

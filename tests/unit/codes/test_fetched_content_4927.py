@@ -41,7 +41,7 @@ _REMOVED_NAMES = frozenset(
 )
 
 # Registry files whose name starts with jp- and that clinosim wrote itself (no owner text).
-_CLINOSIM_OWNED = frozenset({"jp-care-level.yaml", "jp-medication-dosage-ecs.yaml"})
+_CLINOSIM_OWNED = frozenset({"jp-care-level.yaml", "jp_medication_dosage_ecs.yaml"})
 
 # Display texts that were in the removed files (a sample of the longest, one in five); none may be in a data file or a
 # Python source of the package. Written here, not in the package.

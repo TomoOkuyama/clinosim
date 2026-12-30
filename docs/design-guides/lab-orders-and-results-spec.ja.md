@@ -72,7 +72,7 @@
 
 | 規則 | 正準コード | ガード |
 |---|---|---|
-| clinosim が出す単位についての評価の生理範囲は、生成側の `physiologic_limits` を US の検査コード対応で LOINC に写したもの。`lab-plausibility-bounds.yaml` はそれ以外の単位表記(他社コホート用)だけを足す。 | `eval/axes/clinical.py::_lab_bounds_from_yaml`, `observation/reference_data/lab_constants.yaml` | `tests/unit/modules/observation/test_lab_bounds_panels_2332.py` |
+| clinosim が出す単位についての評価の生理範囲は、生成側の `physiologic_limits` を US の検査コード対応で LOINC に写したもの。`lab_plausibility_bounds.yaml` はそれ以外の単位表記(他社コホート用)だけを足す。 | `eval/axes/clinical.py::_lab_bounds_from_yaml`, `observation/reference_data/lab_constants.yaml` | `tests/unit/modules/observation/test_lab_bounds_panels_2332.py` |
 
 ## 6. 未対応
 

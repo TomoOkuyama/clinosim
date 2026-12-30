@@ -105,7 +105,7 @@ the impression text through the impression templates of the modality x body
 site over every disease (a normal template's impression is a normal read, any
 other templated impression, `{side}` filled in, an abnormal one). Only a text
 no template wrote (generic and cardiac reports) falls back to the keyword
-classifier in `imaging-impression-keywords.yaml`.
+classifier in `imaging_impression_keywords.yaml`.
 
 ## Determinism
 
@@ -237,7 +237,7 @@ clinosim/modules/imaging/
     cardiac_reports.yaml           ECG, coronary angiogram and HF-echo report content
     view_labels.yaml               en / ja view names for series descriptions (series_view_display, Issue #3030)
     bedside_examinations.yaml      work-up order names that are bedside examinations, not imaging (bedside_examination_names, Issue #2796)
-    imaging-impression-keywords.yaml  normal / abnormal impression phrases for the radiology DiagnosticReport conclusionCode (read by output/fhir_r4/labs/diagnostic_report.py)
+    imaging_impression_keywords.yaml  normal / abnormal impression phrases for the radiology DiagnosticReport conclusionCode (read by output/fhir_r4/labs/diagnostic_report.py)
 ```
 
 The module has **no `enricher.py`** — the enricher entry lives in

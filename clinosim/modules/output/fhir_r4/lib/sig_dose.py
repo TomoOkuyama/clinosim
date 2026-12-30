@@ -1,6 +1,6 @@
 """The coded amount of a dose instruction that states it in words, such as "1 drop in the affected eye".
 
-The rules are data (``reference_data/sig-dose-amounts.yaml``); an instruction no rule matches has no coded amount.
+The rules are data (``reference_data/sig_dose_amounts.yaml``); an instruction no rule matches has no coded amount.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from clinosim.codes.ucum import ucum_quantity
 from clinosim.countries import lang_for
 from clinosim.datafiles import load_validated_yaml
 
-_DATA_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "sig-dose-amounts.yaml"
+_DATA_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "sig_dose_amounts.yaml"
 
 
 class _Rule(BaseModel):
@@ -30,7 +30,7 @@ class _Rule(BaseModel):
 
 
 class _Rules(BaseModel):
-    """Shape of sig-dose-amounts.yaml."""
+    """Shape of sig_dose_amounts.yaml."""
 
     model_config = ConfigDict(extra="forbid")
 

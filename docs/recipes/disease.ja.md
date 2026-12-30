@@ -16,7 +16,7 @@
 | 2 | `clinosim/locale/us/demographics.yaml`、`clinosim/locale/jp/demographics.yaml` の `disease_incidence` | 国の年間率と出典。JP は現在 2 疾患で無い (理由付きで allow-list) |
 | 3 | 同じ 2 ファイルの `seasonal_modifiers`、`disease_risk_multipliers` | 実質任意だが gate は必須とする。allow-list が理由を述べない限り、一律の modifier を書く (省かない) |
 | 4 | `clinosim/locale/shared/narrative_complications.yaml` | キーとしての疾患 id (マージ stay の合併症表示名、英語と日本語) |
-| 5 | `clinosim/modules/document/narrative/reference_data/chief_complaint_variants.yaml`、`clinosim/modules/document/reference_data/disease_exam.yaml`、`clinosim-nursing-content.yaml` (`acute_disease`)、`clinosim-discharge-instruction.yaml` (`disease_specific`)、`hpi_pertinent_negatives.yaml` | 入院時記録、看護計画、退院指導の narrative の入力 |
+| 5 | `clinosim/modules/document/narrative/reference_data/chief_complaint_variants.yaml`、`clinosim/modules/document/reference_data/disease_exam.yaml`、`clinosim_nursing_content.yaml` (`acute_disease`)、`clinosim_discharge_instruction.yaml` (`disease_specific`)、`hpi_pertinent_negatives.yaml` | 入院時記録、看護計画、退院指導の narrative の入力 |
 | 6 | `clinosim/modules/clinical_course/reference_data/course_time_scale.yaml` | protocol が両方を持つとき、重症度ごとの日本目標在院日数と米国のそれの比を上下限で丸めた値 (異なれば `tests/unit/modules/clinical_course/test_course_time_scale_3931.py` が失敗) |
 | 7 | `clinosim/modules/imaging/reference_data/impression_templates.yaml` **と** `clinosim/modules/imaging/reference_data/report_diseases.yaml` | 2 つのファイルは同じ疾患を挙げる。一覧に無い疾患をテンプレートファイルは拒否する (`impression_templates.yaml: stale disease entries (no SUPPORTED_IMAGING_DISEASES match)`。ファイルだけ編集すると 97 テストが失敗した) ので、両方に id を追加する。画像検査の無い疾患は、その理由で gate の allow-list に入れる |
 | 8 | protocol 数を数える固定値 (下記) | |

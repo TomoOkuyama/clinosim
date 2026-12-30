@@ -200,7 +200,7 @@ groups:
 
 - `space` は `internal` (CIF の慢性疾患に保存された形のコード) か `emitted` (国別対応を通した後のコード)。
 - `match` は `prefix` か `exact`。
-- internal のグループは、疾患 YAML から参照できる名前付き患者状態にもなる。ただし `patient_condition: false` を付けたグループ (データの選択だけに使う。`care-goals.yaml` の治療目標、Issue #4830) は除く。
+- internal のグループは、疾患 YAML から参照できる名前付き患者状態にもなる。ただし `patient_condition: false` を付けたグループ (データの選択だけに使う。`care_goals.yaml` の治療目標、Issue #4830) は除く。
 - 判定ロジックがコードの該当を調べるときは value set を使う。条件にコードのリテラルを書かない。
 
 ### 3.7 表示表
@@ -333,8 +333,8 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 | 関数 | 表 | 返すもの |
 |---|---|---|
 | `localize_drug_name(name, lang)` | 薬カタログの名前と別名、剤形の変種 (`load_drug_display_dict`) | `lang` の名称。`lang` のエントリが無ければ入力のまま。訳語が既に文字列中にある名前はそのまま残す (一般名を併記した商品名) |
-| `localize_procedure_name(name, lang)` | 処置の語句と画像検査 (`load_procedure_display_dict`)。オーダ文字列全体を先に試し (支持療法オーダの `type: detail` キー。語句が種別の名称と詳細のパラメータを持つ。Issue #3398)、次にコロン以降の詳細、種別が名称を持つオーダ分類の複合文字列では分類名のみ、それ以外は自由文字列の翻訳を使う。疾患プロトコルの `admission_orders.supportive` は全項目に `clinosim-procedure-phrase.yaml` の語句が必要 (ガード `tests/unit/locale/test_supportive_order_phrases_3398.py`) | 同上 |
-| `localize_dose_text(text, lang)` | `clinosim-procedure-phrase.yaml` の `dose_phrases` (`load_dose_phrase_dict`)。用量文字列全体を先に試し (`localize_drug_name` では「薬剤 用量」オーダ文字列の末尾でも)、速度変更のスラッグ (`increase_rate_by_20%`) は指示文として、それ以外は用量・経路・頻度の用語 (`med_terms.yaml`)。疾患プロトコルの `dose` 文字列は英単語なしで描画されること (ガード `tests/unit/locale/test_dose_phrases_3428.py`、Issue #3428)。外来・救急プロトコルの用量・頻度文字列も同様 (ガード `tests/unit/locale/test_jp_sig_terms_3562.py`、Issue #3562)。用語キーは大文字小文字を区別せず照合する (3 文字以下の全大文字キー `PRN` `PO` `IV` を除く。保存値 `weekly` が `WEEKLY` に一致する) | `lang` の用量文。英語は入力のまま |
+| `localize_procedure_name(name, lang)` | 処置の語句と画像検査 (`load_procedure_display_dict`)。オーダ文字列全体を先に試し (支持療法オーダの `type: detail` キー。語句が種別の名称と詳細のパラメータを持つ。Issue #3398)、次にコロン以降の詳細、種別が名称を持つオーダ分類の複合文字列では分類名のみ、それ以外は自由文字列の翻訳を使う。疾患プロトコルの `admission_orders.supportive` は全項目に `clinosim_procedure_phrase.yaml` の語句が必要 (ガード `tests/unit/locale/test_supportive_order_phrases_3398.py`) | 同上 |
+| `localize_dose_text(text, lang)` | `clinosim_procedure_phrase.yaml` の `dose_phrases` (`load_dose_phrase_dict`)。用量文字列全体を先に試し (`localize_drug_name` では「薬剤 用量」オーダ文字列の末尾でも)、速度変更のスラッグ (`increase_rate_by_20%`) は指示文として、それ以外は用量・経路・頻度の用語 (`med_terms.yaml`)。疾患プロトコルの `dose` 文字列は英単語なしで描画されること (ガード `tests/unit/locale/test_dose_phrases_3428.py`、Issue #3428)。外来・救急プロトコルの用量・頻度文字列も同様 (ガード `tests/unit/locale/test_jp_sig_terms_3562.py`、Issue #3562)。用語キーは大文字小文字を区別せず照合する (3 文字以下の全大文字キー `PRN` `PO` `IV` を除く。保存値 `weekly` が `WEEKLY` に一致する) | `lang` の用量文。英語は入力のまま |
 | `localize_dose_text(text, lang)`、期間サフィックス | `localize_dosage_terms`: `x` の後の空白の有無を問わず期間サフィックス `x<N> day(s)` (`x10 days`・`x 10 days`・`x1 day`) を、単語単位の用語より先に `<N>` と `med_terms.yaml` の `days` 用語 (`10日間`) へ一括で置換する。翻訳後の用量に `x<N>` は残らない。ガード `tests/unit/locale/test_dose_duration_4160.py`。`tests/unit/locale/test_dose_phrases_3428.py` の用量文走査は simulator と全モジュールの reference_data を対象とする (Issue #4160) | `lang` での用量テキスト。英語はそのまま |
 | `localize_allergen_name(name, lang)` | アレルゲン・物質名 (`load_allergen_display_dict`) | 同上 |
 | `localize_free_text(text, lang)` | すべての表 (`load_narrative_display_dict`) と用量・経路・頻度の用語 (`med_terms.yaml`) | 同上 |
@@ -422,7 +422,7 @@ clinosim が全国共通で出すコードが US Core の value set に無い場
 5. **英語のエントリが欠けている**のはデータのバグで、テストで検出する。英語以外のエントリが欠けている場合は英語にフォールバックする (規則 1)。
 5a. **意図的に空のエントリは「欠落」ではない**: 言語スロットが `""` で存在する場合 (例: 日本語の `list_sep.sentence_gap`。句点の後に空白を入れないため) は、その言語では `""` を返す。英語にフォールバックするのはスロットが無い (または文字列でない) 場合だけ。§4 の言語マップを読む解決関数はすべて `locale.localized` (空と欠落を区別したい呼び出し側は `localized_or_none`) で値を選ぶ。要求言語のスロットを真偽値で判定してはいけない。両方の場合を `tests/unit/locale/test_empty_phrase_3339.py` が固定する。
 6. **表にない自由文字列**は英語のまま残す。自由文字列用の解決関数 (§4.3) は入力をそのまま返す。
-7. **FHIR 出力での測定値の保留理由と用量表記。** 測定値やしきい値だけの保留理由 ("K 5.8 mmol/L"、"SBP < 90") は表に項目がないため、FHIR アダプタが `measured_hold_reason(reason, country)` で言葉にし、用量の単位は `dose_text_notation(text, country)` でカルテ表記にする (`mcg` は `μg`、末尾の `.0` は付けない)。規則は言語ごとのデータとして `clinosim/modules/output/fhir_r4/reference_data/emitted-text-notation.yaml` に置き、規則のない言語は原文のまま。ガード: `tests/unit/output/test_adapter_low_gaps_4765.py`。
+7. **FHIR 出力での測定値の保留理由と用量表記。** 測定値やしきい値だけの保留理由 ("K 5.8 mmol/L"、"SBP < 90") は表に項目がないため、FHIR アダプタが `measured_hold_reason(reason, country)` で言葉にし、用量の単位は `dose_text_notation(text, country)` でカルテ表記にする (`mcg` は `μg`、末尾の `.0` は付けない)。規則は言語ごとのデータとして `clinosim/modules/output/fhir_r4/reference_data/emitted_text_notation.yaml` に置き、規則のない言語は原文のまま。ガード: `tests/unit/output/test_adapter_low_gaps_4765.py`。
 
 ## 7. 拡張の手順
 

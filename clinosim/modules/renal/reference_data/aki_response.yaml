@@ -65,7 +65,7 @@
 #     is discharged to a skilled nursing facility (Issue #3830; before it kept the
 #     disposition it would otherwise have had); the discharge instructions then add an outpatient creatinine
 #     recheck and the restart of the held drugs after it
-#     (modules/document/reference_data/clinosim-discharge-instruction.yaml,
+#     (modules/document/reference_data/clinosim_discharge_instruction.yaml,
 #     `aki_recheck`). A fever extends the stay up to `fever_max_extension_days`
 #     instead, and a patient still febrile then is discharged to a skilled
 #     nursing facility, not home, with a discharge instruction naming the

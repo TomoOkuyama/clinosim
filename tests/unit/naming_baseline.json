@@ -951,10 +951,7 @@
       "predicate_prefix::scenario_flags_from_protocol::_read": 1,
       "predicate_prefix::scope_record_to_encounter::_within": 1
     },
-    "test_file_name": {
-      "test_file_name::codes::test_catalog_referential_integrity_1792_phase6.py": 1,
-      "test_file_name::renal::test_piptazo_3375_renal_dose_4063.py": 1
-    },
+    "test_file_name": {},
     "time_field": {
       "time_field::ArchetypeFacts::admitted_on": 1,
       "time_field::CIFMetadata::generation_timestamp": 1,
@@ -1257,34 +1254,7 @@
       "unit_suffix::lab_result_time::delay_min": 1,
       "unit_suffix::renal_decision::crcl_ml_min": 1
     },
-    "yaml_file_name": {
-      "yaml_file_name::reference_data::advance-directives.yaml": 1,
-      "yaml_file_name::reference_data::asthma-control-instruments.yaml": 1,
-      "yaml_file_name::reference_data::care-goals.yaml": 1,
-      "yaml_file_name::reference_data::cc-pe-consistency-keywords.yaml": 1,
-      "yaml_file_name::reference_data::chronic-med-class-hints.yaml": 1,
-      "yaml_file_name::reference_data::clinosim-discharge-instruction.yaml": 1,
-      "yaml_file_name::reference_data::clinosim-drug-dosing-conventions.yaml": 1,
-      "yaml_file_name::reference_data::clinosim-nursing-content.yaml": 1,
-      "yaml_file_name::reference_data::condition-lab-pairings.yaml": 1,
-      "yaml_file_name::reference_data::dispense-quantity-units.yaml": 1,
-      "yaml_file_name::reference_data::emitted-text-notation.yaml": 1,
-      "yaml_file_name::reference_data::evaluation-orders.yaml": 1,
-      "yaml_file_name::reference_data::generated-narrative.yaml": 1,
-      "yaml_file_name::reference_data::health-assessments.yaml": 1,
-      "yaml_file_name::reference_data::imaging-impression-keywords.yaml": 1,
-      "yaml_file_name::reference_data::implant-devices.yaml": 1,
-      "yaml_file_name::reference_data::jp-medication-dosage-ecs.yaml": 1,
-      "yaml_file_name::reference_data::lab-plausibility-bounds.yaml": 1,
-      "yaml_file_name::reference_data::mhlw-ecs-non-oral-route-markers.yaml": 1,
-      "yaml_file_name::reference_data::procedure-category.yaml": 1,
-      "yaml_file_name::reference_data::provenance-authorship.yaml": 1,
-      "yaml_file_name::reference_data::sig-dose-amounts.yaml": 1,
-      "yaml_file_name::reference_data::us-medication-dispense.yaml": 1,
-      "yaml_file_name::shared::clinosim-admin-form-display.yaml": 1,
-      "yaml_file_name::shared::clinosim-allergen-substance.yaml": 1,
-      "yaml_file_name::shared::clinosim-procedure-phrase.yaml": 1
-    },
+    "yaml_file_name": {},
     "yaml_key_synonym": {},
     "yaml_unit_suffix": {}
   },
@@ -1298,10 +1268,10 @@
     "id_prefix": 14,
     "loader_prefix": 177,
     "predicate_prefix": 370,
-    "test_file_name": 2,
+    "test_file_name": 0,
     "time_field": 86,
     "unit_suffix": 212,
-    "yaml_file_name": 26,
+    "yaml_file_name": 0,
     "yaml_key_synonym": 0,
     "yaml_unit_suffix": 0
   }
