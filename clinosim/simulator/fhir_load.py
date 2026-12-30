@@ -74,7 +74,7 @@ class LoadSettings:
     timeout: float
     max_retries: int
     backoff_initial: float
-    backoff_max: float
+    max_backoff_seconds: float
     retry_statuses: frozenset[int]
     continue_on_error: bool
     dry_run_dir: Path | None
@@ -87,7 +87,7 @@ class LoadSettings:
     # Only used by method "import" (fhir_import.py).
     source_base_url: str | None = None
     import_timeout: float = 3600.0
-    import_poll_max: float = 300.0
+    max_import_poll_seconds: float = 300.0
 
 
 @dataclass
@@ -197,7 +197,7 @@ def _outcome_text(body: Any) -> str:
 def _retry_delay(response: httpx.Response | None, attempt: int, s: LoadSettings, cap: float | None = None) -> float:
     """Seconds to wait before the next attempt: Retry-After if the server gave one, else exponential backoff.
 
-    The backoff is capped at ``backoff_max``; so is Retry-After, unless ``cap`` sets a longer limit for it.
+    The backoff is capped at ``max_backoff_seconds``; so is Retry-After, unless ``cap`` sets a longer limit for it.
     """
     delay = s.backoff_initial * (2**attempt)
     value = response.headers.get("Retry-After") if response is not None else None
@@ -208,8 +208,8 @@ def _retry_delay(response: httpx.Response | None, attempt: int, s: LoadSettings,
             when = email.utils.parsedate_to_datetime(value) if email.utils.parsedate_tz(value) else None
             if when is not None:
                 delay = max(0.0, when.timestamp() - time.time())
-        return min(delay, s.backoff_max if cap is None else cap)
-    return min(delay, s.backoff_max)
+        return min(delay, s.max_backoff_seconds if cap is None else cap)
+    return min(delay, s.max_backoff_seconds)
 
 
 def _send(

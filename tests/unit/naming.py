@@ -146,6 +146,19 @@ def _reads_as_statement(name: str) -> bool:
     return words[0] in ACTION_VERBS or any(word in PREDICATE_PREFIXES or word in PREDICATE_VERBS for word in words)
 
 
+_LOOPS = (ast.For, ast.AsyncFor, ast.While, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+
+
+def _calls_outside_loops(node: ast.AST) -> Iterator[ast.Call]:
+    """The calls of a function body that are not inside a loop: a walk over many files reads each in a loop."""
+    for child in ast.iter_child_nodes(node):
+        if isinstance(child, _LOOPS):
+            continue
+        if isinstance(child, ast.Call):
+            yield child
+        yield from _calls_outside_loops(child)
+
+
 def _function_findings(node: ast.FunctionDef | ast.AsyncFunctionDef, qual: str) -> Iterator[Finding]:
     name = _bare(node.name)
     if not name or (node.name.startswith("__") and node.name.endswith("__")):
@@ -156,7 +169,8 @@ def _function_findings(node: ast.FunctionDef | ast.AsyncFunctionDef, qual: str) 
     if isinstance(node.returns, ast.Name) and node.returns.id == "bool" and not _reads_as_statement(name):
         yield "predicate_prefix", qual, node.name
     own_calls = {_callee(c) for c in ast.walk(node) if isinstance(c, ast.Call)}
-    if own_calls & YAML_READERS and not name.startswith("load_"):
+    reads_one_file = {_callee(c) for c in _calls_outside_loops(node)} & YAML_READERS
+    if reads_one_file and not name.startswith("load_"):
         yield "loader_prefix", qual, node.name
     # A function draws when it takes the generator or builds its own from a seed of its arguments.
     draws = any(p in GENERATOR_PARAMS or p.endswith("_rng") for p in params) or "default_rng" in own_calls

@@ -95,6 +95,12 @@ class RenalMedicationRules(BaseModel):
         return self
 
 
+def _load_renal_rule_data() -> dict[str, Any]:
+    from clinosim.datafiles import load_validated_yaml
+
+    return load_validated_yaml(_REF_DIR / "renal_medication_rules.yaml", RenalMedicationRules)
+
+
 @cache
 def load_renal_medication_rules() -> frozenset[str]:
     """The drug keys (catalog drug_id, ``codes.drugs.drug_key``) of the renal
@@ -111,10 +117,7 @@ def load_renal_medication_rules() -> frozenset[str]:
 def renal_admission_hold_reason() -> str:
     """The reason logged when a renal-list drug is held at admission
     (``renal_medication_rules.yaml``, Issue #3641)."""
-    from clinosim.datafiles import load_validated_yaml
-
-    data = load_validated_yaml(_REF_DIR / "renal_medication_rules.yaml", RenalMedicationRules)
-    return str(data["admission_hold_reason"])
+    return str(_load_renal_rule_data()["admission_hold_reason"])
 
 
 RenalMeasure = Literal["egfr", "crcl"]

@@ -432,21 +432,21 @@ _BELOW = re.compile(r"^eGFR_below_(\d+)$")
 _RANGE = re.compile(r"^eGFR_(\d+)_(\d+)$")
 
 
-def renal_decision(adjustment: dict[str, Any] | None, crcl_ml_min: float | None) -> str | None:
+def renal_decision(adjustment: dict[str, Any] | None, crcl_ml_per_minute: float | None) -> str | None:
     """What an entry's ``renal_adjustment`` ("eGFR_below_30: avoid",
     "eGFR_15_50: 30mg PO daily") says for a creatinine clearance: ``"avoid"``,
     a replacement dose text, or ``None`` (no change, or no clearance known).
     The Cockcroft-Gault clearance stands for the eGFR the protocols write.
     The most restrictive threshold that applies decides."""
-    if not adjustment or crcl_ml_min is None:
+    if not adjustment or crcl_ml_per_minute is None:
         return None
     below = sorted((int(m.group(1)), str(v)) for k, v in adjustment.items() if (m := _BELOW.match(k)))
     for limit, decision in below:
-        if crcl_ml_min < limit:
+        if crcl_ml_per_minute < limit:
             return decision
     ranges = sorted((int(m.group(1)), int(m.group(2)), str(v)) for k, v in adjustment.items() if (m := _RANGE.match(k)))
     for low, high, decision in ranges:
-        if low <= crcl_ml_min <= high:
+        if low <= crcl_ml_per_minute <= high:
             return decision
     return None
 

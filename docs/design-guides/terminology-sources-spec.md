@@ -48,14 +48,14 @@ A **source**:
 | `edition` | the edition clinosim is verified against, as a string; `null` when the source has none |
 | `registry` | registry files it feeds: `file`, optional `version`, `note`. `version` omitted = the source `edition`; a value = that file's `metadata.version`; `null` = the file has none |
 | `snapshots` | snapshots it feeds: `file`, optional `edition_text` (text the snapshot's `metadata` must contain; omitted = `edition`) |
-| `upstream_files` | for a `bundled-upstream` source (or a fetched one clinosim also bundles unmodified), each file as published: `file`, `sha256`, `url`, `retrieved`, `format`, `key`, `columns`, `members`, `encoding`, `note`; the fields are specified in [`upstream-files-spec.md`](upstream-files-spec.md) |
+| `upstream_files` | for a `bundled-upstream` source (or a fetched one clinosim also bundles unmodified), each file as published: `file`, `sha256`, `url`, `retrieval_date`, `format`, `key`, `columns`, `members`, `encoding`, `note`; the fields are specified in [`upstream-files-spec.md`](upstream-files-spec.md) |
 | `packages` | for a fetched source, each package or artifact: `id`, `version`, `url`, `sha256`, `role`, `note`, `required_files` (files the loader reads from it), `alias_id` / `alias_version` (the id and version the validator expands it under), `mirrors` (another URL serving the same version with different bytes: `url`, `sha256`, `note`), `accepted_sha256` (SHA256 of earlier builds the owner served at `url` before republishing it; never downloaded, but a cache whose marker carries one keeps counting as installed), `env_dir_var` (the environment variable a loader reads as an explicit directory of this package's files, §4), `validator` (`ig` = passed to the FHIR validator as `-ig`; `dependency` = only placed in the validator's package cache because an IG depends on it; omitted = the validators do not use it, §4b), `validator_dependencies` (`id: version` of packages an IG needs but its `package.json` does not declare; added to the validator's copy only, §4b) |
 | `validator_args` | extra FHIR validator flags by country code, for the jar's source only (§4b) |
 | `refresh_script` | the repository script that rebuilds the bundled extract from the owner's public service or download (§4d); `refresh_args` are its fixed arguments |
 | `refresh_procedure` | the manual procedure for a bundled source without a script, or for the extracts bundled from a fetched package (§4d) |
 | `later_editions` | editions other than `edition` that some bundled concepts were read from (a mixed snapshot); empty when the snapshot has one edition |
 | `update_check` | how to find the newest published edition (§4c): `kind` (`fhir-package-registry`, `url-regex`, `none`), `scheme` (`semver`, `date`, `year`), `package_id` / `registry_url`, `url` / `pattern`, `date_format`, `expected_months` (for `none`: the calendar months of the owner's releases, for which the update watch opens a check-by-hand reminder), `note`; omitted = the source was not examined |
-| `license` | `name` (the license the owner names, or `not confirmed`), `url`, `read_on`, `statements` (`where`, `text`, `url`: verbatim), `handled_as` (§6), `note` |
+| `license` | `name` (the license the owner names, or `not confirmed`), `url`, `read_date`, `statements` (`where`, `text`, `url`: verbatim), `handled_as` (§6), `note` |
 | `attribution` | the attribution text the owner asks for, where known; NOTICE carries it |
 | `notes` | anything a maintainer needs (a deviation, a decision) |
 
@@ -127,7 +127,7 @@ To move a source to a new edition:
 2. Update the registry file(s) and snapshot(s); set each file's `metadata.version`.
 3. Update the source's `edition` (and a `version` / `edition_text` override only where the file legitimately differs, with a `note`) and, for a fetched package, `version`, `url`, `sha256`, `mirrors`.
 4. Run `pytest tests/unit/codes/test_terminology_sources_4813.py`. It fails for every file or pin that still names the old edition.
-5. Update `NOTICE` and `THIRD_PARTY_TERMINOLOGIES(.ja).md` (counts, attribution); re-read the owner's license page and record `read_on`.
+5. Update `NOTICE` and `THIRD_PARTY_TERMINOLOGIES(.ja).md` (counts, attribution); re-read the owner's license page and record `read_date`.
 
 No pin file or workflow needs changing: the validator, the gate, the release and the nightly job read the manifest (§4b). The cache key of the CI action changes with the manifest, so the new package is fetched.
 
@@ -135,7 +135,7 @@ No pin file or workflow needs changing: the validator, the gate, the release and
 
 - `license.name` is the license the owner **names**; it is `not confirmed` when the page could not be read or names none. A package whose `package.json` and resource copyright differ is recorded with both as `statements`, and the name stays `not confirmed`.
 - `license.handled_as` records the handling clinosim applies when the facts conflict or the license is not confirmed. It is a maintainer decision, not a legal conclusion. For the JAMI sources (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) it is `CC-BY-ND-4.0`, the stricter reading of the package.json (CC0-1.0) versus the resource copyright (CC BY-ND 4.0), and JAMI is not asked: the packages are not bundled; extracted displays are kept verbatim, without modification (guarded by section 8a); where clinosim needs different wording it uses its own text, never a modified JAMI display; `NOTICE` carries the attribution.
-- `license.read_on` is the date the page or package was read. A fact is never carried forward without a date.
+- `license.read_date` is the date the page or package was read. A fact is never carried forward without a date.
 - `attribution` holds the text an owner asks for. `NOTICE` carries every attribution; a source with an `attribution` has it in `NOTICE`.
 - Sources are cited only from what was read (never from memory).
 

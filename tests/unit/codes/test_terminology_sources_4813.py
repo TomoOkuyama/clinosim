@@ -103,7 +103,7 @@ def test_refresh_scripts_exist() -> None:
 def test_license_facts_are_dated_when_a_license_is_named() -> None:
     for s in load_sources().sources:
         if s.license.name != "not confirmed":
-            assert s.license.read_on and s.license.url, (
+            assert s.license.read_date and s.license.url, (
                 f"{s.id}: a named license needs the page and the date it was read"
             )
         for st in s.license.statements:
@@ -118,7 +118,7 @@ def test_jami_package_license_facts_are_recorded() -> None:
         text = " ".join(st.text for st in lic.statements)
         assert "CC0-1.0" in text
         assert "CC BY-ND 4.0" in text or "BY-ND 4.0" in text
-        assert lic.read_on is not None and lic.read_on.isoformat() == "2026-12-12"
+        assert lic.read_date is not None and lic.read_date.isoformat() == "2026-12-12"
     for sid in ("jp-clins", "jpfhir-terminology", "jp-core", "jp-echeckup"):
         s = source(sid)
         assert s.license.handled_as == "CC-BY-ND-4.0", sid

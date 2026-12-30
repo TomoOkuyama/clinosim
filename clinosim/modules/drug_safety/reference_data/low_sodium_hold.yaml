@@ -29,7 +29,7 @@ metadata:
         「体液中のナトリウム・カリウムが明らかに減少している患者［低ナトリウム血症、低カリウム血症等の
         電解質失調を悪化させるおそれがある。］」; 11.1.6 低ナトリウム血症 is listed as a serious adverse reaction.
       url: https://www.pmda.go.jp/PmdaSearch/iyakuDetail/480235_2132004F1103_1_08
-      read_on: 2026-12-30
+      read_date: 2026-12-30
     - id: hydrochlorothiazide-us-label
       kind: label
       title: >-
@@ -38,7 +38,7 @@ metadata:
         receiving diuretic therapy should be observed for evidence of fluid or electrolyte imbalance:
         namely, hyponatremia, hypochloremic alkalosis, and hypokalemia."
       url: https://api.fda.gov/drug/label.json?search=openfda.spl_set_id:%2201ad3531-5ed9-434c-b7d5-02d72aa82e46%22
-      read_on: 2026-12-30
+      read_date: 2026-12-30
     - id: spasovski-2014-hyponatraemia
       kind: guideline
       title: >-
@@ -46,7 +46,7 @@ metadata:
         Nephrol Dial Transplant 2014;29 Suppl 2:i1-i39 (abstract read): "Hyponatraemia, defined as a serum
         sodium concentration <135 mmol/l".
       url: https://pubmed.ncbi.nlm.nih.gov/24569496/
-      read_on: 2026-12-30
+      read_date: 2026-12-30
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 lab: Na  # the sodium of the lab catalog

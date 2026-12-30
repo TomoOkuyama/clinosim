@@ -260,7 +260,7 @@ class HospitalState:
             delay = base * congestion_factor * staff_factor + reporting
 
         generic_max = DELAY_MAX_DELAY_STAT_MINUTES if urgency == "stat" else DELAY_MAX_DELAY_ROUTINE_MINUTES
-        configured_max = delay_cap_min(resource, urgency, hospital_ops)
+        configured_max = delay_cap_minutes(resource, urgency, hospital_ops)
         max_delay = generic_max if configured_max is None else configured_max
         return min(delay, max_delay)
 
@@ -298,7 +298,7 @@ class HospitalState:
         self._refresh_queue(resource)
 
 
-def delay_cap_min(resource: str, urgency: str, hospital_ops: dict[str, Any]) -> float | None:
+def delay_cap_minutes(resource: str, urgency: str, hospital_ops: dict[str, Any]) -> float | None:
     """The configured turnaround cap of a resource, in minutes.
 
     ``delay_limits.<resource>.max_delay_min.<stat|routine>`` of the hospital

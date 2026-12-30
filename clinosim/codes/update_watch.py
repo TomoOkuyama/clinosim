@@ -90,7 +90,7 @@ def _spec_links(repository: str) -> str:
     policy = f"[versioning policy]({base}/getting-started/versioning.md)"
     return (
         f"The update procedure is section 5 of the {spec}: replace the file byte for byte, update the file name, "
-        "`sha256`, `edition` and `retrieved` in `clinosim/codes/sources.yaml`, update the notices, and re-run the "
+        "`sha256`, `edition` and `retrieval_date` in `clinosim/codes/sources.yaml`, update the notices, and re-run the "
         f"display comparison. Release versioning follows the {policy}: an update that only changes displays or "
         "notices is a PATCH, an update that changes CIF values (for example a retired code that must be remapped) "
         "is a MINOR; the pull request's Changelog states the old and new edition. "

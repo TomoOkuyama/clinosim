@@ -67,8 +67,8 @@ metadata:
   source: clinosim
   sources:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
-    - {id: bayer-low-dose-aspirin-label, kind: label, title: "Bayer Low Dose aspirin 81 mg tablet, US drug label on DailyMed (updated 2026-12-08); source of the US aspirin tablet strength", read_on: "2026-12-27", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=075b103e-0bb4-4b7a-ac0e-5645bcbd0a07"}
-    - {id: bayaspirin-100-package-insert, kind: label, title: "バイアスピリン錠100mg 添付文書 (2026-10 改訂 第5版), 用法及び用量: 成人はアスピリンとして100mgを1日1回経口投与; text as published on KEGG MEDICUS", read_on: "2026-12-27", url: "https://www.kegg.jp/medicus-bin/japic_med?japic_code=00047330"}
+    - {id: bayer-low-dose-aspirin-label, kind: label, title: "Bayer Low Dose aspirin 81 mg tablet, US drug label on DailyMed (updated 2026-12-08); source of the US aspirin tablet strength", read_date: "2026-12-27", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=075b103e-0bb4-4b7a-ac0e-5645bcbd0a07"}
+    - {id: bayaspirin-100-package-insert, kind: label, title: "バイアスピリン錠100mg 添付文書 (2026-10 改訂 第5版), 用法及び用量: 成人はアスピリンとして100mgを1日1回経口投与; text as published on KEGG MEDICUS", read_date: "2026-12-27", url: "https://www.kegg.jp/medicus-bin/japic_med?japic_code=00047330"}
 
 I10:  # Hypertension
   medications:

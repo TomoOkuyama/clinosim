@@ -61,7 +61,7 @@
 | `kind` | はい | `guideline`、`label`、`statistic`、`paper`、`terminology`、`modelling_choice` (外部の出典がない)、`other` のいずれか |
 | `title` | はい | 文書の題名と発行元 |
 | `version` | いいえ | 版、年、バージョン |
-| `read_on` | いいえ | 読んだ日 (`2026-12-10`) |
+| `read_date` | いいえ | 読んだ日 (`2026-12-10`) |
 | `url` | いいえ | アドレス |
 
 例:
@@ -75,7 +75,7 @@ metadata:
       kind: guideline
       title: "読んだガイドラインの題名と発行学会"
       version: "読んだ版または年"
-      read_on: 2026-12-10
+      read_date: 2026-12-10
 ```
 
 ルール:

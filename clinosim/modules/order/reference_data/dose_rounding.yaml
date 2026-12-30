@@ -26,7 +26,7 @@ metadata:
         interviews, a literature review and a Delphi process gave a consensus rounding tolerance for each of
         102 commonly prescribed medications.
       url: https://pubmed.ncbi.nlm.nih.gov/21788218/
-      read_on: 2026-12-30
+      read_date: 2026-12-30
     - id: rashed-2020-dose-rounding
       kind: paper
       title: >-
@@ -35,7 +35,7 @@ metadata:
         observed in a paediatric hospital 524 required rounding, and 27 rounded doses deviated from the
         prescribed dose by more than 10 %.
       url: https://pubmed.ncbi.nlm.nih.gov/31144400/
-      read_on: 2026-12-30
+      read_date: 2026-12-30
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # A dose below `below_mg` (the first band that covers it) is rounded to the nearest `step_mg`.

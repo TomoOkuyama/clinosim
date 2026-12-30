@@ -24,7 +24,7 @@ modules/facility/
 ├── README.md / README.ja.md
 ├── __init__.py                       ← empty
 ├── hospital_config.py                ← HospitalConfig (typed, validated model of the YAML)
-├── hospital_state.py                 ← HospitalState, delay_cap_min(), load_hospital_operations()
+├── hospital_state.py                 ← HospitalState, delay_cap_minutes(), load_hospital_operations()
 └── _hospital_state_thresholds.py     ← named shift / queueing constants
 
 clinosim/config/
@@ -94,7 +94,7 @@ For a resource and urgency:
 3. `staff` = `radiology_staff` for CT, MRI, X-ray and ultrasound, `lab_staff` for lab, `or_staff` for OR; `staff_factor = 1 / max(0.1, staff)`, capped at 4.
 4. For imaging only, `reporting` = `reporting_time.stat` or `.routine` (fallback 15 / 120 minutes) times `staff_factor`; it is 0 for other resources.
 5. `delay = base * congestion_factor * staff_factor + reporting`. If `delay_limits.<resource>.max_load_factor` is set, the product `congestion_factor * staff_factor` is first capped at that value.
-6. The delay is capped at `delay_limits.<resource>.max_delay_min.stat` or `.routine` when set (read by `delay_cap_min`), otherwise at 240 minutes (stat) / 720 minutes (routine).
+6. The delay is capped at `delay_limits.<resource>.max_delay_min.stat` or `.routine` when set (read by `delay_cap_minutes`), otherwise at 240 minutes (stat) / 720 minutes (routine).
 
 The shipped files set `delay_limits` for `lab` only: `max_load_factor` 1.5, `max_delay_min` 60 (stat) / 120 (routine). The values are calibrated to published laboratory turnaround benchmarks cited in the YAML.
 

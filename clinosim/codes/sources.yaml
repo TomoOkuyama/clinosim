@@ -5,7 +5,7 @@
 # Read by: clinosim/codes/sources.py and the terminology command
 # How to edit: Text edit only; this is the only place an edition, a package address or a checksum is written. Registry
 #   files, snapshots and the pin files under .github/ are checked against it by the tests. The licence fields
-#   are facts read on the stated date, not legal conclusions; keep `read_on` current.
+#   are facts read on the stated date, not legal conclusions; keep `read_date` current.
 # Units: Character positions of a fixed-width column count from 1 (the first character of a line is position 1); no
 #   other number is a measurement.
 # Source: Each entry names its own publisher and the page its facts were read from. See docs/design-
@@ -21,7 +21,7 @@
 # written. Registry files (codes/data), snapshots (codes/authoritative),
 # coding_package.py and the pin files under .github/ are checked against it by
 # tests/unit/codes/test_terminology_sources_4813.py. The license fields are
-# facts as read on `read_on`; none is a legal conclusion.
+# facts as read on `read_date`; none is a legal conclusion.
 
 # Upstream files (docs/design-guides/upstream-files-spec.md): a source may list `upstream_files`, files used exactly as
 # the owner published them (file name, SHA-256, upstream URL, retrieval date, format and the archive members read).
@@ -64,7 +64,7 @@ sources:
       - file: icd10cm-code-descriptions-2027.zip
         sha256: 93e3ad6004badf470c55bfe679b748ae88fd9b2b421851e409eec382c7713b9a
         url: https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/icd10cm-code-descriptions-2027.zip
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: zip-member
         members:
           - name: icd10cm-code-descriptions-2027/icd10cm-order-2027.txt
@@ -93,14 +93,14 @@ sources:
     refresh_procedure: >-
       Download icd10cm-code-descriptions-<year>.zip from https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/<year>/
       without opening or editing it, replace clinosim/codes/upstream/icd10cm-code-descriptions-<year>.zip with it (the
-      file name carries the year, so change it in this manifest), set the sha256, retrieved date, edition and the member name
+      file name carries the year, so change it in this manifest), set the sha256, retrieval_date, edition and the member name
       here, check the field positions against icd10OrderFiles.pdf in the zip, set the edition and the metadata.version of
       icd-10-cm.yaml, and run tests/unit/codes/test_icd10cm_unmodified_4951.py: a code of icd-10-cm.yaml that the new file no
       longer lists is a decision, recorded in the pull request.
     license:
       name: CDC public domain with conditions (Use of Agency Materials)
       url: https://www.cdc.gov/other/agencymaterials.html
-      read_on: 2026-12-16
+      read_date: 2026-12-16
       statements:
         - where: https://www.cdc.gov/other/agencymaterials.html (Use of Agency Materials)
           text: >-
@@ -177,7 +177,7 @@ sources:
       - file: LoincTableCore.csv
         sha256: 7d267bad9820cf439964b1ac59ec19bb9e0e801977236d653c7799da860f5c3e
         url: https://loinc.org/downloads/
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: csv
         key: LOINC_NUM
         note: >-
@@ -188,7 +188,7 @@ sources:
       - file: AnswerList.csv
         sha256: 9ae792e331b8e45184188c82196d74643abbdef83ddbb912bae2e1e803f1f6a0
         url: https://loinc.org/downloads/
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: csv
         key: AnswerStringId
         note: >-
@@ -199,7 +199,7 @@ sources:
       - file: Part.csv
         sha256: 743dff07ad47bc5eeb4854864ebb2a5ed883112df8d49e21b0fad9bf60ad6c77
         url: https://loinc.org/downloads/
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: csv
         key: PartNumber
         note: >-
@@ -210,7 +210,7 @@ sources:
       - file: LoincLicense_5.8.txt
         sha256: 05eb5069f8352b0513fe8c911d8a432e8ddc2d09f999b6f153617f2afd16ad85
         url: https://loinc.org/downloads/
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: document
         note: >-
           Member LoincLicense_5.8.txt of Loinc_2.83.zip (SHA-256 077a0718e87d8309ffe3a673f75b836a8e783dc36a646413ef97c71c12eab27e):
@@ -224,14 +224,14 @@ sources:
       Sign in at https://loinc.org/downloads/ and download the LOINC release zip without opening or editing it. Copy the three
       files LoincTableCore/LoincTableCore.csv, AccessoryFiles/AnswerFile/AnswerList.csv and AccessoryFiles/PartFile/Part.csv
       and the licence text (LoincLicense_<version>.txt) out of the zip as they are into clinosim/codes/upstream/ (the zip
-      itself is not bundled), remove the files of the old release, set each sha256, the retrieved date, the zip name and its
+      itself is not bundled), remove the files of the old release, set each sha256, retrieval_date, the zip name and its
       sha256 in the notes, the edition here and the metadata.version of loinc.yaml, and run
       tests/unit/codes/test_loinc_unmodified_4951.py: a code of loinc.yaml that the new release no longer lists, or whose name
       changed, is a decision recorded in the pull request.
     license:
       name: LOINC Copyright Notice and License (version 5.8, shipped with the release)
       url: https://loinc.org/license/
-      read_on: 2026-12-16
+      read_date: 2026-12-16
       statements:
         - where: LoincLicense_5.8.txt (permission)
           text: >-
@@ -284,13 +284,13 @@ sources:
       next to each SNOMED CT code in US output. clinosim uses nothing else from SNOMED CT: no hierarchy, no
       relationship, no definition. A concept the GPS does not list (the US Edition extension concepts, and a concept
       retired before the migration to RF2) is written with its code only unless the user installed their own content
-      (source snomed-ct). To update: replace the zip with the new GPS package, set the sha256, retrieved date and
+      (source snomed-ct). To update: replace the zip with the new GPS package, set the sha256, retrieval_date and
       edition here, re-run the display comparison and the guard tests (docs/design-guides/upstream-files-spec.md).
     upstream_files:
       - file: SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.zip
         sha256: f49909beb10ce0c9897863237730cfc5362d1a8a519d3f69e59121305facec75
         url: https://www.snomed.org/gps
-        retrieved: 2026-12-15
+        retrieval_date: 2026-12-15
         format: zip-member
         members:
           - name: SnomedINTL_GPSRelease_PRODUCTION_20260101T120000Z.txt
@@ -307,7 +307,7 @@ sources:
     license:
       name: Creative Commons Attribution-NoDerivatives 4.0 International (CC BY-ND 4.0)
       url: https://creativecommons.org/licenses/by-nd/4.0/
-      read_on: 2026-12-15
+      read_date: 2026-12-15
       statements:
         - where: Readme.txt inside the GPS package
           text: >-
@@ -354,7 +354,7 @@ sources:
     license:
       name: SNOMED CT Affiliate License (as named by the owner)
       url: https://www.snomed.org/get-snomed
-      read_on: 2026-11-28
+      read_date: 2026-11-28
       note: >-
         The page names the Affiliate License Agreement and states that SNOMED
         International does not charge for Affiliate Licensing or for use of
@@ -387,7 +387,7 @@ sources:
     license:
       name: RxNorm Terms of Service
       url: https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html
-      read_on: 2026-11-28
+      read_date: 2026-11-28
     attribution: >-
       This product uses publicly available data courtesy of the U.S. National Library of Medicine (NLM), National
       Institutes of Health, Department of Health and Human Services; NLM is not responsible for the product and
@@ -406,7 +406,7 @@ sources:
     license:
       name: not confirmed
       url: https://www.ama-assn.org/practice-management/cpt/cpt-licensing
-      read_on: 2026-11-28
+      read_date: 2026-11-28
       note: HTTP 403. The file header calls CPT proprietary (AMA license); whether the labels are AMA descriptor text is not recorded.
 
   - id: cvx
@@ -427,7 +427,7 @@ sources:
       - file: cvx.txt
         sha256: efd2a6770f0f648ce76e10ac2889602b2ea8fa8ca4b63deb33ca883e7d0d7413
         url: https://www2.cdc.gov/vaccines/iis/iisstandards/downloads/cvx.txt
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: psv
         key: CVX Code
         columns: [CVX Code, Short Description, Full Vaccine Name, Notes, Status, Non-Vaccine, Last Updated]
@@ -440,13 +440,13 @@ sources:
       note: The CDC CVX page carries no edition or release date in its text (read 2026-12-12); no stable machine-readable listing was found and CDC documents no release schedule, so the watch reminds quarterly.
     refresh_procedure: >-
       Download cvx.txt from https://www2.cdc.gov/vaccines/iis/iisstandards/downloads/cvx.txt without opening or editing it,
-      replace clinosim/codes/upstream/cvx.txt with it, set the sha256, retrieved date and edition (the newest "Last Updated"
+      replace clinosim/codes/upstream/cvx.txt with it, set the sha256, retrieval_date and edition (the newest "Last Updated"
       value) here, and re-run the display comparison (docs/design-guides/upstream-files-spec.md section 5): a code of
       cvx.yaml that CDC retired or whose Short Description changed is a decision, recorded in the pull request.
     license:
       name: CDC public domain with conditions (Use of Agency Materials)
       url: https://www.cdc.gov/other/agencymaterials.html
-      read_on: 2026-12-16
+      read_date: 2026-12-16
       statements:
         - where: https://www.cdc.gov/other/agencymaterials.html (Use of Agency Materials)
           text: >-
@@ -525,7 +525,7 @@ sources:
       - file: hl7.fhir.us.core-9.0.0.tgz
         sha256: d7b54d2ec2a48cea94ffea5d939ad67a681f80b94d69594a08cebac36da9e059
         url: https://packages.fhir.org/hl7.fhir.us.core/9.0.0
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: fhir-package
         members:
           - name: package/.index.json
@@ -557,7 +557,7 @@ sources:
         - where: https://hl7.org/fhir/R4/license.html (FHIR License, read 2026-12-16)
           text: 'This document is licensed under Creative Commons "No Rights Reserved" ( CC0 ).'
           url: https://hl7.org/fhir/R4/license.html
-      read_on: 2026-12-16
+      read_date: 2026-12-16
       url: https://hl7.org/fhir/R4/license.html
       note: >-
         The package.json states CC0-1.0, and the footer of the IG page carries the CC0 badge that links to the FHIR R4
@@ -630,7 +630,7 @@ sources:
     license:
       name: not confirmed
       url: https://www.who.int/about/policies/publishing/copyright
-      read_on: 2026-12-23
+      read_date: 2026-12-23
       statements:
         - where: package.json of fhir.tx.support.r4 0.37.0 (the package that carries the ICD-10 file)
           text: '"license" : "CC0-1.0", "author" : "FHIR Project"'
@@ -696,253 +696,253 @@ sources:
       - file: CodeSystem-admit-source.json
         sha256: a0ff0e29e928101e087d5d35878c38b8052d2706bfdfa74d52d890dc8cf0b0f2
         url: https://terminology.hl7.org/7.5.0/CodeSystem-admit-source.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem admit-source 2.0.0 (http://terminology.hl7.org/CodeSystem/admit-source); the concept list gives each code's display."
       - file: CodeSystem-allergyintolerance-clinical.json
         sha256: f65d5867f9df162c633de9b55ef7a239ce227c7bb11cf4f290f070998779df35
         url: https://terminology.hl7.org/7.5.0/CodeSystem-allergyintolerance-clinical.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem allergyintolerance-clinical 1.0.1 (http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical); the concept list gives each code's display."
       - file: CodeSystem-allergyintolerance-verification.json
         sha256: 1d4b4475a0fc0ef463d0a675acb22069521f9c742530b1a82a1494c93099150d
         url: https://terminology.hl7.org/7.5.0/CodeSystem-allergyintolerance-verification.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem allergyintolerance-verification 1.0.1 (http://terminology.hl7.org/CodeSystem/allergyintolerance-verification); the concept list gives each code's display."
       - file: CodeSystem-condition-category.json
         sha256: e5d69774fcb28ec552c6ba695050f597f3eb1e5b523600ccfc7575dc3a86691b
         url: https://terminology.hl7.org/7.5.0/CodeSystem-condition-category.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem condition-category 2.0.0 (http://terminology.hl7.org/CodeSystem/condition-category); the concept list gives each code's display."
       - file: CodeSystem-condition-clinical.json
         sha256: e15f1776a12b094373c3cc62f90f9cca5204382877bbc883243648f767bc629b
         url: https://terminology.hl7.org/7.5.0/CodeSystem-condition-clinical.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem condition-clinical 3.0.0 (http://terminology.hl7.org/CodeSystem/condition-clinical); the concept list gives each code's display."
       - file: CodeSystem-condition-ver-status.json
         sha256: b6ef8373f9764d322b87afe3781846a7fe50fc96d35f5d14fe4f266442ce9daf
         url: https://terminology.hl7.org/7.5.0/CodeSystem-condition-ver-status.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem condition-ver-status 2.0.1 (http://terminology.hl7.org/CodeSystem/condition-ver-status); the concept list gives each code's display."
       - file: CodeSystem-coverage-class.json
         sha256: 303b15e9b34ca2e25ce86008a6e72a1cc0abc27cd235fe1fc67cd92a31b38902
         url: https://terminology.hl7.org/7.5.0/CodeSystem-coverage-class.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem coverage-class 1.0.1 (http://terminology.hl7.org/CodeSystem/coverage-class); the concept list gives each code's display."
       - file: CodeSystem-coverage-copay-type.json
         sha256: 11f2395e6bae55c05bc1db7de6a657a8a94b77f0001b54fe9f425765966c486d
         url: https://terminology.hl7.org/7.5.0/CodeSystem-coverage-copay-type.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem coverage-copay-type 2.0.0 (http://terminology.hl7.org/CodeSystem/coverage-copay-type); the concept list gives each code's display."
       - file: CodeSystem-data-absent-reason.json
         sha256: b6b5907603550faefe8e49889de0b593afb7dc199b93db9c0561c81d7051915e
         url: https://terminology.hl7.org/7.5.0/CodeSystem-data-absent-reason.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem data-absent-reason 2.0.0 (http://terminology.hl7.org/CodeSystem/data-absent-reason); the concept list gives each code's display."
       - file: CodeSystem-diagnosis-role.json
         sha256: 9665fa4e572d814542d5513ada3a279c75d41a4895487834c17a457535390923
         url: https://terminology.hl7.org/7.5.0/CodeSystem-diagnosis-role.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem diagnosis-role 1.1.1 (http://terminology.hl7.org/CodeSystem/diagnosis-role); the concept list gives each code's display."
       - file: CodeSystem-discharge-disposition.json
         sha256: 0c718eb0d1d8f9441441d3abd03d559140753e21488e35e86e75cd8a415cc42a
         url: https://terminology.hl7.org/7.5.0/CodeSystem-discharge-disposition.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem discharge-disposition 1.0.1 (http://terminology.hl7.org/CodeSystem/discharge-disposition); the concept list gives each code's display."
       - file: CodeSystem-endpoint-connection-type.json
         sha256: b978b28c298b63d00597051f68beb7b1eb4dad149a8bd9526c26149cc41bc168
         url: https://terminology.hl7.org/7.5.0/CodeSystem-endpoint-connection-type.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem endpoint-connection-type 2.1.1 (http://terminology.hl7.org/CodeSystem/endpoint-connection-type); the concept list gives each code's display."
       - file: CodeSystem-endpoint-payload-type.json
         sha256: e96a2b45e960a006788a8e980962e46912f00e4e06930472e0821e10cab42711
         url: https://terminology.hl7.org/7.5.0/CodeSystem-endpoint-payload-type.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem endpoint-payload-type 2.0.1 (http://terminology.hl7.org/CodeSystem/endpoint-payload-type); the concept list gives each code's display."
       - file: CodeSystem-ex-diagnosistype.json
         sha256: e8fe2a0a437a44a70a9231593dc37ed6d49c8ea8ec7b3f40dccf45bfad0d3377
         url: https://terminology.hl7.org/7.5.0/CodeSystem-ex-diagnosistype.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem ex-diagnosistype 1.0.1 (http://terminology.hl7.org/CodeSystem/ex-diagnosistype); the concept list gives each code's display."
       - file: CodeSystem-immunization-origin.json
         sha256: 1f05b481f9898bf09667a901767df8715b12dce53fa965c9e6d6fcdce5f77e74
         url: https://terminology.hl7.org/7.5.0/CodeSystem-immunization-origin.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem immunization-origin 1.0.1 (http://terminology.hl7.org/CodeSystem/immunization-origin); the concept list gives each code's display."
       - file: CodeSystem-location-physical-type.json
         sha256: 39ae3e96426126a6d77bb5c09a87b736f2fde46b8d23ae4edfd907d0634a296e
         url: https://terminology.hl7.org/7.5.0/CodeSystem-location-physical-type.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem location-physical-type 2.0.1 (http://terminology.hl7.org/CodeSystem/location-physical-type); the concept list gives each code's display."
       - file: CodeSystem-medicationrequest-category.json
         sha256: de22bae9b028b74a5ce51e6154d4d646746fb9babdcd49505977663dc0b9dddd
         url: https://terminology.hl7.org/7.5.0/CodeSystem-medicationrequest-category.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem medicationrequest-category 2.0.0 (http://terminology.hl7.org/CodeSystem/medicationrequest-category); the concept list gives each code's display."
       - file: CodeSystem-medicationrequest-course-of-therapy.json
         sha256: 9201609b72f6e825322d9602f98ad5740745829628384f0ffe61c18040c87018
         url: https://terminology.hl7.org/7.5.0/CodeSystem-medicationrequest-course-of-therapy.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem medicationrequest-course-of-therapy 1.0.1 (http://terminology.hl7.org/CodeSystem/medicationrequest-course-of-therapy); the concept list gives each code's display."
       - file: CodeSystem-observation-category.json
         sha256: 0a4a96e0270a1f00a88e09461d1442c17e8f6811cf150368b7d3e12ce2ef3776
         url: https://terminology.hl7.org/7.5.0/CodeSystem-observation-category.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem observation-category 2.0.0 (http://terminology.hl7.org/CodeSystem/observation-category); the concept list gives each code's display."
       - file: CodeSystem-organization-type.json
         sha256: 5dd8da0c86e1a1bb73792a4bd57448a5123514d51d0e5d7b7382d54f07885115
         url: https://terminology.hl7.org/7.5.0/CodeSystem-organization-type.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem organization-type 3.0.0 (http://terminology.hl7.org/CodeSystem/organization-type); the concept list gives each code's display."
       - file: CodeSystem-practitioner-role.json
         sha256: 4b2a26c13b515a8390030164e6dacad2529a5dbd0691d0afaaf073cbbd894789
         url: https://terminology.hl7.org/7.5.0/CodeSystem-practitioner-role.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem practitioner-role 1.0.1 (http://terminology.hl7.org/CodeSystem/practitioner-role); the concept list gives each code's display."
       - file: CodeSystem-provenance-participant-type.json
         sha256: 1fe1566a3e41d15561bff213081a757e154a1b96b988d4e08c9dd1b4db154f9e
         url: https://terminology.hl7.org/7.5.0/CodeSystem-provenance-participant-type.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem provenance-participant-type 2.0.0 (http://terminology.hl7.org/CodeSystem/provenance-participant-type); the concept list gives each code's display."
       - file: CodeSystem-referencerange-meaning.json
         sha256: c2be258e4fdf8fab989276c0b02dac3c06ee2ef7eb420249ce56312b7900d851
         url: https://terminology.hl7.org/7.5.0/CodeSystem-referencerange-meaning.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem referencerange-meaning 1.0.1 (http://terminology.hl7.org/CodeSystem/referencerange-meaning); the concept list gives each code's display."
       - file: CodeSystem-service-type.json
         sha256: c15d65bfecba8facc19c1c235a0196f463832adceab6a031dca1e58f023f3177
         url: https://terminology.hl7.org/7.5.0/CodeSystem-service-type.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem service-type 1.1.1 (http://terminology.hl7.org/CodeSystem/service-type); the concept list gives each code's display."
       - file: CodeSystem-subscriber-relationship.json
         sha256: 8b8d2f0726af534775353df4d256302ccf1258fb519ef569045728a933b0b3b0
         url: https://terminology.hl7.org/7.5.0/CodeSystem-subscriber-relationship.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem subscriber-relationship 1.0.1 (http://terminology.hl7.org/CodeSystem/subscriber-relationship); the concept list gives each code's display."
       - file: CodeSystem-v2-0074.json
         sha256: 9343fc267b2511b6eefc79fea5cbc4c22473dc8a3a60b75b1ff7bba283e6f109
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v2-0074.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v2-0074 3.0.0 (http://terminology.hl7.org/CodeSystem/v2-0074); the concept list gives each code's display."
       - file: CodeSystem-v2-0092.json
         sha256: 53896d8de89701424294232300b964e39db76cb924e446b546fcffb992b0a945
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v2-0092.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v2-0092 3.0.0 (http://terminology.hl7.org/CodeSystem/v2-0092); the concept list gives each code's display."
       - file: CodeSystem-v2-0131.json
         sha256: 51eaafcd18b85ef06753902b73158ee170ead9cf372d34fa25e541d4c1e37aba
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v2-0131.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v2-0131 3.0.0 (http://terminology.hl7.org/CodeSystem/v2-0131); the concept list gives each code's display."
       - file: CodeSystem-v2-0203.json
         sha256: f40a38301f3f8139d1df939f360dfdea1de4697f6a88ca9fc08f179fa5d7bd97
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v2-0203.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v2-0203 5.0.0 (http://terminology.hl7.org/CodeSystem/v2-0203); the concept list gives each code's display."
       - file: CodeSystem-v2-0360.json
         sha256: 8aee428775e733615f4e97a84685b62b2a4e2c54b91b28ad39f023315cea9e42
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v2-0360.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v2-0360 3.0.0 (http://terminology.hl7.org/CodeSystem/v2-0360); the concept list gives each code's display."
       - file: CodeSystem-v3-ActCode.json
         sha256: a02da2e8dea86ed6d36925261b0cf3408462c00f0eaf1e82fd74bdc9f47b7fab
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-ActCode.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v3-ActCode 11.0.0 (http://terminology.hl7.org/CodeSystem/v3-ActCode); the concept list gives each code's display."
       - file: CodeSystem-v3-ActPriority.json
         sha256: 56e5214be746b299f1be166f3b430ed3b8dc9b9f4ecf2156925769b9d3149b1c
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-ActPriority.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v3-ActPriority 5.0.0 (http://terminology.hl7.org/CodeSystem/v3-ActPriority); the concept list gives each code's display."
       - file: CodeSystem-v3-ActReason.json
         sha256: 354bf1b03ca426bc7918a5cb8f22507d2451e07f91f63d55bc7087e3193698ec
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-ActReason.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v3-ActReason 4.0.0 (http://terminology.hl7.org/CodeSystem/v3-ActReason); the concept list gives each code's display."
       - file: CodeSystem-v3-AdministrativeGender.json
         sha256: 10fa82c287acbc64a4ba40658616519fde35d8017b32ece6648fa9d227db21cc
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-AdministrativeGender.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v3-AdministrativeGender 4.0.0 (http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender); the concept list gives each code's display."
       - file: CodeSystem-v3-Confidentiality.json
         sha256: 1200bc397da18ef406f31fae7a1377603226b62e07c1fe472dcdaa4d4892f7f8
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-Confidentiality.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v3-Confidentiality 5.0.0 (http://terminology.hl7.org/CodeSystem/v3-Confidentiality); the concept list gives each code's display."
       - file: CodeSystem-v3-MaritalStatus.json
         sha256: 006af8bd5f875b70f1612506a14bf6a351d6b86657a5eed7fcdfc31a11aed85b
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-MaritalStatus.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v3-MaritalStatus 5.0.0 (http://terminology.hl7.org/CodeSystem/v3-MaritalStatus); the concept list gives each code's display."
       - file: CodeSystem-v3-NullFlavor.json
         sha256: 6193b1b4ee8a66ad0851610179dd5cb2a5ae4e9706f482aaa698f9d143442c35
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-NullFlavor.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v3-NullFlavor 4.0.0 (http://terminology.hl7.org/CodeSystem/v3-NullFlavor); the concept list gives each code's display."
       - file: CodeSystem-v3-ObservationInterpretation.json
         sha256: 0e20b70b31e0943a2f3b3bfae13f1c4da516d9585e0601d61be5d650ca499ed8
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-ObservationInterpretation.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v3-ObservationInterpretation 4.0.0 (http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation); the concept list gives each code's display."
       - file: CodeSystem-v3-ParticipationType.json
         sha256: ea6c9aa36ab7938ed46e9720e67c5c00de88235fdec279600d8ced618c57d946
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-ParticipationType.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v3-ParticipationType 7.0.0 (http://terminology.hl7.org/CodeSystem/v3-ParticipationType); the concept list gives each code's display."
       - file: CodeSystem-v3-RoleCode.json
         sha256: d97a00601c7b7951b3747303c3fc55dae146aba1c4b88e1ed4602def7eacc2b2
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-RoleCode.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v3-RoleCode 4.0.0 (http://terminology.hl7.org/CodeSystem/v3-RoleCode); the concept list gives each code's display."
       - file: CodeSystem-v3-TribalEntityUS.json
         sha256: 8312ba6bad1adfb0d81dcf74461f2481e2efa72ad0b50724f505afe73a28a262
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-TribalEntityUS.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v3-TribalEntityUS 6.0.0 (http://terminology.hl7.org/CodeSystem/v3-TribalEntityUS); the concept list gives each code's display."
       - file: CodeSystem-v3-substanceAdminSubstitution.json
         sha256: 7dfdd4baeb26b19ada80994cf5d6b44e993d9f880e50970f8b8ad3b358403148
         url: https://terminology.hl7.org/7.5.0/CodeSystem-v3-substanceAdminSubstitution.json
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: json
         note: "CodeSystem v3-substanceAdminSubstitution 5.0.0 (http://terminology.hl7.org/CodeSystem/v3-substanceAdminSubstitution); the concept list gives each code's display."
     update_check:
@@ -954,14 +954,14 @@ sources:
         7.5.0). The per-file URLs of a version are https://terminology.hl7.org/<version>/CodeSystem-<id>.json.
     refresh_procedure: >-
       Download each file of upstream_files from https://terminology.hl7.org/<new version>/CodeSystem-<id>.json without
-      opening or editing it, replace the file under clinosim/codes/upstream/, set the sha256, url and retrieved date and
+      opening or editing it, replace the file under clinosim/codes/upstream/, set the sha256, url and retrieval_date and
       the edition here, check that its copyright element still names HL7 and THO, and re-run
       tests/unit/codes/test_hl7_terminology_unmodified_4951.py. A display that changed is a decision, recorded in the
       pull request.
     license:
       name: Creative Commons CC0 1.0 (No Rights Reserved), for the content HL7 developed; third-party content excluded
       url: https://terminology.hl7.org/7.5.0/en/license.html
-      read_on: 2026-12-16
+      read_date: 2026-12-16
       statements:
         - where: THO License page, https://terminology.hl7.org/7.5.0/en/license.html
           text: >-
@@ -1014,7 +1014,7 @@ sources:
     license:
       name: UCUM Copyright Notice and License
       url: https://ucum.org/license
-      read_on: 2026-11-28
+      read_date: 2026-11-28
 
   - id: dicom
     name: DICOM modality codes (PS3.3 Table C.7-1)
@@ -1029,7 +1029,7 @@ sources:
     license:
       name: not confirmed
       url: https://www.dicomstandard.org/current
-      read_on: 2026-11-28
+      read_date: 2026-11-28
       note: The page says the copyright is owned by NEMA; no license is named.
 
   - id: cdc-hsloc
@@ -1093,7 +1093,7 @@ sources:
       - file: kihon2013.xlsx
         sha256: b12a7a4c1560b1f6804d4c0d818d7b9c07a54c91352bb61f489c416912e9087f
         url: https://www.mhlw.go.jp/toukei/sippei/xls/kihon2013.xlsx
-        retrieved: 2026-12-23
+        retrieval_date: 2026-12-23
         format: xlsx
         sheet: 基本分類表データ
         header_row: 1
@@ -1112,7 +1112,7 @@ sources:
     license:
       name: 公共データ利用規約（第1.0版）(PDL1.0), applied unless a rights notice says otherwise
       url: https://www.mhlw.go.jp/chosakuken/index.html
-      read_on: 2026-12-23
+      read_date: 2026-12-23
       statements:
         - where: https://www.mhlw.go.jp/chosakuken/index.html (read 2026-12-23)
           text: '特記されていない限り厚生労働省に帰属し、権利表記の記載がない限り「公共データ利用規約（第1.0版）」（PDL1.0）に準拠した利用条件の下で、利用することができます'
@@ -1143,7 +1143,7 @@ sources:
       - file: syukujitsu.csv
         sha256: cec37a743c96995cdb9cb52b685c9003634682a9b0e1a640a6b9b96881fe964a
         url: https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv
-        retrieved: 2026-12-16
+        retrieval_date: 2026-12-16
         format: csv
         key: 国民の祝日・休日月日
         encoding: cp932
@@ -1156,13 +1156,13 @@ sources:
       note: The Cabinet Office page gives no release date in a machine-readable form; it adds the next year's holidays each February.
     refresh_procedure: >-
       Download syukujitsu.csv from https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv without opening or editing it,
-      replace clinosim/codes/upstream/syukujitsu.csv with it, set the sha256, retrieved date and edition (the newest
+      replace clinosim/codes/upstream/syukujitsu.csv with it, set the sha256, retrieval_date and edition (the newest
       year in the file) here, and re-run the clinic-calendar tests; a date that changed for a year already generated is
       output change, recorded in the pull request.
     license:
       name: 公共データ利用規約（第1.0版）(PDL1.0), applied unless a rights notice says otherwise
       url: https://www.cao.go.jp/notice/rule.html
-      read_on: 2026-12-16
+      read_date: 2026-12-16
       statements:
         - where: https://www.cao.go.jp/notice/rule.html (内閣府ホームページ利用規約, 令和7年3月25日現在)
           text: >-
@@ -1210,7 +1210,7 @@ sources:
       - file: tp20261215-01_01.xlsx
         sha256: 848694b2ece5ab8a5b8466b16a6eddfef3bdb6e3056dd52e45d05cdd03cb1598
         url: https://www.mhlw.go.jp/topics/2026/04/xls/tp20261215-01_01.xlsx
-        retrieved: 2026-12-23
+        retrieval_date: 2026-12-23
         format: xlsx
         sheet: ＨＰ用
         header_row: 1
@@ -1223,7 +1223,7 @@ sources:
       - file: tp20261215-01_02.xlsx
         sha256: bac0ec7834df975e5e92487eb7c32d9d2e0092296672f9666a1c39eff2e2e1cd
         url: https://www.mhlw.go.jp/topics/2026/04/xls/tp20261215-01_02.xlsx
-        retrieved: 2026-12-23
+        retrieval_date: 2026-12-23
         format: xlsx
         sheet: ＨＰ用
         header_row: 1
@@ -1233,7 +1233,7 @@ sources:
       - file: tp20261204-01_03.xlsx
         sha256: 2358ca62a82cf53a23708a5c0909d92b2d4d03baa055c8cb9c9fc2be92ba8a7f
         url: https://www.mhlw.go.jp/topics/2026/04/xls/tp20261204-01_03.xlsx
-        retrieved: 2026-12-23
+        retrieval_date: 2026-12-23
         format: xlsx
         sheet: ＨＰ用
         header_row: 1
@@ -1243,7 +1243,7 @@ sources:
       - file: tp20260401-01_04.xlsx
         sha256: 1f523b83fd121cec341caba4efdf8acd9d001b547a6a94c03c8c21068e126f66
         url: https://www.mhlw.go.jp/topics/2026/04/xls/tp20260401-01_04.xlsx
-        retrieved: 2026-12-23
+        retrieval_date: 2026-12-23
         format: xlsx
         sheet: ＨＰ用
         header_row: 1
@@ -1260,14 +1260,14 @@ sources:
     refresh_procedure: >-
       Open the ministry's page named in the notes, download the four workbooks (内用薬, 注射薬, 外用薬, 歯科用薬剤) without opening or
       editing them, replace the files under clinosim/codes/upstream/ (the names carry the date the ministry last changed each
-      file), and set each file's name, url, sha256 and retrieved date here and the edition (the date of the application, 令和…年…月…日適用). Then
+      file), and set each file's name, url, sha256 and retrieval_date here and the edition (the date of the application, 令和…年…月…日適用). Then
       run the tests: a YJ code of clinosim/codes/data/yj.yaml that the new list no longer holds, or a strength that no longer equals the 規格
       cell, fails them, and the product that replaces it is chosen as the code-mapping spec says (same ingredient, dosage form and
       strength). A code or a name that changed for a drug already generated is output change, recorded in the pull request.
     license:
       name: 公共データ利用規約（第1.0版）(PDL1.0), applied unless a rights notice says otherwise
       url: https://www.mhlw.go.jp/chosakuken/index.html
-      read_on: 2026-12-23
+      read_date: 2026-12-23
       statements:
         - where: https://www.mhlw.go.jp/chosakuken/index.html (read 2026-12-23)
           text: '特記されていない限り厚生労働省に帰属し、権利表記の記載がない限り「公共データ利用規約（第1.0版）」（PDL1.0）に準拠した利用条件の下で、利用することができます'
@@ -1305,7 +1305,7 @@ sources:
     license:
       name: not confirmed
       url: https://www2.medis.or.jp/stdcd/byomei/
-      read_on: 2026-12-23
+      read_date: 2026-12-23
       statements:
         - where: https://www.medis.or.jp/4_hyojyun/medis-master/riyou/index.html (read 2026-12-23)
           text: 「医療機関以外での使用若しくは配布目的で利用する場合は、「使用許諾申請書」を提出し、許可を得る必要があります。」
@@ -1352,7 +1352,7 @@ sources:
       - file: s_ALL20261228.zip
         sha256: d1525bc0cdcc1a042ecdbb004832829546470349fc1a6a49b710254dd9dc6c3a
         url: https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.files/s_ALL20261228.zip
-        retrieved: 2026-12-30
+        retrieval_date: 2026-12-30
         format: zip-member
         members:
           - name: s_ALL20261228.csv
@@ -1384,7 +1384,7 @@ sources:
     license:
       name: not confirmed (no licence for the master files on the pages read)
       url: https://www.hpdx.or.jp/riyo.html
-      read_on: 2026-12-23
+      read_date: 2026-12-23
       statements:
         - where: https://www.hpdx.or.jp/riyo.html (read 2026-12-23)
           text: '本ホームページ上の文書・画像等の無断使用・転載を禁止します。'
@@ -1434,7 +1434,7 @@ sources:
     license:
       name: not confirmed
       url: https://www.jslm.org/committees/code/
-      read_on: 2026-11-28
+      read_date: 2026-11-28
       note: The page says to use JLAC10 as before according to the code table and its application rules; no license is named.
       handled_as: not bundled
     attribution: JLAC10, 日本臨床検査医学会 (JSLM); read from the jpfhir-terminology package of （一社）日本医療情報学会
@@ -1453,7 +1453,7 @@ sources:
     license:
       name: 公共データ利用規約（第1.0版）(PDL1.0), stated on the 総務省 website's copyright page; the code page itself carries only an all-rights-reserved footer
       url: https://www.soumu.go.jp/menu_kyotsuu/policy/tyosaku.html
-      read_on: 2026-12-16
+      read_date: 2026-12-16
       note: Whether the code list file is under PDL1.0 is not stated on the code page; not confirmed. 出典 and a 加工 statement are given in NOTICE.
 
   - id: mhlw-care-level
@@ -1469,7 +1469,7 @@ sources:
     license:
       name: 公共データ利用規約（第1.0版）(PDL1.0), applied unless a rights notice says otherwise
       url: https://www.mhlw.go.jp/chosakuken/index.html
-      read_on: 2026-11-28
+      read_date: 2026-11-28
 
   # ------------------------------------------------------------------ JP (JAMI FHIR packages)
   - id: jp-clins
@@ -1518,7 +1518,7 @@ sources:
     license:
       name: not confirmed
       url: https://jpfhir.jp/fhir/clins/igv1.13.0/
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       statements:
         - where: package.json (jp-eCSCLINS.r4-1.13.0.tgz, read 2026-12-28)
           text: no license field
@@ -1582,7 +1582,7 @@ sources:
     license:
       name: not confirmed
       url: https://jpfhir.jp/fhir/core/terminology/
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       statements:
         - where: package.json (jpfhir-terminology.r4-2.2608.0.tgz)
           text: "license: CC0-1.0"
@@ -1635,7 +1635,7 @@ sources:
     license:
       name: not confirmed
       url: https://jpfhir.jp/fhir/core/1.1.2/
-      read_on: 2026-12-26
+      read_date: 2026-12-26
       statements:
         - where: IG page of JP Core 1.1.2 (read 2026-12-26)
           text: "Copyright FHIR Japanese implementation research working group in Japan Association of Medical Informatics (JAMI); no licence named"
@@ -1680,7 +1680,7 @@ sources:
     license:
       name: not confirmed
       url: https://jpfhir.jp/fhir/eCheckup/igv170/
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       statements:
         - where: package.json (package.tgz 1.7.0)
           text: "license: CC0-1.0"

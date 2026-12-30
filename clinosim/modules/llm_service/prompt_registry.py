@@ -94,6 +94,10 @@ def _stringify(value: Any) -> str:
     return str(value)
 
 
+def _load_prompt_file(path: Path) -> dict[str, Any]:
+    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+
+
 class PromptRegistry:
     """Collection of prompt specs keyed by (task_type, language)."""
 
@@ -120,7 +124,7 @@ class PromptRegistry:
                 f"no prompt template for task_type={task_type!r} language={language!r} (searched {self.prompts_dir})"
             )
 
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        data = _load_prompt_file(path)
         spec = PromptSpec(
             task_type=data.get("task_type", task_type),
             language=language,

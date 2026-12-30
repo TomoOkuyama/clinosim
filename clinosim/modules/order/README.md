@@ -162,8 +162,8 @@ from clinosim.modules.order.engine import (
     unrecognized_cadence,               # (text) -> the first cadence phrase of a dose / frequency string the engine cannot resolve, None when all resolve; such a phrase raises in enrich_medication_order instead of becoming DAILY (Issue #3912)
     imaging_study_keys,                 # (orders) -> set of (modality, report group) of the imaging orders (Issue #3392)
     calculate_lab_result_time,          # (order, rng, hospital_ops=None, *, ed_collected=False) -> datetime
-    lab_result_time,                    # (order, delay_min, cap_min, *, after_run_min=0.0, ed_collected=False) -> datetime; the one result-time rule of both lab models: cap, then the morning run of a routine night order (Issue #4082), not for a specimen collected in the ED (Issue #4099)
-    lab_turnaround_cap_min,             # (urgency, hospital_ops) -> delay_limits.lab.max_delay_min.<stat|routine> (the default hospital configuration when none is given), None when unset
+    lab_result_time,                    # (order, delay_minutes, cap_minutes, *, after_run_minutes=0.0, ed_collected=False) -> datetime; the one result-time rule of both lab models: cap, then the morning run of a routine night order (Issue #4082), not for a specimen collected in the ED (Issue #4099)
+    lab_turnaround_cap_minutes,             # (urgency, hospital_ops) -> delay_limits.lab.max_delay_min.<stat|routine> (the default hospital configuration when none is given), None when unset
     morning_run_start,                  # (order) -> the morning run a routine night order waits for, None otherwise
     calculate_imaging_result_time,      # (order, rng) -> datetime
     calculate_result_time_from_state,   # (order, hospital_state, hospital_ops, rng, *, ed_collected=False) -> datetime
@@ -203,7 +203,7 @@ from clinosim.modules.order.absolute_dose import (
     is_continuous_infusion,             # (frequency, name="") -> bool
     is_one_time_infusion,               # (name) -> bool — "IV over 2h" with no repeat: one dose (Issue #3043)
     target_auc,                         # (text) -> float | None — the target AUC of "AUC5" (Issue #4292)
-    calvert_dose,                       # (auc, gfr_ml_min) -> mg — Calvert formula, GFR capped at 125 mL/min (Issue #4292)
+    calvert_dose,                       # (auc, gfr_ml_per_minute) -> mg — Calvert formula, GFR capped at 125 mL/min (Issue #4292)
 )
 
 # Administrations for orders placed outside the daily MAR loop (Issue #2607), RNG-free
@@ -347,7 +347,7 @@ from clinosim.modules.order.stop_marker import (
 - `clinosim.modules.drug_safety.verdict` (engine).
 - `clinosim.modules.staff.engine` — `scoped_nurses`
   (`placed_order_mar.stable_nurse`).
-- `clinosim.modules.facility.hospital_state` — `delay_cap_min`,
+- `clinosim.modules.facility.hospital_state` — `delay_cap_minutes`,
   `load_hospital_operations` (the lab turnaround cap, #4082).
 - `clinosim.modules.imaging.engine` — `load_modalities`,
   `load_body_sites`, `resolve_imaging_procedure_code_key`,

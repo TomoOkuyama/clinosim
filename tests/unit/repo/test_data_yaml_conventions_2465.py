@@ -143,7 +143,7 @@ def _write(tmp_path: Path, sources: str) -> Path:
 
 
 _GOOD = (
-    "    - {id: a, kind: guideline, title: T, version: '2020', read_on: 2026-12-01, url: 'https://x'}\n"
+    "    - {id: a, kind: guideline, title: T, version: '2020', read_date: 2026-12-01, url: 'https://x'}\n"
     "    - {id: b, kind: other, title: U}"
 )
 

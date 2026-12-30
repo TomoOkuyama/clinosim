@@ -201,7 +201,7 @@ def _poll(
                 return False, None, f"status requests kept failing ({why}); the job may still be at {status_url}"
         else:
             return False, _body(response, s), _failure(response, s)
-        delay = max(1.0, fl._retry_delay(response, min(attempt, 30), s, cap=s.import_poll_max))
+        delay = max(1.0, fl._retry_delay(response, min(attempt, 30), s, cap=s.max_import_poll_seconds))
 
 
 def import_cohort(

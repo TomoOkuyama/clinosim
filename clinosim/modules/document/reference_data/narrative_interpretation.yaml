@@ -24,24 +24,24 @@ metadata:
   - id: jasso-2024
     kind: paper
     title: "Definition, criteria, and core concepts of guidelines for the management of obesity disease in Japan (Endocr J 2024)"
-    read_on: '2026-12-26'
+    read_date: '2026-12-26'
     url: https://pubmed.ncbi.nlm.nih.gov/38123337/
   - id: niddk-overweight-obesity
     kind: statistic
     title: "NIDDK, Overweight & Obesity Statistics"
     version: last reviewed September 2021
-    read_on: '2026-12-26'
+    read_date: '2026-12-26'
     url: https://www.niddk.nih.gov/health-information/health-statistics/overweight-obesity
   - id: niddk-diabetes-tests
     kind: other
     title: "NIDDK, Diabetes Tests & Diagnosis"
     version: last reviewed July 2022
-    read_on: '2026-12-26'
+    read_date: '2026-12-26'
     url: https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis
   - id: jds-guideline-2019
     kind: guideline
     title: "Japanese Clinical Practice Guideline for Diabetes 2019 (J Diabetes Investig 2020)"
-    read_on: '2026-12-26'
+    read_date: '2026-12-26'
     url: https://pubmed.ncbi.nlm.nih.gov/33021749/
 
 countries:

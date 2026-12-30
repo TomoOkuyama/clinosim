@@ -22,52 +22,52 @@ metadata:
       kind: label
       title: "US prescribing information, vancomycin for injection (Gland Pharma Limited; openFDA set 00946db3-d6c5-4534-a870-1ec6e63eda43, effective 2026-01-30), Dosage and Administration"
       url: https://api.fda.gov/drug/label.json?search=set_id:%2200946db3-d6c5-4534-a870-1ec6e63eda43%22
-      read_on: "2026-12-26"
+      read_date: "2026-12-26"
     - id: us_label_cefazolin
       kind: label
       title: "US prescribing information, cefazolin for injection (WG Critical Care, LLC; openFDA set 00dd6da7-50a8-44c9-b2dc-7948973df392, effective 2026-01-07), Dosage and Administration"
       url: https://api.fda.gov/drug/label.json?search=set_id:%2200dd6da7-50a8-44c9-b2dc-7948973df392%22
-      read_on: "2026-12-26"
+      read_date: "2026-12-26"
     - id: us_label_ceftriaxone
       kind: label
       title: "US prescribing information, ceftriaxone for injection (Hospira, Inc; openFDA set 03283208-8616-4117-9d2b-aa8046017a4f, effective 2026-01-19), Dosage and Administration"
       url: https://api.fda.gov/drug/label.json?search=set_id:%2203283208-8616-4117-9d2b-aa8046017a4f%22
-      read_on: "2026-12-26"
+      read_date: "2026-12-26"
     - id: us_label_cefepime
       kind: label
       title: "US prescribing information, cefepime for injection (Apotex Corp.; openFDA set 02aa374f-37b4-456a-b5de-cfd3bbb6ce6e, effective 2023-05-10), Dosage and Administration"
       url: https://api.fda.gov/drug/label.json?search=set_id:%2202aa374f-37b4-456a-b5de-cfd3bbb6ce6e%22
-      read_on: "2026-12-26"
+      read_date: "2026-12-26"
     - id: us_label_piperacillin_tazobactam
       kind: label
       title: "US prescribing information, piperacillin and tazobactam for injection (WG Critical Care, LLC; openFDA set 17a400ae-cbaa-4d07-95f4-c6917dfc0585, effective 2026-09-22), Dosage and Administration"
       url: https://api.fda.gov/drug/label.json?search=set_id:%2217a400ae-cbaa-4d07-95f4-c6917dfc0585%22
-      read_on: "2026-12-26"
+      read_date: "2026-12-26"
     - id: us_label_meropenem
       kind: label
       title: "US prescribing information, meropenem for injection (Xellia Pharmaceuticals USA LLC; openFDA set 06d84c55-94ff-46e5-8477-b8881c12eb0a, effective 2024-07-10), Dosage and Administration"
       url: https://api.fda.gov/drug/label.json?search=set_id:%2206d84c55-94ff-46e5-8477-b8881c12eb0a%22
-      read_on: "2026-12-26"
+      read_date: "2026-12-26"
     - id: us_label_ciprofloxacin
       kind: label
       title: "US prescribing information, ciprofloxacin injection (ProPharma Distribution; openFDA set 42c758be-4d44-018a-e063-6294a90ae041, effective 2025-11-04), Dosage and Administration"
       url: https://api.fda.gov/drug/label.json?search=set_id:%2242c758be-4d44-018a-e063-6294a90ae041%22
-      read_on: "2026-12-26"
+      read_date: "2026-12-26"
     - id: us_label_trimethoprim_sulfamethoxazole
       kind: label
       title: "US prescribing information, sulfamethoxazole and trimethoprim injection (Teva Parenteral Medicines, Inc.; openFDA set b89b5502-ce87-45a6-a43c-9891da3cfca4, effective 2025-04-30), Dosage and Administration"
       url: https://api.fda.gov/drug/label.json?search=set_id:%22b89b5502-ce87-45a6-a43c-9891da3cfca4%22
-      read_on: "2026-12-26"
+      read_date: "2026-12-26"
     - id: us_label_gentamicin
       kind: label
       title: "US prescribing information, gentamicin injection (Medical Purchasing Solutions, LLC; openFDA set 09cf88af-59da-f147-e063-6294a90aac99, effective 2023-11-10), Dosage and Administration"
       url: https://api.fda.gov/drug/label.json?search=set_id:%2209cf88af-59da-f147-e063-6294a90aac99%22
-      read_on: "2026-12-26"
+      read_date: "2026-12-26"
     - id: us_label_ampicillin
       kind: label
       title: "US prescribing information, ampicillin for injection (WG Critical Care, LLC; openFDA set 12b6ac82-ca74-4f88-99ea-ae4a1c419b70, effective 2026-06-22), Dosage and Administration"
       url: https://api.fda.gov/drug/label.json?search=set_id:%2212b6ac82-ca74-4f88-99ea-ae4a1c419b70%22
-      read_on: "2026-12-26"
+      read_date: "2026-12-26"
 
 # Regimens of an adult with normal kidney function, intravenous.
 narrow_dose:

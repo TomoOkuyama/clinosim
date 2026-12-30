@@ -24,7 +24,7 @@
 | `file` | 公開されたままのファイル名。変更しない |
 | `sha256` | 公開されたバイト列の SHA-256 (小文字 16 進 64 桁) |
 | `url` | 提供元が公開している場所 |
-| `retrieved` | そこから取得した日 |
+| `retrieval_date` | そこから取得した日 |
 | `format` | `tsv`・`csv`・`psv` (単純な表。タブ・カンマ・`\|` 区切り)、`json` (JSON リソース 1 件。たとえば提供元が単独のファイルとして公開する FHIR の CodeSystem。`members` は空)、`document` (データと並べて置く文書。たとえば提供元のライセンス文。ハッシュを固定し、解析しない)、`zip-member` (アーカイブ)、`fhir-package` (`.tgz` の FHIR パッケージ)、`xlsx` (Excel ブック。標準ライブラリのみで読む)。`fixed-width` のテキストはメンバーとしてのみ読む |
 | `key` | `tsv` / `csv` / `psv` のとき、行を識別する列の見出し (値の前後の空白はキーに含めない) |
 | `columns` | 提供元が見出し行なしで公開した `tsv` / `csv` / `psv` (ファイルまたはメンバー) の列名を順に並べたもの |
@@ -72,7 +72,7 @@
 メンテナが新しいリリースを知る方法: 週次のワークフロー `.github/workflows/terminology-update-watch.yml` が `clinosim terminology update --check --json` を実行し、ソースと新しい版ごとに Issue を 1 件立てる (ラベル `terminology-update`、タイトル `chore(terminology): <source id> <edition> is available`)。提供元が機械可読の一覧を出していないソース (`update_check.kind: none`) はマニフェストに `update_check.expected_months` を書き、ワークフローはその月ごとにソース 1 件につき「手作業で確認」のリマインダーを 1 件立てる (SNOMED CT GPS は 1 月と 7 月、内閣府の祝日は 2 月、CDC CVX は公開スケジュールが無いため四半期ごと、LOINC はダウンロードに LOINC アカウントが必要なため 2 月と 8 月)。確認に失敗した結果 (`unknown`) はジョブサマリーに書くだけである。ワークフローは自分が作っていない Issue を閉じも編集もしない。メンテナが判断 (移行するか据え置くか) を書いて Issue を閉じる。ワークフローの判断は `clinosim/codes/update_watch.py` にある (`tests/unit/codes/test_update_watch_4961.py`)。
 
 1. `clinosim/codes/upstream/` のファイルを新しいリリースにバイト単位で置き換える (提供元がファイル名を変えたら名前も変え、古いファイルは削除する)。
-2. マニフェストの `file`・`sha256`・`retrieved` とソースの `edition` を更新する。通知と `THIRD_PARTY_TERMINOLOGIES.md` / `.ja.md` のリリースも更新する。
+2. マニフェストの `file`・`sha256`・`retrieval_date` とソースの `edition` を更新する。通知と `THIRD_PARTY_TERMINOLOGIES.md` / `.ja.md` のリリースも更新する。
 3. 表示文の比較をやり直す。clinosim が使うコードのうち前のリリースから文言が変わったものを一覧にし、1 件ずつ判断する (表示の変化は出力の変化なので、それが現れるゴールデンを再生成し、PR に書く)。
 4. ガードテストを実行する。ハッシュがマニフェストと違うファイルや、マニフェストに無い上流ファイルは失敗する。
 

@@ -110,12 +110,12 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
             import_timeout=(
                 args.import_timeout if args.import_timeout is not None else float(cfg["import_timeout_seconds"])
             ),
-            import_poll_max=float(cfg["import_poll_max_seconds"]),
+            max_import_poll_seconds=float(cfg["max_import_poll_seconds"]),
             headers=headers,
             timeout=args.timeout if args.timeout is not None else float(cfg["request_timeout_seconds"]),
             max_retries=args.max_retries if args.max_retries is not None else int(cfg["max_retries"]),
             backoff_initial=float(cfg["backoff_initial_seconds"]),
-            backoff_max=float(cfg["backoff_max_seconds"]),
+            max_backoff_seconds=float(cfg["max_backoff_seconds"]),
             retry_statuses=frozenset(int(c) for c in cfg["retry_status_codes"]),
             continue_on_error=args.continue_on_error,
             dry_run_dir=Path(args.dry_run) if args.dry_run else None,

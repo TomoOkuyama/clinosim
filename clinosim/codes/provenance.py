@@ -157,9 +157,13 @@ def load_provenance() -> Provenance:
 # Reading the registry and the sources
 
 
+def _load_registry_file(file: str) -> dict[str, Any]:
+    return load_data_yaml(DATA_DIR / file)
+
+
 def registry_displays(file: str) -> dict[str, dict[str, str]]:
     """``{code: {lang: text}}`` of the ``codes`` table of a registry file ({} when it has none)."""
-    table = load_data_yaml(DATA_DIR / file).get("codes")
+    table = _load_registry_file(file).get("codes")
     if not isinstance(table, dict):
         return {}
     out: dict[str, dict[str, str]] = {}

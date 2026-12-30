@@ -42,17 +42,17 @@ metadata:
       kind: other
       title: "openEHR Clinical Knowledge Manager archetype: National Early Warning Score 2 (NEWS2) (total 0 to 20; not for people under 16)"
       url: https://ckm.openehr.org/ckm/archetypes/1013.1.3342
-      read_on: "2026-12-26"
+      read_date: "2026-12-26"
     - id: wikipedia_braden
       kind: other
       title: "Wikipedia: Braden Scale for Predicting Pressure Ulcer Risk (total 6 to 23; friction and shear 1 to 3, other subscales 1 to 4)"
       url: https://en.wikipedia.org/wiki/Braden_Scale_for_Predicting_Pressure_Ulcer_Risk
-      read_on: "2026-12-26"
+      read_date: "2026-12-26"
     - id: nct07000981_morse
       kind: other
       title: "ClinicalTrials.gov NCT07000981 study description (Morse Fall Scale total 0 to 125)"
       url: https://clinicaltrials.gov/study/NCT07000981
-      read_on: "2026-12-26"
+      read_date: "2026-12-26"
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 news2:

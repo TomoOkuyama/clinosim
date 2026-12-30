@@ -23,7 +23,7 @@
 | 規則 | 正準形 | 例 | ガード |
 |---|---|---|---|
 | モジュール・関数・変数・フィールドは snake_case、クラスは PascalCase、モジュール定数は UPPER_SNAKE_CASE。 | — | `state_engine.py`、`PatientProfile`、`MAX_STAY_DAYS` | ruff の `N` 規則(有効な範囲)、レビュー |
-| YAML ファイルを読む関数は `load_<対象>`(非公開は `_load_<対象>`)。読み込み済みデータの一部を返すアクセサは、その部分の名前にし、自分ではファイルを読まない。 | `load_<対象>()` | `load_dose_rounding()`。`dose_rounding_rules()` / `_table()` / `get_config()` は不可 | `loader_prefix` |
+| YAML ファイルを読む関数は `load_<対象>`(非公開は `_load_<対象>`)。読み込み済みデータの一部を返すアクセサは、その部分の名前にし、自分ではファイルを読まず、ローダーを呼ぶ。ファイルの一覧を順に処理する関数 (レポート、監査) は、ループの中で `load_data_yaml` を使って 1 つずつ読み、作るものの名前にする。 | `load_<対象>()` | `load_dose_rounding()`。`dose_rounding_rules()` / `_table()` / `get_config()` は不可 | `loader_prefix` |
 | 戻り値の注釈が `bool` の関数は、文として読める名前にする。状態や所有は `is_`、`has_`、`can_`、`should_` で始める。動詞を持つ文は、その動詞を三人称のまま先頭または主語の後に置く(`matches_<何>`、`ventilation_blocks_release`、`procedure_is_emergent`)。使える動詞は `tests/unit/naming.py` の `PREDICATE_VERBS` に列挙したものに限り、新しい動詞は同じ変更でそこに足す。処理を行ってその成否を返す関数は、動作の動詞で始める(`apply_`、`mark_`、`evaluate_`、`check_`、`sample_`。一覧は `ACTION_VERBS`)。プロパティも同じ規則に従う(`course.is_active`)。 | `is_<状態>`、`has_<もの>`、`<主語>_<動詞>s_<目的語>` | `is_nil_by_mouth()`。`nil_by_mouth()` は不可。`is_in_window()`。`in_window()` は不可。`has_home_anticoagulant()`。`home_anticoagulant()` は不可 | `predicate_prefix` |
 | 動詞で、乱数を引くかどうかを示す。`sample_<対象>` は分布から引く。乱数生成器を受け取るか、自身の引数から作った seed で生成器を作る(`default_rng(seed_of(person_id))`)。`select_<対象>` は規則で選び、生成器を受け取らない。id の安定ハッシュによる選択は規則にあたる。`pick_`、`draw_`、`choose_`、`roll_` は使わない。 | `sample_` / `select_` | `sample_ward(department, hospital_ops, rng)`、`sample_marital_status(person_id, …)`、`select_external_hospital(patient_id, …)` | `draw_verb` |
 | ほかの動詞も意味を一つに決める: `build_` は与えられた事実から出力の構造を組み立てる。`derive_` は乱数を引かずにほかの値から計算する。`resolve_` は名前やコードを表で引く。`apply_` は渡されたオブジェクトを変更する。`validate_` は誤りがあれば例外を出す。`render_` は文章を作る。計算する関数やファイルを読む関数に `get_` は使わない。 | — | `build_condition()`、`derive_egfr()`、`resolve_display()` | レビュー |
@@ -77,7 +77,7 @@
 
 規則を書いた時点の合計(コミット `c8a6684a6`): `predicate_prefix` 370、`loader_prefix` 177、`draw_verb` 51、`cache_spelling` 280、`time_field` 86、`unit_suffix` 272、`enum_value` 12、`id_prefix` 14、`counter_path` 0、`error_message` 68、`yaml_file_name` 26、`yaml_key_synonym` 211、`yaml_unit_suffix` 360、`condition_name` 205、`test_file_name` 2。
 
-計数器が読むもの(限界を知るために): 戻り値の注釈 `bool`、関数内の `load_data_yaml` / `load_validated_yaml` / `safe_load` の呼び出し、`rng` / `generator` / `gen` または `_rng` で終わる名前の引数、`date` / `datetime` の注釈、`_min`・`_max`・`_mins`・`_h`・`_hr`・`_hrs`・`_prob`・`_percent`・`_percentage`・`_fraction`・`_frac`・`_proportion` で終わる名前、英字・ハイフン・値の順で始まる f-string、`count(...)` のリテラル、リテラルのメッセージを持つ `raise`、疾患プロトコルの `modifiers`・`risk_factors`・`archetype_modifiers` リストの `condition` の値。
+計数器が読むもの(限界を知るために): 戻り値の注釈 `bool`、関数内でループや内包表記の外にある `load_data_yaml` / `load_validated_yaml` / `safe_load` の呼び出し、`rng` / `generator` / `gen` または `_rng` で終わる名前の引数、`date` / `datetime` の注釈、`_min`・`_max`・`_mins`・`_h`・`_hr`・`_hrs`・`_prob`・`_percent`・`_percentage`・`_fraction`・`_frac`・`_proportion` で終わる名前、英字・ハイフン・値の順で始まる f-string、`count(...)` のリテラル、リテラルのメッセージを持つ `raise`、疾患プロトコルの `modifiers`・`risk_factors`・`archetype_modifiers` リストの `condition` の値。
 
 ## 7. 既存の名前の改名
 

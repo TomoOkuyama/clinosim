@@ -27,7 +27,7 @@ metadata:
     - id: sharc-2023
       kind: guideline
       title: "Waksman R et al. Standardized Definitions for Cardiogenic Shock Research and Mechanical Circulatory Support Devices (SHARC). Circulation 2023;148:1113-1126, Table 1"
-      read_on: 2026-12-05
+      read_date: 2026-12-05
       url: "https://doi.org/10.1161/CIRCULATIONAHA.123.064527"
 
 # A patient goes home only while every limit here holds (in addition to the country's limits).

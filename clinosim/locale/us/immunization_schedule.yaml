@@ -18,8 +18,8 @@
 
 metadata:
   sources:
-    - {id: cdc-mmwr-72-39, kind: guideline, title: "CDC MMWR 2023;72(39): use of PCV20 among US children", read_on: "2026-12-26", url: "https://www.cdc.gov/mmwr/volumes/72/wr/mm7239a5.htm"}
-    - {id: cdc-child-schedule-notes, kind: guideline, title: "CDC child and adolescent immunization schedule, notes (2025)", read_on: "2026-12-26", url: "https://www.cdc.gov/vaccines/hcp/imz-schedules/child-adolescent-notes.html"}
+    - {id: cdc-mmwr-72-39, kind: guideline, title: "CDC MMWR 2023;72(39): use of PCV20 among US children", read_date: "2026-12-26", url: "https://www.cdc.gov/mmwr/volumes/72/wr/mm7239a5.htm"}
+    - {id: cdc-child-schedule-notes, kind: guideline, title: "CDC child and adolescent immunization schedule, notes (2025)", read_date: "2026-12-26", url: "https://www.cdc.gov/vaccines/hcp/imz-schedules/child-adolescent-notes.html"}
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # US adult immunization schedule.

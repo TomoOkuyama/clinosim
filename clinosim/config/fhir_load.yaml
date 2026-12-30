@@ -77,15 +77,15 @@ max_retries: 5
 backoff_initial_seconds: 1.0
 
 # The longest wait between two attempts, in seconds. A Retry-After from the server is also capped at this.
-backoff_max_seconds: 60.0
+max_backoff_seconds: 60.0
 
 # --method import: how long to wait for the server to finish the import job, in seconds, when --import-timeout is not
 # given. The job goes on in the server after clinosim stops waiting.
 import_timeout_seconds: 3600
 
 # --method import: the longest wait between two status requests when the server asks for a wait with Retry-After, in
-# seconds (HAPI FHIR asks for 120). Without Retry-After the waits follow backoff_initial and backoff_max.
-import_poll_max_seconds: 300.0
+# seconds (HAPI FHIR asks for 120). Without Retry-After the waits follow backoff_initial and max_backoff_seconds.
+max_import_poll_seconds: 300.0
 
 # HTTP status codes that mean "try again later". A dropped connection or a timeout is always retried as well.
 retry_status_codes: [429, 502, 503, 504]

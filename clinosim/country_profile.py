@@ -141,8 +141,12 @@ class _Formats(BaseModel):
         return (family, given) if self.name_order == "family_given" else (given, family)
 
 
+def _load_root() -> dict[str, Any]:
+    return load_data_yaml(_ROOT) or {}
+
+
 def _root_keys(section: str) -> frozenset[str]:
-    return frozenset((load_data_yaml(_ROOT) or {}).get(section) or {})
+    return frozenset(_load_root().get(section) or {})
 
 
 class CountryProfile(BaseModel):
@@ -295,7 +299,7 @@ def _normalise(country: str) -> str:
 def load_profile_data(country: str) -> dict[str, Any]:
     """The merged (unvalidated) profile data of ``country``."""
     code = _normalise(country)
-    root = load_data_yaml(_ROOT) or {}
+    root = _load_root()
     own = load_data_yaml(_LOCALE / code.lower() / _PROFILE_FILE) or {}
     return deep_merge(root, own)
 

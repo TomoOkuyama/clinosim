@@ -517,12 +517,12 @@ class _Unavailable(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     from_date: date = Field(alias="from")
-    until: date
+    until_date: date = Field(alias="until")
     source: str
 
     @model_validator(mode="after")
     def _order(self) -> _Unavailable:
-        if self.until <= self.from_date:
+        if self.until_date <= self.from_date:
             raise ValueError("locale_unavailable: until is not after from")
         return self
 

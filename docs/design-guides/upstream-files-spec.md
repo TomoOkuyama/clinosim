@@ -24,7 +24,7 @@ A source lists its upstream files under `upstream_files` in `clinosim/codes/sour
 | `file` | the file name as published; kept unchanged |
 | `sha256` | the SHA-256 of the published bytes (64 lower-case hex digits) |
 | `url` | where the owner publishes it |
-| `retrieved` | the date the file was taken from there |
+| `retrieval_date` | the date the file was taken from there |
 | `format` | `tsv`, `csv` or `psv` (a plain table, tab-, comma- or `\|`-separated), `json` (one JSON resource, for example a FHIR CodeSystem the owner publishes as its own file; `members` stays empty), `document` (a text that ships beside the data, such as the owner's licence: the hash is pinned and it is never parsed), `zip-member` (an archive), `fhir-package` (a `.tgz` FHIR package) or `xlsx` (an Excel workbook; standard library only); a `fixed-width` text is read as a member only |
 | `key` | for `tsv` / `csv` / `psv`: the header of the column that identifies a row (blanks around a value are not part of the key) |
 | `text_column` | the column that holds the text of a row when a caller reads one name per key (``xlsx`` `icd10-mhlw-ja`: the Japanese name); optional |
@@ -72,7 +72,7 @@ An archive is read in place with `zipfile` / `tarfile`; nothing is written to di
 How a maintainer learns of a new release: the weekly workflow `.github/workflows/terminology-update-watch.yml` runs `clinosim terminology update --check --json` and opens one issue per source and newer edition (label `terminology-update`, title `chore(terminology): <source id> <edition> is available`). A source whose owner publishes no machine-readable listing (`update_check.kind: none`) declares `update_check.expected_months` in the manifest, and the workflow opens one "check by hand" reminder per source in each of those months (SNOMED CT GPS: January and July; Cabinet Office holidays: February; CDC CVX: quarterly, because CDC documents no schedule; LOINC: February and August, because the download needs a LOINC account). A failed check (`unknown`) is only written to the job summary. The workflow never closes or edits an issue it did not create; the maintainer closes the issue with the decision (move or stay). The decisions of the workflow are in `clinosim/codes/update_watch.py` (`tests/unit/codes/test_update_watch_4961.py`).
 
 1. Replace the file in `clinosim/codes/upstream/` with the new release, byte for byte (the file name changes when the owner's does; remove the old file).
-2. In the manifest: the new `file`, `sha256`, `retrieved` and the source's `edition`. Update the release in the notices and in `THIRD_PARTY_TERMINOLOGIES.md` / `.ja.md`.
+2. In the manifest: the new `file`, `sha256`, `retrieval_date` and the source's `edition`. Update the release in the notices and in `THIRD_PARTY_TERMINOLOGIES.md` / `.ja.md`.
 3. Re-run the display comparison: list the codes clinosim uses whose text changed against the previous release, and decide each (a changed display is output change, so regenerate the goldens that show it and say so in the PR).
 4. Run the guard tests. A file whose hash differs from the manifest, or an upstream file the manifest does not list, fails them.
 
