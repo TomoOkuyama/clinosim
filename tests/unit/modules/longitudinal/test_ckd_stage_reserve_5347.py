@@ -19,9 +19,9 @@ pytestmark = pytest.mark.unit
 _HEIGHT = 165.0
 
 
-def _ckd(stage: str) -> ChronicCondition:
+def _ckd(stage: str, code: str = "N18") -> ChronicCondition:
     return ChronicCondition(
-        code="N18.3",
+        code=code,
         system="icd-10-cm",
         onset_date=date(2015, 1, 1),
         severity="moderate",
@@ -73,6 +73,8 @@ def test_no_staged_kidney_disease_keeps_the_reserve() -> None:
     assert renal_reserve_for_ckd_stage(profile, [unstaged], **kwargs) == 0.83
     other = dataclasses.replace(_ckd("CKD G3a"), code="I10", stage="Stage 1")
     assert renal_reserve_for_ckd_stage(profile, [other], **kwargs) == 0.83
+    # A code that names a stage itself (a forced scenario's N18.5) is left alone.
+    assert renal_reserve_for_ckd_stage(profile, [_ckd("CKD G3a", code="N18.5")], **kwargs) == 0.83
 
 
 def test_an_age_no_equation_covers_keeps_the_reserve() -> None:

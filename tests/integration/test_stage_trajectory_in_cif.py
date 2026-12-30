@@ -24,8 +24,10 @@ import pytest
 
 @pytest.fixture(scope="module")
 def cif_dir() -> Path:
-    """Generate one tiny p=100 US seed=42 3-year cohort and share across
-    tests. 3 years lets CKD progression manifest across patients."""
+    """Generate one small p=300 US seed=42 3-year cohort and share across
+    tests. 3 years lets CKD progression manifest across patients. 300 residents
+    give about ten people with chronic kidney disease (100 gave three, too few
+    to span three stages once a record states one stage per year, Issue #5347)."""
     import subprocess
     import sys
 
@@ -42,7 +44,7 @@ def cif_dir() -> Path:
             "--country",
             "US",
             "-p",
-            "100",
+            "300",
             "-s",
             "42",
             "--start",
@@ -87,7 +89,7 @@ def _ckd_stages_per_patient(cif_dir: Path) -> dict[str, list[str]]:
 
 @pytest.mark.integration
 def test_cif_ckd_cohort_stage_distribution_populated(cif_dir: Path) -> None:
-    """Across a p=100 cohort, at least one CKD patient must carry a
+    """Across the cohort, at least one CKD patient must carry a
     non-empty stage string on their ChronicCondition entries. Zero
     staged CKD patients means the Markov engine's chronic_stages
     never reached CIF (the Phase 2 analogue of the Phase 1 C1
@@ -108,7 +110,7 @@ def test_cif_ckd_cohort_stage_distribution_populated(cif_dir: Path) -> None:
 
 @pytest.mark.integration
 def test_cif_ckd_stage_distribution_spans_multiple_bands(cif_dir: Path) -> None:
-    """A p=100 CKD cohort's stage distribution should span at least 3
+    """The CKD cohort's stage distribution should span at least 3
     of the 6 KDIGO bands. Below 3 suggests the initial_distribution
     did not sample properly."""
     stages_by_pid = _ckd_stages_per_patient(cif_dir)

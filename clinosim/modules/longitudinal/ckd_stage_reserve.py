@@ -67,13 +67,15 @@ def renal_reserve_for_ckd_stage(
     staged chronic kidney disease, the reserve whose baseline creatinine
     (``physiology.chronic_creatinine``) has the eGFR of :func:`ckd_stage_egfr_target` with the
     country's equation, or the nearest the reserve can reach (0 to 1); otherwise the reserve of
-    ``profile`` unchanged (no staged N18 problem, or an age the equation does not cover)."""
+    ``profile`` unchanged (no staged problem with the bare code N18, or an age the equation does not cover)."""
     from clinosim.modules.physiology.egfr import estimated_gfr
     from clinosim.modules.physiology.engine import chronic_creatinine
 
     rules = stage_from_labs_rules().ckd
     drawn = float(profile.renal_reserve)
-    staged = [c for c in conditions if str(c.code).upper().startswith(rules.icd_base)]
+    # The simulator's own problem lists carry the bare code. A code that names a stage itself (a
+    # forced scenario's "N18.5") is left alone: its stage text is drawn apart from the code.
+    staged = [c for c in conditions if str(c.code).upper() == rules.icd_base]
     target = ckd_stage_egfr_target(str(staged[0].stage or ""), drawn) if staged else None
     if target is None:
         return drawn
