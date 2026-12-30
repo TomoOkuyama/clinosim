@@ -70,7 +70,7 @@ values (Issue #4008) are importable from `clinosim.codes.route`:
 ```python
 from clinosim.codes.route import (
     ROUTE_SNOMED,                  # canonical route token -> {code, display} (built from data/snomed-maps.yaml `route`)
-    ROUTE_ALIASES,                 # author abbreviation -> canonical ROUTE_SNOMED key (INH, INHALATION, NEB)
+    ROUTE_ALIASES,                 # other spelling -> route token, for reading only (INHALED, INHALATION, NEBULIZED)
     ROUTE_TEXT_ONLY_BY_DESIGN,     # frozenset of recognized routes that stay text-only
     KNOWN_ROUTE_VOCABULARY,        # frozenset: union of the three above
     iter_route_values,             # (data) -> Iterator[str]  every `route:` string of a nested YAML structure

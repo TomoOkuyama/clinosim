@@ -93,7 +93,7 @@
 |---|---|
 | 疾患プロトコルの `triggers` のリストとオーダー規則の `condition` キーは、どのコードも評価しない文を持つ (178 件)。判定点のレジストリの導入時に、判定点の評価される名前にするか `description` に移す | #5361 |
 | 一つのキーに決める前にすべての用例を読む必要があるキーの系統: `drug` / `drug_id`、`icd` / `icd_code` / `icd_codes`、`min` / `max` と `low` / `high`、`note` / `notes`、`enabled` / `active`、ハイフン入りの `kind` の値 | #5360 |
-| YAML の列挙値: `route` は大文字の略語(`PO`、`IV`)と単語(`topical`、`inhaled` / `inhalation`)が並ぶ。`frequency` と `type` はコードと文が並ぶ。`sex` は `M` / `F` と `male` / `female` が並ぶ。値ごとの綴りを一つにし読み込み時に検査することを、出力値の変化を明記したうえでそこで決める | #5360 |
+| YAML の列挙値(`route` は Issue #5367 で確定): `frequency` は同じコードが大文字と小文字で並び(`bid` / `BID`)、コードと文も並ぶ。`type` も同様。`sex` は `M` / `F` と `male` / `female` が並ぶ。値ごとの綴りを一つにし読み込み時に検査することを、出力値の変化を明記したうえでそこで決める | #5360 |
 | 単位の文字列: `mmHg` と `mm[Hg]`、`/min` と `bpm`、`x10^3/uL` と `10*3/uL` | #5360 |
 | すべての判定点でのリストのキー `risk_factors` と数値 `multiplier` | #5361 |
 | `sample_` / `select_` 以外の動詞(`build_`、`derive_`、`resolve_`、`generate_`、`compose_`)は数えていない | — |
