@@ -67,6 +67,7 @@ __all__ = [
     "DISPENSE_ID_PREFIX",
     "adherence_code",
     "build_medication_dispense_resources",
+    "pharmacy_contacts",
     "pharmacy_organizations",
 ]
 
@@ -92,6 +93,12 @@ class _Pharmacy(BaseModel):
 
     key: str
     name: str
+    # Invented contact details of the pharmacy record (Issue #5348).
+    phone: str
+    address_line: str
+    city: str
+    state: str
+    postal_code: str
 
 
 class _NotPickedUp(BaseModel):
@@ -157,6 +164,20 @@ def authorized_refills() -> int:
 def pharmacy_organizations() -> list[tuple[str, str]]:
     """``(Organization id, name)`` of every synthetic pharmacy, in file order."""
     return [(f"pharmacy-{p.key}", p.name) for p in _config().pharmacies]
+
+
+def pharmacy_contacts() -> dict[str, dict[str, str]]:
+    """Organization id -> the invented phone and address fields of the pharmacy (Issue #5348)."""
+    return {
+        f"pharmacy-{p.key}": {
+            "phone": p.phone,
+            "address_line": p.address_line,
+            "city": p.city,
+            "state": p.state,
+            "postal_code": p.postal_code,
+        }
+        for p in _config().pharmacies
+    }
 
 
 def adherence_code(*, covered_days: int, period_days: int, picked_up: int) -> str:

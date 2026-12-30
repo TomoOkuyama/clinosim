@@ -6,6 +6,7 @@ leaf data, shared helpers, and stdlib/first-party deps — never the adapter.
 
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 from clinosim.codes import get_system_uri, tho
@@ -23,7 +24,7 @@ from clinosim.modules.output.fhir_r4.lib.jp_profiles import (
 from clinosim.modules.output.fhir_r4.lib.localization import _dept_display
 from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
 from clinosim.modules.output.fhir_r4.lib.us_core_terminology import us_core_coding
-from clinosim.modules.output.fhir_r4.medications.dispense import pharmacy_organizations
+from clinosim.modules.output.fhir_r4.medications.dispense import pharmacy_contacts, pharmacy_organizations
 from clinosim.modules.staff.engine import roster_departments
 
 LOCATION_KEY_SYSTEM = structural_key_system("location-key")
@@ -191,7 +192,9 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
     # US export (the performer of a MedicationDispense); a country that does not apply
     # US Core has no dispenses and so no pharmacy records.
     if profile.uses("us_core"):
+        contacts = pharmacy_contacts()
         for pharmacy_id, pharmacy_name in pharmacy_organizations():
+            contact = contacts[pharmacy_id]
             entries.append(
                 entry(
                     {
@@ -200,6 +203,9 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
                         "active": True,
                         "type": [dual_slot_concept("hl7-organization-type", "prov", lang_for(country))],
                         "name": pharmacy_name,
+                        # Issue #5348: the invented phone and address of the settings file.
+                        "telecom": [{"system": "phone", "value": contact["phone"], "use": "work"}],
+                        "address": [_us_address(contact, country)],
                     }
                 )
             )
@@ -269,6 +275,12 @@ def _build_facility_bundle(hospital_config: dict, country: str) -> dict:
             "name": display,
             "partOf": {"reference": "Organization/hospital-main"},
         }
+        # Issue #5348: a department is reached at the hospital's telephone number and address.
+        # Payers and the public newborn-screening laboratory stand for real bodies, so no
+        # invented address is put on them.
+        for field in ("telecom", "address"):
+            if root_org.get(field):
+                dept_org[field] = copy.deepcopy(root_org[field])
         entries.append(entry(dept_org))
         # CO-5: also emit a Location per department so
         # AMB / EMER Encounter.location = Location/loc-dept-{dept} resolves.

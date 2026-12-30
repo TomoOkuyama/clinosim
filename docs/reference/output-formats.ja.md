@@ -293,7 +293,7 @@ output/
 | Practitioner | name (with prefix)、gender、telecom、qualification |
 | PractitionerRole | practitioner、organization (dept)、location (ward)、specialty (SNOMED) |
 | Location | physicalType (wa=ward、bd=bed、area、ro=operating room)、partOf (bed→ward)、managingOrganization |
-| Organization | hospital-main + dept-{specialty} (partOf 階層) |
+| Organization | hospital-main + dept-{specialty} (partOf 階層。診療科は病院の telecom と address を持つ)、US 出力の地域の薬局 (架空の telecom と address)、保険者と新生児スクリーニング検査機関 (名称と識別子のみ。実在の機関を表すため) |
 
 ### CSV
 
