@@ -37,7 +37,7 @@ def test_health_checkup_feature_matches_the_enricher() -> None:
     assert not country_profile("US").has_feature("health_checkup")
 
     def cfg(country: str) -> SimpleNamespace:
-        return SimpleNamespace(country=country, module_enabled=lambda name: True)
+        return SimpleNamespace(country=country, is_module_enabled=lambda name: True)
 
     assert _health_checkup_enabled(cfg("JP"))
     assert not _health_checkup_enabled(cfg("US"))

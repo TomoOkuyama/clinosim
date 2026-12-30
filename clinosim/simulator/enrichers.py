@@ -559,10 +559,10 @@ def register_builtin_enrichers() -> None:
         # Issue #3192: the country profile's health_checkup feature.
         if not country or not country_profile(country).has_feature("health_checkup"):
             return False
-        module_enabled = getattr(c, "module_enabled", None)
-        if module_enabled is None:
+        is_module_enabled = getattr(c, "is_module_enabled", None)
+        if is_module_enabled is None:
             return False
-        return bool(module_enabled("health_checkup"))
+        return bool(is_module_enabled("health_checkup"))
 
     register_enricher(
         Enricher(

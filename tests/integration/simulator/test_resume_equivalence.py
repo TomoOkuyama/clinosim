@@ -35,7 +35,9 @@ def test_health_checkup_module_across_a_new_year(tmp_path: Path, monkeypatch: py
 
     The CLI has no option for opt-in modules, so the module is switched on at the configuration.
     """
-    monkeypatch.setattr(SimulatorConfig, "module_enabled", lambda self, name, default=False: name == "health_checkup")
+    monkeypatch.setattr(
+        SimulatorConfig, "is_module_enabled", lambda self, name, default=False: name == "health_checkup"
+    )
     long_dir, home, dataset = tmp_path / "long", tmp_path / "H", tmp_path / "dataset"
     run(monkeypatch, "JP", 100, "2024-01-01", "2025-08-31", long_dir)
     fiscal_years = sorted(
