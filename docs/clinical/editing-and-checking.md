@@ -19,7 +19,7 @@ An inpatient disease file is one complete protocol. The worked example is `clino
 | `order_protocols` | Admission orders (labs with urgency and probability, imaging, supportive care) and daily monitoring |
 | `likelihood_ratios`, `diagnostic` | How findings raise or lower the probability of each competing diagnosis; diagnostic difficulty |
 | `expected_lab_distributions` | The key admission labs that the progress note follows |
-| `drugs` | First-line and alternative drugs per country (`japan`, `us`): dose, route, renal adjustment, pregnancy safety, oral step-down and its criteria |
+| `drugs` | First-line and alternative drugs per country (`japan`, `us`): dose, route, renal adjustment, pregnancy safety, oral step-down and its criteria. A `route` is written as its token in upper case (`PO`, `IV`, `SC`, `IM`, `SL`, `PR`, `INH`, `NEB`, `OPH`, `TOPICAL`, `TRANSDERMAL`, `NASAL`, ...); another spelling such as `inhaled` stops the load and the message names the token to write |
 | `target_los` | Length of stay (mean, standard deviation, minimum, maximum) by severity and country |
 | `outcome_benchmarks` | In-hospital mortality and 30-day readmission by country; targets the validation checks against |
 | `course_archetypes` | Named day-by-day trajectories (smooth recovery, dip then recovery, treatment resistant and others) with their probabilities, the daily change of the state variables, and the order and treatment changes per day |

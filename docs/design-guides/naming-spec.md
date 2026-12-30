@@ -93,7 +93,7 @@ Rules stated here whose guard is review only, with the issue that adds the guard
 |---|---|
 | The `condition` key of the `triggers` lists and of the order rules of a disease protocol holds sentences no code evaluates (178 entries). They become evaluated names of a decision point, or move to `description`, with the decision-point registry | #5361 |
 | Key families whose every use must be read before one key is fixed: `drug` / `drug_id`, `icd` / `icd_code` / `icd_codes`, `min` / `max` against `low` / `high`, `note` / `notes`, `enabled` / `active`; hyphenated `kind` values | #5360 |
-| Enumerated values in YAML: `route` holds upper-case abbreviations (`PO`, `IV`) beside words (`topical`, `inhaled` / `inhalation`); `frequency` and `type` hold sentences beside codes; `sex` holds `M` / `F` beside `male` / `female`. One spelling per value and a load check are decided there, with the change to exported values stated | #5360 |
+| Enumerated values in YAML (the `route` is settled, Issue #5367): `frequency` holds the same code in two letter cases (`bid` / `BID`) and sentences beside codes, as does `type`; `sex` holds `M` / `F` beside `male` / `female`. One spelling per value and a load check are decided there, with the change to exported values stated | #5360 |
 | Unit strings: `mmHg` beside `mm[Hg]`, `/min` beside `bpm`, `x10^3/uL` beside `10*3/uL` | #5360 |
 | The list key `risk_factors` and the number `multiplier` at every decision point | #5361 |
 | Verbs other than `sample_` / `select_` (`build_`, `derive_`, `resolve_`, `generate_`, `compose_`) are not counted | — |
