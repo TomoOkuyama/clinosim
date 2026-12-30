@@ -1,0 +1,99 @@
+# Naming — specification
+
+Status: **normative**. Every change that adds a name — a function, a field, a constant, a module or file, a YAML file or key, a condition name, an enumerated value, an id, a counter, a test file, an error message — follows this document. A change that cannot follow it updates this document in the same PR, with the reason.
+
+Japanese counterpart: [`naming-spec.ja.md`](naming-spec.ja.md).
+
+Related specs, linked rather than restated:
+- Which names a condition vocabulary resolves and how a name is added: [`condition-vocabulary-spec.md`](condition-vocabulary-spec.md).
+- How reference YAML is loaded and validated, shared key formats: [`configuration-and-reference-data-spec.md`](configuration-and-reference-data-spec.md).
+- Code-system keys and internal codes: [`code-mapping-and-localization-spec.md`](code-mapping-and-localization-spec.md).
+- `Resource.id` construction: [`fhir-data-generation-logic.md`](fhir-data-generation-logic.md) §D.1.
+- Folders, files and classes: [`design-principles.md`](../architecture/design-principles.md) §9.
+
+## 1. Principles
+
+1. **One name per meaning.** The same thing has the same name in every file. A second spelling is a defect, even when both work.
+2. **A name says what a reader needs.** The unit of a number, whether a function draws a random number, whether a value is a date or a date and time, are in the name.
+3. **Written for the person who edits YAML.** A clinician who has learned one file can write the next. Names in YAML are lower-case words joined by `_`, without abbreviations the field does not use.
+4. **Held by a count that only falls.** Names that predate a rule are counted per rule in a committed baseline. A total may not rise; a new name follows the rule. Existing names are renamed in changes of their own, and a rename that changes generated output says so.
+
+## 2. Python
+
+| Rule | Canonical form | Example | Guard |
+|---|---|---|---|
+| Modules, functions, variables and fields are snake_case; classes are PascalCase; module constants are UPPER_SNAKE_CASE. | — | `state_engine.py`, `PatientProfile`, `MAX_STAY_DAYS` | ruff `N` rules where enabled; review |
+| A function that reads a YAML file is `load_<what>` (private: `_load_<what>`). An accessor that returns one part of loaded data is named for the part and does not read a file itself. | `load_<what>()` | `load_dose_rounding()`, not `dose_rounding_rules()` / `_table()` / `get_config()` | `loader_prefix` |
+| A function annotated to return `bool` reads as a statement: it starts with `is_`, `has_`, `can_`, `should_`, or a third-person verb (`holds_`, `applies_`, `matches_`, `contains_`, `needs_`, `uses_`). | `is_<state>`, `has_<thing>` | `is_nil_by_mouth()`, not `nil_by_mouth()` / `in_window()` | `predicate_prefix` |
+| The verb says whether a function draws. `sample_<what>` draws from a distribution and takes the generator; `select_<what>` chooses by rule and takes none. `pick_`, `draw_`, `choose_` and `roll_` are not used. | `sample_` / `select_` | `sample_length_of_stay(rng, …)`, `select_ward(…)` | `draw_verb` |
+| Other verbs have one meaning each: `build_` assembles an output structure from given facts; `derive_` computes a value from other values without drawing; `resolve_` looks a name or code up in a table; `apply_` changes the object it is given; `validate_` raises on a fault; `render_` produces text. `get_` is not used for a function that computes or reads a file. | — | `build_condition()`, `derive_egfr()`, `resolve_display()` | review |
+| A cached function without parameters uses `@cache`; one with parameters uses `@lru_cache(maxsize=N)`, with N at least the number of distinct arguments it is called with. Both are imported by name (`from functools import cache, lru_cache`). | `@cache` / `@lru_cache(maxsize=N)` | not `@functools.cache`, not `@lru_cache(maxsize=1)` on a function without parameters | `cache_spelling` |
+| A date is `<event>_date`; a date and time is `<event>_datetime`. The bounds of a period are `<period>_start` / `<period>_end` (or `start` / `end` inside a period type). `date_of_birth` and `date_of_death` keep their established form. | `_date` / `_datetime` | `admission_datetime`, not `admitted_on` / `admission_time` / `resulted_at` / `timestamp` | `time_field` |
+| A number carries its unit as a suffix in full, plural words: `_days`, `_hours`, `_minutes`, `_weeks`, `_months`, `_years`; `_mg`, `_ml`, `_kg`, `_cm`; a rate is `_per_<unit>` (`_ml_per_hour`). A day or hour that is a position, not a length, is singular (`start_day`, `rounds_hour`). | — | `wait_minutes`, not `wait_min`; `rate_ml_per_hour`, not `_per_h` | `unit_suffix` |
+| A probability ends in `_probability`; a part of a whole between 0 and 1 ends in `_share`; a percentage ends in `_pct`; a ratio of two quantities ends in `_ratio`; a factor a rate is multiplied by is `multiplier` or ends in `_multiplier`. | — | `admit_probability`, not `admit_prob`; `recorded_share`, not `_fraction` | `unit_suffix` |
+| A bound is the prefix `min_` / `max_`, never a suffix, so `_min` is not read as minutes. | `min_<what>` / `max_<what>` | `max_age`, `min_spo2`, not `age_max` / `spo2_min` | `unit_suffix` |
+| A constant is named for what it is and ends in its unit by the rules above; a threshold ends in `_THRESHOLD`. Constants of a module live in `_<topic>_thresholds.py` or `_<topic>_defaults.py`. | — | `OLIGURIA_ML_PER_KG_PER_HOUR_THRESHOLD` | `unit_suffix` (suffix part); review |
+| The string value of an `Enum` member, and a value a `Literal` enumerates, is lower-case snake_case. A code of an external standard keeps the standard's spelling (HL7 `EM`, administrative sex `M` / `F`, country `JP`). | `lower_snake` | `"skilled_nursing_facility"`, not `"other-hcf"` | `enum_value` |
+| The prefix of the id of a simulated record is upper case (`ENC-`, `ORD-`, `PROC-`, `RX-`); the prefix of a FHIR `Resource.id` is lower case (`obs-`, `enc-`). One record type has one prefix. | — | `ORD-…` in the record, `sr-…` in FHIR | `id_prefix` |
+| A fired-counter path is lower-case snake_case segments joined by dots, from the module to the event: `<module>.<subject>.<event>`. | — | `order.maintenance_iv_fluid.oral_diet_not_in_force` | `counter_path` (0 deviations) |
+| An error message starts in lower case, or with the file, key path or value it is about, and has no final period. A fault in a data file reads `<file>: <key path>: <what is wrong>`. | — | `pneumonia.yaml: severity.modifiers[2].condition: unknown name 'ckd_stage'` | `error_message` |
+
+## 3. YAML
+
+| Rule | Canonical form | Example | Guard |
+|---|---|---|---|
+| A YAML file name is snake_case. A variant of one file is `<name>.<variant>.yaml`. A file of `clinosim/codes/data/` named after a code-system key keeps the key's hyphens. | `snake_case.yaml` | `dose_rounding.yaml`, `icd-10-cm.yaml` (code-system key) | `yaml_file_name` |
+| A key is lower-case snake_case. A key that is itself data — a code, a lab name in its established spelling (`pH`, `eGFR`), a drug id — keeps the spelling of the data. | `snake_case` | `risk_factors`, `J44`, `pH` | review |
+| A numeric key follows the unit, probability and bound rules of §2. | — | `duration_minutes`, `order_probability`, `min_age_days` | `yaml_unit_suffix` |
+| An age band is `min_age` / `max_age` (years unless the key ends in another unit: `min_age_days`). | `min_age` / `max_age` | not `age_lo` / `age_hi` / `age_min` / `age_max` | `yaml_key_synonym` |
+| A key that holds one value is singular; a key that holds a list is plural. | — | `source: "…"`, `sources: [ … ]`; `icd_code`, `icd_codes` | review |
+| Evidence is `source` (one citation) or `sources` (a list); not `reference` / `references` / `citation`. A value no source states is marked as a modelling choice as the configuration spec states. | `source` / `sources` | — | `yaml_key_synonym` |
+| A limit a value is compared with is `threshold`, not `cutoff`. A switch is `enabled`, not `active`. A plain explanation of an entry is `description`; a remark for the maintainer is `note`. | — | — | `yaml_key_synonym` (`cutoff`); review |
+| A list of conditions that change a rate or a weight is `risk_factors`; an entry is `{condition, multiplier, source}`. | `risk_factors[].multiplier` | not `rate_modifiers`, not `factor` | review until the lists are migrated (Issue #5361) |
+| A reference to a drug, a disease, a lab or a procedure is the internal id under `<thing>_id`. A table is keyed by one kind of id. | `drug_id` | not `drug` for an id; not ICD codes and disease ids as keys of one table | review |
+| An enumerated value is lower-case snake_case, with the exception of §2 for codes of a standard. A sentence for a reader is not an enumerated value: it goes under `description`. | — | `category: social_history`, not `social-history` (the families of §8 are settled in Issue #5360) | review |
+| A unit string is the UCUM code where the value is emitted as a quantity; a display unit differing from it is declared once in the unit table, not per file. | — | `mm[Hg]` | review |
+
+## 4. Condition names
+
+| Rule | Canonical form | Example | Guard |
+|---|---|---|---|
+| An evaluated condition name is lower-case snake_case, abbreviations included. | — | `ckd`, `prior_mi`, `nsaid_use`, not `CKD` / `prior_MI` | `condition_name` |
+| A meaning has one name. A second name for the same test is removed, and loading rejects it with the canonical name. | — | `ckd`, not also `N18` / `CKD_baseline` / `pre_existing_CKD` | value-set guard of Issue #5359 |
+| A threshold on a number is the comparison `<variable> <operator> <number>` with `<`, `<=`, `>`, `>=`; it says whether the limit is included, and takes decimals and negative numbers. A name that encodes the limit is not used. | `age >= 75` | not `age_over_75` / `BUN_above_80` / `GCS_below_10` | `condition_name` |
+| A level of an attribute is `<attribute>_<level>`; an event before the stay is `prior_<event>`; a current chronic disease is the disease name; taking a drug class is `<class>_use`. | — | `alcohol_use_heavy`, `prior_stroke`, `heart_failure`, `anticoagulant_use` | registry tests of the condition-vocabulary spec |
+| The key `condition` holds an evaluated name only. A sentence for a reader (a monitoring trigger) is under `description`. | — | — | review until migrated (Issue #5359) |
+
+## 5. Tests and documents
+
+| Rule | Canonical form | Guard |
+|---|---|---|
+| A test file is `test_<subject>.py`, or `test_<subject>_<issue>.py` when it pins the behavior of an issue; issue numbers come last. | `test_naming_5358.py` | `test_file_name` |
+| A specification is `docs/design-guides/<topic>-spec.md` with a Japanese counterpart `<topic>-spec.ja.md`. | — | documentation tests |
+
+## 6. The ratchet
+
+`tests/unit/naming.py` counts the deviations per rule; `tests/unit/repo/test_naming_5358.py` fails when a total exceeds the total stored in `tests/unit/naming_baseline.json`. A fall passes without an edit, and a moved definition is not a rise (entries are keyed by content, not by path). `python -m tests.unit.naming` prints the totals; `python -m tests.unit.naming --write` lowers the stored totals and refuses to raise one.
+
+Totals when the rules were written (commit `c8a6684a6`): `predicate_prefix` 370, `loader_prefix` 177, `draw_verb` 51, `cache_spelling` 280, `time_field` 86, `unit_suffix` 272, `enum_value` 12, `id_prefix` 14, `counter_path` 0, `error_message` 68, `yaml_file_name` 26, `yaml_key_synonym` 211, `yaml_unit_suffix` 360, `condition_name` 205, `test_file_name` 2.
+
+What the counter reads, so a reader knows its limits: a `bool` return annotation; a call of `load_data_yaml`, `load_validated_yaml` or `safe_load` inside the function; a generator parameter named `rng`, `generator`, `gen` or ending in `_rng`; an annotation of `date` / `datetime`; a name ending in `_min`, `_max`, `_mins`, `_h`, `_hr`, `_hrs`, `_prob`, `_percent`, `_percentage`, `_fraction`, `_frac`, `_proportion`; an f-string that starts with letters, a hyphen and a value; a `count(...)` literal; a `raise` with a literal message; `condition` values in the `modifiers`, `risk_factors` and `archetype_modifiers` lists of the disease protocols.
+
+## 7. Renaming existing names
+
+- A rename that leaves generated output unchanged (functions, private names, YAML keys and their readers, condition names) is a refactoring: the refactoring diff is empty.
+- A rename that changes a field of the exported record (a CIF field, a CSV column), the value of an exported field (an enumerated value, a record id, a unit) or a file the user edits is a compatibility change: the PR lists every old and new name, and the release notes carry the list.
+- A rule is migrated one family per PR, and the PR lowers the stored total.
+
+## 8. Gaps
+
+Rules stated here whose guard is review only, with the issue that adds the guard or the migration:
+
+| Gap | Issue |
+|---|---|
+| Synonymous condition names and the `condition` key that holds sentences | #5359 |
+| Key families whose every use must be read before one key is fixed: `drug` / `drug_id`, `icd` / `icd_code` / `icd_codes`, `min` / `max` against `low` / `high`, `note` / `notes`, `enabled` / `active`; hyphenated `kind` values | #5360 |
+| Enumerated values in YAML: `route` holds upper-case abbreviations (`PO`, `IV`) beside words (`topical`, `inhaled` / `inhalation`); `frequency` and `type` hold sentences beside codes; `sex` holds `M` / `F` beside `male` / `female`. One spelling per value and a load check are decided there, with the change to exported values stated | #5360 |
+| Unit strings: `mmHg` beside `mm[Hg]`, `/min` beside `bpm`, `x10^3/uL` beside `10*3/uL` | #5360 |
+| The list key `risk_factors` and the number `multiplier` at every decision point | #5361 |
+| Verbs other than `sample_` / `select_` (`build_`, `derive_`, `resolve_`, `generate_`, `compose_`) are not counted | — |
