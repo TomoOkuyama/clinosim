@@ -253,7 +253,7 @@ def _validate_document_task_sync(
             f"DocumentType ↔ LLMTaskType drift: DocumentType value(s) "
             f"{sorted(missing)} have no NARRATIVE LLMTaskType counterpart. "
             f"Add the member(s) to LLMTaskType + TASK_CATEGORY (+ DOCUMENT_LOINC "
-            f"if document-producing) in clinosim/modules/llm_service/engine.py."
+            f"if document-producing) in clinosim/modules/llm_service/engine.py"
         )
 
 

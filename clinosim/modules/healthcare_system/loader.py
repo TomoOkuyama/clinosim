@@ -31,7 +31,7 @@ def load_healthcare_config(country: str) -> HealthcareSystemConfig:
 
     config_path = _CONFIG_DIR / f"{profile.healthcare_system}.yaml"
     if not config_path.exists():
-        raise FileNotFoundError(f"Healthcare config not found: {config_path}")
+        raise FileNotFoundError(f"healthcare config not found: {config_path}")
 
     with open(config_path, encoding="utf-8") as f:
         data = yaml.safe_load(f)

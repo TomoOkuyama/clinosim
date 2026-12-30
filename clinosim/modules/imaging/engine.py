@@ -581,7 +581,7 @@ def resolve_imaging_procedure_code_key(
     if modality == "RF" and body_site == "hypopharynx":
         return "RF_swallow"
     raise ValueError(
-        f"Unsupported imaging combination: modality={modality} body_site={body_site} views={views} contrast={contrast}"
+        f"unsupported imaging combination: modality={modality} body_site={body_site} views={views} contrast={contrast}"
     )
 
 
@@ -698,7 +698,7 @@ def body_site_key_from_snomed(snomed: str) -> str:
     for key, defn in load_body_sites().items():
         if defn["snomed"] == snomed:
             return key
-    raise ValueError(f"Unknown body site SNOMED: {snomed!r} — not in body_sites.yaml")
+    raise ValueError(f"unknown body site SNOMED: {snomed!r} — not in body_sites.yaml")
 
 
 def _expand_views_to_series(

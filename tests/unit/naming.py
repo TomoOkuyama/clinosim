@@ -55,7 +55,8 @@ RULES = {
     "the bounds of a period are <period>_start / <period>_end",
     "unit_suffix": "A duration ends in _days / _hours / _minutes, a probability in _probability, "
     "a part of a whole in _share, a percentage in _pct; a bound is the prefix min_ / max_",
-    "enum_value": "The string value of an Enum member is lower-case snake_case",
+    "enum_value": "The string value of an Enum member is lower-case snake_case; the enums of EXTERNAL_CODE_ENUMS "
+    "hold the codes of a standard, and a verdict is one of VERDICT_VALUES",
     "id_prefix": "The prefix of a record id is upper case; the prefix of a FHIR Resource.id is lower case",
     "counter_path": "A fired-counter path is lower-case snake_case segments joined by dots",
     "error_message": "An error message starts in lower case (or with the file or the value it is about) "
@@ -85,6 +86,10 @@ ACTION_VERBS = frozenset(
     "resolve rewrite run sample select".split()
 )
 YAML_READERS = frozenset({"load_data_yaml", "load_validated_yaml", "safe_load"})
+# Enums whose values are the codes of an external standard, kept in the standard's spelling.
+EXTERNAL_CODE_ENUMS = frozenset({"ActPriority", "DischargeDisposition"})
+# The verdict of a check or a finding, written in upper case in every report.
+VERDICT_VALUES = frozenset({"PASS", "WARN", "FAIL", "INFO", "N/A"})
 DRAW_VERBS_UNUSED = frozenset({"pick", "draw", "choose", "roll"})
 GENERATOR_PARAMS = frozenset({"rng", "generator", "gen"})
 DATE_TYPES = frozenset({"date", "datetime.date", "dt.date"})
@@ -126,6 +131,14 @@ def _time_field_ok(name: str, is_date: bool) -> bool:
     if is_date:
         return name == "date" or name.endswith("_date") or name.startswith("date_of_")
     return name == "datetime" or name.endswith("_datetime")
+
+
+def _starts_with_a_capitalised_word(text: str) -> bool:
+    """True for "Unknown format"; False for "unknown format", "JP-CLINS ..." and a code name ("EventSpec x")."""
+    word = re.match(r"[A-Za-z]+", text)
+    if not word or not text[:1].isupper() or text[:2].isupper():
+        return False
+    return not (re.search(r"[a-z][A-Z]", word.group(0)) or text[word.end() : word.end() + 1] in ("_", "."))
 
 
 def _reads_as_statement(name: str) -> bool:
@@ -190,11 +203,11 @@ def python_findings(tree: ast.AST, rel_path: str) -> Iterator[Finding]:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             yield from _function_findings(node, qual)
         elif isinstance(node, ast.ClassDef):
-            if any("Enum" in ast.unparse(b) for b in node.bases):
+            if any("Enum" in ast.unparse(b) for b in node.bases) and node.name not in EXTERNAL_CODE_ENUMS:
                 for stmt in node.body:
                     value = stmt.value if isinstance(stmt, ast.Assign) else None
                     if isinstance(value, ast.Constant) and isinstance(value.value, str):
-                        if value.value and not _SNAKE.fullmatch(value.value):
+                        if value.value and value.value not in VERDICT_VALUES and not _SNAKE.fullmatch(value.value):
                             yield "enum_value", f"{qual}.{node.name}" if qual != "<module>" else node.name, value.value
         elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
             name, kind = node.target.id, _annotation_type(node.annotation)
@@ -215,7 +228,7 @@ def python_findings(tree: ast.AST, rel_path: str) -> Iterator[Finding]:
                     yield "counter_path", qual, first.value
         elif isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call) and node.exc.args:
             text = _message_text(node.exc.args[0])
-            if text and (text[:1].isupper() and not text[:2].isupper() or text.rstrip().endswith(".")):
+            if text and (_starts_with_a_capitalised_word(text) or text.rstrip().endswith(".")):
                 yield "error_message", qual, text[:60]
 
 

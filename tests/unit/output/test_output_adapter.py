@@ -143,7 +143,7 @@ class TestRunExports:
     def test_unknown_format_raises_valueerror(self, tmp_path):
         from clinosim.simulator.cli_common import _run_exports
 
-        with pytest.raises(ValueError, match="Unknown output format"):
+        with pytest.raises(ValueError, match="unknown output format"):
             _run_exports(["nope"], str(tmp_path / "cif"), str(tmp_path), "US")
 
 
@@ -156,7 +156,7 @@ class TestValidateFormats:
     def test_unknown_format_calls_parser_error(self):
         from clinosim.simulator.cli_common import _validate_formats
 
-        with pytest.raises(SystemExit, match="Unknown output format"):
+        with pytest.raises(SystemExit, match="unknown output format"):
             _validate_formats(["bogus"], self._ParserStub())
 
     def test_known_formats_and_aliases_pass(self):

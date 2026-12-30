@@ -1436,7 +1436,7 @@ def derive_home_medications(
         if not patient_id:
             raise ValueError(
                 "derive_home_medications: either `rng` or `patient_id` must "
-                "be provided (patient_id required for stable sub-RNG derivation)."
+                "be provided (patient_id required for stable sub-RNG derivation)"
             )
         rng = determinism.default_rng(chronic_medication_seed(patient_id))
 

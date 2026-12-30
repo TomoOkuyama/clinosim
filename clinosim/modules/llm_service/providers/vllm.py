@@ -94,11 +94,11 @@ class VLLMProvider:
             response.raise_for_status()
             data = response.json()
         except httpx.ConnectError as e:
-            raise ConnectionError(f"Cannot connect to vLLM at {self.base_url}. Is `vllm serve` running?") from e
+            raise ConnectionError(f"cannot connect to vLLM at {self.base_url}. Is `vllm serve` running?") from e
         except httpx.HTTPStatusError as e:
             if e.response.status_code == 404:
                 raise RuntimeError(
-                    f"Model '{actual_model}' not found on vLLM server. Serve with: vllm serve <model>"
+                    f"model '{actual_model}' not found on vLLM server. Serve with: vllm serve <model>"
                 ) from e
             raise
         latency_ms = int((time.perf_counter() - started) * 1000)

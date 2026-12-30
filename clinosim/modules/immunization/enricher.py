@@ -308,7 +308,7 @@ def _as_of(ctx, rec) -> date:
         "with a valid admission_datetime. The CLI always resolves "
         "snapshot_date (default: today, resolved once at invocation) before "
         "any record is processed, so this indicates a caller/test setup gap, "
-        "not a real simulation path."
+        "not a real simulation path"
     )
 
 

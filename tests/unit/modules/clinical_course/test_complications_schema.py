@@ -104,7 +104,7 @@ class TestBuildComplication:
         """Producer-side allowlist — a typo like 'daily_looop' fails fast
         rather than landing in the CIF where consumers would silently
         classify it as ``unknown`` on read."""
-        with pytest.raises(ValueError, match="Unknown complication source"):
+        with pytest.raises(ValueError, match="unknown complication source"):
             build_complication(
                 name="aki",
                 onset_day=1,

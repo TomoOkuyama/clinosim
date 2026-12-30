@@ -726,7 +726,7 @@ def _require_forced_hai_event(scenario: ForcedScenario, records: list[CIFPatient
     raise ValueError(
         f"force_hai_event: no stay of scenario {scenario.disease_id!r} (severity={scenario.severity!r}, "
         f"count={scenario.count}) recorded the {wanted!r} infection. It needs the matching device placed in an "
-        "ICU stay for at least two days: use a severity, archetype, seed or count whose stay reaches the ICU."
+        "ICU stay for at least two days: use a severity, archetype, seed or count whose stay reaches the ICU"
     )
 
 

@@ -449,7 +449,7 @@ class InfectionLaboStrategy:
             f"InfectionLaboStrategy is not implemented (analyte={lab_name!r}). "
             "See TODO T67-M1 / T67-I1. Falling back to UncodedStrategy would "
             "be a JP-CLINS spec violation — the applicability rule requires "
-            "共有項目 JLAC code for infection-serology results, not Uncoded."
+            "共有項目 JLAC code for infection-serology results, not Uncoded"
         )
 
     def emit_localcode_coding(self, **_kwargs: Any) -> dict | None:

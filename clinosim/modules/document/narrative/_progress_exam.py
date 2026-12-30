@@ -66,7 +66,7 @@ _AVPU_ORDER = {"A": 0, "V": 1, "P": 2, "U": 3}
 
 def _has_english(value: dict[str, Any]) -> dict[str, Any]:
     if "en" not in value:
-        raise ValueError("English text is required (the fallback language)")
+        raise ValueError("a text in English is required (the fallback language)")
     return value
 
 

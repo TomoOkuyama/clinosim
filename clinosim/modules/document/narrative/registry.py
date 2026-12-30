@@ -414,7 +414,7 @@ def _validate_section_catalog(catalog: dict[str, dict[str, Any]]) -> None:
             f"document_type_specs.yaml are missing from the catalog — {missing[:20]}"
             + (f" (and {len(missing) - 20} more)" if len(missing) > 20 else "")
             + ". Add an entry with title {en, ja} / loinc, or remove "
-            "the slug from document_type_specs.yaml."
+            "the slug from document_type_specs.yaml"
         )
 
 

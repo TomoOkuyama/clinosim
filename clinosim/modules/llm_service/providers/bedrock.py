@@ -111,7 +111,7 @@ class BedrockProvider:
             resp = client.converse(**kwargs)
         except Exception as e:
             # Surface a specific error category the service layer can inspect.
-            raise RuntimeError(f"Bedrock Converse failed: {type(e).__name__}: {e}") from e
+            raise RuntimeError(f"the Bedrock Converse call failed: {type(e).__name__}: {e}") from e
         latency_ms = int((time.time() - t0) * 1000)
 
         message = resp.get("output", {}).get("message", {})
