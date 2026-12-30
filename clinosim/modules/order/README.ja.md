@@ -216,7 +216,7 @@ from clinosim.modules.order.mar_schedule import (
 )
 
 # 発注済み薬剤オーダーの日々の MAR (Issue #4206、simulator の medication pipeline から移動)
-from clinosim.modules.order.mar import generate_mar  # (patient, orders, day, admission_time, *, department="internal_medicine", roster, rng, potassium_hold=None, child=None, aki=None, dose_floor=None, lactate=None) -> list[MedicationAdministration]; draws from rng only for the staff assignment
+from clinosim.modules.order.mar import generate_mar  # (patient, orders, day, admission_time, *, department="internal_medicine", roster, rng, potassium_hold=None, child=None, aki=None, dose_floor=None, lactate=None, sodium=None) -> list[MedicationAdministration]; draws from rng only for the staff assignment
 from clinosim.modules.order.mar import earliest_dose_time  # (order, admission_time, dose_floor=None) -> datetime — オーダーの最も早い投与時刻。腎機能による用量を決める初回投与 (Issue #4179)
 from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement  # (order, patient, admission_time, context, *, dose_floor=None) -> None — オーダーを出す時点で腎機能による用量を決め、添付文書が固定する初回量を記録する (Issue #4179)
 from clinosim.modules.order.renal_placement import decide_home_medication_renal_dose  # (drug_id, dose, frequency, patient, encounter_id, admission_time, ordered_at, context) -> OralRenalDose または None — 継続する持参薬の入院時オーダーを、退院処方の項目が読む経口区分で決める (Issue #4319)

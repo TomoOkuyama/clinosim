@@ -163,6 +163,7 @@ def _run(orders=None, creatinine=None, prophylaxis=False):
         bleed_hold=None,  # Issue #4457: the stay's intracranial-bleed hold
         aki=AkiCourse(),
         lactate=LactateCourse(),
+        sodium=None,
     )
 
 

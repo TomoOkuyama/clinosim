@@ -82,6 +82,7 @@ from clinosim.modules.drug_safety.hyperkalemia import (
     potassium_history,
     respond_to_hyperkalemia,
 )
+from clinosim.modules.drug_safety.sodium_hold import SodiumCourse, hold_doses_after_late_sodium, sodium_course
 from clinosim.modules.drug_safety.vital_holds import apply_vital_holds, doses_to_judge
 from clinosim.modules.metabolic.ketoacidosis_resolution import (
     ketoacidosis_resolution_rules,
@@ -498,6 +499,7 @@ class _Run:
     rrt_first_indication_day: int | None = None  # Issue #3830: first day K / total CO2 met the dialysis indication
     rrt_last_session_day: int | None = None  # Issue #3830: day of the latest hemodialysis session
     lactate: LactateCourse = field(default_factory=LactateCourse)  # Issue #3539: lactate course
+    sodium: SodiumCourse = field(default_factory=SodiumCourse)  # Issue #5346: sodium course
     aki: AkiCourse = field(default_factory=AkiCourse)  # Issue #3281: creatinine course, KDIGO AKI per result
     oxygen: OxygenCourse = field(default_factory=OxygenCourse)  # Issue #3469: supplemental-oxygen state
     # Issue #5252: the value of each toward-zero axis at the start of the stay, the side the course resolves
@@ -1682,6 +1684,7 @@ def chart_new_orders(stay: _Stay, run: _Run, orders: list[Order], day: int) -> N
             child=stay.child,
             aki=run.aki,
             lactate=run.lactate,
+            sodium=run.sodium,
         )
     )
 
@@ -2955,6 +2958,7 @@ def _discharge_day_doses(stay: _Stay, run: _Run, day: int) -> list[MedicationAdm
         child=stay.child,
         aki=run.aki,
         lactate=run.lactate,
+        sodium=run.sodium,
         dose_floor=stay.ed_start,
     )
     apply_vital_holds(mars, run.vitals, stay.patient.baseline_vitals, run.orders)
@@ -3175,6 +3179,9 @@ def _run_daily_loop(
             # after a session, and a patient dialysed every second day would be held for the whole extension.
             start_session(run.state)
         run.lactate = lactate_course(run.lab_results)
+        # Issue #5346: a thiazide waits while the sodium is low; doses after a late result are re-judged.
+        run.sodium = sodium_course(run.lab_results)
+        hold_doses_after_late_sodium(run.mars, run.sodium)
         if day >= 1:
             _update_diagnosis(stay, run, day, day_results_start)
         _apply_archetype_modifications(stay, run, day)
@@ -3202,6 +3209,7 @@ def _run_daily_loop(
             child=stay.child,
             aki=run.aki,
             lactate=run.lactate,
+            sodium=run.sodium,
             dose_floor=stay.ed_start,
         )
         run.mars.extend(mars_today)

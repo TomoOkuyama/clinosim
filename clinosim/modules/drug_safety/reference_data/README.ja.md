@@ -258,6 +258,16 @@ active 薬と再照合する。最初に conflict の無い entry を採用す�
 - `held_classes` — 持続静注の間、予定投与を保留するカタログ class (`antihypertensive`、`beta_blocker`、`diuretic`、`nitrate`)。
 - `reason` — `locale/shared/medication_hold_reasons.yaml` のキー。英語と日本語の表示はそこにある。
 
+## `low_sodium_hold.yaml`
+
+入院の投薬記録での、低ナトリウム時の保留 (Issue #5346)。
+
+| キー | 意味 |
+|---|---|
+| `lab` | ナトリウムの検査名 (`Na`)。 |
+| `hold_below_mmol_l` | 投与前に結果が出た直近のナトリウムがこの値 (mmol/L) を下回る間、投与を保留する。添付文書は値を示さないので、モデル上の選択である。 |
+| `classes` | 保留する薬剤 class (`diuretic.thiazide`)。未知の class は読み込みで止まる。 |
+
 ## `renal_medication_rules.yaml`
 
 入院時と退院時の腎機能による保留の薬剤一覧 (Issue #2296, #3641。Issue #4207 で `clinosim/simulator/reference_data/` から変更せずに移した)。`clinosim.modules.drug_safety.admission_holds` が読み、`RenalMedicationRules` で検証する:

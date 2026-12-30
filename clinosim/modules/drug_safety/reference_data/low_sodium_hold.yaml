@@ -1,0 +1,55 @@
+# What it is: When a water pill of the thiazide group is not given because the patient's blood sodium is
+#   low (hyponatremia): the lab that is read, the sodium below which the dose is held, and the drug
+#   classes held.
+# Affects: Inpatient medication administration records: a scheduled dose of a thiazide is charted as
+#   held, with the sodium value as the reason ("Na 127 mmol/L"), while the latest sodium resulted before
+#   the dose is below the level. It is given again once a later sodium is at or above the level.
+# Read by: clinosim/modules/drug_safety/sodium_hold.py (validated by LowSodiumHoldFile in the same file);
+#   applied by clinosim/modules/drug_safety/mar_holds.py.
+# How to edit: Text edit only. `classes` are drug classes of the drug catalog (clinosim/codes/data/drugs.yaml);
+#   a misspelt key or an unknown class stops loading.
+# Units: `hold_below_mmol_l`: mmol/L (millimoles of sodium per litre of blood).
+# Source: metadata.sources. The labels say that a thiazide lowers sodium and must not be given when the
+#   sodium is clearly low; none of them names a value. The level of 130 mmol/L is a modelling choice of
+#   this simulator: below the 135 mmol/L that defines hyponatraemia in the guideline abstract, so that a
+#   sodium just under the reference range does not stop the drug.
+# Terms: hyponatremia = too little sodium in the blood. thiazide = a group of water pills
+#   (hydrochlorothiazide). hold = a scheduled dose is not given and the reason is charted. General terms:
+#   docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: low_sodium_hold
+  source: clinosim
+  sources:
+    - id: hydrochlorothiazide-jp-label
+      kind: label
+      title: >-
+        ヒドロクロロチアジド錠 12.5mg / 25mg「トーワ」電子添文 (PMDA, 2026 年 5 月改訂 第 4 版), 2. 禁忌 2.3:
+        「体液中のナトリウム・カリウムが明らかに減少している患者［低ナトリウム血症、低カリウム血症等の
+        電解質失調を悪化させるおそれがある。］」; 11.1.6 低ナトリウム血症 is listed as a serious adverse reaction.
+      url: https://www.pmda.go.jp/PmdaSearch/iyakuDetail/480235_2132004F1103_1_08
+      read_on: 2026-12-30
+    - id: hydrochlorothiazide-us-label
+      kind: label
+      title: >-
+        Hydrochlorothiazide US label (openFDA drug label endpoint, SPL set id
+        01ad3531-5ed9-434c-b7d5-02d72aa82e46, effective 2023-12-25), Precautions, General: "All patients
+        receiving diuretic therapy should be observed for evidence of fluid or electrolyte imbalance:
+        namely, hyponatremia, hypochloremic alkalosis, and hypokalemia."
+      url: https://api.fda.gov/drug/label.json?search=openfda.spl_set_id:%2201ad3531-5ed9-434c-b7d5-02d72aa82e46%22
+      read_on: 2026-12-30
+    - id: spasovski-2014-hyponatraemia
+      kind: guideline
+      title: >-
+        Spasovski G, et al. Clinical practice guideline on diagnosis and treatment of hyponatraemia.
+        Nephrol Dial Transplant 2014;29 Suppl 2:i1-i39 (abstract read): "Hyponatraemia, defined as a serum
+        sodium concentration <135 mmol/l".
+      url: https://pubmed.ncbi.nlm.nih.gov/24569496/
+      read_on: 2026-12-30
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
+lab: Na  # the sodium of the lab catalog
+hold_below_mmol_l: 130  # mmol/L; a modelling choice (see Source)
+classes:
+  - diuretic.thiazide  # hydrochlorothiazide and its relatives

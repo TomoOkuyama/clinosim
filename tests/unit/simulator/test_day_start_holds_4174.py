@@ -39,7 +39,7 @@ class _StubRoster:
 
 
 def _run(*, potassium: PotassiumHold | None = None, aki: AkiCourse | None = None, lactate: LactateCourse | None = None):
-    return SimpleNamespace(mars=[], potassium_hold=potassium, aki=aki, lactate=lactate)
+    return SimpleNamespace(mars=[], potassium_hold=potassium, aki=aki, lactate=lactate, sodium=None)
 
 
 def _order(drug: str) -> Order:
