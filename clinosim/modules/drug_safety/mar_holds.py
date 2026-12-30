@@ -11,13 +11,15 @@ reason recorded is that of the last applying check:
 1. ``vasoactive`` — a vasopressor / inotrope infusion runs at the dose and the
    drug is in the held classes (the rule is :func:`vasoactive_hold.vasoactive_hold_reason`,
    passed in by the caller as ``MarHolds.vasoactive_rule``);
-2. ``potassium`` — a hyperkalemia hold: a ``hold_classes`` drug from the
+2. ``sodium`` — a thiazide while the latest sodium before the dose is below the
+   level of ``low_sodium_hold.yaml`` (Issue #5346); the reason is that sodium;
+3. ``potassium`` — a hyperkalemia hold: a ``hold_classes`` drug from the
    potassium result on, a ``hold_while_high_classes`` drug while the latest
    potassium is high, a ``potassium_supplement_hold`` drug while the latest
    potassium is at or above its lower level or none has resulted (Issue
    #4758); the reason is the latest potassium before the dose;
-3. ``aki`` — the creatinine meets the AKI definition at the dose;
-4. ``lactate`` — metformin while the latest lactate is high.
+4. ``aki`` — the creatinine meets the AKI definition at the dose;
+5. ``lactate`` — metformin while the latest lactate is high.
 
 :class:`MarHolds` is the stay's hold state, built once per ``generate_mar``
 call from its own arguments. Which checks can apply to a drug
@@ -42,6 +44,7 @@ from clinosim.modules.drug_safety.hyperkalemia import (
     holds_potassium_supplement,
     holds_while_hyperkalemic,
 )
+from clinosim.modules.drug_safety.sodium_hold import SodiumCourse, holds_for_low_sodium
 
 if TYPE_CHECKING:
     from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse
@@ -59,9 +62,9 @@ class MarHolds:
 
     ``infusions``: the vasoactive infusions of the call's own order list;
     ``vasoactive_rule``: the rule that judges a dose against them (``None``:
-    no vasoactive check); ``potassium`` / ``aki`` / ``lactate``: the stay's
-    hyperkalemia hold, creatinine course and lactate course (``None``: the
-    check does not run).
+    no vasoactive check); ``potassium`` / ``aki`` / ``lactate`` / ``sodium``: the
+    stay's hyperkalemia hold, creatinine course, lactate course and sodium course
+    (``None``: the check does not run).
     """
 
     infusions: Infusions = ()
@@ -69,6 +72,7 @@ class MarHolds:
     potassium: PotassiumHold | None = None
     aki: AkiCourse | None = None
     lactate: LactateCourse | None = None
+    sodium: SodiumCourse | None = None
 
 
 @dataclass(frozen=True)
@@ -80,6 +84,7 @@ class MarHoldFlags:
     potassium_supplement: bool = False
     aki: bool = False
     lactate: bool = False
+    sodium: bool = False
 
 
 def mar_hold_flags(drug: str, holds: MarHolds) -> MarHoldFlags:
@@ -93,13 +98,14 @@ def mar_hold_flags(drug: str, holds: MarHolds) -> MarHoldFlags:
         potassium_supplement=holds.potassium is not None and holds_potassium_supplement(drug),
         aki=holds.aki is not None and holds_for_aki(drug),
         lactate=holds.lactate is not None and holds_for_lactate(drug),
+        sodium=holds.sodium is not None and holds_for_low_sodium(drug),
     )
 
 
 def mar_hold_reason(drug: str, scheduled: datetime, holds: MarHolds, flags: MarHoldFlags | None = None) -> str | None:
     """The hold reason of a dose of ``drug`` scheduled at ``scheduled``, or
     None when it is given: the reason of the last applying check, in the order
-    vasoactive, potassium, AKI, lactate. Each applying check counts
+    vasoactive, sodium, potassium, AKI, lactate. Each applying check counts
     ``mar_hold.<kind>``.
 
     ``flags``: :func:`mar_hold_flags` of the order, when the caller evaluated
@@ -115,6 +121,11 @@ def mar_hold_reason(drug: str, scheduled: datetime, holds: MarHolds, flags: MarH
         if vasoactive:
             count("mar_hold.vasoactive")
             reason = vasoactive
+    if flags.sodium and holds.sodium is not None:
+        low_sodium = holds.sodium.reason_at(scheduled)
+        if low_sodium is not None:
+            count("mar_hold.sodium")
+            reason = low_sodium
     potassium = holds.potassium
     # The reason names the potassium the hold rests on: the triggering value for a
     # drug held to discharge (Issue #4764), the latest value for one held only

@@ -1,7 +1,8 @@
 """The MAR hold checks of ``generate_mar`` (Issue #4135).
 
-A scheduled dose is held by four checks in a fixed order: vasoactive infusion,
-potassium, acute kidney injury, lactate. Each check that applies counts
+A scheduled dose is held by checks in a fixed order; this file covers four of them: vasoactive
+infusion, potassium, acute kidney injury, lactate (the sodium check has its own test, Issue
+#5346). Each check that applies counts
 ``mar_hold.<kind>`` and the last one that applies gives the reason. The table
 below states, per drug, which checks can apply to it (its catalog classes), and
 covers every combination of the four hold sources being absent, present but not

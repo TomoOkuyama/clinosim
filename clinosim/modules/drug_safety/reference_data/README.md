@@ -262,6 +262,16 @@ The vasopressor / inotrope dose hold (Issues #3233, #4209), read by `clinosim.mo
 - `held_classes` — catalog classes whose scheduled doses are held while one runs (`antihypertensive`, `beta_blocker`, `diuretic`, `nitrate`).
 - `reason` — a key of `locale/shared/medication_hold_reasons.yaml`, which gives its English and Japanese display.
 
+## `low_sodium_hold.yaml`
+
+The low-sodium hold of the inpatient medication administration record (Issue #5346).
+
+| Key | Meaning |
+|---|---|
+| `lab` | Lab catalog name of the sodium (`Na`). |
+| `hold_below_mmol_l` | A dose is held while the latest sodium resulted before it is below this (mmol/L). A modelling choice: the labels name no value. |
+| `classes` | Drug classes held (`diuretic.thiazide`). An unknown class stops loading. |
+
 ## `renal_medication_rules.yaml`
 
 The renal drug list of the admission and discharge holds (Issues #2296, #3641; moved from `clinosim/simulator/reference_data/` unchanged in Issue #4207), read by `clinosim.modules.drug_safety.admission_holds` and validated by `RenalMedicationRules`:

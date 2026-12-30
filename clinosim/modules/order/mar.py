@@ -30,6 +30,7 @@ from clinosim.codes.drugs import drug_ref, get_drug
 from clinosim.fired_counters import count
 from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold
 from clinosim.modules.drug_safety.mar_holds import MarHolds, mar_hold_flags, mar_hold_reason
+from clinosim.modules.drug_safety.sodium_hold import SodiumCourse
 from clinosim.modules.drug_safety.vasoactive_hold import vasoactive_hold_reason, vasoactive_infusions
 from clinosim.modules.order._mar_thresholds import (
     MAR_JITTER_MEAN_MIN,
@@ -84,6 +85,7 @@ def generate_mar(
     aki: AkiCourse | None = None,
     dose_floor: datetime | None = None,
     lactate: LactateCourse | None = None,
+    sodium: SodiumCourse | None = None,
 ) -> list[MedicationAdministration]:
     """Generate MAR entries for medication orders on this day.
 
@@ -96,6 +98,9 @@ def generate_mar(
     ``lactate`` (Issue #3539): metformin doses are held while the latest lactate
     resulted before the dose is at or above the hold threshold, with their own
     reason (it takes precedence over the AKI reason when both apply).
+
+    ``sodium`` (Issue #5346): thiazide doses are held while the latest sodium
+    resulted before the dose is below the low-sodium level.
 
     ``dose_floor`` (Issue #3434): the earliest time a dose can be given, the
     ED arrival of a patient admitted through the ED, whose work-up drugs are
@@ -162,6 +167,7 @@ def generate_mar(
         potassium=potassium_hold,
         aki=aki,
         lactate=lactate,
+        sodium=sodium,
     )
 
     for order in med_orders:

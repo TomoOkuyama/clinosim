@@ -104,10 +104,10 @@ drug-vs-age/sex (`check_demographic_gate`) and drug-vs-recorded-allergy
     (noted at discharge).
 - MAR dose holds (`mar_holds.py`, Issue #4135): `mar_hold_reason(drug,
   scheduled, holds, flags=None)` answers whether a scheduled dose is held,
-  with four checks in a fixed order (vasoactive infusion, potassium, AKI,
-  lactate); each applying check counts `mar_hold.<kind>` and the last one
+  with five checks in a fixed order (vasoactive infusion, sodium, potassium,
+  AKI, lactate); each applying check counts `mar_hold.<kind>` and the last one
   gives the reason. `MarHolds` (infusions, the vasoactive rule, the
-  potassium hold, the AKI course, the lactate course) is built once per
+  potassium hold, the AKI course, the lactate course, the sodium course) is built once per
   `generate_mar` call; `mar_hold_flags(drug, holds)` (which checks can hold
   the drug) is evaluated once per order. The vasoactive rule is owned here
   (`vasoactive_hold.py`, Issue #4209: `vasoactive_infusions`,
@@ -411,6 +411,15 @@ Ten YAML files plus the drug catalog:
   `held_classes` held while one runs, and the `reason` (a key of
   `locale/shared/medication_hold_reasons.yaml`), validated by
   `VasoactiveHoldRules` in `vasoactive_hold.py` (Issue #3233, #4209).
+- `reference_data/low_sodium_hold.yaml` — the sodium lab, the level
+  `hold_below_mmol_l` and the drug `classes` (thiazides) whose doses are held
+  while the latest sodium resulted before the dose is below the level, with
+  the sodium as the reason ("Na 127 mmol/L"); validated by `LowSodiumHoldFile`
+  in `sodium_hold.py` (Issue #5346). The labels give no value, so the level is
+  a modelling choice recorded in the file. `sodium_hold.py` also re-judges the
+  given doses after a sodium that resulted late (`hold_doses_after_late_sodium`,
+  counter `mar_hold.sodium.late_result`). The discharge prescription and the
+  outpatient renewal do not read the sodium.
 - `reference_data/low_pressure_hold.yaml` — the `held_classes` whose doses are
   held while the latest systolic pressure is below `systolic_below`, validated
   by `LowPressureHoldRules` in `vital_holds.py` (Issue #5323). A limit of one
@@ -456,6 +465,7 @@ clinosim/modules/drug_safety/
 ├── demographic.py         # check_demographic_gate + DemographicVerdict
 ├── hyperkalemia.py        # potassium hold + hyperkalemia order set (Issue #2981)
 ├── mar_holds.py           # MAR dose holds: MarHolds + mar_hold_reason (Issue #4135)
+├── sodium_hold.py         # low-sodium thiazide hold: SodiumCourse, sodium_course, holds_for_low_sodium (Issue #5346)
 ├── daily_maximum.py       # label daily maximum over rolling 24 h: limit_to_daily_maximum (Issue #4907)
 ├── vasoactive_hold.py     # vasoactive dose hold: rules model, infusions, reason (Issue #4209)
 ├── hold_conditions.py     # reader of the hold_conditions of chronic_medications.yaml (Issue #4207)
@@ -473,6 +483,7 @@ clinosim/modules/drug_safety/
 │   ├── hyperkalemia_response.yaml
 │   ├── vasoactive_hold.yaml
 │   ├── low_pressure_hold.yaml
+│   ├── low_sodium_hold.yaml
 │   ├── renal_medication_rules.yaml
 │   ├── README.md          # YAML schemas
 │   └── README.ja.md
@@ -577,6 +588,9 @@ clinosim/modules/drug_safety/
   directly) and `tests/unit/simulator/test_mar_hold_both_loops_4135.py`
   (both inpatient loops chart through `generate_mar` and
   `apply_vital_holds`).
+- Low-sodium thiazide hold: `tests/unit/modules/drug_safety/test_low_sodium_thiazide_hold_5346.py`
+  (held below the level with the sodium as the reason, given at or above it and
+  again once the sodium has risen, other drugs untouched, a late result).
 - Admission renal and vital-sign holds:
   `tests/unit/modules/drug_safety/test_hold_sources_owned_4207.py` (the renal
   YAML and the readers are this module's, the simulator defines none),

@@ -82,11 +82,11 @@ rule engine によって 0 件に低減する。薬剤 × 疾患状態
   `mar_hold.potassium.late_result`)。
 - 添付文書の 1 日最大用量 (`daily_maximum.py`、Issue #4907): `limit_to_daily_maximum(mars, until)` は、薬の投与を連続した窓(アセトアミノフェンは 24 時間で 4000 mg。全てのオーダー・経路・製品を合わせ、配合剤はアセトアミノフェン含量で数える。`reference_data/label_daily_maximum.yaml`)で添付文書の最大量以内にする。最大量を超える投与は、窓の最も早い投与が窓から出るまで遅らせ(`max_delay_minutes` 以内、退院後にはしない)、それ以上なら「添付文書の1日最大用量に達するため」の理由で保留にする。入院の記録をまとめるとき(`simulator/inpatient.py`)に呼ぶ。乱数は使わない。
 - MAR の投与保留 (`mar_holds.py`、Issue #4135): `mar_hold_reason(drug,
-  scheduled, holds, flags=None)` が予定投与を保留するかを、固定順の 4 つの
-  チェック (昇圧薬・強心薬の持続静注、カリウム、AKI、乳酸) で判定する。
+  scheduled, holds, flags=None)` が予定投与を保留するかを、固定順の 5 つの
+  チェック (昇圧薬・強心薬の持続静注、ナトリウム、カリウム、AKI、乳酸) で判定する。
   当てはまったチェックはそれぞれ `mar_hold.<kind>` を数え、最後に当てはまった
   チェックが理由になる。`MarHolds` (持続静注、昇圧薬の規則、カリウムによる
-  休薬、AKI の経過、乳酸の経過) は `generate_mar` の呼び出しごとに 1 回作り、
+  休薬、AKI の経過、乳酸の経過、ナトリウムの経過) は `generate_mar` の呼び出しごとに 1 回作り、
   `mar_hold_flags(drug, holds)` (その薬を保留しうるチェック) はオーダーごとに
   1 回評価する。昇圧薬の規則はここが持ち (`vasoactive_hold.py`、Issue #4209:
   `vasoactive_infusions`、`vasoactive_hold_reason`、`is_vasoactive_infusion`、
@@ -366,6 +366,14 @@ YAML 10 ファイル + 薬剤カタログ:
   `trigger_classes` (昇圧薬・強心薬)、持続静注の間保留する `held_classes`、
   `reason` (`locale/shared/medication_hold_reasons.yaml` のキー)。
   `vasoactive_hold.py` の `VasoactiveHoldRules` で検証する (Issue #3233, #4209)。
+- `reference_data/low_sodium_hold.yaml` — ナトリウムの検査名、閾値
+  `hold_below_mmol_l`、対象の薬剤 `classes` (サイアザイド)。投与前に結果が出た
+  直近のナトリウムが閾値を下回る間、その投与を保留し、理由にナトリウムの値を
+  書く (「Na 127 mmol/L」)。`sodium_hold.py` の `LowSodiumHoldFile` で検証する
+  (Issue #5346)。添付文書は値を示さないので、閾値はこのファイルに記録した
+  モデル上の選択である。`sodium_hold.py` は、遅れて結果が出たナトリウムの後の
+  投与済みの投与も判定し直す (`hold_doses_after_late_sodium`、カウンタ
+  `mar_hold.sodium.late_result`)。退院処方と外来の継続処方はナトリウムを読まない。
 - `reference_data/low_pressure_hold.yaml` — 直近の収縮期血圧が
   `systolic_below` を下回る間、投与を保留する薬の分類 `held_classes`。
   `vital_holds.py` の `LowPressureHoldRules` で検証する (Issue #5323)。1 剤だけの
@@ -408,6 +416,7 @@ clinosim/modules/drug_safety/
 ├── demographic.py         # check_demographic_gate + DemographicVerdict
 ├── hyperkalemia.py        # K による休薬 + 高カリウム血症オーダーセット (Issue #2981)
 ├── mar_holds.py           # MAR の投与保留: MarHolds + mar_hold_reason (Issue #4135)
+├── sodium_hold.py         # 低ナトリウム時のサイアザイド保留: SodiumCourse、sodium_course、holds_for_low_sodium (Issue #5346)
 ├── daily_maximum.py       # 連続 24 時間の添付文書上の 1 日最大用量: limit_to_daily_maximum (Issue #4907)
 ├── vasoactive_hold.py     # 昇圧薬・強心薬の投与保留: 規則 model、持続静注、理由 (Issue #4209)
 ├── hold_conditions.py     # chronic_medications.yaml の hold_conditions の読み込み (Issue #4207)
@@ -425,6 +434,7 @@ clinosim/modules/drug_safety/
 │   ├── hyperkalemia_response.yaml
 │   ├── vasoactive_hold.yaml
 │   ├── low_pressure_hold.yaml
+│   ├── low_sodium_hold.yaml
 │   ├── renal_medication_rules.yaml
 │   ├── README.md          # YAML スキーマ
 │   └── README.ja.md
@@ -525,6 +535,8 @@ clinosim/modules/drug_safety/
   (4 つの保留要因のすべての組み合わせを `generate_mar` 経由と直接で確認) と
   `tests/unit/simulator/test_mar_hold_both_loops_4135.py` (2 つの入院ループが
   どちらも `generate_mar` と `apply_vital_holds` で MAR を作る)。
+- 低ナトリウム時のサイアザイド保留: `tests/unit/modules/drug_safety/test_low_sodium_thiazide_hold_5346.py`
+  (閾値未満ではナトリウムの値を理由に保留、閾値以上と回復後は投与、他の薬は対象外、遅れて出た結果)。
 - 入院時の腎機能による保留とバイタルによる保留:
   `tests/unit/modules/drug_safety/test_hold_sources_owned_4207.py` (腎の YAML と
   読み込み関数が本モジュールのもので、シミュレータは定義しない)、

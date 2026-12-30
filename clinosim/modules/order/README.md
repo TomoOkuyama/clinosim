@@ -228,7 +228,7 @@ from clinosim.modules.order.mar_schedule import (
 )
 
 # The daily MAR of the placed medication orders (Issue #4206; moved from the simulator's medication pipeline)
-from clinosim.modules.order.mar import generate_mar  # (patient, orders, day, admission_time, *, department="internal_medicine", roster, rng, potassium_hold=None, child=None, aki=None, dose_floor=None, lactate=None) -> list[MedicationAdministration]; draws from rng only for the staff assignment
+from clinosim.modules.order.mar import generate_mar  # (patient, orders, day, admission_time, *, department="internal_medicine", roster, rng, potassium_hold=None, child=None, aki=None, dose_floor=None, lactate=None, sodium=None) -> list[MedicationAdministration]; draws from rng only for the staff assignment
 from clinosim.modules.order.mar import earliest_dose_time  # (order, admission_time, dose_floor=None) -> datetime — the earliest time a dose of the order is given; the first dose a renal dose is decided for (Issue #4179)
 from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement  # (order, patient, admission_time, context, *, dose_floor=None) -> None — the renal dose decided when the order is placed, the label-fixed first dose recorded (Issue #4179)
 from clinosim.modules.order.renal_placement import decide_home_medication_renal_dose  # (drug_id, dose, frequency, patient, encounter_id, admission_time, ordered_at, context) -> OralRenalDose or None — the admission order of a continued home drug decided by the oral band its discharge item reads (Issue #4319)
