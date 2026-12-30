@@ -605,14 +605,14 @@ def _finalize_discharge(
     # singleton) and avoids extra doc stubs for the synthesized ED.
     if encounter.admit_source == AdmitSource.EMD and not encounter.admit_source_encounter_id:
         encounter.admit_source_encounter_id = ed_bridge_encounter_id(encounter.encounter_id)
-    if encounter.last_known_well is None:
-        # Issue #3558: an acute stroke admission records when the patient was
-        # last known well (arrival minus the onset-to-arrival interval; the ED
-        # phase of a via-ED admission precedes the admission by the ED stay).
-        from clinosim.simulator.stroke_onset import last_known_well
+    if encounter.last_known_well_datetime is None:
+        # Issue #3558: an acute stroke admission records when the patient was last known well (arrival minus the
+        # onset-to-arrival interval; the ED phase of a via-ED admission precedes the admission by the ED stay).
+        from clinosim.simulator.stroke_onset import last_known_well_datetime
 
         arrival = ed_arrival(admission_datetime) if encounter.admit_source == AdmitSource.EMD else admission_datetime
-        encounter.last_known_well = last_known_well(encounter.encounter_id, disease_id, arrival, country_key)
+        onset = last_known_well_datetime(encounter.encounter_id, disease_id, arrival, country_key)
+        encounter.last_known_well_datetime = onset
     if not encounter.discharge_disposition:
         # EXP on death (#299), SNF when still unsafe for home at the end of
         # the stay (Issue #2084), otherwise HOME.
@@ -791,7 +791,7 @@ def _admission_state(
             protocol_modifiers=protocol.archetype_modifiers or None,
             patient=patient,
             modifier_prevalence=archetype_modifier_prevalence(protocol.disease_id, country),
-            admitted_on=event.timestamp,
+            admission_date=event.timestamp,
         )
 
     # Initialize physiological state
@@ -1633,11 +1633,11 @@ def _record_discharge(
     encounter.discharge_datetime = planned_discharge
     # Issue #466: `build_discharge_rx` runs before planned_discharge is
     # known (it consumes rng; moving it later would shift the cohort per
-    # AD-16). Backfill the correct issue_date here — pure assignment, no
+    # AD-16). Backfill the correct issue_datetime here — pure assignment, no
     # rng consumption. Also lets the FHIR adapter drop its inpatient
     # workaround (fhir_r4_adapter.py `_bb_discharge_medication_requests`).
     if discharge_rx is not None:
-        discharge_rx.issue_date = planned_discharge
+        discharge_rx.issue_datetime = planned_discharge
 
     return discharge_rx, death_occurred, all_orders, all_lab_results, all_vitals, all_mars, all_adl
 
@@ -1966,7 +1966,7 @@ def _simulate_patient(
     protocol_min_los = int(adm.los_cfg.get("min", 3))
     # Issue #4728: the stay outlasts the day of the first post-operative rehabilitation session.
     rehab_first_day = (
-        min((s.session_date.date() - adm.admission_datetime.date()).days for s in adm.rehab_sessions)
+        min((s.session_datetime.date() - adm.admission_datetime.date()).days for s in adm.rehab_sessions)
         if adm.rehab_sessions
         else None
     )

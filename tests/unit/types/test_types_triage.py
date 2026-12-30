@@ -12,7 +12,7 @@ def test_triage_data_defaults():
     assert t.level == ""
     assert t.level_system == ""
     assert t.arrival_mode == ""
-    assert t.triage_time is None
+    assert t.triage_datetime is None
     assert t.acuity_score is None
     assert t.chief_complaint_summary == ""
 
@@ -22,7 +22,7 @@ def test_triage_data_jtas_payload():
         level="3",
         level_system="JTAS",
         arrival_mode="walk-in",
-        triage_time=datetime(2026, 7, 1, 10, 15),
+        triage_datetime=datetime(2026, 7, 1, 10, 15),
         acuity_score=60.0,
         chief_complaint_summary="腹痛",
     )

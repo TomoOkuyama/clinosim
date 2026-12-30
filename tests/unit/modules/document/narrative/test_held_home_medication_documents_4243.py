@@ -78,8 +78,8 @@ def _visit(lang: str, held: list[HeldMedication], prior_hold: bool = True) -> st
         {
             **vars(h),
             "medication": vars(h.medication),
-            "held_on": h.held_on.isoformat(),
-            "ended_on": h.ended_on.isoformat() if h.ended_on else None,
+            "hold_date": h.hold_date.isoformat(),
+            "hold_end_date": h.hold_end_date.isoformat() if h.hold_end_date else None,
         }
         for h in held
     ]
@@ -90,17 +90,21 @@ def _visit(lang: str, held: list[HeldMedication], prior_hold: bool = True) -> st
                 "drug_ja": "",
                 "reason": "hemorrhagic stroke discharge protocol",
                 "reason_ja": "脳出血の退院時プロトコル",
-                "held_on": "2025-08-08",
-                "admitted_on": "2025-08-04",
+                "hold_date": "2025-08-08",
+                "admission_date": "2025-08-04",
                 "discharged_on": "2025-08-08",
             }
         ]
     return build_outpatient_plan(TemplateNarrativeGenerator(), ctx)[0]
 
 
-def _held(ended_on: date | None = None) -> HeldMedication:
+def _held(hold_end_date: date | None = None) -> HeldMedication:
     return HeldMedication(
-        medication=APIXABAN, held_on=date(2025, 8, 8), encounter_id="E1", reason="hemorrhagic_stroke", ended_on=ended_on
+        medication=APIXABAN,
+        hold_date=date(2025, 8, 8),
+        encounter_id="E1",
+        reason="hemorrhagic_stroke",
+        hold_end_date=hold_end_date,
     )
 
 
@@ -117,5 +121,5 @@ def test_ja_visit_after_the_recall_window_states_the_open_hold() -> None:
 
 
 def test_a_hold_that_ended_or_no_record_keeps_the_recall_window() -> None:
-    assert "Apixaban" not in _visit("en", [_held(ended_on=date(2026, 1, 1))])
+    assert "Apixaban" not in _visit("en", [_held(hold_end_date=date(2026, 1, 1))])
     assert "Apixaban" not in _visit("en", [])

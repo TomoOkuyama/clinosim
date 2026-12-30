@@ -32,8 +32,8 @@ AMLODIPINE = HomeMedication(drug_name="Amlodipine", dose="5mg", route="PO", freq
 def _hold(reason: str = "acute_kidney_injury") -> HeldMedication:
     return HeldMedication(
         medication=CANDESARTAN,
-        held_on=date(2025, 1, 17),
-        admitted_on=date(2025, 1, 10),
+        hold_date=date(2025, 1, 17),
+        admission_date=date(2025, 1, 10),
         encounter_id="ENC-T-4764-1",
         reason=reason,
         baseline_creatinine=1.0,
@@ -64,7 +64,7 @@ def test_a_visit_does_not_restart_the_other_drug_of_an_exclusive_pair(patient_fa
     names = [m.drug_name for m in patient.current_medications]
     if current is ENALAPRIL:
         assert names == ["Enalapril"] and rx is None
-        assert (hold.ended_on, hold.outcome) == (VISIT.date(), "replaced")
+        assert (hold.hold_end_date, hold.outcome) == (VISIT.date(), "replaced")
         assert [(e.candidate_drug, e.verdict.rule_id) for e in patient.safety_skip_log] == [
             ("Candesartan", "acei-plus-arb")
         ]
@@ -126,12 +126,12 @@ def test_a_discharge_that_starts_the_other_drug_ends_the_hold() -> None:
             prescription_id="RX-T",
             patient_id="T-4764",
             prescriber_id="PR",
-            issue_date=discharge,
+            issue_datetime=discharge,
             items=[{"drug_name": "Enalapril"}],
         ),
         home_medications_at_admission=[],
     )
     _note_held_medications(person, record, "bacterial_pneumonia")
     (hold,) = person.held_medications
-    assert (hold.ended_on, hold.outcome) == (discharge.date(), "replaced")
+    assert (hold.hold_end_date, hold.outcome) == (discharge.date(), "replaced")
     assert [e.candidate_drug for e in patient.safety_skip_log] == ["Candesartan"]

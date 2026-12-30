@@ -44,7 +44,7 @@ def test_bounds_period_start_and_end_carry_the_country_offset(country: str) -> N
 
 def test_a_loading_dose_start_carries_the_offset() -> None:
     resource = _request()
-    order = {"end_datetime": "2024-01-24T08:00:00", "administer_from": "2024-01-22 08:00:00"}
+    order = {"end_datetime": "2024-01-24T08:00:00", "administration_start": "2024-01-22 08:00:00"}
     _apply_order_end(resource, order, resource["authoredOn"])
     _normalize_dt_fields(resource, "US")
     assert resource["dosageInstruction"][0]["timing"]["repeat"]["boundsPeriod"] == {

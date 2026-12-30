@@ -74,15 +74,15 @@ def build_hpi(generator: TemplateNarrativeGenerator, ctx: NarrativeContext) -> t
 
 def _maybe_append_last_known_well(text: str, facts: list[str], ctx: NarrativeContext) -> tuple[str, list[str]]:
     """Issue #3558: the H&P and the ED note of an acute stroke admission state
-    when the patient was last known well (``Encounter.last_known_well``);
+    when the patient was last known well (``Encounter.last_known_well_datetime``);
     nothing for an encounter without one."""
     if ctx.document_type not in (DocumentType.ADMISSION_HP, DocumentType.ED_NOTE) or ctx.encounter is None:
         return text, facts
-    when = parse_iso_datetime(_o(ctx.encounter, "last_known_well", None), lenient=True)
+    when = parse_iso_datetime(_o(ctx.encounter, "last_known_well_datetime", None), lenient=True)
     if when is None:
         return text, facts
     sentence = t("stroke_onset.last_known_well", ctx.target_lang, when=when.strftime("%Y-%m-%d %H:%M"))
-    facts.append("ctx.encounter.last_known_well")
+    facts.append("ctx.encounter.last_known_well_datetime")
     if not text:
         return sentence, facts
     return f"{text}{t('list_sep.sentence_gap', ctx.target_lang)}{sentence}", facts

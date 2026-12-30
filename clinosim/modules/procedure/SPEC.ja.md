@@ -41,7 +41,7 @@
 気道の閾値を越えたとき daily loop が作る。CPT 31500 / K コード J044、鎮静、カタログの平均所要時間、乱数は引かない。
 
 ### リハビリ (`generate_rehab_sessions`)
-手術を受けた入院に対し、術後 1 日目から入院の目標在院日数まで 1 日 1 回の PT セッション。初日は必ず実施し、以降の日は確率 0.1 で休む。セッション時間は国の `rehab_session_minutes` (日本 40 分、米国 30 分)、開始は 10:00。活動はフェーズごとの 3 つ。早期は 3 日目まで (ベッド上運動・座位・介助立位)、中期は 14 日目まで (歩行器歩行・階段練習・移乗練習)、後期はそれ以降 (自立歩行・ADL 練習・階段昇降)。疼痛は正規分布 (平均 `4 - 0.1 x 日数`、SD 1.5) を 0-10 に丸め、6 を超えると参加度は「fair」。確率 0.05 で拒否 (経過は「unable_to_assess」)。それ以外は 3 日目を過ぎれば「improved」、それ以前は「stable」。`therapist_id` はその入院の名簿上の理学療法士 (`staff.assign_rehab_therapist`) で、呼び出し側が渡す。`RehabSession` は `session_id`、`therapy_type`、`therapist_id`、`session_date`、`duration_minutes`、`day_post_op`、`activities`、`patient_participation`、`pain_score`、`functional_progress` を持つ。
+手術を受けた入院に対し、術後 1 日目から入院の目標在院日数まで 1 日 1 回の PT セッション。初日は必ず実施し、以降の日は確率 0.1 で休む。セッション時間は国の `rehab_session_minutes` (日本 40 分、米国 30 分)、開始は 10:00。活動はフェーズごとの 3 つ。早期は 3 日目まで (ベッド上運動・座位・介助立位)、中期は 14 日目まで (歩行器歩行・階段練習・移乗練習)、後期はそれ以降 (自立歩行・ADL 練習・階段昇降)。疼痛は正規分布 (平均 `4 - 0.1 x 日数`、SD 1.5) を 0-10 に丸め、6 を超えると参加度は「fair」。確率 0.05 で拒否 (経過は「unable_to_assess」)。それ以外は 3 日目を過ぎれば「improved」、それ以前は「stable」。`therapist_id` はその入院の名簿上の理学療法士 (`staff.assign_rehab_therapist`) で、呼び出し側が渡す。`RehabSession` は `session_id`、`therapy_type`、`therapist_id`、`session_datetime`、`duration_minutes`、`day_post_op`、`activities`、`patient_participation`、`pain_score`、`functional_progress` を持つ。
 
 ### 手術の記録
 - 部位の詳細 (Issue #3549): 左右のある部位の手術 (開頭術・関節形成術・骨折固定) の側、PCI の動脈アクセス部位と標的血管、中心静脈カテーテルの挿入静脈 (と側)。手技記録に残し、手術記録・手技記録の文に書く。

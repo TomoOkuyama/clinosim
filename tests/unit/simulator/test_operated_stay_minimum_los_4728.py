@@ -44,5 +44,5 @@ def test_alive_operated_stay_honours_minimum_stay_and_rehabilitation(disease_id:
         if disease_id == "hip_fracture":
             assert record.rehab_sessions, f"{record.patient.patient_id}: operated hip fracture without rehabilitation"
         if record.rehab_sessions:
-            first = min(s.session_date for s in record.rehab_sessions)
+            first = min(s.session_datetime for s in record.rehab_sessions)
             assert enc.discharge_datetime.date() >= first.date(), "stay ends before its rehabilitation starts"

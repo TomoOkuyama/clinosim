@@ -944,7 +944,7 @@ def protocol_medication_orders(
         order.order_id = f"{order_id}-MAINT"
         order.urgency = "routine"
         order.prior_order_id = loading.order_id
-        order.administer_from = datetime.combine(order.ordered_datetime.date() + timedelta(days=1), time())
+        order.administration_start = datetime.combine(order.ordered_datetime.date() + timedelta(days=1), time())
     # Issue #5261: a pre-incision prophylaxis entry is one dose, not a daily drug. With an operation its
     # administration is timed on the incision (``medication_pipeline.time_pre_incision_doses``).
     if med_spec.get("pre_incision_minutes"):
@@ -956,7 +956,7 @@ def protocol_medication_orders(
 
 def phased_orders(order: Order, phases: list[Phase], drug_name: str, states_regimen: bool) -> list[Order]:
     """One order per phase of a phased dose text (Issue #4899): each starts where the one before ends
-    (``administer_from`` / ``administer_until``) and supersedes it (``prior_order_id``). A phase of days
+    (``administration_start`` / ``administration_end``) and supersedes it (``prior_order_id``). A phase of days
     starts at the start of a day; a phase of minutes or hours follows its predecessor at once. A phase that
     states a rate is a continuous infusion, one "over N min" is one dose. Draws nothing."""
     base_id = order.order_id
@@ -985,15 +985,15 @@ def phased_orders(order: Order, phases: list[Phase], drug_name: str, states_regi
         if n > 0:
             step.urgency = "routine"
             step.prior_order_id = orders[-1].order_id
-            step.administer_from = start
-            orders[-1].administer_until = start
+            step.administration_start = start
+            orders[-1].administration_end = start
         if phase.length is not None:
-            begin = step.administer_from or order.ordered_datetime
+            begin = step.administration_start or order.ordered_datetime
             start = begin + phase.length
             if phase.length >= timedelta(days=1):
                 start = datetime.combine(start.date(), time())
             if n == len(phases) - 1:
-                step.administer_until = start
+                step.administration_end = start
         orders.append(step)
     count("order.protocol_medication.phased", len(orders))
     return orders
@@ -1243,14 +1243,14 @@ def place_admission_orders(
                 if first_step is not None:
                     fluid.ordered_datetime = first_step.ordered_datetime
             bound_fluid_course(fluid, med_spec)
-            if med_spec.get("start_after_hours") and fluid.administer_from is not None:
+            if med_spec.get("start_after_hours") and fluid.administration_start is not None:
                 # Issue #4905: a later step is in force from its start and supersedes the step before, which
                 # ends then (so no two steps of one regimen run at once, as ``link_dose_steps`` does).
                 before = [o for o in orders if o.drug_id == fluid.drug_id and o.fluid_regimen]
                 if before:
-                    fluid.ordered_datetime = fluid.administer_from
+                    fluid.ordered_datetime = fluid.administration_start
                     fluid.prior_order_id = before[-1].order_id
-                    before[-1].administer_until = before[-1].end_datetime = fluid.administer_from
+                    before[-1].administration_end = before[-1].end_datetime = fluid.administration_start
         orders.extend(course)
         # Issue #4048: the later steps of a drug given in steps (a bronchodilator
         # stepped down over the stay), each its own order. No RNG draw.

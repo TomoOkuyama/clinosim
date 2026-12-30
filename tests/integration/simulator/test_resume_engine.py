@@ -30,10 +30,10 @@ def _config(end: date) -> SimulatorConfig:
 
 
 def _files(root: Path) -> dict[str, bytes]:
-    """Every file under ``root`` by relative path; metadata.json has its wall-clock ``generation_timestamp`` masked."""
+    """Every file under ``root`` by relative path; metadata.json has its wall-clock ``generation_datetime`` masked."""
     files = {str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
     meta = json.loads(files["metadata.json"])
-    meta["generation_timestamp"] = None
+    meta["generation_datetime"] = None
     files["metadata.json"] = json.dumps(meta, sort_keys=True).encode()
     return files
 

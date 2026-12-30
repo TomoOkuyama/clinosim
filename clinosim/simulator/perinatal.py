@@ -1096,7 +1096,7 @@ def simulate_delivery_encounter(
         prescription_id=f"RX-{patient.patient_id}-DELIVERY",
         patient_id=patient.patient_id,
         prescriber_id=encounter.attending_physician_id,
-        issue_date=encounter.discharge_datetime or visit_date,
+        issue_datetime=encounter.discharge_datetime or visit_date,
         items=_mother_rx_items,
     )
 
@@ -1286,7 +1286,7 @@ def simulate_delivery_encounter(
             # day after the birth stay ends; the stay itself (including
             # birth-dose vaccines) belongs to this birth encounter.
             _nb_person.last_discharge_date = _planned_discharge
-            _nb_person.enrolled_from = _planned_discharge + timedelta(days=1)
+            _nb_person.enrollment_start = _planned_discharge + timedelta(days=1)
             _nb_person.has_visited_hospital = True
             _nb_person.visit_count = max(1, _nb_person.visit_count + 1)
 

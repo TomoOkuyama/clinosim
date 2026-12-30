@@ -212,9 +212,9 @@ def generate_mar(
         # end follows its last administration (``close_orders_at_discharge``).
         # 0 / None is open-ended.
         # Issue #4088: a lead-in order with a stated end time
-        # (``administer_until``) runs until that time instead, on its last day
+        # (``administration_end``) runs until that time instead, on its last day
         # too; no slot at or after it is given.
-        until = order.administer_until
+        until = order.administration_end
         if until is not None:
             if (admission_datetime + timedelta(days=day)).date() > until.date():
                 continue
@@ -244,7 +244,7 @@ def generate_mar(
             # An order with a first dose at its start keeps that dose's cadence
             # instead (Issue #4440, ``anchored_dose_times``).
             if (day < _order_day or (day - _order_day) % _interval) and not (
-                order.first_dose_at_start and order.administer_from is not None
+                order.first_dose_at_start and order.administration_start is not None
             ):
                 continue
             admin_hours = [8]
@@ -286,7 +286,7 @@ def generate_mar(
             given = earliest + timedelta(minutes=first_dose_delay_min(patient.patient_id, order.order_id, "single"))
             # Issue #4764: a single dose with a stated end (the bolus phase of an infusion) is given when
             # it is ordered if the usual delay would put it after that end.
-            if order.administer_until is not None and earliest < order.administer_until <= given:
+            if order.administration_end is not None and earliest < order.administration_end <= given:
                 count("mar.single_dose.given_before_stated_end")
                 given = earliest
             mars.append(
@@ -308,10 +308,10 @@ def generate_mar(
 
         # Issue #3002: the maintenance order written with a loading dose is
         # given from the day after the load.
-        _from = getattr(order, "administer_from", None)
+        _from = getattr(order, "administration_start", None)
         if _from is not None and (admission_datetime + timedelta(days=day)).date() < _from.date():
             continue
-        # Issue #4071: ``administer_from`` keeps its clock time (the oral agent
+        # Issue #4071: ``administration_start`` keeps its clock time (the oral agent
         # after a heparin lead-in, the oral step-down after an IV course, at the
         # onset order time): no slot before it is given, the first dose is the
         # first slot at or after it (the next day's when none is left on its
@@ -430,7 +430,7 @@ def generate_mar(
                 status, hold_reason = "held", held_for
 
             # The early side of the jitter does not move a dose before its order
-            # (or before ``administer_from``).
+            # (or before ``administration_start``).
             actual = (
                 max(
                     given_from,

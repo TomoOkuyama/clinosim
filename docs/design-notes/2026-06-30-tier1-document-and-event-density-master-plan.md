@@ -746,7 +746,7 @@ FHIR emit が増える = CIF が情報を持つ必要がある。Phase 別に **
 | 新 CIF type | 必要 FHIR | core fields |
 |---|---|---|
 | **`CareTeamMember`** new | CareTeam | practitioner_id + role(attending/primary_nurse/specialist)+ period |
-| **`EDTriageRecord`** new | Encounter.priority + Flag + ServiceRequest(urgency) | jtas_level / esi_level + arrival_mode + triage_time + chief_concern |
+| **`EDTriageRecord`** new | Encounter.priority + Flag + ServiceRequest(urgency) | jtas_level / esi_level + arrival_mode + triage_datetime + chief_concern |
 
 既存拡張:
 - `EncounterRecord.care_team: list[CareTeamMember]`

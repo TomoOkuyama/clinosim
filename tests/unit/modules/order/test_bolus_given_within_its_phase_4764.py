@@ -35,7 +35,7 @@ def test_the_bolus_is_not_given_after_its_stated_end(order_id: str) -> None:
         frequency="once",
         frequency_per_day=1,
         single_dose=True,
-        administer_until=end,
+        administration_end=end,
     )
     given = generate_mar(
         PatientProfile(patient_id="P1"),

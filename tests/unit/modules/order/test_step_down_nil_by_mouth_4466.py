@@ -98,11 +98,11 @@ def test_the_iv_course_continues_until_the_patient_can_swallow(country: str, pat
     course of 5 days follows."""
     orders = _orders(country)
     iv, oral = _steroid_orders(orders, country)
-    switch = oral.administer_from
+    switch = oral.administration_start
     assert switch == datetime(2026, 3, 5, 8, 0)
     extubated = datetime(2026, 3, 7)
     mars = _run(patient, orders, 14, _ventilated(datetime(2026, 3, 3, 10), extubated))
-    assert oral.administer_from == iv.administer_until == datetime(2026, 3, 7, 8, 0)
+    assert oral.administration_start == iv.administration_end == datetime(2026, 3, 7, 8, 0)
     # no oral dose is held: none was due while the patient was ventilated
     assert not [m for m in mars if m.order_id == oral.order_id and m.status != "given"]
     oral_due = sorted(m.scheduled_datetime for m in mars if m.order_id == oral.order_id)
@@ -132,8 +132,8 @@ def test_the_iv_drug_is_given_again_when_the_patient_cannot_swallow_after_the_sw
     assert len(resumed) == 1
     (again,) = resumed
     assert again.drug_id == "methylprednisolone" and again.route == iv.route
-    assert again.administer_from == datetime(2026, 3, 7, 8, 0)
-    assert again.administer_until == datetime(2026, 3, 8, 8, 0)
+    assert again.administration_start == datetime(2026, 3, 7, 8, 0)
+    assert again.administration_end == datetime(2026, 3, 8, 8, 0)
     assert again.first_dose_at_start
     again_due = sorted(m.scheduled_datetime for m in mars if m.order_id == again.order_id and m.status == "given")
     assert again_due[0] == datetime(2026, 3, 7, 8, 0) and again_due[-1] < datetime(2026, 3, 8, 8, 0)
@@ -146,9 +146,9 @@ def test_the_iv_drug_is_given_again_when_the_patient_cannot_swallow_after_the_sw
 
 def test_nothing_changes_when_the_patient_can_swallow(patient: PatientProfile) -> None:
     orders = _orders("us")
-    before = [(o.order_id, o.administer_from, o.administer_until) for o in orders]
+    before = [(o.order_id, o.administration_start, o.administration_end) for o in orders]
     mars = _run(patient, orders, 14, lambda at: False)
-    assert [(o.order_id, o.administer_from, o.administer_until) for o in orders] == before
+    assert [(o.order_id, o.administration_start, o.administration_end) for o in orders] == before
     assert mars
 
 
@@ -161,9 +161,9 @@ def test_an_oral_drug_that_is_no_step_down_is_not_changed() -> None:
         route="PO",
         frequency_per_day=1,
         duration_days=5,
-        administer_from=datetime(2026, 3, 5, 8, 0),
+        administration_start=datetime(2026, 3, 5, 8, 0),
         first_dose_at_start=True,
     )
     oral.order_type = oral.order_type.MEDICATION
     assert continue_parenteral_while_nil_by_mouth([oral], date(2026, 3, 5), lambda at: True) == []
-    assert oral.administer_from == datetime(2026, 3, 5, 8, 0)
+    assert oral.administration_start == datetime(2026, 3, 5, 8, 0)

@@ -47,7 +47,9 @@ def _entries(record: Any) -> list[tuple[date, int, dict, dict]]:
     encs = _get(record, "encounters", None) or []
     if rx is None or not encs:
         return []
-    issued = parse_iso_date(_get(rx, "issue_date", None)) or parse_iso_date(_get(encs[0], "discharge_datetime", None))
+    issued = parse_iso_date(_get(rx, "issue_datetime", None)) or parse_iso_date(
+        _get(encs[0], "discharge_datetime", None)
+    )
     if issued is None:
         return []
     ref = {

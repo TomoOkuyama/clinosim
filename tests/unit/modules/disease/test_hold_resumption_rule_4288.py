@@ -33,10 +33,10 @@ AF = [ChronicCondition(code="I48.91", system="icd-10-cm")]
 
 
 def _hold(drug: str = "Apixaban", reason: str = "hemorrhagic_stroke", **kw) -> HeldMedication:
-    kw.setdefault("admitted_on", ADMIT)
+    kw.setdefault("admission_date", ADMIT)
     return HeldMedication(
         medication=HomeMedication(drug_name=drug, dose="5mg", route="PO", frequency="bid"),
-        held_on=DISCHARGE,
+        hold_date=DISCHARGE,
         encounter_id="E1",
         reason=reason,
         **kw,
@@ -81,7 +81,7 @@ def test_due_from_day_49_after_the_hemorrhage() -> None:
 
 
 def test_the_day_count_starts_at_the_discharge_when_the_admission_is_unknown() -> None:
-    hold = _hold(admitted_on=None)
+    hold = _hold(admission_date=None)
     assert not is_resumption_due(hold, DISCHARGE + timedelta(days=48), AF, creatinine=None)
     assert is_resumption_due(hold, DISCHARGE + timedelta(days=49), AF, creatinine=None)
 
@@ -95,7 +95,7 @@ def test_not_due_without_atrial_fibrillation() -> None:
 
 def test_never_due_for_an_ended_hold_an_antiplatelet_or_another_protocol() -> None:
     later = ADMIT + timedelta(days=120)
-    assert not is_resumption_due(_hold(ended_on=ADMIT + timedelta(days=60)), later, AF, creatinine=None)
+    assert not is_resumption_due(_hold(hold_end_date=ADMIT + timedelta(days=60)), later, AF, creatinine=None)
     assert not is_resumption_due(_hold("Aspirin"), later, AF, creatinine=None)
     assert not is_resumption_due(_hold(reason="subdural_hematoma"), later, AF, creatinine=None)
     assert not is_resumption_due(_hold("Metformin", reason="acute_kidney_injury"), later, AF, creatinine=None)

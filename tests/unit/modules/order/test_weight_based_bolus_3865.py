@@ -52,7 +52,7 @@ def test_heparin_is_a_one_time_bolus_and_a_continuous_infusion_at_the_protocol_r
     assert infusion.frequency == "CONTINUOUS" and infusion.dose_max_quantity == 1000.0
     assert infusion.route == "IV"
     # the infusion starts with the bolus, not the next day, and follows its verdict in the drug-safety gate
-    assert infusion.administer_from is None and infusion.prior_order_id == bolus.order_id
+    assert infusion.administration_start is None and infusion.prior_order_id == bolus.order_id
 
 
 def test_the_infusion_rate_comes_from_the_protocol_before_the_infusion_default() -> None:

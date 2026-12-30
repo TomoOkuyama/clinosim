@@ -38,7 +38,7 @@ output/cif/
 
 #### CIF メタデータ
 
-`cif/metadata.json` には `clinosim_version`、`cif_schema_version`、`generation_timestamp`、`random_seed`、`country`、`hospital_scale`、`simulation_period_start`、`simulation_period_end`、`snapshot_date`、`total_patients`、`total_records`、`llm_mode` と、ポインタの `cohort_summary`、`used_codes_catalog` が入ります (データクラスは `clinosim/types/output.py` の `CIFMetadata`)。
+`cif/metadata.json` には `clinosim_version`、`cif_schema_version`、`generation_datetime`、`random_seed`、`country`、`hospital_scale`、`simulation_period_start`、`simulation_period_end`、`snapshot_date`、`total_patients`、`total_records`、`llm_mode` と、ポインタの `cohort_summary`、`used_codes_catalog` が入ります (データクラスは `clinosim/types/output.py` の `CIFMetadata`)。
 
 `cif_schema_version` は整数 (現行ツリーでは `1`) で、CIF ファイルがどの形のレコードを持つかを表します。`clinosim_version` とは独立で、前の形を想定して書かれた読み手がファイルを読み違える変更 (フィールドの削除・改名・意味の変更) のときだけ変わります。任意フィールドの追加では変わりません。このキーが導入される前に書かれたデータセットには `cif_schema_version` がありません。キーが無いときは「不明」として読んでください (v0.7.5 のデータセット tarball にはありません)。規則とガードテストは `clinosim/modules/output/SPEC.md` の「CIF schema version」にあります。
 
@@ -267,7 +267,7 @@ output/
     `admit_source = born` (`AdmitSource.BORN`) と
     `Encounter.partOf → Encounter/<母親側 delivery encounter>` で
     link back、discharge dx は `Z38.0` (US は母の分娩様式で `Z38.00` 経腟 / `Z38.01` 帝王切開、JP の WHO ICD-10 は区別なし)。新生児は出生入院の退院翌日に
-    シミュレーション人口へ加入し (`PersonRecord.enrolled_from`)、
+    シミュレーション人口へ加入し (`PersonRecord.enrollment_start`)、
     以降は他の人と同様にシミュレーションされる。
   - 過去出産 `Condition` — delivered pregnancy period ごとに Z37
     `problem-list-item` 1 件、`onsetDateTime = delivery_date`
@@ -505,7 +505,7 @@ output/csv/
 | `session_id` | 実施の識別子。 |
 | `therapy_type` | `PT` (理学療法)、`OT` (作業療法)、`ST` (言語聴覚療法)。 |
 | `therapist_id` | 療法士の識別子。 |
-| `session_date` | 実施日。 |
+| `session_datetime` | 実施日。 |
 | `duration_minutes` | 実施時間 (分)。 |
 | `day_post_op` | 術後日数。手術が無ければ空。 |
 | `activities` | 実施内容。縦棒 (\|) で区切ります。 |

@@ -242,9 +242,9 @@ def test_the_japan_lead_in_switches_to_edoxaban_four_hours_after_the_infusion() 
     bolus, infusion, oral = ctx.orders
     assert (bolus.drug_id, bolus.single_dose) == ("heparin", True)
     assert (infusion.drug_id, infusion.duration_days) == ("heparin", 5)
-    assert infusion.administer_until == _WHEN + timedelta(days=5)
+    assert infusion.administration_end == _WHEN + timedelta(days=5)
     assert (oral.drug_id, oral.dose_quantity) == ("edoxaban", 60.0)
-    assert oral.administer_from == _WHEN + timedelta(days=5, hours=4) and oral.first_dose_at_start
+    assert oral.administration_start == _WHEN + timedelta(days=5, hours=4) and oral.first_dose_at_start
     assert oral.order_id == "ORD-E1-COMPTX-D4-dvt-1"
     assert ("encounter_weight_kg",) in ctx.calls  # edoxaban has a dose-reduction rule
     first, second = _gates(ctx)
@@ -258,7 +258,7 @@ def test_the_japan_lead_in_keeps_the_heparin_when_the_gate_rules_the_oral_agent_
     ctx = _FakeContext(country="japan", reject=("edoxaban",))
     _treatment().run(_event(_DVT), ctx)
     assert [o.drug_id for o in ctx.orders] == ["heparin", "heparin"]
-    assert all(o.administer_until is None for o in ctx.orders)
+    assert all(o.administration_end is None for o in ctx.orders)
     assert _delta(before, "complication.treatment.lead_in_to_oral") == 0
 
 
@@ -268,8 +268,8 @@ def test_the_iv_ppi_steps_down_to_the_oral_ppi_at_the_end_of_the_course(country:
     ctx = _FakeContext(country=country)
     _treatment().run(_event(_GI), ctx)
     bolus, infusion, oral = ctx.orders
-    assert bolus.single_dose and infusion.administer_until == _WHEN + timedelta(days=3)
-    assert oral.administer_from == _WHEN + timedelta(days=3) and oral.first_dose_at_start
+    assert bolus.single_dose and infusion.administration_end == _WHEN + timedelta(days=3)
+    assert oral.administration_start == _WHEN + timedelta(days=3) and oral.first_dose_at_start
     assert oral.duration_days == 11 and oral.route == "PO"
     assert oral.order_id == "ORD-E1-COMPTX-D4-gi-bleeding-1"
     assert "_step_down" not in oral.clinical_intent and oral.clinical_intent != bolus.clinical_intent

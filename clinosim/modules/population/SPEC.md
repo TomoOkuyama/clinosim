@@ -104,7 +104,7 @@ class PersonRecord:
     date_of_death: date | None = None      # written only by record_death()
     death_place: str | None = None         # "hospital" | "community"
     death_datetime: datetime | None = None # time of an in-hospital death (expired discharge); None if known by date alone
-    enrolled_from: date | None = None      # newborn: day after birth-stay discharge
+    enrollment_start: date | None = None      # newborn: day after birth-stay discharge
     # Healthcare engagement / hospital history
     care_seeking_threshold: float = 0.3
     has_visited_hospital: bool = False
@@ -176,7 +176,7 @@ For a woman aged 15-49 with no active pregnancy: a Bernoulli trial against the a
 ### Death, newborns and enrollment
 
 - **Death** is recorded once per person (`record_death`, place `hospital` or `community`); an in-hospital death keeps its time. The rules for a death date that falls inside a stay, or after the end of the window, are in the README.
-- **Newborns**: `newborn.register_newborn` promotes the delivery-side newborn profile to a `PersonRecord` in the mother's household; blood type and Rh factor are inherited from the parents (`inheritance.py`), single-gene status from the parents (`single_gene_inheritance.py`), the care-seeking threshold and the birth-year death draw come from the delivery's generator (`person_init.py`). The newborn is enrolled the day after the birth-stay discharge (`enrolled_from`).
+- **Newborns**: `newborn.register_newborn` promotes the delivery-side newborn profile to a `PersonRecord` in the mother's household; blood type and Rh factor are inherited from the parents (`inheritance.py`), single-gene status from the parents (`single_gene_inheritance.py`), the care-seeking threshold and the birth-year death draw come from the delivery's generator (`person_init.py`). The newborn is enrolled the day after the birth-stay discharge (`enrollment_start`).
 - Migration (move-in, move-out) is not modelled.
 
 ---

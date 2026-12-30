@@ -216,7 +216,7 @@ def _write_back(person: PersonRecord) -> PatientProfile:
             prescription_id="RX-T",
             patient_id=patient.patient_id,
             prescriber_id="PR",
-            issue_date=_ADMIT,
+            issue_datetime=_ADMIT,
             items=[_ATORVASTATIN],
         ),
         home_medications_at_admission=[_WARFARIN],
@@ -244,7 +244,7 @@ def test_the_held_home_drug_is_a_held_medication_no_rule_restarts() -> None:
     _write_back(person)
     (hold,) = person.held_medications
     assert hold.medication == _WARFARIN
-    assert (hold.reason, hold.held_on, hold.admitted_on, hold.encounter_id) == (
+    assert (hold.reason, hold.hold_date, hold.admission_date, hold.encounter_id) == (
         BLEED_HOLD_REASON,
         _DISCHARGE.date(),
         _ADMIT.date(),
@@ -271,7 +271,7 @@ def test_a_later_years_visit_states_the_hold_without_the_stays_log() -> None:
     patient = {"held_medications": [vars(h) | {"medication": vars(h.medication)} for h in person.held_medications]}
     patient["safety_skip_log"] = []
     (hold,) = build_prior_safety_holds(patient, {"encounter_id": "ENC-OPD"})
-    assert (hold["drug"], hold["reason"], hold["reason_ja"], hold["held_on"]) == (
+    assert (hold["drug"], hold["reason"], hold["reason_ja"], hold["hold_date"]) == (
         "Warfarin",
         t(f"order_intent.{_REASON_KEY}", "en"),
         t(f"order_intent.{_REASON_KEY}", "ja"),

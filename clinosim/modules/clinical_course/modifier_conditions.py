@@ -230,20 +230,20 @@ medication, a history name and a comparison on the number of earlier stays. Thei
 centres their effect on it, so the archetype mix of the disease is the authored one."""
 
 
-def _earlier_stays(patient: Any, admitted_on: date | None, *, dated: bool) -> list[Any]:
+def _earlier_stays(patient: Any, admission_date: date | None, *, dated: bool) -> list[Any]:
     """The person's earlier stays on ``visit_ledger.hospitalizations``. ``dated``: those discharged on or before
-    ``admitted_on`` (none when the day is not given); otherwise every stay the ledger holds, which is what a
+    ``admission_date`` (none when the day is not given); otherwise every stay the ledger holds, which is what a
     vocabulary read at a moment when no stay is in progress needs (the severity draw of an onset, a complication
     draw of the stay in progress: the stay is added when it ends)."""
     ledger = getattr(patient, "visit_ledger", None)
     stays = getattr(ledger, "hospitalizations", None) or []
     if not dated:
         return list(stays)
-    if admitted_on is None:
+    if admission_date is None:
         return []
-    if isinstance(admitted_on, datetime):  # a date-time does not compare with the date of a stay
-        admitted_on = admitted_on.date()
-    return [h for h in stays if h.discharge_date <= admitted_on]
+    if isinstance(admission_date, datetime):  # a date-time does not compare with the date of a stay
+        admission_date = admission_date.date()
+    return [h for h in stays if h.discharge_date <= admission_date]
 
 
 def _stay_matches(stay: Any, spec: StayHistorySpec) -> bool:
@@ -316,9 +316,9 @@ HISTORY_KINDS: frozenset[str] = frozenset({HISTORY, STAY_COUNT})
 (archetype selection, severity draw, complication draw)."""
 
 
-def _count_stays(var: str, patient: Any, admitted_on: date | None, *, dated: bool) -> float:
+def _count_stays(var: str, patient: Any, admission_date: date | None, *, dated: bool) -> float:
     spec = _load_history_conditions().counts[var]
-    return float(sum(_stay_matches(h, spec) for h in _earlier_stays(patient, admitted_on, dated=dated)))
+    return float(sum(_stay_matches(h, spec) for h in _earlier_stays(patient, admission_date, dated=dated)))
 
 
 def person_count_comparison(name: str) -> Callable[[Any], bool] | None:

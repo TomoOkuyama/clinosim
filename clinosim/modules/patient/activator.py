@@ -688,7 +688,7 @@ def _employment_status(age: int, demo: dict) -> str:
 
 def _without_open_holds(current_meds: list[Any], held: list[Any]) -> list[Any]:
     """Issue #4288: ``current_meds`` without the drugs of the open holds
-    (``HeldMedication``, ``ended_on`` not set). A held drug is restarted only
+    (``HeldMedication``, ``hold_end_date`` not set). A held drug is restarted only
     by its rule at an outpatient visit (``disease.discharge_holds.resumption_due``)
     or by a later discharge prescription; the yearly profile, which derives the
     home medications of the chronic conditions again, does not put it back
@@ -700,7 +700,7 @@ def _without_open_holds(current_meds: list[Any], held: list[Any]) -> list[Any]:
     from clinosim.codes.drugs import drug_key
     from clinosim.modules.disease.discharge_holds import held_drug_keys
 
-    open_keys = {k for h in held if h.ended_on is None for k in held_drug_keys(h)}
+    open_keys = {k for h in held if h.hold_end_date is None for k in held_drug_keys(h)}
     if not open_keys:
         return current_meds
     kept = []

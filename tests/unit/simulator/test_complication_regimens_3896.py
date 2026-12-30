@@ -191,8 +191,8 @@ def test_the_iv_ppi_steps_down_to_the_protocols_oral_ppi_after_the_iv_course(mon
         "DAILY",
     )
     # given from the end of the 3-day IV course, until 2 weeks after the onset
-    assert oral.administer_from == ONSET_ORDER + timedelta(days=3)
-    assert oral.administer_from + timedelta(days=oral.duration_days) == ONSET_ORDER + timedelta(days=14)
+    assert oral.administration_start == ONSET_ORDER + timedelta(days=3)
+    assert oral.administration_start + timedelta(days=oral.duration_days) == ONSET_ORDER + timedelta(days=14)
     assert not _given(run, oral), "no oral dose is charted on the onset day"
     assert oral.status == OrderStatus.PLACED and "-COMPTX-" in oral.order_id
 

@@ -372,8 +372,8 @@ drugs:
   # 200 mg/m2 over 120 minutes in separate bags at the same time, then
   # fluorouracil 400 mg/m2 as a 2-4 minute bolus, then 600 mg/m2 as a 22-hour infusion.
   # The fluorouracil entry times the bolus (3 minutes, the middle of 2-4); the
-  # 22-hour infusion's run comes from its order (``administer_from`` /
-  # ``administer_until``, ``dosage.apply_timed_infusion``, Issue #4348).
+  # 22-hour infusion's run comes from its order (``administration_start`` /
+  # ``administration_end``, ``dosage.apply_timed_infusion``, Issue #4348).
   "oxaliplatin":
     mode: bolus
     duration_minutes: 120

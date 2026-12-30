@@ -42,7 +42,7 @@ def test_jp_clopidogrel_is_one_loading_order_and_a_maintenance_order() -> None:
     assert (maint.dose_quantity, maint.dose_unit, maint.frequency_per_day, maint.single_dose) == (75.0, "mg", 1, False)
     assert maint.route == "PO"
     assert maint.prior_order_id == load.order_id
-    assert maint.administer_from == datetime(2024, 4, 2)
+    assert maint.administration_start == datetime(2024, 4, 2)
 
 
 def test_us_ticagrelor_keeps_the_maintenance_frequency() -> None:
@@ -73,6 +73,6 @@ def test_maintenance_request_runs_from_the_day_after_the_load() -> None:
     from clinosim.modules.output.fhir_r4.medications.medications import _apply_order_end
 
     mr = {"dosageInstruction": [{"timing": {"repeat": {"frequency": 1, "period": 1, "periodUnit": "d"}}}]}
-    order = {"administer_from": "2024-04-02T00:00:00", "end_datetime": "2024-04-10T10:00:00"}
+    order = {"administration_start": "2024-04-02T00:00:00", "end_datetime": "2024-04-10T10:00:00"}
     _apply_order_end(mr, order, "2024-04-01T20:30:00+09:00")
     assert mr["dosageInstruction"][0]["timing"]["repeat"]["boundsPeriod"]["start"].startswith("2024-04-02T00:00:00")

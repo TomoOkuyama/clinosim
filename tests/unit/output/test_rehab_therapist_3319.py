@@ -90,7 +90,7 @@ def _ctx(country: str):
         "encounter_id": "ENC-5",
         "therapy_type": "PT",
         "therapist_id": "PT-002",
-        "session_date": "2024-06-18T09:00:00",
+        "session_datetime": "2024-06-18T09:00:00",
         "duration_minutes": 30,
         "patient_participation": "good",
     }

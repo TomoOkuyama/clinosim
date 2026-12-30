@@ -95,7 +95,7 @@ def complication_stop_orders(
             continue
         ref = order.drug_id or order.display_name
         classes = set(drug_classes(ref))
-        started = max(order.ordered_datetime, order.administer_from or order.ordered_datetime)
+        started = max(order.ordered_datetime, order.administration_start or order.ordered_datetime)
         if order.duration_days and (when - started).days >= order.duration_days:
             continue  # its stated course is over: nothing to stop
         if not set(spec.classes) & classes or set(spec.spared_classes) & classes or not ctx.is_still_running(ref):

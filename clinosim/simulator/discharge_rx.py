@@ -1509,13 +1509,13 @@ def pending_phase_doses(orders: Iterable[Any], discharge_datetime: datetime | No
 
     pending: dict[str, str] = {}
     for later in meds.values():
-        start = later.administer_from
+        start = later.administration_start
         before = meds.get(later.prior_order_id)
         if "-PHASE" not in later.order_id or before is None or start is None:
             continue
         days = (start.date() - discharge_datetime.date()).days
         running = before.status not in (OrderStatus.STOPPED, OrderStatus.CANCELLED)
-        if days <= 0 or not running or before.administer_until != start:
+        if days <= 0 or not running or before.administration_end != start:
             continue
         if before.dose_quantity is None or later.dose_quantity is None:
             continue
@@ -1670,6 +1670,6 @@ def build_discharge_rx(
         prescription_id=f"RX-{patient.patient_id}-DC",
         patient_id=patient.patient_id,
         prescriber_id=prescriber_id,
-        issue_date=admission_datetime,
+        issue_datetime=admission_datetime,
         items=state.items,
     )

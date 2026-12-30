@@ -944,7 +944,7 @@ def generate_rehab_sessions(
             encounter_id=encounter_id,
             therapy_type="PT",
             therapist_id=therapist_id,
-            session_date=surgery_date + timedelta(days=day_offset, hours=rehab.session_start_hour),
+            session_datetime=surgery_date + timedelta(days=day_offset, hours=rehab.session_start_hour),
             duration_minutes=duration,
             day_post_op=day_offset,
             activities=activities,

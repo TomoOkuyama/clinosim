@@ -84,5 +84,5 @@ def test_course_ends_when_overload_has_resolved():
     assert end_resolved_overload_courses(orders, _state(0.2), datetime(2026, 1, 12), ids) == []
     ended = end_resolved_overload_courses(orders, _state(-0.05), datetime(2026, 1, 12), ids)
     assert ended == orders
-    assert orders[0].administer_until == datetime(2026, 1, 12)
+    assert orders[0].administration_end == datetime(2026, 1, 12)
     assert orders[0].status == OrderStatus.PLACED

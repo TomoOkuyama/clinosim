@@ -14,8 +14,8 @@ methylprednisolone, then oral prednisolone / prednisone):
 * the switch is the oral drug's first scheduled dose on the day after the
   parenteral course's last day (its ``duration_days`` calendar days from the
   day it starts, the course the MAR gives, Issue #3640); the parenteral course
-  runs until then (``administer_until``) and the oral drug starts then
-  (``administer_from`` and ``first_dose_at_start``), for the ``duration_days``
+  runs until then (``administration_end``) and the oral drug starts then
+  (``administration_start`` and ``first_dose_at_start``), for the ``duration_days``
   of its ``discharge_oral`` entry;
 * the oral order replaces the parenteral course (``prior_order_id``), so it
   follows the course's drug-safety verdict;
@@ -102,9 +102,9 @@ def _switch_time(course: Order, oral: Order, admission_datetime: datetime) -> da
 
 def link_step_down(course_orders: list[Order], oral_orders: list[Order], admission_datetime: datetime) -> None:
     """Join the oral step-down orders to the parenteral course they follow
-    (Issue #4113): the course runs until the switch (``administer_until`` on
+    (Issue #4113): the course runs until the switch (``administration_end`` on
     every order of it but a one-time dose), and each oral order starts then
-    (``administer_from``, ``first_dose_at_start``), replaces the course
+    (``administration_start``, ``first_dose_at_start``), replaces the course
     (``prior_order_id``) and takes the id of the course plus
     :data:`STEP_DOWN_ORDER_ID_SUFFIX`. Draws nothing."""
     course = [o for o in course_orders if not o.single_dose]
@@ -113,8 +113,8 @@ def link_step_down(course_orders: list[Order], oral_orders: list[Order], admissi
     (iv,) = course
     for oral in oral_orders:
         switch = _switch_time(iv, oral, admission_datetime)
-        iv.administer_until = switch
-        oral.administer_from = switch
+        iv.administration_end = switch
+        oral.administration_start = switch
         oral.first_dose_at_start = True
         oral.prior_order_id = iv.order_id
         oral.order_id = f"{iv.order_id}{STEP_DOWN_ORDER_ID_SUFFIX}"
@@ -137,7 +137,7 @@ def step_down_days_left(orders: Iterable[Order], administrations: Iterable[Medic
             order.order_type != OrderType.MEDICATION
             or not is_step_down_order(order)
             or order.status == OrderStatus.CANCELLED
-            or order.administer_from is None
+            or order.administration_start is None
             or not order.duration_days
             or not order.drug_id
         ):
@@ -157,7 +157,7 @@ def _step_down_pairs(orders: list[Order]) -> list[tuple[Order, Order]]:
         if (
             oral.order_type != OrderType.MEDICATION
             or not is_step_down_order(oral)
-            or oral.administer_from is None
+            or oral.administration_start is None
             or oral.status in ended
         ):
             continue
@@ -178,8 +178,8 @@ def continue_parenteral_while_nil_by_mouth(
     non-invasive ventilation or intubation.
 
     * The switch falls on ``on_date`` and the patient is nil by mouth then: the
-      parenteral course continues (``administer_until``) and the oral drug
-      starts (``administer_from``) at the same time of the next day; checked
+      parenteral course continues (``administration_end``) and the oral drug
+      starts (``administration_start``) at the same time of the next day; checked
       again that day.
     * The oral drug has started, its course has a day on ``on_date`` and the
       patient is nil by mouth at its dose time: the parenteral drug is given
@@ -192,11 +192,11 @@ def continue_parenteral_while_nil_by_mouth(
     the caller to add. Draws nothing."""
     added: list[Order] = []
     for oral, course in _step_down_pairs(orders):
-        start = oral.administer_from
+        start = oral.administration_start
         assert start is not None  # _step_down_pairs
         if start.date() == on_date:
-            if course.administer_until == start and nil_by_mouth_at(start):
-                course.administer_until = oral.administer_from = start + timedelta(days=1)
+            if course.administration_end == start and nil_by_mouth_at(start):
+                course.administration_end = oral.administration_start = start + timedelta(days=1)
                 count("order.step_down.switch_deferred")
             continue
         days_in = (on_date - start.date()).days
@@ -207,9 +207,9 @@ def continue_parenteral_while_nil_by_mouth(
             continue
         prefix = f"{course.order_id}{RESUMED_ORDER_ID_INFIX}"
         resumed = [o for o in [*orders, *added] if o.order_id.startswith(prefix)]
-        running = next((o for o in resumed if o.administer_until == due), None)
+        running = next((o for o in resumed if o.administration_end == due), None)
         if running is not None:
-            running.administer_until = due + timedelta(days=1)
+            running.administration_end = due + timedelta(days=1)
             count("order.step_down.parenteral_extended")
             continue
         added.append(
@@ -217,8 +217,8 @@ def continue_parenteral_while_nil_by_mouth(
                 course,
                 order_id=f"{prefix}{len(resumed) + 1}",
                 ordered_datetime=due,
-                administer_from=due,
-                administer_until=due + timedelta(days=1),
+                administration_start=due,
+                administration_end=due + timedelta(days=1),
                 first_dose_at_start=True,
                 urgency="routine",
                 duration_days=None,

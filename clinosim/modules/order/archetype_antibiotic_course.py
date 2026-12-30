@@ -98,7 +98,7 @@ def responding_courses(
             or running.status != OrderStatus.PLACED
             or (running.route or "").upper() != "IV"
             or running.single_dose
-            or running.administer_until is not None
+            or running.administration_end is not None
             or running.duration_days
             or is_step_down_order(running)
             or not _is_antibiotic(course.drug_id)
@@ -114,7 +114,7 @@ def responding_courses(
 
 def end_course(running: Order, day_start: datetime) -> None:
     """The IV order ends at the start of the day on which the patient's response is judged."""
-    running.administer_until = day_start
+    running.administration_end = day_start
     count("order.archetype_antibiotic_course.ended_on_response")
 
 

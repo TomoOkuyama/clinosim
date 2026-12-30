@@ -108,7 +108,7 @@ def _synthetic_pe_record(patient: PatientProfile, person_id: str) -> CIFPatientR
         prescription_id="RX-TEST-DC",
         patient_id=person_id,
         prescriber_id="ATTEND-01",
-        issue_date=discharge,
+        issue_datetime=discharge,
         items=[
             {
                 "drug_name": "Warfarin 3mg",
@@ -192,7 +192,7 @@ def _synthetic_record_with_duration(
         prescription_id="RX-TEST-DURATION",
         patient_id=person_id,
         prescriber_id="ATTEND-01",
-        issue_date=discharge,
+        issue_datetime=discharge,
         items=[
             {
                 "drug_name": drug_name,

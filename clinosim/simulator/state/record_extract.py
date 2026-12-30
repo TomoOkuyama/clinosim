@@ -60,5 +60,5 @@ def record_extract(record: dict[str, Any]) -> dict[str, Any]:
     prescription = record.get("discharge_prescription")
     if prescription is not None:
         items = [stated(i, _ITEM_VALUES) for i in prescription.get("items") or [] if isinstance(i, dict)]
-        out["discharge_prescription"] = {**stated(prescription, ("issue_date",)), "items": items}
+        out["discharge_prescription"] = {**stated(prescription, ("issue_datetime",)), "items": items}
     return out

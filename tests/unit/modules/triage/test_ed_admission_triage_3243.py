@@ -62,7 +62,7 @@ def test_via_ed_admission_gets_triage_at_the_ed_arrival() -> None:
     assert triage is not None
     assert triage.level_system == "JTAS"
     assert triage.level in {"1", "2", "3", "4", "5"}
-    assert triage.triage_time == _ADMISSION - admitted_ed_stay()
+    assert triage.triage_datetime == _ADMISSION - admitted_ed_stay()
     assert triage.chief_complaint_summary == "Chest pain"
 
 

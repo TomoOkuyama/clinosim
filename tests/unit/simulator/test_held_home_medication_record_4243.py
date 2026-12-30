@@ -60,7 +60,7 @@ def _discharged_record(patient: PatientProfile, items: list[dict], *, enc: str =
             )
         ],
         discharge_prescription=PrescriptionRecord(
-            prescription_id="RX-T", patient_id=patient.patient_id, prescriber_id="PR", issue_date=ADMIT, items=items
+            prescription_id="RX-T", patient_id=patient.patient_id, prescriber_id="PR", issue_datetime=ADMIT, items=items
         ),
         home_medications_at_admission=[APIXABAN, STATIN],
     )
@@ -84,12 +84,12 @@ def test_a_protocol_held_home_anticoagulant_is_recorded_as_held() -> None:
     (held,) = person.held_medications
     assert held == HeldMedication(
         medication=APIXABAN,
-        held_on=date(2025, 8, 8),
+        hold_date=date(2025, 8, 8),
         encounter_id="ENC-T-4243-1",
         reason="hemorrhagic_stroke",
-        admitted_on=date(2025, 8, 4),
+        admission_date=date(2025, 8, 4),
     )
-    assert held.ended_on is None
+    assert held.hold_end_date is None
     profile = cache[(person.person_id, 2025)]
     assert profile.held_medications == person.held_medications
     assert [m.drug_name for m in profile.current_medications] == ["Atorvastatin"]
@@ -115,7 +115,7 @@ def test_a_later_discharge_that_prescribes_the_drug_ends_the_hold() -> None:
         person, "atrial_fibrillation_rvr", [STATIN_ITEM, APIXABAN_ITEM], enc="ENC-T-4243-2", discharge=later
     )
     (held,) = person.held_medications
-    assert (held.ended_on, held.outcome) == (date(2025, 11, 2), "prescribed")
+    assert (held.hold_end_date, held.outcome) == (date(2025, 11, 2), "prescribed")
 
 
 def test_a_drug_held_again_keeps_its_first_hold_date() -> None:
@@ -125,14 +125,14 @@ def test_a_drug_held_again_keeps_its_first_hold_date() -> None:
         person, "subdural_hematoma", [STATIN_ITEM], enc="ENC-T-4243-2", discharge=datetime(2025, 10, 1, 10, 0)
     )
     (held,) = person.held_medications
-    assert (held.held_on, held.reason, held.ended_on) == (date(2025, 8, 8), "hemorrhagic_stroke", None)
+    assert (held.hold_date, held.reason, held.hold_end_date) == (date(2025, 8, 8), "hemorrhagic_stroke", None)
 
 
 def test_cif_writes_the_held_list_only_when_there_is_one() -> None:
     patient = PatientProfile(patient_id="P")
     assert "held_medications" not in cif_record_dict(_discharged_record(patient, [STATIN_ITEM]))["patient"]
     patient.held_medications = [
-        HeldMedication(medication=APIXABAN, held_on=date(2025, 8, 8), encounter_id="E", reason="hemorrhagic_stroke")
+        HeldMedication(medication=APIXABAN, hold_date=date(2025, 8, 8), encounter_id="E", reason="hemorrhagic_stroke")
     ]
     (row,) = cif_record_dict(_discharged_record(patient, [STATIN_ITEM]))["patient"]["held_medications"]
     assert row["medication"]["drug_name"] == "Apixaban" and row["reason"] == "hemorrhagic_stroke"
@@ -148,4 +148,4 @@ def test_a_later_discharge_with_another_drug_of_the_held_class_ends_the_hold() -
     later = datetime(2026, 3, 7, 10, 0)
     _write_back_stay(person, "pulmonary_embolism", [STATIN_ITEM, edoxaban], enc="ENC-T-4243-2", discharge=later)
     (held,) = person.held_medications
-    assert (held.ended_on, held.outcome) == (date(2026, 3, 7), "prescribed")
+    assert (held.hold_end_date, held.outcome) == (date(2026, 3, 7), "prescribed")

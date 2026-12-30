@@ -68,7 +68,7 @@ clinosim export-fhir   →  FHIR R4 NDJSON     fhir_r4/<ResourceType>.ndjson + m
 4. **Dispatch**: その月の日付のキュー済みイベントを日付順に simulate する(同日は入院が先)。
    dispatch は新たなイベントを積む: index 入院と再入院は退院後フォローアップを、index 入院は
    発火した再入院 (と、条件を満たす自宅退院後の外来リハビリセッション) を、予定入院は 2 か月先に予約してその術前外来を受診日に積み、**分娩は新生児を登録**する。新生児は出生入院の退院翌日に集団へ加わり
-   (`PersonRecord.enrolled_from`)、その年の残りのカレンダーを得る。
+   (`PersonRecord.enrollment_start`)、その年の残りのカレンダーを得る。
 
 **ライフサイクル.** 死亡はすべて — 院内(入院の dispatch 時に記録)も地域も —
 `PersonRecord.record_death(when, place)` を通る(最も早い死亡が優先、`is_alive` はそこから導出)。

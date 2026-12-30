@@ -132,8 +132,8 @@ def is_resumption_due(
 
     - ``after_days`` with ``indication``: the patient has a chronic condition
       of the ``indication`` group and ``visit_day`` is at least ``after_days``
-      after the first day of the stay (``admitted_on``; the discharge day
-      ``held_on`` when the stay's start is not recorded).
+      after the first day of the stay (``admission_date``; the discharge day
+      ``hold_date`` when the stay's start is not recorded).
     - ``when: renal_recovered`` (Issue #4350): the visit resulted a
       ``creatinine`` (mg/dL) that no longer meets the acute kidney injury
       definition against the hold's ``baseline_creatinine``
@@ -142,7 +142,7 @@ def is_resumption_due(
     - ``when: never``: never due."""
     from clinosim.types.patient import RESUME_WHEN_RENAL_RECOVERED
 
-    if _o(hold, "ended_on", None) is not None:
+    if _o(hold, "hold_end_date", None) is not None:
         return False
     rule = resume_rule(hold)
     if rule is None:
@@ -154,7 +154,7 @@ def is_resumption_due(
         from clinosim.modules.renal.aki_response import is_renal_recovered
 
         return is_renal_recovered(float(creatinine), float(baseline))
-    start = _o(hold, "admitted_on", None) or _o(hold, "held_on", None)
+    start = _o(hold, "admission_date", None) or _o(hold, "hold_date", None)
     if start is None or rule.indication is None or rule.after_days is None:
         return False
     group = concept_group(rule.indication)

@@ -718,7 +718,7 @@ def _resume_held_medications(
             continue
         restarted.append(dataclasses.replace(med, dose=dose))
         patient.current_medications = [*patient.current_medications, restarted[-1]]
-        hold.ended_on = day
+        hold.hold_end_date = day
         hold.outcome = "resumed"
         if renal:
             hold.resumed_creatinine = creatinine
@@ -869,7 +869,7 @@ def _restart_renal_holds(
         decided_at = _visit_creatinine_result_time(visit_date, lab_results)
     restarted: list[Any] = []
     for hold in patient.held_medications:
-        if hold.ended_on is not None or hold.reason != RENAL_HOLD_REASON:
+        if hold.hold_end_date is not None or hold.reason != RENAL_HOLD_REASON:
             continue
         med = hold.medication
         verdict = _renal_rule_at_visit(med, patient, encounter, visit_date, lab_results, country, decided_at)
@@ -891,7 +891,7 @@ def _restart_renal_holds(
             continue
         restarted.append(dataclasses.replace(med, dose=dose))
         patient.current_medications = [*patient.current_medications, restarted[-1]]
-        hold.ended_on = day
+        hold.hold_end_date = day
         hold.outcome = "resumed"
         count("held_medication.renal.resumed")
     return restarted
@@ -1073,7 +1073,7 @@ def _renewal_prescription(
         rx = PrescriptionRecord(
             prescription_id=f"RX-{patient.patient_id}-OPD",
             prescriber_id=encounter.attending_physician_id,
-            issue_date=issued_at,
+            issue_datetime=issued_at,
             # Issue #2710: two pregnancy-unsafe drugs substituted by the same
             # drug (Methyldopa) are one item.
             items=unique_items_by_drug(
@@ -1159,7 +1159,7 @@ def _acute_visit_prescription(
         prescription_id=f"RX-{patient.patient_id}-{encounter.encounter_id}",
         patient_id=patient.patient_id,
         prescriber_id=encounter.attending_physician_id,
-        issue_date=visit_date,
+        issue_datetime=visit_date,
         items=items,
     )
 
@@ -1769,8 +1769,8 @@ def _simulate_outpatient_visit(
     statin_monitoring.annotate_titration(rx, titration)
     # Issue #4435: a prescription timed at the result of the visit's creatinine
     # is issued within the visit, so the visit lasts until then.
-    if rx is not None and encounter.discharge_datetime is not None and rx.issue_date > encounter.discharge_datetime:
-        encounter.discharge_datetime = rx.issue_date
+    if rx is not None and encounter.discharge_datetime is not None and rx.issue_datetime > encounter.discharge_datetime:
+        encounter.discharge_datetime = rx.issue_datetime
 
     attach_orders(orders, encounter)
     finalize_encounter(

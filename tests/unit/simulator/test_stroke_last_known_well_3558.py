@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from clinosim.simulator.stroke_onset import last_known_well, load_stroke_onset_rules
+from clinosim.simulator.stroke_onset import last_known_well_datetime, load_stroke_onset_rules
 
 ARRIVAL = datetime(2026, 6, 20, 19, 0)
 
@@ -15,26 +15,26 @@ ARRIVAL = datetime(2026, 6, 20, 19, 0)
 def _minutes(country: str, n: int = 400) -> list[float]:
     out = []
     for i in range(n):
-        lkw = last_known_well(f"ENC-{i}", "cerebral_infarction", ARRIVAL, country)
+        lkw = last_known_well_datetime(f"ENC-{i}", "cerebral_infarction", ARRIVAL, country)
         assert lkw is not None
         out.append((ARRIVAL - lkw).total_seconds() / 60)
     return out
 
 
 def test_non_stroke_has_no_last_known_well() -> None:
-    assert last_known_well("ENC-1", "sepsis", ARRIVAL, "us") is None
+    assert last_known_well_datetime("ENC-1", "sepsis", ARRIVAL, "us") is None
 
 
 @pytest.mark.parametrize("disease", ["cerebral_infarction", "hemorrhagic_stroke"])
 def test_stroke_diseases_are_covered_and_precede_arrival(disease: str) -> None:
-    lkw = last_known_well("ENC-1", disease, ARRIVAL, "japan")
+    lkw = last_known_well_datetime("ENC-1", disease, ARRIVAL, "japan")
     assert lkw is not None and lkw < ARRIVAL
 
 
 def test_deterministic_per_encounter_id() -> None:
-    a = last_known_well("ENC-7", "cerebral_infarction", ARRIVAL, "us")
-    assert a == last_known_well("ENC-7", "cerebral_infarction", ARRIVAL, "us")
-    assert a != last_known_well("ENC-8", "cerebral_infarction", ARRIVAL, "us")
+    a = last_known_well_datetime("ENC-7", "cerebral_infarction", ARRIVAL, "us")
+    assert a == last_known_well_datetime("ENC-7", "cerebral_infarction", ARRIVAL, "us")
+    assert a != last_known_well_datetime("ENC-8", "cerebral_infarction", ARRIVAL, "us")
 
 
 def test_interval_stays_within_the_clamp() -> None:
@@ -53,20 +53,20 @@ def test_japan_arrives_within_3h_about_38_percent() -> None:
 
 
 def test_unknown_country_uses_default() -> None:
-    assert last_known_well("ENC-1", "cerebral_infarction", ARRIVAL, "zz") == last_known_well(
+    assert last_known_well_datetime("ENC-1", "cerebral_infarction", ARRIVAL, "zz") == last_known_well_datetime(
         "ENC-1", "cerebral_infarction", ARRIVAL, load_stroke_onset_rules().default
     )
 
 
 def test_interval_is_whole_minutes() -> None:
-    lkw = last_known_well("ENC-3", "cerebral_infarction", ARRIVAL, "us")
+    lkw = last_known_well_datetime("ENC-3", "cerebral_infarction", ARRIVAL, "us")
     assert lkw is not None and (ARRIVAL - lkw) % timedelta(minutes=1) == timedelta(0)
 
 
 # --- Narrative and FHIR ----------------------------------------------------
 
 
-def _hp_ctx(lang: str, last_known_well: object, doc_type: object = None) -> object:
+def _hp_ctx(lang: str, last_known_well_datetime: object, doc_type: object = None) -> object:
     from types import SimpleNamespace
 
     from clinosim.types.document import DocumentType
@@ -78,7 +78,7 @@ def _hp_ctx(lang: str, last_known_well: object, doc_type: object = None) -> obje
         admission_datetime=ARRIVAL,
         discharge_datetime=None,
         encounter_type=SimpleNamespace(value="inpatient"),
-        last_known_well=last_known_well,
+        last_known_well_datetime=last_known_well_datetime,
     )
     return ctx
 
@@ -95,7 +95,7 @@ def test_hp_and_ed_note_state_last_known_well(lang: str, expected: str, value: o
 
     for doc in (DocumentType.ADMISSION_HP, DocumentType.ED_NOTE):
         text, facts = build_hpi(TemplateNarrativeGenerator(), _hp_ctx(lang, value, doc))  # type: ignore[arg-type]
-        assert expected in text and "ctx.encounter.last_known_well" in facts
+        assert expected in text and "ctx.encounter.last_known_well_datetime" in facts
 
 
 def test_no_last_known_well_no_sentence() -> None:
@@ -103,7 +103,7 @@ def test_no_last_known_well_no_sentence() -> None:
     from clinosim.modules.document.narrative.template_generator import TemplateNarrativeGenerator
 
     text, facts = build_hpi(TemplateNarrativeGenerator(), _hp_ctx("en", None))  # type: ignore[arg-type]
-    assert "Last known well" not in text and "ctx.encounter.last_known_well" not in facts
+    assert "Last known well" not in text and "ctx.encounter.last_known_well_datetime" not in facts
 
 
 def test_progress_note_does_not_repeat_last_known_well() -> None:
@@ -126,7 +126,7 @@ def test_stroke_condition_begins_at_last_known_well() -> None:
             "discharge_datetime": "2026-06-25T11:00:00",
         }
         if lkw:
-            enc["last_known_well"] = lkw
+            enc["last_known_well_datetime"] = lkw
         record = {"clinical_diagnosis": {"discharge_diagnosis_code": "I63.9"}, "encounters": [enc], "patient": {}}
         conds = _build_conditions(record, "pat-1", "US")
         return next(c for c in conds if "enc-1-primary" in str(c.get("identifier")))

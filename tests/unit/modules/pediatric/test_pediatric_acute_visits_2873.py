@@ -139,7 +139,7 @@ def test_otitis_media_is_treated_with_amoxicillin_per_aap_2013(dob: date, days: 
     rec = _visit("pediatric_otitis_media", _child(dob=dob))
     rx = rec.discharge_prescription
     assert rx is not None
-    assert rx.issue_date == datetime(2025, 11, 3, 10, 5)
+    assert rx.issue_datetime == datetime(2025, 11, 3, 10, 5)
     assert len(rx.items) == 1
     item = rx.items[0]
     # 80-90 mg/kg/day in two divided doses; 10 days under 2 years, 7 days at 2-5 years.
@@ -193,7 +193,7 @@ def test_fhir_marks_the_course_acute_and_never_a_renewal() -> None:
         return SimpleNamespace(
             patient=SimpleNamespace(patient_id="P1", date_of_death=None),
             encounters=[enc],
-            discharge_prescription=SimpleNamespace(issue_date=issued, items=[item]),
+            discharge_prescription=SimpleNamespace(issue_datetime=issued, items=[item]),
         )
 
     first, second = _rec("ENC-A", datetime(2025, 2, 1, 10)), _rec("ENC-B", datetime(2025, 6, 1, 10))

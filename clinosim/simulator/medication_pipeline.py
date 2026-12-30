@@ -898,9 +898,9 @@ def generate_prn_administrations(
             if not due:
                 continue
             # Issue #4048: an order of a stated window is given within it only.
-            if order.administer_from is not None and vs.timestamp < order.administer_from:
+            if order.administration_start is not None and vs.timestamp < order.administration_start:
                 continue
-            if order.administer_until is not None and vs.timestamp >= order.administer_until:
+            if order.administration_end is not None and vs.timestamp >= order.administration_end:
                 continue
             if aki is not None and holds_for_aki(order.drug_id or order.display_name):
                 if aki.is_active_at(vs.timestamp):

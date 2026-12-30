@@ -226,7 +226,7 @@ def _run_stage1_and_stage2(tmp: str, country: str) -> dict[str, dict]:
     dataset = CIFDataset(
         metadata=CIFMetadata(
             clinosim_version="0.2",
-            generation_timestamp=datetime(2026, 7, 3, 12, 0),
+            generation_datetime=datetime(2026, 7, 3, 12, 0),
             random_seed=42,
             country=country.upper(),
             hospital_scale="medium",

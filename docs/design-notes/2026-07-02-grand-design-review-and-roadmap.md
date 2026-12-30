@@ -62,7 +62,7 @@
 
 ### 3.3 ★★ Determinism chain: wall-clock 除去(既 TODO の拡張)
 
-今回の byte-diff 実測で差分フィールドを完全列挙:`discharge_prescription.issue_date` + `physiological_states[].timestamp`(+ metadata の generation_timestamp)。加えてレビューで新規確認:
+今回の byte-diff 実測で差分フィールドを完全列挙:`discharge_prescription.issue_datetime` + `physiological_states[].timestamp`(+ metadata の generation_datetime)。加えてレビューで新規確認:
 - `modules/diagnosis/engine.py:173` — `diff.timestamp = datetime.now()`(inpatient 生成経路で live)
 - `modules/immunization/enricher.py:30` — `date.today()` fallback
 - `types/clinical.py` / `types/encounter.py` / `types/procedure.py` の `default_factory=datetime.now` 群(発火箇所の shadow)

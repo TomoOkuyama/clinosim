@@ -97,7 +97,7 @@ def waiting_hold(
     if key in {drug_key(m.drug_name) for m in current_medications if m.drug_name}:
         return None
     for hold in holds:
-        if hold.ended_on is not None:
+        if hold.hold_end_date is not None:
             continue
         rule = resume_rule(hold)
         if rule is None or rule.when != RESUME_WHEN_RENAL_RECOVERED:
@@ -146,7 +146,7 @@ def log_pair_skip(
 
 def end_as_replaced(hold: Any, verdict: Any, patient: Any, encounter_id: str, at: datetime) -> None:
     """End ``hold`` with the outcome ``replaced`` on the day of ``at`` and log why the drug is not restarted."""
-    hold.ended_on = at.date()
+    hold.hold_end_date = at.date()
     hold.outcome = "replaced"
     med = hold.medication
     log_pair_skip(patient, med.drug_name, med.drug_name_ja, verdict, encounter_id, at)

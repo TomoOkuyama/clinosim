@@ -9,17 +9,17 @@ from collections.abc import Sequence
 from pathlib import Path
 
 # Files masked before comparing, and the only fields blanked in them:
-# cif/metadata.json -> "generation_timestamp" (wall-clock time of the run);
+# cif/metadata.json -> "generation_datetime" (wall-clock time of the run);
 # cif/narratives/template/manifest.json -> "generated_at" (wall-clock time the narrative pass finished).
-# fhir_r4/_generator_metadata.json -> "generated_at" and "cif_metadata.generation_timestamp" (wall-clock times;
+# fhir_r4/_generator_metadata.json -> "generated_at" and "cif_metadata.generation_datetime" (wall-clock times;
 # the second is a copy of cif/metadata.json).
 # fhir_r4/manifest.json -> "transactionTime" (wall-clock time of the export).
 # simulator.log is not under cif/ or fhir_r4/, so it is not compared.
 MASKED_FIELDS = {
-    "cif/metadata.json": ("generation_timestamp",),
+    "cif/metadata.json": ("generation_datetime",),
     "cif/narratives/template/manifest.json": ("generated_at",),
     "fhir_r4/manifest.json": ("transactionTime",),
-    "fhir_r4/_generator_metadata.json": ("generated_at", "cif_metadata.generation_timestamp"),
+    "fhir_r4/_generator_metadata.json": ("generated_at", "cif_metadata.generation_datetime"),
 }
 
 

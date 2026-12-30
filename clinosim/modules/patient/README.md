@@ -151,7 +151,7 @@ The stroke-sequela stage tables other packages need (`I69_3_STAGES`, `I69_3_STAG
   `CIFPatientRecord`s (mother + newborn) linked via `Encounter.partOf`
   on the newborn side. The newborn is then registered into the
   population via `population/newborn.py::register_newborn` and is
-  enrolled (`enrolled_from`) from the day after birth-stay discharge,
+  enrolled (`enrollment_start`) from the day after birth-stay discharge,
   after which later encounters activate it through the normal cache. See
   [`docs/reference/oncology-obstetric-service-lines.md`](../../../docs/reference/oncology-obstetric-service-lines.md).
 

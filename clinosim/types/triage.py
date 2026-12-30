@@ -20,6 +20,6 @@ class TriageData:
     level: str = ""  # e.g. "1"..."5"
     level_system: str = ""  # "JTAS" | "ESI"
     arrival_mode: str = ""  # "walk-in" | "ambulance" | "police" | "helicopter" | "private_vehicle"
-    triage_time: datetime | None = None
+    triage_datetime: datetime | None = None
     acuity_score: float | None = None  # 0-100 numeric score
     chief_complaint_summary: str = ""  # Short chief-complaint text captured at triage time.

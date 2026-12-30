@@ -4,7 +4,7 @@ order's administrations stop and draws no random number.
 
 The AKI protocol's first-line crystalloid ("200-500 mL/h IV (if prerenal, fluid-responsive)") ran at
 500 mL/h until discharge, also in an anuric, hyperkalemic patient on dialysis (Issue #4876). The
-order now ends (``administer_until``, the end the MAR honours per dose) at the first of
+order now ends (``administration_end``, the end the MAR honours per dose) at the first of
 
 * ``course_hours`` after its start,
 * the midnight after a day whose urine output was below ``anuria_ml_per_day``,
@@ -56,7 +56,7 @@ def bound_fluid_course(order: Order, spec: Mapping[str, Any]) -> None:
     """Bound a protocol fluid order at placement (Issues #4895, #4896): a maintenance drip is capped
     at ``maintenance_rate_cap_ml_per_hour``; an entry's ``start_after_hours`` delays its start; and a
     bolus, titrated, resuscitation or perioperative order ends ``course_hours`` of its entry (else the
-    regimen's ``regimen_max_hours``) after its start (``administer_until``, honoured per dose by the
+    regimen's ``regimen_max_hours``) after its start (``administration_end``, honoured per dose by the
     MAR). A challenge ends by the record (``end_crystalloid_courses``). Draws nothing."""
     rules = load_crystalloid_course_rules()
     regimen = order.fluid_regimen
@@ -76,9 +76,9 @@ def bound_fluid_course(order: Order, spec: Mapping[str, Any]) -> None:
         return
     delay = float(spec.get("start_after_hours") or 0)
     if delay:
-        order.administer_from = order.ordered_datetime + timedelta(hours=delay)
-    start = order.administer_from or order.ordered_datetime
-    order.administer_until = start + timedelta(hours=float(hours))
+        order.administration_start = order.ordered_datetime + timedelta(hours=delay)
+    start = order.administration_start or order.ordered_datetime
+    order.administration_end = start + timedelta(hours=float(hours))
     count(f"order.fluid_course.bounded.{regimen}")
 
 
@@ -122,7 +122,7 @@ def end_crystalloid_courses(
     for order in orders:
         if not is_crystalloid_challenge(order):
             continue
-        start = order.administer_from or order.ordered_datetime
+        start = order.administration_start or order.ordered_datetime
         ends: list[tuple[datetime, str]] = [(start + timedelta(hours=rules.course_hours), "course_hours")]
         anuric = [
             r.date
@@ -139,9 +139,9 @@ def end_crystalloid_courses(
             ends.append((started[0], "dialysis"))
         end, reason = min(ends)
         end = max(end, start)
-        if order.administer_until is not None and order.administer_until <= end:
+        if order.administration_end is not None and order.administration_end <= end:
             continue
-        order.administer_until = end
+        order.administration_end = end
         count(f"order.crystalloid_course.ended.{reason}")
         changed.append(order)
     return changed

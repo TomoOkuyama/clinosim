@@ -94,7 +94,7 @@ def test_the_restart_follows_the_usual_creatinine() -> None:
 
 def _hold() -> HeldMedication:
     return HeldMedication(
-        medication=METFORMIN, held_on=DISCHARGE.date(), encounter_id=STAY, reason="acute_kidney_injury"
+        medication=METFORMIN, hold_date=DISCHARGE.date(), encounter_id=STAY, reason="acute_kidney_injury"
     )
 
 

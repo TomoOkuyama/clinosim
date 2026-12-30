@@ -96,7 +96,7 @@ The simulation advances month by month in one forward loop
    (Issue #3759).
 5. **Birth** — a delivery registers the newborn (`newborn.register_newborn`);
    the newborn enrolls the day after the birth-stay discharge
-   (`PersonRecord.enrolled_from`), gets a rest-of-year calendar, and from
+   (`PersonRecord.enrollment_start`), gets a rest-of-year calendar, and from
    then on ages, accrues conditions, visits and can die like everyone else.
 
 Migration (move-in / move-out) is not modelled.
@@ -434,7 +434,7 @@ directly with derived RNGs.
 | Simulator boot | [`clinosim/simulator/engine.py`](../../simulator/engine.py) | Calls `generate_population` once; after the loop, `sync_profile_death_dates` + `death_counts_by_place`. |
 | Forward loop | [`clinosim/simulator/phases/_forward_loop.py`](../../simulator/phases/_forward_loop.py), [`_healthcare_calendar.py`](../../simulator/phases/_healthcare_calendar.py) | `advance_population` + calendar at each year boundary, `generate_monthly_events` each month. |
 | Inpatient death | [`clinosim/simulator/_dispatch.py`](../../simulator/_dispatch.py), [`phases/_readmission.py`](../../simulator/phases/_readmission.py) | `record_hospital_death` for stays that end in death. |
-| Perinatal | [`clinosim/simulator/perinatal.py`](../../simulator/perinatal.py) | `register_newborn` at delivery; sets `enrolled_from` to the day after the birth-stay discharge. |
+| Perinatal | [`clinosim/simulator/perinatal.py`](../../simulator/perinatal.py) | `register_newborn` at delivery; sets `enrollment_start` to the day after the birth-stay discharge. |
 | Inpatient / discharge encounters | [`clinosim/simulator/{inpatient,discharge_gate,unknown_condition}.py`](../../simulator/) | Read `PersonRecord` + `HospitalizationSummary` fields (chronic conditions, prior hospitalizations, care-seeking threshold, lifestyle). |
 | Enumeration / CLI single-encounter driver | [`clinosim/simulator/enumerate.py`](../../simulator/enumerate.py), [`cli_test_encounter.py`](../../simulator/cli_test_encounter.py) | Build `PersonRecord`s directly for forced / smoke cases (no `PopulationRegistry`). |
 | Body measurements / weight-based dosing | [`clinosim/modules/output/fhir_r4/labs/anthropometrics.py`](../output/fhir_r4/labs/anthropometrics.py), [`clinosim/simulator/emergency.py`](../../simulator/emergency.py) | `encounter_anthropometrics` for the body-measurement Observations; `encounter_weight_kg` for a child's ED dose. |

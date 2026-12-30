@@ -70,15 +70,15 @@ def test_the_aki_crystalloid_is_placed_as_a_challenge(country: str) -> None:
 def test_the_course_ends_after_its_hours_when_nothing_else_ends_it() -> None:
     order = _challenge()
     assert _end(order) == [order]
-    assert order.administer_until == _START + timedelta(hours=load_crystalloid_course_rules().course_hours)
+    assert order.administration_end == _START + timedelta(hours=load_crystalloid_course_rules().course_hours)
 
 
 def test_a_second_pass_changes_nothing() -> None:
     order = _challenge()
     _end(order)
-    until = order.administer_until
+    until = order.administration_end
     assert _end(order) == []
-    assert order.administer_until == until
+    assert order.administration_end == until
 
 
 def test_an_anuric_day_ends_the_course_at_the_next_midnight() -> None:
@@ -86,34 +86,34 @@ def test_an_anuric_day_ends_the_course_at_the_next_midnight() -> None:
     anuric = load_crystalloid_course_rules().anuria_ml_per_day - 1
     _end(order, day_start=datetime(2025, 10, 11), io_records=[_io(date(2025, 10, 10), anuric)])
     # The midnight is earlier than the course length from 05:27.
-    assert order.administer_until <= datetime(2025, 10, 11)
+    assert order.administration_end <= datetime(2025, 10, 11)
 
 
 def test_a_day_with_urine_does_not_end_the_course() -> None:
     order = _challenge()
     enough = load_crystalloid_course_rules().anuria_ml_per_day
     _end(order, day_start=datetime(2025, 10, 11), io_records=[_io(date(2025, 10, 10), enough)])
-    assert order.administer_until == _START + timedelta(hours=load_crystalloid_course_rules().course_hours)
+    assert order.administration_end == _START + timedelta(hours=load_crystalloid_course_rules().course_hours)
 
 
 def test_a_potassium_at_the_treatment_threshold_ends_the_course_at_its_result() -> None:
     order = _challenge()
     at = _START + timedelta(hours=1)
     _end(order, potassium=[(_START + timedelta(minutes=10), 5.9), (at, 6.0)])
-    assert order.administer_until == at
+    assert order.administration_end == at
 
 
 def test_a_potassium_below_the_threshold_does_not_end_the_course() -> None:
     order = _challenge()
     _end(order, potassium=[(_START + timedelta(hours=1), 5.9)])
-    assert order.administer_until == _START + timedelta(hours=load_crystalloid_course_rules().course_hours)
+    assert order.administration_end == _START + timedelta(hours=load_crystalloid_course_rules().course_hours)
 
 
 def test_the_start_of_dialysis_ends_the_course_at_the_session() -> None:
     order = _challenge()
     session = _START + timedelta(hours=2)
     _end(order, dialysis_starts=[session + timedelta(days=2), session])
-    assert order.administer_until == session
+    assert order.administration_end == session
 
 
 def test_a_course_ends_at_the_earliest_of_the_ends() -> None:
@@ -123,19 +123,19 @@ def test_a_course_ends_at_the_earliest_of_the_ends() -> None:
         potassium=[(_START + timedelta(hours=3), 6.5)],
         dialysis_starts=[_START + timedelta(hours=2)],
     )
-    assert order.administer_until == _START + timedelta(hours=2)
+    assert order.administration_end == _START + timedelta(hours=2)
 
 
 def test_a_course_never_ends_before_it_starts() -> None:
     order = _challenge()
     _end(order, dialysis_starts=[_START - timedelta(hours=5)])
-    assert order.administer_until is None or order.administer_until >= _START
+    assert order.administration_end is None or order.administration_end >= _START
 
 
 def test_only_challenge_orders_are_read() -> None:
     maintenance = _challenge("maintenance")
     assert _end(maintenance, dialysis_starts=[_START + timedelta(hours=1)]) == []
-    assert maintenance.administer_until is None
+    assert maintenance.administration_end is None
     stopped = _challenge()
     stopped.status = OrderStatus.STOPPED
     assert _end(stopped) == []
@@ -188,7 +188,7 @@ def test_the_daily_loop_step_and_the_mar_give_no_fluid_after_the_first_end() -> 
     run = dl._Run(state=PhysiologicalState(), differential=None, orders=[order], dvt_prophylaxis_planned=False)
     run.escalation_procedures.append(session)
     dl._end_crystalloid_challenge(stay, run, 0)
-    assert order.administer_until is not None and order.administer_until < datetime(2025, 10, 11)
+    assert order.administration_end is not None and order.administration_end < datetime(2025, 10, 11)
     patient = PatientProfile(patient_id="P1")
     for day in range(6):
         given = generate_mar(
@@ -200,7 +200,7 @@ def test_the_daily_loop_step_and_the_mar_give_no_fluid_after_the_first_end() -> 
             roster=_Roster(),
             rng=determinism.default_rng(1),
         )
-        assert all(m.scheduled_datetime < order.administer_until for m in given), day
+        assert all(m.scheduled_datetime < order.administration_end for m in given), day
         if day >= 1:
             assert given == []
 

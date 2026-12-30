@@ -85,7 +85,7 @@ calendar (月次 acute-disease event、慢性フォロー visit、screening、
    院内・院外を問わず記録に含めない。入院は継続中のままで、患者の死亡日・
    死亡フラグ・死亡関連文書も出さない (Issue #3759)。
 5. **出生** — 出産で新生児を登録し (`newborn.register_newborn`)、出生入院の
-   退院翌日に集団へ加える (`PersonRecord.enrolled_from`)。その年の残りの
+   退院翌日に集団へ加える (`PersonRecord.enrollment_start`)。その年の残りの
    受診予定を作り、以後は他の人と同じく加齢・疾患・受診・死亡の対象になる。
 
 転入・転出は扱わない。
@@ -399,7 +399,7 @@ CLI master RNG で `generate_population` を呼び、前進ループが
 | Simulator boot | [`clinosim/simulator/engine.py`](../../simulator/engine.py) | `generate_population` を 1 回。ループ後に `sync_profile_death_dates` + `death_counts_by_place`。 |
 | 前進ループ | [`clinosim/simulator/phases/_forward_loop.py`](../../simulator/phases/_forward_loop.py)、[`_healthcare_calendar.py`](../../simulator/phases/_healthcare_calendar.py) | 年境界ごとに `advance_population` + calendar、毎月 `generate_monthly_events`。 |
 | 院内死亡 | [`clinosim/simulator/_dispatch.py`](../../simulator/_dispatch.py)、[`phases/_readmission.py`](../../simulator/phases/_readmission.py) | 死亡で終わる入院に `record_hospital_death`。 |
-| 周産期 | [`clinosim/simulator/perinatal.py`](../../simulator/perinatal.py) | 分娩時に `register_newborn`、`enrolled_from` を出生入院の退院翌日に設定。 |
+| 周産期 | [`clinosim/simulator/perinatal.py`](../../simulator/perinatal.py) | 分娩時に `register_newborn`、`enrollment_start` を出生入院の退院翌日に設定。 |
 | Inpatient / discharge encounter | [`clinosim/simulator/{inpatient,discharge_gate,unknown_condition}.py`](../../simulator/) | `PersonRecord` + `HospitalizationSummary` の field (慢性疾患、既往入院、care-seeking threshold、lifestyle) を read。 |
 | Enumeration / CLI single-encounter driver | [`clinosim/simulator/enumerate.py`](../../simulator/enumerate.py)、[`cli_test_encounter.py`](../../simulator/cli_test_encounter.py) | forced / smoke case 用に `PersonRecord` を直接構築 (`PopulationRegistry` は使わない)。 |
 | 体格計測 / 体重換算投与量 | [`clinosim/modules/output/fhir_r4/labs/anthropometrics.py`](../output/fhir_r4/labs/anthropometrics.py)、[`clinosim/simulator/emergency.py`](../../simulator/emergency.py) | 体格 Observation は `encounter_anthropometrics`、小児 ED 投与量は `encounter_weight_kg` を使う。 |

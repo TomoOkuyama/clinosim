@@ -26,7 +26,7 @@
 # `held_classes` (catalog classes, codes/data/drugs.yaml, matched with their
 # dotted ancestors) is recorded as held, with `reason`, while an order of a
 # drug in `trigger_classes` runs as a continuous infusion — from its order
-# time (or `administer_from`) until its end time. An oral vasopressor
+# time (or `administration_start`) until its end time. An oral vasopressor
 # (midodrine) and a one-time dose (epinephrine IM) are not infusions and hold
 # nothing. `reason` is a key of locale/shared/medication_hold_reasons.yaml,
 # which gives its English and Japanese display.

@@ -72,8 +72,8 @@ def test_rivaroxaban_is_two_orders_the_later_starting_at_day_21() -> None:
     assert (first.dose_quantity, first.frequency) == (15.0, "BID")
     assert (later.dose_quantity, later.frequency) == (20.0, "DAILY")
     start = datetime(2026, 3, 2)
-    assert first.administer_until == start + timedelta(days=21) == later.administer_from
-    assert later.administer_until is None
+    assert first.administration_end == start + timedelta(days=21) == later.administration_start
+    assert later.administration_end is None
     assert later.prior_order_id == first.order_id
 
 
@@ -82,16 +82,16 @@ def test_amiodarone_is_a_bolus_then_two_infusion_rates() -> None:
     assert (bolus.dose_quantity, bolus.dose_unit, bolus.single_dose) == (150.0, "mg", True)
     assert (high.dose_quantity, high.dose_unit, high.frequency) == (1.0, "mg/min", "CONTINUOUS")
     assert (low.dose_quantity, low.dose_unit, low.frequency) == (0.5, "mg/min", "CONTINUOUS")
-    assert high.administer_from == _AT + timedelta(minutes=10)
-    assert high.administer_until == low.administer_from == high.administer_from + timedelta(hours=6)
-    assert low.administer_until is None
+    assert high.administration_start == _AT + timedelta(minutes=10)
+    assert high.administration_end == low.administration_start == high.administration_start + timedelta(hours=6)
+    assert low.administration_end is None
 
 
 def test_azithromycin_is_500_mg_on_day_one_then_250_mg_for_four_days() -> None:
     first, later = _orders("azithromycin", "500mg PO day1, then 250mg PO days 2-5")
     assert (first.dose_quantity, later.dose_quantity) == (500.0, 250.0)
-    assert later.administer_from == datetime(2026, 3, 3) == first.administer_until
-    assert later.administer_until == datetime(2026, 3, 7)
+    assert later.administration_start == datetime(2026, 3, 3) == first.administration_end
+    assert later.administration_end == datetime(2026, 3, 7)
 
 
 def test_a_regimen_is_stated_as_of_the_day_of_a_later_prescription() -> None:

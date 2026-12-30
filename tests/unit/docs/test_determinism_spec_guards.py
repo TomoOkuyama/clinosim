@@ -32,7 +32,7 @@ _CLOCK_ALLOWED = {
     "simulator/cli_simulate.py",
     "simulator/cli_test_encounter.py",
     "simulator/enumerate.py",
-    "types/output.py",  # CIFMetadata.generation_timestamp
+    "types/output.py",  # CIFMetadata.generation_datetime
 }
 
 

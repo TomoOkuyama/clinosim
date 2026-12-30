@@ -66,7 +66,11 @@ def hospital_day_start(admission_datetime: datetime, day: int) -> datetime:
 def _started_at(order: Order, mars: Iterable[MedicationAdministration]) -> datetime:
     """When the infusion began: its order time, or its first given dose when
     that was charted earlier."""
-    start = max(order.ordered_datetime, order.administer_from) if order.administer_from else order.ordered_datetime
+    start = (
+        max(order.ordered_datetime, order.administration_start)
+        if order.administration_start
+        else order.ordered_datetime
+    )
     for mar in mars:
         if mar.order_id == order.order_id and mar.status == "given":
             given = mar.actual_datetime or mar.scheduled_datetime
@@ -145,7 +149,7 @@ def has_vasoactive_infusion_during(orders: Iterable[Order], start: datetime, end
     for o in orders:
         if not is_vasoactive_infusion(o) or o.status not in (OrderStatus.PLACED, OrderStatus.STOPPED):
             continue
-        began = max(o.ordered_datetime, o.administer_from) if o.administer_from else o.ordered_datetime
+        began = max(o.ordered_datetime, o.administration_start) if o.administration_start else o.ordered_datetime
         if began >= end:
             continue
         if o.status == OrderStatus.PLACED or (o.end_datetime is not None and o.end_datetime > start):

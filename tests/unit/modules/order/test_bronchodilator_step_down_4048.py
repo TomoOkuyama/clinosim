@@ -55,12 +55,12 @@ def test_albuterol_is_ordered_in_three_steps(country: str) -> None:
     assert [o.frequency_per_day for o in steps] == [6, 4, 6]
     assert [is_triggered_prn(o) for o in steps] == [False, False, True]
     # each step starts when the one before ends, and replaces it
-    assert steps[0].administer_until == steps[1].administer_from
-    assert steps[1].administer_until == steps[2].administer_from
+    assert steps[0].administration_end == steps[1].administration_start
+    assert steps[1].administration_end == steps[2].administration_start
     assert steps[1].prior_order_id == steps[0].order_id and steps[2].prior_order_id == steps[1].order_id
-    assert steps[2].administer_until is None
+    assert steps[2].administration_end is None
     # a step is dated its start: one step of the drug runs at a time (invariant medication.ingredient_running_twice)
-    assert [o.ordered_datetime for o in steps[1:]] == [o.administer_from for o in steps[1:]]
+    assert [o.ordered_datetime for o in steps[1:]] == [o.administration_start for o in steps[1:]]
 
 
 def test_steps_end_on_the_course_clock() -> None:
@@ -78,7 +78,7 @@ def test_steps_end_on_the_course_clock() -> None:
 def test_slower_course_steps_down_later() -> None:
     severe = sorted(_albuterol("us", "severe"), key=lambda o: o.order_id)
     mild = sorted(_albuterol("us", "mild"), key=lambda o: o.order_id)
-    assert severe[0].administer_until > mild[0].administer_until  # scale 2.25 against 2.67
+    assert severe[0].administration_end > mild[0].administration_end  # scale 2.25 against 2.67
 
 
 def _mar_per_day(orders: list[Order], days: int, patient) -> dict[int, int]:
@@ -112,8 +112,8 @@ def test_a_stepped_order_does_not_run_on_the_discharge_day() -> None:
     discharge_day_start = datetime(2026, 3, 3)  # the second step still runs there
     assert end_scheduled_steps(orders, discharge_day_start) == 2
     scheduled = [o for o in orders if not is_triggered_prn(o)]
-    assert all(o.administer_until <= discharge_day_start for o in scheduled)
-    assert [o for o in orders if is_triggered_prn(o)][0].administer_until is None  # the as-needed step stays
+    assert all(o.administration_end <= discharge_day_start for o in scheduled)
+    assert [o for o in orders if is_triggered_prn(o)][0].administration_end is None  # the as-needed step stays
 
 
 def test_prn_bronchodilator_is_charted_on_its_trigger() -> None:

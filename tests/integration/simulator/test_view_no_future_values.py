@@ -29,8 +29,8 @@ PLANNED_DATE_KEYS: dict[str, str] = {
         "the slot a dose was scheduled for; the dose is dated and kept by when it was given (actual_datetime), "
         "which may be a little before a slot after midnight"
     ),
-    "administer_from": "the planned start of a medication order that was placed before the end date",
-    "administer_until": "the planned stop of a medication order that was placed before the end date",
+    "administration_start": "the planned start of a medication order that was placed before the end date",
+    "administration_end": "the planned stop of a medication order that was placed before the end date",
 }
 
 # Keys of a profile state period (pregnancy) that name a planned date. The view drops a period that starts after the

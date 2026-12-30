@@ -29,7 +29,7 @@ output/cif/
 
 #### CIF metadata
 
-`cif/metadata.json` holds `clinosim_version`, `cif_schema_version`, `generation_timestamp`, `random_seed`, `country`, `hospital_scale`, `simulation_period_start`, `simulation_period_end`, `snapshot_date`, `total_patients`, `total_records`, `llm_mode` and the pointers `cohort_summary` and `used_codes_catalog` (the dataclass is `CIFMetadata` in `clinosim/types/output.py`).
+`cif/metadata.json` holds `clinosim_version`, `cif_schema_version`, `generation_datetime`, `random_seed`, `country`, `hospital_scale`, `simulation_period_start`, `simulation_period_end`, `snapshot_date`, `total_patients`, `total_records`, `llm_mode` and the pointers `cohort_summary` and `used_codes_catalog` (the dataclass is `CIFMetadata` in `clinosim/types/output.py`).
 
 `cif_schema_version` is an integer (`1` in the current tree) that says which shape of record the CIF files hold. It is independent of `clinosim_version`, and it changes only when a reader written for the previous shape would misread a file (a field removed, renamed or changed in meaning); adding an optional field does not change it. A dataset written before the key existed has no `cif_schema_version`: read an absent key as unknown (the v0.7.5 dataset tarballs have none). The rule and the guard test are in `clinosim/modules/output/SPEC.md`, "CIF schema version".
 
@@ -260,7 +260,7 @@ described in
     `Encounter.partOf → Encounter/<mother-delivery-encounter>`, with
     discharge dx `Z38.0` (US: `Z38.00` vaginal / `Z38.01` cesarean, by the mother's
     delivery mode; JP WHO ICD-10 has no split). The newborn joins the simulated population
-    the day after the birth stay ends (`PersonRecord.enrolled_from`)
+    the day after the birth stay ends (`PersonRecord.enrollment_start`)
     and is simulated like every other person from then on.
   - Past-birth `Condition` — one Z37 `problem-list-item` per
     delivered pregnancy period, `onsetDateTime = delivery_date`
@@ -498,7 +498,7 @@ The columns of each table, in file order. `record_id` (see above) is in every ta
 | `session_id` | Session identifier. |
 | `therapy_type` | `PT` (physical), `OT` (occupational) or `ST` (speech) therapy. |
 | `therapist_id` | Identifier of the therapist. |
-| `session_date` | Date of the session. |
+| `session_datetime` | Date of the session. |
 | `duration_minutes` | Duration (minutes). |
 | `day_post_op` | Days since the operation; empty without one. |
 | `activities` | What was done, joined with a vertical bar. |

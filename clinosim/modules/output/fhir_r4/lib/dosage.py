@@ -578,7 +578,7 @@ def augment_iv_dosage_with_rate(
 
 def apply_timed_infusion(dosage: dict[str, Any], order: dict | None) -> None:
     """State the run of a one-time infusion its order times (Issue #4348): a
-    single-dose order with ``administer_from`` and ``administer_until`` (FOLFOX's
+    single-dose order with ``administration_start`` and ``administration_end`` (FOLFOX's
     22-hour fluorouracil) runs for that time, so ``timing.repeat.duration`` is
     that length in hours, replacing the catalog's default infusion time. The
     MedicationAdministration turns it into its ``effectivePeriod``. No-op for
@@ -586,7 +586,10 @@ def apply_timed_infusion(dosage: dict[str, Any], order: dict | None) -> None:
     order = order or {}
     if not order.get("single_dose"):
         return
-    start, until = parse_iso_datetime(order.get("administer_from")), parse_iso_datetime(order.get("administer_until"))
+    start, until = (
+        parse_iso_datetime(order.get("administration_start")),
+        parse_iso_datetime(order.get("administration_end")),
+    )
     if start is None or until is None or until <= start:
         return
     hours = (until - start).total_seconds() / 3600

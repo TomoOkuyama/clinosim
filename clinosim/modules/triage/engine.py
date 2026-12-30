@@ -485,16 +485,16 @@ def triage_enricher(ctx: Any) -> None:
             sub_seed = derive_sub_seed(ctx.master_seed, ENRICHER_SEED_OFFSETS["triage"], enc_id)
             rng = determinism.default_rng(sub_seed)
             admission_dt = _o(enc, "admission_datetime", None)
-            triage_time = admission_dt if isinstance(admission_dt, datetime) else None
+            triage_datetime = admission_dt if isinstance(admission_dt, datetime) else None
             roster = _o(ctx, "roster", None)
             if admitted and roster is not None:
                 from clinosim.modules.staff.engine import assign_ed_physician
 
                 # Issue #3874: an ED physician attends the ED phase (RNG-free pick).
                 enc.ed_physician_id = assign_ed_physician(roster, enc_id)
-            if admitted and triage_time is not None:
-                triage_time = ed_arrival(triage_time)
-                _record_ed_arrival_vitals(ctx, record, enc, triage_time, rng)
+            if admitted and triage_datetime is not None:
+                triage_datetime = ed_arrival(triage_datetime)
+                _record_ed_arrival_vitals(ctx, record, enc, triage_datetime, rng)
             drawn = sample_triage_level(severity, level_system, rng, condition_triage_bounds(record))
             level = str(triage_level(record, enc, int(drawn)))
             arrival_mode = sample_arrival_mode(severity, rng)
@@ -502,7 +502,7 @@ def triage_enricher(ctx: Any) -> None:
                 level=level,
                 level_system=level_system,
                 arrival_mode=arrival_mode,
-                triage_time=triage_time,
+                triage_datetime=triage_datetime,
                 acuity_score=None,  # acuity_score is not populated by this module
                 chief_complaint_summary=_o(enc, "chief_complaint", "") or "",
             )

@@ -25,7 +25,7 @@ def _hold(**extra) -> dict:
         "drug_ja": "",
         "reason": "acute kidney injury",
         "reason_ja": "急性腎障害",
-        "held_on": "2026-02-20",
+        "hold_date": "2026-02-20",
         **extra,
     }
 
@@ -39,13 +39,13 @@ def _plan(country: str, hold: dict, *, resumed: bool = True) -> str:
 
 
 def test_en_line_cites_the_admission_span() -> None:
-    p = _plan("US", _hold(admitted_on="2026-02-10", discharged_on="2026-02-20"))
+    p = _plan("US", _hold(admission_date="2026-02-10", discharged_on="2026-02-20"))
     expected = "Candesartan: held during the admission 2026-02-10 to 2026-02-20 (acute kidney injury), "
     assert expected + "resumed on today's prescription." in p
 
 
 def test_ja_line_cites_the_span_once_and_has_one_hold_word() -> None:
-    p = _plan("JP", _hold(admitted_on="2026-02-10", discharged_on="2026-02-20"), resumed=False)
+    p = _plan("JP", _hold(admission_date="2026-02-10", discharged_on="2026-02-20"), resumed=False)
     line = next(x for x in p.split("\n") if "2026-02-10" in x)
     assert "2026-02-10" in line and "2026-02-20" in line and line.count("保留") == 2  # held clause + "continued"
     assert "のため保留" not in line
@@ -57,7 +57,7 @@ def test_missing_encounter_falls_back_to_the_single_date() -> None:
 
 
 def test_same_day_admission_uses_the_single_date() -> None:
-    p = _plan("US", _hold(admitted_on="2026-02-20", discharged_on="2026-02-20"))
+    p = _plan("US", _hold(admission_date="2026-02-20", discharged_on="2026-02-20"))
     assert "held on 2026-02-20" in p
 
 
@@ -82,9 +82,13 @@ def test_build_prior_safety_holds_adds_the_span_of_the_holding_encounter() -> No
         {"encounter_id": "E2", "admission_datetime": "2026-03-02T10:00:00"},
     ]
     (hold,) = build_prior_safety_holds(patient, {"encounter_id": "E2"}, encounters)
-    assert (hold["admitted_on"], hold["discharged_on"], hold["held_on"]) == ("2026-02-10", "2026-02-20", "2026-02-20")
+    assert (hold["admission_date"], hold["discharged_on"], hold["hold_date"]) == (
+        "2026-02-10",
+        "2026-02-20",
+        "2026-02-20",
+    )
     (bare,) = build_prior_safety_holds(patient, {"encounter_id": "E2"}, [])
-    assert bare["admitted_on"] == bare["discharged_on"] == ""
+    assert bare["admission_date"] == bare["discharged_on"] == ""
 
 
 def test_no_japanese_hold_reason_contains_the_hold_word() -> None:

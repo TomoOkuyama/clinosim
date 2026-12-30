@@ -136,7 +136,7 @@ class Encounter:
     # (symptom onset when witnessed): the arrival at the hospital minus an
     # onset-to-arrival interval (simulator/stroke_onset.py). ``None`` for every
     # encounter that is not an acute stroke admission.
-    last_known_well: datetime | None = None
+    last_known_well_datetime: datetime | None = None
 
 
 class OrderType(StrEnum):
@@ -225,7 +225,7 @@ class PrescriptionRecord:
     prescription_id: str = ""
     patient_id: str = ""
     prescriber_id: str = ""
-    issue_date: datetime = field(default_factory=lambda: _UNSET_DATETIME)
+    issue_datetime: datetime = field(default_factory=lambda: _UNSET_DATETIME)
     items: list[dict] = field(default_factory=list)
     # Each item: {drug_name, drug_id, dose, frequency, route, duration_days, generic_name,
     # course?}; drug_id (catalog id) is filled from drug_name when missing (Issue #2297);
@@ -292,12 +292,12 @@ class Order:
     # Issue #3002: first day a scheduled order is given — the maintenance
     # order written with a loading dose starts the day after the load.
     # ``None``: from the day it is ordered.
-    administer_from: datetime | None = None
+    administration_start: datetime | None = None
     # Issue #4088: the time a lead-in order stops (the heparin infusion before
     # the switch to the oral anticoagulant); no dose at or after it. ``None``:
     # the order runs to its stated course in days, its stop or discharge.
-    administer_until: datetime | None = None
-    # Issue #4088: the first dose is charted at ``administer_from`` itself (the
+    administration_end: datetime | None = None
+    # Issue #4088: the first dose is charted at ``administration_start`` itself (the
     # switch from a lead-in), the following doses one dosing interval apart at
     # its clock time (Issue #4440, ``mar_schedule.anchored_dose_times``).
     first_dose_at_start: bool = False

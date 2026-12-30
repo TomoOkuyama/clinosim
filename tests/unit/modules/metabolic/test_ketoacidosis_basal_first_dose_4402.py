@@ -60,7 +60,7 @@ def _mar(order, day: int) -> list:  # type: ignore[no-untyped-def]
 @pytest.mark.parametrize("country_key", ["us", "japan"])
 def test_basal_order_is_first_given_at_its_order_time(country_key: str) -> None:
     order = _basal(country_key)
-    assert order.administer_from == DAY_START
+    assert order.administration_start == DAY_START
     assert order.first_dose_at_start is True
 
 

@@ -44,7 +44,7 @@ ServiceRequest への `basedOn` を持つことを要求する
   `enrich_medication_order` + `parse_dose_string` (「X loading, then Y」
   の用量文字列は維持量 Y として解析する。`place_admission_orders` では
   1 回限りの負荷投与オーダー X と、それを `prior_order_id` で置き換え
-  `administer_from` で翌日から投与する維持オーダー Y に分ける、#3002、
+  `administration_start` で翌日から投与する維持オーダー Y に分ける、#3002、
   `split_loading_dose`)、
   「X bolus, then Y」(Y が速度を明示するもの。「60U/kg bolus (max 4000U),
   then 12U/kg/h IV (max 1000U/h)」) は、1 回限りの bolus オーダーと、

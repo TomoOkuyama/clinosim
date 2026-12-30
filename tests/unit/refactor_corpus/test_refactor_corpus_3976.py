@@ -108,7 +108,7 @@ def test_compare_ignores_wall_clock_keys_and_logs_but_not_content(tmp_path):
     for root, stamp, value in ((a, "2026-01-01T00:00:00", 1), (b, "2026-02-02T00:00:00", 1)):
         (root / "cif").mkdir(parents=True)
         (root / "cif" / "metadata.json").write_text(
-            json.dumps({"generation_timestamp": stamp, "random_seed": 42}), encoding="utf-8"
+            json.dumps({"generation_datetime": stamp, "random_seed": 42}), encoding="utf-8"
         )
         (root / "simulator.log").write_text(stamp, encoding="utf-8")
         (root / "x.ndjson").write_text(str(value), encoding="utf-8")

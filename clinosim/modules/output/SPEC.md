@@ -67,12 +67,18 @@ There is no output-side code mapper. The adapters look codes up through `clinosi
 
 #### CIF schema version
 
-`cif/metadata.json` carries `cif_schema_version`, an integer (currently `1`; constant `clinosim.types.output.CIF_SCHEMA_VERSION`, the default of `CIFMetadata.cif_schema_version`). It says which shape of record the CIF files hold, so that a reader can tell a dataset it understands from one it does not.
+`cif/metadata.json` carries `cif_schema_version`, an integer (currently `2`; constant `clinosim.types.output.CIF_SCHEMA_VERSION`, the default of `CIFMetadata.cif_schema_version`). It says which shape of record the CIF files hold, so that a reader can tell a dataset it understands from one it does not.
 
 - It is independent of `clinosim_version` and of the narrative `manifest.json`: a release does not change it unless the shape changes, and the shape can change between two releases.
 - Bump it (by one) in the pull request that makes a reader written for the previous version misread a file: a field removed, a field renamed, or a field whose meaning changes. Do not bump it for an additive optional field that readers ignore. A change of the key set is still CIF drift (MINOR-class, see the `CHANGELOG.md` versioning policy); the version number is the machine-readable part of that statement.
 - A dataset without the key (written before it existed) is read as before: every reader of `cif/metadata.json` uses `dict.get` and treats an absent file or key as unknown.
 - The top-level field sets of `CIFMetadata` and `CIFPatientRecord` are recorded per version in `tests/unit/output/cif_shape_table_4596.yaml`; the guard `test_cif_schema_shape_4596.py` fails a pull request that adds, removes or renames a field until it updates the table (and bumps the version when the rule above requires it).
+
+
+Version history:
+
+- `1`: the first recorded shape.
+- `2`: time fields follow the naming specification (a date ends in `_date`, a date and time in `_datetime`, the bounds of a period in `_start` / `_end`). `CIFMetadata.generation_timestamp` → `generation_datetime`; `Encounter.last_known_well` → `last_known_well_datetime`; `PrescriptionRecord.issue_date` → `issue_datetime`; `RehabSession.session_date` → `session_datetime`; `TriageData.triage_time` → `triage_datetime`; `Order.administer_from` / `administer_until` → `administration_start` / `administration_end`; `InsuranceEnrollment.valid_from` / `valid_to` → `validity_start` / `validity_end`; `IdentityTimeline.card_acquired_on` / `insurance_linked_on` → `card_acquisition_date` / `insurance_link_date`; `HeldMedication.held_on` / `ended_on` / `admitted_on` → `hold_date` / `hold_end_date` / `admission_date`; `DischargeState.discharge_on` → `discharge_date`; `OutpatientVisitLedger.lipid_panel_on` / `statin_changed_on` / `lipid_add_on_on` → `lipid_panel_date` / `statin_change_date` / `lipid_add_on_date`; `PersonRecord.enrolled_from` → `enrollment_start`. The CSV column `session_date` of the rehabilitation sessions is `session_datetime`.
 
 ## Design Notes
 - The CIF is the product of the simulation; the format files are the product of conversion. The separation is fundamental: adapters never import simulation modules.

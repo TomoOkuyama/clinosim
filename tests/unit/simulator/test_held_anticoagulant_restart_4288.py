@@ -36,7 +36,7 @@ STATIN = HomeMedication(drug_name="Atorvastatin", dose="40mg", route="PO", frequ
 
 def _hold(med: HomeMedication = APIXABAN) -> HeldMedication:
     return HeldMedication(
-        medication=med, held_on=DISCHARGE, admitted_on=ADMIT, encounter_id="ENC-ICH", reason="hemorrhagic_stroke"
+        medication=med, hold_date=DISCHARGE, admission_date=ADMIT, encounter_id="ENC-ICH", reason="hemorrhagic_stroke"
     )
 
 
@@ -72,7 +72,7 @@ def test_a_visit_before_the_day_keeps_the_hold(patient_factory) -> None:
     record = _visit(patient, date(2025, 9, 21))  # day 48 after the hemorrhage
     assert "Apixaban" not in _rx(record)
     (hold,) = patient.held_medications
-    assert (hold.ended_on, hold.outcome) == (None, "")
+    assert (hold.hold_end_date, hold.outcome) == (None, "")
     assert [m.drug_name for m in patient.current_medications] == ["Atorvastatin"]
 
 
@@ -82,21 +82,21 @@ def test_the_first_visit_on_the_day_restarts_the_home_regimen(patient_factory) -
     item = _rx(record)["Apixaban"]
     assert (item["dose"], item["route"], item["frequency"]) == ("2.5mg", "PO", "bid")
     (hold,) = patient.held_medications
-    assert (hold.ended_on, hold.outcome) == (date(2025, 9, 22), "resumed")
+    assert (hold.hold_end_date, hold.outcome) == (date(2025, 9, 22), "resumed")
     assert [m.drug_name for m in patient.current_medications] == ["Atorvastatin", "Apixaban"]
     # The next visit renews it as a current medication; the hold stays ended.
     later = _visit(patient, date(2025, 11, 21))
     assert "Apixaban" in _rx(later)
-    assert hold.ended_on == date(2025, 9, 22)
+    assert hold.hold_end_date == date(2025, 9, 22)
 
 
 def test_no_restart_without_atrial_fibrillation_or_for_an_antiplatelet(patient_factory) -> None:
     no_af = _with_held(patient_factory, chronic=("I10",))
     assert "Apixaban" not in _rx(_visit(no_af, date(2025, 12, 1), code="I10"))
-    assert no_af.held_medications[0].ended_on is None
+    assert no_af.held_medications[0].hold_end_date is None
     antiplatelet = _with_held(patient_factory, held=(_hold(ASPIRIN),))
     assert "Aspirin" not in _rx(_visit(antiplatelet, date(2025, 12, 1)))
-    assert antiplatelet.held_medications[0].ended_on is None
+    assert antiplatelet.held_medications[0].hold_end_date is None
 
 
 def test_a_visit_that_renews_no_prescription_restarts_nothing(patient_factory) -> None:
@@ -117,7 +117,7 @@ def test_a_visit_that_renews_no_prescription_restarts_nothing(patient_factory) -
         )
         is None
     )
-    assert patient.held_medications[0].ended_on is None
+    assert patient.held_medications[0].hold_end_date is None
 
 
 def test_the_restart_draws_nothing(patient_factory) -> None:
@@ -175,19 +175,19 @@ def test_the_yearly_profile_does_not_derive_a_drug_with_an_open_hold() -> None:
     profile = _activate_cached_person(person, as_of_year=2026, patient_cache={}, master_seed=42, demo=demo)
     assert drug.drug_name not in [m.drug_name for m in profile.current_medications]
     assert profile.held_medications == person.held_medications
-    assert person.held_medications[0].ended_on is None
+    assert person.held_medications[0].hold_end_date is None
 
 
 def test_the_yearly_profile_derives_the_drug_again_once_the_hold_ended() -> None:
     person = _person()
     drug = _derived_anticoagulant(person)
     hold = _hold(drug)
-    hold.ended_on, hold.outcome = date(2025, 9, 22), "resumed"
+    hold.hold_end_date, hold.outcome = date(2025, 9, 22), "resumed"
     person.held_medications = [hold]
     demo = load_demographics("US")
     profile = _activate_cached_person(person, as_of_year=2026, patient_cache={}, master_seed=42, demo=demo)
     assert drug.drug_name in [m.drug_name for m in profile.current_medications]
-    assert hold.ended_on == date(2025, 9, 22)
+    assert hold.hold_end_date == date(2025, 9, 22)
 
 
 def test_the_yearly_profile_derives_no_other_drug_of_the_held_class() -> None:

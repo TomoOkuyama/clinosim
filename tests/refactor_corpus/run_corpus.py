@@ -719,7 +719,7 @@ def run_cohort(argv: list[str]) -> dict[str, Any]:
 EXCLUDED_NAMES = frozenset({"_generator_metadata.json", "simulator.log"})
 #: Wall-clock keys of the metadata files that are compared otherwise (determinism spec §5):
 #: the CIF ``metadata.json``, the narrative version ``manifest.json`` and the Bulk Data ``manifest.json``.
-WALL_CLOCK_KEYS = frozenset({"generation_timestamp", "generated_at", "transactionTime"})
+WALL_CLOCK_KEYS = frozenset({"generation_datetime", "generated_at", "transactionTime"})
 
 
 def _digest(path: Path) -> str:

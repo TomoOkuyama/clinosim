@@ -171,7 +171,7 @@ def test_missing_profile_exits_2_with_message(tmp_path: Path):
 def test_same_profile_produces_deterministic_narrative(tmp_path: Path):
     """Two runs with the same profile + seed produce byte-identical NARRATIVE output.
 
-    Structural CIF has pre-existing wall-clock nondeterminism (issue_date,
+    Structural CIF has pre-existing wall-clock nondeterminism (issue_datetime,
     MAR timestamps) unrelated to α-min-2c scope. Narrative output uses
     the document's own time as generated_at (AD-16 discipline, no wall clock)
     so template narrative regression is byte-diff-stable.

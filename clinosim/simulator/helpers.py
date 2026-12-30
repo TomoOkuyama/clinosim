@@ -345,21 +345,21 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
     rx = record.discharge_prescription
     if record.deceased or rx is None or enc is None or enc.discharge_datetime is None:
         return
-    held_on = enc.discharge_datetime.date()
+    hold_date = enc.discharge_datetime.date()
     current = {drug_key(m.drug_name) for m in person.current_medications if m.drug_name}
     for hold in person.held_medications:
-        if hold.ended_on is None and held_drug_keys(hold) & current:
-            hold.ended_on = held_on
+        if hold.hold_end_date is None and held_drug_keys(hold) & current:
+            hold.hold_end_date = hold_date
             hold.outcome = "prescribed"
             count("held_medication.ended.prescribed")
     # Issue #4764: a discharge that starts the other drug of an exclusive pair ends a hold that waits for the
     # kidneys; the discharge prescription started it only once they had recovered (``waiting_hold``).
     for hold in person.held_medications:
-        if hold.ended_on is not None or not is_held_for_the_kidneys(hold):
+        if hold.hold_end_date is not None or not is_held_for_the_kidneys(hold):
             continue
         if (other := replacing_verdict(hold.medication.drug_name, person.current_medications)) is not None:
             end_as_replaced(hold, other, record.patient, enc.encounter_id, enc.discharge_datetime)
-    open_keys = {drug_key(h.medication.drug_name) for h in person.held_medications if h.ended_on is None}
+    open_keys = {drug_key(h.medication.drug_name) for h in person.held_medications if h.hold_end_date is None}
     prescribed = [str(it.get("drug_name") or "") for it in rx.items if isinstance(it, dict)]
     from clinosim.modules.disease import known_disease_ids
 
@@ -370,10 +370,10 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
         person.held_medications.append(
             HeldMedication(
                 medication=med,
-                held_on=held_on,
+                hold_date=hold_date,
                 encounter_id=enc.encounter_id,
                 reason=disease_id,
-                admitted_on=enc.admission_datetime.date() if enc.admission_datetime else None,
+                admission_date=enc.admission_datetime.date() if enc.admission_datetime else None,
             )
         )
         open_keys.add(drug_key(med.drug_name))
@@ -390,10 +390,10 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
             person.held_medications.append(
                 HeldMedication(
                     medication=med,
-                    held_on=held_on,
+                    hold_date=hold_date,
                     encounter_id=enc.encounter_id,
                     reason=reason,
-                    admitted_on=enc.admission_datetime.date() if enc.admission_datetime else None,
+                    admission_date=enc.admission_datetime.date() if enc.admission_datetime else None,
                     reason_text=str(entry.active_conflict or ""),
                     reason_text_ja=str(entry.active_conflict_ja or ""),
                 )
@@ -421,7 +421,7 @@ def _note_baseline_creatinine(holds: list[HeldMedication], encounter_id: str, re
 
     due = []
     for hold in holds:
-        if hold.encounter_id != encounter_id or hold.ended_on is not None or hold.baseline_creatinine is not None:
+        if hold.encounter_id != encounter_id or hold.hold_end_date is not None or hold.baseline_creatinine is not None:
             continue
         rule = resume_rule(hold)
         if rule is not None and rule.when == RESUME_WHEN_RENAL_RECOVERED:

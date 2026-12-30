@@ -145,9 +145,9 @@ def _timed_infusion(order: Order, start: datetime, hours: float) -> None:
     start, within the visit; the infusion runs on after the visit ends. Draws
     no randomness."""
     order.single_dose = True
-    order.administer_from = start
-    order.administer_until = start + timedelta(hours=hours)
-    order.end_datetime = order.administer_until
+    order.administration_start = start
+    order.administration_end = start + timedelta(hours=hours)
+    order.end_datetime = order.administration_end
     count("outpatient.chemo_cycle.timed_infusion")
 
 

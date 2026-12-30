@@ -27,7 +27,7 @@ def _dataset(root: Path, records: dict[str, tuple[str, ...]], docs: dict[str, st
         d = root / "cif" / "narratives" / "template" / "documents" / enc
         d.mkdir(parents=True)
         (d / "note.txt").write_text(text, encoding="utf-8")
-    (root / "cif" / "metadata.json").write_text('{"generation_timestamp": "t"}', encoding="utf-8")
+    (root / "cif" / "metadata.json").write_text('{"generation_datetime": "t"}', encoding="utf-8")
     fhir = root / "fhir_r4"
     fhir.mkdir()
     (fhir / "Patient.ndjson").write_text("".join(json.dumps(r) + "\n" for r in resources), encoding="utf-8")

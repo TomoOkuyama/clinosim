@@ -29,17 +29,17 @@ def _config(country: str) -> SimulatorConfig:
 
 
 def _files(root: Path) -> dict[str, bytes]:
-    """Every file under ``root`` by relative path; metadata.json has its wall-clock ``generation_timestamp`` masked."""
+    """Every file under ``root`` by relative path; metadata.json has its wall-clock ``generation_datetime`` masked."""
     files = {str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
     meta = json.loads(files["metadata.json"])
-    meta["generation_timestamp"] = None
+    meta["generation_datetime"] = None
     files["metadata.json"] = json.dumps(meta, sort_keys=True).encode()
     return files
 
 
 @pytest.mark.parametrize("country", COUNTRIES)
 def test_finish_from_loaded_state_writes_same_cif(country: str, tmp_path: Path) -> None:
-    """Finishing the restored state writes byte-identical CIF files (metadata.json's generation_timestamp is masked)."""
+    """Finishing the restored state writes byte-identical CIF files (metadata.json's generation_datetime is masked)."""
     forward = simulate_forward(_config(country))
     save_engine_state(forward, tmp_path / "state", formats=["fhir-r4"])
     write_cif(finish_run(forward), str(tmp_path / "a"))

@@ -1,7 +1,7 @@
 """The Plan of the visit that restarts a held home anticoagulant states the
 restart (Issue #4288).
 
-The hold ends on the visit day (``ended_on``, outcome ``resumed``) and the
+The hold ends on the visit day (``hold_end_date``, outcome ``resumed``) and the
 visit's prescription carries the drug, which the patient did not take at the
 start of the visit: the Plan says it was held and is resumed on today's
 prescription, also after the window in which an earlier encounter's safety
@@ -24,7 +24,7 @@ pytestmark = pytest.mark.unit
 VISIT_DAY = date(2026, 3, 2)  # the visit date of ``_visit_ctx``
 
 
-def _plan(lang: str, ended_on: date | None, *, prescribed: bool) -> str:
+def _plan(lang: str, hold_end_date: date | None, *, prescribed: bool) -> str:
     country = "JP" if lang == "ja" else "US"
     home = [_med("Atorvastatin", "40mg")]
     rx = [*home, _med("Apixaban", "5mg")] if prescribed else list(home)
@@ -32,12 +32,12 @@ def _plan(lang: str, ended_on: date | None, *, prescribed: bool) -> str:
     ctx.patient["held_medications"] = [
         {
             "medication": {"drug_name": "Apixaban", "dose": "5mg", "route": "PO", "frequency": "bid"},
-            "held_on": "2025-08-08",
-            "admitted_on": "2025-08-04",
+            "hold_date": "2025-08-08",
+            "admission_date": "2025-08-04",
             "encounter_id": "E1",
             "reason": "hemorrhagic_stroke",
-            "ended_on": ended_on.isoformat() if ended_on else None,
-            "outcome": "resumed" if ended_on else "",
+            "hold_end_date": hold_end_date.isoformat() if hold_end_date else None,
+            "outcome": "resumed" if hold_end_date else "",
         }
     ]
     ctx.prior_safety_holds = [
@@ -46,8 +46,8 @@ def _plan(lang: str, ended_on: date | None, *, prescribed: bool) -> str:
             "drug_ja": "",
             "reason": "hemorrhagic stroke discharge protocol",
             "reason_ja": "脳出血の退院時プロトコル",
-            "held_on": "2025-08-08",
-            "admitted_on": "2025-08-04",
+            "hold_date": "2025-08-08",
+            "admission_date": "2025-08-04",
             "discharged_on": "2025-08-08",
         }
     ]

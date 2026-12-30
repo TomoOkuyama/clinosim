@@ -86,7 +86,7 @@ def _write_back(logged: list[tuple[HomeMedication, str, str]]) -> tuple[PersonRe
             prescription_id="RX-T",
             patient_id=patient.patient_id,
             prescriber_id="PR",
-            issue_date=ADMIT,
+            issue_datetime=ADMIT,
             items=[AMLODIPINE_ITEM],
         ),
         home_medications_at_admission=list(home),
@@ -101,7 +101,7 @@ def test_a_lactate_hold_at_discharge_is_written_back_as_a_held_medication() -> N
     held = {h.medication.drug_name: h for h in person.held_medications}
     assert sorted(held) == ["Metformin"]
     metformin = held["Metformin"]
-    assert (metformin.reason, metformin.held_on, metformin.encounter_id, metformin.ended_on) == (
+    assert (metformin.reason, metformin.hold_date, metformin.encounter_id, metformin.hold_end_date) == (
         LACTATE_HOLD_REASON,
         DISCHARGE.date(),
         STAY,
@@ -136,7 +136,7 @@ def test_a_hold_logged_under_neither_rule_is_not_written_back() -> None:
 def test_the_lactate_hold_follows_its_restart_rule() -> None:
     hold = HeldMedication(
         medication=METFORMIN,
-        held_on=DISCHARGE.date(),
+        hold_date=DISCHARGE.date(),
         encounter_id=STAY,
         reason=LACTATE_HOLD_REASON,
     )
@@ -156,8 +156,8 @@ def test_a_recovered_creatinine_at_the_visit_restarts_the_metformin(patient_fact
     patient.held_medications = [
         HeldMedication(
             medication=METFORMIN,
-            held_on=DISCHARGE.date(),
-            admitted_on=ADMIT.date(),
+            hold_date=DISCHARGE.date(),
+            admission_date=ADMIT.date(),
             encounter_id=STAY,
             reason=LACTATE_HOLD_REASON,
             baseline_creatinine=0.9,
@@ -175,4 +175,4 @@ def test_a_recovered_creatinine_at_the_visit_restarts_the_metformin(patient_fact
     )
     assert rx is not None and [it["drug_name"] for it in rx.items] == ["Amlodipine", "Metformin"]
     hold = patient.held_medications[0]
-    assert (hold.ended_on, hold.outcome) == (visit.date(), "resumed")
+    assert (hold.hold_end_date, hold.outcome) == (visit.date(), "resumed")

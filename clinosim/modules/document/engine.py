@@ -370,7 +370,7 @@ def _plan_admission_once_if_rehab_sessions(spec: Any, f: _EncounterFacts) -> lis
     sessions = [s for s in (_o(f.record, "rehab_sessions", []) or []) if _o(s, "encounter_id", "") == f.encounter_id]
     if not sessions:
         return []
-    return [_point(min(_o(s, "session_date", f.admission_datetime) for s in sessions))]
+    return [_point(min(_o(s, "session_datetime", f.admission_datetime) for s in sessions))]
 
 
 def _plan_daily(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:

@@ -317,7 +317,7 @@ def _timed_items(view: RecordView) -> Iterator[TimedItem]:
         if (at := imaging_report_time(study)) is not None:
             yield TimedItem("imaging_report", sid, at, str(study.get("report_encounter_id") or eid))
     for session in rec.get("rehab_sessions") or []:
-        if (at := parse_time(session.get("session_date"))) is not None:
+        if (at := parse_time(session.get("session_datetime"))) is not None:
             yield TimedItem(
                 "rehab_session", str(session.get("session_id") or ""), at, str(session.get("encounter_id") or "")
             )

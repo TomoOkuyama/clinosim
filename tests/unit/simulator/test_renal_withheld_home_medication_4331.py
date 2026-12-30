@@ -105,7 +105,7 @@ def _discharge_with_renal_holds(person: PersonRecord, *, planned_withheld: str =
             prescription_id="RX-T",
             patient_id=patient.patient_id,
             prescriber_id="PR",
-            issue_date=ADMIT,
+            issue_datetime=ADMIT,
             items=[AMLODIPINE_ITEM],
         ),
         home_medications_at_admission=list(HOME),
@@ -125,8 +125,12 @@ def test_a_renal_withhold_is_recorded_as_a_held_medication() -> None:
     assert sorted(held) == ["Candesartan", "Warfarin"]
     warfarin = held["Warfarin"]
     assert warfarin.medication == WARFARIN
-    assert (warfarin.held_on, warfarin.admitted_on, warfarin.encounter_id) == (DISCHARGE.date(), ADMIT.date(), STAY)
-    assert (warfarin.reason, warfarin.ended_on, warfarin.outcome) == (RENAL_HOLD_REASON, None, "")
+    assert (warfarin.hold_date, warfarin.admission_date, warfarin.encounter_id) == (
+        DISCHARGE.date(),
+        ADMIT.date(),
+        STAY,
+    )
+    assert (warfarin.reason, warfarin.hold_end_date, warfarin.outcome) == (RENAL_HOLD_REASON, None, "")
     assert warfarin.reason_text == "renal function impairment (CrCl 8 mL/min, outside the label's use)"
     assert warfarin.reason_text_ja == "腎機能低下 (CCr 8 mL/分、添付文書上の投与対象外)"
     assert (held["Candesartan"].reason, held["Candesartan"].reason_text) == (
@@ -152,11 +156,11 @@ def test_the_next_years_profile_does_not_derive_a_renal_withheld_drug() -> None:
             break
     assert derived is not None, "no person id derives warfarin"
     person.held_medications = [
-        HeldMedication(medication=derived, held_on=DISCHARGE.date(), encounter_id=STAY, reason=RENAL_HOLD_REASON)
+        HeldMedication(medication=derived, hold_date=DISCHARGE.date(), encounter_id=STAY, reason=RENAL_HOLD_REASON)
     ]
     profile = _activate_cached_person(person, as_of_year=2026, patient_cache={}, master_seed=42, demo=demo)
     assert "Warfarin" not in [m.drug_name for m in profile.current_medications]
-    assert person.held_medications[0].ended_on is None
+    assert person.held_medications[0].hold_end_date is None
 
 
 def test_a_later_discharge_prescription_that_carries_the_drug_ends_the_hold() -> None:
@@ -178,7 +182,7 @@ def test_a_later_discharge_prescription_that_carries_the_drug_ends_the_hold() ->
             prescription_id="RX-T2",
             patient_id=later.patient_id,
             prescriber_id="PR",
-            issue_date=datetime(2026, 5, 1, 9),
+            issue_datetime=datetime(2026, 5, 1, 9),
             items=[
                 AMLODIPINE_ITEM,
                 {"drug_name": "Warfarin", "dose": "3mg", "route": "PO", "frequency": "daily", "duration_days": 28},
@@ -188,8 +192,8 @@ def test_a_later_discharge_prescription_that_carries_the_drug_ends_the_hold() ->
     )
     _deactivate_to_layer1(person, record, "copd_exacerbation", patient_cache={(person.person_id, 2026): later})
     held = {h.medication.drug_name: h for h in person.held_medications}
-    assert (held["Warfarin"].ended_on, held["Warfarin"].outcome) == (date(2026, 5, 6), "prescribed")
-    assert held["Candesartan"].ended_on is None
+    assert (held["Warfarin"].hold_end_date, held["Warfarin"].outcome) == (date(2026, 5, 6), "prescribed")
+    assert held["Candesartan"].hold_end_date is None
 
 
 # --- the outpatient renewal -------------------------------------------------
@@ -203,8 +207,8 @@ def _held_patient(patient_factory) -> PatientProfile:
     p.held_medications = [
         HeldMedication(
             medication=WARFARIN,
-            held_on=DISCHARGE.date(),
-            admitted_on=ADMIT.date(),
+            hold_date=DISCHARGE.date(),
+            admission_date=ADMIT.date(),
             encounter_id=STAY,
             reason=RENAL_HOLD_REASON,
         ),
@@ -212,8 +216,8 @@ def _held_patient(patient_factory) -> PatientProfile:
         # limit (eGFR below 30); the candesartan inserts give no renal withhold.
         HeldMedication(
             medication=METFORMIN,
-            held_on=DISCHARGE.date(),
-            admitted_on=ADMIT.date(),
+            hold_date=DISCHARGE.date(),
+            admission_date=ADMIT.date(),
             encounter_id=STAY,
             reason=RENAL_HOLD_REASON,
         ),
@@ -249,7 +253,7 @@ def _renew(patient: PatientProfile, creatinine: float | None):
 def test_a_visit_without_a_creatinine_keeps_the_renal_hold(patient_factory) -> None:
     patient = _held_patient(patient_factory)
     assert _renew(patient, None) == ["Amlodipine"]
-    assert [(h.ended_on, h.outcome) for h in patient.held_medications] == [(None, ""), (None, "")]
+    assert [(h.hold_end_date, h.outcome) for h in patient.held_medications] == [(None, ""), (None, "")]
 
 
 def test_a_visit_whose_creatinine_still_withholds_keeps_the_hold(patient_factory) -> None:
@@ -257,14 +261,14 @@ def test_a_visit_whose_creatinine_still_withholds_keeps_the_hold(patient_factory
     # Creatinine 6.0 mg/dL at 80 years: a clearance and an eGFR far below the
     # inserts' limits.
     assert _renew(patient, 6.0) == ["Amlodipine"]
-    assert all(h.ended_on is None for h in patient.held_medications)
+    assert all(h.hold_end_date is None for h in patient.held_medications)
     assert [m.drug_name for m in patient.current_medications] == ["Amlodipine"]
 
 
 def test_a_visit_whose_creatinine_no_longer_withholds_restarts_the_home_regimen(patient_factory) -> None:
     patient = _held_patient(patient_factory)
     assert _renew(patient, 0.9) == ["Amlodipine", "Warfarin", "Metformin"]
-    assert [(h.ended_on, h.outcome) for h in patient.held_medications] == [
+    assert [(h.hold_end_date, h.outcome) for h in patient.held_medications] == [
         (VISIT.date(), "resumed"),
         (VISIT.date(), "resumed"),
     ]
@@ -279,7 +283,7 @@ def test_each_renal_rule_is_evaluated_for_its_own_drug(patient_factory, monkeypa
     patient = _held_patient(patient_factory)
     # (140 - 80) x 60 / (72 x 2.5) = 20 mL/min; JSN eGFR of 2.5 mg/dL at 80 (male): about 20.
     assert _renew(patient, 2.5) == ["Amlodipine", "Warfarin"]
-    assert patient.held_medications[1].ended_on is None
+    assert patient.held_medications[1].hold_end_date is None
 
 
 def test_the_renal_re_evaluation_draws_nothing(patient_factory) -> None:

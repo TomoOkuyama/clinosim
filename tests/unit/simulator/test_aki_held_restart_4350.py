@@ -104,7 +104,7 @@ def _write_back(
             prescription_id="RX-T",
             patient_id=patient.patient_id,
             prescriber_id="PR",
-            issue_date=ADMIT,
+            issue_datetime=ADMIT,
             items=[AMLODIPINE_ITEM],
         ),
         home_medications_at_admission=list(home),
@@ -135,7 +135,7 @@ def test_an_aki_course_discharge_hold_is_recorded_as_a_held_medication() -> None
     held = {h.medication.drug_name: h for h in person.held_medications}
     assert sorted(held) == ["Hydrochlorothiazide", "Ibuprofen"]
     hctz = held["Hydrochlorothiazide"]
-    assert (hctz.reason, hctz.held_on, hctz.admitted_on, hctz.encounter_id) == (
+    assert (hctz.reason, hctz.hold_date, hctz.admission_date, hctz.encounter_id) == (
         AKI_HOLD_REASON,
         DISCHARGE.date(),
         ADMIT.date(),
@@ -158,8 +158,8 @@ def _held_patient(patient_factory) -> PatientProfile:
     p.held_medications = [
         HeldMedication(
             medication=med,
-            held_on=DISCHARGE.date(),
-            admitted_on=ADMIT.date(),
+            hold_date=DISCHARGE.date(),
+            admission_date=ADMIT.date(),
             encounter_id=STAY,
             reason="acute_kidney_injury",
             baseline_creatinine=None if med is IBUPROFEN else 1.4,
@@ -194,7 +194,9 @@ def _visit(patient: PatientProfile, creatinine: float | None, *, post_discharge:
 
 
 def _states(patient: PatientProfile) -> dict[str, tuple]:
-    return {h.medication.drug_name: (h.ended_on, h.outcome, h.resumed_creatinine) for h in patient.held_medications}
+    return {
+        h.medication.drug_name: (h.hold_end_date, h.outcome, h.resumed_creatinine) for h in patient.held_medications
+    }
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
@@ -226,14 +228,14 @@ def test_a_creatinine_still_meeting_the_aki_definition_keeps_the_hold(patient_fa
     patient = _held_patient(patient_factory)
     # 2.1 mg/dL is 1.5 times the stay's lowest (1.4): still AKI; nothing restarts, so no prescription.
     assert _visit(patient, 2.1, post_discharge=True) is None
-    assert all(h.ended_on is None for h in patient.held_medications)
+    assert all(h.hold_end_date is None for h in patient.held_medications)
 
 
 def test_a_visit_without_a_creatinine_keeps_the_hold(patient_factory) -> None:
     patient = _held_patient(patient_factory)
     assert _visit(patient, None, post_discharge=True) is None
     assert _visit(patient, None, post_discharge=False, spec={"prescriptions_renewed": True}) == ["Amlodipine"]
-    assert all(h.ended_on is None for h in patient.held_medications)
+    assert all(h.hold_end_date is None for h in patient.held_medications)
 
 
 def test_the_discharge_renal_hold_rule_still_applies(patient_factory) -> None:
@@ -262,7 +264,7 @@ def test_a_chronic_follow_up_that_renews_restarts_too(patient_factory) -> None:
 def test_a_visit_that_neither_renews_nor_follows_a_discharge_does_not_restart(patient_factory) -> None:
     patient = _held_patient(patient_factory)
     assert _visit(patient, 1.0, post_discharge=False) is None
-    assert all(h.ended_on is None for h in patient.held_medications)
+    assert all(h.hold_end_date is None for h in patient.held_medications)
 
 
 def test_the_recheck_draws_nothing(patient_factory) -> None:

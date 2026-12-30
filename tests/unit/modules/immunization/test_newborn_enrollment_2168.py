@@ -22,7 +22,7 @@ def _newborn(dob: date, enrolled: date | None) -> PersonRecord:
         age=0,
         sex="F",
         date_of_birth=dob,
-        enrolled_from=enrolled,
+        enrollment_start=enrolled,
     )
 
 
@@ -38,7 +38,7 @@ def test_in_population_starts_at_enrollment_and_ends_at_death() -> None:
 
 def test_initial_cohort_person_is_in_population_from_birth() -> None:
     p = PersonRecord(person_id="P1", household_id="H", age=40, sex="M", date_of_birth=date(1985, 1, 1))
-    assert p.enrolled_from is None
+    assert p.enrollment_start is None
     assert p.is_in_population_at(date(2025, 1, 1))
 
 

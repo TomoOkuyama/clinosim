@@ -255,18 +255,18 @@ class HeldMedication:
     The discharge prescription replaces the person's current medications, so
     a held drug is not a current medication and no visit renews it; this
     record keeps it on the patient's record instead: the drug with its home
-    regimen, the discharge date (``held_on``), the stay (``encounter_id``)
+    regimen, the discharge date (``hold_date``), the stay (``encounter_id``)
     and the reason, the disease id whose protocol holds it at discharge
     (``medication_holds`` with ``applies_at_discharge``). While open
-    (``ended_on`` is ``None``) whether and when to restart it is decided at a
-    follow-up visit. ``ended_on`` is the day the drug is a current medication
+    (``hold_end_date`` is ``None``) whether and when to restart it is decided at a
+    follow-up visit. ``hold_end_date`` is the day the drug is a current medication
     again and ``outcome`` says how (Issue #4288): ``"resumed"`` when an
     outpatient visit restarted it by the holding protocol's ``resume`` rule
     (``disease.discharge_holds.resumption_due``), ``"prescribed"`` when a
     later discharge prescription carries it, and ``"replaced"`` when it is not
     restarted because the patient takes a drug that must not be combined with it
     (``simulator.held_replacement``, Issue #4764: the drug is then not taken
-    again, and ``ended_on`` is the day that was decided). ``admitted_on`` is the first day
+    again, and ``hold_end_date`` is the day that was decided). ``admission_date`` is the first day
     of the stay, the day the rule counts from (the bleed, for an intracerebral
     hemorrhage). A later year's profile does not derive a drug with an open
     hold again.
@@ -301,11 +301,11 @@ class HeldMedication:
     empty without a baseline)."""
 
     medication: HomeMedication = field(default_factory=HomeMedication)
-    held_on: date | None = None
+    hold_date: date | None = None
     encounter_id: str = ""
     reason: str = ""
-    ended_on: date | None = None
-    admitted_on: date | None = None
+    hold_end_date: date | None = None
+    admission_date: date | None = None
     outcome: str = ""
     reason_text: str = ""
     reason_text_ja: str = ""
@@ -327,7 +327,7 @@ class DischargeState:
     repeated readmissions. Built by ``physiology.discharge_carry``.
     """
 
-    discharge_on: date
+    discharge_date: date
     acute_offsets: dict[str, float] = field(default_factory=dict)
     own_offsets: dict[str, float] = field(default_factory=dict)
 
@@ -353,15 +353,15 @@ class OutpatientVisitLedger:
     # Issue #2877 (modules/metabolic/statin_monitoring.py): the last lipid panel of a
     # statin-monitoring visit (date, LDL, the statin taken then as
     # "drug_id dose"), and the statin the clinic last titrated to, with the date.
-    lipid_panel_on: date | None = None
+    lipid_panel_date: date | None = None
     lipid_panel_ldl: float | None = None
     lipid_panel_statin: str = ""
     titrated_statin: HomeMedication | None = None
-    statin_changed_on: date | None = None
+    statin_change_date: date | None = None
     # Issue #2942: the non-statin add-on (ezetimibe) the clinic started on the
     # measured LDL, with the date.
     lipid_add_on: HomeMedication | None = None
-    lipid_add_on_on: date | None = None
+    lipid_add_on_date: date | None = None
     # Issue #3199 (modules/patient/medication_timeline.py): the home
     # medications the patient takes from the end of each encounter on
     # (end datetime, medications after the encounter), in simulation order,

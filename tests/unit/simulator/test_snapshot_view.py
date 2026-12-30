@@ -188,12 +188,12 @@ def test_imaging_report_issued_after_the_cutoff_is_removed_and_a_later_study_dro
 
 def test_held_medication_ended_after_the_cutoff_is_open_and_one_held_after_it_is_dropped() -> None:
     rec = inpatient_record(admit="2025-06-10T09:00", discharge="2025-06-25T10:00")
-    open_again = HeldMedication(held_on=date(2025, 6, 12), ended_on=date(2025, 6, 21), outcome="resumed")
-    future = HeldMedication(held_on=date(2025, 6, 25))
+    open_again = HeldMedication(hold_date=date(2025, 6, 12), hold_end_date=date(2025, 6, 21), outcome="resumed")
+    future = HeldMedication(hold_date=date(2025, 6, 25))
     rec.patient.held_medications = [open_again, future]
     view_records_at([rec], CUTOFF)
     assert rec.patient.held_medications == [open_again]
-    assert open_again.ended_on is None and open_again.outcome == ""
+    assert open_again.hold_end_date is None and open_again.outcome == ""
 
 
 def _skip(stamp: str) -> SafetySkipEntry:

@@ -473,14 +473,14 @@ def _rp_sessions_known(ctx: NarrativeContext) -> tuple[list[Any], Any | None]:
     session in force at that time (the evaluation the plan rests on). Before
     the first session: that first session only. No authored time: the whole
     stay (the latest session in force)."""
-    sessions = sorted(ctx.rehab_sessions or [], key=lambda s: _o(s, "session_date", datetime(1970, 1, 1)))
+    sessions = sorted(ctx.rehab_sessions or [], key=lambda s: _o(s, "session_datetime", datetime(1970, 1, 1)))
     if not sessions:
         return [], None
     as_of = getattr(ctx, "authored_datetime", None)
-    baseline = in_force_at(sessions, as_of, key="session_date")
+    baseline = in_force_at(sessions, as_of, key="session_datetime")
     if as_of is None:
         return sessions, baseline
-    known = [s for s in sessions if _o(s, "session_date", datetime(1970, 1, 1)) <= as_of]
+    known = [s for s in sessions if _o(s, "session_datetime", datetime(1970, 1, 1)) <= as_of]
     return (known or [sessions[0]]), baseline
 
 
@@ -537,7 +537,7 @@ def build_rp_functional_status(generator: TemplateNarrativeGenerator, ctx: Narra
         t(
             "rp_note.functional_status_line",
             lang,
-            date=_o(baseline, "session_date", datetime(1970, 1, 1)).date().isoformat(),
+            date=_o(baseline, "session_datetime", datetime(1970, 1, 1)).date().isoformat(),
             participation=participation_label,
             pain=pain_text,
         ),
@@ -582,7 +582,7 @@ def build_rp_session_frequency(generator: TemplateNarrativeGenerator, ctx: Narra
     if baseline is None:
         return (t("fallback.rp_frequency_fallback", lang)), facts
     facts.append("ctx.rehab_sessions@authored")
-    start = _o(known[0], "session_date", datetime(1970, 1, 1))
+    start = _o(known[0], "session_datetime", datetime(1970, 1, 1))
     duration = _o(baseline, "duration_minutes", 0) or 0
     return (
         t("rp_note.session_frequency_line", lang, start=start.date().isoformat(), duration=duration),

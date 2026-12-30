@@ -136,7 +136,7 @@ from clinosim.modules.patient.activator import (
   新生児 baseline vitals は `perinatal.yaml` 由来。分娩は母親 + 新生児
   の 2 `CIFPatientRecord` を返し、新生児側の `Encounter.partOf` で
   紐付く。その後新生児は `population/newborn.py::register_newborn` で
-  population に登録され、出生入院退院の翌日から在籍 (`enrolled_from`)
+  population に登録され、出生入院退院の翌日から在籍 (`enrollment_start`)
   し、以降の encounter では通常の cache 経由で活性化される。詳細:
   [`docs/reference/oncology-obstetric-service-lines.ja.md`](../../../docs/reference/oncology-obstetric-service-lines.ja.md)。
 

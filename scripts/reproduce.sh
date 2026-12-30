@@ -86,7 +86,7 @@ trap cleanup EXIT
 # Excluded (wall-clock metadata + git-dependent, expected to differ between runs):
 #   fhir_r4/manifest.json                       (FHIR Bulk transactionTime)
 #   fhir_r4/_generator_metadata.json            (generated_at + git commit)
-#   cif/metadata.json                           (CIF generation_timestamp)
+#   cif/metadata.json                           (CIF generation_datetime)
 #   cif/narratives/*/manifest.json              (narrative-pass generated_at)
 #
 # `find | sort` keeps the ordering deterministic across the two runs, and the
