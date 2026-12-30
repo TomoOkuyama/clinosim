@@ -43,7 +43,7 @@ def test_positive_rate_matches_the_configured_source_rate(country: str) -> None:
     rng = determinism.default_rng(11)
     scores = [sample_epds_score(country, rng) for _ in range(n)]
     cutoff = epds_screening_cutoff(country)
-    assert cutoff == _CFG[country.lower()]["cutoff"]
+    assert cutoff == _CFG[country.lower()]["threshold"]
     rate = sum(1 for s in scores if s is not None and s >= cutoff) / n
     assert rate == pytest.approx(_CFG[country.lower()]["positive_rate"], abs=0.01)
 

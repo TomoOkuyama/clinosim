@@ -184,7 +184,7 @@ class _DemographicRule(BaseModel):
     drug_names: list[str] = Field(min_length=1)
     severity: _RuleSeverity
     rationale: _Rationale
-    references: str = Field(min_length=1)
+    source: str = Field(min_length=1)
     min_age: StrictInt | None = Field(default=None, ge=0)
     sex: Literal["male", "female"] | None = None
     exception_indications: list[str] = []

@@ -1335,10 +1335,7 @@
       "yaml_file_name::shared::clinosim-allergen-substance.yaml": 1,
       "yaml_file_name::shared::clinosim-procedure-phrase.yaml": 1
     },
-    "yaml_key_synonym": {
-      "yaml_key_synonym::demographic_gates.yaml::references": 3,
-      "yaml_key_synonym::perinatal.yaml::cutoff": 2
-    },
+    "yaml_key_synonym": {},
     "yaml_unit_suffix": {
       "yaml_unit_suffix::aki_response.yaml::recovery_fall_fraction": 1,
       "yaml_unit_suffix::antibiotic_step_down.yaml::heart_rate_max": 6,
@@ -1417,7 +1414,7 @@
     "time_field": 86,
     "unit_suffix": 262,
     "yaml_file_name": 26,
-    "yaml_key_synonym": 5,
+    "yaml_key_synonym": 0,
     "yaml_unit_suffix": 160
   }
 }
