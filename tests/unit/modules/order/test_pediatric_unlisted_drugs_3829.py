@@ -42,7 +42,7 @@ def test_methylprednisolone_never_exceeds_the_cap_for_a_large_child() -> None:
 
 
 def test_azithromycin_is_10_mg_per_kg_with_a_500_mg_cap() -> None:
-    assert pediatric_order_name("Azithromycin 500mg IV", _FIVE_YEARS, 23.9, country="US") == "Azithromycin 239mg IV"
+    assert pediatric_order_name("Azithromycin 500mg IV", _FIVE_YEARS, 23.9, country="US") == "Azithromycin 240mg IV"
     assert pediatric_order_name("Azithromycin 500mg IV", 16 * 12, 70.0, country="US") == "Azithromycin 500mg IV"
 
 

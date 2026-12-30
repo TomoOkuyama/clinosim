@@ -437,7 +437,12 @@ from clinosim.modules.order.stop_marker import (
   lists drugs with no pediatric dose (cyclobenzaprine, butylscopolamine):
   they are not given below the age. A combination strength written
   "875/125mg" is re-dosed on its first ingredient and keeps the tablet
-  ratio ("280/40mg"). A drug in neither table keeps its written dose; a
+  ratio ("280/40mg"). A computed dose is rounded to the step of its band in
+  `rounding_steps` of [`reference_data/dose_rounding.yaml`](reference_data/dose_rounding.yaml)
+  (`dose_rounding.py::rounded_mg`, which FHIR output also applies to a child's prescription
+  written per kg; 10 mg between 100 and 500 mg, 50 mg above; within 5 % of
+  the computed dose, never above the maximum or the written adult dose;
+  Issue #5344). A drug in neither table keeps its written dose; a
   guard test lists those a child can still reach and must not grow.
   `fluids` lists IV crystalloids by
   `ml_per_kg` (Issue #2977): a child's bolus written as an adult volume
@@ -546,6 +551,7 @@ clinosim/modules/order/
   dose_placement.py                  decide_dose_at_placement — a minor's weight-based dose, else the renal dose, decided when an order is placed (Issue #4340)
   _mar_thresholds.py                 constants of MAR generation (Issues #637, #4106, #4109)
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 dose amounts (Issue #2750), infusion kinds (Issue #3043); target_auc + calvert_dose — target-AUC doses in mg (Issue #4292)
+  dose_rounding.py                   rounded_mg — the step a computed mg dose is rounded to (Issue #5344)
   frequency.py                       is_as_needed_frequency + frequency_in_text + resolve_timing_repeat — the cadence and as-needed (PRN) facts of a frequency label, read by the simulator, the narrative and the FHIR adapter (Issue #4508)
   insulin_initiation.py              basal_insulin_start_dose — weight-based starting basal insulin (Issues #3462, #3450)
   entry_dose.py                      resolve_entry_dose — the dose of a protocol drug entry, shared by the discharge prescription and the ketoacidosis transition (Issue #4186)
@@ -578,6 +584,7 @@ clinosim/modules/order/
     insulin_initiation.yaml          starting basal-insulin units/kg (Issues #3462, #3450)
     dose_range_resolution.yaml       which end of a protocol dose range is stated, by unit (Issue #3265)
     pediatric_dosing.yaml            per-drug mg/kg, max mg, minimum age; per-fluid mL/kg, per-country overrides, Holliday-Segar bands, neonatal postnatal-age bands (Issue #2857, #2977, #3012, #3004, #3082, #3063)
+    dose_rounding.yaml               the rounding step by dose band, read by dose_rounding.py (Issue #5344)
     label_dose_limits.yaml           per-country label dose, doses a day, daily max read by label_dose.py (Issue #3012)
     anticoagulant_reversal.yaml      reversal classes, PCC INR bands, andexanet regimens read by anticoagulant_reversal.py (Issue #4306)
     admission_order_sets.yaml        supportive order types that are ward care in the admission order set (Issue #3242)

@@ -40,8 +40,8 @@ def test_a_supportive_order_is_redosed_in_its_name_too() -> None:
     name = "antipyretic: Acetaminophen 500mg PO q6h PRN temp >= 38.5"
     o = _order(name, name.split(": ", 1)[1])
     redose_order_for_child(o, _SEVEN_YEARS, 18.9, country="US")
-    assert o.dose_quantity == 284.0
-    assert o.display_name == "antipyretic: Acetaminophen 284mg PO q6h PRN temp >= 38.5"
+    assert o.dose_quantity == 280.0  # 15 mg/kg x 18.9 kg = 283.5, rounded to 10 mg (Issue #5344)
+    assert o.display_name == "antipyretic: Acetaminophen 280mg PO q6h PRN temp >= 38.5"
 
 
 @pytest.mark.parametrize(("weight", "rate"), [(8.0, 32), (18.9, 58), (30.0, 70)])
@@ -86,8 +86,8 @@ def test_a_discharge_prescription_dose_is_redosed() -> None:
     assert pediatric_dose_text("Oseltamivir", "75mg PO BID", _SEVEN_YEARS, 18.9, country="US") == "38mg PO BID"
     assert pediatric_dose_text("Oseltamivir", "75mg PO BID", 40 * 12, 60.0, country="US") == "75mg PO BID"
     # Cefazolin 25 mg/kg since Issue #3082; amoxicillin 13 mg/kg since Issue #5259.
-    assert pediatric_dose_text("Cefazolin", "1g IV q8h", _SEVEN_YEARS, 18.9, country="US") == "472mg IV q8h"
-    assert pediatric_dose_text("Amoxicillin", "1g PO", _SEVEN_YEARS, 18.9, country="US") == "246mg PO"
+    assert pediatric_dose_text("Cefazolin", "1g IV q8h", _SEVEN_YEARS, 18.9, country="US") == "470mg IV q8h"
+    assert pediatric_dose_text("Amoxicillin", "1g PO", _SEVEN_YEARS, 18.9, country="US") == "250mg PO"
     # An unlisted drug keeps the dose the protocol wrote.
     assert pediatric_dose_text("Lisinopril", "10mg PO daily", _SEVEN_YEARS, 18.9, country="US") == "10mg PO daily"
 

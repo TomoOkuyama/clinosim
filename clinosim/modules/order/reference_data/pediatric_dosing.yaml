@@ -28,7 +28,8 @@
 #
 # ED in-department doses and ED take-home prescriptions written with an adult
 # fixed strength ("Acetaminophen 500mg") are re-dosed for a child from the
-# patient's weight: dose = min(mg_per_kg x weight, max_mg), rounded. A drug is
+# patient's weight: dose = min(mg_per_kg x weight, max_mg), rounded by the steps of
+# dose_rounding.yaml (Issue #5344). A drug is
 # not given below min_age_months. Drugs not listed keep their written dose,
 # except those in withheld_below_age_months (no pediatric dose read: not given
 # below the age). A combination strength written "875/125mg" is re-dosed on its

@@ -78,7 +78,8 @@ def test_a_neonatal_dose_written_in_grams_gets_the_band() -> None:
     from clinosim.modules.order.pediatric_dose import pediatric_dose_text, redose_order_for_child
     from clinosim.types.encounter import Order, OrderStatus
 
-    assert pediatric_dose_text("Cefotaxime", "1g IV q6h", 0, 3.5, "JP", age_days=5) == "175mg IV q6h"
+    # 50 mg/kg x 3.5 kg = 175 mg, rounded to 10 mg (Issue #5344)
+    assert pediatric_dose_text("Cefotaxime", "1g IV q6h", 0, 3.5, "JP", age_days=5) == "180mg IV q6h"
     order = Order(
         order_id="O-G",
         encounter_id="ENC-G",
@@ -91,8 +92,8 @@ def test_a_neonatal_dose_written_in_grams_gets_the_band() -> None:
         dose_unit="g",
     )
     redose_order_for_child(order, 0, 3.5, "US", age_days=10)
-    assert (order.dose_quantity, order.dose_unit, order.frequency) == (175.0, "mg", "q8h")
-    assert order.display_name == "Ampicillin 175mg IV q8h"
+    assert (order.dose_quantity, order.dose_unit, order.frequency) == (180.0, "mg", "q8h")
+    assert order.display_name == "Ampicillin 180mg IV q8h"
 
 
 def test_neonates_get_no_generic_ed_condition() -> None:
@@ -196,7 +197,7 @@ def test_an_inpatient_neonatal_order_gets_the_band_dose_and_interval() -> None:
     assert child is not None and child.age_days == 5
     dose_orders_for_child([order], child)
     assert order.frequency == "q12h"
-    assert order.dose_quantity == pytest.approx(50 * child.weight_kg, abs=0.5)
+    assert order.dose_quantity == pytest.approx(50 * child.weight_kg, rel=0.05)  # rounded within 5 % (Issue #5344)
 
 
 def test_jp_neonate_gets_cefotaxime_per_kg() -> None:

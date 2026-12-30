@@ -1261,6 +1261,7 @@ def _build_medication_request(
     body: tuple[float, float] | None = None,
     attribution: EncounterAttribution | None = None,
     stop_reason: str = "",
+    child_dose: bool = False,
 ) -> dict:
     """Build FHIR MedicationRequest resource.
 
@@ -1405,7 +1406,7 @@ def _build_medication_request(
     resource["priority"] = _priority_map.get(_urgency, "routine")
 
     # Dosage instruction
-    dosage = build_dosage_instruction(order, country=country, body=body)
+    dosage = build_dosage_instruction(order, country=country, body=body, child_dose=child_dose)
     # append any rate-adjustment note peeled off drug_name so the
     # continuous-infusion adjustment intent (e.g. "increase rate by 20%") lives
     # in dosageInstruction where it belongs — not in medicationCodeableConcept.text.
@@ -1521,6 +1522,7 @@ def _build_discharge_rx_dosage(
     rate_adjustment_note: str,
     country: str,
     body: tuple[float, float] | None = None,
+    child_dose: bool = False,
 ) -> dict[str, Any]:
     """Compose MR.dosageInstruction[0] for a discharge prescription item.
 
@@ -1567,7 +1569,7 @@ def _build_discharge_rx_dosage(
     _freq_raw = str(get_attr_or_key(item, "frequency", "") or "").strip()
     if not _freq_raw and not authored_text:
         _freq_raw = frequency_in_text(dose) or str(_parsed.get("frequency") or "")
-    _absolute = prescribed_absolute_dose(_qty, _unit, f"{drug_name} {dose}", body)
+    _absolute = prescribed_absolute_dose(_qty, _unit, f"{drug_name} {dose}", body, child=child_dose)
 
     if authored_text:
         dosage["text"] = authored_text
@@ -1620,6 +1622,7 @@ def _build_discharge_medication_request(
     prescriber_id: str = "",
     body: tuple[float, float] | None = None,
     attribution: EncounterAttribution | None = None,
+    child_dose: bool = False,
 ) -> dict:
     """Build a MedicationRequest for one `discharge_prescription.items[]` entry (Issue #445).
 
@@ -1762,7 +1765,9 @@ def _build_discharge_medication_request(
     # `patient.current_medications` lose both upstream (Issue #452), and
     # `_apply_jp_clins_profile` withholds the eCS profile from those
     # resources so eCS min=1 is not violated.
-    dosage = _build_discharge_rx_dosage(item, dose, route, drug_name, rate_adjustment_note, country, body=body)
+    dosage = _build_discharge_rx_dosage(
+        item, dose, route, drug_name, rate_adjustment_note, country, body=body, child_dose=child_dose
+    )
     if dosage:
         resource["dosageInstruction"] = _phased_dosages(dosage, dose, country)
     # Issue #4293: the entry's instruction (the INR target of warfarin) is the

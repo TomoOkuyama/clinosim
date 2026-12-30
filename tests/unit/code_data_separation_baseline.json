@@ -74,7 +74,6 @@
       "numeric_literals::_resolve_mhlw_usage_code::freq == 3": 1,
       "numeric_literals::_resolve_mhlw_usage_code::freq == 8": 1,
       "numeric_literals::_rounded::amount >= 10": 1,
-      "numeric_literals::_rounded::mg < 10": 1,
       "numeric_literals::_run_enumerate::len(plan.cases) > 5": 1,
       "numeric_literals::_run_quality_checks::len(by_disease) > 5": 1,
       "numeric_literals::_sample_occupation::age < 12": 1,
@@ -153,6 +152,6 @@
   },
   "totals": {
     "country_branches": 4,
-    "numeric_literals": 154
+    "numeric_literals": 153
   }
 }
