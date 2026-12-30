@@ -1304,6 +1304,8 @@
       
         
       
+        
+      
     
     
     
@@ -1509,6 +1511,34 @@
     
   
     Country profile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../naming-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Naming
   
 
     
@@ -4348,6 +4378,10 @@ and <a href="../configuration-and-reference-data-spec/">configuration-and-refere
 <li>Python 3.11+ / ruff (line length 120) / mypy (<code>mypy clinosim/</code>;
   CI blocks merge on ruff check, ruff format --check and mypy) / vulture
   (unused code; framework-read members go in <code>.vulture-whitelist.py</code>).</li>
+<li><strong>Names follow <a href="../naming-spec/"><code>naming-spec.md</code></a></strong>: one name per
+  meaning; the unit, the kind of time value and whether a function
+  draws are in the name. A ratchet counts the names that predate a
+  rule, and no new name adds to it.</li>
 <li><strong>In-code comments and docstrings are English</strong>, except the
   Japanese-spec categories listed in the documentation policy §4.
   Documentation is English in
@@ -4580,7 +4614,11 @@ do not redefine.</strong></p>
   into another module's <code>reference_data</code> is forbidden (create an
   accessor on the owner module — e.g.
   <code>observation.microbiology.antibiotic_loinc_lookup</code>).</li>
-<li><code>@lru_cache</code>: no-param → <code>maxsize=1</code>; <code>(country)</code> → 2. Hand-rolled
+<li>Caching (<a href="../naming-spec/"><code>naming-spec.md</code></a> §2): a loader without
+  parameters uses <code>@cache</code>; one with parameters uses
+  <code>@lru_cache(maxsize=N)</code> with N at least the number of distinct
+  arguments (<code>(country)</code> → 2). Existing <code>@lru_cache(maxsize=1)</code> on a
+  function without parameters is counted by the naming ratchet. Hand-rolled
   sentinel caches are forbidden.</li>
 <li><strong>Fail-loud validation at import / load time is mandatory</strong>:
   every module reference YAML is loaded through

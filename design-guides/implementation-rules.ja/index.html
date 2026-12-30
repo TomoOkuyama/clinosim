@@ -1072,6 +1072,8 @@
       
         
       
+        
+      
     
     
     
@@ -1274,6 +1276,34 @@
     
   
     Country profile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../naming-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Naming
   
 
     
@@ -4089,6 +4119,7 @@
 <ul>
 <li>Python 3.11+ / ruff (line length 120) / mypy (<code>mypy clinosim/</code>。CI は ruff check・ruff format --check・mypy の
   失敗で merge をブロックする) / vulture (未使用コード。フレームワークが読むメンバーは <code>.vulture-whitelist.py</code> へ)。</li>
+<li><strong>名前は <a href="../naming-spec.ja/"><code>naming-spec.ja.md</code></a> に従う</strong>: 一つの意味に一つの名前。単位、日付か日時か、関数が乱数を引くかどうかは名前に書く。規則より前からある名前はラチェットが数えており、新しい名前でその数を増やさない。</li>
 <li><strong>コード内コメント・docstring は英語</strong>。例外は文書ポリシー §4 の日本の仕様に関するカテゴリのみ。
   ドキュメントは <code>*.md</code> が英語、日本語版は <code>*.ja.md</code>
   (<a href="../documentation-and-code-quality-policy.ja/"><code>documentation-and-code-quality-policy.ja.md</code></a> §1)。</li>
@@ -4296,7 +4327,7 @@
 <li>Path 定数正規形: <code>_HERE = Path(__file__).resolve().parent</code> / <code>_REF_DIR = _HERE / "reference_data"</code> / <code>_LOCALE = _HERE.parents[1] / "locale"</code>。fragile な
   <code>.parent.parent.parent</code> 禁止。他 module の reference_data への直接 path 禁止
   (owner module に accessor を作る。例: <code>observation.microbiology.antibiotic_loinc_lookup</code>)。</li>
-<li><code>@lru_cache</code>: no-param → maxsize=1、<code>(country)</code> → 2。hand-rolled sentinel cache 禁止。</li>
+<li>キャッシュ(<a href="../naming-spec.ja/"><code>naming-spec.ja.md</code></a> §2): 引数のない loader は <code>@cache</code>、引数のある loader は <code>@lru_cache(maxsize=N)</code> とし、N は異なる引数の数以上にする(<code>(country)</code> → 2)。引数のない関数に付いた既存の <code>@lru_cache(maxsize=1)</code> は名称のラチェットが数えている。hand-rolled sentinel cache 禁止。</li>
 <li><strong>import/load 時 fail-loud validation 必須</strong>: モジュール参照 YAML はすべて
   <code>load_validated_yaml(path, Model)</code> で読む(または load 時に Pydantic モデルで検証する)。外部 ID(SNOMED/LOINC/ICD/
   drug key)・確率重み・enum 値(<code>generation_frequency</code> / <code>stage2_strategy</code> 等)を参照する
