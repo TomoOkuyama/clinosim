@@ -4058,8 +4058,8 @@ YAML の読み込みと検証は
   読まない。</li>
 <li><code>implementation(kind, country)</code> — プロファイルが選んだ名前で登録された実装
   (§4)。</li>
-<li><code>fhir_profile_families() -&gt; dict[str, ProfileFamily]</code> — 宣言された FHIR プロファイルファミリー (§3.4)。</li>
-<li><code>clinosim.countries.optional_country_yaml(country, filename)</code> — 国ごとの任意の locale ファイル。その国にプロファイルまたはファイルが無ければ <code>{}</code>。任意モジュールの入口はこれ 1 つで、<code>is_us(...) or is_jp(...)</code> は使わない。</li>
+<li><code>load_fhir_profile_families() -&gt; dict[str, ProfileFamily]</code> — 宣言された FHIR プロファイルファミリー (§3.4)。</li>
+<li><code>clinosim.countries.load_optional_country_yaml(country, filename)</code> — 国ごとの任意の locale ファイル。その国にプロファイルまたはファイルが無ければ <code>{}</code>。任意モジュールの入口はこれ 1 つで、<code>is_us(...) or is_jp(...)</code> は使わない。</li>
 <li><code>supported_countries()</code> — <code>country.yaml</code> を持つ locale ディレクトリの
   国コード (大文字。<code>_root</code> と <code>_template</code> を除く)。</li>
 <li><code>load_profile_data(country)</code> — 検証前のマージ結果 (ルートに国のファイルを

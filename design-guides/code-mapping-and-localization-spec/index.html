@@ -5146,7 +5146,7 @@
 <li>Systems without code data, used only for their URI, are registered in <code>_BUILTIN_URIS</code> (<code>codes/loader.py</code>) under a key. Two mechanisms let several keys share data:</li>
 <li><strong>Data aliases.</strong> <code>_SYSTEM_DATA_ALIASES</code>: the same data under another URI, for example <code>icd-10-mhlw</code> → <code>icd-10</code>.</li>
 <li><strong>Lookup siblings.</strong> <code>_SYSTEM_LOOKUP_SIBLINGS</code>: display lookups that fall back to another system, for example <code>yj</code> → <code>hot7</code>, and <code>icd-10</code> / <code>icd-10-mhlw</code> falling back to <code>icd-10-cm</code> (a WHO code that ICD-10-CM shares takes its CDC English text). There is no sibling from <code>icd-10-cm</code> to <code>icd-10</code>: WHO and MHLW text never reach US output (Issue #4930).</li>
-<li>A system the generator addresses by slug rather than by code (OMB race and ethnicity) keeps a <code>slug_to_code</code> block in the same file, read through <code>slug_to_code</code>.</li>
+<li>A system the generator addresses by slug rather than by code (OMB race and ethnicity) keeps a <code>slug_to_code:</code> block in the same file, read through <code>load_slug_to_code</code>.</li>
 <li><code>metadata.version</code> names the edition of the snapshot in <code>codes/authoritative/</code>, or of the file bundled under <code>codes/upstream/</code>, that the file is verified against or reads, as that file records it (for example <code>FY2027</code> for <code>icd-10-cm.yaml</code> against the bundled CDC file, or <code>2.83</code> for <code>loinc.yaml</code> against the bundled LOINC files). It is not emitted. <code>tests/unit/codes/test_code_file_versions_4027.py</code> lists the pairs and fails when a version and its snapshot disagree; a file without a snapshot keeps the version its source states.</li>
 </ul>
 <h3 id="34-country-code-mapping">3.4 Country code mapping<a class="headerlink" href="#34-country-code-mapping" title="Permanent link">&para;</a></h3>
@@ -5362,8 +5362,8 @@
 <td><code>False</code></td>
 </tr>
 <tr>
-<td><code>slug_to_code(system)</code></td>
-<td>a system's <code>slug_to_code</code> block</td>
+<td><code>load_slug_to_code(system)</code></td>
+<td>a system's <code>slug_to_code:</code> block</td>
 <td><code>{}</code></td>
 </tr>
 <tr>
@@ -5472,7 +5472,7 @@
 <td>—</td>
 </tr>
 <tr>
-<td><code>codes.snomed</code>: <code>snomed_display(code, lang)</code>, <code>snomed_for(kind, key)</code>, <code>snomed_map(kind)</code>, <code>snomed_for_phrase(text)</code></td>
+<td><code>codes.snomed</code>: <code>snomed_display(code, lang)</code>, <code>snomed_for(kind, key)</code>, <code>load_snomed_map(kind)</code>, <code>snomed_for_phrase(text)</code></td>
 <td>SNOMED display; internal key → code (<code>route</code>, <code>severity</code>, <code>abo</code>, <code>rh</code>, <code>antibody_screen</code>, <code>cchd_site</code>, <code>encounter_type</code>, <code>oxygen_device</code>, <code>consciousness_level</code>, <code>stage</code>, <code>procedure_category</code>, <code>order_category</code>, <code>specimen_type</code>, <code>newborn_screen</code>, <code>laterality</code>, <code>coronary_vessel</code>, <code>arterial_access_site</code>, <code>central_vein</code>; <code>codes/data/snomed-maps.yaml</code>); free-text procedure / order name → code (first matching phrase in <code>codes/data/procedure-phrase-to-snomed.yaml</code>)</td>
 <td><code>None</code> / <code>None</code> / <code>KeyError</code> / <code>None</code></td>
 </tr>

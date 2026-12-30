@@ -4051,7 +4051,7 @@
 </tr>
 <tr>
 <td>A stop marker that ends a drug's course (the course view, <code>order/medication_course.py::medication_courses_in_time_order</code>) ends its effect on lab values after the drug's washout, not at the stop: the drug stays in the in-effect list from the stop day until <code>washout_days</code> days later and then leaves it (its home medication entry too, until a new course of it begins), and its effect falls linearly from full on the stop day to none at the end of the washout, so the INR returns toward the patient's baseline over the washout. Warfarin: 5 days (FDA label, "the anticoagulant effects of warfarin sodium may persist for about 2 to 5 days" after discontinuation; the JP package insert states no duration). A drug without a washout keeps its effect after a stop. The simulator and the FHIR reference range read the same decision.</td>
-<td><code>observation/engine.py</code> (<code>medications_in_effect</code>, <code>medication_effect_share</code>, <code>medication_effect_washout_days</code>), <code>physiology/engine.py::medication_flags_from_context</code> (<code>warfarin_effect</code>) and <code>_add_pt_inr</code>; data <code>observation/reference_data/medication_effect_washout.yaml</code></td>
+<td><code>observation/engine.py</code> (<code>medications_in_effect</code>, <code>medication_effect_share</code>, <code>load_medication_effect_washout_days</code>), <code>physiology/engine.py::medication_flags_from_context</code> (<code>warfarin_effect</code>) and <code>_add_pt_inr</code>; data <code>observation/reference_data/medication_effect_washout.yaml</code></td>
 <td><code>tests/unit/observation/test_in_effect_honours_stops_4178.py</code></td>
 </tr>
 <tr>
@@ -4066,7 +4066,7 @@
 </tr>
 <tr>
 <td>A course of a drug begun in the stay raises the drug's effect on lab values linearly over its onset (Issue #4274): from the level on the order day by 1 / <code>onset_days</code> per stay day, so a patient not taking the drug has none on the order day and the full effect <code>onset_days</code> days later. Warfarin: 4 days (FDA label 12.2, "An anticoagulation effect generally occurs within 24 hours after warfarin administration. However, peak anticoagulant effect may be delayed 72 to 96 hours."; the upper bound is taken; the JP package insert states no time to onset or peak, only that the dose is adjusted into the target range over several days); the linear shape is a modelling choice, the same as the washout's. The drug is in the in-effect list while its share is above 0.0, from the day after its order day, so the INR value, its flag and the FHIR therapeutic reference range follow the same curve; a drug rising over its onset is being given, not in its washout (<code>MedicationsInEffect.in_washout</code> names a drug only from the day after its stop day while some effect is left), so its INR is judged against the therapeutic range. A home medication is at full effect on the admission day and an order of it in the stay does not restart the onset; a stop falls at 1 / <code>washout_days</code> per day from the level reached, and a restart rises from the level the washout left. The level at full effect is the on-drug value whatever the dose (the dose is not modelled).</td>
-<td><code>observation/engine.py</code> (<code>medication_effect_share</code>, <code>_effect_course</code>, <code>medication_effect_onset_days</code>, <code>medications_in_effect</code>), <code>physiology/engine.py::medication_flags_from_context</code> (<code>warfarin_effect</code>); data <code>observation/reference_data/medication_effect_onset.yaml</code></td>
+<td><code>observation/engine.py</code> (<code>medication_effect_share</code>, <code>_effect_course</code>, <code>load_medication_effect_onset_days</code>, <code>medications_in_effect</code>), <code>physiology/engine.py::medication_flags_from_context</code> (<code>warfarin_effect</code>); data <code>observation/reference_data/medication_effect_onset.yaml</code></td>
 <td><code>tests/unit/observation/test_warfarin_onset_ramp_4274.py</code></td>
 </tr>
 <tr>
@@ -4076,7 +4076,7 @@
 </tr>
 <tr>
 <td>An order of a drug that reverses another (<code>medication_effect_reversal.yaml</code>: warfarin by prothrombin complex concentrate or vitamin K, Issue #4306) leaves the reversed drug no effect on lab values from the day after the order's stay day (an order dated before the admission date counts as day 0), so the PT-INR of the order day is the pre-treatment value and the next day's is the off-warfarin value; a later course of the drug rises again over its onset.</td>
-<td><code>observation/engine.py</code> (<code>medication_effect_reversal_drugs</code>, <code>_effect_course</code>, <code>medication_effect_share</code>, <code>medications_in_effect</code>), <code>physiology/engine.py::medication_flags_from_context</code></td>
+<td><code>observation/engine.py</code> (<code>load_medication_effect_reversal_drugs</code>, <code>_effect_course</code>, <code>medication_effect_share</code>, <code>medications_in_effect</code>), <code>physiology/engine.py::medication_flags_from_context</code></td>
 <td><code>tests/unit/observation/test_reversal_ends_warfarin_effect_4306.py</code></td>
 </tr>
 <tr>
@@ -4106,7 +4106,7 @@
 </tr>
 <tr>
 <td>The true hemoglobin of a person with kidney disease carries the anemia of kidney disease by stage (Issue #4670): <code>initialize_state</code> lifts <code>anemia_level</code> by the lift of the CKD problem's stage (G4 and G5, 0.15: a sex-averaged 12.5 g/dL, the mean of the anemia thresholds, as 50.3 % and 53.4 % of NHANES 2007-2010 persons at stages 4 and 5 are anemic, Stauffer and Fan, PLoS One 2014;9:e84943), and a person on maintenance dialysis (CKD G5 with the Z99.2 problem) by the lift of the treated dialysis population, 0.32 (a sex-averaged 10.9 g/dL; USRDS 2018 annual data report: mean 10.8 g/dL of hemodialysis patients in May 2017; JSDT 2022 survey: 11.0 ± 1.3 g/dL), not added to the stage lift. The target is the hemoglobin observed in treated patients (an erythropoiesis-stimulating agent partly corrects the anemia), not untreated anemia; one table serves both countries because the registries differ by 0.2 g/dL. The blood-count derivation (<code>_add_blood_count_labs</code>, which knows the sex) puts a person on maintenance dialysis (<code>on_maintenance_dialysis</code> of the state) at one hemoglobin for either sex, <code>maintenance_dialysis_hb_g_dl</code> 10.9 g/dL (the midpoint of the two registry means), by the sex-specific lift that reaches it, so the 15 / 13 g/dL sex baselines do not split the patients by 1.5 g/dL (Issue #4674); an acute anemia stays added. A CKD problem without a listed stage above severity 0.5 keeps the generic lift.</td>
-<td><code>physiology/engine.py::initialize_state</code>, <code>physiology/ckd_anemia.py::ckd_anemia_rules</code>; data <code>physiology/reference_data/ckd_anemia.yaml</code></td>
+<td><code>physiology/engine.py::initialize_state</code>, <code>physiology/ckd_anemia.py::load_ckd_anemia_rules</code>; data <code>physiology/reference_data/ckd_anemia.yaml</code></td>
 <td><code>tests/unit/modules/physiology/test_ckd_anemia_by_stage_4670.py</code></td>
 </tr>
 <tr>
@@ -4170,7 +4170,7 @@
 </tr>
 <tr>
 <td>A hemolysed specimen (flag <code>H*</code> / <code>L*</code>) of a redrawn analyte (potassium) is repeated by a stat lab order placed <code>delay_minutes</code> after it, up to <code>max_redraws</code>; the repeat is resulted from the true value with draws on the stay's stream, and a hemolysed value is never used as a clinical trigger (Issue #3452).</td>
-<td><code>modules/observation/hemolysis_redraw.py</code> (<code>is_hemolyzed</code>, <code>hemolysis_redraw_rules</code>), <code>simulator/daily_loop.py::_redraw_hemolyzed</code>; data <code>modules/observation/reference_data/hemolysis_redraw.yaml</code></td>
+<td><code>modules/observation/hemolysis_redraw.py</code> (<code>is_hemolyzed</code>, <code>load_hemolysis_redraw_rules</code>), <code>simulator/daily_loop.py::_redraw_hemolyzed</code>; data <code>modules/observation/reference_data/hemolysis_redraw.yaml</code></td>
 <td><code>tests/unit/drug_safety/test_hemolyzed_potassium_redraw_3452.py</code></td>
 </tr>
 <tr>

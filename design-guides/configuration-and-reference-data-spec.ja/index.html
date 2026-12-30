@@ -4037,7 +4037,7 @@
 </tr>
 <tr>
 <td>コアのコードは疾患 ID をコード中に書いた文字列と比較せず、疾患 ID の集合も持たない (疾患の追加はデータだけで済む)。疾患ごとの選択は trait (上の行)、疾患プロトコルのブロック (<code>procedure.alternatives</code> の術式。選択ごとに <code>rng.random()</code> を 1 回引き、最後以外の選択肢が確率を書く。脳卒中の <code>sequela_code</code>)、または疾患 ID を並べたモジュールの参照 YAML (<code>progress_symptoms.yaml</code> の <code>withdrawal</code>、<code>cardiac_reports.yaml</code> の <code>acute_mi_diseases</code>) とする。残るものはガードの許可リストに理由とともに置く。</td>
-<td><code>clinosim/modules/procedure/engine.py::procedure_alternative</code>、<code>sample_by_probability</code>、<code>clinosim/modules/population/aging.py::_stroke_sequela_promotion</code>、<code>document/narrative/_progress_symptoms.py::progress_symptom_rules</code>、<code>imaging/cardiac_report.py::_is_acute_mi</code></td>
+<td><code>clinosim/modules/procedure/engine.py::procedure_alternative</code>、<code>sample_by_probability</code>、<code>clinosim/modules/population/aging.py::_stroke_sequela_promotion</code>、<code>document/narrative/_progress_symptoms.py::load_progress_symptom_rules</code>、<code>imaging/cardiac_report.py::_is_acute_mi</code></td>
 <td><code>tests/unit/modules/disease/test_no_disease_id_branches.py</code>、<code>tests/unit/modules/disease/test_disease_id_branches_4501.py</code></td>
 </tr>
 <tr>

@@ -3926,7 +3926,7 @@
 </tr>
 <tr>
 <td>薬のコースを終わらせる中止マーカー(コースの見方、<code>order/medication_course.py::medication_courses_in_time_order</code>)は、中止の時点ではなくその薬の washout の後に検査値への作用を終わらせる: 薬は中止日から <code>washout_days</code> 日後まで作用中の薬の一覧に残り、その後は一覧から外れる(新しいコースが始まるまでは常用薬の記載も同様)。作用は中止日の全量から washout の終わりのゼロまで直線的に減り、INR は washout の間に患者の基線へ戻っていく。ワルファリンは 5 日(FDA 添付文書「the anticoagulant effects of warfarin sodium may persist for about 2 to 5 days」。国内添付文書には中止後の作用持続期間の記載なし)。washout のない薬は中止後も作用を保つ。シミュレータと FHIR の基準範囲は同じ判断を読む。</td>
-<td><code>observation/engine.py</code>(<code>medications_in_effect</code>, <code>medication_effect_share</code>, <code>medication_effect_washout_days</code>)、<code>physiology/engine.py::medication_flags_from_context</code>(<code>warfarin_effect</code>)と <code>_add_pt_inr</code>。データ <code>observation/reference_data/medication_effect_washout.yaml</code></td>
+<td><code>observation/engine.py</code>(<code>medications_in_effect</code>, <code>medication_effect_share</code>, <code>load_medication_effect_washout_days</code>)、<code>physiology/engine.py::medication_flags_from_context</code>(<code>warfarin_effect</code>)と <code>_add_pt_inr</code>。データ <code>observation/reference_data/medication_effect_washout.yaml</code></td>
 <td><code>tests/unit/observation/test_in_effect_honours_stops_4178.py</code></td>
 </tr>
 <tr>
@@ -3941,7 +3941,7 @@
 </tr>
 <tr>
 <td>入院中に始まった薬のコースは、検査値への作用を作用発現期間で直線的に上げる (Issue #4274): オーダー日の水準から 1 入院日あたり 1 / <code>onset_days</code> ずつ上がるので、その薬を服用していない患者ではオーダー日に作用はなく、<code>onset_days</code> 日後に全量となる。ワルファリンは 4 日 (FDA 添付文書 12.2「An anticoagulation effect generally occurs within 24 hours after warfarin administration. However, peak anticoagulant effect may be delayed 72 to 96 hours.」の上限をとる。日本の添付文書は作用発現や最大効果までの時間を記載せず、数日間かけて目標治療域に入るよう用量を調節するとのみ記載)。直線の形はモデル上の選択で、washout と同じ。作用の割合が 0.0 を超える間 (オーダー日の翌日から) その薬は作用中の薬の一覧に入るので、INR の値、フラグ、FHIR の治療域の基準範囲は同じ曲線に従う。作用発現の途中の薬は投与中で washout 中ではない (<code>MedicationsInEffect.in_washout</code> は中止日の翌日から作用が残る間だけその薬を挙げる) ので、その INR は治療域で判定する。常用薬は入院日に全量の作用で、入院中のそのオーダーで作用発現をやり直さない。中止は到達した水準から 1 日あたり 1 / <code>washout_days</code> で下がり、再開は washout が残した水準から上がる。全量の作用での値は用量によらず服用時の値 (用量はモデル化しない)。</td>
-<td><code>observation/engine.py</code> (<code>medication_effect_share</code>、<code>_effect_course</code>、<code>medication_effect_onset_days</code>、<code>medications_in_effect</code>)、<code>physiology/engine.py::medication_flags_from_context</code> (<code>warfarin_effect</code>)。データ <code>observation/reference_data/medication_effect_onset.yaml</code></td>
+<td><code>observation/engine.py</code> (<code>medication_effect_share</code>、<code>_effect_course</code>、<code>load_medication_effect_onset_days</code>、<code>medications_in_effect</code>)、<code>physiology/engine.py::medication_flags_from_context</code> (<code>warfarin_effect</code>)。データ <code>observation/reference_data/medication_effect_onset.yaml</code></td>
 <td><code>tests/unit/observation/test_warfarin_onset_ramp_4274.py</code></td>
 </tr>
 <tr>
@@ -3951,7 +3951,7 @@
 </tr>
 <tr>
 <td>他の薬の作用を中和する薬のオーダー (<code>medication_effect_reversal.yaml</code>: ワルファリンはプロトロンビン複合体製剤またはビタミン K、Issue #4306) があると、中和された薬はオーダーの入院日の翌日から検査値に作用しない (入院日より前の日付のオーダーは 0 日目とする)。オーダー日の PT-INR は投与前の値、翌日はワルファリンのない値になる。その薬を後に再開すると、作用は発現の期間で再び上がる。</td>
-<td><code>observation/engine.py</code> (<code>medication_effect_reversal_drugs</code>、<code>_effect_course</code>、<code>medication_effect_share</code>、<code>medications_in_effect</code>)、<code>physiology/engine.py::medication_flags_from_context</code></td>
+<td><code>observation/engine.py</code> (<code>load_medication_effect_reversal_drugs</code>、<code>_effect_course</code>、<code>medication_effect_share</code>、<code>medications_in_effect</code>)、<code>physiology/engine.py::medication_flags_from_context</code></td>
 <td><code>tests/unit/observation/test_reversal_ends_warfarin_effect_4306.py</code></td>
 </tr>
 <tr>
@@ -3981,7 +3981,7 @@
 </tr>
 <tr>
 <td>腎疾患のある人の真のヘモグロビンは病期ごとの腎性貧血を持つ (Issue #4670): <code>initialize_state</code> は CKD 問題の病期の加算 (G4 と G5 は 0.15: 性別平均 12.5 g/dL、貧血基準 (女性 12、男性 13) の平均。NHANES 2007-2010 で病期 4 と 5 の 50.3 % と 53.4 % が貧血, Stauffer and Fan, PLoS One 2014;9:e84943) で <code>anemia_level</code> を引き上げ、維持透析中の人 (CKD G5 と Z99.2 問題) には治療中の透析集団の値 0.32 (性別平均 10.9 g/dL。USRDS 2018 年次報告: 2017 年 5 月の血液透析患者の平均 10.8 g/dL、JSDT 2022 年調査: 11.0 ± 1.3 g/dL) を病期の加算に重ねずに用いる。目標は治療を受けた患者で観察されるヘモグロビンであり (赤血球造血刺激因子製剤が貧血を部分的に補正する)、未治療の貧血ではない。両国の登録の差は 0.2 g/dL のため 1 つの表を両国で用いる。血算の導出 (性別を知る <code>_add_blood_count_labs</code>) は維持透析中の人 (状態の <code>on_maintenance_dialysis</code>) を男女とも 1 つのヘモグロビン <code>maintenance_dialysis_hb_g_dl</code> 10.9 g/dL (両登録の平均の中点) に、それに達する性別ごとの加算で置くため、性別基準値 15 / 13 g/dL が患者を 1.5 g/dL に分けない (Issue #4674)。急性の貧血は加算されたまま。表にない病期で重症度 0.5 超の CKD 問題は従来の一律の加算を保つ。</td>
-<td><code>physiology/engine.py::initialize_state</code>、<code>physiology/ckd_anemia.py::ckd_anemia_rules</code>、データ <code>physiology/reference_data/ckd_anemia.yaml</code></td>
+<td><code>physiology/engine.py::initialize_state</code>、<code>physiology/ckd_anemia.py::load_ckd_anemia_rules</code>、データ <code>physiology/reference_data/ckd_anemia.yaml</code></td>
 <td><code>tests/unit/modules/physiology/test_ckd_anemia_by_stage_4670.py</code></td>
 </tr>
 <tr>
@@ -4045,7 +4045,7 @@
 </tr>
 <tr>
 <td>溶血した検体 (flag <code>H*</code> / <code>L*</code>) のうち再採血の対象の項目 (カリウム) は、その <code>delay_minutes</code> 後に置く stat の検査オーダーで、上限 <code>max_redraws</code> まで繰り返す。再採血は真値から入院の乱数列で結果を作り、溶血した値を臨床上の契機に使うことはない (Issue #3452)。</td>
-<td><code>modules/observation/hemolysis_redraw.py</code> (<code>is_hemolyzed</code>, <code>hemolysis_redraw_rules</code>)、<code>simulator/daily_loop.py::_redraw_hemolyzed</code>。データは <code>modules/observation/reference_data/hemolysis_redraw.yaml</code></td>
+<td><code>modules/observation/hemolysis_redraw.py</code> (<code>is_hemolyzed</code>, <code>load_hemolysis_redraw_rules</code>)、<code>simulator/daily_loop.py::_redraw_hemolyzed</code>。データは <code>modules/observation/reference_data/hemolysis_redraw.yaml</code></td>
 <td><code>tests/unit/drug_safety/test_hemolyzed_potassium_redraw_3452.py</code></td>
 </tr>
 <tr>

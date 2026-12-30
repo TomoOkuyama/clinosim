@@ -4583,7 +4583,7 @@
 <li>コードデータを持たず URI だけ使う体系は、<code>_BUILTIN_URIS</code> (<code>codes/loader.py</code>) にキーで登録する。複数のキーでデータを共有する仕組みが 2 つある。</li>
 <li><strong>データ alias</strong> (<code>_SYSTEM_DATA_ALIASES</code>): 同じデータを別の URI で使う。例: <code>icd-10-mhlw</code> → <code>icd-10</code>。</li>
 <li><strong>参照の兄弟体系</strong> (<code>_SYSTEM_LOOKUP_SIBLINGS</code>): 表示名の参照を別の体系にフォールバックさせる。例: <code>yj</code> → <code>hot7</code>、<code>icd-10</code> / <code>icd-10-mhlw</code> → <code>icd-10-cm</code> (ICD-10-CM と共有する WHO のコードは CDC の英語名を使う)。<code>icd-10-cm</code> から <code>icd-10</code> への兄弟は無く、WHO と MHLW の文言は米国の出力に届かない (Issue #4930)。</li>
-<li>生成器がコードでなく slug で指す体系 (OMB の人種・民族) は、同じファイルに <code>slug_to_code</code> ブロックを置き、<code>slug_to_code</code> で読む。</li>
+<li>生成器がコードでなく slug で指す体系 (OMB の人種・民族) は、同じファイルに <code>slug_to_code:</code> ブロックを置き、<code>load_slug_to_code</code> で読む。</li>
 <li><code>metadata.version</code> は、そのファイルを照合した <code>codes/authoritative/</code> のスナップショット、または読み込み元の <code>codes/upstream/</code> の同梱ファイルの版を、そのファイルの記録どおりに書く (例: <code>icd-10-cm.yaml</code> は同梱の CDC ファイルに対して <code>FY2027</code>、<code>loinc.yaml</code> は同梱の LOINC ファイルに対して <code>2.83</code>)。出力には出ない。<code>tests/unit/codes/test_code_file_versions_4027.py</code> が組み合わせを列挙し、版とスナップショットが食い違うと失敗する。スナップショットのないファイルは出典が示す版のままとする。</li>
 </ul>
 <h3 id="34-国別コード対応">3.4 国別コード対応<a class="headerlink" href="#34-国別コード対応" title="Permanent link">&para;</a></h3>
@@ -4799,8 +4799,8 @@
 <td><code>False</code></td>
 </tr>
 <tr>
-<td><code>slug_to_code(system)</code></td>
-<td>体系の <code>slug_to_code</code> ブロック</td>
+<td><code>load_slug_to_code(system)</code></td>
+<td>体系の <code>slug_to_code:</code> ブロック</td>
 <td><code>{}</code></td>
 </tr>
 <tr>
@@ -4909,7 +4909,7 @@
 <td>—</td>
 </tr>
 <tr>
-<td><code>codes.snomed</code>: <code>snomed_display(code, lang)</code>, <code>snomed_for(kind, key)</code>, <code>snomed_map(kind)</code>, <code>snomed_for_phrase(text)</code></td>
+<td><code>codes.snomed</code>: <code>snomed_display(code, lang)</code>, <code>snomed_for(kind, key)</code>, <code>load_snomed_map(kind)</code>, <code>snomed_for_phrase(text)</code></td>
 <td>SNOMED 表示名 / 内部キー → コード (<code>route</code>、<code>severity</code>、<code>abo</code>、<code>rh</code>、<code>antibody_screen</code>、<code>cchd_site</code>、<code>encounter_type</code>、<code>oxygen_device</code>、<code>consciousness_level</code>、<code>stage</code>、<code>procedure_category</code>、<code>order_category</code>、<code>specimen_type</code>、<code>newborn_screen</code>、<code>laterality</code>、<code>coronary_vessel</code>、<code>arterial_access_site</code>、<code>central_vein</code>。<code>codes/data/snomed-maps.yaml</code>) / 処置・オーダの自由文字列 → コード (<code>codes/data/procedure-phrase-to-snomed.yaml</code> で最初に合う語句)</td>
 <td><code>None</code> / <code>None</code> / <code>KeyError</code> / <code>None</code></td>
 </tr>

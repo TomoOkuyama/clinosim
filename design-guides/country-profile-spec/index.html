@@ -4255,8 +4255,8 @@ through the module's loader; the profile does not duplicate them.</p>
   fails instead of reading as "off".</li>
 <li><code>implementation(kind, country)</code> — the callable registered under the
   name the profile selects (§4).</li>
-<li><code>fhir_profile_families() -&gt; dict[str, ProfileFamily]</code> — the declared profile families (§3.4).</li>
-<li><code>clinosim.countries.optional_country_yaml(country, filename)</code> — an optional per-country locale file, <code>{}</code> when the country has no profile or no such file (the one gate of the opt-in modules; no <code>is_us(...) or is_jp(...)</code>).</li>
+<li><code>load_fhir_profile_families() -&gt; dict[str, ProfileFamily]</code> — the declared profile families (§3.4).</li>
+<li><code>clinosim.countries.load_optional_country_yaml(country, filename)</code> — an optional per-country locale file, <code>{}</code> when the country has no profile or no such file (the one gate of the opt-in modules; no <code>is_us(...) or is_jp(...)</code>).</li>
 <li><code>supported_countries()</code> — the upper-case codes of the locale directories
   that hold a <code>country.yaml</code>, excluding <code>_root</code> and <code>_template</code>.</li>
 <li><code>load_profile_data(country)</code> — the merged, unvalidated mapping (root
