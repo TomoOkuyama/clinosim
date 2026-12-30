@@ -289,8 +289,12 @@ class _LabFrequency(_ParameterBlock):
 
 
 class _Diet(_ParameterBlock):
-    """Inflammation cut-offs of the diet orders."""
+    """Which stays start nil by mouth, and the inflammation cut-offs of the diet orders."""
 
+    # Disease ids whose stay starts nil by mouth (Issue #5345).
+    nil_by_mouth_on_admission: list[str]
+    # A stay operated on within this many days of admission starts nil by mouth too.
+    operation_within_days: int = Field(ge=0)
     clear_liquid_above: float = Field(ge=0)
     soft_above: float = Field(ge=0)
 

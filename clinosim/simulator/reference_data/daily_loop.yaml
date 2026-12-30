@@ -44,7 +44,28 @@ lab_frequency:
 archetype_day_shift_probability: 0.3
 
 diet:
-  # On day 1, inflammation above this keeps clear liquids.
+  # Diseases whose stay starts nil by mouth (Issue #5345): the gut is rested, bleeding or about to be operated
+  # on or scoped, or the patient may not swallow safely until screened. A stay whose operation is on the day
+  # of admission or the next day starts nil by mouth too, whatever the disease
+  # (`operation_within_days`). Every other stay starts on a soft or regular diet by `soft_above`.
+  # The list is a modelling choice of this simulator; no published source was read for it.
+  nil_by_mouth_on_admission:
+    - acute_appendicitis
+    - acute_cholecystitis
+    - acute_pancreatitis
+    - gi_bleeding
+    - ileus
+    - diabetic_ketoacidosis
+    - sepsis
+    - aspiration_pneumonia
+    - cerebral_infarction
+    - hemorrhagic_stroke
+    - subdural_hematoma
+    - traffic_accident_severe
+    - fall_from_height
+    - industrial_burn_severe
+  operation_within_days: 1
+  # On day 1 of a stay that started nil by mouth, inflammation above this keeps clear liquids.
   clear_liquid_above: 0.3
   # Otherwise, inflammation above this keeps a soft diet; below it the diet is regular.
   soft_above: 0.2

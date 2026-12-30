@@ -38,9 +38,10 @@ class TestDietOrders:
         diets = [o for o in us_inpatient.orders if o.order_type.value == "diet"]
         assert len(diets) > 0
 
-    def test_first_diet_is_npo(self, us_inpatient):
+    def test_first_diet_of_a_pneumonia_admission_is_oral(self, us_inpatient):
+        # Issue #5345: only a stay whose disease or operation asks for it starts nil by mouth.
         diets = [o for o in us_inpatient.orders if o.order_type.value == "diet"]
-        assert diets[0].display_name == "NPO"
+        assert diets[0].display_name in {"soft_diet", "regular_diet"}
 
 
 class TestADL:
