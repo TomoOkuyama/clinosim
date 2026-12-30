@@ -300,15 +300,15 @@ def test_the_hp_is_authored_after_the_admission_work_up() -> None:
         encounter=None,
         encounter_id="E",
         pid="P",
-        admission_dt=_ADMIT,
-        discharge_dt=datetime(2025, 11, 25, 10, 0),
+        admission_datetime=_ADMIT,
+        discharge_datetime=datetime(2025, 11, 25, 10, 0),
         los_days=5,
         config=None,
     )
     plan = _plan_admission_once(hp, facts)[0]
     assert plan.authored == "2025-11-20T21:35:00" and plan.period_start == _ADMIT.isoformat()
     assert _plan_admission_once(nursing, facts)[0].authored == _ADMIT.isoformat()
-    brief = _EncounterFacts(**{**facts.__dict__, "discharge_dt": datetime(2025, 11, 20, 19, 0)})
+    brief = _EncounterFacts(**{**facts.__dict__, "discharge_datetime": datetime(2025, 11, 20, 19, 0)})
     assert _plan_admission_once(hp, brief)[0].authored == "2025-11-20T19:00:00"
 
 

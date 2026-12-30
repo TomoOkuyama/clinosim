@@ -39,7 +39,7 @@ def _prescribed(patient, potassium: float | None) -> set[str]:
         np.random.default_rng(0),
         country_key="jp",
         renal=RenalDoseContext(results, "jp"),
-        discharge_time=DISCHARGE,
+        discharge_datetime=DISCHARGE,
     )
     return {drug_key(it["drug_name"]) for it in rx.items}
 

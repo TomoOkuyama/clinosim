@@ -99,7 +99,7 @@ def _stay(country: str = "us", allergies=None):
         patient=patient,
         rng=None,  # any draw from the stay's stream would raise
         severity="severe",
-        admission_time=ADMIT,
+        admission_datetime=ADMIT,
         disease_id="hemorrhagic_stroke",
         surgery=None,
         prior_procedures=[],

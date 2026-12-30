@@ -139,10 +139,10 @@ def test_unresolved_findings_keep_up_to_the_fever_or_the_kidney_cap() -> None:
 def test_ventilator_or_niv_is_read_from_the_oxygen_course() -> None:
     day_start = _T0 + timedelta(days=2)
     assert not is_on_ventilator_or_niv(OxygenCourse(), day_start)
-    assert is_on_ventilator_or_niv(OxygenCourse(ventilated_since=_T0), day_start)
-    assert is_on_ventilator_or_niv(OxygenCourse(niv_since=_T0, niv_until=day_start + timedelta(hours=1)), day_start)
-    assert not is_on_ventilator_or_niv(OxygenCourse(niv_since=_T0, niv_until=day_start), day_start)
-    assert not is_on_ventilator_or_niv(OxygenCourse(ventilated_since=_T0, ventilated_until=day_start), day_start)
+    assert is_on_ventilator_or_niv(OxygenCourse(ventilation_start=_T0), day_start)
+    assert is_on_ventilator_or_niv(OxygenCourse(niv_start=_T0, niv_end=day_start + timedelta(hours=1)), day_start)
+    assert not is_on_ventilator_or_niv(OxygenCourse(niv_start=_T0, niv_end=day_start), day_start)
+    assert not is_on_ventilator_or_niv(OxygenCourse(ventilation_start=_T0, ventilation_end=day_start), day_start)
 
 
 def test_the_rate_is_uncontrolled_at_or_above_the_discharge_rate() -> None:

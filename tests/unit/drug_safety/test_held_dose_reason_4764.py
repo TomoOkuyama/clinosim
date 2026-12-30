@@ -18,7 +18,7 @@ _DOSE = datetime(2026, 3, 2, 8, 0)
 
 def _holds(latest: float) -> MarHolds:
     since = _DOSE - timedelta(days=3)
-    hold = PotassiumHold(since=since, value=6.4, history=((since, 6.4), (_DOSE - timedelta(hours=2), latest)))
+    hold = PotassiumHold(hold_start=since, value=6.4, history=((since, 6.4), (_DOSE - timedelta(hours=2), latest)))
     return MarHolds(infusions=(), vasoactive_rule=None, potassium=hold, aki=None, lactate=None)
 
 

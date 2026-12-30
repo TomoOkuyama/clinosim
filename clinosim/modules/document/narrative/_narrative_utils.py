@@ -307,14 +307,14 @@ def _birth_and_visit_dates(ctx: NarrativeContext) -> tuple[date, date] | None:
     if patient is None:
         return None
     dob_raw = _o(patient, "date_of_birth", None)
-    dob: date
+    date_of_birth: date
     if isinstance(dob_raw, str):
         try:
-            dob = date.fromisoformat(dob_raw[:10])
+            date_of_birth = date.fromisoformat(dob_raw[:10])
         except ValueError:
             return None
     elif hasattr(dob_raw, "year") and hasattr(dob_raw, "month") and hasattr(dob_raw, "day"):
-        dob = dob_raw
+        date_of_birth = dob_raw
     else:
         return None
     enc = getattr(ctx, "encounter", None)
@@ -328,7 +328,7 @@ def _birth_and_visit_dates(ctx: NarrativeContext) -> tuple[date, date] | None:
             ref = ref_dt.date()
         else:
             ref = ref_dt
-        return dob, ref
+        return date_of_birth, ref
     except (AttributeError, TypeError, ValueError):
         return None
 

@@ -41,7 +41,7 @@ if TYPE_CHECKING:
 class EDSlot:
     """One drawn ED visit, dispatched on ``when``."""
 
-    when: datetime
+    slot_datetime: datetime
     person_id: str
     condition_index: int
     rng: Any
@@ -152,23 +152,23 @@ def dispatch_ed_slot(slot: EDSlot, sampler: EDSlotSampler) -> WoundFollowup | No
     (Issue #4682), if any."""
     ctx = sampler.ctx
     person = ctx.population.get_person(slot.person_id)
-    if not person or not person.is_in_population_at(slot.when.date()):
+    if not person or not person.is_in_population_at(slot.slot_datetime.date()):
         return None
     # Issue #3393: an acute presentation while admitted belongs to the ward;
     # the ED is not visited, and nothing is deferred (an ED visit is not a
     # scheduled one). The stay is in ``patient_records`` already: its
     # admission is dispatched at an earlier time.
-    if ctx.inpatient_stays.active_at(ctx.patient_records, slot.person_id, slot.when) is not None:
+    if ctx.inpatient_stays.active_at(ctx.patient_records, slot.person_id, slot.slot_datetime) is not None:
         return None
     patient = _activate_cached_person(
         person,
-        as_of_year=slot.when.year,
+        as_of_year=slot.slot_datetime.year,
         patient_cache=ctx.patient_cache,
         master_seed=ctx.master_seed,
         demo=ctx.demo,
     )
     cond, allowed = sampler.condition(slot)
-    if is_neonate_excluded(cond, person, slot.when, sampler.conditions):
+    if is_neonate_excluded(cond, person, slot.slot_datetime, sampler.conditions):
         return None
     # Issue #4763: the patient is in one place at a time. The visit's length is
     # drawn inside the simulation, so the visit is simulated, and when its
@@ -176,7 +176,7 @@ def dispatch_ed_slot(slot: EDSlot, sampler: EDSlotSampler) -> WoundFollowup | No
     # simulated again from the same random state, starting after that visit
     # (the draws are the same, only the times move). A visit that would
     # start on another day is not held.
-    when = slot.when
+    when = slot.slot_datetime
     rng_state = copy.deepcopy(slot.rng.bit_generator.state)
     while True:
         record = _simulate_ed_visit(
@@ -199,7 +199,7 @@ def dispatch_ed_slot(slot: EDSlot, sampler: EDSlotSampler) -> WoundFollowup | No
         if clash_end is None:
             break
         when = next_visit_start(clash_end)
-        if when.date() != slot.when.date():
+        if when.date() != slot.slot_datetime.date():
             count("ed.visit.dropped_overlapping_visit")
             return None
         count("ed.visit.moved_after_overlapping_visit")

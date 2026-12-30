@@ -95,7 +95,7 @@ def _discharge(patient, country: str, final_creatinine: float | None, renal_stat
         encounter_id="ENC-4394",
         country_key=country,
         final_renal_function=renal_state,
-        discharge_time=DISCHARGE,
+        discharge_datetime=DISCHARGE,
         renal=None if final_creatinine is None else RenalDoseContext(_results(final_creatinine), country),
     )
     return [drug_key(it["drug_name"]) for it in rx.items]
@@ -208,7 +208,7 @@ def _admission_orders(patient, country: str, usual_creatinine: float, monkeypatc
     orders = _generate_home_medication_orders(
         patient,
         encounter_id="ENC-4394",
-        admission_time=ADMISSION,
+        admission_datetime=ADMISSION,
         attending_id="PR-1",
         rng=np.random.default_rng(0),
         state=SimpleNamespace(renal_function=0.6),

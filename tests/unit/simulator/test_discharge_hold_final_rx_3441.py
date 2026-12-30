@@ -38,7 +38,7 @@ def _rx(patient, disease_id: str, seed: int = 0, **kw):
         ADMISSION,
         np.random.default_rng(seed),
         country_key=kw.pop("country_key", "us"),
-        discharge_time=DISCHARGE,
+        discharge_datetime=DISCHARGE,
         **kw,
     )
 

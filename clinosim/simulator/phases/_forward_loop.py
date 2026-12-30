@@ -79,7 +79,7 @@ _BOOKING_MONTHS_AHEAD = 2
 class QueuedEvent:
     """An event waiting in the forward loop's queue: when it happens, its kind and its payload."""
 
-    when: datetime
+    due_datetime: datetime
     kind: str
     payload: Any
 
@@ -149,7 +149,7 @@ class ForwardContext:
     country_key: str
     window: tuple[date, date]
     # The end day: the loop stops here, but events after it stay queued.
-    stop_day: date
+    stop_date: date
     dispatch_state: _DispatchState = field(default_factory=_DispatchState)
     # Issues #2690, #4763: the periods of each patient's outpatient and ED
     # visits per day, so a later same-day visit (another calendar event, a
@@ -315,10 +315,10 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
                 queue_bookings(*_months_ahead(year, month, ahead))
 
             for slot in ed_sampler.slots_for_month(year, month):
-                if is_after_start(slot.when.date()):
-                    queue.push(slot.when, "ed", slot)
+                if is_after_start(slot.slot_datetime.date()):
+                    queue.push(slot.slot_datetime, "ed", slot)
 
-        for item in queue.pop_through(min(_month_last_day(year, month), ctx.stop_day)):
+        for item in queue.pop_through(min(_month_last_day(year, month), ctx.stop_date)):
             if ctx.load_patient is not None:
                 ctx.load_patient(_person_of(item))
             n_before = len(ctx.patient_records)
@@ -347,8 +347,8 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
                     queue.push(outcome, "calendar", (event, outcome.date()))
             elif item.kind == "ed":
                 wound_visit = dispatch_ed_slot(item.payload, ed_sampler)
-                if wound_visit is not None and is_after_start(wound_visit.when.date()):
-                    queue.push(wound_visit.when, "wound_care", wound_visit)
+                if wound_visit is not None and is_after_start(wound_visit.visit_datetime.date()):
+                    queue.push(wound_visit.visit_datetime, "wound_care", wound_visit)
             elif item.kind == "wound_care":
                 dispatch_wound_followup(item.payload, ctx)
             # Issue #3199: the medications each new record's patient takes

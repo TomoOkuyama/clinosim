@@ -80,7 +80,7 @@ def _dispatch(monkeypatch: pytest.MonkeyPatch, spans: dict, hours: float = 3.0) 
     monkeypatch.setattr(_ed_slot, "is_neonate_excluded", lambda *a, **k: False)
     monkeypatch.setattr(_ed_slot, "_simulate_ed_visit", simulate)
     monkeypatch.setattr(_ed_slot, "schedule_wound_followup", lambda *a, **k: None)
-    slot = SimpleNamespace(when=_DAY.replace(hour=10, minute=2), person_id="P1", rng=np.random.default_rng(5))
+    slot = SimpleNamespace(slot_datetime=_DAY.replace(hour=10, minute=2), person_id="P1", rng=np.random.default_rng(5))
     _ed_slot.dispatch_ed_slot(slot, sampler)  # type: ignore[arg-type]
     return ctx.patient_records, draws
 

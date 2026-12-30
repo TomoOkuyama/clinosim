@@ -2,7 +2,7 @@
 
 The pre-fix bug was silent: `dc_hour` was clamped to [9, 16] to represent a
 daytime discharge, but the value was then *added* as an offset to
-`admission_time`. Afternoon admissions rolled the discharge past midnight
+`admission_datetime`. Afternoon admissions rolled the discharge past midnight
 (e.g. adm 13:56 → dis 00:56 the next day). The clamp and the variable name
 both suggested "business hours" and reviewers read them that way, but the
 usage did not match. These tests pin the fix's invariants on the extracted

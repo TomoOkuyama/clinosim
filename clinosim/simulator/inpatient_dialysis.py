@@ -52,20 +52,22 @@ def _session_dates(person_id: str, year: int) -> frozenset[date]:
     return frozenset(session_days(person_id, year))
 
 
-def _is_outpatient_session_replaced(admission_time: datetime, country: str, person_id: str, master_seed: int) -> bool:
+def _is_outpatient_session_replaced(
+    admission_datetime: datetime, country: str, person_id: str, master_seed: int
+) -> bool:
     """Whether the stay surely covers the outpatient session of its admission
     day (it starts at the event's own minute, ``outpatient_session_start``; the
     stay covers it when admitted before the longest session's end)."""
     longest = int(load_ambulatory_visit_length(country)["visit_types"][DIALYSIS_PROTOCOL]["max"])
-    first_start = outpatient_session_start(master_seed, person_id, admission_time.date())
-    return admission_time <= first_start + timedelta(minutes=longest)
+    first_start = outpatient_session_start(master_seed, person_id, admission_datetime.date())
+    return admission_datetime <= first_start + timedelta(minutes=longest)
 
 
 def maintenance_session(
     patient: Any,
     *,
     day: int,
-    admission_time: datetime,
+    admission_datetime: datetime,
     encounter_id: str,
     country: str,
     performer_id: str,
@@ -78,7 +80,7 @@ def maintenance_session(
     that day)."""
     if not is_on_maintenance_dialysis(patient):
         return None
-    day_start = hospital_day_start(admission_time, day)
+    day_start = hospital_day_start(admission_datetime, day)
     if day_start.date() not in _session_dates(patient.patient_id, day_start.year):
         return None
     if acute_session is not None:
@@ -86,9 +88,9 @@ def maintenance_session(
         return None
     start = day_start + timedelta(hours=load_renal_replacement_rules().session_hour)
     if day == 0:
-        if not _is_outpatient_session_replaced(admission_time, country, patient.patient_id, master_seed):
+        if not _is_outpatient_session_replaced(admission_datetime, country, patient.patient_id, master_seed):
             return None
-        start = max(start, admission_time + timedelta(hours=1))
+        start = max(start, admission_datetime + timedelta(hours=1))
     count("inpatient_dialysis.session.placed")
     return build_dialysis_session_procedure(
         patient.patient_id,
@@ -104,8 +106,8 @@ def maintenance_session(
 def discharge_day_session(
     patient: Any,
     *,
-    admission_time: datetime,
-    discharge_time: datetime,
+    admission_datetime: datetime,
+    discharge_datetime: datetime,
     encounter_id: str,
     country: str,
     performer_id: str,
@@ -118,13 +120,13 @@ def discharge_day_session(
     outpatient session when it is still running at its start, so the session is
     then an inpatient one: it starts at ``discharge_day_session_hour`` or earlier
     when it would not end ``discharge_day_session_gap_minutes`` before
-    ``discharge_time``, so the patient is discharged after it. No random draw."""
+    ``discharge_datetime``, so the patient is discharged after it. No random draw."""
     if not is_on_maintenance_dialysis(patient):
         return None
-    day = discharge_time.date()
-    if day == admission_time.date() or day not in _session_dates(patient.patient_id, day.year):
+    day = discharge_datetime.date()
+    if day == admission_datetime.date() or day not in _session_dates(patient.patient_id, day.year):
         return None
-    if discharge_time <= outpatient_session_start(master_seed, patient.patient_id, day):
+    if discharge_datetime <= outpatient_session_start(master_seed, patient.patient_id, day):
         return None
     rules = load_renal_replacement_rules()
     session = build_dialysis_session_procedure(
@@ -132,11 +134,11 @@ def discharge_day_session(
         encounter_id,
         datetime.combine(day, datetime.min.time()).replace(hour=rules.discharge_day_session_hour),
         country,
-        f"PROC-{encounter_id}-HD{(day - admission_time.date()).days:02d}",
+        f"PROC-{encounter_id}-HD{(day - admission_datetime.date()).days:02d}",
         rules.procedure_type,
         performer_id=performer_id,
     )
-    latest_end = discharge_time - timedelta(minutes=rules.discharge_day_session_gap_minutes)
+    latest_end = discharge_datetime - timedelta(minutes=rules.discharge_day_session_gap_minutes)
     if session.end_datetime > latest_end:
         session.start_datetime = max(
             datetime.combine(day, datetime.min.time()), latest_end - timedelta(minutes=session.duration_minutes)
@@ -149,8 +151,8 @@ def discharge_day_session(
 def discharge_day_records(
     patient: Any,
     *,
-    admission_time: datetime,
-    discharge_time: datetime | None,
+    admission_datetime: datetime,
+    discharge_datetime: datetime | None,
     encounter_id: str,
     country: str,
     department: str,
@@ -164,12 +166,12 @@ def discharge_day_records(
     """The discharge-day session of a completed stay and the supplemental doses
     charted after it (Issue #4662); both empty without a discharge time (a death
     or a stay still open at the snapshot has none) or without a session."""
-    if discharge_time is None:
+    if discharge_datetime is None:
         return [], []
     session = discharge_day_session(
         patient,
-        admission_time=admission_time,
-        discharge_time=discharge_time,
+        admission_datetime=admission_datetime,
+        discharge_datetime=discharge_datetime,
         encounter_id=encounter_id,
         country=country,
         performer_id=performer_id,
@@ -180,7 +182,7 @@ def discharge_day_records(
     doses = post_dialysis_doses(
         session,
         orders,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         department=department,
         roster=roster,
         rng=rng,
@@ -193,7 +195,7 @@ def post_dialysis_doses(
     session: ProcedureRecord | None,
     orders: list[Order],
     *,
-    admission_time: datetime,
+    admission_datetime: datetime,
     department: str,
     roster: StaffRoster,
     rng: np.random.Generator,
@@ -207,5 +209,5 @@ def post_dialysis_doses(
         "administering_nurse", FALLBACK_NURSE_ID
     )
     return post_dialysis_administrations(
-        orders, session.end_datetime, admission_time, nurse_id=nurse_id, dose_floor=dose_floor
+        orders, session.end_datetime, admission_datetime, nurse_id=nurse_id, dose_floor=dose_floor
     )

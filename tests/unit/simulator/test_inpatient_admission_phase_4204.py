@@ -120,7 +120,7 @@ def test_the_daily_loop_starts_from_the_admission(monkeypatch: pytest.MonkeyPatc
     assert args[11].random() == next_draw_after_admission
     assert [o.order_id for o in args[6]] == [o.order_id for o in admission.admission_orders]
     assert args[4] == admission.archetype
-    assert args[7] == admission.admission_time
+    assert args[7] == admission.admission_datetime
     assert args[8] == admission.target_los
     assert kwargs["encounter_id"] == admission.encounter.encounter_id
     assert kwargs["department"] == admission.department

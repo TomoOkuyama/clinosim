@@ -60,7 +60,7 @@ def _chart(run: SimpleNamespace, drug: str) -> list:
     """Chart ``drug`` started on ``DAY`` with the stay arguments ``chart_new_orders`` reads."""
     stay = SimpleNamespace(
         patient=PatientProfile(patient_id="POP-4174"),
-        admission_time=ADMIT,
+        admission_datetime=ADMIT,
         department="internal_medicine",
         roster=_StubRoster(),
         child=None,
@@ -72,7 +72,7 @@ def _chart(run: SimpleNamespace, drug: str) -> list:
 
 
 def test_a_potassium_held_drug_started_after_the_potassium_result_is_held() -> None:
-    hold = PotassiumHold(since=RESULTED, value=6.5)
+    hold = PotassiumHold(hold_start=RESULTED, value=6.5)
     doses = _chart(_run(potassium=hold), "Candesartan 8mg")
     assert [m.status for m in doses] == ["held"] * len(doses)
     assert all(m.hold_reason == hold.reason_at(m.scheduled_datetime) for m in doses)

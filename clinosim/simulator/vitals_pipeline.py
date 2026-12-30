@@ -239,7 +239,7 @@ def _generate_adl_assessment(
     state: PhysiologicalState,
     patient: PatientProfile,
     day: int,
-    admission_time: datetime,
+    admission_datetime: datetime,
     rng: np.random.Generator,
     *,
     previous_score: int | None = None,
@@ -261,7 +261,7 @@ def _generate_adl_assessment(
         total = min(total, previous_score + ADL_MAX_GAIN_PER_ASSESSMENT)
     total = max(MIN_ADL_BARTHEL, min(ceiling, total))
 
-    return barthel_assessment(total, caps, (admission_time + timedelta(days=day)).date())
+    return barthel_assessment(total, caps, (admission_datetime + timedelta(days=day)).date())
 
 
 def barthel_assessment(total: int, caps: dict[str, int], on_date: date) -> ADLAssessment:
@@ -292,7 +292,7 @@ def _generate_daily_io(
     state: PhysiologicalState,
     patient: PatientProfile,
     day: int,
-    admission_time: datetime,
+    admission_datetime: datetime,
     rng: np.random.Generator,
     disease_id: str = "",
     on_loop_diuretic: bool = False,
@@ -367,7 +367,7 @@ def _generate_daily_io(
     total_out = urine + drain + other
     net = total_in - total_out
 
-    io_date = (admission_time + timedelta(days=day)).date()
+    io_date = (admission_datetime + timedelta(days=day)).date()
     return IntakeOutputRecord(
         date=io_date,
         intake_iv_ml=iv,
@@ -553,7 +553,7 @@ def _generate_vitals(
     state: PhysiologicalState,
     patient: PatientProfile,
     day: int,
-    admission_time: datetime,
+    admission_datetime: datetime,
     rng: np.random.Generator,
     disease_id: str = "",
     nurse_id: str = "",
@@ -678,15 +678,17 @@ def _generate_vitals(
 
     # 1. Routine full vitals at scheduled rounds
     for hour in full_hours:
-        vit_time = datetime(admission_time.year, admission_time.month, admission_time.day, hour, 0) + timedelta(
-            days=day
-        )  # noqa: E501
-        if vit_time < admission_time:
+        vit_time = datetime(
+            admission_datetime.year, admission_datetime.month, admission_datetime.day, hour, 0
+        ) + timedelta(days=day)  # noqa: E501
+        if vit_time < admission_datetime:
             continue
         at = _state(vit_time)
         raw = _make_raw(at, patient, vit_time, rng, ventricular_rate)
         # A round that falls at the admission itself is not measured before it.
-        actual_time = max(admission_time, vit_time + timedelta(minutes=float(rng.normal(0, VITALS_FULL_JITTER_MIN_SD))))
+        actual_time = max(
+            admission_datetime, vit_time + timedelta(minutes=float(rng.normal(0, VITALS_FULL_JITTER_MIN_SD)))
+        )
 
         # CIF stores English nursing notes (AD-30). JP translation at FHIR output.
         note_parts = []
@@ -731,13 +733,13 @@ def _generate_vitals(
             if h not in full_hour_set
         ]
         for hour in monitor_hours:
-            mon_time = datetime(admission_time.year, admission_time.month, admission_time.day, hour, 0) + timedelta(
-                days=day
-            )  # noqa: E501
-            if mon_time < admission_time:
+            mon_time = datetime(
+                admission_datetime.year, admission_datetime.month, admission_datetime.day, hour, 0
+            ) + timedelta(days=day)  # noqa: E501
+            if mon_time < admission_datetime:
                 continue
             mon_time = max(
-                admission_time, mon_time + timedelta(minutes=float(rng.normal(0, VITALS_MONITOR_JITTER_MIN_SD)))
+                admission_datetime, mon_time + timedelta(minutes=float(rng.normal(0, VITALS_MONITOR_JITTER_MIN_SD)))
             )
             mon_state = _state(mon_time)
             raw = _make_raw(mon_state, patient, mon_time, rng, ventricular_rate)

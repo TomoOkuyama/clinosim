@@ -118,7 +118,7 @@ def test_no_discharge_item_of_an_entry_with_an_instruction_lacks_it() -> None:
             patient=stay.patient,
             disease_id=protocol.disease_id,
             protocol=protocol,
-            admission_time=ADMIT,
+            admission_datetime=ADMIT,
             encounter_id=stay.encounter_id,
             country_key=_COUNTRY[country],
             ordered_drugs=(),

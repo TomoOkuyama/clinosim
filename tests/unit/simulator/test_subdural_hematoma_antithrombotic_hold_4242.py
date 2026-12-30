@@ -69,7 +69,7 @@ def test_the_home_antithrombotic_is_not_ordered_and_the_hold_is_logged(patient_f
     orders, _ = _generate_home_medication_orders(
         patient,
         encounter_id="ENC-1",
-        admission_time=ADMISSION,
+        admission_datetime=ADMISSION,
         attending_id="PR-1",
         rng=np.random.default_rng(0),
         disease_id=DISEASE,
@@ -98,7 +98,7 @@ def test_the_home_antithrombotic_is_not_prescribed_at_discharge(patient_factory,
         np.random.default_rng(0),
         country_key=country,
         final_renal_function=1.0,
-        discharge_time=DISCHARGE,
+        discharge_datetime=DISCHARGE,
     )
     drug = drug_key(home_med.split()[0])
     prescribed = {drug_key(i["drug_name"]) for i in rx.items}

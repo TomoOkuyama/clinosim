@@ -3,7 +3,7 @@
 admission time.
 
 Pre-fix behavior: `_build_discharge_rx` ran before `planned_discharge` was
-computed, so the CIF stored `admission_time` as `issue_date`. Every
+computed, so the CIF stored `admission_datetime` as `issue_date`. Every
 inpatient discharge_prescription in a JP p=300 seed=42 cohort was 7-15 days
 too early. The FHIR adapter carried a workaround
 (`fhir_r4_adapter.py::_bb_discharge_medication_requests` overrode

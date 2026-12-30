@@ -64,7 +64,7 @@ def _discharge_items(patient, disease: str, results, *, encounter_id: str = "ENC
         encounter_id=encounter_id,
         country_key="us",
         severity="moderate",
-        discharge_time=ADMIT + timedelta(days=5),
+        discharge_datetime=ADMIT + timedelta(days=5),
         renal=RenalDoseContext(results, "us") if renal else None,
     )
     return [it for it in rx.items if drug_key(it["drug_name"]) == "apixaban"]

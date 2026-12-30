@@ -42,7 +42,7 @@ def _build(patient, disease_id: str, country_key: str, creatinine: float) -> tup
             country_key=country_key,
             renal=RenalDoseContext([result], country_key),
             aki_active=False,
-            discharge_time=DISCHARGE,
+            discharge_datetime=DISCHARGE,
         )
         fired = fired_counters.snapshot().get("discharge.hold.renal", 0)
     finally:

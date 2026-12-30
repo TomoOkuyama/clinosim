@@ -45,7 +45,7 @@ def _sessions(patient, admission: datetime, days: int, **kw):
         s = maintenance_session(
             patient,
             day=day,
-            admission_time=admission,
+            admission_datetime=admission,
             encounter_id="ENC-4656",
             country="US",
             performer_id="DR-1",
@@ -187,7 +187,7 @@ def test_the_stay_step_charts_nothing_without_a_session_or_without_a_carrying_or
     order = _dialysis_order("piperacillin_tazobactam", "4.5g IV q6h")
     plain = SimpleNamespace(hemodialysis_supplemental_dose_mg=None)
     kw = {
-        "admission_time": _ADM,
+        "admission_datetime": _ADM,
         "department": "internal_medicine",
         "roster": None,
         "rng": np.random.default_rng(4656),

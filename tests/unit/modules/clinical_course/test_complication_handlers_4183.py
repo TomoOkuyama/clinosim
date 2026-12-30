@@ -68,7 +68,7 @@ class _FakeContext:
 
 
 def _event(**entry: Any) -> ComplicationActionEvent:
-    return ComplicationActionEvent(entry=dict(entry), onset=_ONSET, day=_DAY)
+    return ComplicationActionEvent(entry=dict(entry), onset_datetime=_ONSET, day=_DAY)
 
 
 def _handler(kind: str):  # type: ignore[no-untyped-def]

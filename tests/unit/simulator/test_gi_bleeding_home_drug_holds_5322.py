@@ -67,7 +67,7 @@ def test_home_drug_in_the_stay_and_at_discharge(
     orders, _ = _generate_home_medication_orders(
         patient,
         encounter_id="ENC-1",
-        admission_time=ADMISSION,
+        admission_datetime=ADMISSION,
         attending_id="PR-1",
         rng=np.random.default_rng(0),
         disease_id=DISEASE,
@@ -88,6 +88,6 @@ def test_home_drug_in_the_stay_and_at_discharge(
         np.random.default_rng(0),
         country_key=country,
         final_renal_function=1.0,
-        discharge_time=DISCHARGE,
+        discharge_datetime=DISCHARGE,
     )
     assert (drug in {drug_key(i["drug_name"]) for i in rx.items}) is at_discharge

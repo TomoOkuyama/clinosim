@@ -69,23 +69,23 @@ from clinosim.modules.renal.dose_tiers import (
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalDoseContext,              # (results, country, home_creatinine=None) — the stay's results, the country and the home creatinine a dose decision reads
     RenalAntibioticDosing,         # model of reference_data/renal_antibiotic_dosing.yaml
-    creatinine_clearance,          # (patient, encounter_id, admission_time, at, context) -> mL/min or None
+    creatinine_clearance,          # (patient, encounter_id, admission_datetime, at, context) -> mL/min or None
     estimated_gfr_at,              # (patient, at, context) -> mL/min/1.73 m2 or None — the eGFR of the creatinine creatinine_clearance reads (Issue #4548)
     estimated_gfr_of_creatinine,   # (patient, at, creatinine, country) -> mL/min/1.73 m2 or None — the country equation at the age in completed years (Issue #4548)
     keeps_first_dose,              # (order, country) -> bool — the label fixes the first dose apart from the band
-    apply_renal_dose,              # (order, patient, admission_time, at, context) -> None — rewrites the order in place
+    apply_renal_dose,              # (order, patient, admission_datetime, at, context) -> None — rewrites the order in place
     OralBandDecision,            # (withhold, dose, adjusted) — the renal decision on a discharge item (Issue #4176)
     has_oral_band,            # (drug_id, country) -> bool — the drug has an oral discharge band
     has_renal_review_rule,         # (order, country) -> bool — the daily renal review reads the order: an antibiotic rule, or an oral order of a drug with an oral band (Issue #4422)
     oral_band_decision,          # (drug_id, country, dose, per_day, crcl, *, vte=False) -> OralBandDecision or None
     treats_venous_thromboembolism, # (patient, disease_id="") -> bool — the anticoagulant treats venous thromboembolism, so vte_withhold_max_crcl applies (Issue #4285)
     OralRenalDose,                 # (decision, crcl) — the oral band decision on a home drug's admission order (Issue #4319)
-    oral_renal_dose_at_placement,  # (drug_id, dose, per_day, patient, encounter_id, admission_time, first_dose_at, context, disease_id="") -> OralRenalDose or None — the discharge item's band, decided when the order is placed
+    oral_renal_dose_at_placement,  # (drug_id, dose, per_day, patient, encounter_id, admission_datetime, first_dose_at, context, disease_id="") -> OralRenalDose or None — the discharge item's band, decided when the order is placed
     oral_withhold_reason,          # () -> str — the reason logged when the band withholds a home drug at admission
-    apply_renal_dose_at_placement, # (order, patient, admission_time, first_dose_at, context) -> bool — the decision when an order is placed, from the creatinine resulted by its first dose, else the home creatinine (Issue #4179)
+    apply_renal_dose_at_placement, # (order, patient, admission_datetime, first_dose_at, context) -> bool — the decision when an order is placed, from the creatinine resulted by its first dose, else the home creatinine (Issue #4179)
     has_renal_dose_rule,           # (order, country) -> bool — the drug has a renal dose rule in that country
-    RenalDoseReview,               # (resulted_at, crcl, regimen) — a later creatinine that changes an order's regimen (Issue #4316)
-    review_renal_dose,             # (order, patient, admission_time, context, *, decided_at, disease_id="") -> RenalDoseReview or None — the review of a running order from the latest creatinine resulted after decided_at, from its written regimen (Issue #4316); an oral band order from the latest creatinine of the stay, withhold included (Issue #4422)
+    RenalDoseReview,               # (result_datetime, crcl, regimen) — a later creatinine that changes an order's regimen (Issue #4316)
+    review_renal_dose,             # (order, patient, admission_datetime, context, *, decided_at, disease_id="") -> RenalDoseReview or None — the review of a running order from the latest creatinine resulted after decided_at, from its written regimen (Issue #4316); an oral band order from the latest creatinine of the stay, withhold included (Issue #4422)
     written_renal_regimen,         # (order) -> dict — the regimen fields of an order as written, before a band rewrites them (Order.renal_written_regimen)
 )
 from clinosim.modules.renal.aki_response import (
@@ -93,7 +93,7 @@ from clinosim.modules.renal.aki_response import (
     load_aki_response_rules,            # () -> AkiResponseRules (cached)
     AkiCourse,                     # per-result AKI course: .is_active, .is_active_at(at), .is_worsening
     aki_course,                    # (results) -> AkiCourse — KDIGO 2012 over the creatinine results
-    date_aki_complications,        # (complications, results, admission_time) -> complications with AKI dated by the lab
+    date_aki_complications,        # (complications, results, admission_datetime) -> complications with AKI dated by the lab
     holds_for_aki,                 # (drug) -> bool
     AkiHoldResume, aki_hold_resume_when,  # the restart rule of a drug the AKI course held at discharge (Issue #4350)
     stay_baseline_creatinine,      # (results) -> float | None — the stay's lowest creatinine

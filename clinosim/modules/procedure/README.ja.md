@@ -86,10 +86,10 @@ adapter ([`output/fhir_r4/procedures/`](../output/fhir_r4/procedures/README.ja.m
 from clinosim.modules.procedure import (
     ProcedureRecord,             # dataclass (types.procedure から再 export)
     RehabSession,                # dataclass (types.procedure から再 export)
-    simulate_surgery,            # (patient, disease_id, encounter_id, admission_time, protocol, rng,
+    simulate_surgery,            # (patient, disease_id, encounter_id, admission_datetime, protocol, rng,
                                  #  country, surgeon_id="", anesthesiologist_id="", operating_rooms=2)
                                  #  -> (ProcedureRecord, dict[str, float])
-    generate_bedside_procedures, # (patient_id, encounter_id, disease_id, admission_time, severity, rng,
+    generate_bedside_procedures, # (patient_id, encounter_id, disease_id, admission_datetime, severity, rng,
                                  #  country, *, performer_id) -> list[ProcedureRecord]
     generate_rehab_sessions,     # (patient_id, encounter_id, surgery_date, total_days, rng,
                                  #  country) -> list[RehabSession]

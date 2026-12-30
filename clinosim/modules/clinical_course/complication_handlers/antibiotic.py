@@ -63,7 +63,7 @@ def _start_complication_antibiotic(
     if protocol_id is None:
         return
     drugs = load_disease_protocol(protocol_id).drugs
-    when = event.onset.replace(hour=load_complication_action_rules().order_hour)
+    when = event.onset_datetime.replace(hour=load_complication_action_rules().order_hour)
     count(
         "stop_marker.complication_antibiotic.accepted_filter",
         when=any(is_stop_marker(o) for o in ctx.orders),

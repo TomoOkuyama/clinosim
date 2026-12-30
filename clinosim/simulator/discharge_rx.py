@@ -202,7 +202,7 @@ class _DischargeDraft:
     patient: PatientProfile
     disease_id: str
     protocol: DiseaseProtocol
-    admission_time: datetime
+    admission_datetime: datetime
     encounter_id: str
     country_key: str
     ordered_drugs: Iterable[str]
@@ -217,7 +217,7 @@ class _DischargeDraft:
     # Issue #4394: the time of the renal hold's value (the discharge), and
     # Issue #4548: the patient's eGFR and clearance at discharge by measure,
     # once a renal-list drug needed one.
-    discharge_time: datetime | None = None
+    discharge_datetime: datetime | None = None
     discharge_renal_values: dict[str, float | None] = field(default_factory=dict)
     # Issue #4873: the stay's last potassium at discharge (mmol/L), ``None`` when none resulted.
     potassium: float | None = None
@@ -477,7 +477,7 @@ def _has_allergy_conflict(state: _DischargeDraft, drug_name: str, chronic_contin
     if verdict is None:
         # Issue #5083: and the patient's pregnancy at discharge.
         verdict = drug_safety.pregnancy_skip_verdict(
-            drug_name, state.patient, state.discharge_time or state.admission_time
+            drug_name, state.patient, state.discharge_datetime or state.admission_datetime
         )
     if verdict is None:
         return False
@@ -501,7 +501,7 @@ def _has_allergy_conflict(state: _DischargeDraft, drug_name: str, chronic_contin
         drug_name,
         verdict,
         encounter_id=state.encounter_id,
-        timestamp=state.admission_time,
+        timestamp=state.admission_datetime,
         substituted_with=alt.drug if alt else None,
     )
     if alt is not None and (alt.default_route or "PO").upper() == "PO":
@@ -516,7 +516,7 @@ def _has_allergy_conflict(state: _DischargeDraft, drug_name: str, chronic_contin
 def _admission_weight_kg(state: _DischargeDraft) -> float:
     from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
 
-    return float(encounter_weight_kg(state.patient, state.encounter_id, state.admission_time, state.country_key))
+    return float(encounter_weight_kg(state.patient, state.encounter_id, state.admission_datetime, state.country_key))
 
 
 def _has_renal_list_hold(state: _DischargeDraft, drug_name: str) -> bool:
@@ -538,14 +538,14 @@ def _has_renal_list_hold(state: _DischargeDraft, drug_name: str) -> bool:
         from clinosim.modules.renal.renal_antibiotic_dose import creatinine_clearance, estimated_gfr_at
 
         if measure not in state.discharge_renal_values:
-            at = state.discharge_time or state.admission_time
+            at = state.discharge_datetime or state.admission_datetime
             renal = state.renal
             if renal is None:
                 value = None
             elif measure == "egfr":
                 value = estimated_gfr_at(state.patient, at, renal)
             else:
-                value = creatinine_clearance(state.patient, state.encounter_id, state.admission_time, at, renal)
+                value = creatinine_clearance(state.patient, state.encounter_id, state.admission_datetime, at, renal)
             state.discharge_renal_values[measure] = value
         return state.discharge_renal_values[measure]
 
@@ -559,7 +559,7 @@ def _waits_for_recovery(state: _DischargeDraft, drug_name: str, drug_name_ja: st
     holds = state.patient.held_medications
     if not holds:
         return False
-    at = state.discharge_time or state.admission_time
+    at = state.discharge_datetime or state.admission_datetime
     creatinine = creatinine_resulted_by(state.renal.results, at) if state.renal else None
     waiting = waiting_hold(drug_name, holds, state.patient.current_medications, creatinine)
     if waiting is None:
@@ -706,7 +706,7 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
             # age at admission, the weight and the latest creatinine of the stay.
             protocol=state.disease_id,
             patient=state.patient,
-            admission_time=state.admission_time,
+            admission_datetime=state.admission_datetime,
             results=state.renal.results if state.renal is not None else (),
         )
         if reduced:
@@ -717,14 +717,17 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
     pending = state.pending_phases.get(_dedup_key(drug_name))
     if pending and split_phases(resolved["dose"]) is None:
         resolved = {**resolved, "dose": pending, "frequency": ""}
-        drug_spec = {**drug_spec, "regimen_start": (state.discharge_time or state.admission_time).date().isoformat()}
+        drug_spec = {
+            **drug_spec,
+            "regimen_start": (state.discharge_datetime or state.admission_datetime).date().isoformat(),
+        }
         dose_en = dose_ja = ""
     # Issue #4899: a phased regimen is prescribed from the phase in force on the discharge day: the days of
     # its first phase already taken in hospital are not given again.
     phased = split_phases(resolved["dose"]) is not None
     if phased:
-        began = date.fromisoformat(drug_spec.get("regimen_start") or state.admission_time.date().isoformat())
-        taken_days = ((state.discharge_time or state.admission_time).date() - began).days
+        began = date.fromisoformat(drug_spec.get("regimen_start") or state.admission_datetime.date().isoformat())
+        taken_days = ((state.discharge_datetime or state.admission_datetime).date() - began).days
         resolved = {**resolved, "dose": remaining_phase_text(resolved["dose"], taken_days) or resolved["dose"]}
     count("discharge.item.phased_regimen", when=phased)
     item_days = drug_spec.get("duration_days", default_duration)
@@ -745,7 +748,7 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
             **({"course_days": item_days} if supply != item_days else {}),
             "route": resolved["route"],
             **(
-                {"regimen_start": drug_spec.get("regimen_start") or state.admission_time.date().isoformat()}
+                {"regimen_start": drug_spec.get("regimen_start") or state.admission_datetime.date().isoformat()}
                 if phased
                 else {}
             ),
@@ -783,7 +786,7 @@ def _substitute_for_minor(state: _DischargeDraft, entry: Any) -> Any | None:
     if not isinstance(entry, dict):
         return entry
     drug = str(entry.get("drug_id") or entry.get("drug") or "")
-    months = age_in_completed_months(getattr(state.patient, "date_of_birth", None), state.admission_time)
+    months = age_in_completed_months(getattr(state.patient, "date_of_birth", None), state.admission_datetime)
     if not drug or months is None or not is_withheld_from_child(drug, months):
         return entry
     replacement = substitute_for_child(drug)
@@ -840,7 +843,7 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
         rng,
         independent_mode="always",
         context=f"disease {state.disease_id!r} discharge_oral",
-        patient_age=_age_years_at(state.patient, state.admission_time),
+        patient_age=_age_years_at(state.patient, state.admission_datetime),
     )
     # Issue #4112: an oral drug begun in hospital stays the one of its exclusive class (the draw
     # does not put a second agent of the class beside it).
@@ -898,7 +901,7 @@ def _append_culture_supported(state: _DischargeDraft, refused: dict, protocol_en
         taken=state.taken,
         rule_id=DISCHARGE_CULTURE_RULE,
     )
-    days = parenteral_days_left(state.culture.isolates, state.discharge_time or state.admission_time)
+    days = parenteral_days_left(state.culture.isolates, state.discharge_datetime or state.admission_datetime)
     if days is not None and days <= 0:
         return
     rules = load_culture_guided_rules()
@@ -919,8 +922,8 @@ def _append_culture_supported(state: _DischargeDraft, refused: dict, protocol_en
             parenteral[candidate],
             state.patient,
             state.encounter_id,
-            state.admission_time,
-            state.discharge_time or state.admission_time,
+            state.admission_datetime,
+            state.discharge_datetime or state.admission_datetime,
             state.renal,
         )
         entry = {"drug_id": candidate, "dose": dose, "route": "IV", "duration_days": days or course}
@@ -980,7 +983,7 @@ def _course_days_left(state: _DischargeDraft, med: Any) -> int | None:
     end = parse_iso_date(getattr(med, "course_end", ""))
     if end is None:
         return None
-    return (end - (state.discharge_time or state.admission_time).date()).days
+    return (end - (state.discharge_datetime or state.admission_datetime).date()).days
 
 
 def _add_chronic_continuation(state: _DischargeDraft) -> None:
@@ -1082,7 +1085,7 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
             [*(m.drug_name for m in state.home_meds if m.drug_name), *state.ordered_drugs],
             protocol=state.disease_id,
             patient=state.patient,
-            admission_time=state.admission_time,
+            admission_datetime=state.admission_datetime,
             home_creatinine=partial(baseline_creatinine, state.patient),
             results=state.renal.results if state.renal is not None else (),
         )
@@ -1093,8 +1096,8 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
                 "drug_name_ja": med.drug_name_ja,
                 "dose": label_dose
                 if label_dose is not None
-                else phased_dose_on(med.dose, med.regimen_start, state.discharge_time.date())
-                if state.discharge_time
+                else phased_dose_on(med.dose, med.regimen_start, state.discharge_datetime.date())
+                if state.discharge_datetime
                 else med.dose,
                 "route": med.route,
                 **({"regimen_start": med.regimen_start} if med.regimen_start else {}),
@@ -1365,9 +1368,9 @@ def _drop_aspirin_beside_doac(state: _DischargeDraft) -> None:
         )
 
 
-def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
+def _dose_for_renal(state: _DischargeDraft, discharge_datetime: datetime) -> None:
     """Each item of a drug with an oral discharge band dosed for the
-    creatinine clearance at ``discharge_time`` (Issue #4176), after every
+    creatinine clearance at ``discharge_datetime`` (Issue #4176), after every
     source has added its items: the clearance is the inpatient antibiotic
     dose's (``creatinine_clearance``, the stay's results of ``state.renal``),
     recorded on the item (``renal_crcl_ml_min``); a lowered dose replaces the
@@ -1402,7 +1405,7 @@ def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
     ]
     if not banded:
         return
-    crcl = creatinine_clearance(state.patient, state.encounter_id, state.admission_time, discharge_time, renal)
+    crcl = creatinine_clearance(state.patient, state.encounter_id, state.admission_datetime, discharge_datetime, renal)
     if crcl is None:
         return
     vte = treats_venous_thromboembolism(state.patient, state.disease_id)
@@ -1453,7 +1456,7 @@ def _dose_for_child(state: _DischargeDraft) -> None:
     if state.encounter_id:
         from clinosim.modules.order.pediatric_dose import child_dosing, pediatric_dose_text
 
-        child = child_dosing(state.patient, state.encounter_id, state.admission_time, state.country_key)
+        child = child_dosing(state.patient, state.encounter_id, state.admission_datetime, state.country_key)
         count("order.child_dosing.discharge", when=child is not None)
         if child is not None:
             for item in state.items:
@@ -1491,12 +1494,12 @@ def _protocol_discharge_holds(protocol: DiseaseProtocol) -> set[str]:
     return set(discharge_hold_drug_keys(protocol))
 
 
-def pending_phase_doses(orders: Iterable[Any], discharge_time: datetime | None) -> dict[str, str]:
+def pending_phase_doses(orders: Iterable[Any], discharge_datetime: datetime | None) -> dict[str, str]:
     """The dose text of each phased drug whose next phase was still to start at discharge, by dedup key
     (Issue #4764): "15mg PO BID x19 days, then 20mg PO daily". The phase that starts after the discharge
     is not an order of the stay, so the discharge prescription states what is left of both phases. Empty
     without a discharge time."""
-    if discharge_time is None:
+    if discharge_datetime is None:
         return {}
     meds = {o.order_id: o for o in orders if o.order_type == OrderType.MEDICATION}
 
@@ -1510,7 +1513,7 @@ def pending_phase_doses(orders: Iterable[Any], discharge_time: datetime | None) 
         before = meds.get(later.prior_order_id)
         if "-PHASE" not in later.order_id or before is None or start is None:
             continue
-        days = (start.date() - discharge_time.date()).days
+        days = (start.date() - discharge_datetime.date()).days
         running = before.status not in (OrderStatus.STOPPED, OrderStatus.CANCELLED)
         if days <= 0 or not running or before.administer_until != start:
             continue
@@ -1526,7 +1529,7 @@ def build_discharge_rx(
     disease_id: str,
     protocol: DiseaseProtocol,
     prescriber_id: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     rng: np.random.Generator,
     *,
     encounter_id: str = "",
@@ -1536,7 +1539,7 @@ def build_discharge_rx(
     severity: str = "",
     aki_active: bool = False,
     lactate_high: bool = False,
-    discharge_time: datetime | None = None,
+    discharge_datetime: datetime | None = None,
     complication_effects: ComplicationDischargeEffects = ComplicationDischargeEffects(),
     renal: RenalDoseContext | None = None,
     course_days_left: Mapping[str, int] | None = None,
@@ -1560,7 +1563,7 @@ def build_discharge_rx(
     and logged until a later lactate is below it.
 
     Issue #4873: the last potassium of the stay's results (``renal.results``: the latest
-    non-hemolyzed result at or before ``discharge_time``, mmol/L) is noted on the patient's
+    non-hemolyzed result at or before ``discharge_datetime``, mmol/L) is noted on the patient's
     outpatient visit ledger (``note_discharge_potassium``), and at or above the hyperkalemia
     treatment threshold the ACE inhibitors, ARBs and potassium-sparing diuretics are left off
     (``_potassium_hold``).
@@ -1607,7 +1610,7 @@ def build_discharge_rx(
     ``course_days_left`` (Issue #4113): by drug id, the days left of an oral course begun in hospital
     (``order.step_down.step_down_days_left``); its entry continues for them, none once 0.
 
-    ``discharge_time`` (Issue #3441): the discharge datetime, the timestamp of the
+    ``discharge_datetime`` (Issue #3441): the discharge datetime, the timestamp of the
     discharge holds logged on ``patient.safety_skip_log`` (the admission time when
     not given). A hold is logged only once the final item list is known to lack
     the drug: a drug that ends up on the prescription was not held.
@@ -1616,7 +1619,7 @@ def build_discharge_rx(
     requiring renal clearance are not prescribed at discharge if the patient's
     renal function is impaired: a drug of the renal list is held by its label's
     limit at the patient's eGFR or clearance (as the label states it) of the
-    latest creatinine of ``renal`` at ``discharge_time``; without one it is not
+    latest creatinine of ``renal`` at ``discharge_datetime``; without one it is not
     held for renal function (Issues #4394, #4548). ``final_renal_function`` is
     no longer read (Issue #4548: no unitless renal state decides a drug).
 
@@ -1627,7 +1630,7 @@ def build_discharge_rx(
     _ = final_renal_function  # Issue #4548: kept for the callers' signature, not read
     taken = _taken_drug_keys(patient, ordered_drugs)
     protocol_held = _protocol_discharge_holds(protocol)
-    hold_time = discharge_time or admission_time
+    hold_time = discharge_datetime or admission_datetime
 
     # Home medications (the immutable baseline plus the current list) a
     # `home_dose: resume` entry continues; the admission weight is looked up
@@ -1637,20 +1640,20 @@ def build_discharge_rx(
         patient=patient,
         disease_id=disease_id,
         protocol=protocol,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         encounter_id=encounter_id,
         country_key=country_key,
         ordered_drugs=ordered_drugs,
         aki_active=aki_active,
         lactate_high=lactate_high,
-        potassium=note_discharge_potassium(patient, renal.results if renal else (), discharge_time),
+        potassium=note_discharge_potassium(patient, renal.results if renal else (), discharge_datetime),
         complication_effects=complication_effects,
         renal=renal,
         severity=severity,
         taken=taken,
         protocol_held=protocol_held,
         home_meds=home_meds,
-        discharge_time=hold_time,
+        discharge_datetime=hold_time,
         course_days_left=dict(course_days_left or {}),
         pending_phases=dict(pending_phases or {}),
         culture=culture,
@@ -1667,6 +1670,6 @@ def build_discharge_rx(
         prescription_id=f"RX-{patient.patient_id}-DC",
         patient_id=patient.patient_id,
         prescriber_id=prescriber_id,
-        issue_date=admission_time,
+        issue_date=admission_datetime,
         items=state.items,
     )

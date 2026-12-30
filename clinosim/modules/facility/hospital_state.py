@@ -72,7 +72,7 @@ _HOSPITAL_OPERATIONS_PATH = _HERE.parents[1] / "config" / "hospital_operations.y
 class HospitalState:
     """Time-varying operational state of the hospital."""
 
-    timestamp: datetime = field(default_factory=lambda: _UNSET_DATETIME)
+    state_datetime: datetime = field(default_factory=lambda: _UNSET_DATETIME)
 
     # Resource queue utilization (0.0=idle, 1.0=fully occupied)
     lab_queue: float = 0.1
@@ -125,7 +125,7 @@ class HospitalState:
         """Update staffing and baseline utilization for the given time."""
         hour = dt.hour
         weekday = dt.weekday()
-        self.timestamp = dt
+        self.state_datetime = dt
 
         # Determine shift
         staffing = hospital_ops.get("staffing", {})
@@ -284,7 +284,7 @@ class HospitalState:
         if until is None:
             base = hospital_ops.get("base_processing_time", {})
             minutes = float(base.get(f"{resource}_routine", base.get(resource, FALLBACK_BASE_ROUTINE_MINUTES)))
-            until = self.timestamp + timedelta(minutes=minutes)
+            until = self.state_datetime + timedelta(minutes=minutes)
         self._seq += 1
         heapq.heappush(self._pending, (until, self._seq, resource, units))
         self._refresh_queue(resource)

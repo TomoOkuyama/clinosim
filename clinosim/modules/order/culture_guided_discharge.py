@@ -93,7 +93,7 @@ class Isolate:
 
     organism: str
     specimen: str
-    collected: datetime
+    collection_datetime: datetime
     results: Mapping[str, str]
 
 
@@ -104,7 +104,7 @@ def reported_isolates(cultures: Iterable[MicrobiologyResult], by: datetime) -> l
         Isolate(
             organism=c.organism_snomed,
             specimen=c.specimen,
-            collected=c.collected_datetime,
+            collection_datetime=c.collected_datetime,
             results={key_of[s.antibiotic_loinc]: s.interpretation for s in c.susceptibilities},
         )
         for c in cultures
@@ -113,7 +113,7 @@ def reported_isolates(cultures: Iterable[MicrobiologyResult], by: datetime) -> l
 
 
 def derived_culture_results(
-    disease_id: str, orders: Iterable[Order], encounter_id: str, admission_time: datetime, seed: int
+    disease_id: str, orders: Iterable[Order], encounter_id: str, admission_datetime: datetime, seed: int
 ) -> list[MicrobiologyResult]:
     """The results of the stay's cultures, derived from its orders.
 
@@ -121,16 +121,16 @@ def derived_culture_results(
     prescription and the in-hospital step-down read the stay's cultures through this one derivation, so they
     cannot disagree about what grew (Issue #5271).
     """
-    draws, _ = stay_culture_draws(disease_id, list(orders), encounter_id, admission_time, seed)
+    draws, _ = stay_culture_draws(disease_id, list(orders), encounter_id, admission_datetime, seed)
     return culture_results(disease_id, list(draws), encounter_id, seed)
 
 
 def derived_isolates(
-    disease_id: str, orders: Iterable[Order], encounter_id: str, admission_time: datetime, seed: int, by: datetime
+    disease_id: str, orders: Iterable[Order], encounter_id: str, admission_datetime: datetime, seed: int, by: datetime
 ) -> list[Isolate]:
     """The organisms of the stay's cultures whose result was reported by ``by``, from
     :func:`derived_culture_results`."""
-    return reported_isolates(derived_culture_results(disease_id, orders, encounter_id, admission_time, seed), by)
+    return reported_isolates(derived_culture_results(disease_id, orders, encounter_id, admission_datetime, seed), by)
 
 
 def is_judged(drug: str) -> bool:
@@ -186,7 +186,7 @@ def renal_dosed_text(
     dose: str,
     patient: Any,
     encounter_id: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     at: datetime,
     context: RenalDoseContext | None,
 ) -> str:
@@ -204,7 +204,7 @@ def renal_dosed_text(
         ordered_datetime=at,
     )
     enrich_medication_order(order)
-    apply_renal_dose(order, patient, admission_time, at, context)
+    apply_renal_dose(order, patient, admission_datetime, at, context)
     return _dose_text(order.dose_quantity, order.dose_unit, order.frequency)
 
 
@@ -227,7 +227,7 @@ def parenteral_days_left(isolates: Iterable[Isolate], at: datetime) -> int | Non
     counted from its last positive blood culture; None when there is none."""
     rules = load_culture_guided_rules().blood_parenteral_only
     left = [
-        rules[i.organism].total_days - (at.date() - i.collected.date()).days
+        rules[i.organism].total_days - (at.date() - i.collection_datetime.date()).days
         for i in isolates
         if i.specimen == "blood" and i.organism in rules
     ]

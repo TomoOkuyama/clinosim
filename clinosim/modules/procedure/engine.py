@@ -103,7 +103,7 @@ def simulate_surgery(
     patient: Any,
     disease_id: str,
     encounter_id: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     protocol: Any,
     rng: np.random.Generator,
     country: str,
@@ -126,7 +126,7 @@ def simulate_surgery(
 
     hours_to_surgery = _hours_to_surgery(proc_data, country, rng)
 
-    surgery_start = admission_time + timedelta(hours=hours_to_surgery)
+    surgery_start = admission_datetime + timedelta(hours=hours_to_surgery)
 
     surgery = load_procedure_parameters().surgery
 
@@ -758,7 +758,7 @@ def generate_bedside_procedures(
     patient_id: str,
     encounter_id: str,
     disease_id: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     severity: str,
     rng: np.random.Generator,
     country: str,
@@ -805,7 +805,7 @@ def generate_bedside_procedures(
 
         # Timing: most bedside procedures happen within first 24h
         hours_offset = max(timing.minimum, float(rng.exponential(timing.mean)))
-        proc_time = admission_time + timedelta(hours=hours_offset)
+        proc_time = admission_datetime + timedelta(hours=hours_offset)
         duration = _bedside_duration(proc_type, rng)
 
         results.append(
@@ -849,7 +849,7 @@ def generate_bedside_procedures(
                 continue
 
             hours_offset = max(timing.minimum, float(rng.exponential(timing.mean)))
-            proc_time = admission_time + timedelta(hours=hours_offset)
+            proc_time = admission_datetime + timedelta(hours=hours_offset)
             duration = _bedside_duration(proc_type, rng)
 
             results.append(

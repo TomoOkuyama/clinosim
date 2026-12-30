@@ -74,7 +74,7 @@ def test_the_inpatient_administrations_carry_the_childs_doses() -> None:
         patient,
         [oseltamivir, fluid],
         day=0,
-        admission_time=_ADMIT,
+        admission_datetime=_ADMIT,
         roster=_StubRoster(),  # type: ignore[arg-type]
         rng=np.random.default_rng(1),
         child=child,

@@ -39,7 +39,7 @@ def _orders(patient, disease_id: str):
     orders, _ = _generate_home_medication_orders(
         patient,
         encounter_id="ENC-1",
-        admission_time=ADMISSION,
+        admission_datetime=ADMISSION,
         attending_id="PR-1",
         rng=np.random.default_rng(0),
         disease_id=disease_id,

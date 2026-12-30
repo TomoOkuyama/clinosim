@@ -158,11 +158,11 @@ def no_amount_dose_text(order: Order) -> str:
     return order.dose_text_en or ""
 
 
-def start_day(order: Order, admission_time: datetime) -> int:
+def start_day(order: Order, admission_datetime: datetime) -> int:
     """Hospital day a scheduled order is first given: the day after a loading
     dose for a maintenance order (``administer_from``, Issue #3002), else 0."""
     first = getattr(order, "administer_from", None)
-    return max(0, (first.date() - admission_time.date()).days) if first is not None else 0
+    return max(0, (first.date() - admission_datetime.date()).days) if first is not None else 0
 
 
 def first_dose_delay_min(patient_id: str, order_id: str, kind: str) -> int:
@@ -179,7 +179,7 @@ def first_dose_delay_min(patient_id: str, order_id: str, kind: str) -> int:
 def first_dose_time(
     order: Order,
     day: int,
-    admission_time: datetime,
+    admission_datetime: datetime,
     *,
     given_from: datetime,
     order_day: int,
@@ -195,7 +195,7 @@ def first_dose_time(
     (Issue #4106: a late-evening first dose falls next to the next day's 00:00
     slot). A hash of the order only; draws nothing."""
     start = getattr(order, "administer_from", None)
-    on = (admission_time + timedelta(days=day)).date()
+    on = (admission_datetime + timedelta(days=day)).date()
     if start is not None and on < start.date():
         return None
     if day == order_day and str(getattr(order, "urgency", "")).lower() == "stat":
@@ -203,7 +203,9 @@ def first_dose_time(
     if order.first_dose_at_start and start is not None and on == start.date():
         return given_from
     if day == order_day and admin_hours:
-        day_start = datetime(admission_time.year, admission_time.month, admission_time.day) + timedelta(days=day)
+        day_start = datetime(admission_datetime.year, admission_datetime.month, admission_datetime.day) + timedelta(
+            days=day
+        )
         if all(day_start + timedelta(hours=h) < given_from for h in admin_hours):
             kind = "day0" if order_day == 0 else "first"
             return given_from + timedelta(minutes=first_dose_delay_min(patient_id, order.order_id, kind))
@@ -213,7 +215,7 @@ def first_dose_time(
 def anchored_dose_times(
     order: Order,
     day: int,
-    admission_time: datetime,
+    admission_datetime: datetime,
     interval_hours: float,
     *,
     first_dose_at: datetime | None = None,
@@ -237,7 +239,9 @@ def anchored_dose_times(
     if anchor is None:
         return None
     step = timedelta(hours=interval_hours)
-    day_start = datetime(admission_time.year, admission_time.month, admission_time.day) + timedelta(days=day)
+    day_start = datetime(admission_datetime.year, admission_datetime.month, admission_datetime.day) + timedelta(
+        days=day
+    )
     # The first multiple of the interval after the anchor that is on this day.
     k = max(1, -((anchor - day_start) // step))
     times: list[datetime] = []

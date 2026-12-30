@@ -59,7 +59,7 @@ def test_face_suture_returns_on_day_five(monkeypatch: pytest.MonkeyPatch) -> Non
     _always(monkeypatch)
     for enc_id in _ids(True, 25):
         item = wf.schedule_wound_followup(_ed_visit(enc_id, "Suture closure"), _SPEC, _ctx(), _rng(enc_id))
-        assert item is not None and item.when.date() == clinic_visit_day(
+        assert item is not None and item.visit_datetime.date() == clinic_visit_day(
             _ED_DAY.date().replace(day=17), "US", keep_year=False
         )
         assert item.closures == ("Suture closure",) and item.person_id == "P1" and item.ed_encounter_id == enc_id
@@ -74,7 +74,7 @@ def test_other_site_staples_return_between_days_seven_and_ten(monkeypatch: pytes
         advised = [
             d
             for d in range(7, 11)
-            if clinic_visit_day(_ED_DAY.date().replace(day=12 + d), "US", keep_year=False) == item.when.date()
+            if clinic_visit_day(_ED_DAY.date().replace(day=12 + d), "US", keep_year=False) == item.visit_datetime.date()
         ]
         assert advised, item
         gaps.add(advised[0])
@@ -85,7 +85,10 @@ def test_visit_is_held_on_a_clinic_day(monkeypatch: pytest.MonkeyPatch) -> None:
     _always(monkeypatch)
     for enc_id in _ids(True, 25):
         item = wf.schedule_wound_followup(_ed_visit(enc_id, "Suture closure"), _SPEC, _ctx("JP"), _rng(enc_id))
-        assert item is not None and clinic_visit_day(item.when.date(), "JP", keep_year=False) == item.when.date()
+        assert (
+            item is not None
+            and clinic_visit_day(item.visit_datetime.date(), "JP", keep_year=False) == item.visit_datetime.date()
+        )
 
 
 def test_adhesive_or_no_closure_schedules_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -225,7 +228,7 @@ def test_burn_return_is_drawn_from_two_to_three_days_on_a_clinic_day() -> None:
         gaps.update(
             d
             for d in (2, 3)
-            if clinic_visit_day(_ED_DAY.date().replace(day=12 + d), "US", keep_year=False) == item.when.date()
+            if clinic_visit_day(_ED_DAY.date().replace(day=12 + d), "US", keep_year=False) == item.visit_datetime.date()
         )
     assert gaps == {2, 3}
 

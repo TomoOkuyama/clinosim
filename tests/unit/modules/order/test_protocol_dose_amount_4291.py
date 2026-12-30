@@ -136,7 +136,7 @@ def test_the_mar_never_records_the_drug_name_as_the_dose(patient_factory, single
         patient_factory(patient_id="POP-4291"),
         [order],
         day=0,
-        admission_time=datetime(2025, 7, 1, 5, 0),
+        admission_datetime=datetime(2025, 7, 1, 5, 0),
         roster=_StubRoster(),  # type: ignore[arg-type]
         rng=np.random.default_rng(42),
     )
@@ -150,7 +150,7 @@ def test_the_mar_records_the_authored_dose_instruction(patient_factory) -> None:
         patient_factory(patient_id="POP-4291"),
         [order],
         day=0,
-        admission_time=datetime(2025, 7, 1, 5, 0),
+        admission_datetime=datetime(2025, 7, 1, 5, 0),
         roster=_StubRoster(),  # type: ignore[arg-type]
         rng=np.random.default_rng(42),
     )

@@ -79,7 +79,7 @@ def _discharge_item(patient, results=(), drug: str = "apixaban"):
         encounter_id="ENC-1",
         country_key="us",
         severity="moderate",
-        discharge_time=ADMIT + timedelta(days=5),
+        discharge_datetime=ADMIT + timedelta(days=5),
         renal=RenalDoseContext(list(results), "us"),
     )
     (item,) = [it for it in rx.items if drug_key(it["drug_name"]) == drug]
@@ -173,7 +173,7 @@ def test_reduced_dose_scope_and_home_creatinine() -> None:
     from types import SimpleNamespace
 
     patient = SimpleNamespace(age=84, date_of_birth=date(1940, 1, 1))
-    common = {"patient": patient, "admission_time": ADMIT}
+    common = {"patient": patient, "admission_datetime": ADMIT}
     assert reduced_dose("apixaban", 70.0, [], home_creatinine=1.6, **common) is None, "no indication"
     assert reduced_dose("apixaban", 70.0, [], conditions=["I48.91"], home_creatinine=1.6, **common) == "2.5mg PO BID"
     assert reduced_dose("apixaban", 70.0, [], conditions=["I48.91"], home_creatinine=1.2, **common) is None

@@ -115,5 +115,5 @@ def postpartum_day(ctx: NarrativeContext) -> int | None:
     admitted = parse_iso_datetime(_o(ctx.encounter, "admission_datetime", None), lenient=True)
     if admitted is None:
         return None
-    day: date = admitted.date()
-    return max(0, (day - birth.date()).days + int(ctx.day_index or 0))
+    admission_date: date = admitted.date()
+    return max(0, (admission_date - birth.date()).days + int(ctx.day_index or 0))

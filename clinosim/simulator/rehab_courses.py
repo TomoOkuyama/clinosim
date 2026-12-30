@@ -159,13 +159,13 @@ def course_days(
     pattern = set(patterns[int(rng.integers(len(patterns)))])
     limit = spec.max_course_days.get(country_slot(country))
     day = discharge + timedelta(days=delay)
-    first: date | None = None
+    first_date: date | None = None
     days: list[date] = []
     while len(days) < count:
         if day.weekday() in pattern:
-            if first is None:
-                first = day
-            if limit is not None and (day - first).days >= limit:
+            if first_date is None:
+                first_date = day
+            if limit is not None and (day - first_date).days >= limit:
                 break
             days.append(day)
         day += timedelta(days=1)

@@ -17,7 +17,7 @@ def _proof_factory_pass():
     bumps wbc_obs.value by exactly the expected delta."""
     wbc_obs = SimpleNamespace(value=11760.0, lab_name="WBC")
 
-    def apply_fn(record, encounter, state_history, admission_time):
+    def apply_fn(record, encounter, state_history, admission_datetime):
         wbc_obs.value = 14280.0
         return 1
 
@@ -25,7 +25,7 @@ def _proof_factory_pass():
         "record": SimpleNamespace(),
         "encounter": SimpleNamespace(),
         "state_history": [],
-        "admission_time": None,
+        "admission_datetime": None,
         "apply_fn": apply_fn,
         "expected": [(wbc_obs, 11760.0, 2520.0)],
     }
@@ -34,14 +34,14 @@ def _proof_factory_pass():
 def _proof_factory_silent_no_op():
     wbc_obs = SimpleNamespace(value=11760.0, lab_name="WBC")
 
-    def apply_fn(record, encounter, state_history, admission_time):
+    def apply_fn(record, encounter, state_history, admission_datetime):
         return 0  # silently no-op
 
     return {
         "record": SimpleNamespace(),
         "encounter": SimpleNamespace(),
         "state_history": [],
-        "admission_time": None,
+        "admission_datetime": None,
         "apply_fn": apply_fn,
         "expected": [(wbc_obs, 11760.0, 2520.0)],
     }

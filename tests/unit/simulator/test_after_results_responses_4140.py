@@ -129,7 +129,9 @@ def test_no_high_potassium_places_no_order_and_triggers_no_hold() -> None:
     results = [_potassium(1, _NORMAL_K)]
     response = _respond(results, results, last_day=None)
     assert response == HyperkalemiaResponse(
-        hold=PotassiumHold(since=None, value=_NORMAL_K, history=potassium_history(results)), last_day=None, orders=()
+        hold=PotassiumHold(hold_start=None, value=_NORMAL_K, history=potassium_history(results)),
+        last_day=None,
+        orders=(),
     )
 
 
@@ -137,7 +139,7 @@ def test_a_first_high_potassium_starts_the_hold_and_the_full_order_set() -> None
     results = [_potassium(0, _NORMAL_K), _potassium(1, _HIGH_K)]
     response = _respond(results, results[1:], day=1)
     assert response.hold is not None
-    assert response.hold.value == _HIGH_K and response.hold.since == results[1].result_datetime
+    assert response.hold.value == _HIGH_K and response.hold.hold_start == results[1].result_datetime
     assert response.hold.history == potassium_history(results)
     assert response.last_day == 1
     expected = [entry.drug_id for entry in load_hyperkalemia_rules().treatment["US"]]
@@ -156,7 +158,7 @@ def test_a_high_potassium_on_the_next_day_orders_only_the_ongoing_entries() -> N
     assert second.last_day == 2
     # The hold keeps its trigger and carries every potassium resulted so far.
     assert second.hold is not None and first.hold is not None
-    assert second.hold.since == first.hold.since and second.hold.history == potassium_history(day2)
+    assert second.hold.hold_start == first.hold.hold_start and second.hold.history == potassium_history(day2)
 
 
 def test_a_normal_potassium_under_a_hold_only_refreshes_the_history() -> None:

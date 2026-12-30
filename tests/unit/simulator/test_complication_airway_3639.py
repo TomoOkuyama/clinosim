@@ -70,7 +70,7 @@ def _stay(age: int = 70, encounter_id: str = "ENC-1"):
         patient=PatientProfile(patient_id="P1", age=age, sex="M"),
         rng=None,  # any draw from the stay's stream would raise
         severity="severe",
-        admission_time=ADMIT,
+        admission_datetime=ADMIT,
         disease_id="copd_exacerbation",
         surgery=None,
         prior_procedures=[],
@@ -102,7 +102,7 @@ def test_intubation_complication_secures_the_airway_at_its_onset(monkeypatch) ->
     assert run.icu_transferred
     assert [p.procedure_code for p in run.escalation_procedures] and len(run.escalation_procedures) == 1
     assert run.escalation_procedures[0].start_datetime == onset
-    assert run.oxygen.ventilated_since == onset
+    assert run.oxygen.ventilation_start == onset
     assert any(o.display_name == "NPO" for o in run.orders)
     assert run.complications[0]["name"] == "intubation_required"
 
@@ -120,7 +120,7 @@ def test_a_patient_who_declined_intubation_is_not_intubated(monkeypatch) -> None
     monkeypatch.setattr(dl, "_is_airway_escalation_allowed", lambda s, r: False)
     _fire(monkeypatch, stay, run)
     assert not run.intubated and not run.escalation_procedures
-    assert run.oxygen.ventilated_since is None
+    assert run.oxygen.ventilation_start is None
 
 
 def test_a_complication_without_an_airway_action_is_unchanged(monkeypatch) -> None:

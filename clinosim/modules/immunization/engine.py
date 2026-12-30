@@ -925,14 +925,14 @@ def generate_immunizations_for_country(
         cov = v.get("coverage_by_age_sex", {})
 
         # earliest eligible date = max(availability, date patient reached min_age)
-        reached: date | None
+        reached_date: date | None
         if dob is not None:
-            reached = _safe_date(dob.year + min_age, dob.month, dob.day)
+            reached_date = _safe_date(dob.year + min_age, dob.month, dob.day)
         else:
-            reached = date(anchor.year - (base_age - min_age), 1, 1) if base_age >= min_age else None
-        if reached is None:
+            reached_date = date(anchor.year - (base_age - min_age), 1, 1) if base_age >= min_age else None
+        if reached_date is None:
             continue
-        start = max(avail, reached)
+        start = max(avail, reached_date)
         # Optional EHR data-retention window: only keep the last `history_years`
         # of history (real EHRs don't carry decades of e.g. annual flu shots).
         history_years = v.get("history_years")
@@ -973,28 +973,32 @@ def generate_immunizations_for_country(
                     if occ < start:
                         continue
                 age_at = _age_on(dob, occ, base_age)
-                given: date | None = occ
+                given_date: date | None = occ
                 if floor is not None and occ < floor:
-                    given = _first_licensed_season_day(seasonal_dist, yr, floor, date.max) if seasonal_dist else None
+                    given_date = (
+                        _first_licensed_season_day(seasonal_dist, yr, floor, date.max) if seasonal_dist else None
+                    )
                 # Issue #3683: the dose is given on a clinic day of its month, not on
                 # the 1st (no rng draw: a sha256 pick keyed by patient and season).
-                if given is not None:
-                    given = _flu_clinic_day(given, max(start, floor or start), date.max, country, pid, cvx, yr)
+                if given_date is not None:
+                    given_date = _flu_clinic_day(
+                        given_date, max(start, floor or start), date.max, country, pid, cvx, yr
+                    )
                 if slot.random() < _coverage(cov, age_at, sex):
-                    if given is not None:
+                    if given_date is not None:
                         out.append(
                             ImmunizationRecord(
-                                vaccine_cvx=product_cvx(v, given),
-                                occurrence_date=given,
+                                vaccine_cvx=product_cvx(v, given_date),
+                                occurrence_date=given_date,
                                 administered_by=default_nurse,
-                                lot_number=synthetic_lot_number(cvx, given),
+                                lot_number=synthetic_lot_number(cvx, given_date),
                             )
                         )
-                elif _sample_declined(slot, _coverage(cov, age_at, sex)) and given is not None:
+                elif _sample_declined(slot, _coverage(cov, age_at, sex)) and given_date is not None:
                     out.append(
                         ImmunizationRecord(
-                            vaccine_cvx=product_cvx(v, given),
-                            occurrence_date=given,
+                            vaccine_cvx=product_cvx(v, given_date),
+                            occurrence_date=given_date,
                             status="not-done",
                         )
                     )

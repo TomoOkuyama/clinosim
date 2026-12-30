@@ -58,11 +58,11 @@ window."""
 
 
 # ---------------------------------------------------------------------------
-# Admission-workup orders — offset from admission_time
+# Admission-workup orders — offset from admission_datetime
 # ---------------------------------------------------------------------------
 
 ADMISSION_LAB_PLACEMENT_MEAN_MINUTES: float = 5
-"""Mean minute-offset from admission_time at which admission-workup
+"""Mean minute-offset from admission_datetime at which admission-workup
 lab orders (both panels and stand-alone) are placed. 5 min reflects
 the "labs go first" clinical priority — CBC / BMP / lactate are
 ordered immediately after the H&P is dictated."""
@@ -71,7 +71,7 @@ ADMISSION_LAB_PLACEMENT_STD_MINUTES: float = 3
 """Standard deviation of the admission lab placement offset."""
 
 ADMISSION_MED_PLACEMENT_MEAN_MINUTES: float = 30
-"""Mean minute-offset from admission_time at which first-line
+"""Mean minute-offset from admission_datetime at which first-line
 medication orders are placed. 30 min reflects the workflow gap:
 labs first, then medications after the physician confirms allergies
 + selects the specific agent based on the initial assessment."""
@@ -82,7 +82,7 @@ higher than the lab σ because medication order composition is more
 variable (dose adjustments, allergy checks, agent selection)."""
 
 ADMISSION_SUPPORTIVE_PLACEMENT_MEAN_MINUTES: float = 45
-"""Mean minute-offset from admission_time at which supportive-care
+"""Mean minute-offset from admission_datetime at which supportive-care
 orders (IV fluids, DVT prophylaxis, diet, activity) are placed.
 45 min reflects the "third wave" of admission orders — after labs
 and first-line meds, the intern rounds back through the supportive
@@ -95,7 +95,7 @@ variable in composition (some patients get 3 supportive orders,
 others get 8)."""
 
 ADMISSION_IMAGING_PLACEMENT_MEAN_MINUTES: float = 20
-"""Mean minute-offset from admission_time at which admission imaging
+"""Mean minute-offset from admission_datetime at which admission imaging
 orders (CXR, EKG-adjacent studies) are placed. 20 min sits between
 labs and first-line meds — imaging is typically ordered during the
 initial physical exam."""

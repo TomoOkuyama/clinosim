@@ -33,7 +33,7 @@ __all__ = ["decide_dose_at_placement"]
 def decide_dose_at_placement(
     order: Order,
     patient: Any,
-    admission_time: datetime,
+    admission_datetime: datetime,
     renal_context: Callable[[], RenalDoseContext],
     *,
     child: ChildDosing | None,
@@ -53,4 +53,4 @@ def decide_dose_at_placement(
         return
     if not has_renal_dose_rule(order, country):
         return
-    decide_renal_dose_at_placement(order, patient, admission_time, renal_context(), dose_floor=dose_floor)
+    decide_renal_dose_at_placement(order, patient, admission_datetime, renal_context(), dose_floor=dose_floor)

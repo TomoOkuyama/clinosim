@@ -71,7 +71,7 @@ def test_apply_complications_lowers_the_same_day_readings(monkeypatch) -> None:
         patient=SimpleNamespace(patient_id="P1"),
         rng=np.random.default_rng(1),
         severity="severe",
-        admission_time=ADMIT,
+        admission_datetime=ADMIT,
         disease_id="hemorrhagic_stroke",
         surgery=None,
         prior_procedures=[],

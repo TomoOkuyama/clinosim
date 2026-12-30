@@ -64,7 +64,7 @@ def _admission_session(admission: datetime):
     return maintenance_session(
         _dialysis_patient(),
         day=0,
-        admission_time=admission,
+        admission_datetime=admission,
         encounter_id="ENC-4662",
         country="US",
         performer_id="DR-1",
@@ -87,8 +87,8 @@ def test_the_admission_day_is_decided_by_the_outpatient_visits_own_minute() -> N
 def _discharge(discharge: datetime, admission: datetime | None = None, patient=None):
     return discharge_day_session(
         patient or _dialysis_patient(),
-        admission_time=admission or discharge - timedelta(days=9, hours=2),
-        discharge_time=discharge,
+        admission_datetime=admission or discharge - timedelta(days=9, hours=2),
+        discharge_datetime=discharge,
         encounter_id="ENC-4662",
         country="US",
         performer_id="DR-1",
@@ -144,8 +144,8 @@ def test_no_discharge_day_session_off_the_schedule_without_dialysis_or_on_the_ad
 def _records(discharge: datetime | None):
     return discharge_day_records(
         _dialysis_patient(),
-        admission_time=(discharge or datetime(2024, 5, 1, 8)) - timedelta(days=9, hours=2),
-        discharge_time=discharge,
+        admission_datetime=(discharge or datetime(2024, 5, 1, 8)) - timedelta(days=9, hours=2),
+        discharge_datetime=discharge,
         encounter_id="ENC-4662",
         country="US",
         department="internal_medicine",

@@ -29,7 +29,7 @@ COLLECTED = datetime(2026, 3, 1, 8)
 
 
 def _isolate(organism: str, specimen: str = "blood", **results: str) -> Isolate:
-    return Isolate(organism=organism, specimen=specimen, collected=COLLECTED, results=results)
+    return Isolate(organism=organism, specimen=specimen, collection_datetime=COLLECTED, results=results)
 
 
 def test_every_grown_organism_is_listed() -> None:

@@ -62,20 +62,20 @@ from clinosim.types.patient import PatientProfile
 __all__ = ["earliest_dose_time", "generate_mar"]
 
 
-def earliest_dose_time(order: Order, admission_time: datetime, dose_floor: datetime | None = None) -> datetime:
+def earliest_dose_time(order: Order, admission_datetime: datetime, dose_floor: datetime | None = None) -> datetime:
     """The earliest time a dose of ``order`` is given (Issue #3311): its order
     time (the admission when it has none), not before ``dose_floor`` (the ED
     arrival of a patient admitted through the ED, Issue #3434; the admission
     when ``None``). The renal dose of an antibiotic is decided for a first
     dose at this time, when the order is placed (Issue #4179)."""
-    return max(getattr(order, "ordered_datetime", None) or admission_time, dose_floor or admission_time)
+    return max(getattr(order, "ordered_datetime", None) or admission_datetime, dose_floor or admission_datetime)
 
 
 def generate_mar(
     patient: PatientProfile,
     orders: list[Order],
     day: int,
-    admission_time: datetime,
+    admission_datetime: datetime,
     *,
     department: str = "internal_medicine",
     roster: StaffRoster,
@@ -203,9 +203,9 @@ def generate_mar(
         # "day N + 10 h" after an evening admission falls on the next calendar
         # day, and a continued home medication is ordered an hour after
         # admission; slots before the order time are not given.
-        not_before = earliest_dose_time(order, admission_time, dose_floor)
+        not_before = earliest_dose_time(order, admission_datetime, dose_floor)
         # An order written in the ED the evening before is a day-0 order.
-        order_day = max(0, (not_before.date() - admission_time.date()).days)
+        order_day = max(0, (not_before.date() - admission_datetime.date()).days)
         # Issue #3640: an order with a stated course (``duration_days``, set
         # from the protocol or from the "xN days" of the dose text) is given
         # for that many days from the day it starts and then ends; the order's
@@ -216,9 +216,9 @@ def generate_mar(
         # too; no slot at or after it is given.
         until = order.administer_until
         if until is not None:
-            if (admission_time + timedelta(days=day)).date() > until.date():
+            if (admission_datetime + timedelta(days=day)).date() > until.date():
                 continue
-        elif order.duration_days and day - max(order_day, start_day(order, admission_time)) >= order.duration_days:
+        elif order.duration_days and day - max(order_day, start_day(order, admission_datetime)) >= order.duration_days:
             continue
         # Issue #3961: where the label fixes the first dose (vancomycin,
         # 15 mg/kg), it is given as written (recorded on the order when it was
@@ -239,8 +239,8 @@ def generate_mar(
         # interval after, one dose on each of those days.
         _interval = dosing_interval_days(getattr(order, "frequency", "") or "")
         if _interval:
-            _ordered = getattr(order, "ordered_datetime", None) or admission_time
-            _order_day = max(0, (_ordered.date() - admission_time.date()).days)
+            _ordered = getattr(order, "ordered_datetime", None) or admission_datetime
+            _order_day = max(0, (_ordered.date() - admission_datetime.date()).days)
             # An order with a first dose at its start keeps that dose's cadence
             # instead (Issue #4440, ``anchored_dose_times``).
             if (day < _order_day or (day - _order_day) % _interval) and not (
@@ -279,10 +279,10 @@ def generate_mar(
         # Issue #2611: a one-time dose is given once, shortly after it is
         # ordered (or after admission), on the day it is ordered only.
         if getattr(order, "single_dose", False):
-            ordered = getattr(order, "ordered_datetime", None) or admission_time
-            if max(0, (ordered.date() - admission_time.date()).days) != day:
+            ordered = getattr(order, "ordered_datetime", None) or admission_datetime
+            if max(0, (ordered.date() - admission_datetime.date()).days) != day:
                 continue
-            earliest = max(ordered, dose_floor or admission_time)
+            earliest = max(ordered, dose_floor or admission_datetime)
             given = earliest + timedelta(minutes=first_dose_delay_min(patient.patient_id, order.order_id, "single"))
             # Issue #4764: a single dose with a stated end (the bolus phase of an infusion) is given when
             # it is ordered if the usual delay would put it after that end.
@@ -309,7 +309,7 @@ def generate_mar(
         # Issue #3002: the maintenance order written with a loading dose is
         # given from the day after the load.
         _from = getattr(order, "administer_from", None)
-        if _from is not None and (admission_time + timedelta(days=day)).date() < _from.date():
+        if _from is not None and (admission_datetime + timedelta(days=day)).date() < _from.date():
             continue
         # Issue #4071: ``administer_from`` keeps its clock time (the oral agent
         # after a heparin lead-in, the oral step-down after an IV course, at the
@@ -328,7 +328,7 @@ def generate_mar(
             return _first_dose_time(
                 order,
                 on_day,
-                admission_time,
+                admission_datetime,
                 given_from=given_from,
                 order_day=order_day,
                 admin_hours=admin_hours,
@@ -352,23 +352,25 @@ def generate_mar(
         # the first slot at or after the order (or off the schedule, as any
         # first dose), and the doses after it one interval apart at its clock
         # time, on the order day and after, not at the regular slots.
-        renal_anchor: datetime | None = None
+        renal_anchor_datetime: datetime | None = None
         if order.renal_first_dose and not order.first_dose_at_start:
-            renal_anchor = _off_schedule(order_day) or min(
+            renal_anchor_datetime = _off_schedule(order_day) or min(
                 (
                     t
                     for hour in admin_hours
                     if (
-                        t := datetime(admission_time.year, admission_time.month, admission_time.day, hour, 0)
+                        t := datetime(
+                            admission_datetime.year, admission_datetime.month, admission_datetime.day, hour, 0
+                        )
                         + timedelta(days=order_day)
                     )
                     >= given_from
                 ),
                 default=None,
             )
-            if renal_anchor is not None:
+            if renal_anchor_datetime is not None:
                 windows = []
-                scheduled_times = [renal_anchor] if day == order_day else []
+                scheduled_times = [renal_anchor_datetime] if day == order_day else []
 
         # Issue #4440: after a first dose at the start of the order
         # (``first_dose_at_start``) the doses follow one interval of the order's
@@ -377,15 +379,16 @@ def generate_mar(
         anchored = anchored_dose_times(
             order,
             day,
-            admission_time,
+            admission_datetime,
             24.0 * _interval if _interval else 24.0 / len(admin_hours),
-            first_dose_at=renal_anchor or given_from,
+            first_dose_at=renal_anchor_datetime or given_from,
         )
         slots = (
             anchored
             if anchored is not None
             else [
-                datetime(admission_time.year, admission_time.month, admission_time.day, hour, 0) + timedelta(days=day)
+                datetime(admission_datetime.year, admission_datetime.month, admission_datetime.day, hour, 0)
+                + timedelta(days=day)
                 for hour in admin_hours
             ]
         )

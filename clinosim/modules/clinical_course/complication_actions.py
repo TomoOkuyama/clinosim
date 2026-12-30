@@ -485,7 +485,9 @@ def treatment_severity(action: str, results: Iterable[Any], at: datetime) -> str
     return "non_severe"
 
 
-def has_recurrence_risk(action: str, patient: Any, admission_time: datetime, active_drugs: Iterable[str] = ()) -> bool:
+def has_recurrence_risk(
+    action: str, patient: Any, admission_datetime: datetime, active_drugs: Iterable[str] = ()
+) -> bool:
     """Whether the patient is a first episode with recurrence risk under an
     action's ``recurrence_risk`` rule (Issue #3896): the age at admission in
     completed years (Issue #4557; from the birth date when known, else the age
@@ -500,7 +502,7 @@ def has_recurrence_risk(action: str, patient: Any, admission_time: datetime, act
     rule = load_complication_action_rules().treatment_actions[action].recurrence_risk
     if rule is None:
         return False
-    age = age_in_years(getattr(patient, "date_of_birth", None), admission_time)
+    age = age_in_years(getattr(patient, "date_of_birth", None), admission_datetime)
     if age is None:
         age = int(getattr(patient, "age", 0) or 0)
     if age >= rule.age_at_least or any(has_condition(patient, group) for group in rule.conditions):
@@ -554,14 +556,14 @@ def dose_reduction_rule(drug_id: str) -> DoseReduction | None:
     return load_complication_action_rules().dose_reductions.get(drug_id)
 
 
-def _age_years_at_admission(patient: Any, admission_time: datetime | None) -> int | None:
+def _age_years_at_admission(patient: Any, admission_datetime: datetime | None) -> int | None:
     """The patient's age in completed years at admission (the birth date when
     known, else the age field); ``None`` without a patient."""
     if patient is None:
         return None
     from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
 
-    months = age_in_completed_months(getattr(patient, "date_of_birth", None), admission_time)
+    months = age_in_completed_months(getattr(patient, "date_of_birth", None), admission_datetime)
     if months is not None:
         return months // 12
     age = getattr(patient, "age", None)
@@ -575,7 +577,7 @@ def reduced_dose(
     *,
     protocol: str | None = None,
     patient: Any = None,
-    admission_time: datetime | None = None,
+    admission_datetime: datetime | None = None,
     results: Iterable[Any] = (),
     at: datetime | None = None,
     conditions: Iterable[str] = (),
@@ -609,7 +611,7 @@ def reduced_dose(
 
         creatinine = _latest_lab_values(results, at).get(load_aki_response_rules().creatinine_lab)
         met = rule.at_least_of.met(
-            _age_years_at_admission(patient, admission_time),
+            _age_years_at_admission(patient, admission_datetime),
             weight_kg,
             creatinine[1] if creatinine else home_creatinine,
         )
@@ -627,7 +629,7 @@ def with_reduced_dose(
     *,
     protocol: str | None = None,
     patient: Any = None,
-    admission_time: datetime | None = None,
+    admission_datetime: datetime | None = None,
     results: Iterable[Any] = (),
     at: datetime | None = None,
 ) -> dict[str, Any]:
@@ -647,7 +649,7 @@ def with_reduced_dose(
         active_drugs,
         protocol=protocol,
         patient=patient,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         results=results,
         at=at,
     )
@@ -663,7 +665,7 @@ def reduced_home_dose(
     *,
     protocol: str | None,
     patient: Any,
-    admission_time: datetime | None,
+    admission_datetime: datetime | None,
     home_creatinine: Callable[[], float | None],
     results: Iterable[Any] = (),
     at: datetime | None = None,
@@ -690,7 +692,7 @@ def reduced_home_dose(
         active_drugs,
         protocol=protocol,
         patient=patient,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         results=results,
         at=at,
         conditions=[c.code for c in getattr(patient, "chronic_conditions", None) or []],
@@ -782,7 +784,7 @@ def complication_discharge_specs(
     orders: Iterable[Order],
     country_key: str,
     *,
-    discharge_time: datetime | None = None,
+    discharge_datetime: datetime | None = None,
     weight_kg: float | None = None,
     active_drugs: Iterable[str] = (),
 ) -> list[dict[str, Any]]:
@@ -790,12 +792,12 @@ def complication_discharge_specs(
     started and that still runs at discharge (Issue #3864): the anticoagulant
     (:func:`_anticoagulant_discharge_specs`) and the rest of an oral antibiotic
     (C. difficile) or PPI (step-down, Issue #3896) course, which ends
-    ``duration_days`` after it starts (``discharge_time`` is needed for it); a held (stopped) order is not continued:
-    an order whose course a stop marker ended (``_running_order_ids``), read before the post-stay
+    ``duration_days`` after it starts (``discharge_datetime`` is needed for it); a held (stopped) order is not
+    continued: an order whose course a stop marker ended (``_running_order_ids``), read before the post-stay
     status flip (Issue #4294)."""
     orders = list(orders)
     out = _anticoagulant_discharge_specs(orders, country_key, weight_kg, active_drugs)
-    if discharge_time is not None:
+    if discharge_datetime is not None:
         running = _running_order_ids(orders)
         for o in orders:
             if (
@@ -808,7 +810,7 @@ def complication_discharge_specs(
             ):
                 started = max(o.ordered_datetime, o.administer_from or o.ordered_datetime)
                 remaining = math.ceil(
-                    (started + timedelta(days=o.duration_days) - discharge_time).total_seconds() / 86400
+                    (started + timedelta(days=o.duration_days) - discharge_datetime).total_seconds() / 86400
                 )
                 if remaining > 0:
                     out.append(

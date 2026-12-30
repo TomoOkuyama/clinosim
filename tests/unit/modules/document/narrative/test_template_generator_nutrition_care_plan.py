@@ -266,7 +266,7 @@ def test_nutrition_care_plan_is_authored_after_the_day0_diet_order() -> None:
     spec = load_document_type_specs()[DocumentType.NUTRITION_CARE_PLAN]
     assert spec.authored_after_admission_hours >= 7
     adm = datetime(2026, 7, 1, 10, 0)
-    facts = SimpleNamespace(admission_dt=adm, end_dt=adm.replace(day=12), los_days=11)
+    facts = SimpleNamespace(admission_datetime=adm, end_dt=adm.replace(day=12), los_days=11)
     (plan,) = _plan_admission_once_los_gt_7(spec, facts)  # type: ignore[arg-type]
     assert plan.authored == adm.replace(hour=10 + int(spec.authored_after_admission_hours)).isoformat()
-    assert _plan_admission_once_los_gt_7(spec, SimpleNamespace(admission_dt=adm, end_dt=adm, los_days=5)) == []  # type: ignore[arg-type]
+    assert _plan_admission_once_los_gt_7(spec, SimpleNamespace(admission_datetime=adm, end_dt=adm, los_days=5)) == []  # type: ignore[arg-type]

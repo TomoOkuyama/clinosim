@@ -269,7 +269,7 @@ def test_a_co_disease_as_needed_order_on_the_admission_day_is_left_out() -> None
     kwargs = dict(
         patient_id="P1",
         encounter_id="E1",
-        admission_time=admit,
+        admission_datetime=admit,
         country_key="us",
         ordered_by="DR1",
         patient_age=60,

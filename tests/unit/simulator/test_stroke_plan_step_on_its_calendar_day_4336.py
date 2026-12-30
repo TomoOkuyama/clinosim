@@ -42,7 +42,7 @@ def _stroke_stay(country: str, admitted: datetime, *, atrial_fibrillation: bool 
     stay = _stay(country)
     stay.protocol = load_disease_protocol(_STROKE)
     stay.disease_id = _STROKE
-    stay.admission_time = admitted
+    stay.admission_datetime = admitted
     if atrial_fibrillation:
         stay.patient.chronic_conditions = [ChronicCondition(code="I48.91")]
     return stay
@@ -89,7 +89,8 @@ def test_a_day_one_bleed_holds_or_forestalls_the_plan_aspirin(country: str, hour
     onset = (admitted + timedelta(days=1)).replace(hour=12, minute=0)
     run.active_complications.add("hemorrhagic_transformation")
     run_complication_handlers(
-        ComplicationActionEvent(entry=_bleed_entry(), onset=onset, day=1), dl._StayComplicationActions(stay, run, 1)
+        ComplicationActionEvent(entry=_bleed_entry(), onset_datetime=onset, day=1),
+        dl._StayComplicationActions(stay, run, 1),
     )
     fired = fired_counters.snapshot().get("antithrombotic_plan.step_after_bleed", 0)
     for day in range(2, 6):

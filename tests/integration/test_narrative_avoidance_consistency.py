@@ -43,7 +43,7 @@ def _run_gate_and_render(country: str) -> tuple[list[Order], list[SafetySkipEntr
         orders,
         patient,
         encounter_id="ENC-1",
-        admission_time=datetime(2026, 1, 1, 10, 0),
+        admission_datetime=datetime(2026, 1, 1, 10, 0),
         attending_id="DR-1",
         country=country,
     )

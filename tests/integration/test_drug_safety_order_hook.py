@@ -45,7 +45,7 @@ def test_gate_drops_ibuprofen_and_substitutes_acetaminophen() -> None:
         admission_orders,
         patient,
         encounter_id="ENC-1",
-        admission_time=datetime(2026, 1, 1, 10, 0),
+        admission_datetime=datetime(2026, 1, 1, 10, 0),
         attending_id="DR-1",
         country="us",
     )
@@ -72,7 +72,7 @@ def test_gate_drops_aspirin_when_warfarin_home_med() -> None:
         admission_orders,
         patient,
         encounter_id="ENC-1",
-        admission_time=datetime(2026, 1, 1, 10, 0),
+        admission_datetime=datetime(2026, 1, 1, 10, 0),
         attending_id="DR-1",
         country="us",
     )
@@ -91,7 +91,7 @@ def test_gate_leaves_safe_pair_untouched() -> None:
         admission_orders,
         patient,
         encounter_id="ENC-1",
-        admission_time=datetime(2026, 1, 1, 10, 0),
+        admission_datetime=datetime(2026, 1, 1, 10, 0),
         attending_id="DR-1",
         country="us",
     )
@@ -108,7 +108,7 @@ def test_gate_moderate_severity_attaches_caution_note() -> None:
         admission_orders,
         patient,
         encounter_id="ENC-1",
-        admission_time=datetime(2026, 1, 1, 10, 0),
+        admission_datetime=datetime(2026, 1, 1, 10, 0),
         attending_id="DR-1",
         country="jp",
     )
@@ -140,7 +140,7 @@ def test_gate_passes_non_medication_orders_through() -> None:
         [lab_order, _order("Ibuprofen", "ORD-ENC-1-ADM-M01")],
         patient,
         encounter_id="ENC-1",
-        admission_time=datetime(2026, 1, 1, 10, 0),
+        admission_datetime=datetime(2026, 1, 1, 10, 0),
         attending_id="DR-1",
         country="us",
     )
@@ -161,7 +161,7 @@ def test_gate_fully_skips_when_no_alternative_available() -> None:
         admission_orders,
         patient,
         encounter_id="ENC-1",
-        admission_time=datetime(2026, 1, 1, 10, 0),
+        admission_datetime=datetime(2026, 1, 1, 10, 0),
         attending_id="DR-1",
         country="us",
     )

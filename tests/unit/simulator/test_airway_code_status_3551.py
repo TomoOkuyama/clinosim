@@ -66,7 +66,7 @@ def _stay(rng, age: int = 85):
         country="US",
         encounter_id="ENC-1",
         rng=rng,
-        admission_time=datetime(2026, 3, 1, 9, 0),
+        admission_datetime=datetime(2026, 3, 1, 9, 0),
         attending_id="D1",
     )
 

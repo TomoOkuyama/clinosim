@@ -63,7 +63,7 @@ def _mar(day: int, hold: PotassiumHold | None) -> list:
 
 
 def _hold(*history: tuple[datetime, float]) -> PotassiumHold:
-    return PotassiumHold(since=None, value=history[-1][1] if history else 0.0, history=tuple(history))
+    return PotassiumHold(hold_start=None, value=history[-1][1] if history else 0.0, history=tuple(history))
 
 
 def test_rules_name_the_supplement_class_and_a_cited_level() -> None:
@@ -130,7 +130,7 @@ def test_a_potassium_below_the_treatment_threshold_still_starts_the_hold_state()
     assert response.orders == ()
     assert response.last_day is None
     assert response.hold is not None
-    assert response.hold.since is None
+    assert response.hold.hold_start is None
     assert all(m.status == "held" for m in _mar(1, response.hold))
 
 
@@ -149,7 +149,7 @@ def test_a_hemolyzed_result_does_not_hold_the_supplement() -> None:
         ordered_by="",
     )
     assert response.hold is not None
-    assert response.hold.since is None  # the hemolyzed 6.4 is no trigger either
+    assert response.hold.hold_start is None  # the hemolyzed 6.4 is no trigger either
     assert response.orders == ()
     mars = [m for m in _mar(1, response.hold) if m.scheduled_datetime >= datetime(2026, 3, 1, 16, 0)]
     assert mars and all(m.status != "held" for m in mars)

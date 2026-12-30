@@ -61,7 +61,7 @@ def _discharge_stay() -> SimpleNamespace:
     return SimpleNamespace(
         patient=PatientProfile(patient_id="POP-4430"),
         disease_id="bacterial_pneumonia",
-        admission_time=ADMIT,
+        admission_datetime=ADMIT,
         department="internal_medicine",
         roster=_StubRoster(),
         child=None,

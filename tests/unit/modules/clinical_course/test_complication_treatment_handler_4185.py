@@ -58,7 +58,7 @@ class _FakeContext:
     patient_id: str = "P1"
     country: str = "us"
     attending_id: str = "DR1"
-    admission_time: datetime = _ADMIT
+    admission_datetime: datetime = _ADMIT
     patient: PatientProfile = field(
         default_factory=lambda: PatientProfile(patient_id="P1", age=70, sex="M", weight_kg=70.0, height_cm=170.0)
     )
@@ -139,7 +139,7 @@ class _FakeContext:
 
 
 def _event(entry: dict[str, Any]) -> ComplicationActionEvent:
-    return ComplicationActionEvent(entry=dict(entry), onset=_ONSET, day=_DAY)
+    return ComplicationActionEvent(entry=dict(entry), onset_datetime=_ONSET, day=_DAY)
 
 
 def _treatment():  # type: ignore[no-untyped-def]

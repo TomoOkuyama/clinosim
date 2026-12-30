@@ -61,7 +61,7 @@ _AFTER_PLACEMENT = timedelta(minutes=1)
 def decide_renal_dose_at_placement(
     order: Order,
     patient: Any,
-    admission_time: datetime,
+    admission_datetime: datetime,
     context: RenalDoseContext,
     *,
     dose_floor: datetime | None = None,
@@ -89,8 +89,8 @@ def decide_renal_dose_at_placement(
     if is_triggered_prn(order):
         return
     written = replace(order)
-    first_dose_at = earliest_dose_time(order, admission_time, dose_floor)
-    if not apply_renal_dose_at_placement(order, patient, admission_time, first_dose_at, context):
+    first_dose_at = earliest_dose_time(order, admission_datetime, dose_floor)
+    if not apply_renal_dose_at_placement(order, patient, admission_datetime, first_dose_at, context):
         return
     if order.renal_dose_adjusted and keeps_first_dose(order, context.country):
         order.renal_first_dose = given_dose_text(written, patient)
@@ -103,7 +103,7 @@ def decide_home_medication_renal_dose(
     frequency: str,
     patient: Any,
     encounter_id: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     ordered_at: datetime,
     context: RenalDoseContext,
     disease_id: str = "",
@@ -124,12 +124,12 @@ def decide_home_medication_renal_dose(
 
     per_day = parse_dose_string(f"{dose} {frequency}".strip()).get("frequency_per_day")
     return oral_renal_dose_at_placement(
-        drug_id, dose, per_day, patient, encounter_id, admission_time, ordered_at, context, disease_id
+        drug_id, dose, per_day, patient, encounter_id, admission_datetime, ordered_at, context, disease_id
     )
 
 
 def _doses_at(
-    order: Order, patient: Any, admission_time: datetime, days: range, dose_floor: datetime | None
+    order: Order, patient: Any, admission_datetime: datetime, days: range, dose_floor: datetime | None
 ) -> list[tuple[datetime, datetime]]:
     """``(charted, scheduled)`` times of ``order``'s doses on hospital ``days``
     as the MAR charts them, in time order: the charted time is the given time,
@@ -147,7 +147,7 @@ def _doses_at(
             patient,
             [replace(order, notes=list(order.notes))],
             day,
-            admission_time,
+            admission_datetime,
             roster=StaffRoster(),
             rng=determinism.default_rng(0),
             dose_floor=dose_floor,
@@ -156,7 +156,9 @@ def _doses_at(
     return sorted(times)
 
 
-def _remaining_days(order: Order, admission_time: datetime, change_at: datetime, dose_floor: datetime | None) -> int:
+def _remaining_days(
+    order: Order, admission_datetime: datetime, change_at: datetime, dose_floor: datetime | None
+) -> int:
     """The days of ``order``'s stated course left from ``change_at``'s day
     (the MAR's count: from the day it is first given); 0 when it is over, -1
     for an open-ended order."""
@@ -167,16 +169,18 @@ def _remaining_days(order: Order, admission_time: datetime, change_at: datetime,
         return 0
     if not order.duration_days:
         return -1  # open-ended
-    order_day = max(0, (earliest_dose_time(order, admission_time, dose_floor).date() - admission_time.date()).days)
-    first_day = max(order_day, start_day(order, admission_time))
-    change_day = (change_at.date() - admission_time.date()).days
+    order_day = max(
+        0, (earliest_dose_time(order, admission_datetime, dose_floor).date() - admission_datetime.date()).days
+    )
+    first_day = max(order_day, start_day(order, admission_datetime))
+    change_day = (change_at.date() - admission_datetime.date()).days
     return max(0, order.duration_days - max(0, change_day - first_day))
 
 
 def renal_dose_changes(
     orders: list[Order],
     patient: Any,
-    admission_time: datetime,
+    admission_datetime: datetime,
     context: RenalDoseContext,
     *,
     day: int,
@@ -236,11 +240,11 @@ def renal_dose_changes(
         running = course.orders[-1]
         if course.stop is not None or not has_renal_review_rule(running, context.country) or is_triggered_prn(running):
             continue
-        decided_at = earliest_dose_time(running, admission_time, dose_floor)
+        decided_at = earliest_dose_time(running, admission_datetime, dose_floor)
         review = review_renal_dose(
             running,
             patient,
-            admission_time,
+            admission_datetime,
             context,
             decided_at=decided_at,
             disease_id=disease_id,
@@ -253,7 +257,7 @@ def renal_dose_changes(
         )
         if review is None:
             continue
-        change_at = max(review.resulted_at, not_before)
+        change_at = max(review.result_datetime, not_before)
         # Issue #4651: a drug a class switch has replaced is not written again; the
         # supersede pass runs after the stay and cannot end an order written for it.
         replacer = class_switch_replacement(running, orders, until=change_at)
@@ -265,14 +269,14 @@ def renal_dose_changes(
             # from the usual creatinine) stops it just after it is placed; a
             # marker at the order's own time would start a new course.
             change_at = running.ordered_datetime + _AFTER_PLACEMENT
-        change_day = (change_at.date() - admission_time.date()).days
-        first_day = max(0, (decided_at.date() - admission_time.date()).days)
+        change_day = (change_at.date() - admission_datetime.date()).days
+        first_day = max(0, (decided_at.date() - admission_datetime.date()).days)
         # The running order's doses up to the next one after the change (a
         # cadence of up to two days: q48h).
-        doses = _doses_at(running, patient, admission_time, range(first_day, change_day + 3), dose_floor)
+        doses = _doses_at(running, patient, admission_datetime, range(first_day, change_day + 3), dose_floor)
         # The next dose is the first the marker cuts (charted at or after the change).
         next_dose = next((max(scheduled, change_at) for when, scheduled in doses if when >= change_at), None)
-        remaining = _remaining_days(running, admission_time, next_dose, dose_floor) if next_dose else 0
+        remaining = _remaining_days(running, admission_datetime, next_dose, dose_floor) if next_dose else 0
         if remaining == 0 or next_dose is None:
             count("renal.antibiotic_dose.review.course_over")
             continue

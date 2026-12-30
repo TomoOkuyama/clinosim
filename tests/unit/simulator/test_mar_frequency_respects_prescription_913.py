@@ -86,13 +86,13 @@ def test_admin_hours_from_frequency_zero_falls_back_to_tid() -> None:
 def test_issue_913_amlodipine_1_per_day_emits_1_admin() -> None:
     """Audit v0.5.0: amlodipine 1/day emitted 3 admins/day. Post-fix must
     emit exactly 1."""
-    admission_time = datetime(2026, 6, 30, 0, 0)
+    admission_datetime = datetime(2026, 6, 30, 0, 0)
     order = _order("ORD-AML", "アムロジピン 5mg", 1)
     mars = generate_mar(
         PatientProfile(patient_id="POP-913"),
         [order],
         day=0,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         roster=_StubRoster(),  # type: ignore[arg-type]
         rng=_rng(),
     )
@@ -100,13 +100,13 @@ def test_issue_913_amlodipine_1_per_day_emits_1_admin() -> None:
 
 
 def test_issue_913_bid_med_emits_2_admins() -> None:
-    admission_time = datetime(2026, 6, 30, 0, 0)
+    admission_datetime = datetime(2026, 6, 30, 0, 0)
     order = _order("ORD-BID", "Med BID", 2)
     mars = generate_mar(
         PatientProfile(patient_id="POP-913"),
         [order],
         day=0,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         roster=_StubRoster(),  # type: ignore[arg-type]
         rng=_rng(),
     )
@@ -114,13 +114,13 @@ def test_issue_913_bid_med_emits_2_admins() -> None:
 
 
 def test_issue_913_q6h_med_emits_4_admins() -> None:
-    admission_time = datetime(2026, 6, 30, 0, 0)
+    admission_datetime = datetime(2026, 6, 30, 0, 0)
     order = _order("ORD-Q6", "Med Q6H", 4)
     mars = generate_mar(
         PatientProfile(patient_id="POP-913"),
         [order],
         day=0,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         roster=_StubRoster(),  # type: ignore[arg-type]
         rng=_rng(),
     )
@@ -130,13 +130,13 @@ def test_issue_913_q6h_med_emits_4_admins() -> None:
 def test_issue_913_continuous_infusion_emits_capped_admins() -> None:
     """Audit v0.5.0: norepinephrine 24/day emitted ~3/day (severe under-
     admin). Post-fix must emit 6/day (q4h nurse-observation cap)."""
-    admission_time = datetime(2026, 6, 30, 0, 0)
+    admission_datetime = datetime(2026, 6, 30, 0, 0)
     order = _order("ORD-DRIP", "ノルエピネフリン drip", 24)
     mars = generate_mar(
         PatientProfile(patient_id="POP-913"),
         [order],
         day=0,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         roster=_StubRoster(),  # type: ignore[arg-type]
         rng=_rng(),
     )
@@ -148,14 +148,14 @@ def test_issue_913_no_frequency_falls_back_to_drug_name_dispatch() -> None:
     like "Meropenem 1g" whose display_name doesn't declare a schedule)
     still route through the legacy drug-name dispatch — must remain q8h
     (3/day) for Meropenem."""
-    admission_time = datetime(2026, 6, 30, 0, 0)
+    admission_datetime = datetime(2026, 6, 30, 0, 0)
     order = _order("ORD-MERO", "Meropenem 1g", None)
     order.route = "IV"
     mars = generate_mar(
         PatientProfile(patient_id="POP-913"),
         [order],
         day=0,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         roster=_StubRoster(),  # type: ignore[arg-type]
         rng=_rng(),
     )

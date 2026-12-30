@@ -180,7 +180,7 @@ def test_the_daily_loop_step_and_the_mar_give_no_fluid_after_the_first_end() -> 
         frequency="CONTINUOUS",
         frequency_per_day=24,
     )
-    stay = SimpleNamespace(admission_time=admit)
+    stay = SimpleNamespace(admission_datetime=admit)
     session = ProcedureRecord(
         procedure_type=crystalloid_course_rules_procedure(),
         start_datetime=datetime(2025, 10, 12, 14),

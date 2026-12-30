@@ -137,14 +137,14 @@ def _simulate_unknown_condition(
         rng.uniform(MIN_UNK_ADMISSION_INFLAMMATION_LIFT, MAX_UNK_ADMISSION_INFLAMMATION_LIFT)
     )
 
-    admission_time = datetime(
+    admission_datetime = datetime(
         event.timestamp.year,
         event.timestamp.month,
         event.timestamp.day,
         int(rng.integers(MIN_UNK_ADMISSION_HOUR, UNK_ADMISSION_HOUR_MAX_EXCLUSIVE)),
         0,
     )
-    state.timestamp = admission_time
+    state.timestamp = admission_datetime
     # Look up the sampled pattern slug (`unknown_<pattern>`) in the
     # `unknown_condition_pattern` label catalog so both EN and JA
     # display slots on the encounter are populated. Prevents the JP
@@ -156,7 +156,7 @@ def _simulate_unknown_condition(
     _entry = load_narrative_labels().get("unknown_condition_pattern", {}).get(_slug, {})
     complaint = resolve_localized_display(_entry, "en", fallback=_slug.replace("_", " "))
     complaint_ja = resolve_localized_display(_entry, "ja", fallback="")
-    encounter = create_inpatient_encounter(patient.patient_id, admission_time, chief_complaint=complaint)
+    encounter = create_inpatient_encounter(patient.patient_id, admission_datetime, chief_complaint=complaint)
     if complaint_ja:
         encounter.chief_complaint_ja = complaint_ja
     # Unknown conditions are managed by internal medicine — resolve via hospital config
@@ -209,7 +209,7 @@ def _simulate_unknown_condition(
                 clinical_intent_ja=t(
                     "encounter_intent.unknown_initial_workup", "ja", complaint=complaint_ja or complaint
                 ),
-                ordered_datetime=admission_time,
+                ordered_datetime=admission_datetime,
                 ordered_by=attending_id,
                 status=OrderStatus.PLACED,
             )
@@ -227,7 +227,7 @@ def _simulate_unknown_condition(
                 clinical_intent=t("encounter_intent.unknown_imaging", "en", complaint=complaint),
                 # Issue #871: JA display for JP SR reasonCode.text.
                 clinical_intent_ja=t("encounter_intent.unknown_imaging", "ja", complaint=complaint_ja or complaint),
-                ordered_datetime=admission_time + timedelta(hours=i + 1),
+                ordered_datetime=admission_datetime + timedelta(hours=i + 1),
                 ordered_by=attending_id,
                 status=OrderStatus.PLACED,
             )
@@ -236,7 +236,7 @@ def _simulate_unknown_condition(
     # Issue #4427: a minor's doses are based on the age and the weight charted at admission, as on every
     # other inpatient path (Issue #3004); None for an adult.
     country = config.country if config else "US"
-    child = child_dosing(patient, encounter.encounter_id, admission_time, country)
+    child = child_dosing(patient, encounter.encounter_id, admission_datetime, country)
     count("order.child_dosing.unknown_condition", when=child is not None)
 
     # Supportive medications (even unknown conditions need basic care)
@@ -269,7 +269,7 @@ def _simulate_unknown_condition(
                 clinical_intent_ja=t(
                     "encounter_intent.unknown_treatment", "ja", complaint=complaint, intent=med["intent"]
                 ),
-                ordered_datetime=admission_time + timedelta(minutes=UNK_SUPPORTIVE_MED_PLACEMENT_MINUTES),
+                ordered_datetime=admission_datetime + timedelta(minutes=UNK_SUPPORTIVE_MED_PLACEMENT_MINUTES),
                 ordered_by=attending_id,
                 status=OrderStatus.PLACED,
             )
@@ -280,7 +280,7 @@ def _simulate_unknown_condition(
         decide_dose_at_placement(
             all_orders[-1],
             patient,
-            admission_time,
+            admission_datetime,
             lambda: RenalDoseContext([], country, baseline_creatinine(patient)),
             child=child,
             country=country,
@@ -316,7 +316,7 @@ def _simulate_unknown_condition(
                         clinical_intent=t("encounter_intent.unknown_fever_day4_imaging", "en"),
                         # Issue #871: JA display for JP SR reasonCode.text.
                         clinical_intent_ja=t("encounter_intent.unknown_fever_day4_imaging", "ja"),
-                        ordered_datetime=admission_time
+                        ordered_datetime=admission_datetime
                         + timedelta(days=UNK_AUTOIMMUNE_WORKUP_DAY, hours=UNK_EXPANDED_IMAGING_HOUR),
                         ordered_by=attending_id,
                         status=OrderStatus.PLACED,
@@ -324,7 +324,7 @@ def _simulate_unknown_condition(
                 )
 
             for i, lab_name in enumerate(daily_labs):
-                lab_time = admission_time + timedelta(days=day, hours=UNK_DAILY_LAB_HOUR)
+                lab_time = admission_datetime + timedelta(days=day, hours=UNK_DAILY_LAB_HOUR)
                 all_orders.append(
                     Order(
                         order_id=f"ORD-{encounter.encounter_id}-D{day}-L{i:02d}",
@@ -354,7 +354,7 @@ def _simulate_unknown_condition(
             **scenario_flags_from_protocol(None),
             **medication_flags_from_context(patient),
         }
-        true_labs = patient_true_labs(state, patient, admission_time, _flags_unknown)
+        true_labs = patient_true_labs(state, patient, admission_datetime, _flags_unknown)
         _day_start = len(all_lab_results)
         for order in all_orders:
             canon = canonical_lab_name(order.display_name)
@@ -395,7 +395,7 @@ def _simulate_unknown_condition(
             "administering_nurse", FALLBACK_NURSE_ID
         )  # noqa: E501
         all_vitals.extend(
-            _generate_vitals(state, patient, day, admission_time, rng, nurse_id=unk_nurse_id, oxygen=oxygen_course)
+            _generate_vitals(state, patient, day, admission_datetime, rng, nurse_id=unk_nurse_id, oxygen=oxygen_course)
         )
 
         # MAR for supportive medications
@@ -403,7 +403,7 @@ def _simulate_unknown_condition(
             patient,
             all_orders,
             day,
-            admission_time,
+            admission_datetime,
             department=department,
             roster=roster,
             rng=rng,
@@ -411,10 +411,10 @@ def _simulate_unknown_condition(
         )
         # Issue #3233: vital-sign holds read the vital signs recorded before each dose.
         all_mars.extend(mars_today)
-        due = doses_to_judge(all_mars, admission_time, day)
+        due = doses_to_judge(all_mars, admission_datetime, day)
         apply_vital_holds(due, all_vitals, patient.baseline_vitals, all_orders)
 
-    planned_discharge = admission_time + timedelta(days=target_los, hours=UNK_DISCHARGE_HOUR)
+    planned_discharge = admission_datetime + timedelta(days=target_los, hours=UNK_DISCHARGE_HOUR)
     # The stay is simulated whole whatever the end date is; the output view cuts it (``snapshot_view``).
     encounter.status = EncounterStatus.COMPLETED
     encounter.discharge_datetime = planned_discharge

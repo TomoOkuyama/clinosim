@@ -107,7 +107,7 @@ from clinosim.modules.clinical_course.complication_labels import (
     complication_label,              # (name, lang) -> str — display label of a complication token: requested language, then English, then the humanised token (Issue #3992)
 )
 from clinosim.modules.clinical_course.delirium import (
-    derive_delirium,                 # (vitals, susceptibility, admission_time, existing=()) -> entry or None
+    derive_delirium,                 # (vitals, susceptibility, admission_datetime, existing=()) -> entry or None
     has_delirium,                    # (complication_names) -> bool
     delirium_code,                   # () -> ICD-10-CM / ICD-10 code of a delirium
     delirium_token_code,             # (token) -> code or ""
@@ -139,7 +139,7 @@ from clinosim.modules.clinical_course.complication_actions import (  # moved fro
     declares_withheld_anticoagulation, is_intracranial_hemorrhage, complication_note_entry,
     ComplicationActionRules, TreatmentAction, RecurrenceRisk,  # models of the YAML
     CountedCriteria, DoseReduction,  # a dose_reductions rule: the counted ("at least N of") criteria and the protocols it is limited to (Issue #4251)
-    reduced_home_dose,               # (med, weight_kg, active_drugs, *, protocol, patient, admission_time, home_creatinine, results, at) -> the rule's dose of a continued home medication, or None (Issue #4303)
+    reduced_home_dose,               # (med, weight_kg, active_drugs, *, protocol, patient, admission_datetime, home_creatinine, results, at) -> the rule's dose of a continued home medication, or None (Issue #4303)
 )
 from clinosim.modules.clinical_course.discharge_criteria import (  # Issue #4142; RNG-free
     DISCHARGE_CRITERIA,              # tuple[DischargeCriterion, ...] — the named discharge criteria, in evaluation order
@@ -149,13 +149,13 @@ from clinosim.modules.clinical_course.discharge_criteria import (  # Issue #4142
 from clinosim.modules.clinical_course.complication_handlers import (  # Issue #4183
     COMPLICATION_ACTION_HANDLERS,    # tuple[ComplicationActionHandler, ...] — the complication action kinds, in run order
     run_complication_handlers,       # (event, ctx) -> None — run every handler that applies, in order (one call runs every kind since Issue #4185)
-    complication_discharge_effects,  # (orders, patient, country, *, discharge_time, weight_kg, active_drugs) -> ComplicationDischargeEffects — the handlers' discharge consequences, combined in order (Issue #4201)
+    complication_discharge_effects,  # (orders, patient, country, *, discharge_datetime, weight_kg, active_drugs) -> ComplicationDischargeEffects — the handlers' discharge consequences, combined in order (Issue #4201)
 )
 from clinosim.modules.clinical_course.complication_handlers.context import (
     ComplicationActionHandler,       # (kind, order, applies(entry) -> bool, run(event, ctx) -> None, discharge_effects=None; Issue #4201)
     ComplicationDischargeContribution,  # Protocol of a handler's discharge_effects (same arguments as complication_discharge_effects)
     ComplicationActionEvent,         # (entry, onset, day) — one triggered complication; entry is the protocol dict
-    ComplicationActionContext,       # Protocol the simulator implements: orders, intubated, airway_escalation_allowed(), start_oxygen_support(kind, at), secure_airway(at), trigger_icu(day); since Issue #4182 also encounter_id, patient_id, country, attending_id, running(drug), running_medication_names(), gate_medication_orders(orders, at, accepted), chart(orders); since Issue #4184 also still_running(drug), dvt_prophylaxis_planned, protocol_drugs, log_safety_skip(entry); since Issue #4185 also patient, admission_time, lab_results, active_complications, principal_icd_code, encounter_weight_kg(), creatinine_clearance(at), gate_medication_orders_against(orders, at, active); since Issue #4179 also decide_doses_at_placement(orders); since Issue #4457 also bleed_hold, record_bleed_hold(stop_action, at)
+    ComplicationActionContext,       # Protocol the simulator implements: orders, intubated, airway_escalation_allowed(), start_oxygen_support(kind, at), secure_airway(at), trigger_icu(day); since Issue #4182 also encounter_id, patient_id, country, attending_id, running(drug), running_medication_names(), gate_medication_orders(orders, at, accepted), chart(orders); since Issue #4184 also still_running(drug), dvt_prophylaxis_planned, protocol_drugs, log_safety_skip(entry); since Issue #4185 also patient, admission_datetime, lab_results, active_complications, principal_icd_code, encounter_weight_kg(), creatinine_clearance(at), gate_medication_orders_against(orders, at, active); since Issue #4179 also decide_doses_at_placement(orders); since Issue #4457 also bleed_hold, record_bleed_hold(stop_action, at)
     OXYGEN_SUPPORT_NIV,              # the start_oxygen_support kind of non-invasive ventilation
     TREATMENT_ORDER,                 # 20 — the order of the treatment / stop handler (Issue #4182; a handler since Issue #4185)
 )

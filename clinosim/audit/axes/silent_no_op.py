@@ -11,9 +11,9 @@ either or both:
 
 2. **Lift-firing proof** — if spec.lift_firing_proof is set, call it
    (zero-arg factory) to build a dict with these keys:
-     - record / encounter / state_history / admission_time: positional
+     - record / encounter / state_history / admission_datetime: positional
        args for apply_fn
-     - apply_fn(record, encounter, state_history, admission_time): the
+     - apply_fn(record, encounter, state_history, admission_datetime): the
        production code path under test
      - expected: list[tuple[obs, pre_value, expected_delta]] — one
        entry per observation to verify (list-of-tuples instead of a
@@ -114,7 +114,7 @@ def _check_proof(spec: ModuleAuditSpec, result: AxisResult) -> None:
     # Two supported proof formats:
     #
     # 1. **Observation-delta** (Phase 3a HAI lift pattern):
-    #    {apply_fn, record, encounter, state_history, admission_time,
+    #    {apply_fn, record, encounter, state_history, admission_datetime,
     #     expected: list[tuple[obs, pre_value, expected_delta]]}
     #
     # 2. **Equality-check** (PR3b-1 antibiotic pattern, post-fix):
@@ -154,7 +154,7 @@ def _check_proof(spec: ModuleAuditSpec, result: AxisResult) -> None:
                 proof.get("record"),
                 proof.get("encounter"),
                 proof.get("state_history") or [],
-                proof.get("admission_time"),
+                proof.get("admission_datetime"),
             )
         except Exception as e:
             result.findings.append(

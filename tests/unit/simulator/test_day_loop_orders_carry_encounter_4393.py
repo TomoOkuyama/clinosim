@@ -42,8 +42,8 @@ def test_an_archetype_start_antibiotic_is_dosed_with_the_weight_charted_on_the_s
     dl._start_archetype_treatments(stay, run, 3, {"start": {"us": [{"drug_id": "meropenem", "dose": "2g IV q8h"}]}})
     (order,) = run.orders
     assert order.encounter_id == "E1"
-    on_stay = clearance_of_creatinine(stay.patient, "E1", stay.admission_time, 4.0, "us")
-    on_empty = clearance_of_creatinine(stay.patient, "", stay.admission_time, 4.0, "us")
+    on_stay = clearance_of_creatinine(stay.patient, "E1", stay.admission_datetime, 4.0, "us")
+    on_empty = clearance_of_creatinine(stay.patient, "", stay.admission_datetime, 4.0, "us")
     assert round(on_stay, 1) != round(on_empty, 1)
     assert order.renal_crcl_ml_min == round(on_stay, 1)
 
@@ -76,6 +76,6 @@ def test_a_diet_order_carries_the_stay_encounter_id() -> None:
 
     stay, run = _stay(), _run()
     run.prev_diet = None
-    dl._append_diet_order(stay, run, 2, "NPO", stay.admission_time + timedelta(days=2))
+    dl._append_diet_order(stay, run, 2, "NPO", stay.admission_datetime + timedelta(days=2))
     (order,) = run.orders
     assert order.order_type == OrderType.DIET and order.encounter_id == "E1"

@@ -295,7 +295,7 @@ A child's baseline heart and respiratory rate follow the child's age at the visi
 
 ### Time handling
 
-`state_at(pre, post, fraction)` interpolates every numeric variable linearly between two states; `state_during_stay(day_states, admission_time, when)` returns the state at a time of the stay (hospital day 0 runs from admission to midnight, later days midnight to midnight; `day_states[k]` is the state at the start of day `k`). `lab_state_lag(lab_name)` gives CRP a 24-hour lag (`CRP_STATE_LAG_HOURS`: serum CRP rises above 5 mg/L by about 6 hours, peaks around 48 hours and has a half-life of about 19 hours; Pepys and Hirschfield, J Clin Invest 2003;111:1805-12) and every other analyte none. The daily loop derives a day's labs from the state at the draw time and each vital-sign reading from the state at its time.
+`state_at(pre, post, fraction)` interpolates every numeric variable linearly between two states; `state_during_stay(day_states, admission_datetime, when)` returns the state at a time of the stay (hospital day 0 runs from admission to midnight, later days midnight to midnight; `day_states[k]` is the state at the start of day `k`). `lab_state_lag(lab_name)` gives CRP a 24-hour lag (`CRP_STATE_LAG_HOURS`: serum CRP rises above 5 mg/L by about 6 hours, peaks around 48 hours and has a half-life of about 19 hours; Pepys and Hirschfield, J Clin Invest 2003;111:1805-12) and every other analyte none. The daily loop derives a day's labs from the state at the draw time and each vital-sign reading from the state at its time.
 
 ### Cross-module notes
 - **observation**: calls `derive_lab_values` (through `true_labs.patient_true_labs`) and `derive_observed_vitals`; adds the lab noise, flags and specimen effects described in the observation page.

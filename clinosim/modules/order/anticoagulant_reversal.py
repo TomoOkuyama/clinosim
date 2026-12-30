@@ -210,7 +210,7 @@ def anticoagulant_reversal_orders(
     *,
     country: str,
     weight_kg: float | None,
-    admission_time: datetime,
+    admission_datetime: datetime,
     encounter_id: str,
     patient_id: str,
     ordered_by: str,
@@ -235,7 +235,7 @@ def anticoagulant_reversal_orders(
     entries = [e for e in reversal_block.get(country_slot(country, scheme="legacy_japan")) or [] if isinstance(e, dict)]
     inr = _latest_inr(results)
     inr_value = float(inr.value) if inr is not None and isinstance(inr.value, int | float) else None
-    at = (inr.result_datetime if inr is not None else admission_time) + timedelta(minutes=rules.order_delay_minutes)
+    at = (inr.result_datetime if inr is not None else admission_datetime) + timedelta(minutes=rules.order_delay_minutes)
     orders: list[Order] = []
     for med in home_medications:
         held = drug_ref(getattr(med, "drug_id", "") or getattr(med, "drug_name", "") or "")

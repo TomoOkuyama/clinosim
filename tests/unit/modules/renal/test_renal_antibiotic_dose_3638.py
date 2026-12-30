@@ -40,13 +40,13 @@ def _patient(age: int = 70, sex: str = "M", weight: float = 66.7) -> SimpleNames
     )
 
 
-def place_and_chart(patient, orders, day, admission_time, *, renal: RenalDoseContext, **kwargs):
+def place_and_chart(patient, orders, day, admission_datetime, *, renal: RenalDoseContext, **kwargs):
     """The doses of ``day`` of ``orders`` placed with their renal dose decided
     (Issue #4179: the decision is made at placement, once; the MAR only
     charts the order)."""
     for order in orders:
-        decide_renal_dose_at_placement(order, patient, admission_time, renal)
-    return generate_mar(patient, orders, day, admission_time, **kwargs)
+        decide_renal_dose_at_placement(order, patient, admission_datetime, renal)
+    return generate_mar(patient, orders, day, admission_datetime, **kwargs)
 
 
 def _creatinine(value: float, at: datetime = _ADM + timedelta(minutes=30)) -> OrderResult:

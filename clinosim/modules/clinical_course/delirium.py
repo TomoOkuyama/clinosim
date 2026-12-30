@@ -68,7 +68,7 @@ def has_delirium(complication_names: Iterable[str]) -> bool:
 def derive_delirium(
     vitals: Iterable[Any],
     susceptibility: float,
-    admission_time: datetime,
+    admission_datetime: datetime,
     existing: Iterable[str] = (),
 ) -> dict[str, Any] | None:
     """The delirium complication entry of a stay, or ``None``.
@@ -79,7 +79,7 @@ def derive_delirium(
     rules = load_delirium_rules()
     if susceptibility < rules.min_susceptibility or has_delirium(existing):
         return None
-    adm_date = admission_time.date()
+    adm_date = admission_datetime.date()
     first_reduced: dict[int, datetime] = {}
     levels: dict[int, set[str]] = {}
     for v in vitals:

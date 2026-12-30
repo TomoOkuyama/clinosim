@@ -17,7 +17,7 @@ def _orders(add_labs: list[str]) -> list:
     stay = SimpleNamespace(
         encounter_id="ENC-1",
         archetype="treatment_resistant",
-        admission_time=datetime(2025, 3, 1, 9, 0),
+        admission_datetime=datetime(2025, 3, 1, 9, 0),
         patient=SimpleNamespace(patient_id="pt-1"),
     )
     run = SimpleNamespace(orders=[])

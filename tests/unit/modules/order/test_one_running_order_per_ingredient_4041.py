@@ -75,7 +75,7 @@ def test_a_scheduled_home_order_outranks_an_as_needed_admission_order() -> None:
         {home.order_id, amlodipine.order_id},
         "US",
         patient=_patient_log(),
-        admission_time=ADMIT,
+        admission_datetime=ADMIT,
     )
     assert kept == [home, amlodipine]
     assert [n["text"] for n in home.notes] == [
@@ -87,7 +87,7 @@ def test_the_note_on_the_kept_home_order_is_in_japanese_for_a_japanese_stay() ->
     admission = _order("ORD-E1-ADM-S01", "antipyretic: Acetaminophen 500mg PO q6h PRN", ADMIT, frequency="Q6H PRN")
     home = _order("ORD-E1-HM-05", "Acetaminophen", ADMIT + timedelta(minutes=60))
     assert reconcile_home_and_admission_orders(
-        [admission, home], {home.order_id}, "JP", patient=_patient_log(), admission_time=ADMIT
+        [admission, home], {home.order_id}, "JP", patient=_patient_log(), admission_datetime=ADMIT
     ) == [home]
     (note,) = home.notes
     assert note["text"] == "持参薬のアセトアミノフェン 500mg を定時で継続し、別の頓用指示は出さない"
@@ -97,7 +97,7 @@ def test_a_scheduled_admission_order_outranks_a_scheduled_home_order() -> None:
     admission = _order("ORD-E1-ADM-M03", "Acetaminophen 500mg PO q6h", ADMIT, frequency="Q6H")
     home = _order("ORD-E1-HM-07", "Acetaminophen", ADMIT + timedelta(minutes=60))
     assert reconcile_home_and_admission_orders(
-        [admission, home], {home.order_id}, "US", patient=_patient_log(), admission_time=ADMIT
+        [admission, home], {home.order_id}, "US", patient=_patient_log(), admission_datetime=ADMIT
     ) == [admission]
     assert [n["text"] for n in admission.notes] == ["Replaces the home medication Acetaminophen 500mg"]
 
@@ -106,7 +106,7 @@ def test_a_scheduled_admission_order_outranks_an_as_needed_home_order() -> None:
     nebulized = _order("ORD-E1-ADM-M02", "Albuterol", ADMIT, route="NEB", frequency="Q1-4H")
     inhaler = _order("ORD-E1-HM-02", "Albuterol", ADMIT + timedelta(minutes=60), route="INH", frequency="Q4-6H PRN")
     assert reconcile_home_and_admission_orders(
-        [nebulized, inhaler], {inhaler.order_id}, "JP", patient=_patient_log(), admission_time=ADMIT
+        [nebulized, inhaler], {inhaler.order_id}, "JP", patient=_patient_log(), admission_datetime=ADMIT
     ) == [nebulized]
     (note,) = nebulized.notes
     assert note["text"] == "持参薬のサルブタモール 500mg から本オーダーに切り替え"
@@ -116,7 +116,7 @@ def test_two_as_needed_orders_keep_the_admission_order() -> None:
     admission = _order("ORD-E1-ADM-M01", "Albuterol", ADMIT, route="inhaled", frequency="Q4H PRN")
     inhaler = _order("ORD-E1-HM-04", "Albuterol", ADMIT + timedelta(minutes=60), route="INH", frequency="Q4-6H PRN")
     assert reconcile_home_and_admission_orders(
-        [admission, inhaler], {inhaler.order_id}, "US", patient=_patient_log(), admission_time=ADMIT
+        [admission, inhaler], {inhaler.order_id}, "US", patient=_patient_log(), admission_datetime=ADMIT
     ) == [admission]
 
 
@@ -130,7 +130,7 @@ def test_a_home_drug_not_ordered_at_admission_or_ordered_once_is_kept() -> None:
     orders = [one_time, amlodipine, metoprolol]
     patient = _patient_log()
     kept = reconcile_home_and_admission_orders(
-        orders, {amlodipine.order_id, metoprolol.order_id}, "US", patient=patient, admission_time=ADMIT
+        orders, {amlodipine.order_id, metoprolol.order_id}, "US", patient=patient, admission_datetime=ADMIT
     )
     assert kept == orders
     assert one_time.notes == [] and patient.safety_skip_log == []

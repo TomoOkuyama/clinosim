@@ -38,7 +38,7 @@ class ComplicationActionEvent:
 
     entry: dict[str, Any]
     """The complication entry of the disease protocol, the plain dict as authored."""
-    onset: datetime
+    onset_datetime: datetime
     """The onset time of the complication (noon of its hospital day)."""
     day: int
     """The hospital day of the onset (0 = the admission day)."""
@@ -146,7 +146,7 @@ class ComplicationActionContext(Protocol):
         ...
 
     @property
-    def admission_time(self) -> datetime:
+    def admission_datetime(self) -> datetime:
         """The stay's admission time (the age at admission, the hospital day of a note)."""
         ...
 
@@ -205,7 +205,7 @@ class ComplicationDischargeContribution(Protocol):
         patient: PatientProfile,
         country: str,
         *,
-        discharge_time: datetime | None,
+        discharge_datetime: datetime | None,
         weight_kg: float | None,
         active_drugs: Sequence[str],
         bleed_hold: StayBleedHold | None,

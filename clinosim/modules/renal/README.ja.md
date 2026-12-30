@@ -57,23 +57,23 @@ from clinosim.modules.renal.clearance import (
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalDoseContext,              # (results, country, home_creatinine=None) — 用量判断が読む入院中の結果、国、普段のクレアチニン
     RenalAntibioticDosing,         # reference_data/renal_antibiotic_dosing.yaml のモデル
-    creatinine_clearance,          # (patient, encounter_id, admission_time, at, context) -> mL/min または None
+    creatinine_clearance,          # (patient, encounter_id, admission_datetime, at, context) -> mL/min または None
     estimated_gfr_at,              # (patient, at, context) -> mL/min/1.73 m2 または None — creatinine_clearance が読むクレアチニンの eGFR (Issue #4548)
     estimated_gfr_of_creatinine,   # (patient, at, creatinine, country) -> mL/min/1.73 m2 または None — 国の推算式と満年齢による (Issue #4548)
     keeps_first_dose,              # (order, country) -> bool — 添付文書が初回用量を区分と別に定める
-    apply_renal_dose,              # (order, patient, admission_time, at, context) -> None — オーダーをその場で書き換える
+    apply_renal_dose,              # (order, patient, admission_datetime, at, context) -> None — オーダーをその場で書き換える
     OralBandDecision,            # (withhold, dose, adjusted) — 退院処方の項目への腎機能による判断 (Issue #4176)
     has_oral_band,            # (drug_id, country) -> bool — 経口の退院時区分がある薬剤か
     has_renal_review_rule,         # (order, country) -> bool — 毎日の腎機能による見直しがオーダーを読むか: 抗菌薬の規則、または経口の区分を持つ薬剤の経口オーダー (Issue #4422)
     oral_band_decision,          # (drug_id, country, dose, per_day, crcl, *, vte=False) -> OralBandDecision または None
     treats_venous_thromboembolism, # (patient, disease_id="") -> bool — 抗凝固薬が静脈血栓塞栓症を対象とし、vte_withhold_max_crcl を適用するかどうか (Issue #4285)
     OralRenalDose,                 # (decision, crcl) — 持参薬の入院時オーダーに対する経口区分の判断 (Issue #4319)
-    oral_renal_dose_at_placement,  # (drug_id, dose, per_day, patient, encounter_id, admission_time, first_dose_at, context, disease_id="") -> OralRenalDose または None — 退院処方の項目と同じ区分を、オーダーを出す時点で判断する
+    oral_renal_dose_at_placement,  # (drug_id, dose, per_day, patient, encounter_id, admission_datetime, first_dose_at, context, disease_id="") -> OralRenalDose または None — 退院処方の項目と同じ区分を、オーダーを出す時点で判断する
     oral_withhold_reason,          # () -> str — 区分が入院時に持参薬の投与を見合わせるときに記録する理由
-    apply_renal_dose_at_placement, # (order, patient, admission_time, first_dose_at, context) -> bool — オーダーを出す時点の判断。初回投与までに結果の出たクレアチニン、無ければ普段のクレアチニンから (Issue #4179)
+    apply_renal_dose_at_placement, # (order, patient, admission_datetime, first_dose_at, context) -> bool — オーダーを出す時点の判断。初回投与までに結果の出たクレアチニン、無ければ普段のクレアチニンから (Issue #4179)
     has_renal_dose_rule,           # (order, country) -> bool — その国でその薬剤に腎機能による用量 rule がある
-    RenalDoseReview,               # (resulted_at, crcl, regimen) — オーダーの用法を変える後のクレアチニン (Issue #4316)
-    review_renal_dose,             # (order, patient, admission_time, context, *, decided_at, disease_id="") -> RenalDoseReview または None — decided_at より後に結果の出た最新のクレアチニンによる実行中オーダーの見直し。書かれた用法から決める (Issue #4316)。経口の区分のオーダーは入院中の最新のクレアチニンで、投与見合わせを含めて見直す (Issue #4422)
+    RenalDoseReview,               # (result_datetime, crcl, regimen) — オーダーの用法を変える後のクレアチニン (Issue #4316)
+    review_renal_dose,             # (order, patient, admission_datetime, context, *, decided_at, disease_id="") -> RenalDoseReview または None — decided_at より後に結果の出た最新のクレアチニンによる実行中オーダーの見直し。書かれた用法から決める (Issue #4316)。経口の区分のオーダーは入院中の最新のクレアチニンで、投与見合わせを含めて見直す (Issue #4422)
     written_renal_regimen,         # (order) -> dict — 区分が書き換える前の書かれたとおりのオーダーの用法の項目 (Order.renal_written_regimen)
 )
 from clinosim.modules.renal.aki_response import (
@@ -81,7 +81,7 @@ from clinosim.modules.renal.aki_response import (
     load_aki_response_rules,            # () -> AkiResponseRules (キャッシュ)
     AkiCourse,                     # 結果ごとの AKI 経過: .is_active, .is_active_at(at), .is_worsening
     aki_course,                    # (results) -> AkiCourse — クレアチニン結果への KDIGO 2012
-    date_aki_complications,        # (complications, results, admission_time) -> AKI の発症日を検査で確定した合併症
+    date_aki_complications,        # (complications, results, admission_datetime) -> AKI の発症日を検査で確定した合併症
     holds_for_aki,                 # (drug) -> bool
     AkiHoldResume, aki_hold_resume_when,  # AKI 経過が退院時に保留した薬の再開規則 (Issue #4350)
     stay_baseline_creatinine,      # (results) -> float | None — 入院中のクレアチニンの最低値

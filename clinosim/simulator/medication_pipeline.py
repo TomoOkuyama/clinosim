@@ -155,7 +155,7 @@ def _admission_hold_stop_marker(
     label: str,
     id_drug: str,
     patient_id: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
 ) -> Order | None:
     """The stop marker of a home medication held on admission (Issue #4270):
     by a disease protocol (``medication_holds``) or for the kidneys (the
@@ -184,7 +184,7 @@ def _admission_hold_stop_marker(
         label=label,
         id_drug=id_drug,
         patient_id=patient_id,
-        ordered_datetime=admission_time,
+        ordered_datetime=admission_datetime,
         urgency="routine",
         clinical_intent=t("order_intent.protocol_hold", "en", reason=_hold_reason_english(hold_reason)),
         clinical_intent_ja=t("order_intent.protocol_hold", "ja", reason=_hold_reason_japanese(hold_reason)),
@@ -194,7 +194,7 @@ def _admission_hold_stop_marker(
 def _generate_home_medication_orders(
     patient: PatientProfile,
     encounter_id: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     attending_id: str,
     rng: np.random.Generator,
     state: Any = None,
@@ -279,7 +279,7 @@ def _generate_home_medication_orders(
     def _charted_weight_kg() -> float | None:
         from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
 
-        return encounter_weight_kg(patient, encounter_id, admission_time, country_key)
+        return encounter_weight_kg(patient, encounter_id, admission_datetime, country_key)
 
     def _home_creatinine() -> float | None:
         from clinosim.modules.physiology.engine import baseline_creatinine
@@ -290,7 +290,7 @@ def _generate_home_medication_orders(
         # Issue #4394: the clearance of the renal hold at admission.
         from clinosim.modules.renal.renal_antibiotic_dose import clearance_of_creatinine
 
-        return clearance_of_creatinine(patient, encounter_id, admission_time, _home_creatinine(), country_key)
+        return clearance_of_creatinine(patient, encounter_id, admission_datetime, _home_creatinine(), country_key)
 
     def _usual_renal_value(measure: RenalMeasure) -> float | None:
         # Issue #4548: the patient's eGFR or clearance of the usual creatinine
@@ -298,7 +298,7 @@ def _generate_home_medication_orders(
         from clinosim.modules.renal.renal_antibiotic_dose import estimated_gfr_of_creatinine
 
         if measure == "egfr":
-            return estimated_gfr_of_creatinine(patient, admission_time, _home_creatinine(), country_key)
+            return estimated_gfr_of_creatinine(patient, admission_datetime, _home_creatinine(), country_key)
         return _usual_creatinine_clearance()
 
     for med in getattr(patient, "current_medications", None) or []:
@@ -324,7 +324,7 @@ def _generate_home_medication_orders(
                 label=f"AH{len(admission_hold_markers)}",
                 id_drug=med_key,
                 patient_id=patient.patient_id,
-                admission_time=admission_time,
+                admission_datetime=admission_datetime,
             )
             if hold_marker is not None:
                 admission_hold_markers.append(hold_marker)
@@ -347,7 +347,7 @@ def _generate_home_medication_orders(
                 held_drug_name_ja=getattr(med, "drug_name_ja", "") or drug_name,
                 hold_reason=hold_reasons.get(matched_hold_name, "disease-specific hold"),
                 disease_id=disease_id,
-                timestamp=admission_time,
+                timestamp=admission_datetime,
             )
             # Issue #4270: the hold stops the drug's home course at admission
             # (a typed stop event), unless its reason records a change of route.
@@ -373,7 +373,7 @@ def _generate_home_medication_orders(
                 held_drug_name_ja=getattr(med, "drug_name_ja", "") or drug_name,
                 hold_reason=renal_admission_hold_reason(),
                 disease_id="renal_impairment",
-                timestamp=admission_time,
+                timestamp=admission_datetime,
             )
             _write_admission_hold_marker(renal_admission_hold_reason())
             continue  # held
@@ -387,7 +387,7 @@ def _generate_home_medication_orders(
             [m.drug_name for m in patient.current_medications if m.drug_name],
             protocol=disease_id or None,
             patient=patient,
-            admission_time=admission_time,
+            admission_datetime=admission_datetime,
             home_creatinine=_home_creatinine,
         )
         count("home_medication.dose_reduction.applied", when=label_dose is not None)
@@ -413,8 +413,8 @@ def _generate_home_medication_orders(
                 "" if label_dose is not None else med.frequency or "",
                 patient,
                 encounter_id,
-                admission_time,
-                admission_time + timedelta(minutes=60),
+                admission_datetime,
+                admission_datetime + timedelta(minutes=60),
                 RenalDoseContext([], country_key, _home_creatinine()),
                 disease_id,
             )
@@ -429,7 +429,7 @@ def _generate_home_medication_orders(
                 held_drug_name_ja=getattr(med, "drug_name_ja", "") or drug_name,
                 hold_reason=oral_withhold_reason(),
                 disease_id="renal_impairment",
-                timestamp=admission_time,
+                timestamp=admission_datetime,
             )
             # Issue #4270: the withheld home course ends at admission (the JP warfarin's washout applies).
             _write_admission_hold_marker(oral_withhold_reason())
@@ -464,7 +464,7 @@ def _generate_home_medication_orders(
             clinical_intent=intent,
             # Issue #871: JA display for JP SR reasonCode.text.
             clinical_intent_ja=intent_ja,
-            ordered_datetime=admission_time + timedelta(minutes=60),
+            ordered_datetime=admission_datetime + timedelta(minutes=60),
             ordered_by=attending_id,
             status=OrderStatus.PLACED,
             route=med.route,
@@ -550,7 +550,7 @@ HOME_DUPLICATE_HOLD_REASON = "Therapeutic duplication: home drug replaced by the
 
 
 def _hold_home_for_admission_order(
-    home: Order, admission: Order, lang: str, *, patient: PatientProfile, admission_time: datetime
+    home: Order, admission: Order, lang: str, *, patient: PatientProfile, admission_datetime: datetime
 ) -> None:
     """Hold the continued home order ``home`` on admission because the admission
     order ``admission`` gives the same drug by another route (Issue #4567,
@@ -570,7 +570,7 @@ def _hold_home_for_admission_order(
         held_drug_name_ja=localize_drug_name(home.display_name, "ja"),
         hold_reason=HOME_DUPLICATE_HOLD_REASON,
         disease_id="therapeutic_duplication",
-        timestamp=admission_time,
+        timestamp=admission_datetime,
     )
     count("medication.home_reconciliation.other_route_home_held")
 
@@ -581,7 +581,7 @@ def reconcile_home_and_admission_orders(
     country: str,
     *,
     patient: PatientProfile,
-    admission_time: datetime,
+    admission_datetime: datetime,
 ) -> list[Order]:
     """Place one order per drug and route class when a continued home medication
     meets an admission order of the same drug (Issue #4041; spec principle 2,
@@ -640,7 +640,9 @@ def reconcile_home_and_admission_orders(
                 None,
             )
             if other_route is not None:
-                _hold_home_for_admission_order(home, other_route, lang, patient=patient, admission_time=admission_time)
+                _hold_home_for_admission_order(
+                    home, other_route, lang, patient=patient, admission_datetime=admission_datetime
+                )
                 dropped.add(home.order_id)
             continue
         kept = _runs_instead(home, match)
@@ -660,7 +662,9 @@ def reconcile_home_and_admission_orders(
                 None,
             )
             if other_route is not None:
-                _hold_home_for_admission_order(home, other_route, lang, patient=patient, admission_time=admission_time)
+                _hold_home_for_admission_order(
+                    home, other_route, lang, patient=patient, admission_datetime=admission_datetime
+                )
                 dropped.update({home.order_id, match.order_id})
                 continue
         dose = f" {home.dose_quantity:g}{home.dose_unit}" if home.dose_quantity is not None else ""
@@ -711,7 +715,7 @@ def _place_chronic_monitoring_orders(
     monitoring: list[dict],
     patient_id: str,
     day: int,
-    admission_time: datetime,
+    admission_datetime: datetime,
     rng: np.random.Generator,
     encounter_id: str = "",
     ordered_by: str = "",
@@ -746,13 +750,13 @@ def _place_chronic_monitoring_orders(
             times = mon.get("times", [6, 11, 17, 21])
             for t_idx, hour in enumerate(times):
                 order_time = datetime(
-                    admission_time.year,
-                    admission_time.month,
-                    admission_time.day,
+                    admission_datetime.year,
+                    admission_datetime.month,
+                    admission_datetime.day,
                     hour,
                     0,
                 ) + timedelta(days=day)
-                if order_time < admission_time or not _claim_draw(drawn, placed_orders, order_time, mon["test"]):
+                if order_time < admission_datetime or not _claim_draw(drawn, placed_orders, order_time, mon["test"]):
                     continue
                 orders.append(
                     Order(
@@ -782,13 +786,13 @@ def _place_chronic_monitoring_orders(
             times = [8, 14, 20]
             for t_idx, hour in enumerate(times):
                 order_time = datetime(
-                    admission_time.year,
-                    admission_time.month,
-                    admission_time.day,
+                    admission_datetime.year,
+                    admission_datetime.month,
+                    admission_datetime.day,
                     hour,
                     0,
                 ) + timedelta(days=day)
-                if order_time < admission_time or not _claim_draw(drawn, placed_orders, order_time, mon["test"]):
+                if order_time < admission_datetime or not _claim_draw(drawn, placed_orders, order_time, mon["test"]):
                     continue
                 orders.append(
                     Order(
@@ -817,9 +821,9 @@ def _place_chronic_monitoring_orders(
         # Default: daily at 06:00. An analyte the morning draw already holds
         # (protocol daily labs, complication monitoring) is measured once.
         order_time = datetime(
-            admission_time.year,
-            admission_time.month,
-            admission_time.day,
+            admission_datetime.year,
+            admission_datetime.month,
+            admission_datetime.day,
             6,
             0,
         ) + timedelta(days=day)
@@ -940,7 +944,7 @@ def missed_single_doses(
     patient: PatientProfile,
     orders: list[Order],
     administrations: list[MedicationAdministration],
-    admission_time: datetime,
+    admission_datetime: datetime,
     stay_end: datetime,
     *,
     roster: StaffRoster | None,
@@ -970,8 +974,8 @@ def missed_single_doses(
             or order.order_id in given_ids
         ):
             continue
-        ordered = order.ordered_datetime or admission_time
-        given = max(ordered, admission_time) + timedelta(
+        ordered = order.ordered_datetime or admission_datetime
+        given = max(ordered, admission_datetime) + timedelta(
             minutes=first_dose_delay_min(patient.patient_id, order.order_id, "single")
         )
         if given >= stay_end:
@@ -1536,7 +1540,7 @@ def apply_drug_safety_gate_to_admission_orders(
     admission_orders: list[Order],
     patient: PatientProfile,
     encounter_id: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     attending_id: str,
     protocol: Any = None,
     *,
@@ -1558,7 +1562,7 @@ def apply_drug_safety_gate_to_admission_orders(
         admission_orders,
         patient=patient,
         encounter_id=encounter_id,
-        ordered_datetime=admission_time,
+        ordered_datetime=admission_datetime,
         attending_id=attending_id,
         protocol=protocol,
         country=country,

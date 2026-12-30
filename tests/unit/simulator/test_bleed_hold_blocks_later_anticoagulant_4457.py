@@ -107,7 +107,7 @@ def _discharge(patient: PatientProfile, run, protocol: str = "cerebral_infarctio
         run.orders,
         patient,
         "us",
-        discharge_time=_DISCHARGE,
+        discharge_datetime=_DISCHARGE,
         weight_kg=70.0,
         active_drugs=[],
         bleed_hold=run.bleed_hold,
@@ -122,7 +122,7 @@ def _discharge(patient: PatientProfile, run, protocol: str = "cerebral_infarctio
         encounter_id="E1",
         country_key="us",
         severity="moderate",
-        discharge_time=_DISCHARGE,
+        discharge_datetime=_DISCHARGE,
         ordered_drugs=[o.display_name for o in run.orders],
         complication_effects=effects,
     )

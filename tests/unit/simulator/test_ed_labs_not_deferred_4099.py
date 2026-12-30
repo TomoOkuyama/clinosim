@@ -134,8 +134,8 @@ def test_only_the_result_time_moves(patient_factory) -> None:
 
 
 def test_stay_ed_window_is_the_ed_arrival_to_the_admission() -> None:
-    via_ed = SimpleNamespace(ed_start=_ED_WINDOW[0], admission_time=_ADMISSION)
-    direct = SimpleNamespace(ed_start=None, admission_time=_ADMISSION)
+    via_ed = SimpleNamespace(ed_start=_ED_WINDOW[0], admission_datetime=_ADMISSION)
+    direct = SimpleNamespace(ed_start=None, admission_datetime=_ADMISSION)
     assert _Stay.ed_window.fget(via_ed) == _ED_WINDOW
     assert _Stay.ed_window.fget(direct) is None
 

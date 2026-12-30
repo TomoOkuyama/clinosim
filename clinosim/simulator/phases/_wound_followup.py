@@ -67,7 +67,7 @@ class WoundFollowup(NamedTuple):
     person_id: str
     ed_encounter_id: str
     closures: tuple[str, ...]
-    when: datetime
+    visit_datetime: datetime
     protocol: str = WOUND_CARE_PROTOCOL
 
 
@@ -119,8 +119,8 @@ def _schedule(
     first, last = int(days[0]), int(days[1])
     gap = int(rng.integers(first, last + 1))
     minute = int(rng.integers(MIN_OUTPATIENT_MINUTE_JITTER, OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE))
-    advised: date = encounter.admission_datetime.date() + timedelta(days=gap)
-    held = clinic_visit_day(advised, ctx.config.country, keep_year=False)
+    advised_date: date = encounter.admission_datetime.date() + timedelta(days=gap)
+    held = clinic_visit_day(advised_date, ctx.config.country, keep_year=False)
     when = datetime(held.year, held.month, held.day, OUTPATIENT_CALENDAR_VISIT_HOUR, minute)
     return WoundFollowup(str(record.patient.patient_id), str(encounter.encounter_id), closures, when, protocol)
 
@@ -142,13 +142,13 @@ def dispatch_wound_followup(item: WoundFollowup, ctx: ForwardContext) -> None:
     from clinosim.simulator.phases._healthcare_calendar import note_visit_span, place_outpatient_visit
 
     person = ctx.population.get_person(item.person_id)
-    if not person or not person.is_in_population_at(item.when.date()):
+    if not person or not person.is_in_population_at(item.visit_datetime.date()):
         return
-    if ctx.inpatient_stays.active_at(ctx.patient_records, item.person_id, item.when) is not None:
+    if ctx.inpatient_stays.active_at(ctx.patient_records, item.person_id, item.visit_datetime) is not None:
         return
     patient = _activate_cached_person(
         person,
-        as_of_year=item.when.year,
+        as_of_year=item.visit_datetime.year,
         patient_cache=ctx.patient_cache,
         master_seed=ctx.master_seed,
         demo=ctx.demo,
@@ -161,7 +161,7 @@ def dispatch_wound_followup(item: WoundFollowup, ctx: ForwardContext) -> None:
         derive_phase_rng(ctx.master_seed, PHASE_OUTPATIENT_CAL, f"{key}|workup"),
     )
     spec["visit_reason"] = _visit_reason(item.protocol, item.closures)
-    visit_time = place_outpatient_visit(ctx.visit_day_spans, item.person_id, item.when)
+    visit_time = place_outpatient_visit(ctx.visit_day_spans, item.person_id, item.visit_datetime)
     collect_record(
         ctx.patient_records,
         _simulate_outpatient_visit(

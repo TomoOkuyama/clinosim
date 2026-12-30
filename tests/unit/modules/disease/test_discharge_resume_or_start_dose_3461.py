@@ -36,7 +36,7 @@ def _rx(patient, disease_id: str, country: str = "us", seed: int = 0):
         np.random.default_rng(seed),
         encounter_id="ENC-1",
         country_key=country,
-        discharge_time=datetime(2026, 1, 5, 12, 0),
+        discharge_datetime=datetime(2026, 1, 5, 12, 0),
     )
 
 

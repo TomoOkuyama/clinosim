@@ -152,7 +152,7 @@ def _stay_and_run(state: PhysiologicalState):
     stay = SimpleNamespace(
         patient=SimpleNamespace(patient_id="POP-1", age=60),
         encounter_id="ENC-1",
-        admission_time=T0,
+        admission_datetime=T0,
         attending_id="DR-1",
         disease_id="pneumonia",
         country="US",
@@ -168,7 +168,7 @@ def test_intubation_puts_the_stay_on_the_ventilator_with_an_npo_diet(monkeypatch
     run.prev_diet = "soft_diet"
     run.vitals = [_reading(2), _reading(h := 2 + dl.load_daily_loop().airway_escalation_hour + 1)]
     dl._escalate_airway_and_icu(stay, run, 0)
-    assert run.intubated and run.oxygen.ventilated_since is not None
+    assert run.intubated and run.oxygen.ventilation_start is not None
     assert run.vitals[0].oxygen_delivery_device == ""
     assert run.vitals[1].oxygen_delivery_device == VENT.device and h
     diets = [o for o in run.orders if o.order_type == OrderType.DIET]
@@ -179,7 +179,7 @@ def test_intubation_puts_the_stay_on_the_ventilator_with_an_npo_diet(monkeypatch
     # Extubation at the start of the next day once the state recovered.
     run.state = PhysiologicalState()
     dl._update_ventilation(stay, run, 1, last_day=False)
-    assert run.oxygen.ventilated_until == dl.hospital_day_start(T0, 2)
+    assert run.oxygen.ventilation_end == dl.hospital_day_start(T0, 2)
 
 
 def test_progress_vitals_line_does_not_say_room_air_on_the_ventilator() -> None:

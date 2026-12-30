@@ -314,8 +314,8 @@ def place_vaccination_visit(
     year_start, year_end = date(year, 1, 1), date(year, 12, 31)
     band_start = _years_after(dob, min_age)
     band_end = _years_after(dob, max_age + 1) - timedelta(days=1)
-    best: date | None = None
-    best_opens: date | None = None
+    best_date: date | None = None
+    best_open_date: date | None = None
     for lo_days, hi_days, available in _dose_windows(country):
         opens = dob + timedelta(days=lo_days)
         if not year_start <= opens <= year_end or (taken is not None and opens in taken):
@@ -325,11 +325,15 @@ def place_vaccination_visit(
         if lo > hi:
             continue
         day = min(max(drawn, lo), hi)
-        if best is None or (abs((day - drawn).days), day, opens) < (abs((best - drawn).days), best, best_opens):
-            best, best_opens = day, opens
-    if taken is not None and best_opens is not None:
-        taken.add(best_opens)
-    return best
+        if best_date is None or (abs((day - drawn).days), day, opens) < (
+            abs((best_date - drawn).days),
+            best_date,
+            best_open_date,
+        ):
+            best_date, best_open_date = day, opens
+    if taken is not None and best_open_date is not None:
+        taken.add(best_open_date)
+    return best_date
 
 
 def _years_after(dob: date, years: int) -> date:

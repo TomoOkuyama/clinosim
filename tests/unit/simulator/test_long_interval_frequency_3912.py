@@ -101,7 +101,7 @@ def _home_orders(patient_factory, *meds: HomeMedication) -> list[Order]:
     return _generate_home_medication_orders(
         patient,
         encounter_id="ENC-1",
-        admission_time=_ADM,
+        admission_datetime=_ADM,
         attending_id="PR-1",
         rng=np.random.default_rng(0),
         state=SimpleNamespace(renal_function=0.9),
@@ -120,7 +120,7 @@ def test_the_denosumab_stays_on_the_home_medication_list(patient_factory) -> Non
     _generate_home_medication_orders(
         patient,
         encounter_id="ENC-1",
-        admission_time=_ADM,
+        admission_datetime=_ADM,
         attending_id="PR-1",
         rng=np.random.default_rng(0),
         state=SimpleNamespace(renal_function=0.9),

@@ -61,7 +61,7 @@ def _discharge(patient, country_key: str, disease_id: str = "atrial_fibrillation
         np.random.default_rng(0),
         encounter_id="ENC-1",
         country_key=country_key,
-        discharge_time=DISCHARGE,
+        discharge_datetime=DISCHARGE,
         ordered_drugs=ordered,
     )
 
@@ -115,7 +115,7 @@ def test_a_later_doac_is_dropped_beside_the_home_one(patient_factory) -> None:
         np.random.default_rng(0),
         encounter_id="ENC-1",
         country_key="us",
-        discharge_time=DISCHARGE,
+        discharge_datetime=DISCHARGE,
         complication_effects=ComplicationDischargeEffects(
             extra_specs=({"drug_id": "rivaroxaban", "dose": "20mg PO daily", "route": "PO"},)
         ),

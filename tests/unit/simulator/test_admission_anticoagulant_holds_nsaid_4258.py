@@ -69,7 +69,7 @@ def _admit(patient, country: str, *specs: dict) -> list[Order]:
         [*admission, *home], patient, _ENC, _ADMIT, "PR-1", country=country
     )
     return reconcile_home_and_admission_orders(
-        gated, {o.order_id for o in home}, country, patient=patient, admission_time=_ADMIT
+        gated, {o.order_id for o in home}, country, patient=patient, admission_datetime=_ADMIT
     )
 
 

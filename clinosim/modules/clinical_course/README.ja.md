@@ -97,7 +97,7 @@ from clinosim.modules.clinical_course.complication_labels import (
     complication_label,              # (name, lang) -> str — 合併症トークンの表示ラベル: 指定言語、次に英語、最後に整形したトークン (Issue #3992)
 )
 from clinosim.modules.clinical_course.delirium import (
-    derive_delirium,                 # (vitals, susceptibility, admission_time, existing=()) -> エントリ or None
+    derive_delirium,                 # (vitals, susceptibility, admission_datetime, existing=()) -> エントリ or None
     has_delirium,                    # (complication_names) -> bool
     delirium_code,                   # () -> せん妄の ICD-10-CM / ICD-10 コード
     delirium_token_code,             # (token) -> コード or ""
@@ -129,7 +129,7 @@ from clinosim.modules.clinical_course.complication_actions import (  # simulator
     declares_withheld_anticoagulation, is_intracranial_hemorrhage, complication_note_entry,
     ComplicationActionRules, TreatmentAction, RecurrenceRisk,  # YAML のモデル
     CountedCriteria, DoseReduction,  # dose_reductions の規則: 数える条件 (「N 個以上」) と適用するプロトコル (Issue #4251)
-    reduced_home_dose,               # (med, weight_kg, active_drugs, *, protocol, patient, admission_time, home_creatinine, results, at) -> 継続する持参薬に規則が与える用量、無ければ None (Issue #4303)
+    reduced_home_dose,               # (med, weight_kg, active_drugs, *, protocol, patient, admission_datetime, home_creatinine, results, at) -> 継続する持参薬に規則が与える用量、無ければ None (Issue #4303)
 )
 from clinosim.modules.clinical_course.discharge_criteria import (  # Issue #4142、RNG を使わない
     DISCHARGE_CRITERIA,              # tuple[DischargeCriterion, ...] — 名前付きの退院基準 (評価順)
@@ -139,13 +139,13 @@ from clinosim.modules.clinical_course.discharge_criteria import (  # Issue #4142
 from clinosim.modules.clinical_course.complication_handlers import (  # Issue #4183
     COMPLICATION_ACTION_HANDLERS,    # tuple[ComplicationActionHandler, ...] — 合併症アクションの種類 (実行順)
     run_complication_handlers,       # (event, ctx) -> None — 当てはまる handler を順に実行する (Issue #4185 から 1 回の呼び出しで全種類を実行する)
-    complication_discharge_effects,  # (orders, patient, country, *, discharge_time, weight_kg, active_drugs) -> ComplicationDischargeEffects — handler の退院時の帰結を順に合わせたもの (Issue #4201)
+    complication_discharge_effects,  # (orders, patient, country, *, discharge_datetime, weight_kg, active_drugs) -> ComplicationDischargeEffects — handler の退院時の帰結を順に合わせたもの (Issue #4201)
 )
 from clinosim.modules.clinical_course.complication_handlers.context import (
     ComplicationActionHandler,       # (kind, order, applies(entry) -> bool, run(event, ctx) -> None, discharge_effects=None。Issue #4201)
     ComplicationDischargeContribution,  # handler の discharge_effects の Protocol (引数は complication_discharge_effects と同じ)
     ComplicationActionEvent,         # (entry, onset, day) — 発生した合併症 1 件。entry は protocol の dict
-    ComplicationActionContext,       # simulator が実装する Protocol: orders, intubated, airway_escalation_allowed(), start_oxygen_support(kind, at), secure_airway(at), trigger_icu(day)。Issue #4182 から encounter_id, patient_id, country, attending_id, running(drug), running_medication_names(), gate_medication_orders(orders, at, accepted), chart(orders) も。Issue #4184 から still_running(drug), dvt_prophylaxis_planned, protocol_drugs, log_safety_skip(entry) も。Issue #4185 から patient, admission_time, lab_results, active_complications, principal_icd_code, encounter_weight_kg(), creatinine_clearance(at), gate_medication_orders_against(orders, at, active) も。Issue #4179 から decide_doses_at_placement(orders) も。Issue #4457 から bleed_hold, record_bleed_hold(stop_action, at) も
+    ComplicationActionContext,       # simulator が実装する Protocol: orders, intubated, airway_escalation_allowed(), start_oxygen_support(kind, at), secure_airway(at), trigger_icu(day)。Issue #4182 から encounter_id, patient_id, country, attending_id, running(drug), running_medication_names(), gate_medication_orders(orders, at, accepted), chart(orders) も。Issue #4184 から still_running(drug), dvt_prophylaxis_planned, protocol_drugs, log_safety_skip(entry) も。Issue #4185 から patient, admission_datetime, lab_results, active_complications, principal_icd_code, encounter_weight_kg(), creatinine_clearance(at), gate_medication_orders_against(orders, at, active) も。Issue #4179 から decide_doses_at_placement(orders) も。Issue #4457 から bleed_hold, record_bleed_hold(stop_action, at) も
     OXYGEN_SUPPORT_NIV,              # 非侵襲的陽圧換気を表す start_oxygen_support の kind
     TREATMENT_ORDER,                 # 20 — 治療 / 中止の handler の order (Issue #4182、Issue #4185 から handler)
 )

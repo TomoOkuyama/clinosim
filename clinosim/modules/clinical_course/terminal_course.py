@@ -159,8 +159,8 @@ def apply_terminal_course(
     # state's course through it, as it does over the stay.
     course = OxygenCourse()
     if stay_oxygen is not None:
-        course.ventilated_since, course.ventilated_until = stay_oxygen.ventilated_since, stay_oxygen.ventilated_until
-        course.niv_since, course.niv_until = stay_oxygen.niv_since, stay_oxygen.niv_until
+        course.ventilation_start, course.ventilation_end = stay_oxygen.ventilation_start, stay_oxygen.ventilation_end
+        course.niv_start, course.niv_end = stay_oxygen.niv_start, stay_oxygen.niv_end
     vent_device = load_oxygen_course_rules().ventilation.device
     niv_device = load_oxygen_course_rules().niv.device
     before = [v for v in vitals if v.timestamp < start and v.spo2 is not None]

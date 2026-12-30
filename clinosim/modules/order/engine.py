@@ -1048,7 +1048,7 @@ def place_admission_orders(
     protocol: dict,
     patient_id: str,
     encounter_id: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     country: str,
     rng: np.random.Generator,
     ordered_by: str = "",
@@ -1090,14 +1090,14 @@ def place_admission_orders(
     admitted through the ED. The work-up (labs, imaging, first-line drugs) is
     ordered in the ED: its order time is the ED arrival plus the same
     placement offset, bounded by the ED period. Ward orders (the supportive
-    block) stay at ``admission_time``. Only the anchor changes; the draws are
+    block) stay at ``admission_datetime``. Only the anchor changes; the draws are
     the ones of a stay without an ED period.
     """
     orders: list[Order] = []
 
     def _workup_time(minutes: int) -> datetime:
         if ed_period is None:
-            return admission_time + timedelta(minutes=minutes)
+            return admission_datetime + timedelta(minutes=minutes)
         return workup_order_time(ed_period, minutes)
 
     def _supportive_time(minutes: int, ward_order: bool) -> datetime:
@@ -1105,7 +1105,7 @@ def place_admission_orders(
         # a fluid bolus) is written in the ED; ward care and the maintenance
         # IV fluid at admission.
         if ed_period is None or ward_order:
-            return admission_time + timedelta(minutes=minutes)
+            return admission_datetime + timedelta(minutes=minutes)
         return workup_order_time(ed_period, minutes)
 
     # Prefer YAML order_protocols, fall back to legacy structure
@@ -1270,7 +1270,7 @@ def place_admission_orders(
                         ordered_by=ordered_by,
                     )
                 )
-            orders.extend(link_dose_steps(step_orders, schedule, admission_time, course_time_scale))
+            orders.extend(link_dose_steps(step_orders, schedule, admission_datetime, course_time_scale))
         # Issue #4113: the oral step-down the entry names (a ``discharge_oral``
         # entry) is ordered with the parenteral course and given in hospital
         # from the course's end (``step_down.link_step_down``). No RNG draw.
@@ -1291,7 +1291,7 @@ def place_admission_orders(
                 ordered_datetime=course[0].ordered_datetime,
                 ordered_by=ordered_by,
             )
-            link_step_down(course, oral, admission_time)
+            link_step_down(course, oral, admission_datetime)
             orders.extend(oral)
 
     from clinosim.modules.order.maintenance_iv_fluid import load_maintenance_iv_fluid_rules

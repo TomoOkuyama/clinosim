@@ -69,7 +69,7 @@ class VentricularRateCourse:
 
     presenting: float
     controlled: float
-    first_dose: datetime | None
+    first_dose_datetime: datetime | None
     hours_to_control: float
 
     @classmethod
@@ -85,17 +85,17 @@ class VentricularRateCourse:
         return cls(
             presenting=presenting_ventricular_rate(spec, severity, encounter_id),
             controlled=_banded(spec.controlled_bpm, f"ventricular-rate-controlled|{encounter_id}"),
-            first_dose=first_dose,
+            first_dose_datetime=first_dose,
             hours_to_control=spec.hours_to_control_for(archetype),
         )
 
     def at(self, when: datetime) -> float:
         """The ventricular rate at ``when`` (beats/min)."""
         count("ventricular_rate.course.read")
-        if self.first_dose is None or when <= self.first_dose:
+        if self.first_dose_datetime is None or when <= self.first_dose_datetime:
             return self.presenting
         count("ventricular_rate.course.falling")
-        elapsed = (when - self.first_dose).total_seconds() / _SECONDS_PER_HOUR
+        elapsed = (when - self.first_dose_datetime).total_seconds() / _SECONDS_PER_HOUR
         fraction = min(1.0, elapsed / self.hours_to_control)
         return self.presenting + (self.controlled - self.presenting) * fraction
 
