@@ -4605,7 +4605,7 @@
 <td>Re-dosing an adult fixed-strength order for a child from the weight; None when the child is below the drug's minimum age.</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/order/pediatric_dose.py</code> <code>child_dosing(patient, encounter_id, admission_time, country)</code> / <code>dose_orders_for_child(orders, child)</code></td>
+<td><code>clinosim/modules/order/pediatric_dose.py</code> <code>child_dosing(patient, encounter_id, admission_datetime, country)</code> / <code>dose_orders_for_child(orders, child)</code></td>
 <td>The age and the weight charted at admission a minor's inpatient, ED, discharge and antibiotic doses are based on (None for an adult), and the in-place re-dosing of a minor's medication orders from it.</td>
 </tr>
 <tr>
@@ -4797,7 +4797,7 @@
 <td>Writing a stop marker: the one builder of a <code>DISCONTINUE: &lt;drug&gt;</code> order, with its id (a complication-hold id for a complication reason) and the typed stop event <code>Order.stops_order_id</code> (the running order it stops) and <code>Order.stop_reason</code> (a key of <code>STOP_REASONS</code>); both are required and an unknown reason raises (Issue #4180).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/clinical_course/complication_handlers/__init__.py</code> <code>complication_discharge_effects(orders, patient, country, *, discharge_time, weight_kg, active_drugs)</code>; <code>clinosim/types/complication_discharge.py</code> <code>ComplicationDischargeEffects</code></td>
+<td><code>clinosim/modules/clinical_course/complication_handlers/__init__.py</code> <code>complication_discharge_effects(orders, patient, country, *, discharge_datetime, weight_kg, active_drugs)</code>; <code>clinosim/types/complication_discharge.py</code> <code>ComplicationDischargeEffects</code></td>
 <td>What the stay's complications decide for the discharge prescription, as one value (Issue #4201): the entries it adds, the drug classes it rules out and spares, and the home anticoagulants a bleed held; each complication action handler with a <code>discharge_effects</code> contributes, in registry order. <code>build_discharge_rx(complication_effects=)</code> reads it; never recompute its parts in the simulator.</td>
 </tr>
 <tr>
@@ -4809,7 +4809,7 @@
 <td>The admission renal holds of the home medications (the drug keys of the list, the logged reason; the discharge renal hold list reads the same drug list) and the vital-sign dose holds of the MAR (SBP / HR hold parameters judged on the latest vital signs before each dose, and the permissive-hypertension hold) (Issue #4207).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>apply_renal_dose_at_placement(order, patient, admission_time, first_dose_at, context)</code> / <code>has_renal_dose_rule(order, country)</code>; <code>clinosim/modules/order/mar.py</code> <code>earliest_dose_time(order, admission_time, dose_floor=None)</code></td>
+<td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>apply_renal_dose_at_placement(order, patient, admission_datetime, first_dose_at, context)</code> / <code>has_renal_dose_rule(order, country)</code>; <code>clinosim/modules/order/mar.py</code> <code>earliest_dose_time(order, admission_datetime, dose_floor=None)</code></td>
 <td>Deciding the renal dose of an intravenous antibiotic when the order is placed, for its first dose (the earliest time a dose of the order is given), so the order states the dose that is given (Issue #4179); from the creatinine resulted by then, else the home creatinine (row below).</td>
 </tr>
 <tr>
@@ -4817,7 +4817,7 @@
 <td>The entries of an in-effect list whose drug is still being given on the day (a drug in its washout after a stop dropped): the medications that set a lab's therapeutic range (Issue #4280).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/order/renal_placement.py</code> <code>decide_renal_dose_at_placement(order, patient, admission_time, context, *, dose_floor=None)</code>; <code>clinosim/modules/physiology/engine.py</code> <code>baseline_creatinine(patient)</code></td>
+<td><code>clinosim/modules/order/renal_placement.py</code> <code>decide_renal_dose_at_placement(order, patient, admission_datetime, context, *, dose_floor=None)</code>; <code>clinosim/modules/physiology/engine.py</code> <code>baseline_creatinine(patient)</code></td>
 <td>Placing an antibiotic with its renal dose decided (Issue #4179): the one call of every placement site (the daily loop's admission orders and starts, a complication's antibiotic, the unknown-condition stay), from the creatinine resulted by the first dose, else the patient's home creatinine (<code>baseline_creatinine</code>, the chronic baseline state's creatinine, passed as <code>RenalDoseContext.home_creatinine</code>); records the written first dose of a label-fixed first dose (<code>Order.renal_first_dose</code>). The MAR generator decides no dose.</td>
 </tr>
 <tr>
@@ -4837,7 +4837,7 @@
 <td>The anticoagulants and antiplatelets a bleed held in the stay (<code>complication_hold</code> stop markers that name a stopped oral or complication-treatment order) and that no later order gives again, read at discharge before the post-stay status flip (Issue #4294); the discharge prescription prescribes none of the stroke plan's agents after one and logs each under <code>DISCHARGE_BLEED_WITHHOLD_RULE</code>.</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/order/renal_placement.py</code> <code>renal_dose_changes(orders, patient, admission_time, context, *, day, not_before, encounter_id, patient_id, ordered_by, dose_floor=None)</code>; <code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>review_renal_dose(order, patient, admission_time, context, *, decided_at)</code></td>
+<td><code>clinosim/modules/order/renal_placement.py</code> <code>renal_dose_changes(orders, patient, admission_datetime, context, *, day, not_before, encounter_id, patient_id, ordered_by, dose_floor=None)</code>; <code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>review_renal_dose(order, patient, admission_datetime, context, *, decided_at)</code></td>
 <td>Reviewing the renal dose of the running drugs when a later creatinine is resulted (Issue #4316): the stop marker (reason <code>renal_dose_change</code>) and the replacement order of each running order whose regimen the latest result changes, from the written regimen (<code>Order.renal_written_regimen</code>), applied from the next dose. Never re-dose an order in place or write a dose-change order by hand.</td>
 </tr>
 <tr>
@@ -4849,11 +4849,11 @@
 <td>Whether a patient's anticoagulant treats venous thromboembolism (Issue #4285): the stay's disease is a venous thromboembolism disease or the patient carries a chronic condition of a venous thromboembolism code (<code>renal_antibiotic_dosing.yaml</code> <code>venous_thromboembolism</code>). The oral renal rules (<code>oral_band_decision(..., vte=...)</code>, <code>oral_renal_dose_at_placement(..., disease_id)</code>) then apply the stricter limit of that indication (<code>vte_withhold_max_crcl</code>).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/order/anticoagulant_reversal.py</code> <code>anticoagulant_reversal_orders(reversal_block, home_medications, results, *, country, weight_kg, admission_time, encounter_id, patient_id, ordered_by)</code>, <code>prothrombin_complex_units_per_kg(inr)</code>, <code>factor_xa_reversal_regimen(drug, home_dose, country)</code></td>
+<td><code>clinosim/modules/order/anticoagulant_reversal.py</code> <code>anticoagulant_reversal_orders(reversal_block, home_medications, results, *, country, weight_kg, admission_datetime, encounter_id, patient_id, ordered_by)</code>, <code>prothrombin_complex_units_per_kg(inr)</code>, <code>factor_xa_reversal_regimen(drug, home_dose, country)</code></td>
 <td>The one-time reversal orders of the held home anticoagulants from a protocol's <code>anticoagulant_reversal</code> block, the prothrombin complex units per kg of a pre-treatment PT-INR, and the andexanet alfa regimen (<code>low</code> / <code>high</code>) of a factor Xa inhibitor and its dose (Issue #4306).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/order/renal_placement.py</code> <code>decide_home_medication_renal_dose(drug_id, dose, frequency, patient, encounter_id, admission_time, ordered_at, context)</code>; <code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>oral_renal_dose_at_placement(drug_id, dose, per_day, patient, encounter_id, admission_time, first_dose_at, context)</code></td>
+<td><code>clinosim/modules/order/renal_placement.py</code> <code>decide_home_medication_renal_dose(drug_id, dose, frequency, patient, encounter_id, admission_datetime, ordered_at, context)</code>; <code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>oral_renal_dose_at_placement(drug_id, dose, per_day, patient, encounter_id, admission_datetime, first_dose_at, context)</code></td>
 <td>Deciding the admission order of a continued home drug by the oral renal band its discharge item reads (Issue #4319, <code>discharge_oral</code>): from the creatinine resulted by the first dose, else the home creatinine; returns the band decision (withhold, or the dose text and whether it was lowered) with the clearance, <code>None</code> without a band or a clearance. The discharge item's <code>oral_band_decision</code> applies the same band function.</td>
 </tr>
 <tr>
@@ -4889,11 +4889,11 @@
 <td>The drug classes a complication's hold or stop marker holds for the rest of the stay (the stopped drug's classes that its stop action lists, with the action's spared classes), and whether a marker among a stay's orders, dated before a medication order, holds that order's class, or the stay's intracranial-bleed hold rules it out at its time (Issue #4457): the day loop does not place such an order (Issue #4385).</td>
 </tr>
 <tr>
-<td><code>clinosim/simulator/daily_loop.py</code> <code>loop_day_order_time(admission_time, day)</code></td>
+<td><code>clinosim/simulator/daily_loop.py</code> <code>loop_day_order_time(admission_datetime, day)</code></td>
 <td>The time an order of a loop day is placed (the stroke plan step, the archetype work-up, stop and start, the escalation): day 0 two hours after admission, day N &gt;= 1 between 10:00 and noon of its calendar date, before the noon onset of a complication of that day (Issues #4336, #4385).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/drug_safety/admission_holds.py</code> <code>has_renal_list_hold(drug, country, value_of)</code> / <code>renal_hold_limit(drug, country)</code>; <code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>clearance_of_creatinine(patient, encounter_id, admission_time, creatinine, country)</code></td>
+<td><code>clinosim/modules/drug_safety/admission_holds.py</code> <code>has_renal_list_hold(drug, country, value_of)</code> / <code>renal_hold_limit(drug, country)</code>; <code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>clearance_of_creatinine(patient, encounter_id, admission_datetime, creatinine, country)</code></td>
 <td>Whether a drug of the renal drug list is held for renal function at admission, at discharge or at the outpatient visit that re-evaluates a renal hold, by the country's label (<code>renal_medication_rules.yaml</code>: the limit in the measure the label states, eGFR or clearance, at the patient's value of the decision; no value or no limit, no hold; Issue #4548), and the Cockcroft-Gault clearance of a creatinine the caller chose (the usual creatinine at admission) by the formula and inputs of <code>creatinine_clearance</code> (Issue #4394).</td>
 </tr>
 <tr>
@@ -5173,11 +5173,11 @@
 <td>The patient's chronic problem list for a note: every condition, the encounter's own problem first.</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/order/mar_schedule.py</code> <code>admin_hours_from_frequency(freq_per_day)</code> / <code>first_dose_time(order, day, admission_time, *, given_from, order_day, admin_hours, patient_id)</code> / <code>first_dose_delay_min(patient_id, order_id, kind)</code> / <code>first_dose_spacing_sec(interval_hours)</code> / <code>start_day(order, admission_time)</code> / <code>given_dose_text(order, patient, weight_kg=None)</code> / <code>prn_category(drug_name)</code> / <code>is_triggered_prn(order)</code></td>
+<td><code>clinosim/modules/order/mar_schedule.py</code> <code>admin_hours_from_frequency(freq_per_day)</code> / <code>first_dose_time(order, day, admission_datetime, *, given_from, order_day, admin_hours, patient_id)</code> / <code>first_dose_delay_min(patient_id, order_id, kind)</code> / <code>first_dose_spacing_sec(interval_hours)</code> / <code>start_day(order, admission_datetime)</code> / <code>given_dose_text(order, patient, weight_kg=None)</code> / <code>prn_category(drug_name)</code> / <code>is_triggered_prn(order)</code></td>
 <td>The MAR schedule: the admin-hour slots of a prescribed frequency, the first dose given off the schedule (a hash of the order, no random draw) and the spacing that follows it, the dose an administration records, the first hospital day of a scheduled order and the PRN trigger class (Issue #4208).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/order/mar.py</code> <code>generate_mar(patient, orders, day, admission_time, *, roster, rng, ...)</code></td>
+<td><code>clinosim/modules/order/mar.py</code> <code>generate_mar(patient, orders, day, admission_datetime, *, roster, rng, ...)</code></td>
 <td>The daily MAR of the placed medication orders: every inpatient loop and every order started during a day charts its doses through it (scheduled slots, the first dose off the schedule, the dose holds of <code>drug_safety.mar_holds</code>, the renal first-dose adjustment). Its only draw from <code>rng</code> is the staff assignment (Issue #4206).</td>
 </tr>
 <tr>
@@ -5185,7 +5185,7 @@
 <td>The dose an administration records when its order states no amount or rate: the order's authored dose instruction (<code>dose_text_en</code>), else empty; never the drug name (Issue #4291). Every MAR writer that has no structured dose uses it.</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/order/mar_schedule.py</code> <code>anchored_dose_times(order, day, admission_time, interval_hours, *, first_dose_at=None)</code></td>
+<td><code>clinosim/modules/order/mar_schedule.py</code> <code>anchored_dose_times(order, day, admission_datetime, interval_hours, *, first_dose_at=None)</code></td>
 <td>The scheduled times on a hospital day of the doses that follow a first dose at the start of an order (<code>first_dose_at_start</code>, Issue #4440) or the written first dose of a renally adjusted antibiotic (<code>renal_first_dose</code>, given at <code>first_dose_at</code>, Issue #4115): the first dose plus every multiple of the interval, so the doses keep its clock time; <code>None</code> for any other order.</td>
 </tr>
 <tr>
