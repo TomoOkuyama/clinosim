@@ -100,11 +100,6 @@
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
-  "apache_ii_above_8": {
-   "accepted": false,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
-  },
   "atrial_fibrillation": {
    "accepted": true,
    "sha256": "2ff609bfafcfbc1b",
@@ -150,6 +145,11 @@
    "sha256": "12196fb50e093d06",
    "true": 770
   },
+  "copd_gold_4": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
   "coronary_heart_disease": {
    "accepted": true,
    "sha256": "a9646f9e8fced284",
@@ -180,17 +180,7 @@
    "sha256": "9e978077914a883e",
    "true": 770
   },
-  "fev1_below_30": {
-   "accepted": true,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
-  },
   "first_presentation_t1dm": {
-   "accepted": false,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
-  },
-  "gcs_below_8": {
    "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
@@ -424,16 +414,6 @@
    "accepted": true,
    "sha256": "fd9079e628677e23",
    "true": 902
-  },
-  "symptom_duration_over_48h": {
-   "accepted": false,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
-  },
-  "symptom_duration_over_72h": {
-   "accepted": false,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
   },
   "treatment_sensitivity < 0.8": {
    "accepted": true,
@@ -679,7 +659,7 @@
    "sha256": "1c6bd99bfc5cd3d1",
    "true": 0
   },
-  "apache_ii_above_8": {
+  "apache_ii > 8": {
    "accepted": true,
    "sha256": "1c6bd99bfc5cd3d1",
    "true": 0
@@ -724,6 +704,11 @@
    "sha256": "28060a08521cd267",
    "true": 384
   },
+  "copd_gold_4": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
   "coronary_heart_disease": {
    "accepted": true,
    "sha256": "a7c5cb9c7fc74244",
@@ -754,17 +739,12 @@
    "sha256": "757ce31092c65549",
    "true": 384
   },
-  "fev1_below_30": {
-   "accepted": true,
-   "sha256": "1c6bd99bfc5cd3d1",
-   "true": 0
-  },
   "first_presentation_t1dm": {
    "accepted": true,
    "sha256": "1c6bd99bfc5cd3d1",
    "true": 0
   },
-  "gcs_below_8": {
+  "gcs < 8": {
    "accepted": true,
    "sha256": "1c6bd99bfc5cd3d1",
    "true": 0
@@ -964,12 +944,12 @@
    "sha256": "3f4b9a626b278562",
    "true": 448
   },
-  "symptom_duration_over_48h": {
+  "symptom_duration_hours > 48": {
    "accepted": true,
    "sha256": "1c6bd99bfc5cd3d1",
    "true": 0
   },
-  "symptom_duration_over_72h": {
+  "symptom_duration_hours > 72": {
    "accepted": true,
    "sha256": "1c6bd99bfc5cd3d1",
    "true": 0

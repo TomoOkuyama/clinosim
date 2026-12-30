@@ -474,7 +474,7 @@ complications:
     probability_per_day: 0.012
     onset_day_range: [0, 14]
     risk_factors:
-      - {condition: "ascitic_protein_below_1", multiplier: 3.0}
+      - {condition: "ascitic_protein < 1", multiplier: 3.0}
       - {condition: "prior_sbp", multiplier: 3.0}
       - {condition: gi_bleeding, multiplier: 2.0}
     state_impact:
@@ -489,7 +489,7 @@ complications:
     onset_day_range: [0, 21]
     risk_factors:
       - {condition: "large_varices", multiplier: 5.0}
-      - {condition: inr_above_2, multiplier: 2.0}
+      - {condition: "inr > 2", multiplier: 2.0}
       - {condition: "portal_hypertension_severe", multiplier: 3.0}
     state_impact:
       volume_status: -0.25
@@ -503,7 +503,7 @@ complications:
     risk_factors:
       - {condition: "severity_severe", multiplier: 3.0}
       - {condition: spontaneous_bacterial_peritonitis, multiplier: 3.0}
-      - {condition: "hyponatremia_below_125", multiplier: 2.5}
+      - {condition: "sodium < 125", multiplier: 2.5}
     state_impact:
       renal_function: -0.25
       perfusion_status: -0.10
@@ -538,8 +538,8 @@ complications:
     probability_per_day: 0.006
     onset_day_range: [0, 21]
     risk_factors:
-      - {condition: inr_above_2.5, multiplier: 3.0}
-      - {condition: plt_below_50, multiplier: 2.5}
+      - {condition: "inr > 2.5", multiplier: 3.0}
+      - {condition: "platelets < 50", multiplier: 2.5}
       - {condition: "procedure_recent", multiplier: 2.0}
     state_impact:
       volume_status: -0.10

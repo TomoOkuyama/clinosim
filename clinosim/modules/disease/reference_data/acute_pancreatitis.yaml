@@ -57,7 +57,7 @@ severity:
     - {condition: "obesity", moderate_multiplier: 1.3, severe_multiplier: 1.5}
     - {condition: "alcohol_dependence", severe_multiplier: 1.5}
     - {condition: ckd, severe_multiplier: 1.5}
-    - {condition: apache_ii_above_8, severe_multiplier: 2.0, mild_multiplier: 0.3}
+    - {condition: "apache_ii > 8", severe_multiplier: 2.0, mild_multiplier: 0.3}
 
 # ============================================================
 # INITIAL PHYSIOLOGICAL STATE IMPACT

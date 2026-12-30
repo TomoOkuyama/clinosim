@@ -27,14 +27,20 @@
 #
 # Names a stay could decide but that held in none of the draws of the measured cohorts stay `planned`
 # (`complication_risk_conditions.CONTEXT_CONDITIONS`), with the draws that evaluated them (US and JP, seeds 42
-# and 7, populations 1000 and 5000): plt_below_50 0 of 56 (liver cirrhosis), admission_k_below_4 0 of 89 and
-# ph_below_7.0 0 of 90 and severe_acidosis_ph_below_7.0 0 of 47 (DKA), baseline_k_low 0 of 292 (asthma),
-# hypokalemia 0 of 1468 (MI, COPD, cirrhosis), hypomagnesemia 0 of 320 (MI), hyponatremia_below_125 0 of 43
+# and 7, populations 1000 and 5000): `platelets < 50` 0 of 56 (liver cirrhosis), `admission_potassium < 4` 0 of 89 and
+# `ph < 7.0` 0 of 90 and 0 of 47 (DKA, two complications), baseline_k_low 0 of 292 (asthma),
+# hypokalemia 0 of 1468 (MI, COPD, cirrhosis), hypomagnesemia 0 of 320 (MI), `sodium < 125` 0 of 43
 # (cirrhosis), tpa_received 0 of 484 (cerebral infarction: no thrombolytic is ordered).
 #
 # Limits that are not written in the name are the lower or upper limit of the standard reference interval
 # of the repository (`locale/us/reference_range_lab.yaml`: T_Bil 0.1-1.2 mg/dL, pCO2 35-45 mm[Hg]); a limit
-# written in the name (`bun_above_80`) is the name's own.
+# written in a comparison (`bun > 80`) is the disease file's own.
+#
+# `lab_readings`: the readings a disease file may compare with a number, written
+# `<reading> <operator> <number>` with the half-width operators `<`, `<=`, `>`, `>=` (for example
+# `bun > 80`: the latest BUN of the stay is above 80 mg/dL). The limit is written in the disease file, so a new
+# limit needs no new entry here; a new reading (another lab, or the first result of the stay) is one line here.
+# A lab never resulted makes the comparison False.
 metadata:
   kind: reference
   name: stay_risk_factors
@@ -42,12 +48,14 @@ metadata:
   sources:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
+lab_readings:
+  bun: {lab: BUN, reading: latest}     # blood urea nitrogen, mg/dL
+  inr: {lab: PT_INR, reading: latest}  # prothrombin time INR, a ratio
+
 labs:
-  bun_above_80: {lab: BUN, reading: latest, above: 80}
-  bun_above_100: {lab: BUN, reading: latest, above: 100}
-  inr_above_2: {lab: PT_INR, reading: latest, above: 2.0}
-  inr_above_2.5: {lab: PT_INR, reading: latest, above: 2.5}
-  k_below_3.0_or_above_6.0: {lab: K, reading: latest, below: 3.0, above: 6.0}
+  # Potassium far outside the range on either side (below 3.0 or above 6.0 mmol/L): two limits, so a name
+  # with its limits here and not one comparison.
+  potassium_derangement: {lab: K, reading: latest, below: 3.0, above: 6.0}
   hypercapnia: {lab: pCO2, reading: latest, above: 45}
   elevated_bilirubin: {lab: T_Bil, reading: latest, above: 1.2}
   elevated_bilirubin_at_admission: {lab: T_Bil, reading: first, above: 1.2}

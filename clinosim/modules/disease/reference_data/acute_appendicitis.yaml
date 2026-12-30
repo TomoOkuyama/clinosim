@@ -59,7 +59,7 @@ severity:
   modifiers:
     - {condition: "age >= 65", severe_multiplier: 2.0}
     - {condition: "age < 5", severe_multiplier: 2.5}
-    - {condition: "symptom_duration_over_48h", severe_multiplier: 2.0}
+    - {condition: "symptom_duration_hours > 48", severe_multiplier: 2.0}
     - {condition: "diabetes", severe_multiplier: 1.3}
     - {condition: "immunosuppressed", severe_multiplier: 1.8}
 

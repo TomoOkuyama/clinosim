@@ -38,9 +38,32 @@ retired:
   # complication risk factors that read the stay the same way as the name on the right
   intubation: mechanical_ventilation
   surgical_patient: recent_surgery
-  broad_spectrum_antibiotic_over_7_days: antibiotic_duration_over_7_days
+  broad_spectrum_antibiotic_over_7_days: "antibiotic_days > 7"
   steroid_use: corticosteroid_use
   no_dvt_prophylaxis: no_anticoagulant
   no_pharmacologic_dvt_prophylaxis: no_anticoagulant
   no_anticoagulation: no_anticoagulant
   indwelling_catheter: urinary_catheter
+  # A limit written into the name: now the comparison, or a name whose limits are in a table.
+  "antibiotic_duration_over_7_days": "antibiotic_days > 7"
+  "icu_stay_over_7_days": "icu_days > 7"
+  "mechanical_ventilation_over_7_days": "mechanical_ventilation_days > 7"
+  "bun_above_100": "bun > 100"
+  "bun_above_80": "bun > 80"
+  "inr_above_2.5": "inr > 2.5"
+  "inr_above_2": "inr > 2"
+  "k_below_3.0_or_above_6.0": "potassium_derangement"
+  "fev1_below_30": "copd_gold_4"
+  "ef_below_30": "ejection_fraction < 30"
+  "ef_below_40": "ejection_fraction < 40"
+  "plt_below_50": "platelets < 50"
+  "admission_k_below_4": "admission_potassium < 4"
+  "hyponatremia_below_125": "sodium < 125"
+  "severe_acidosis_ph_below_7.0": "ph < 7.0"
+  "ph_below_7.0": "ph < 7.0"
+  "ascitic_protein_below_1": "ascitic_protein < 1"
+  "rapid_glucose_drop_over_100_per_hour": "glucose_drop_per_hour > 100"
+  "gcs_below_8": "gcs < 8"
+  "apache_ii_above_8": "apache_ii > 8"
+  "symptom_duration_over_48h": "symptom_duration_hours > 48"
+  "symptom_duration_over_72h": "symptom_duration_hours > 72"

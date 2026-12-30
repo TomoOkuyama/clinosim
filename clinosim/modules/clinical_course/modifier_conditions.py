@@ -90,7 +90,6 @@ class ConditionThresholds(_ThresholdBlock):
     """Shape of ``reference_data/condition_thresholds.yaml``."""
 
     immobility_default_days: int = Field(ge=0)
-    long_duration_over_days: int = Field(ge=0)
     malnutrition_bmi_below: float = Field(gt=0)
     obesity_bmi_from: float = Field(gt=0)
     multiple_comorbidities_from: int = Field(ge=1)
@@ -125,8 +124,6 @@ RESERVED_INTRINSIC_CONDITIONS: frozenset[str] = frozenset(
         "phlegmasia_signs",
         "intraventricular_hemorrhage",
         "acalculous",
-        "gcs_below_8",
-        "apache_ii_above_8",
         "hypercapnia_baseline",
         "first_presentation_t1dm",
         "delayed_presentation",
@@ -139,8 +136,6 @@ RESERVED_INTRINSIC_CONDITIONS: frozenset[str] = frozenset(
         "prior_abdominal_surgery",
         "urinary_obstruction",
         "urinary_catheter",
-        "symptom_duration_over_48h",
-        "symptom_duration_over_72h",
         "anticoagulant_use",
         "chronic_steroid_use",
         "home_oxygen_use",
@@ -356,6 +351,17 @@ def person_age_comparison(name: str) -> PersonEvaluate | None:
     return holds
 
 
+SEVERITY_PLANNED_COMPARISON_VARS: frozenset[str] = frozenset({"gcs", "apache_ii", "symptom_duration_hours"})
+"""Variables a severity modifier may compare with a number although the person record does not hold them yet:
+the Glasgow Coma Scale at presentation, the APACHE II score, and the hours of symptoms before presentation. Such a
+comparison (``gcs < 8``) is ``planned``: accepted at load, always False."""
+
+
+def _planned_severity_comparison(name: str) -> PersonEvaluate | None:
+    c = parse_comparison(name, allowed_vars="[a-z_][a-z0-9_]*", allowed_ops=PERSON_AGE_COMPARISON_OPS)
+    return (lambda _person: False) if c is not None and c.var in SEVERITY_PLANNED_COMPARISON_VARS else None
+
+
 def build_severity_modifier_registry() -> PredicateRegistry[Any]:
     """The severity-modifier vocabulary in resolution order (facts: one person record)."""
     registry: PredicateRegistry[Any] = PredicateRegistry("severity modifiers")
@@ -381,6 +387,7 @@ def build_severity_modifier_registry() -> PredicateRegistry[Any]:
     registry.add_names(HISTORY, ARCHETYPE_HISTORY_NAMES, person_history_condition)
     registry.add_family("<earlier-stay count> <op> <number>", STAY_COUNT, person_count_comparison)
     registry.add_names(PLANNED, RESERVED_INTRINSIC_CONDITIONS, lambda _n: lambda _person: False)
+    registry.add_family("<planned variable> <op> <number>", PLANNED, _planned_severity_comparison)
     return registry
 
 

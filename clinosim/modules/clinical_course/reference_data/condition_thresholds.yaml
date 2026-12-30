@@ -21,8 +21,6 @@ metadata:
 
 # "immobility" without a number: the patient is bed-bound beyond this many hospital days.
 immobility_default_days: 2
-# "... over 7 days" conditions (ICU stay, ventilation, antibiotic course): more than this many days.
-long_duration_over_days: 7
 # "malnutrition": BMI below this.
 malnutrition_bmi_below: 18.5
 # "obesity": BMI of this or more. A statement about complication risk, the same for every country; the word the

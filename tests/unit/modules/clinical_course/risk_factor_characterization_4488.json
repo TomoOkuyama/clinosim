@@ -29,7 +29,7 @@
   "supported": true,
   "true": 1260
  },
- "admission_k_below_4": {
+ "admission_potassium < 4": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
@@ -99,7 +99,7 @@
   "supported": false,
   "true": 0
  },
- "antibiotic_duration_over_7_days": {
+ "antibiotic_days > 7": {
   "sha256": "3a2148fae3026036",
   "supported": true,
   "true": 252
@@ -109,7 +109,7 @@
   "supported": true,
   "true": 630
  },
- "ascitic_protein_below_1": {
+ "ascitic_protein < 1": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
@@ -134,12 +134,12 @@
   "supported": false,
   "true": 0
  },
- "bun_above_100": {
+ "bun > 100": {
   "sha256": "8236ab400fdb47d3",
   "supported": true,
   "true": 630
  },
- "bun_above_80": {
+ "bun > 80": {
   "sha256": "8236ab400fdb47d3",
   "supported": true,
   "true": 630
@@ -254,6 +254,11 @@
   "supported": true,
   "true": 840
  },
+ "copd_gold_4": {
+  "sha256": "2378046a02a0fc80",
+  "supported": true,
+  "true": 0
+ },
  "coronary_heart_disease": {
   "sha256": "34ffac01ab5d572d",
   "supported": true,
@@ -329,12 +334,12 @@
   "supported": false,
   "true": 0
  },
- "ef_below_30": {
+ "ejection_fraction < 30": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
  },
- "ef_below_40": {
+ "ejection_fraction < 40": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
@@ -379,11 +384,6 @@
   "supported": true,
   "true": 1260
  },
- "fev1_below_30": {
-  "sha256": "2378046a02a0fc80",
-  "supported": true,
-  "true": 0
- },
  "first_mi": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
@@ -410,6 +410,11 @@
   "true": 0
  },
  "gi_bleeding": {
+  "sha256": "2378046a02a0fc80",
+  "supported": false,
+  "true": 0
+ },
+ "glucose_drop_per_hour > 100": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
@@ -484,11 +489,6 @@
   "supported": false,
   "true": 0
  },
- "hyponatremia_below_125": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
- },
  "hypophosphatemia": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
@@ -499,15 +499,15 @@
   "supported": true,
   "true": 1080
  },
+ "icu_days > 7": {
+  "sha256": "d4a10c0aa49794da",
+  "supported": true,
+  "true": 252
+ },
  "icu_stay": {
   "sha256": "1f3d55fb0f4094ac",
   "supported": true,
   "true": 756
- },
- "icu_stay_over_7_days": {
-  "sha256": "d4a10c0aa49794da",
-  "supported": true,
-  "true": 252
  },
  "iliofemoral_dvt": {
   "sha256": "2378046a02a0fc80",
@@ -569,12 +569,12 @@
   "supported": false,
   "true": 0
  },
- "inr_above_2": {
+ "inr > 2": {
   "sha256": "8236ab400fdb47d3",
   "supported": true,
   "true": 630
  },
- "inr_above_2.5": {
+ "inr > 2.5": {
   "sha256": "8236ab400fdb47d3",
   "supported": true,
   "true": 630
@@ -583,11 +583,6 @@
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
- },
- "k_below_3.0_or_above_6.0": {
-  "sha256": "8236ab400fdb47d3",
-  "supported": true,
-  "true": 630
  },
  "large_hematoma": {
   "sha256": "2378046a02a0fc80",
@@ -664,7 +659,7 @@
   "supported": true,
   "true": 504
  },
- "mechanical_ventilation_over_7_days": {
+ "mechanical_ventilation_days > 7": {
   "sha256": "b9a045283c6bfe88",
   "supported": true,
   "true": 126
@@ -799,12 +794,12 @@
   "supported": true,
   "true": 840
  },
- "ph_below_7.0": {
+ "ph < 7.0": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
  },
- "plt_below_50": {
+ "platelets < 50": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
@@ -838,6 +833,11 @@
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
+ },
+ "potassium_derangement": {
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
  },
  "ppi_use": {
   "sha256": "8236ab400fdb47d3",
@@ -934,11 +934,6 @@
   "supported": false,
   "true": 0
  },
- "rapid_glucose_drop_over_100_per_hour": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
- },
  "recent_surgery": {
   "sha256": "8236ab400fdb47d3",
   "supported": true,
@@ -989,11 +984,6 @@
   "supported": false,
   "true": 0
  },
- "severe_acidosis_ph_below_7.0": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
- },
  "severe_dehydration": {
   "sha256": "e2bba5bdf73ea6f0",
   "supported": true,
@@ -1025,6 +1015,11 @@
   "true": 420
  },
  "social_isolation": {
+  "sha256": "2378046a02a0fc80",
+  "supported": false,
+  "true": 0
+ },
+ "sodium < 125": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0

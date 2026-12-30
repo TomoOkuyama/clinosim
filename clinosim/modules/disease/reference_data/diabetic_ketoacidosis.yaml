@@ -559,7 +559,7 @@ complications:
     probability_per_day: 0.05
     onset_day_range: [0, 2]
     risk_factors:
-      - {condition: admission_k_below_4, multiplier: 2.0}
+      - {condition: "admission_potassium < 4", multiplier: 2.0}
       - {condition: aggressive_insulin_without_k_monitoring, multiplier: 3.0}
       - {condition: "vomiting", multiplier: 1.5}
     state_impact: {}
@@ -594,8 +594,8 @@ complications:
     risk_factors:
       - {condition: "age < 18", multiplier: 10.0}
       - {condition: new_onset_t1dm, multiplier: 3.0}
-      - {condition: severe_acidosis_ph_below_7.0, multiplier: 2.0}
-      - {condition: "rapid_glucose_drop_over_100_per_hour", multiplier: 2.5}
+      - {condition: "ph < 7.0", multiplier: 2.0}
+      - {condition: "glucose_drop_per_hour > 100", multiplier: 2.5}
     state_impact:
       consciousness_impairment: 0.25
       perfusion_status: -0.10
@@ -637,9 +637,9 @@ complications:
     probability_per_day: 0.008
     onset_day_range: [0, 2]
     risk_factors:
-      - {condition: k_below_3.0_or_above_6.0, multiplier: 5.0}
+      - {condition: potassium_derangement, multiplier: 5.0}
       - {condition: "pre_existing_cardiac_disease", multiplier: 2.0}
-      - {condition: ph_below_7.0, multiplier: 2.5}
+      - {condition: "ph < 7.0", multiplier: 2.5}
     state_impact:
       perfusion_status: -0.15
     actions: ["correct_electrolytes_emergently", "12_lead_ECG", "cardiology_consult", "consider_icu"]

@@ -19,7 +19,7 @@ def _ev(cond: str, ctx: ComplicationContext | None, day: int = 5, patient: Patie
 def test_icu_and_ventilation_days() -> None:
     ctx = ComplicationContext(icu_day=1, intubated_day=2)
     assert _ev("icu_stay", ctx) and _ev("mechanical_ventilation", ctx)
-    assert not _ev("icu_stay_over_7_days", ctx) and _ev("icu_stay_over_7_days", ctx, day=9)
+    assert not _ev("icu_days > 7", ctx) and _ev("icu_days > 7", ctx, day=9)
     assert not _ev("icu_stay", ComplicationContext())
 
 
@@ -40,7 +40,7 @@ def test_devices_surgery_and_antibiotic_duration() -> None:
     )
     assert _ev("urinary_catheter", ctx) and _ev("central_line_present", ctx)
     assert _ev("recent_surgery", ctx)
-    assert not _ev("antibiotic_duration_over_7_days", ctx) and _ev("antibiotic_duration_over_7_days", ctx, day=8)
+    assert not _ev("antibiotic_days > 7", ctx) and _ev("antibiotic_days > 7", ctx, day=8)
 
 
 def test_immunosuppressed_from_problem_list() -> None:

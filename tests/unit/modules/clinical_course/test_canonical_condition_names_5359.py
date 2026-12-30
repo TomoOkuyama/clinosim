@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
+from datetime import datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -22,8 +24,8 @@ from clinosim.modules.clinical_course.engine import (
     validate_archetype_modifiers,
     validate_complication_risk_factors,
 )
-from clinosim.modules.clinical_course.predicates import load_retired_condition_names, retired_name_hint
-from clinosim.modules.clinical_course.stay_risk_conditions import stay_risk_factors
+from clinosim.modules.clinical_course.predicates import PLANNED, load_retired_condition_names, retired_name_hint
+from clinosim.modules.clinical_course.stay_risk_conditions import STAY_LAB, stay_risk_factors
 from clinosim.modules.disease.protocol_blocks import SeverityModifier
 
 pytestmark = pytest.mark.unit
@@ -141,3 +143,70 @@ def test_the_shipped_protocols_write_lower_case_names_and_no_named_age() -> None
     assert len(names) > 700
     assert [(f, n) for f, n in names if n != n.lower()] == []
     assert [(f, n) for f, n in names if re.fullmatch(r"age_(over|under)_[0-9]+", n)] == []
+
+
+# --- A limit is written in a comparison, not in a name ---
+
+
+def _result(lab: str, value: float, hour: int) -> SimpleNamespace:
+    return SimpleNamespace(
+        lab_name=lab, value=value, flag="", result_datetime=datetime(2025, 1, 1) + timedelta(hours=hour)
+    )
+
+
+def _risk(name: str, ctx: risk.ComplicationContext | None, day: int = 1) -> bool:
+    predicate = RISK_FACTOR_PREDICATES.resolve(name)
+    assert predicate is not None, name
+    facts = risk.RiskFactorFacts(state=None, patient=SimpleNamespace(), day=day, severity="moderate", context=ctx)
+    return bool(predicate.evaluate(facts))
+
+
+def test_a_stay_lab_limit_is_a_comparison_on_a_declared_reading() -> None:
+    """``bun > 80`` reads the latest BUN of the stay, as the retired name ``bun_above_80`` did; the limit is in
+    the disease file, so another limit or operator needs no new entry."""
+    assert RISK_FACTOR_PREDICATES.resolve("bun > 80").kind == STAY_LAB
+    late = risk.ComplicationContext(lab_results=[_result("BUN", 40, 0), _result("BUN", 81, 24)])
+    assert _risk("bun > 80", late) and not _risk("bun > 81", late) and _risk("bun >= 81", late)
+    assert not _risk("bun > 80", risk.ComplicationContext(lab_results=[_result("BUN", 90, 0), _result("BUN", 80, 24)]))
+    assert _risk("inr > 2.5", risk.ComplicationContext(lab_results=[_result("PT_INR", 2.6, 0)]))
+    assert not _risk("bun > 80", risk.ComplicationContext()) and not _risk("bun > 80", None)  # never resulted
+    assert RISK_FACTOR_PREDICATES.resolve("creatinine > 2") is None  # not a declared reading: unknown, not False
+    either = [_result("K", 6.2, 0)], [_result("K", 2.9, 0)]
+    assert all(_risk("potassium_derangement", risk.ComplicationContext(lab_results=r)) for r in either)
+    assert not _risk("potassium_derangement", risk.ComplicationContext(lab_results=[_result("K", 4.5, 0)]))
+
+
+def test_a_stay_duration_is_a_comparison_on_the_days_since_it_started() -> None:
+    """``icu_days > 7`` is more than seven days since the ICU day, as ``icu_stay_over_7_days`` was."""
+    ctx = risk.ComplicationContext(icu_day=1, intubated_day=3, antibiotic_start_day=0)
+    assert not _risk("icu_days > 7", ctx, day=8) and _risk("icu_days > 7", ctx, day=9)
+    assert not _risk("mechanical_ventilation_days > 7", ctx, day=10) and _risk(
+        "mechanical_ventilation_days > 7", ctx, day=11
+    )
+    assert not _risk("antibiotic_days > 7", ctx, day=7) and _risk("antibiotic_days > 7", ctx, day=8)
+    assert _risk("antibiotic_days >= 7", ctx, day=7)
+    assert not _risk("icu_days > 7", risk.ComplicationContext(), day=30) and not _risk("icu_days > 7", None, day=30)
+    assert RISK_FACTOR_PREDICATES.resolve("icu_days > 7").kind == "context"
+
+
+def test_a_limit_on_a_value_not_read_yet_is_a_planned_comparison() -> None:
+    """A comparison on a variable the evaluators do not read is accepted, is False, and is reported as planned;
+    a comparison on a variable nobody declared is unknown."""
+    for name in ("ejection_fraction < 30", "ph < 7.0", "platelets < 50", "sodium < 125", "glucose_drop_per_hour > 100"):
+        predicate = RISK_FACTOR_PREDICATES.resolve(name)
+        assert predicate is not None and predicate.kind == PLANNED and not _risk(name, risk.ComplicationContext())
+    for name in ("gcs < 8", "apache_ii > 8", "symptom_duration_hours > 48"):
+        predicate = mc.SEVERITY_MODIFIER_PREDICATES.resolve(name)
+        assert predicate is not None and predicate.kind == PLANNED and not predicate.evaluate(SimpleNamespace(age=80))
+    assert RISK_FACTOR_PREDICATES.resolve("lactate > 4") is None
+    assert mc.SEVERITY_MODIFIER_PREDICATES.resolve("ejection_fraction < 30") is None
+
+
+def test_no_shipped_condition_writes_a_limit_into_a_name() -> None:
+    named = re.compile(r"_(over|under|above|below)_?[0-9]")
+    assert not [(file_name, name) for file_name, name in _authored_names() if named.search(name)]
+    assert load_retired_condition_names()["bun_above_80"] == "bun > 80"
+    assert (
+        retired_name_hint("ef_below_30")
+        == "; write 'ejection_fraction < 30' (docs/design-guides/naming-spec.md section 4)"
+    )
