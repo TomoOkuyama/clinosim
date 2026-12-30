@@ -126,7 +126,7 @@ codes:
 - コードデータを持たず URI だけ使う体系は、`_BUILTIN_URIS` (`codes/loader.py`) にキーで登録する。複数のキーでデータを共有する仕組みが 2 つある。
   - **データ alias** (`_SYSTEM_DATA_ALIASES`): 同じデータを別の URI で使う。例: `icd-10-mhlw` → `icd-10`。
   - **参照の兄弟体系** (`_SYSTEM_LOOKUP_SIBLINGS`): 表示名の参照を別の体系にフォールバックさせる。例: `yj` → `hot7`、`icd-10` / `icd-10-mhlw` → `icd-10-cm` (ICD-10-CM と共有する WHO のコードは CDC の英語名を使う)。`icd-10-cm` から `icd-10` への兄弟は無く、WHO と MHLW の文言は米国の出力に届かない (Issue #4930)。
-- 生成器がコードでなく slug で指す体系 (OMB の人種・民族) は、同じファイルに `slug_to_code` ブロックを置き、`slug_to_code` で読む。
+- 生成器がコードでなく slug で指す体系 (OMB の人種・民族) は、同じファイルに `slug_to_code:` ブロックを置き、`load_slug_to_code` で読む。
 - `metadata.version` は、そのファイルを照合した `codes/authoritative/` のスナップショット、または読み込み元の `codes/upstream/` の同梱ファイルの版を、そのファイルの記録どおりに書く (例: `icd-10-cm.yaml` は同梱の CDC ファイルに対して `FY2027`、`loinc.yaml` は同梱の LOINC ファイルに対して `2.83`)。出力には出ない。`tests/unit/codes/test_code_file_versions_4027.py` が組み合わせを列挙し、版とスナップショットが食い違うと失敗する。スナップショットのないファイルは出典が示す版のままとする。
 
 ### 3.4 国別コード対応
@@ -278,7 +278,7 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 | `system_key_for(kind, country)` | ドメインと国に対応するシステムキー | 未知の kind は例外 |
 | `is_english_only_system(key_or_uri)` | 表示名が英語のみの体系か (§5.3) | — |
 | `withholds_coding_display(key_or_uri)` | その体系の Coding に `display` を付けないか。レジストリのラベルが権威の文言ではなく clinosim 自身の名称である場合 (§5.4) | `False` |
-| `slug_to_code(system)` | 体系の `slug_to_code` ブロック | `{}` |
+| `load_slug_to_code(system)` | 体系の `slug_to_code:` ブロック | `{}` |
 | `code_system(system)` / `system_keys()` | 体系の `CodeSystem` インスタンス (§2.3) / 全体系を走査するテスト用の全システムキー | `None` / — |
 | `jp_clins_lab_system(kind)` / `jlac10_display(code, lang)` | JP 検査 CodeSystem URI / JLAC10 表示名 | 例外 / `None` |
 | `codes.loinc`: `loinc_display`, `loinc_coding` | LOINC 表示名 / Coding | `None` / display なし coding |
@@ -300,7 +300,7 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 | `modules.observation.engine.reported_lab_value(lab_name, value, unit, country)`, `reported_lab_results(lab_results, country)` | 国が報告する単位での検査値 (Issue #3011): `locale/<cc>/reference_range_lab.yaml` の `reporting_units` (`{unit, from, factor, decimals}`、例: JP の CRP mg/L → mg/dL) が内部値を換算し、その検査項目の `ranges` は報告単位で書く。CIF・フラグ・閾値は内部単位のまま、FHIR Observation・叙述の文脈・入院経過の要約は換算後の値を報告する | 値と単位はそのまま |
 | `codes.prefectures.prefecture_code(name)` | JIS X 0401 コード | `""` |
 | `codes.snomed_concepts` | ロジックで使う名前付き SNOMED 概念 | — |
-| `codes.snomed`: `snomed_display(code, lang)`, `snomed_for(kind, key)`, `snomed_map(kind)`, `snomed_for_phrase(text)` | SNOMED 表示名 / 内部キー → コード (`route`、`severity`、`abo`、`rh`、`antibody_screen`、`cchd_site`、`encounter_type`、`oxygen_device`、`consciousness_level`、`stage`、`procedure_category`、`order_category`、`specimen_type`、`newborn_screen`、`laterality`、`coronary_vessel`、`arterial_access_site`、`central_vein`。`codes/data/snomed-maps.yaml`) / 処置・オーダの自由文字列 → コード (`codes/data/procedure-phrase-to-snomed.yaml` で最初に合う語句) | `None` / `None` / `KeyError` / `None` |
+| `codes.snomed`: `snomed_display(code, lang)`, `snomed_for(kind, key)`, `load_snomed_map(kind)`, `snomed_for_phrase(text)` | SNOMED 表示名 / 内部キー → コード (`route`、`severity`、`abo`、`rh`、`antibody_screen`、`cchd_site`、`encounter_type`、`oxygen_device`、`consciousness_level`、`stage`、`procedure_category`、`order_category`、`specimen_type`、`newborn_screen`、`laterality`、`coronary_vessel`、`arterial_access_site`、`central_vein`。`codes/data/snomed-maps.yaml`) / 処置・オーダの自由文字列 → コード (`codes/data/procedure-phrase-to-snomed.yaml` で最初に合う語句) | `None` / `None` / `KeyError` / `None` |
 
 `lookup(system, code, lang)` は、見つからないときに `""` を返す `display(...)` で、コード自身は返さない。新しいコードでは `display(...) or <明示的な代替>` を使う。
 

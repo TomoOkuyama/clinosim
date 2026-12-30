@@ -23,7 +23,7 @@ sys.path.insert(0, {root!r})
 
 from clinosim.modules.clinical_course import complication_actions
 
-assert complication_actions.complication_action_rules().order_hour == 13
+assert complication_actions.load_complication_action_rules().order_hour == 13
 assert complication_actions.canonical_action("start_antibiotics") == "start_antibiotic"
 leaked = sorted(m for m in sys.modules if m == "clinosim.simulator" or m.startswith("clinosim.simulator."))
 assert not leaked, leaked

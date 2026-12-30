@@ -111,7 +111,7 @@ drug-vs-age/sex (`check_demographic_gate`) and drug-vs-recorded-allergy
   `generate_mar` call; `mar_hold_flags(drug, holds)` (which checks can hold
   the drug) is evaluated once per order. The vasoactive rule is owned here
   (`vasoactive_hold.py`, Issue #4209: `vasoactive_infusions`,
-  `vasoactive_hold_reason`, `is_vasoactive_infusion`, `vasoactive_hold_rules`;
+  `vasoactive_hold_reason`, `is_vasoactive_infusion`, `load_vasoactive_hold_rules`;
   YAML `reference_data/vasoactive_hold.yaml`, model `VasoactiveHoldRules`) and
   the caller passes it in (`MarHolds.vasoactive_rule`). No RNG.
 - Label daily maximum (`daily_maximum.py`, Issue #4907): `limit_to_daily_maximum(mars, until)` keeps the given doses of a drug within the label's maximum over any rolling window (acetaminophen 4000 mg in 24 hours, every order, route and product, a combination counted by its acetaminophen content; `reference_data/label_daily_maximum.yaml`). A dose over the maximum is delayed until the earliest dose of the window has left it (at most `max_delay_minutes`, never past the discharge), else held with the reason "Label daily maximum dose reached". Called when the stay's record is assembled (`simulator/inpatient.py`). No RNG.
@@ -243,11 +243,11 @@ likewise `from clinosim.modules.drug_safety.vasoactive_hold import
 is_vasoactive_infusion, vasoactive_hold_reason, vasoactive_infusions`.
 The admission renal holds and the vital-sign dose holds (Issue #4207) are
 imported the same way: `from clinosim.modules.drug_safety.admission_holds
-import renal_medication_rules, renal_admission_hold_reason, renal_list_hold,
+import load_renal_medication_rules, renal_admission_hold_reason, renal_list_hold,
 renal_hold_limit` (also `RenalMedicationRules`, `RenalMeasure`), `from
 clinosim.modules.drug_safety.vital_holds import apply_vital_holds,
 apply_arrival_vital_holds, doses_to_judge, latest_vitals_at, mar_vital_hold_reason,
-low_pressure_hold_rules` (also `LowPressureHoldRules`), and `from
+load_low_pressure_hold_rules` (also `LowPressureHoldRules`), and `from
 clinosim.modules.drug_safety.hold_conditions import hold_conditions` (the
 `hold_conditions` entries of `locale/shared/chronic_medications.yaml`).
 The simulator applies the renal holds to the home medications at admission
@@ -327,9 +327,9 @@ supplement the rule holds.
 - `clinosim.modules.observation` — `is_hemolyzed`.
 - `clinosim.modules.order` — `is_stop_marker`.
 - `clinosim.modules.renal.aki_response` — `AkiCourse`, `LactateCourse`,
-  `aki_response_rules`, `holds_for_aki`, `holds_for_lactate` (lazy and
+  `load_aki_response_rules`, `holds_for_aki`, `holds_for_lactate` (lazy and
   `TYPE_CHECKING` imports in `mar_holds.py`; `renal` imports
-  `hyperkalemia_rules` lazily, so neither side imports the other at import
+  `load_hyperkalemia_rules` lazily, so neither side imports the other at import
   time).
 - `clinosim.fired_counters` — `count` (the `mar_hold.<kind>` counters).
 - `clinosim.modules.order.permissive_hypertension` — `permissive_hold_reason`,
@@ -469,7 +469,7 @@ clinosim/modules/drug_safety/
 ├── daily_maximum.py       # label daily maximum over rolling 24 h: limit_to_daily_maximum (Issue #4907)
 ├── vasoactive_hold.py     # vasoactive dose hold: rules model, infusions, reason (Issue #4209)
 ├── hold_conditions.py     # reader of the hold_conditions of chronic_medications.yaml (Issue #4207)
-├── admission_holds.py     # admission renal holds: RenalMedicationRules, renal_medication_rules, metformin threshold (Issue #4207)
+├── admission_holds.py     # admission renal holds: RenalMedicationRules, load_renal_medication_rules, metformin threshold (Issue #4207)
 ├── vital_holds.py         # vital-sign dose holds: apply_vital_holds, apply_arrival_vital_holds, latest_vitals_at, mar_vital_hold_reason, LowPressureHoldRules (Issue #4207, #5323)
 ├── _hyperkalemia_thresholds.py  # order-timing offset
 ├── _models.py             # Pydantic models of the six reference YAMLs

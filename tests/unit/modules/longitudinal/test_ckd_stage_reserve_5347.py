@@ -8,7 +8,7 @@ from datetime import date
 import pytest
 
 from clinosim.modules.longitudinal.ckd_stage_reserve import ckd_stage_egfr_target, renal_reserve_for_ckd_stage
-from clinosim.modules.longitudinal.stage_refresh import StageFromLabs, ckd_stage_label, stage_from_labs_rules
+from clinosim.modules.longitudinal.stage_refresh import StageFromLabs, ckd_stage_label, load_stage_from_labs_rules
 from clinosim.modules.patient.activator import stage_severity_score
 from clinosim.modules.physiology.egfr import estimated_gfr
 from clinosim.modules.physiology.engine import chronic_creatinine
@@ -59,7 +59,7 @@ def test_the_egfr_is_the_target_where_the_reserve_can_reach_it() -> None:
 
 def test_a_larger_drawn_reserve_lies_higher_in_the_category() -> None:
     low, high = ckd_stage_egfr_target("CKD G3a", 0.75), ckd_stage_egfr_target("CKD G3a", 1.0)
-    place = stage_from_labs_rules().ckd.stage_egfr
+    place = load_stage_from_labs_rules().ckd.stage_egfr
     assert low == pytest.approx(45 + 15 * place.low)
     assert high == pytest.approx(45 + 15 * place.high)
     assert ckd_stage_egfr_target("CKD G1", 1.0) == pytest.approx(90 + place.open_category_width * place.high)
@@ -84,7 +84,7 @@ def test_an_age_no_equation_covers_keeps_the_reserve() -> None:
 
 
 def test_the_place_inside_the_category_is_validated() -> None:
-    data = stage_from_labs_rules().model_dump()
+    data = load_stage_from_labs_rules().model_dump()
     data["ckd"]["stage_egfr"]["low"] = 0.9
     with pytest.raises(ValueError, match="stage_egfr"):
         StageFromLabs.model_validate(data)

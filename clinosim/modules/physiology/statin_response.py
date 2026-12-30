@@ -112,7 +112,7 @@ class StatinLdlResponse(BaseModel):
 
 
 @functools.cache
-def statin_ldl_response() -> StatinLdlResponse:
+def load_statin_ldl_response() -> StatinLdlResponse:
     """The validated ``statin_ldl_response.yaml`` (shared, read-only)."""
     return StatinLdlResponse.model_validate(load_data_yaml(_YAML))
 
@@ -133,7 +133,7 @@ def statin_intensity(med: Any) -> Intensity | None:
     drug_id = _drug_id(med)
     if not drug_id or _STATIN_CLASS not in drug_classes(drug_id):
         return None
-    data = statin_ldl_response()
+    data = load_statin_ldl_response()
     bands = data.intensity.get(drug_id)
     # The dose field, else a dose written into the drug name ("Atorvastatin 40mg").
     text = med if isinstance(med, str) else _field(med, "dose") or _field(med, "drug_name")
@@ -162,7 +162,7 @@ def statin_ldl_reduction(patient_id: str, medications: list[Any]) -> float:
     if not levels:
         return 0.0
     level = max(levels, key=_ORDER.index)
-    lo, hi = statin_ldl_response().ldl_reduction[level]
+    lo, hi = load_statin_ldl_response().ldl_reduction[level]
     return lo + (hi - lo) * _response_quantile(patient_id)
 
 
@@ -175,7 +175,7 @@ def ldl_reduction(patient_id: str, medications: list[Any]) -> float:
     statin; draws no randomness."""
     statin = statin_ldl_reduction(patient_id, medications)
     classes = {cls for med in medications for cls in drug_classes(_drug_id(med))}
-    add_ons = [add_on for drug_class, add_on in statin_ldl_response().add_on.items() if drug_class in classes]
+    add_ons = [add_on for drug_class, add_on in load_statin_ldl_response().add_on.items() if drug_class in classes]
     if not add_ons:
         return statin  # the statin's own value, bit for bit
     remaining = 1.0 - statin

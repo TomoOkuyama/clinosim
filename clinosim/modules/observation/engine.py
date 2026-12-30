@@ -45,7 +45,7 @@ _REF_DIR = _HERE / "reference_data"
 
 
 @lru_cache(maxsize=1)
-def _lab_aliases() -> dict[str, str]:
+def _load_lab_aliases() -> dict[str, str]:
     path = _REF_DIR / "lab_aliases.yaml"
     if path.exists():
         return load_validated_yaml(path, LabAliases) or {}
@@ -62,7 +62,7 @@ def _lab_panels() -> dict[str, list[str]]:
 
 def canonical_lab_name(name: str) -> str:
     """Resolve a protocol lab order name to the canonical analyte (AD-55, data-driven)."""
-    return _lab_aliases().get(name, name)
+    return _load_lab_aliases().get(name, name)
 
 
 def lab_panel_components(name: str) -> list[str]:
@@ -332,7 +332,7 @@ def medication_name(med: Any) -> str:
 
 
 @lru_cache(maxsize=1)
-def medication_effect_washout_days() -> dict[str, int]:
+def load_medication_effect_washout_days() -> dict[str, int]:
     """Catalog drug id → days the drug keeps acting on lab values after its
     stop (``reference_data/medication_effect_washout.yaml``, Issue #4178)."""
     data = load_validated_yaml(_REF_DIR / "medication_effect_washout.yaml", MedicationEffectWashout)
@@ -340,7 +340,7 @@ def medication_effect_washout_days() -> dict[str, int]:
 
 
 @lru_cache(maxsize=1)
-def medication_effect_onset_days() -> dict[str, int]:
+def load_medication_effect_onset_days() -> dict[str, int]:
     """Catalog drug id → days from the start of a course to the drug's full
     effect on lab values (``reference_data/medication_effect_onset.yaml``,
     Issue #4274)."""
@@ -349,7 +349,7 @@ def medication_effect_onset_days() -> dict[str, int]:
 
 
 @lru_cache(maxsize=1)
-def medication_effect_reversal_drugs() -> dict[str, tuple[str, ...]]:
+def load_medication_effect_reversal_drugs() -> dict[str, tuple[str, ...]]:
     """Catalog drug id → the catalog drug ids whose order in the stay ends its
     effect on lab values from the day after the order day
     (``reference_data/medication_effect_reversal.yaml``, Issue #4306)."""
@@ -448,7 +448,7 @@ def _effect_course(
             events.append(((course.stop.date() - admission_date).days, False))
     # Issue #4306: a reversal of the drug ends its effect from the day after the
     # reversal's order day (an order before the admission date is a day-0 order).
-    reversing = {drug_key(d) for d in medication_effect_reversal_drugs().get(drug_id, ())}
+    reversing = {drug_key(d) for d in load_medication_effect_reversal_drugs().get(drug_id, ())}
     reset_days = sorted(
         {
             max(0, (o.ordered_datetime.date() - admission_date).days) + 1
@@ -460,8 +460,8 @@ def _effect_course(
     timeline: list[tuple[int, bool | None]] = list(events)
     if reset_days:
         timeline = sorted([*timeline, *((day, None) for day in reset_days)], key=lambda event: event[0])
-    onset = medication_effect_onset_days().get(drug_id)
-    washout = medication_effect_washout_days().get(drug_id)
+    onset = load_medication_effect_onset_days().get(drug_id)
+    washout = load_medication_effect_washout_days().get(drug_id)
     level = 1.0 if on_home else 0.0
     running = taken = on_home
     last_day = min([0, *(day for day, _ in events)])
@@ -537,10 +537,10 @@ def medications_in_effect(
     meds = list(home_medications or [])
     if not medication_orders or admission_date is None or current_day is None:
         return meds
-    onset_drugs = medication_effect_onset_days()
+    onset_drugs = load_medication_effect_onset_days()
     states = {
         drug_id: _effect_course(drug_id, meds, medication_orders, admission_date, current_day)
-        for drug_id in sorted({*onset_drugs, *medication_effect_washout_days()})
+        for drug_id in sorted({*onset_drugs, *load_medication_effect_washout_days()})
     }
     worn_off = [drug_id for drug_id, (share, _, _, _) in states.items() if share <= 0.0]
     in_washout = [drug_id for drug_id, (_, _, _, washing_out) in states.items() if washing_out]
@@ -586,7 +586,7 @@ def medications_being_given(medications: Any) -> list[Any]:
 
 
 @lru_cache(maxsize=1)
-def anticoagulation_indications() -> list[dict[str, Any]]:
+def load_anticoagulation_indications() -> list[dict[str, Any]]:
     """The indications a patient is anticoagulated for, in lookup order
     (``reference_data/anticoagulation_indications.yaml``, Issue #4372): each
     ``{"id", "diseases", "chronic_conditions"}``."""
@@ -611,7 +611,7 @@ def anticoagulation_indication(diseases: Any = (), chronic_conditions: Any = ())
     rows without an indication apply). The stay's protocol wins: its order
     states the target the stay titrates to. Pass it to
     :func:`therapeutic_range` / :func:`determine_flag` as ``indication``."""
-    table = anticoagulation_indications()
+    table = load_anticoagulation_indications()
     for disease in diseases or ():
         for entry in table:
             if str(disease) in entry["diseases"]:
@@ -632,7 +632,7 @@ def anticoagulation_indications_of(chronic_conditions: Any = ()) -> list[str]:
     codes = [_condition_code(c) for c in chronic_conditions or ()]
     return [
         str(entry["id"])
-        for entry in anticoagulation_indications()
+        for entry in load_anticoagulation_indications()
         if any(code.startswith(str(category)) for category in entry["chronic_conditions"] for code in codes)
     ]
 

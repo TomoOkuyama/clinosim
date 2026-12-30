@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from clinosim.simulator.stroke_onset import last_known_well, stroke_onset_rules
+from clinosim.simulator.stroke_onset import last_known_well, load_stroke_onset_rules
 
 ARRIVAL = datetime(2026, 6, 20, 19, 0)
 
@@ -38,7 +38,7 @@ def test_deterministic_per_encounter_id() -> None:
 
 
 def test_interval_stays_within_the_clamp() -> None:
-    rules = stroke_onset_rules()
+    rules = load_stroke_onset_rules()
     for m in _minutes("us") + _minutes("japan"):
         assert rules.min_minutes <= m <= rules.max_minutes + 1
 
@@ -54,7 +54,7 @@ def test_japan_arrives_within_3h_about_38_percent() -> None:
 
 def test_unknown_country_uses_default() -> None:
     assert last_known_well("ENC-1", "cerebral_infarction", ARRIVAL, "zz") == last_known_well(
-        "ENC-1", "cerebral_infarction", ARRIVAL, stroke_onset_rules().default
+        "ENC-1", "cerebral_infarction", ARRIVAL, load_stroke_onset_rules().default
     )
 
 

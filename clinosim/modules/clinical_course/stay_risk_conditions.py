@@ -100,19 +100,19 @@ class RiskFactorExpectation(BaseModel):
 
 
 @functools.cache
-def stay_risk_factors() -> StayRiskFactors:
+def load_stay_risk_factors() -> StayRiskFactors:
     """The validated stay-evaluated risk-factor names."""
     return StayRiskFactors.model_validate(load_data_yaml(_DIR / "stay_risk_factors.yaml"))
 
 
 @functools.cache
-def _expectation() -> RiskFactorExpectation:
+def _load_expectation() -> RiskFactorExpectation:
     return RiskFactorExpectation.model_validate(load_data_yaml(_DIR / "risk_factor_expectation.yaml"))
 
 
 def expected_risk_multiplier(disease_id: str) -> dict[str, float]:
     """The expected multiplier per complication of ``disease_id`` (an empty dict when it has none)."""
-    return dict(_expectation().expected_multiplier.get(disease_id, {}))
+    return dict(_load_expectation().expected_multiplier.get(disease_id, {}))
 
 
 def _reading(results: Iterable[Any], spec: LabReading) -> float | None:
@@ -143,7 +143,7 @@ def stay_lab_comparison(name: str) -> Callable[[Iterable[Any]], bool] | None:
     """The test of ``<reading> <op> <number>`` on the stay's results for a reading of ``lab_readings``
     (``bun > 80``; False when the lab was never resulted), or None when ``name`` is not that form."""
     c = parse_comparison(name, allowed_vars="[a-z_][a-z0-9_]*", allowed_ops=STAY_LAB_COMPARISON_OPS)
-    spec = None if c is None else stay_risk_factors().lab_readings.get(c.var)
+    spec = None if c is None else load_stay_risk_factors().lab_readings.get(c.var)
     if c is None or spec is None:
         return None
     _var, op, limit = c

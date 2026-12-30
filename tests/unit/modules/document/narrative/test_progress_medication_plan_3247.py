@@ -40,9 +40,9 @@ def test_vasopressor_and_antimicrobial_lead_a_long_list() -> None:
 
 
 def test_drugs_beyond_the_cap_are_counted() -> None:
-    from clinosim.modules.document.narrative._medication_plan import medication_plan_rules
+    from clinosim.modules.document.narrative._medication_plan import load_medication_plan_rules
 
-    cap = medication_plan_rules().max_listed
+    cap = load_medication_plan_rules().max_listed
     names = ["Clopidogrel", "Atorvastatin", "Amlodipine", "Candesartan", "Furosemide", "Digoxin", "Aspirin"]
     names += ["Pantoprazole", "Metformin", "Spironolactone"]
     plan = compose_progress_plan_from_state(_ctx("en", [_med(n, 1) for n in names]))

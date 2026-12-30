@@ -41,7 +41,7 @@ from clinosim.types.encounter import Order, OrderStatus, OrderType, VitalSignRec
 __all__ = [
     "AntibioticStepDownRules",
     "StepDownCriteria",
-    "antibiotic_step_down_rules",
+    "load_antibiotic_step_down_rules",
     "criteria_met",
     "end_iv_course",
     "step_down_courses",
@@ -83,7 +83,7 @@ class AntibioticStepDownRules(BaseModel):
 
 
 @functools.cache
-def antibiotic_step_down_rules() -> AntibioticStepDownRules:
+def load_antibiotic_step_down_rules() -> AntibioticStepDownRules:
     """The validated antibiotic step-down rules."""
     return AntibioticStepDownRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "antibiotic_step_down.yaml")
@@ -117,7 +117,7 @@ def criteria_met(
     """Whether the patient meets the criteria set ``criteria_key`` at ``day_start``: able to
     take oral intake (an oral diet in force, not nil by mouth) and every reading of the
     ``observation_hours`` before ``day_start`` meets the criteria (at least one reading)."""
-    rules = antibiotic_step_down_rules()
+    rules = load_antibiotic_step_down_rules()
     since = day_start - timedelta(hours=rules.observation_hours)
     recent = [v for v in vitals if since <= v.timestamp < day_start]
     if not oral_intake or not recent:
@@ -144,9 +144,9 @@ def _course_prefix(block_name: str, encounter_id: str) -> str:
     if block_name == "first_line":
         return f"ORD-{encounter_id}-ADM-"
     # Imported here: that module imports the criteria of this one.
-    from clinosim.modules.order.archetype_antibiotic_course import archetype_antibiotic_course_rules
+    from clinosim.modules.order.archetype_antibiotic_course import load_archetype_antibiotic_course_rules
 
-    return f"ORD-{encounter_id}{archetype_antibiotic_course_rules().id_marker}"
+    return f"ORD-{encounter_id}{load_archetype_antibiotic_course_rules().id_marker}"
 
 
 def _admission_order_of(order: Order, by_id: Mapping[str, Order], prefix: str) -> bool:

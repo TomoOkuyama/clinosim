@@ -23,7 +23,7 @@ from pydantic import ValidationError
 
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalAntibioticDosing,
-    _rules,
+    _load_rules,
     has_oral_band,
     oral_band_decision,
     treats_venous_thromboembolism,
@@ -103,14 +103,14 @@ def test_treats_venous_thromboembolism(patient_factory, chronic, disease_id, exp
 
 
 def test_a_vte_limit_is_a_discharge_rule_only() -> None:
-    data = _rules().model_dump()
+    data = _load_rules().model_dump()
     data["drugs"]["meropenem"]["US"]["vte_withhold_max_crcl"] = 29
     with pytest.raises(ValidationError, match="oral_bands rule only"):
         RenalAntibioticDosing.model_validate(data)
 
 
 def test_a_vte_limit_is_not_below_the_general_one() -> None:
-    data = _rules().model_dump()
+    data = _load_rules().model_dump()
     data["oral_bands"]["apixaban"]["JP"]["vte_withhold_max_crcl"] = 10
     with pytest.raises(ValidationError, match="vte_withhold_max_crcl"):
         RenalAntibioticDosing.model_validate(data)

@@ -86,7 +86,7 @@ class _ConditionMutexTable(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def _table() -> dict[str, Any]:
+def _load_table() -> dict[str, Any]:
     """``condition_mutex.yaml``, validated at first use (the one loader of the file)."""
     return load_validated_yaml(_REF_DIR / "condition_mutex.yaml", _ConditionMutexTable)
 
@@ -100,7 +100,7 @@ def apply_depression_mutex(chronic_conditions: list[str]) -> None:
     dispatch). No-op when no trigger code is present — safe to call
     unconditionally. Mutates in place; preserves the order of all other codes.
     """
-    for rule in _table()["drop_when_present"]:
+    for rule in _load_table()["drop_when_present"]:
         if rule["present"] in chronic_conditions:
             for code in rule["drop"]:
                 if code in chronic_conditions:
@@ -111,7 +111,7 @@ def apply_depression_mutex(chronic_conditions: list[str]) -> None:
 #: Type 2 diabetes mellitus without complications — redundant once the
 #: patient carries a complication code of the same category (Issue #3873).
 #: Read from the table, which also validates it at import.
-E11_UNCOMPLICATED_CODE: str = _table()["redundant_at_emit"]["redundant_prefix"]
+E11_UNCOMPLICATED_CODE: str = _load_table()["redundant_at_emit"]["redundant_prefix"]
 
 
 def _code_of(item: Any) -> str:
@@ -126,7 +126,7 @@ def _code_of(item: Any) -> str:
 
 def is_complicated_diabetes_code(code: str) -> bool:
     """Whether ``code`` is an E11.x other than the uncomplicated ``E11.9``."""
-    rule = _table()["redundant_at_emit"]
+    rule = _load_table()["redundant_at_emit"]
     return code.startswith(rule["made_redundant_by_prefix"]) and not code.startswith(rule["except_prefix"])
 
 
@@ -140,7 +140,7 @@ def redundant_uncomplicated_diabetes_indices(chronic: Sequence[Any]) -> frozense
     codes = [_code_of(c) for c in chronic]
     if not any(is_complicated_diabetes_code(c) for c in codes):
         return frozenset()
-    prefix = _table()["redundant_at_emit"]["redundant_prefix"]
+    prefix = _load_table()["redundant_at_emit"]["redundant_prefix"]
     redundant = frozenset(i for i, c in enumerate(codes) if c.startswith(prefix))
     count("population.condition_mutex.redundant_at_emit", len(redundant))
     return redundant
@@ -157,7 +157,7 @@ def principal_code_for_problem_list(code: str, chronic: Sequence[Any]) -> str:
     """The code a visit's principal diagnosis takes: a redundant ``E11.9`` is
     replaced by the patient's first complication code, any other code is
     unchanged."""
-    if code.startswith(_table()["redundant_at_emit"]["redundant_prefix"]):
+    if code.startswith(_load_table()["redundant_at_emit"]["redundant_prefix"]):
         for c in chronic:
             if is_complicated_diabetes_code(_code_of(c)):
                 return _code_of(c)

@@ -78,7 +78,7 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
 )
 from clinosim.modules.renal.aki_response import (
     AkiResponseRules, LactateHoldRules,   # reference_data/aki_response.yaml のモデル
-    aki_response_rules,            # () -> AkiResponseRules (キャッシュ)
+    load_aki_response_rules,            # () -> AkiResponseRules (キャッシュ)
     AkiCourse,                     # 結果ごとの AKI 経過: .active, .active_at(at), .worsening
     aki_course,                    # (results) -> AkiCourse — クレアチニン結果への KDIGO 2012
     date_aki_complications,        # (complications, results, admission_time) -> AKI の発症日を検査で確定した合併症
@@ -100,7 +100,7 @@ from clinosim.modules.renal.aki_response import (
 )
 from clinosim.modules.renal.renal_replacement import (
     RenalReplacementRules,         # reference_data/renal_replacement.yaml のモデル
-    renal_replacement_rules,       # () -> RenalReplacementRules (キャッシュ)
+    load_renal_replacement_rules,       # () -> RenalReplacementRules (キャッシュ)
     indication_present,            # (results) -> bool
     renal_replacement_due,         # (day_results, state, *, day, first_indication_day) -> bool
     start_session,                 # (state) -> None — state.dialysis_clearance を設定
@@ -132,7 +132,7 @@ state だけで決まる純関数。seed offset は登録しない。
   保留理由)。
 - `clinosim.types.clinical` — `PhysiologicalState`、
   `clinosim.types.encounter` — `Order`, `OrderResult`, `VitalSignRecord`。
-- `clinosim.modules.drug_safety.hyperkalemia` — `hyperkalemia_rules` (遅延
+- `clinosim.modules.drug_safety.hyperkalemia` — `load_hyperkalemia_rules` (遅延
   import: 透析適応と未解決所見判定のカリウム治療閾値)。
 - `clinosim.modules.population.encounter_anthropometry` —
   `encounter_weight_kg` (遅延 import: クリアランスと体重あたり用量に使う、

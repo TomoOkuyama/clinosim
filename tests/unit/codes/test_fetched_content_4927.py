@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from clinosim.codes import fetched
-from clinosim.codes.loader import _fetched_bindings, system_keys
+from clinosim.codes.loader import _load_fetched_bindings, system_keys
 from clinosim.codes.sources import load_sources
 
 pytestmark = pytest.mark.unit
@@ -123,7 +123,7 @@ def test_no_extract_text_is_in_the_package() -> None:
 def test_every_bound_system_names_a_package_of_its_source() -> None:
     """Each entry of fetched_systems.yaml names a fetch-required source of Japan and a package that source lists."""
     sources = {s.id: s for s in load_sources().sources}
-    for key, binding in _fetched_bindings().items():
+    for key, binding in _load_fetched_bindings().items():
         for res in binding["resources"]:
             src = sources[res["source"]]
             assert src.distribution == "fetch-required" and "jp" in src.required_for, key
@@ -143,7 +143,7 @@ def test_every_bound_system_is_read_from_its_package_with_the_declared_uri() -> 
     """Each bound system builds from its package and has the web address its package CodeSystem declares."""
     from clinosim.codes.loader import _BUILTIN_URIS, code_system
 
-    for key, binding in _fetched_bindings().items():
+    for key, binding in _load_fetched_bindings().items():
         cs = code_system(key)
         assert cs is not None and cs.codes, key
         if binding.get("kind") == "analyte5":

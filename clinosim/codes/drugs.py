@@ -159,10 +159,10 @@ def _parse_catalog(raw: dict[str, Any]) -> dict[str, DrugIdentity]:
 def _load_catalog() -> dict[str, DrugIdentity]:
     """Load and cache the drug catalog. Fail-loud on missing file: the
     catalog is a required dependency of the loader, not optional."""
-    return _parse_catalog(raw_drug_catalog())
+    return _parse_catalog(load_drug_catalog())
 
 
-def raw_drug_catalog() -> dict[str, Any]:
+def load_drug_catalog() -> dict[str, Any]:
     if not _DATA_FILE.exists():
         raise FileNotFoundError(f"drugs.yaml not found at {_DATA_FILE}")
     return load_data_yaml(_DATA_FILE)
@@ -171,7 +171,7 @@ def raw_drug_catalog() -> dict[str, Any]:
 @cache
 def _route_class_index() -> dict[str, str]:
     index: dict[str, str] = {}
-    for route_class, routes in (raw_drug_catalog().get("route_classes") or {}).items():
+    for route_class, routes in (load_drug_catalog().get("route_classes") or {}).items():
         for route in routes or []:
             index[str(route).strip().casefold()] = str(route_class)
     return index
@@ -187,7 +187,7 @@ def route_class(route: str) -> str:
 @cache
 def _refined_route_index() -> dict[str, str]:
     index: dict[str, str] = {}
-    for refined, routes in (raw_drug_catalog().get("refined_route_classes") or {}).items():
+    for refined, routes in (load_drug_catalog().get("refined_route_classes") or {}).items():
         for route in routes or []:
             index[str(route).strip().casefold()] = str(refined)
     return index
@@ -197,7 +197,7 @@ def class_routes() -> dict[str, tuple[str, ...]]:
     """Order routes of each route class (``route_classes`` in drugs.yaml), as written there."""
     return {
         str(rc): tuple(str(r) for r in routes or ())
-        for rc, routes in (raw_drug_catalog().get("route_classes") or {}).items()
+        for rc, routes in (load_drug_catalog().get("route_classes") or {}).items()
     }
 
 
@@ -504,14 +504,14 @@ _SCD_FILE = Path(__file__).parent / "data" / "rxnorm_scd.yaml"
 
 
 @cache
-def _scd_table() -> dict[str, Any]:
+def _load_scd_table() -> dict[str, Any]:
     return (load_data_yaml(_SCD_FILE) or {}).get("drugs") or {} if _SCD_FILE.exists() else {}
 
 
 @cache
 def _scd_dose_units_by_drug() -> dict[str, dict[str, Any]]:
     """Every drug's own dose-unit conversions, from one read of the catalog (Issue #5156)."""
-    drugs = raw_drug_catalog().get("drugs") or {}
+    drugs = load_drug_catalog().get("drugs") or {}
     return {drug_id: dict((body or {}).get("rxnorm_scd_dose_units") or {}) for drug_id, body in drugs.items()}
 
 
@@ -522,19 +522,19 @@ def _scd_drug_dose_units(drug_id: str) -> dict[str, Any]:
 
 @cache
 def _scd_selection() -> dict[str, Any]:
-    return dict(raw_drug_catalog().get("rxnorm_scd_selection") or {})
+    return dict(load_drug_catalog().get("rxnorm_scd_selection") or {})
 
 
 def rxnorm_scd_codes(drug_id: str) -> tuple[str, ...]:
     """Every RxNorm SCD listed for a catalog drug (Issue #2614)."""
-    routes = _scd_table().get(drug_id) or {}
+    routes = _load_scd_table().get(drug_id) or {}
     return tuple(str(e["rxcui"]) for entries in routes.values() for e in entries)
 
 
 def rxnorm_scd_products(drug_id: str) -> dict[str, tuple[tuple[str, float, str], ...]]:
     """A drug's RxNorm SCDs by route class: ``(rxcui, first strength, strength unit)`` each."""
     out: dict[str, tuple[tuple[str, float, str], ...]] = {}
-    for rc, entries in (_scd_table().get(drug_id) or {}).items():
+    for rc, entries in (_load_scd_table().get(drug_id) or {}).items():
         out[str(rc)] = tuple(
             (
                 str(e["rxcui"]),
@@ -571,7 +571,7 @@ def rxnorm_scd_code(drug: str, route: str, dose_quantity: Any, dose_unit: str) -
     record = find_drug(drug) if drug else None
     if record is None:
         return None
-    entries = (_scd_table().get(record.drug_id) or {}).get(route_class(route)) or []
+    entries = (_load_scd_table().get(record.drug_id) or {}).get(route_class(route)) or []
     sel = _scd_selection()
     unit_map = {**(sel.get("dose_units") or {}), **_scd_drug_dose_units(record.drug_id)}
     try:
@@ -638,7 +638,7 @@ class _YjStrengthTable(BaseModel):
 
 
 @cache
-def _yj_strength_table() -> dict[str, dict[str, tuple[_YjProduct, ...]]]:
+def _load_yj_strength_table() -> dict[str, dict[str, tuple[_YjProduct, ...]]]:
     """A drug's JP products per route class with their strengths (Issue #4297).
     Fails loud on a missing file, a code twice in the table, or a catalog drug /
     route class / default product it does not match."""
@@ -660,14 +660,14 @@ def _yj_strength_table() -> dict[str, dict[str, tuple[_YjProduct, ...]]]:
 @cache
 def _yj_strength_index() -> dict[str, tuple[str, str]]:
     """YJ code -> (drug_id, route class) for every product of the strength table."""
-    return {p.yj: (d, rc) for d, routes in _yj_strength_table().items() for rc, ps in routes.items() for p in ps}
+    return {p.yj: (d, rc) for d, routes in _load_yj_strength_table().items() for rc, ps in routes.items() for p in ps}
 
 
 @cache
 def _yj_strength_selection() -> dict[str, Any]:
     """``yj_strength_selection`` of drugs.yaml, read once (``raw_drug_catalog`` parses the
     file on every call, and ``jp_product_for_dose`` runs for every JP medication)."""
-    return dict(raw_drug_catalog().get("yj_strength_selection") or {})
+    return dict(load_drug_catalog().get("yj_strength_selection") or {})
 
 
 def jp_strength_products(drug_id: str) -> dict[str, tuple[tuple[str, float], ...]]:
@@ -675,7 +675,7 @@ def jp_strength_products(drug_id: str) -> dict[str, tuple[tuple[str, float], ...
     (``yj_strengths.yaml``, Issue #4297): what a dose of the drug can be coded as."""
     return {
         rc: tuple((p.yj, p.strength) for p in products)
-        for rc, products in (_yj_strength_table().get(drug_id) or {}).items()
+        for rc, products in (_load_yj_strength_table().get(drug_id) or {}).items()
     }
 
 
@@ -712,7 +712,7 @@ def jp_product_for_dose(yj_code: str, dose_quantity: Any, dose_unit: str) -> str
     max_units = int(yj_sel.get("max_units", 10))
     fits = [
         (k, -p.strength, p.yj)
-        for p in _yj_strength_table()[drug_id][rc]
+        for p in _load_yj_strength_table()[drug_id][rc]
         if (k := _whole_units(dose, p.strength, max_units, tol)) is not None
     ]
     return min(fits)[2] if fits else None

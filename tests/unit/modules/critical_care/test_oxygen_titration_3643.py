@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse, load_oxygen_course_rules
 from clinosim.modules.critical_care.oxygen_therapy import o2_target
 
 pytestmark = pytest.mark.unit
@@ -26,7 +26,7 @@ def _run(c: OxygenCourse, spo2: float, hours: float, draw=OFF, target: float = T
 
 
 def test_rules_have_step_sizes() -> None:
-    r = oxygen_course_rules()
+    r = load_oxygen_course_rules()
     assert r.up_step_lpm > 0 and r.down_step_lpm > 0
     # One downward step never takes a satisfactory SpO2 below the target.
     assert r.down_step_lpm * 1.5 < r.down_margin_spo2 + 1e-9
@@ -35,7 +35,7 @@ def test_rules_have_step_sizes() -> None:
 def test_reading_below_target_raises_flow_by_one_step_not_to_the_draw() -> None:
     c = OxygenCourse()
     _run(c, 80.0, 0, (True, 2.0, "nasal_cannula"))
-    step = oxygen_course_rules().up_step_lpm
+    step = load_oxygen_course_rules().up_step_lpm
     on, flow, _device, _spo2 = _run(c, 80.0, 1, (True, 10.0, "non-rebreather"))
     assert on and flow == 2.0 + step
 
@@ -66,7 +66,7 @@ def test_no_upward_jump_after_a_satisfactory_reading() -> None:
     c = OxygenCourse()
     _run(c, 80.0, 0, (True, 10.0, "non-rebreather"))
     prev = 10.0
-    rules = oxygen_course_rules()
+    rules = load_oxygen_course_rules()
     for k in range(1, 30):
         raw = 92.5 if k % 3 else 78.0
         _on, flow, _d, _s = _run(c, raw, k * 1.0, (True, 10.0, "non-rebreather"))
@@ -79,11 +79,11 @@ def test_98_percent_on_10_lpm_reaches_the_band_within_hours() -> None:
     _run(c, 85.0, 0, (True, 10.0, "non-rebreather"))
     spo2 = 98.0
     hours = 0.0
-    while spo2 > TARGET + oxygen_course_rules().down_margin_spo2 and hours < 48:
+    while spo2 > TARGET + load_oxygen_course_rules().down_margin_spo2 and hours < 48:
         hours += 1.0
         _on, _f, _d, spo2 = _run(c, 94.0, hours)
     assert hours <= 24
-    assert TARGET <= spo2 <= TARGET + oxygen_course_rules().down_margin_spo2
+    assert TARGET <= spo2 <= TARGET + load_oxygen_course_rules().down_margin_spo2
 
 
 def test_copd_target_is_respected() -> None:

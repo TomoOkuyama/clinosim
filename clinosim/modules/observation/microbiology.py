@@ -165,7 +165,7 @@ class MicrobiologyConfig(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def _load() -> dict[str, Any]:
+def _load_microbiology() -> dict[str, Any]:
     path = _REF_DIR / "microbiology.yaml"
     if not path.exists():
         return {}
@@ -182,49 +182,55 @@ def antibiotic_loinc_lookup() -> dict[str, str]:
     same file). Returns a fresh dict each call; the underlying YAML is cached
     and validated by ``_load`` / ``MicrobiologyConfig``.
     """
-    return {str(k): str(v) for k, v in (_load().get("antibiotics") or {}).items()}
+    return {str(k): str(v) for k, v in (_load_microbiology().get("antibiotics") or {}).items()}
 
 
 def culture_test_loincs() -> dict[str, str]:
     """Culture specimen -> the LOINC of its culture test (``specimens`` in microbiology.yaml)."""
-    return {str(k): str(v["test_loinc"]) for k, v in (_load().get("specimens") or {}).items() if v.get("test_loinc")}
+    return {
+        str(k): str(v["test_loinc"])
+        for k, v in (_load_microbiology().get("specimens") or {}).items()
+        if v.get("test_loinc")
+    }
 
 
 def organism_snomed_codes() -> tuple[str, ...]:
     """SNOMED CT code of every organism the cultures can grow (``organisms`` in microbiology.yaml)."""
-    return tuple(str(v["snomed"]) for v in (_load().get("organisms") or {}).values() if v.get("snomed"))
+    return tuple(str(v["snomed"]) for v in (_load_microbiology().get("organisms") or {}).values() if v.get("snomed"))
 
 
 def organism_snomed_by_name() -> dict[str, str]:
     """Organism name of microbiology.yaml (``escherichia_coli``) -> its SNOMED CT code. Lets another
     reference file name an organism without repeating a code description beside the code (Issue #5260)."""
-    return {str(k): str(v["snomed"]) for k, v in (_load().get("organisms") or {}).items() if v.get("snomed")}
+    return {
+        str(k): str(v["snomed"]) for k, v in (_load_microbiology().get("organisms") or {}).items() if v.get("snomed")
+    }
 
 
 def culture_order_names(specimen: str) -> frozenset[str]:
     """Canonical lab-order names that request a culture of ``specimen`` (Issue #2585)."""
-    spec = (_load().get("specimens") or {}).get(specimen) or {}
+    spec = (_load_microbiology().get("specimens") or {}).get(specimen) or {}
     return frozenset(spec.get("culture_orders") or ())
 
 
 def culture_order_match_window_hours() -> float:
     """How far a culture order may be from the culture's collection time (Issue #2585)."""
-    return float(_load().get("culture_order_match_window_hours", 6.0))
+    return float(_load_microbiology().get("culture_order_match_window_hours", 6.0))
 
 
 def specimen_transport_minutes() -> int:
     """Minutes from a culture specimen's collection to its receipt in the laboratory (Issue #3039)."""
-    return int(_load().get("specimen_transport_minutes", 45))
+    return int(_load_microbiology().get("specimen_transport_minutes", 45))
 
 
 def workup_culture_window_hours() -> float:
     """How soon after admission a protocol culture counts as the workup culture (Issue #2640)."""
-    return float(_load().get("workup_culture_window_hours", 24.0))
+    return float(_load_microbiology().get("workup_culture_window_hours", 24.0))
 
 
 def has_microbiology(disease_id: str) -> bool:
     """Whether the disease has a microbiology profile (i.e. is a culture-relevant infection)."""
-    return disease_id in (_load().get("diseases") or {})
+    return disease_id in (_load_microbiology().get("diseases") or {})
 
 
 def specimen_for_order(display_name: str) -> str:
@@ -232,7 +238,7 @@ def specimen_for_order(display_name: str) -> str:
     from clinosim.modules.observation.engine import canonical_lab_name
 
     canon = canonical_lab_name(display_name or "")
-    for spec_key, spec in (_load().get("specimens") or {}).items():
+    for spec_key, spec in (_load_microbiology().get("specimens") or {}).items():
         if canon in (spec.get("culture_orders") or ()):
             return str(spec_key)
     return ""
@@ -240,7 +246,7 @@ def specimen_for_order(display_name: str) -> str:
 
 def workup_culture_order(specimen: str) -> str:
     """The order name the admission workup places for a ``specimen`` culture."""
-    spec = (_load().get("specimens") or {}).get(specimen) or {}
+    spec = (_load_microbiology().get("specimens") or {}).get(specimen) or {}
     return str((spec.get("culture_orders") or [""])[0])
 
 
@@ -265,7 +271,7 @@ def culture_draws(orders: list[Any], encounter_id: str) -> list[tuple[str, datet
 
 def workup_culture_specimens(disease_id: str, encounter_id: str, master_seed: int) -> list[str]:
     """The specimens the disease's admission workup cultures (``order_probability``)."""
-    disease = (_load().get("diseases") or {}).get(disease_id) or {}
+    disease = (_load_microbiology().get("diseases") or {}).get(disease_id) or {}
     rng = determinism.default_rng(
         derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS["microbiology"], f"{encounter_id}:workup")
     )
@@ -314,7 +320,7 @@ def culture_results(
     earlier one grew, and is no growth otherwise. A specimen the profile does
     not culture (or a disease with no profile) is no growth.
     """
-    data = _load()
+    data = _load_microbiology()
     disease = (data.get("diseases") or {}).get(disease_id) or {}
     specimens = data.get("specimens") or {}
     antibiotics = data.get("antibiotics") or {}

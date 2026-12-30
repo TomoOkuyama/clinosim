@@ -19,7 +19,11 @@ import yaml
 
 from clinosim.modules._shared import ORDER_SET_ADMISSION_CARE, ORDER_SET_ADMISSION_INITIAL
 from clinosim.modules.disease.protocol import load_disease_protocol
-from clinosim.modules.order.engine import admission_care_supportive_types, place_admission_orders, place_imaging_orders
+from clinosim.modules.order.engine import (
+    load_admission_care_supportive_types,
+    place_admission_orders,
+    place_imaging_orders,
+)
 from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
 from clinosim.types.allergy import Allergy
 from clinosim.types.encounter import Order, OrderType
@@ -104,7 +108,7 @@ def test_every_admission_care_type_is_a_supportive_type_some_disease_writes() ->
             continue
         for sup in ((data.get("order_protocols") or {}).get("admission_orders") or {}).get("supportive") or []:
             written.add(str(sup.get("type", "")))
-    unknown = admission_care_supportive_types() - written
+    unknown = load_admission_care_supportive_types() - written
     assert not unknown, f"admission care types no disease writes: {sorted(unknown)}"
 
 

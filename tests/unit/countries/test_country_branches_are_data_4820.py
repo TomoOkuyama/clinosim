@@ -23,7 +23,7 @@ from clinosim.country_profile import (
     CountryProfile,
     ProfileFamily,
     country_profile,
-    fhir_profile_families,
+    load_fhir_profile_families,
     load_profile_data,
 )
 from tests.unit import code_data_separation as scan
@@ -90,7 +90,7 @@ def _literal_calls(method: str) -> set[str]:
 
 
 def test_family_names_written_in_code_are_declared() -> None:
-    families = set(fhir_profile_families())
+    families = set(load_fhir_profile_families())
     used = _literal_calls("uses")
     assert used <= families, sorted(used - families)
 
@@ -101,7 +101,7 @@ def test_feature_names_written_in_code_are_declared() -> None:
 
 
 def test_families_name_a_manifest_source_and_an_existing_registry() -> None:
-    for name, family in fhir_profile_families().items():
+    for name, family in load_fhir_profile_families().items():
         assert source(family.source).handling == "fetched-package", name
         if family.registry:
             assert (_CLINOSIM / "codes" / "data" / f"{family.registry}.yaml").is_file(), name
@@ -110,7 +110,7 @@ def test_families_name_a_manifest_source_and_an_existing_registry() -> None:
 def test_each_country_uses_only_families_published_for_it() -> None:
     for code in cp.supported_countries():
         for name in country_profile(code).fhir_profiles:
-            countries = source(fhir_profile_families()[name].source).countries
+            countries = source(load_fhir_profile_families()[name].source).countries
             assert "*" in countries or code.lower() in countries, (code, name)
 
 
@@ -136,16 +136,16 @@ def _families_file(tmp_path: Path, body: str) -> Path:
 def families_file(monkeypatch: pytest.MonkeyPatch):
     def use(path: Path) -> None:
         monkeypatch.setattr(cp, "_FAMILIES", path)
-        fhir_profile_families.cache_clear()
+        load_fhir_profile_families.cache_clear()
 
     yield use
-    fhir_profile_families.cache_clear()
+    load_fhir_profile_families.cache_clear()
 
 
 def test_a_new_family_is_added_with_data_only(tmp_path: Path, families_file) -> None:
     body = "  us_core:\n    source: us-core\n    registry: fhir-profiles-us-core\n  xx_core:\n    source: us-core\n"
     families_file(_families_file(tmp_path, body))
-    assert set(fhir_profile_families()) == {"us_core", "xx_core"}
+    assert set(load_fhir_profile_families()) == {"us_core", "xx_core"}
     data = load_profile_data("US")
     data["fhir_profiles"] = ["xx_core"]
     profile = CountryProfile.model_validate(data)
@@ -164,7 +164,7 @@ def test_a_new_family_is_added_with_data_only(tmp_path: Path, families_file) -> 
 def test_a_wrong_family_declaration_fails_at_load(tmp_path: Path, families_file, body: str, message: str) -> None:
     families_file(_families_file(tmp_path, body))
     with pytest.raises(ValueError, match=message):
-        fhir_profile_families()
+        load_fhir_profile_families()
 
 
 def test_an_unused_family_raises_for_the_country() -> None:

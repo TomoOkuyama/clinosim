@@ -12,8 +12,8 @@ from clinosim.codes.hl7_encounter import DischargeDisposition
 from clinosim.modules.renal import aki_response as ar
 from clinosim.modules.renal.aki_response import (
     AkiCourse,
-    aki_response_rules,
     discharge_extension_days,
+    load_aki_response_rules,
 )
 from clinosim.simulator import run_forced
 from clinosim.simulator.discharge_gate import discharge_disposition_for
@@ -31,12 +31,12 @@ def _temp(hours: float, c: float) -> VitalSignRecord:
 
 
 def test_fever_cap_is_longer_than_the_kidney_cap() -> None:
-    rules = aki_response_rules()
+    rules = load_aki_response_rules()
     assert rules.fever_max_extension_days > rules.max_extension_days
 
 
 def test_extension_days_follow_the_unresolved_finding() -> None:
-    rules = aki_response_rules()
+    rules = load_aki_response_rules()
     febrile, afebrile = [_temp(0, 39.5)], [_temp(0, 36.8)]
     assert discharge_extension_days(AkiCourse(), febrile) == rules.fever_max_extension_days
     assert discharge_extension_days(AkiCourse(), afebrile) == 0
@@ -64,7 +64,7 @@ def test_a_still_febrile_stay_runs_past_the_old_cap_and_is_not_home(monkeypatch:
     enc = febrile.encounters[0]
     los = (enc.discharge_datetime - enc.admission_datetime).days
     assert enc.discharge_disposition != DischargeDisposition.HOME
-    assert los > aki_response_rules().max_extension_days + 3
+    assert los > load_aki_response_rules().max_extension_days + 3
 
 
 def test_an_afebrile_course_ends_at_the_sampled_stay(monkeypatch: pytest.MonkeyPatch) -> None:

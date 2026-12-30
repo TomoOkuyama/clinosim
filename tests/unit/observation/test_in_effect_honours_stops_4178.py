@@ -19,8 +19,8 @@ import pytest
 
 from clinosim.codes.drugs import get_drug, same_drug
 from clinosim.modules.observation.engine import (
+    load_medication_effect_washout_days,
     medication_effect_share,
-    medication_effect_washout_days,
     medication_name,
     medications_in_effect,
 )
@@ -80,17 +80,17 @@ def _stopped_warfarin() -> list[Order]:
 def test_warfarin_washout_is_the_label_value() -> None:
     # FDA warfarin label, 17 Patient Counseling Information: "the anticoagulant
     # effects of warfarin sodium may persist for about 2 to 5 days".
-    assert medication_effect_washout_days() == {"warfarin": 5}
+    assert load_medication_effect_washout_days() == {"warfarin": 5}
 
 
 def test_washout_drugs_are_catalog_ids() -> None:
-    for drug_id in medication_effect_washout_days():
+    for drug_id in load_medication_effect_washout_days():
         assert get_drug(drug_id) is not None, drug_id
 
 
 def test_stopped_warfarin_counts_until_the_washout_ends_and_not_after() -> None:
     orders = _stopped_warfarin()
-    washout = medication_effect_washout_days()["warfarin"]
+    washout = load_medication_effect_washout_days()["warfarin"]
     for day in range(STOP_DAY, STOP_DAY + washout):
         assert _on_warfarin(medications_in_effect([], orders, ADMIT, day)), day
     for day in (STOP_DAY + washout, STOP_DAY + washout + 3):
@@ -106,7 +106,7 @@ def test_never_stopped_warfarin_is_in_effect_as_before() -> None:
 def test_home_warfarin_whose_course_a_stop_ended_follows_the_same_rule() -> None:
     home = [HomeMedication(drug_name="Warfarin 3mg PO")]
     orders = _stopped_warfarin()
-    washout = medication_effect_washout_days()["warfarin"]
+    washout = load_medication_effect_washout_days()["warfarin"]
     assert _on_warfarin(medications_in_effect(home, orders, ADMIT, STOP_DAY + washout - 1))
     assert medications_in_effect(home, orders, ADMIT, STOP_DAY + washout) == []
     # Other home medications stay.
@@ -125,7 +125,7 @@ def test_a_drug_without_a_washout_keeps_todays_behavior() -> None:
 
 def test_remaining_effect_falls_linearly_over_the_washout() -> None:
     orders = _stopped_warfarin()
-    washout = medication_effect_washout_days()["warfarin"]
+    washout = load_medication_effect_washout_days()["warfarin"]
     assert medication_effect_share("warfarin", [], orders, ADMIT, STOP_DAY - 1) == 1.0
     assert medication_effect_share("warfarin", [], orders, ADMIT, STOP_DAY) == 1.0
     for k in range(1, washout):
@@ -135,7 +135,7 @@ def test_remaining_effect_falls_linearly_over_the_washout() -> None:
 
 def test_a_new_course_after_the_stop_is_in_effect_again() -> None:
     orders = [*_stopped_warfarin(), _order("o2", "Warfarin 3mg PO daily", STOP_DAY + 2)]
-    washout = medication_effect_washout_days()["warfarin"]
+    washout = load_medication_effect_washout_days()["warfarin"]
     assert medication_effect_share("warfarin", [], orders, ADMIT, STOP_DAY + 1) == pytest.approx(1 - 1 / washout)
     # Issue #4274: the new course rises over the onset from the level the
     # washout left, not to the full effect at once.
@@ -148,7 +148,7 @@ def test_physiology_flags_carry_the_fading_effect() -> None:
     orders = _stopped_warfarin()
     washout = medication_flags_from_context(patient, orders, ADMIT, STOP_DAY + 2)
     assert washout["on_warfarin"] is True
-    assert washout["warfarin_effect"] == pytest.approx(1 - 2 / medication_effect_washout_days()["warfarin"])
+    assert washout["warfarin_effect"] == pytest.approx(1 - 2 / load_medication_effect_washout_days()["warfarin"])
     running = medication_flags_from_context(patient, orders[:1], ADMIT, STOP_DAY + 2)
     assert running["on_warfarin"] is True and running["warfarin_effect"] == 1.0
     after = medication_flags_from_context(patient, orders, ADMIT, STOP_DAY + 10)
@@ -180,7 +180,7 @@ def test_fhir_reading_of_the_cif_orders_agrees() -> None:
         }
         for o in orders
     ]
-    washout = medication_effect_washout_days()["warfarin"]
+    washout = load_medication_effect_washout_days()["warfarin"]
     for day in range(0, STOP_DAY + washout + 2):
         sim = _on_warfarin(medications_in_effect([], orders, ADMIT, day))
         at = datetime(2026, 3, 1 + day, 8, 0).isoformat()

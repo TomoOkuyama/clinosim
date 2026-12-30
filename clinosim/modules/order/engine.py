@@ -738,7 +738,7 @@ class _AdmissionOrderSets(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def admission_care_supportive_types() -> frozenset[str]:
+def load_admission_care_supportive_types() -> frozenset[str]:
     """Supportive order types that are ward care written with the admission
     (``Order.order_set`` ``"admission_care"``), not initial ED orders."""
     data = load_validated_yaml(_ADMISSION_ORDER_SETS, _AdmissionOrderSets)
@@ -1292,9 +1292,9 @@ def place_admission_orders(
             link_step_down(course, oral, admission_time)
             orders.extend(oral)
 
-    from clinosim.modules.order.maintenance_iv_fluid import maintenance_iv_fluid_rules
+    from clinosim.modules.order.maintenance_iv_fluid import load_maintenance_iv_fluid_rules
 
-    maintenance_regimen = maintenance_iv_fluid_rules().maintenance_regimen
+    maintenance_regimen = load_maintenance_iv_fluid_rules().maintenance_regimen
 
     # Supportive orders — classify into medication vs. care plan/therapy via
     # the canonical treatment_classifier (single source of truth shared with
@@ -1344,7 +1344,7 @@ def place_admission_orders(
             clinical_intent_ja=t("encounter_intent.supportive", "ja", type=_category_name(sup["type"], "ja")),
             ordered_datetime=_supportive_time(
                 int(rng.normal(ADMISSION_SUPPORTIVE_PLACEMENT_MEAN_MIN, ADMISSION_SUPPORTIVE_PLACEMENT_STD_MIN)),
-                ward_order=sup_type in admission_care_supportive_types()
+                ward_order=sup_type in load_admission_care_supportive_types()
                 or (named_by_fluid and regimen == maintenance_regimen),
             ),
             ordered_by=ordered_by,
@@ -1353,7 +1353,7 @@ def place_admission_orders(
             # the initial (ED) orders.
             order_set=(
                 ORDER_SET_ADMISSION_CARE
-                if sup_type in admission_care_supportive_types()
+                if sup_type in load_admission_care_supportive_types()
                 else ORDER_SET_ADMISSION_INITIAL
             ),
             # Issue #4335: a titrated fluid states its dose instruction.

@@ -9,8 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.modules.document.narrative._narrative_interpretation_thresholds import progress_vitals_rules
-from clinosim.modules.document.narrative._progress_exam import period_states, progress_exam_rules
+from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_progress_vitals_rules
+from clinosim.modules.document.narrative._progress_exam import load_progress_exam_rules, period_states
 from clinosim.modules.document.narrative.renderers._composers import compose_today_vitals_line
 from clinosim.modules.observation.findings import child_low_bound, clinical_finding, finding_threshold
 from clinosim.modules.observation.pediatric_ranges import pediatric_vital_range
@@ -70,8 +70,8 @@ def test_newborn_vitals_line_has_no_low_bp_extreme_at_63(lang: str, word: str) -
 
 
 def test_child_low_edges_name_a_vital_the_pediatric_ranges_list() -> None:
-    limits = progress_exam_rules().limits
-    names = [lim.low for lim in limits.values() if lim.low] + list(progress_vitals_rules().extremes)
+    limits = load_progress_exam_rules().limits
+    names = [lim.low for lim in limits.values() if lim.low] + list(load_progress_vitals_rules().extremes)
     named = [clinical_finding(n).vital for n in names if clinical_finding(n).child_edge == "critical_low"]
     assert "systolic_bp" in named
     for vital in set(named):

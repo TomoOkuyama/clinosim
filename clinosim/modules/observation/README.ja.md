@@ -90,12 +90,12 @@ from clinosim.modules.observation.engine import (
     therapeutic_range,                   # (lab_name, country, *, medications, age, indication=None) -> (low, high, text) | None
     medication_name,                     # (med) -> drug name of a home medication / order
     medications_in_effect,               # (home_medications, medication_orders=None, admission_date=None, current_day=None) -> list
-    medication_effect_washout_days,      # () -> {drug_id: 中止後も検査値に作用する日数} (Issue #4178)
-    medication_effect_onset_days,        # () -> {drug_id: コース開始から検査値への作用が全量になるまでの日数} (Issue #4274)
-    medication_effect_reversal_drugs,    # () -> {drug_id: オーダーの翌日からその作用をなくす薬} (Issue #4306)
+    load_medication_effect_washout_days,      # () -> {drug_id: 中止後も検査値に作用する日数} (Issue #4178)
+    load_medication_effect_onset_days,        # () -> {drug_id: コース開始から検査値への作用が全量になるまでの日数} (Issue #4274)
+    load_medication_effect_reversal_drugs,    # () -> {drug_id: オーダーの翌日からその作用をなくす薬} (Issue #4306)
     medication_effect_share,             # (drug_id, home_medications, medication_orders, admission_date, current_day) -> その日の作用の割合 0.0-1.0 (Issue #4178、#4274)
     medications_being_given,             # (作用中の一覧) -> そのうちまだ投与している項目 (washout 中の薬を除く)。治療域を決める (Issue #4280)
-    anticoagulation_indications,         # () -> 照合順の [{id, diseases, chronic_conditions}] (Issue #4372)
+    load_anticoagulation_indications,         # () -> 照合順の [{id, diseases, chronic_conditions}] (Issue #4372)
     anticoagulation_indication,          # (diseases=(), chronic_conditions=()) -> 適応 id | None。入院のプロトコル、無ければ慢性疾患 (Issue #4372)
     record_anticoagulation_indication,   # (record) -> CIF レコードから同じ判断。最初の ground-truth 疾患と患者の慢性疾患 (Issue #4372)
     anticoagulation_indications_of,      # (chronic_conditions) -> 病名が持つ適応をすべて返す。入院プロトコルを持たない FHIR の読み手向け (`clinosim eval`、Issue #4768)

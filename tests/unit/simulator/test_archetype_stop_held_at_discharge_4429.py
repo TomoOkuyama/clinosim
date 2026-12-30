@@ -23,9 +23,9 @@ from clinosim.datafiles import load_data_yaml
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import DISCHARGE_BLEED_WITHHOLD_RULE
 from clinosim.modules.clinical_course.complication_actions import (
-    complication_action_rules,
     discharge_held_antithrombotics,
     held_antithrombotics,
+    load_complication_action_rules,
     stop_action_of_marker,
 )
 from clinosim.modules.clinical_course.complication_handlers import complication_discharge_effects
@@ -95,7 +95,7 @@ def _archetype_stop_actions() -> list[tuple[str, str, str, object]]:
 
 
 def test_every_archetype_stop_action_is_a_stop_action_with_a_stop_list() -> None:
-    actions = complication_action_rules().stop_actions
+    actions = load_complication_action_rules().stop_actions
     blocks = _archetype_stop_actions()
     assert ("cerebral_infarction", "sudden_deterioration", "day_2", "hold_antithrombotics") in blocks
     for disease, arch_name, day, action in blocks:

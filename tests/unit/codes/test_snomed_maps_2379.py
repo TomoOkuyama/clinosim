@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from clinosim.codes.snomed import snomed_display, snomed_for, snomed_map
+from clinosim.codes.snomed import load_snomed_map, snomed_display, snomed_for
 from clinosim.datafiles import load_data_yaml
 
 pytestmark = pytest.mark.unit
@@ -19,7 +19,7 @@ _KINDS = tuple(load_data_yaml(_ROOT / "codes" / "data" / "snomed-maps.yaml"))
 
 @pytest.mark.parametrize("kind", _KINDS)
 def test_every_mapped_code_is_registered_with_english(kind: str) -> None:
-    assert not sorted(code for code in snomed_map(kind).values() if not snomed_display(code, "en"))
+    assert not sorted(code for code in load_snomed_map(kind).values() if not snomed_display(code, "en"))
 
 
 @pytest.mark.parametrize(

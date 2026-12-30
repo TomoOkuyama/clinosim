@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 
-__all__ = ["chronic_bnp_level", "chronic_heart_failure_bnp_rules"]
+__all__ = ["chronic_bnp_level", "load_chronic_heart_failure_bnp_rules"]
 
 _HEART_FAILURE_CODE = "I50"
 
@@ -35,7 +35,7 @@ class _ChronicHeartFailureBnp(BaseModel):
 
 
 @cache
-def chronic_heart_failure_bnp_rules() -> _ChronicHeartFailureBnp:
+def load_chronic_heart_failure_bnp_rules() -> _ChronicHeartFailureBnp:
     path = Path(__file__).resolve().parent / "reference_data" / "chronic_heart_failure_bnp.yaml"
     return _ChronicHeartFailureBnp.model_validate(load_data_yaml(path) or {})
 
@@ -45,7 +45,7 @@ def chronic_bnp_level(conditions: Iterable[object] | None) -> float | None:
     level of the stage of the heart failure problem (the highest when several
     are listed), or ``None`` without a heart failure problem or when its stage
     has no level (the BNP then follows the state alone)."""
-    levels = chronic_heart_failure_bnp_rules().stage_bnp_pg_ml
+    levels = load_chronic_heart_failure_bnp_rules().stage_bnp_pg_ml
     found = [
         levels[stage]
         for c in conditions or ()

@@ -11,7 +11,7 @@ from __future__ import annotations
 import pytest
 
 from clinosim.modules.document.narrative import _progress_exam
-from clinosim.modules.document.narrative._progress_exam import course_line, progress_exam_rules
+from clinosim.modules.document.narrative._progress_exam import course_line, load_progress_exam_rules
 from clinosim.modules.document.narrative._progress_state import finding_states
 from clinosim.modules.observation.findings import clinical_finding
 from tests.unit.modules.document.narrative.test_progress_exam_course_3235_3247 import _ctx, _v
@@ -96,7 +96,7 @@ def test_the_other_vitals_share_the_rule(vital: str, series: list[float]) -> Non
 
 def test_the_exit_margins_are_yaml_data() -> None:
     # The margins are those of the findings the limits name (clinical_findings.yaml, Issue #4502).
-    limits = progress_exam_rules().limits
+    limits = load_progress_exam_rules().limits
     for vital, side in (
         ("heart_rate", "high"),
         ("heart_rate", "low"),

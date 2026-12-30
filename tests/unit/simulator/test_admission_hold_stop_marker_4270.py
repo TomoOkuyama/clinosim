@@ -19,7 +19,7 @@ import pytest
 
 from clinosim.codes.drugs import drug_key
 from clinosim.modules.disease.protocol import load_disease_protocol
-from clinosim.modules.observation.engine import medication_effect_washout_days, medications_in_effect
+from clinosim.modules.observation.engine import load_medication_effect_washout_days, medications_in_effect
 from clinosim.modules.order.stop_marker import (
     STOP_REASON_ADMISSION_HOLD,
     STOP_REASONS,
@@ -102,7 +102,7 @@ def test_a_home_medication_not_held_gets_no_marker(patient_factory) -> None:
 def test_the_held_home_warfarin_leaves_the_in_effect_list_after_its_washout(patient_factory) -> None:
     patient = patient_factory(current_meds=["Warfarin 3mg", "Amlodipine 5mg"], chronic_icds=["I48", "I10"])
     orders = _orders(patient, "subdural_hematoma")
-    washout = medication_effect_washout_days()["warfarin"]
+    washout = load_medication_effect_washout_days()["warfarin"]
 
     def in_effect(day: int) -> list[str]:
         return [

@@ -15,7 +15,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinosim import determinism
-from clinosim.codes.snomed import snomed_map
+from clinosim.codes.snomed import load_snomed_map
 from clinosim.countries import country_slot
 from clinosim.datafiles import load_data_yaml
 
@@ -124,19 +124,19 @@ class _Config(BaseModel):
 
     @model_validator(mode="after")
     def _known_vessels(self) -> _Config:
-        unknown = sorted(set(self.culprit_vessel_by_code.values()) - set(snomed_map("coronary_vessel")))
+        unknown = sorted(set(self.culprit_vessel_by_code.values()) - set(load_snomed_map("coronary_vessel")))
         if unknown:
             raise ValueError(f"revascularization.yaml: unknown coronary vessels {unknown}")
         return self
 
 
 @cache
-def _config() -> _Config:
+def _load_config() -> _Config:
     return _Config.model_validate(load_data_yaml(_FILE))
 
 
 def _country(country: str) -> _Country:
-    return _config().countries[country_slot(country, scheme="legacy_japan")]
+    return _load_config().countries[country_slot(country, scheme="legacy_japan")]
 
 
 @dataclass(frozen=True)
@@ -151,25 +151,25 @@ class RevascularizationPlan:
 
 def revascularization_types() -> frozenset[str]:
     """The procedure types that open or bypass a coronary artery."""
-    return frozenset({"coronary_pci", _config().cabg_operation.type})
+    return frozenset({"coronary_pci", _load_config().cabg_operation.type})
 
 
 def cabg_operation(country: str) -> dict[str, Any]:
     """The protocol ``procedure`` block of the bypass operation in ``country``, as ``simulate_surgery`` reads it."""
     slot = country_slot(country, scheme="legacy_japan")
     timing = _country(country).cabg_time_to_surgery.model_dump()
-    return {**_config().cabg_operation.model_dump(), "time_to_surgery": {slot: timing}}
+    return {**_load_config().cabg_operation.model_dump(), "time_to_surgery": {slot: timing}}
 
 
 def align_pci_vessel(procedures: list[Any], diagnosis_code: str) -> None:
     """Set the treated artery of the stent procedure to the one an anterior, inferior or lateral infarction code
     names (I21.0, I21.1, I21.2), so the record does not contradict its own diagnosis."""
-    vessel = _config().culprit_vessel_by_code.get(str(diagnosis_code)[:5])
+    vessel = _load_config().culprit_vessel_by_code.get(str(diagnosis_code)[:5])
     if not vessel:
         return
     for procedure in procedures:
         if procedure.procedure_type == "coronary_pci":
-            procedure.target_vessel = snomed_map("coronary_vessel")[vessel]
+            procedure.target_vessel = load_snomed_map("coronary_vessel")[vessel]
 
 
 def plan_revascularization(
@@ -187,7 +187,7 @@ def plan_revascularization(
     ``needs_angiography`` is set when the course of the stay orders a repeat angiogram, which follows a
     first one.
     """
-    cfg = _config()
+    cfg = _load_config()
     if disease_id not in cfg.diseases:
         return None
     rules = _country(country)

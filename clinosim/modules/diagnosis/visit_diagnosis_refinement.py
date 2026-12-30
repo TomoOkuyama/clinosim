@@ -28,10 +28,10 @@ class _RefinementTable(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def _prefixes() -> tuple[str, ...]:
+def _load_prefixes() -> tuple[str, ...]:
     return tuple(str(p) for p in load_validated_yaml(_PATH, _RefinementTable)["refines_problem"])
 
 
 def visit_code_refines_problem(code: str) -> bool:
     """True when the visit code states an ongoing disease more precisely; False for an episode."""
-    return bool(code) and code.startswith(_prefixes())
+    return bool(code) and code.startswith(_load_prefixes())

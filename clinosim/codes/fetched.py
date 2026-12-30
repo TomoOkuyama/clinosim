@@ -100,7 +100,7 @@ class FetchedContentMissingError(RuntimeError):
 
 
 @lru_cache(maxsize=1)
-def _messages() -> dict[str, dict[str, str]]:
+def _load_messages() -> dict[str, dict[str, str]]:
     return load_data_yaml(MESSAGES_PATH)["messages"]
 
 
@@ -111,7 +111,7 @@ def message_language(country: str | None) -> str:
 
 def message(key: str, lang: str = "en", **values: object) -> str:
     """The text of ``key`` in ``lang``; English when that language has no text for it."""
-    entry = _messages()[key]
+    entry = _load_messages()[key]
     return (entry.get(lang) or entry["en"]).format(**values)
 
 
@@ -335,7 +335,7 @@ def snomed_displays(*, cache: str | os.PathLike[str] | None = None) -> dict[str,
     if directory is None or not (directory / SNOMED_FILE).is_file():
         return {}
     path = directory / SNOMED_FILE
-    data = _load(str(path), path.stat().st_mtime_ns)
+    data = _load_fetched_file(str(path), path.stat().st_mtime_ns)
     return {str(c): {"en": str(v["en"])} for c, v in (data.get("concepts") or {}).items() if v.get("en")}
 
 
@@ -346,7 +346,7 @@ def snomed_edition(*, cache: str | os.PathLike[str] | None = None) -> str | None
     if directory is None or not (directory / SNOMED_FILE).is_file():
         return None
     path = directory / SNOMED_FILE
-    return str(_load(str(path), path.stat().st_mtime_ns).get("edition") or "") or None
+    return str(_load_fetched_file(str(path), path.stat().st_mtime_ns).get("edition") or "") or None
 
 
 # --------------------------------------------------------------------------- #
@@ -354,7 +354,7 @@ def snomed_edition(*, cache: str | os.PathLike[str] | None = None) -> str | None
 
 
 @lru_cache(maxsize=32)
-def _load(path: str, mtime_ns: int) -> Any:
+def _load_fetched_file(path: str, mtime_ns: int) -> Any:
     if path.endswith(".json"):
         return json.loads(Path(path).read_text(encoding="utf-8"))
     return load_data_yaml(Path(path))
@@ -369,7 +369,7 @@ def load_table(
     when the file is not part of the content. This is the only way an emitter reads such a source.
     """
     path = content_dir(source_id, package_id, cache=cache) / relpath
-    return _load(str(path), path.stat().st_mtime_ns)
+    return _load_fetched_file(str(path), path.stat().st_mtime_ns)
 
 
 def display(

@@ -30,9 +30,9 @@ from clinosim.codes.drugs import drug_key
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.drug_safety.admission_holds import (
     RenalMedicationRules,
+    load_renal_medication_rules,
     renal_hold_limit,
     renal_list_hold,
-    renal_medication_rules,
 )
 from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
@@ -273,4 +273,4 @@ def test_every_rule_names_a_listed_drug() -> None:
         RenalMedicationRules.model_validate(
             {**listed, "severe_renal_impairment": {"max_crcl": {}, "drugs": {"US": ["metformin"]}}}
         )
-    assert set(renal_medication_rules()) >= {"metformin", "alendronate", "perindopril"}
+    assert set(load_renal_medication_rules()) >= {"metformin", "alendronate", "perindopril"}

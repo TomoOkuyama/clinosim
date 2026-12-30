@@ -18,7 +18,7 @@ from pydantic import ValidationError
 
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalAntibioticDosing,
-    _rules,
+    _load_rules,
     has_oral_band,
     oral_band_decision,
 )
@@ -51,14 +51,14 @@ def test_us_has_no_renal_rule(drug: str) -> None:
 
 
 def test_a_discharge_rule_without_bands_needs_a_withhold() -> None:
-    data = _rules().model_dump()
+    data = _load_rules().model_dump()
     data["oral_bands"]["warfarin"]["JP"]["withhold_max_crcl"] = None
     with pytest.raises(ValidationError, match="withhold_max_crcl"):
         RenalAntibioticDosing.model_validate(data)
 
 
 def test_an_antibiotic_rule_still_needs_a_band() -> None:
-    data = _rules().model_dump()
+    data = _load_rules().model_dump()
     data["drugs"]["meropenem"]["US"]["bands"] = []
     with pytest.raises(ValidationError, match="band"):
         RenalAntibioticDosing.model_validate(data)

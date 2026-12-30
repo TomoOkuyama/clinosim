@@ -238,7 +238,7 @@ def load_pediatric_schedule(path: Path | None = None) -> dict[str, dict[str, Any
 
 
 @lru_cache(maxsize=1)
-def pediatric_schedule_labels() -> frozenset[str]:
+def load_pediatric_schedule_labels() -> frozenset[str]:
     """Every ``disease_id`` anywhere in ``pediatric_schedule.yaml`` (the visit
     labels a ``disease_id`` / ``ground_truth_diseases`` value may carry)."""
     found: set[str] = set()

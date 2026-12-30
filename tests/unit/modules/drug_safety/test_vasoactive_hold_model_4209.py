@@ -12,7 +12,7 @@ import pytest
 from pydantic import ValidationError
 
 from clinosim.datafiles import load_data_yaml, load_validated_yaml
-from clinosim.modules.drug_safety.vasoactive_hold import VasoactiveHoldRules, vasoactive_hold_rules
+from clinosim.modules.drug_safety.vasoactive_hold import VasoactiveHoldRules, load_vasoactive_hold_rules
 
 pytestmark = pytest.mark.unit
 
@@ -29,7 +29,7 @@ _YAML = (
 def test_the_yaml_lives_in_the_module_and_validates() -> None:
     assert _YAML.is_file()
     assert load_validated_yaml(_YAML, VasoactiveHoldRules) == load_data_yaml(_YAML)
-    assert vasoactive_hold_rules().reason
+    assert load_vasoactive_hold_rules().reason
 
 
 def test_the_yaml_is_gone_from_the_simulator() -> None:

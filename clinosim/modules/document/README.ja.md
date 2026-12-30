@@ -141,8 +141,8 @@ from clinosim.modules.document.engine import document_enricher
 - `clinosim.modules.imaging` — `imaging_exam_display`, `imaging_report_is_abnormal`, `load_body_sites`（関数内の遅延 import）。
 - `clinosim.modules.immunization` — `vaccine_administration`（関数内の遅延 import）。
 - `clinosim.modules.llm_service` — `LLMService`, `LLMTaskType`。
-- `clinosim.modules.longitudinal` — `ckd_g_category`, `creatinine_egfr`, `stage_from_labs_rules`（関数内の遅延 import）。
-- `clinosim.modules.metabolic` — `ldl_risk_threshold`, `ldl_target`, `on_maximal_statin`, `statin_monitoring_rules`。
+- `clinosim.modules.longitudinal` — `ckd_g_category`, `creatinine_egfr`, `load_stage_from_labs_rules`（関数内の遅延 import）。
+- `clinosim.modules.metabolic` — `ldl_risk_threshold`, `ldl_target`, `on_maximal_statin`, `load_statin_monitoring_rules`。
 - `clinosim.modules.newborn` — `load_newborn_config`（関数内の遅延 import）。
 - `clinosim.modules.nursing` — `shift_note_author`（関数内の遅延 import）。
 - `clinosim.modules.observation` — `HEMOLYZED_FLAGS`, `age_in_completed_months`, `compute_news2`, `news2_urgent_response_threshold`, `pediatric_vital_range`, `reported_lab_results`、`PRECISION`, `canonical_lab_name`, `format_lab_value`, `panic_side`, `reported_lab_value`（関数内の遅延 import）。

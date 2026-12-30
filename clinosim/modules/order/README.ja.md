@@ -460,7 +460,7 @@ FHIR 出力が示す量も同じ関数が丸める。100〜500 mg は 10 mg、
   Calvert の式、推算 GFR への FDA の 125 mL/min の上限)。外来化学療法の
   サイクルは、投与前に採ったクレアチニンからの Cockcroft-Gault クリアランスを渡す。
 - **入院時オーダーセット** ([`reference_data/admission_order_sets.yaml`](reference_data/admission_order_sets.yaml)、
-  `engine.admission_care_supportive_types` が読み、`_AdmissionOrderSets`
+  `engine.load_admission_care_supportive_types` が読み、`_AdmissionOrderSets`
   (`extra="forbid"`) で検証、Issue #3242): `place_admission_orders` が出す
   オーダーと入院日の `place_imaging_orders` のオーダーは `Order.order_set`
   `"admission_initial"` (初期検査と初期治療。救急外来経由の入院では救急外来で

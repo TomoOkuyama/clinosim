@@ -102,8 +102,8 @@ All of it lives in `clinosim/country_profile.py`.
   fails instead of reading as "off".
 - `implementation(kind, country)` — the callable registered under the
   name the profile selects (§4).
-- `fhir_profile_families() -> dict[str, ProfileFamily]` — the declared profile families (§3.4).
-- `clinosim.countries.optional_country_yaml(country, filename)` — an optional per-country locale file, `{}` when the country has no profile or no such file (the one gate of the opt-in modules; no `is_us(...) or is_jp(...)`).
+- `load_fhir_profile_families() -> dict[str, ProfileFamily]` — the declared profile families (§3.4).
+- `clinosim.countries.load_optional_country_yaml(country, filename)` — an optional per-country locale file, `{}` when the country has no profile or no such file (the one gate of the opt-in modules; no `is_us(...) or is_jp(...)`).
 - `supported_countries()` — the upper-case codes of the locale directories
   that hold a `country.yaml`, excluding `_root` and `_template`.
 - `load_profile_data(country)` — the merged, unvalidated mapping (root

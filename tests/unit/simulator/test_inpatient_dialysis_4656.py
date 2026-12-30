@@ -13,7 +13,7 @@ import pytest
 from clinosim.modules.order.post_dialysis_dose import post_dialysis_administrations, supplemental_dose_text
 from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
-from clinosim.modules.renal.renal_replacement import renal_replacement_rules
+from clinosim.modules.renal.renal_replacement import load_renal_replacement_rules
 from clinosim.simulator.dialysis_visits import session_days, weekday_pattern
 from clinosim.simulator.inpatient_dialysis import maintenance_session, post_dialysis_doses
 from clinosim.types.encounter import Order, OrderStatus, OrderType
@@ -72,7 +72,7 @@ def test_a_stay_has_a_session_on_each_schedule_day_it_covers() -> None:
 
 def test_the_session_is_the_catalogue_hemodialysis_by_the_stays_attending() -> None:
     (_, session) = _sessions(_dialysed(), _stay_start(), 1)[0]
-    assert session.procedure_type == renal_replacement_rules().procedure_type == "dialysis_acute"
+    assert session.procedure_type == load_renal_replacement_rules().procedure_type == "dialysis_acute"
     assert session.primary_surgeon_id == "DR-1"
     assert session.encounter_id == "ENC-4656"
     assert session.end_datetime == session.start_datetime + timedelta(minutes=session.duration_minutes)

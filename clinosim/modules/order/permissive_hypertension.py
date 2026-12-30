@@ -72,7 +72,7 @@ class PermissiveHypertensionRules(BaseModel):
 
 
 @functools.cache
-def permissive_hypertension_rules() -> PermissiveHypertensionRules:
+def load_permissive_hypertension_rules() -> PermissiveHypertensionRules:
     """The validated permissive-hypertension hold rules."""
     return PermissiveHypertensionRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "permissive_hypertension_hold.yaml")
@@ -94,7 +94,7 @@ def permissive_windows(orders: Iterable[Order]) -> tuple[PermissiveWindow, ...]:
     """A window for every placed order that carries a ``permissive_hypertension``
     block, from its order time for ``window_hours``."""
     orders = list(orders)
-    thrombolytic = set(permissive_hypertension_rules().thrombolytic_classes)
+    thrombolytic = set(load_permissive_hypertension_rules().thrombolytic_classes)
     count(
         "stop_marker.permissive_windows.marker_skipped",
         when=any(is_stop_marker(o) for o in orders),
@@ -133,7 +133,7 @@ def permissive_hold_reason(
     ``held_classes``, ``at`` is in a permissive window and the latest systolic
     pressure is below the window's limit (the thrombolysed limit once a
     thrombolytic was ordered), else None. No pressure, no hold."""
-    rules = permissive_hypertension_rules()
+    rules = load_permissive_hypertension_rules()
     if systolic_bp is None or not set(rules.held_classes) & set(drug_classes(drug)):
         return None
     for w in windows:

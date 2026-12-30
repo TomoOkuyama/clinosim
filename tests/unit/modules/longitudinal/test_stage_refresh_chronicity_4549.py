@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.modules.longitudinal.stage_refresh import refresh_stages_from_labs, stage_from_labs_rules
+from clinosim.modules.longitudinal.stage_refresh import load_stage_from_labs_rules, refresh_stages_from_labs
 from clinosim.types.patient import ChronicCondition
 
 _EGFR_UNIT = "mL/min/1.73m2"
@@ -51,7 +51,7 @@ def _stage(record):
 
 
 def test_window_is_the_kdigo_three_months():
-    assert stage_from_labs_rules().ckd.chronicity_days == 90
+    assert load_stage_from_labs_rules().ckd.chronicity_days == 90
 
 
 def test_g3a_patient_with_one_aki_egfr_of_12_stays_g3a(ckd_patient):

@@ -18,12 +18,12 @@ _DATA_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "emitted_t
 
 
 @lru_cache(maxsize=1)
-def _table() -> dict[str, Any]:
+def _load_table() -> dict[str, Any]:
     return load_data_yaml(_DATA_FILE)
 
 
 def _rules(section: str, country: str) -> list[dict[str, str]]:
-    return list((_table().get(section) or {}).get(lang_for(country)) or [])
+    return list((_load_table().get(section) or {}).get(lang_for(country)) or [])
 
 
 def dose_text_notation(text: str, country: str) -> str:

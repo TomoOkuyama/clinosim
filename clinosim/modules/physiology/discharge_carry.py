@@ -86,7 +86,7 @@ class _DischargeCarry(BaseModel):
 
 
 @cache
-def _carry_rules() -> dict[str, _AxisCarry]:
+def _load_carry_rules() -> dict[str, _AxisCarry]:
     path = Path(__file__).resolve().parent / "reference_data" / "discharge_carry.yaml"
     return _DischargeCarry.model_validate(load_data_yaml(path) or {}).axes
 
@@ -138,7 +138,7 @@ def carried_offsets(discharges: list[DischargeState], on: date) -> dict[str, flo
         return {}
     last = max(past, key=lambda d: d.discharge_on)
     days = (on - last.discharge_on).days
-    rules = _carry_rules()
+    rules = _load_carry_rules()
     out: dict[str, float] = {}
     for axis, offset in last.acute_offsets.items():
         rule = rules.get(axis)

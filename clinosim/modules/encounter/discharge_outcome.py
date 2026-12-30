@@ -63,7 +63,7 @@ class DischargeOutcomesFile(BaseModel):
 
 
 @cache
-def _rules() -> tuple[dict[str, Any], ...]:
+def _load_rules() -> tuple[dict[str, Any], ...]:
     return tuple(load_validated_yaml(_PATH, DischargeOutcomesFile)["rules"])
 
 
@@ -75,7 +75,7 @@ def discharge_outcome(encounter: Any, *, deceased: bool = False) -> str:
     dest = str(get_attr_or_key(encounter, "discharge_disposition", "") or "")
     arch = str(get_attr_or_key(encounter, "clinical_course_archetype", "") or "")
     by_record = bool(get_attr_or_key(encounter, "discharge_facility_by_record", False))
-    for rule in _rules():
+    for rule in _load_rules():
         if rule.get("deceased") is not None and bool(rule["deceased"]) != bool(deceased):
             continue
         prefixes = rule.get("admission_diagnosis_prefix") or []

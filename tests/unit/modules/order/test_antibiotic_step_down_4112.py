@@ -15,10 +15,10 @@ import pytest
 
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.order.antibiotic_step_down import (
-    antibiotic_step_down_rules,
     criteria_met,
     end_companion_course,
     end_iv_course,
+    load_antibiotic_step_down_rules,
     step_down_courses,
     step_down_orders,
 )
@@ -51,7 +51,7 @@ def _stable(at: datetime = _DAY1 - timedelta(hours=6)) -> list[VitalSignRecord]:
 
 
 def test_table_10_values_of_the_cap_guideline() -> None:
-    c = antibiotic_step_down_rules().criteria["cap_clinical_stability"]
+    c = load_antibiotic_step_down_rules().criteria["cap_clinical_stability"]
     assert (c.temperature_max_celsius, c.max_heart_rate, c.max_respiratory_rate) == (37.8, 100, 24)
     assert (c.min_systolic_bp, c.min_spo2, c.room_air) == (90, 90.0, True)
 

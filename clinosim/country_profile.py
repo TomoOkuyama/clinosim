@@ -47,7 +47,7 @@ __all__ = [
     "SupportedCountry",
     "country_profile",
     "deep_merge",
-    "fhir_profile_families",
+    "load_fhir_profile_families",
     "implementation",
     "load_profile_data",
     "register_implementation",
@@ -95,7 +95,7 @@ class ProfileFamily(BaseModel):
 
 
 @cache
-def fhir_profile_families() -> dict[str, ProfileFamily]:
+def load_fhir_profile_families() -> dict[str, ProfileFamily]:
     """The declared FHIR profile families, name -> :class:`ProfileFamily`.
 
     Each family's ``source`` must be an entry of the terminology manifest and
@@ -178,7 +178,7 @@ class CountryProfile(BaseModel):
     @field_validator("fhir_profiles")
     @classmethod
     def _known_profiles(cls, value: tuple[str, ...]) -> tuple[str, ...]:
-        known = fhir_profile_families()
+        known = load_fhir_profile_families()
         unknown = sorted(set(value) - set(known))
         if unknown:
             raise ValueError(f"unknown FHIR profiles {unknown}; known: {sorted(known)}")
@@ -201,10 +201,10 @@ class CountryProfile(BaseModel):
         from clinosim.codes.sources import source
 
         for name in self.fhir_profiles:
-            countries = source(fhir_profile_families()[name].source).countries
+            countries = source(load_fhir_profile_families()[name].source).countries
             if "*" not in countries and self.code.lower() not in countries:
                 raise ValueError(
-                    f"FHIR profile {name} (source {fhir_profile_families()[name].source}) is published for "
+                    f"FHIR profile {name} (source {load_fhir_profile_families()[name].source}) is published for "
                     f"{countries}, not for {self.code.lower()}"
                 )
 
@@ -215,7 +215,7 @@ class CountryProfile(BaseModel):
 
     def uses(self, profile_name: str) -> bool:
         """Whether output applies the FHIR profile ``profile_name``."""
-        known = fhir_profile_families()
+        known = load_fhir_profile_families()
         if profile_name not in known:
             raise KeyError(f"unknown FHIR profile {profile_name!r}; known: {sorted(known)}")
         return profile_name in self.fhir_profiles
@@ -225,7 +225,7 @@ class CountryProfile(BaseModel):
         ``KeyError`` for an unknown family or one the country does not use."""
         if not self.uses(profile_name):
             raise KeyError(f"country {self.code} does not use FHIR profile {profile_name!r}")
-        return fhir_profile_families()[profile_name]
+        return load_fhir_profile_families()[profile_name]
 
     def feature(self, name: str) -> bool:
         """Whether the country feature ``name`` is on."""

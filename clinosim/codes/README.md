@@ -44,7 +44,7 @@ from clinosim.codes import (
     get_system_uri,                # (system) -> str
     system_key_for_uri,            # (uri) -> str | None  (inverse of get_system_uri)
     system_key_for,                # (kind, country) -> str  (e.g. ("diagnosis","JP")→"icd-10-mhlw")
-    slug_to_code,                  # (system_key) -> dict[str, str]  (yaml `slug_to_code:` block)
+    load_slug_to_code,                # (system_key) -> dict[str, str]  (yaml `slug_to_code:` block)
     slug_sex_to_code,              # (system_key) -> dict[str, dict[str, str]]  (yaml `slug_sex_to_code:` block: slug -> sex -> code)
     withholds_coding_display,      # (system_key_or_uri) -> bool  (True when a Coding of the system carries no `display`, e.g. CPT)
     data_table,                    # (name) -> dict  (copy of codes/data/<name>.yaml)
@@ -143,7 +143,7 @@ clinosim/codes/
   loader.py                       CodeSystem dataclass, lookup / display /
                                   code_exists / code_system / system_keys /
                                   get_system_uri / system_key_for(_uri) /
-                                  slug_to_code / data_table,
+                                  load_slug_to_code / data_table,
                                   _BUILTIN_URIS, _SYSTEM_DATA_ALIASES
   valuesets.py                    shared value sets (code groups) for
                                   decision logic; has_icd_prefix

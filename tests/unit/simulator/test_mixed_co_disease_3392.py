@@ -19,8 +19,8 @@ from clinosim.simulator.mixed_condition import (
     co_disease_course,
     co_disease_recognised_late,
     co_disease_recognition_day,
+    load_mixed_condition_rules,
     merge_co_disease_orders,
-    mixed_condition_rules,
 )
 from clinosim.types.config import ForcedScenario, SimulatorConfig
 from clinosim.types.encounter import Order, OrderType
@@ -43,14 +43,14 @@ def _place(disease_id: str, infix: str = "", country: str = "us") -> list[Order]
 
 
 def test_rules_are_consistent() -> None:
-    rules = mixed_condition_rules()
+    rules = load_mixed_condition_rules()
     assert 0.0 < rules.delayed_recognition_probability < 1.0
     assert 1 <= rules.min_recognition_day <= rules.max_recognition_day
     assert "inflammation_level" in rules.recovered_axes
 
 
 def test_recognition_day_follows_the_encounter_id_only() -> None:
-    rules = mixed_condition_rules()
+    rules = load_mixed_condition_rules()
     ids = [f"ENC-{i}" for i in range(2000)]
     days = [co_disease_recognition_day(i) for i in ids]
     assert days == [co_disease_recognition_day(i) for i in ids]
@@ -89,7 +89,7 @@ def test_merge_leaves_out_what_the_stay_already_has() -> None:
 def test_co_disease_course_returns_the_onset_axes_over_the_recovery_days() -> None:
     protocol = load_disease_protocol("bacterial_pneumonia")
     course = co_disease_course(protocol, 2, [])
-    rules = mixed_condition_rules()
+    rules = load_mixed_condition_rules()
     onset = protocol.initial_state_impact["moderate"]["inflammation_level"]
     assert course.changes_on(1) == {}
     total = sum(course.changes_on(d).get("inflammation_level", 0.0) for d in range(0, 30))

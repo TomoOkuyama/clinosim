@@ -61,7 +61,7 @@ class VasoactiveHoldRules(BaseModel):
 
 
 @functools.cache
-def vasoactive_hold_rules() -> VasoactiveHoldRules:
+def load_vasoactive_hold_rules() -> VasoactiveHoldRules:
     """The validated vasopressor / inotrope hold rules."""
     return VasoactiveHoldRules.model_validate(load_data_yaml(_RULES_YAML))
 
@@ -77,7 +77,7 @@ def is_vasoactive_infusion(order: Order) -> bool:
     if is_stop_marker(order):
         count("stop_marker.is_vasoactive_infusion.marker")
         return False
-    if not set(vasoactive_hold_rules().trigger_classes) & set(drug_classes(order.drug_id or order.display_name)):
+    if not set(load_vasoactive_hold_rules().trigger_classes) & set(drug_classes(order.drug_id or order.display_name)):
         return False
     return is_continuous_infusion(order.frequency or "", order.display_name or "")
 
@@ -102,7 +102,7 @@ def vasoactive_hold_reason(
     """The hold reason of a dose of ``drug`` scheduled at ``at`` when it is in
     ``held_classes`` and a vasopressor / inotrope infusion runs then, else
     None (Issue #3233)."""
-    rules = vasoactive_hold_rules()
+    rules = load_vasoactive_hold_rules()
     if not set(rules.held_classes) & set(drug_classes(drug)):
         return None
     if any(start <= at and (end is None or at < end) for start, end in infusions):

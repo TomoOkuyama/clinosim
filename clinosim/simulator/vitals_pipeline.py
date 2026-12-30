@@ -52,7 +52,7 @@ from datetime import date, datetime, timedelta
 import numpy as np
 
 from clinosim.fired_counters import count
-from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse, load_oxygen_course_rules, round_oxygen_flow
 from clinosim.modules.critical_care.oxygen_therapy import o2_for, o2_target, spo2_on_oxygen
 from clinosim.modules.disease.traits import traits_of
 from clinosim.modules.observation.avpu import avpu_from_state
@@ -69,9 +69,9 @@ from clinosim.modules.observation.fluid_balance import (
 )
 from clinosim.modules.observation.fluid_balance_model import (
     FluidContext,
-    fluid_params,
     insensible_loss_ml,
     iv_regimen,
+    load_fluid_params,
     oral_cap_ml,
     urine_mean_ml,
     weight_scale,
@@ -83,7 +83,7 @@ from clinosim.modules.observation.vitals_thresholds import (
     FEBRILE_RECHECK_WINDOW_MIN,
     HIGH_FEVER_RECHECK_C,
 )
-from clinosim.modules.order.maintenance_iv_fluid import maintenance_iv_fluid_rules
+from clinosim.modules.order.maintenance_iv_fluid import load_maintenance_iv_fluid_rules
 from clinosim.modules.physiology._lab_derivation_thresholds import LAB_REFERENCE_SAO2_PCT
 from clinosim.modules.physiology._vital_signs_thresholds import (
     PAIN_SCORE_SCALE,
@@ -314,7 +314,7 @@ def _generate_daily_io(
     ctx = FluidContext(disease_id=disease_id, weight_kg=patient.weight_kg, on_loop_diuretic=on_loop_diuretic)
     scale = weight_scale(ctx.weight_kg)
     regimen = iv_regimen(state, ctx, day, IO_EARLY_DAY_THRESHOLD)
-    intake_p = fluid_params().intake
+    intake_p = load_fluid_params().intake
     if maintenance_iv_stopped and regimen != "restricted":
         iv = 0
     elif regimen == "restricted":
@@ -338,7 +338,7 @@ def _generate_daily_io(
     else:
         oral_mean, oral_sd = IO_ORAL_RECOVERING_MEAN_ML, IO_ORAL_RECOVERING_STD_ML  # recovering
     if maintenance_iv_stopped:
-        stopped_rules = maintenance_iv_fluid_rules()
+        stopped_rules = load_maintenance_iv_fluid_rules()
         oral_mean = max(oral_mean, stopped_rules.oral_intake_mean_ml_after_stop)
         oral_sd = max(oral_sd, stopped_rules.oral_intake_sd_ml_after_stop)
     oral_cap = oral_cap_ml(state, ctx)
@@ -429,7 +429,7 @@ def put_on_ventilator(vitals: list[VitalSignRecord], since: datetime, state, dis
     as high as charted (raised as by the ventilation's equivalent oxygen
     flow). Draws nothing."""
 
-    vent = oxygen_course_rules().ventilation
+    vent = load_oxygen_course_rules().ventilation
     for i, v in enumerate(vitals):
         if v.timestamp < since or v.spo2 is None:
             continue
@@ -449,7 +449,7 @@ def put_on_niv(vitals: list[VitalSignRecord], since: datetime, state, disease_id
     non-invasive ventilation: the NIV device, no flow, and an SpO2 at least as
     high as charted (raised as by the NIV's equivalent oxygen flow). Draws
     nothing."""
-    niv = oxygen_course_rules().niv
+    niv = load_oxygen_course_rules().niv
     for i, v in enumerate(vitals):
         if v.timestamp < since or v.spo2 is None:
             continue
@@ -496,7 +496,7 @@ def oxygen_saturation_for_lab(course: OxygenCourse, when: datetime, state, disea
     exactly as the charted SpO2 is. ``None`` off oxygen (the room-air value
     applies). Draws nothing."""
     if course.ventilated_at(when):
-        flow = oxygen_course_rules().ventilation.equivalent_flow_lpm
+        flow = load_oxygen_course_rules().ventilation.equivalent_flow_lpm
     elif course.on and course.flow:
         flow = course.flow
     else:

@@ -12,7 +12,7 @@ from clinosim.modules.clinical_course.modifier_conditions import (
     ARCHETYPE_MODIFIER_PREDICATES,
     ARCHETYPE_STAY_KINDS,
     ArchetypeFacts,
-    _prevalence,
+    _load_prevalence,
     archetype_modifier_prevalence,
 )
 from clinosim.modules.disease.reference_ids import disease_yaml_path, known_disease_ids
@@ -50,7 +50,7 @@ def test_centring_keeps_the_mean_archetype_mix() -> None:
 
 
 def test_prevalence_table_names_stay_conditions_of_the_disease() -> None:
-    for disease in _prevalence().prevalence:
+    for disease in _load_prevalence().prevalence:
         assert disease in known_disease_ids()
         used = {m["condition"] for m in load_data_yaml(disease_yaml_path(disease)).get("archetype_modifiers") or []}
         decided = {c for c in used if ARCHETYPE_MODIFIER_PREDICATES.resolve(c).kind in ARCHETYPE_STAY_KINDS}  # type: ignore[union-attr]

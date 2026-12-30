@@ -62,7 +62,7 @@ from clinosim.types.document import DocumentTypeSpec, NarrativeContext
 
 
 @cache
-def _narrative_extras_whitelists() -> dict[str, frozenset[str]]:
+def _load_narrative_extras_whitelists() -> dict[str, frozenset[str]]:
 
     path = Path(__file__).resolve().parents[1] / "reference_data" / "narrative_extras_whitelists.yaml"
     raw = load_validated_yaml(path, NarrativeExtrasWhitelists) or {}
@@ -74,11 +74,11 @@ def _narrative_extras_whitelists() -> dict[str, frozenset[str]]:
 
 
 def _biometrics_doc_types() -> frozenset[str]:
-    return _narrative_extras_whitelists()["biometrics"]
+    return _load_narrative_extras_whitelists()["biometrics"]
 
 
 def _health_literacy_doc_types() -> frozenset[str]:
-    return _narrative_extras_whitelists()["health_literacy"]
+    return _load_narrative_extras_whitelists()["health_literacy"]
 
 
 def _writing_day_of(spec: DocumentTypeSpec, ctx: NarrativeContext) -> int | None:

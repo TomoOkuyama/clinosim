@@ -31,7 +31,7 @@ __all__ = [
     "is_us",
     "lang_for",
     "lang_name",
-    "optional_country_yaml",
+    "load_optional_country_yaml",
     "output_language_instruction",
 ]
 
@@ -78,7 +78,7 @@ _COUNTRY_LANGUAGE_YAML = Path(__file__).parent.parent / "locale" / "shared" / "c
 
 
 @lru_cache(maxsize=1)
-def _country_language_yaml() -> dict:
+def _load_country_language() -> dict:
     try:
         raw = load_data_yaml(_COUNTRY_LANGUAGE_YAML) or {}
     except FileNotFoundError:
@@ -89,7 +89,7 @@ def _country_language_yaml() -> dict:
 @lru_cache(maxsize=1)
 def _country_language_map() -> dict[str, str]:
     """Lower-case country code -> ISO-639-1 language, from ``country_language.yaml``."""
-    raw = _country_language_yaml()
+    raw = _load_country_language()
     mapping = raw.get("country_language") or {} if isinstance(raw, dict) else {}
     return {str(k).strip().lower(): str(v).strip().lower() for k, v in mapping.items()}
 
@@ -147,7 +147,7 @@ def country_slot(country: str, *, scheme: Literal["code", "legacy_japan"] = "cod
     return _LEGACY_SLOTS.get(slot, slot) if scheme == "legacy_japan" else slot
 
 
-def optional_country_yaml(country: str, filename: str) -> dict:
+def load_optional_country_yaml(country: str, filename: str) -> dict:
     """Content of the optional locale file ``locale/<cc>/<filename>`` (``{}``
     when it is absent), without its ``metadata`` header.
 
@@ -170,7 +170,7 @@ def lang_name(lang: str, *, in_lang: str | None = None) -> str:
     From ``language_names`` in ``country_language.yaml`` (Issue #2278); an
     unregistered language is named as English.
     """
-    names = _country_language_yaml().get("language_names") or {}
+    names = _load_country_language().get("language_names") or {}
     target = str(lang or "").strip().lower()
     entry = names.get(target) or names.get("en") or {}
     written_in = str(in_lang or (target if target in names else "en")).strip().lower()
@@ -180,7 +180,7 @@ def lang_name(lang: str, *, in_lang: str | None = None) -> str:
 def output_language_instruction(lang: str) -> str:
     """Instruction telling an LLM to write in ``lang``, written in ``lang``;
     English for an unregistered language (Issue #2278)."""
-    table = _country_language_yaml().get("output_language_instruction") or {}
+    table = _load_country_language().get("output_language_instruction") or {}
     return str(table.get(str(lang or "").strip().lower()) or table.get("en") or "Write in English.")
 
 
@@ -190,6 +190,6 @@ def has_authored_narrative(lang: str | None) -> bool:
     — ``authored_narrative_languages`` in ``country_language.yaml``. The
     narrative renderers gate those pipelines on this instead of comparing the
     language with a literal (Issue #2483)."""
-    raw = _country_language_yaml()
+    raw = _load_country_language()
     languages = raw.get("authored_narrative_languages") or [] if isinstance(raw, dict) else []
     return normalize_lang(lang) in {str(x).strip().lower() for x in languages}

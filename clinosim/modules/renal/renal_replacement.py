@@ -58,7 +58,7 @@ class RenalReplacementRules(BaseModel):
 
 
 @functools.cache
-def renal_replacement_rules() -> RenalReplacementRules:
+def load_renal_replacement_rules() -> RenalReplacementRules:
     """The validated renal replacement rules."""
     return RenalReplacementRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "renal_replacement.yaml")
@@ -69,12 +69,12 @@ def indication_present(results: Iterable[OrderResult]) -> bool:
     """True when the results (a day's) show a potassium at or above the
     hyperkalemia treatment threshold or a total CO2 at or below the unresolved
     limit of the AKI gate."""
-    from clinosim.modules.drug_safety.hyperkalemia import hyperkalemia_rules
-    from clinosim.modules.renal.aki_response import aki_response_rules
+    from clinosim.modules.drug_safety.hyperkalemia import load_hyperkalemia_rules
+    from clinosim.modules.renal.aki_response import load_aki_response_rules
 
-    rules = renal_replacement_rules()
-    potassium_limit = hyperkalemia_rules().treat_threshold_mmol_l
-    co2_limit = aki_response_rules().unresolved_total_co2_mmol_l
+    rules = load_renal_replacement_rules()
+    potassium_limit = load_hyperkalemia_rules().treat_threshold_mmol_l
+    co2_limit = load_aki_response_rules().unresolved_total_co2_mmol_l
     for r in results:
         if not isinstance(r.value, (int, float)):
             continue
@@ -95,7 +95,7 @@ def renal_replacement_due(
     """True when a session is due on ``day``: the day's results show the
     indication, the kidney function has not recovered, and the indication was
     first seen at least ``medical_response_days`` days ago."""
-    rules = renal_replacement_rules()
+    rules = load_renal_replacement_rules()
     if first_indication_day is None or day - first_indication_day < rules.medical_response_days:
         return False
     if state.renal_function >= rules.renal_function_below:
@@ -108,14 +108,14 @@ def renal_replacement_due(
 def start_session(state: PhysiologicalState) -> None:
     """A session clears ``clearance_per_session`` of the kidney failure (never
     less than the effect still left from the last one)."""
-    state.dialysis_clearance = max(state.dialysis_clearance, renal_replacement_rules().clearance_per_session)
+    state.dialysis_clearance = max(state.dialysis_clearance, load_renal_replacement_rules().clearance_per_session)
 
 
 def decay_dialysis_clearance(state: PhysiologicalState) -> None:
     """The effect of the last session wears off by ``daily_decay`` per day."""
     if state.dialysis_clearance > 0.0:
         count("renal_replacement.clearance_decayed")
-        rules = renal_replacement_rules()
+        rules = load_renal_replacement_rules()
         state.dialysis_clearance *= rules.daily_decay
         if state.dialysis_clearance < rules.negligible_clearance:
             state.dialysis_clearance = 0.0
@@ -166,7 +166,7 @@ def renal_replacement_step(
         first_indication_day = day
     if not renal_replacement_due(day_results, state, day=day, first_indication_day=first_indication_day):
         return RenalReplacementStep(first_indication_day, last_session_day)
-    rules = renal_replacement_rules()
+    rules = load_renal_replacement_rules()
     count("response.renal_replacement.session")
     start_session(state)
     procedure = build_dialysis_session_procedure(

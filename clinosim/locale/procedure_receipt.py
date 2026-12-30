@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinosim.datafiles import load_validated_yaml
 from clinosim.locale._io import _country_dir
 
-__all__ = ["jp_receipt_code", "receipt_code_rows"]
+__all__ = ["jp_receipt_code", "load_receipt_code_rows"]
 
 _TYPES_KEY = "type:"  # prefix of a ``types`` entry in the dict ``receipt_code_rows`` returns
 
@@ -49,7 +49,7 @@ class _FileModel(BaseModel):
 
 
 @lru_cache(maxsize=8)
-def receipt_code_rows(country: str) -> dict[str, tuple[_RowModel, ...]]:
+def load_receipt_code_rows(country: str) -> dict[str, tuple[_RowModel, ...]]:
     """The rows of ``country``'s receipt-code table by section number, and by ``type:<procedure type>`` for the rows
     of a procedure recorded without a section number (empty when the country has no table)."""
     path = _country_dir(country) / _FILE
@@ -79,7 +79,7 @@ def jp_receipt_code(country: str, section: str, procedure_type: str = "", minute
     ``minutes``) in ``country``'s table, or ``""`` when the table has no row that fits. A procedure recorded without a
     section number (or whose section has no fitting row) is looked up by its procedure type."""
     wanted = str(procedure_type or "").casefold()
-    rows = receipt_code_rows(country)
+    rows = load_receipt_code_rows(country)
     return _fit(rows.get(str(section or ""), ()), wanted, minutes) or _fit(
         rows.get(_TYPES_KEY + wanted, ()) if wanted else (), wanted, minutes
     )

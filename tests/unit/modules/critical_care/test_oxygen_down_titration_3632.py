@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse, load_oxygen_course_rules
 from clinosim.modules.critical_care.oxygen_therapy import o2_target
 
 pytestmark = pytest.mark.unit
@@ -25,13 +25,13 @@ def _run(course: OxygenCourse, spo2: float, hours: float, draw=OFF):
 
 
 def test_rules_come_from_yaml() -> None:
-    r = oxygen_course_rules()
+    r = load_oxygen_course_rules()
     assert r.down_margin_spo2 > 0 and r.down_hours > 0 and r.down_min_readings >= 1 and r.min_flow_lpm > 0
 
 
 def test_flow_comes_down_step_by_step_and_device_follows() -> None:
     c = OxygenCourse()
-    r = oxygen_course_rules()
+    r = load_oxygen_course_rules()
     _run(c, 80.0, 0, (True, 10.0, "non-rebreather"))
     seen: list[tuple[float | None, str]] = []
     # Room-air SpO2 has recovered to 94 (below the wean threshold would stop it
@@ -57,7 +57,7 @@ def test_flow_comes_down_step_by_step_and_device_follows() -> None:
 
 def test_no_lowering_before_the_span_has_elapsed() -> None:
     c = OxygenCourse()
-    r = oxygen_course_rules()
+    r = load_oxygen_course_rules()
     _run(c, 80.0, 0, (True, 6.0, "simple_mask"))
     _run(c, 92.5, 1)
     on, flow, _d, _s = _run(c, 92.5, 1 + r.down_hours / 2)
@@ -74,7 +74,7 @@ def test_no_lowering_while_spo2_on_oxygen_is_within_the_band() -> None:
 
 def test_never_below_the_minimum_flow() -> None:
     c = OxygenCourse()
-    r = oxygen_course_rules()
+    r = load_oxygen_course_rules()
     _run(c, 80.0, 0, (True, 1.0, "nasal_cannula"))
     for k in range(1, 40):
         assert _run(c, 92.5, k * 4.0)[1] >= r.min_flow_lpm

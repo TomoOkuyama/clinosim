@@ -180,7 +180,7 @@ _WORDING_YAML = Path(__file__).resolve().parent / "shared" / "snomed_text_wordin
 
 
 @lru_cache(maxsize=1)
-def _wording() -> dict[str, dict[str, str]]:
+def _load_wording() -> dict[str, dict[str, str]]:
     return _WordingFile.model_validate(load_validated_yaml(_WORDING_YAML, _WordingFile)).concepts
 
 
@@ -191,7 +191,7 @@ def snomed_wording(code: str, lang: str) -> str:
     """
     from clinosim.countries import normalize_lang
 
-    return _wording().get(str(code), {}).get(normalize_lang(lang), "")
+    return _load_wording().get(str(code), {}).get(normalize_lang(lang), "")
 
 
 def snomed_concept_label(code: str, country: str, lang: str) -> str:

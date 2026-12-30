@@ -25,7 +25,7 @@ from clinosim.datafiles import load_validated_yaml
 
 __all__ = [
     "FluidContext",
-    "fluid_params",
+    "load_fluid_params",
     "insensible_loss_ml",
     "intake_is_restricted",
     "iv_regimen",
@@ -91,7 +91,7 @@ class _FluidBalanceFile(_Strict):
 
 
 @lru_cache(maxsize=1)
-def fluid_params() -> _FluidBalanceFile:
+def load_fluid_params() -> _FluidBalanceFile:
     """The validated ``fluid_balance.yaml``."""
     return _FluidBalanceFile.model_validate(load_validated_yaml(_PATH, _FluidBalanceFile))
 
@@ -107,20 +107,20 @@ class FluidContext:
 
 def weight_scale(weight_kg: float) -> float:
     """Volume scale relative to the reference adult, bounded."""
-    p = fluid_params()
+    p = load_fluid_params()
     return max(p.min_weight_scale, min(p.max_weight_scale, weight_kg / p.reference_weight_kg))
 
 
 def insensible_loss_ml(weight_kg: float) -> float:
     """Daily insensible loss (skin + respiratory) for a patient of ``weight_kg``."""
-    return fluid_params().insensible_ml_per_day_at_reference * weight_scale(weight_kg)
+    return load_fluid_params().insensible_ml_per_day_at_reference * weight_scale(weight_kg)
 
 
 def intake_is_restricted(state: Any, ctx: FluidContext) -> bool:
     """Fluid-restricted management: a disease or a physiological state in which
     extra volume is not given (heart failure, overload, failing kidney); a
     volume-depleted patient is never restricted outside such a disease."""
-    k = fluid_params().intake
+    k = load_fluid_params().intake
     if ctx.disease_id in k.restricted_diseases:
         return True
     if state.volume_status < 0.0:
@@ -138,7 +138,7 @@ def iv_regimen(state: Any, ctx: FluidContext, day: int, max_early_day: int) -> s
     apply in the sampler for ``resuscitation`` and ``routine``)."""
     if intake_is_restricted(state, ctx):
         return "restricted"
-    if ctx.disease_id in fluid_params().intake.resuscitation_diseases:
+    if ctx.disease_id in load_fluid_params().intake.resuscitation_diseases:
         return "resuscitation"
     if day <= max_early_day:
         return "early"
@@ -148,12 +148,12 @@ def iv_regimen(state: Any, ctx: FluidContext, day: int, max_early_day: int) -> s
 def oral_cap_ml(state: Any, ctx: FluidContext) -> float | None:
     """Upper bound of the day's oral intake mean under fluid restriction."""
     if intake_is_restricted(state, ctx):
-        return fluid_params().intake.restricted_oral_ml * weight_scale(ctx.weight_kg)
+        return load_fluid_params().intake.restricted_oral_ml * weight_scale(ctx.weight_kg)
     return None
 
 
 def _regulation(renal_function: float) -> float:
-    k = fluid_params().kidney
+    k = load_fluid_params().kidney
     span = k.renal_regulating_above - k.renal_failing_below
     return max(0.0, min(1.0, (renal_function - k.renal_failing_below) / span))
 
@@ -173,7 +173,7 @@ def urine_mean_ml(
     criterion); a loop diuretic drives a responding patient to a net-negative
     balance. ``base_urine_ml`` is the renal-function-proportional baseline.
     """
-    p = fluid_params()
+    p = load_fluid_params()
     k = p.kidney
     reg = _regulation(state.renal_function)
     capacity = k.excretion_capacity_ml_per_unit_renal * state.renal_function * weight_scale(ctx.weight_kg)
@@ -202,5 +202,5 @@ def urine_mean_ml(
 def volume_status_shift(net_balance_ml: float, weight_kg: float) -> float:
     """Change in ``volume_status`` produced by a day's net balance (positive
     balance raises it, negative lowers it)."""
-    p = fluid_params()
+    p = load_fluid_params()
     return net_balance_ml / (p.volume_feedback.ml_per_unit_volume_status * weight_scale(weight_kg))

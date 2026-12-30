@@ -90,7 +90,7 @@ class PriorHistoryPrevalence(BaseModel):
 
 
 @functools.cache
-def prior_history_prevalence() -> PriorHistoryPrevalence:
+def load_prior_history_prevalence() -> PriorHistoryPrevalence:
     return PriorHistoryPrevalence.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "prior_history_prevalence.yaml")
     )
@@ -110,7 +110,7 @@ def seed_prior_history(patient: Any, disease_id: str, rng: np.random.Generator, 
     One draw of ``rng`` (the stay's generator) per history name of the disease that applies to the country,
     at the first admission of the person for it; the name is then marked decided on the ledger, so a later admission
     neither draws again nor gives a second chance."""
-    entries = prior_history_prevalence().prevalence.get(disease_id)
+    entries = load_prior_history_prevalence().prevalence.get(disease_id)
     ledger = getattr(patient, "visit_ledger", None)
     if not entries or ledger is None:
         return

@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.pediatric.calendar import load_pediatric_schedule, pediatric_schedule_labels
+from clinosim.modules.pediatric.calendar import load_pediatric_schedule, load_pediatric_schedule_labels
 from clinosim.modules.validator.event_refs import event_ref_kind
 
 pytestmark = pytest.mark.unit
 
 
 def test_the_labels_cover_every_scheduled_visit() -> None:
-    labels = pediatric_schedule_labels()
+    labels = load_pediatric_schedule_labels()
     assert labels >= {str(e["disease_id"]) for e in load_pediatric_schedule().values()}
     assert "immunization_infant" in labels
 

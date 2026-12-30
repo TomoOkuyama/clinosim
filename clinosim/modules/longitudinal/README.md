@@ -53,7 +53,7 @@ Internals under `patterns/` (`ar1.py`, `markov.py`, `event.py`, dispatched throu
 - `numpy` — RNG + math.
 - `clinosim.modules.observation` — `canonical_lab_name` (lazy, in-function import).
 - `clinosim.modules.physiology` — `estimated_gfr` (lazy, in-function import).
-- `clinosim.modules.renal` — `aki_course`, `aki_response_rules` (`aki_response.py`, lazy, in-function import): the CKD stage refresh leaves out eGFR results drawn while the record's AKI course is active (Issue #4549).
+- `clinosim.modules.renal` — `aki_course`, `load_aki_response_rules` (`aki_response.py`, lazy, in-function import): the CKD stage refresh leaves out eGFR results drawn while the record's AKI course is active (Issue #4549).
 
 ## Data files
 

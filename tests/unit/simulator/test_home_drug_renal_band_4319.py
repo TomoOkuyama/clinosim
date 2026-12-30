@@ -183,7 +183,7 @@ def test_a_new_band_for_a_home_drug_is_a_data_change(patient_factory, home_cr, m
         + "\n  amlodipine:\n    US:\n      bands:\n        - {max_crcl: 50, dose_mg: 2.5, interval_hours: 24}\n",
         encoding="utf-8",
     )
-    renal_antibiotic_dose._rules.cache_clear()
+    renal_antibiotic_dose._load_rules.cache_clear()
     monkeypatch.setattr(renal_antibiotic_dose, "_REF", temporary)
     try:
         home_cr["cr"] = 2.0
@@ -194,7 +194,7 @@ def test_a_new_band_for_a_home_drug_is_a_data_change(patient_factory, home_cr, m
         assert item["dose"] == "2.5mg"
     finally:
         monkeypatch.undo()
-        renal_antibiotic_dose._rules.cache_clear()
+        renal_antibiotic_dose._load_rules.cache_clear()
 
 
 def test_one_admission_renal_rule_per_drug() -> None:
@@ -204,7 +204,7 @@ def test_one_admission_renal_rule_per_drug() -> None:
     banded in one country and withheld in the other, enoxaparin)."""
     from clinosim.modules.drug_safety.admission_holds import renal_hold_limit
 
-    banded = renal_antibiotic_dose._rules().oral_bands
+    banded = renal_antibiotic_dose._load_rules().oral_bands
     assert banded, "the oral bands are loaded"
     for drug, by_country in banded.items():
         for country in by_country:

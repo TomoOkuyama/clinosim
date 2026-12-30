@@ -26,7 +26,7 @@ _LOCALE = Path(__file__).resolve().parents[2] / "locale"
 
 
 @lru_cache(maxsize=2)
-def egfr_equations(country: str) -> dict[str, Any]:
+def load_egfr_equations(country: str) -> dict[str, Any]:
     """The country's ``egfr_equation.yaml`` (adult + pediatric equations)."""
     key = country_slot(country)
     return load_data_yaml(_LOCALE / key / "egfr_equation.yaml") or {}
@@ -92,7 +92,7 @@ def estimated_gfr(creatinine: float, age: int, sex: str, height_cm: float | None
     equation covers (or without the height a pediatric equation needs)."""
     if creatinine is None or creatinine <= 0:
         return None
-    eqs = egfr_equations(country)
+    eqs = load_egfr_equations(country)
     adult, pediatric = eqs.get("adult") or {}, eqs.get("pediatric") or {}
     s = _sex(sex)
     if adult and age >= int(adult["min_age"]):

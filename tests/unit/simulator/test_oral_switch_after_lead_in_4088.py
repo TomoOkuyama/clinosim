@@ -20,7 +20,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from clinosim.modules.clinical_course.complication_actions import complication_action_rules, treatment_candidates
+from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules, treatment_candidates
 from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.order.supersede import close_orders_at_discharge
 from clinosim.types.encounter import Encounter, EncounterStatus, EncounterType, Order, OrderStatus, OrderType
@@ -131,7 +131,7 @@ def test_the_lead_in_order_ends_at_its_stated_end_when_the_stay_runs_past_it() -
 
 
 def test_the_switch_interval_is_the_labels_for_every_lead_in_pair_of_the_data() -> None:
-    spec = complication_action_rules().treatment_actions["start_anticoagulation"]
+    spec = load_complication_action_rules().treatment_actions["start_anticoagulation"]
     for country in ("us", "japan"):
         entries = treatment_candidates("start_anticoagulation", country)
         for i, entry in enumerate(entries):

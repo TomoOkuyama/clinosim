@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_validated_yaml
 
-__all__ = ["basal_insulin_start_dose", "basal_insulin_start_units", "insulin_initiation_rules"]
+__all__ = ["basal_insulin_start_dose", "basal_insulin_start_units", "load_insulin_initiation_rules"]
 
 _REF = Path(__file__).resolve().parent / "reference_data" / "insulin_initiation.yaml"
 
@@ -46,19 +46,19 @@ class _Rules(BaseModel):
 
 
 @cache
-def insulin_initiation_rules() -> _Rules:
+def load_insulin_initiation_rules() -> _Rules:
     return _Rules.model_validate(load_validated_yaml(_REF, _Rules))
 
 
 def basal_insulin_start_units(weight_kg: float) -> int:
     """Whole units of basal insulin per day for a patient of ``weight_kg``
     (at least 1)."""
-    return max(1, round(weight_kg * insulin_initiation_rules().basal.units_per_kg))
+    return max(1, round(weight_kg * load_insulin_initiation_rules().basal.units_per_kg))
 
 
 def basal_insulin_start_dose(weight_kg: float) -> dict[str, str]:
     """``{"dose", "route", "frequency"}`` of the starting basal regimen."""
-    b = insulin_initiation_rules().basal
+    b = load_insulin_initiation_rules().basal
     return {
         "dose": f"{basal_insulin_start_units(weight_kg)}{b.unit_label}",
         "route": b.route,

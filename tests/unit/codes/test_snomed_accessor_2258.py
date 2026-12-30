@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from clinosim.codes.route import ROUTE_SNOMED
-from clinosim.codes.snomed import snomed_display, snomed_for, snomed_map
+from clinosim.codes.snomed import load_snomed_map, snomed_display, snomed_for
 from clinosim.modules.output.fhir_r4.lib.reference_data import _SEVERITY_SNOMED
 
 pytestmark = pytest.mark.unit
@@ -17,13 +17,13 @@ _ROOT = Path(__file__).resolve().parents[3]
 
 @pytest.mark.parametrize("kind", ["route", "severity"])
 def test_every_mapped_code_is_registered_with_en(kind: str) -> None:
-    for key, code in snomed_map(kind).items():
+    for key, code in load_snomed_map(kind).items():
         assert snomed_display(code, "en"), (kind, key, code)
 
 
 def test_emitter_tables_are_derived_from_the_registry() -> None:
     for table, kind in ((ROUTE_SNOMED, "route"), (_SEVERITY_SNOMED, "severity")):
-        assert {k: v["code"] for k, v in table.items()} == snomed_map(kind)
+        assert {k: v["code"] for k, v in table.items()} == load_snomed_map(kind)
         assert all(v["display"] == snomed_display(v["code"], "en") for v in table.values())
 
 

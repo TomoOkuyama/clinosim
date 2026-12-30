@@ -28,7 +28,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
-from clinosim.modules.order.maintenance_iv_fluid import maintenance_iv_fluid_rules
+from clinosim.modules.order.maintenance_iv_fluid import load_maintenance_iv_fluid_rules
 from clinosim.types.encounter import IntakeOutputRecord, Order, OrderStatus, OrderType
 
 
@@ -45,7 +45,7 @@ class CrystalloidCourseRules(BaseModel):
 
 
 @functools.cache
-def crystalloid_course_rules() -> CrystalloidCourseRules:
+def load_crystalloid_course_rules() -> CrystalloidCourseRules:
     """The validated crystalloid course rules."""
     return CrystalloidCourseRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "crystalloid_course.yaml")
@@ -58,11 +58,11 @@ def bound_fluid_course(order: Order, spec: Mapping[str, Any]) -> None:
     bolus, titrated, resuscitation or perioperative order ends ``course_hours`` of its entry (else the
     regimen's ``regimen_max_hours``) after its start (``administer_until``, honoured per dose by the
     MAR). A challenge ends by the record (``end_crystalloid_courses``). Draws nothing."""
-    rules = crystalloid_course_rules()
+    rules = load_crystalloid_course_rules()
     regimen = order.fluid_regimen
     if not regimen or order.order_type != OrderType.MEDICATION:
         return
-    if regimen == maintenance_iv_fluid_rules().maintenance_regimen:
+    if regimen == load_maintenance_iv_fluid_rules().maintenance_regimen:
         capped = order.dose_unit == "mL/h" and (order.dose_quantity or 0) > rules.maintenance_rate_cap_ml_per_hour
         if capped:
             # The name states the rate the order is charted at ("NS 125 mL/h" becomes "NS 100 mL/h").
@@ -88,7 +88,7 @@ def is_crystalloid_challenge(order: Order) -> bool:
     return (
         order.order_type == OrderType.MEDICATION
         and order.status == OrderStatus.PLACED
-        and order.fluid_regimen == crystalloid_course_rules().challenge_regimen
+        and order.fluid_regimen == load_crystalloid_course_rules().challenge_regimen
     )
 
 
@@ -112,10 +112,10 @@ def end_crystalloid_courses(
     ``io_records``: the daily intake/output records of the days before ``day_start``;
     ``potassium``: ``(resulted at, mmol/L)`` of the stay's potassium results; ``dialysis_starts``:
     the start of each dialysis session of the stay."""
-    from clinosim.modules.drug_safety.hyperkalemia import hyperkalemia_rules
+    from clinosim.modules.drug_safety.hyperkalemia import load_hyperkalemia_rules
 
-    rules = crystalloid_course_rules()
-    threshold = hyperkalemia_rules().treat_threshold_mmol_l
+    rules = load_crystalloid_course_rules()
+    threshold = load_hyperkalemia_rules().treat_threshold_mmol_l
     results = sorted(potassium)
     sessions = sorted(dialysis_starts)
     changed: list[Order] = []

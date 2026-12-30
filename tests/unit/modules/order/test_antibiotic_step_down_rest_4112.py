@@ -14,8 +14,8 @@ import pytest
 
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.order.antibiotic_step_down import (
-    antibiotic_step_down_rules,
     criteria_met,
+    load_antibiotic_step_down_rules,
     step_down_courses,
     step_down_orders,
 )
@@ -42,7 +42,7 @@ def _vital(**kw) -> VitalSignRecord:
 
 
 def test_criteria_values_of_the_new_sets() -> None:
-    rules = antibiotic_step_down_rules().criteria
+    rules = load_antibiotic_step_down_rules().criteria
     sep = rules["sepsis_clinical_stability"]
     assert sep == rules["cap_clinical_stability"], "sepsis: the labelled convention repeats the CAP Table 10 values"
     ssti = rules["ssti_no_systemic_signs"]

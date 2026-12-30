@@ -79,7 +79,7 @@ the ICD base by uppercase-splitting on `.`. Deterministic for a given
   `get_attr_or_key` / `set_attr_or_key`.
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`.
 - `clinosim.types.family_history` — `FamilyMemberHistoryRecord`.
-- `clinosim.countries` — `optional_country_yaml` (the per-country prevalence file); `clinosim.age_bands` — `lookup_age_band`; `clinosim.datafiles` — `load_data_yaml`.
+- `clinosim.countries` — `load_optional_country_yaml` (the per-country prevalence file); `clinosim.age_bands` — `lookup_age_band`; `clinosim.datafiles` — `load_data_yaml`.
 - `clinosim.codes` (indirect, via the FHIR builder) — ICD-10 and
   HL7 v3-RoleCode display lookup.
 - No dependency on any other `clinosim.modules.*`.

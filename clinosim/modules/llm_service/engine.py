@@ -123,7 +123,7 @@ class _TaskLoincsFile(BaseModel):
 
 
 @cache
-def _task_categories_raw() -> dict[str, str]:
+def _load_task_categories() -> dict[str, str]:
     path = Path(__file__).resolve().parent / "reference_data" / "task_categories.yaml"
     data = load_validated_yaml(path, _TaskCategoriesFile)
     return {str(k): str(v) for k, v in (data.get("categories", {}) or {}).items()}
@@ -132,7 +132,7 @@ def _task_categories_raw() -> dict[str, str]:
 def _task_category_from_yaml() -> dict[LLMTaskType, LLMTaskCategory]:
     out: dict[LLMTaskType, LLMTaskCategory] = {}
     unknown: list[str] = []
-    for key, value in _task_categories_raw().items():
+    for key, value in _load_task_categories().items():
         try:
             task = LLMTaskType(key)
             cat = LLMTaskCategory(value)
@@ -172,7 +172,7 @@ TASK_CATEGORY: dict[LLMTaskType, LLMTaskCategory] = _task_category_from_yaml()
 
 
 @cache
-def _task_loincs_raw() -> dict[str, str]:
+def _load_task_loincs() -> dict[str, str]:
     path = Path(__file__).resolve().parent / "reference_data" / "task_loincs.yaml"
     data = load_validated_yaml(path, _TaskLoincsFile)
     return {str(k): str(v) for k, v in (data.get("loincs", {}) or {}).items()}
@@ -188,10 +188,10 @@ def document_loinc_table() -> dict[LLMTaskType, str]:
     from clinosim.modules.document import load_document_type_specs
 
     codes = {doc_type.value: spec.loinc_code for doc_type, spec in load_document_type_specs().items()}
-    overlap = sorted(set(codes) & set(_task_loincs_raw()))
+    overlap = sorted(set(codes) & set(_load_task_loincs()))
     if overlap:
         raise ImportError(f"task_loincs.yaml redefines document types of document_type_specs.yaml: {overlap}")
-    codes.update(_task_loincs_raw())
+    codes.update(_load_task_loincs())
     out: dict[LLMTaskType, str] = {}
     unknown: list[str] = []
     for key, code in codes.items():

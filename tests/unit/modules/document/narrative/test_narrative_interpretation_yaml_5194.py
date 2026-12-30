@@ -33,18 +33,18 @@ def test_a_malformed_file_fails_at_load(change, monkeypatch: pytest.MonkeyPatch,
     path = tmp_path / "narrative_interpretation.yaml"
     path.write_text(yaml.safe_dump(table), encoding="utf-8")
     monkeypatch.setattr(interpretation, "_INTERPRETATION_YAML", path)
-    interpretation._interpretation.cache_clear()
+    interpretation._load_interpretation.cache_clear()
     with pytest.raises(ValidationError):
-        interpretation._interpretation()
-    interpretation._interpretation.cache_clear()
+        interpretation._load_interpretation()
+    interpretation._load_interpretation.cache_clear()
 
 
 def test_a_missing_file_fails(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(interpretation, "_INTERPRETATION_YAML", tmp_path / "absent.yaml")
-    interpretation._interpretation.cache_clear()
+    interpretation._load_interpretation.cache_clear()
     with pytest.raises(OSError):
-        interpretation._interpretation()
-    interpretation._interpretation.cache_clear()
+        interpretation._load_interpretation()
+    interpretation._load_interpretation.cache_clear()
 
 
 def test_each_country_has_its_own_obesity_and_prediabetes_cut_offs() -> None:

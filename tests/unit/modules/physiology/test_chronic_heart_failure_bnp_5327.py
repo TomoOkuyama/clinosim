@@ -13,7 +13,7 @@ import pytest
 
 from clinosim.modules.observation.true_labs import patient_true_labs
 from clinosim.modules.physiology._lab_derivation_thresholds import BNP_BASELINE_PG_ML
-from clinosim.modules.physiology.chronic_bnp import chronic_bnp_level, chronic_heart_failure_bnp_rules
+from clinosim.modules.physiology.chronic_bnp import chronic_bnp_level, load_chronic_heart_failure_bnp_rules
 from clinosim.modules.physiology.engine import derive_lab_values, initialize_state
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.patient import ChronicCondition, PatientPhysiologicalProfile
@@ -29,7 +29,7 @@ def _hf(stage: str) -> ChronicCondition:
 
 
 def test_the_table_holds_the_class_medians_of_the_source() -> None:
-    assert chronic_heart_failure_bnp_rules().stage_bnp_pg_ml == _MEDIAN
+    assert load_chronic_heart_failure_bnp_rules().stage_bnp_pg_ml == _MEDIAN
 
 
 @pytest.mark.parametrize("stage", list(_MEDIAN))

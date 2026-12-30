@@ -25,7 +25,7 @@ _MEDIS_CROSSWALK = Path(__file__).parent / "data" / "icd10-medis-disease-keyno.y
 
 
 @cache
-def _medis_crosswalk() -> dict[str, str]:
+def _load_medis_crosswalk() -> dict[str, str]:
     if not _MEDIS_CROSSWALK.exists():
         return {}
     data = load_data_yaml(_MEDIS_CROSSWALK)
@@ -37,7 +37,7 @@ def _crosswalk_by_mhlw_form() -> dict[str, str]:
     """The crosswalk keyed by the form Japanese output writes the ICD-10 code in (``I509``, ``E112†``; Issue #4994)."""
     from clinosim.locale.icd10_form import mhlw_icd10_code
 
-    return {mhlw_icd10_code(icd): code for icd, code in _medis_crosswalk().items()}
+    return {mhlw_icd10_code(icd): code for icd, code in _load_medis_crosswalk().items()}
 
 
 def medis_disease_keyno(icd_code: str) -> tuple[str, str] | None:
@@ -47,7 +47,7 @@ def medis_disease_keyno(icd_code: str) -> tuple[str, str] | None:
     verified seed crosswalk has no entry or the package lacks the code (Issue #1277)."""
     if not icd_code:
         return None
-    crosswalk = _medis_crosswalk()
+    crosswalk = _load_medis_crosswalk()
     code = crosswalk.get(icd_code) or _crosswalk_by_mhlw_form().get(icd_code)
     if code is None and "." in icd_code:
         code = crosswalk.get(icd_code.split(".")[0])

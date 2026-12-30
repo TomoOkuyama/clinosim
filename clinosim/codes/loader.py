@@ -336,7 +336,7 @@ def is_english_only_system(system_key_or_uri: str) -> bool:
 # access re-parsed the evicted yaml from disk — profile showed
 # ``_load_system`` accumulating ~22s / 6,538 calls despite the decorator.
 @cache
-def _fetched_bindings() -> dict[str, dict[str, Any]]:
+def _load_fetched_bindings() -> dict[str, dict[str, Any]]:
     """The code systems read from fetched packages (``fetched_systems.yaml``), by system key."""
     return dict(load_data_yaml(_FETCHED_SYSTEMS_PATH).get("systems") or {})
 
@@ -346,7 +346,7 @@ def _load_fetched_system(system_key: str) -> CodeSystem:
     Raises ``FetchedContentMissingError`` when a package is not installed: there is no bundled text to fall back to."""
     from clinosim.codes import fetched
 
-    binding = _fetched_bindings()[system_key]
+    binding = _load_fetched_bindings()[system_key]
     codes: dict[str, dict[str, str]] = {}
     for res in binding["resources"]:
         entries = fetched.codesystem_entries(
@@ -414,7 +414,7 @@ def _registered_system(system_key: str) -> CodeSystem | None:
 @cache
 def _load_system(system_key: str) -> CodeSystem | None:
     """A code system with the names its owner gives the codes. Returns None if not found."""
-    if system_key in _fetched_bindings():
+    if system_key in _load_fetched_bindings():
         return _load_fetched_system(system_key)
     registered = _registered_system(system_key)
     if registered is None:
@@ -445,7 +445,7 @@ def _load_system(system_key: str) -> CodeSystem | None:
 
 def _system_without_names(system_key: str) -> CodeSystem | None:
     """The code system for a question that needs no name; a fetched system has no registry file and is loaded whole."""
-    return _load_system(system_key) if system_key in _fetched_bindings() else _registered_system(system_key)
+    return _load_system(system_key) if system_key in _load_fetched_bindings() else _registered_system(system_key)
 
 
 def withholds_coding_display(system_key_or_uri: str) -> bool:
@@ -473,7 +473,7 @@ def system_keys() -> tuple[str, ...]:
         {p.stem for p in _DATA_DIR.glob("*.yaml")}
         | set(_SYSTEM_DATA_ALIASES)
         | set(_BUILTIN_URIS)
-        | set(_fetched_bindings())
+        | set(_load_fetched_bindings())
     )
     return tuple(sorted(keys))
 
@@ -571,7 +571,7 @@ def lookup(system: str, code: str, lang: str = "en") -> str:
 
 def get_system_uri(system: str) -> str:
     """Get the FHIR canonical system URI for a code system key."""
-    if system in _fetched_bindings():
+    if system in _load_fetched_bindings():
         return _BUILTIN_URIS[system]
     cs = _registered_system(system)
     if cs:
@@ -581,7 +581,7 @@ def get_system_uri(system: str) -> str:
 
 
 @cache
-def slug_to_code(system_key: str) -> dict[str, str]:
+def load_slug_to_code(system_key: str) -> dict[str, str]:
     """Return the clinosim-internal slug → authoritative-code map from
     a code system yaml's optional ``slug_to_code:`` block.
 
@@ -608,11 +608,11 @@ def slug_sex_to_code(system_key: str) -> dict[str, dict[str, str]]:
     ``slug_sex_to_code:`` block (a generic relationship slug resolved to the
     specific code by the person's sex, Issue #3599); empty when absent."""
     data_key = _SYSTEM_DATA_ALIASES.get(system_key, system_key)
-    return {slug: dict(by_sex) for slug, by_sex in _slug_sex_table(data_key).items()}
+    return {slug: dict(by_sex) for slug, by_sex in _load_slug_sex_table(data_key).items()}
 
 
 @cache
-def _slug_sex_table(data_key: str) -> dict[str, dict[str, str]]:
+def _load_slug_sex_table(data_key: str) -> dict[str, dict[str, str]]:
     """The ``slug_sex_to_code:`` block of one data yaml, read once (it is asked for once per patient contact)."""
     path = _DATA_DIR / f"{data_key}.yaml"
     if not path.exists():
@@ -622,7 +622,7 @@ def _slug_sex_table(data_key: str) -> dict[str, dict[str, str]]:
 
 
 @cache
-def _data_table(name: str) -> dict[str, Any]:
+def _load_data_table(name: str) -> dict[str, Any]:
     table = load_data_yaml(_DATA_DIR / f"{name}.yaml")
     if name == "fhir-profiles-us-core":
         # the table names each profile by its id; the canonical URL is the one the bundled US Core package carries
@@ -639,7 +639,7 @@ def data_table(name: str) -> dict[str, Any]:
     has no dedicated accessor (Issue #2266); FileNotFoundError when the table
     does not exist.
     """
-    return copy.deepcopy(_data_table(name))
+    return copy.deepcopy(_load_data_table(name))
 
 
 def system_key_for(kind: str, country: str) -> str:

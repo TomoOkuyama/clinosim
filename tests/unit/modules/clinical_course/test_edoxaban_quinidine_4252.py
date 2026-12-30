@@ -23,9 +23,9 @@ _INSERT_7_2 = ("quinidine", "verapamil", "erythromycin", "ciclosporin")
 
 
 def test_the_interaction_list_is_the_insert_first_group() -> None:
-    from clinosim.modules.clinical_course.complication_actions import complication_action_rules
+    from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules
 
-    assert complication_action_rules().dose_reductions["edoxaban"].interacting_drugs == _INSERT_7_2
+    assert load_complication_action_rules().dose_reductions["edoxaban"].interacting_drugs == _INSERT_7_2
 
 
 def test_quinidine_is_a_catalog_drug_named_by_a_rule_without_a_code() -> None:

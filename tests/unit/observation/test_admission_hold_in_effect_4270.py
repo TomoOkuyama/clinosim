@@ -18,8 +18,8 @@ import pytest
 
 from clinosim.codes.drugs import same_drug
 from clinosim.modules.observation.engine import (
+    load_medication_effect_washout_days,
     medication_effect_share,
-    medication_effect_washout_days,
     medication_name,
     medications_in_effect,
 )
@@ -72,7 +72,7 @@ HOME = [HomeMedication(drug_name="Warfarin", dose="3mg"), HomeMedication(drug_na
 
 def test_held_home_warfarin_counts_until_the_washout_ends_and_not_after() -> None:
     orders = [_order("o1", "Amlodipine", 0, "amlodipine"), _admission_hold()]
-    washout = medication_effect_washout_days()["warfarin"]
+    washout = load_medication_effect_washout_days()["warfarin"]
     for day in range(0, washout):
         assert _on_warfarin(medications_in_effect(HOME, orders, ADMIT, day)), day
     for day in (washout, washout + 10):
@@ -83,7 +83,7 @@ def test_effect_falls_linearly_from_the_admission_day() -> None:
     # The stop day is the admission day: the last home dose was taken before
     # admission, so the admission INR carries the full effect.
     orders = [_admission_hold()]
-    washout = medication_effect_washout_days()["warfarin"]
+    washout = load_medication_effect_washout_days()["warfarin"]
     assert medication_effect_share("warfarin", HOME, orders, ADMIT, 0) == 1.0
     for k in range(1, washout):
         assert medication_effect_share("warfarin", HOME, orders, ADMIT, k) == pytest.approx(1 - k / washout)
@@ -93,7 +93,7 @@ def test_effect_falls_linearly_from_the_admission_day() -> None:
 def test_a_course_begun_in_the_stay_after_the_hold_is_in_effect_again() -> None:
     restart = 8
     orders = [_admission_hold(), _order("o2", "Warfarin 3mg PO daily", restart, "warfarin")]
-    washout = medication_effect_washout_days()["warfarin"]
+    washout = load_medication_effect_washout_days()["warfarin"]
     assert medication_effect_share("warfarin", HOME, orders, ADMIT, 2) == pytest.approx(1 - 2 / washout)
     assert medications_in_effect(HOME[:1], orders, ADMIT, restart - 1) == []
     # Issue #4274: the new course rises over the onset from none (the washout
@@ -120,7 +120,7 @@ def test_a_marker_that_ends_a_course_of_the_stay_keeps_the_rule_of_4178() -> Non
         clinical_intent="bleed",
         clinical_intent_ja="出血",
     )
-    washout = medication_effect_washout_days()["warfarin"]
+    washout = load_medication_effect_washout_days()["warfarin"]
     assert medication_effect_share("warfarin", HOME, [order, marker], ADMIT, 3) == 1.0
     assert medication_effect_share("warfarin", HOME, [order, marker], ADMIT, 4) == pytest.approx(1 - 1 / washout)
 
@@ -128,7 +128,7 @@ def test_a_marker_that_ends_a_course_of_the_stay_keeps_the_rule_of_4178() -> Non
 def test_physiology_flags_carry_the_fading_effect_of_the_held_drug() -> None:
     patient = SimpleNamespace(current_medications=HOME, patient_id="P1")
     orders = [_admission_hold()]
-    washout = medication_effect_washout_days()["warfarin"]
+    washout = load_medication_effect_washout_days()["warfarin"]
     day0 = medication_flags_from_context(patient, orders, ADMIT, 0)
     assert day0["on_warfarin"] is True and day0["warfarin_effect"] == 1.0
     day2 = medication_flags_from_context(patient, orders, ADMIT, 2)
@@ -152,7 +152,7 @@ def test_fhir_reading_of_the_cif_orders_agrees() -> None:
         for o in orders
     ]
     home_dicts = [{"drug_name": m.drug_name, "dose": m.dose} for m in HOME]
-    for day in range(0, medication_effect_washout_days()["warfarin"] + 3):
+    for day in range(0, load_medication_effect_washout_days()["warfarin"] + 3):
         sim = _on_warfarin(medications_in_effect(HOME, orders, ADMIT, day))
         at = datetime(2026, 3, 1 + day, 6, 0).isoformat()
         assert _on_warfarin(_medications_on_result_day(home_dicts, order_dicts, ADMIT, at)) is sim, day

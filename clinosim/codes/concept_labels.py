@@ -20,7 +20,7 @@ _PATH = Path(__file__).parent / "data" / "clinosim-observation-label.yaml"
 
 
 @cache
-def _labels_by_code() -> dict[str, dict[str, str]]:
+def _load_labels_by_code() -> dict[str, dict[str, str]]:
     """``{LOINC code: {lang: wording}}`` built from the concept table (first concept per code wins)."""
     out: dict[str, dict[str, str]] = {}
     for concept in (load_data_yaml(_PATH).get("concepts") or {}).values():
@@ -33,4 +33,4 @@ def _labels_by_code() -> dict[str, dict[str, str]]:
 def concept_label(loinc_code: str, lang: str) -> str | None:
     """Clinosim's wording, in ``lang``, of the concept coded with ``loinc_code``; ``None`` when the concept has
     none in that language (the caller then shows the English LOINC display)."""
-    return _labels_by_code().get(loinc_code, {}).get(normalize_lang(lang))
+    return _load_labels_by_code().get(loinc_code, {}).get(normalize_lang(lang))

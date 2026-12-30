@@ -216,14 +216,14 @@ _VISIT_TYPE_PATH = Path(__file__).resolve().parents[1] / "reference_data" / "enc
 
 
 @lru_cache(maxsize=1)
-def _visit_type_table() -> dict[str, Any]:
+def _load_visit_type_table() -> dict[str, Any]:
     return load_validated_yaml(_VISIT_TYPE_PATH, _VisitTypeTable)
 
 
 def _outpatient_type_code(enc: dict, primary_dx_code: str, visit_condition_id: str) -> str:
     """SNOMED type of an outpatient visit by its reason (Issue #3657), from
     ``encounter_visit_type.yaml``; ``""`` keeps the generic encounter-type code."""
-    table = _visit_type_table()
+    table = _load_visit_type_table()
     types = table["types"]
     texts = [str(enc.get(k, "") or "") for k in ("chief_complaint", "chief_complaint_ja")]
     codes = [str(c or "").split(".", 1)[0] for c in (primary_dx_code, enc.get("admission_diagnosis_code", ""))]
@@ -242,7 +242,7 @@ def _check_up_type_text(visit_type: str, lang: str) -> str:
     """``Encounter.type.text`` of a visit typed check-up, named by the
     simulator's visit type (Issue #3875; ``type_text`` of
     ``encounter_visit_type.yaml``; a language without text falls back to English)."""
-    table = _visit_type_table()["type_text"]
+    table = _load_visit_type_table()["type_text"]
     entry = table["by_visit_type"].get(visit_type) or table["default"]
     return str(entry.get(lang) or entry["en"])
 
@@ -271,7 +271,7 @@ def _set_type(
         # codes/data entry emit without display=code fallback (FHIR interop).
         lang = lang_for(country)
         text = None
-        if enc_type == "outpatient" and type_code == str(_visit_type_table()["types"]["check_up"]):
+        if enc_type == "outpatient" and type_code == str(_load_visit_type_table()["types"]["check_up"]):
             # Issue #3875: the coding stays the SNOMED check-up term; the text names the visit.
             text = _check_up_type_text(visit_type, lang)
         resource["type"] = [dual_slot_concept("snomed-ct", type_code, lang, text=text)]

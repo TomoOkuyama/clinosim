@@ -39,7 +39,7 @@ from clinosim.locale.loader import load_ambulatory_visit_length
 from clinosim.modules.order.post_dialysis_dose import post_dialysis_administrations
 from clinosim.modules.procedure.engine import build_dialysis_session_procedure
 from clinosim.modules.renal.renal_antibiotic_dose import on_maintenance_dialysis
-from clinosim.modules.renal.renal_replacement import renal_replacement_rules
+from clinosim.modules.renal.renal_replacement import load_renal_replacement_rules
 from clinosim.modules.staff.engine import FALLBACK_NURSE_ID, StaffRoster, assign_staff
 from clinosim.simulator.dialysis_visits import DIALYSIS_PROTOCOL, outpatient_session_start, session_days
 from clinosim.simulator.vasoactive_support import hospital_day_start
@@ -84,7 +84,7 @@ def maintenance_session(
     if acute_session is not None:
         count("inpatient_dialysis.session.skipped_acute_session_that_day")
         return None
-    start = day_start + timedelta(hours=renal_replacement_rules().session_hour)
+    start = day_start + timedelta(hours=load_renal_replacement_rules().session_hour)
     if day == 0:
         if not _outpatient_session_replaced(admission_time, country, patient.patient_id, master_seed):
             return None
@@ -96,7 +96,7 @@ def maintenance_session(
         start,
         country,
         f"PROC-{encounter_id}-HD{day:02d}",
-        renal_replacement_rules().procedure_type,
+        load_renal_replacement_rules().procedure_type,
         performer_id=performer_id,
     )
 
@@ -126,7 +126,7 @@ def discharge_day_session(
         return None
     if discharge_time <= outpatient_session_start(master_seed, patient.patient_id, day):
         return None
-    rules = renal_replacement_rules()
+    rules = load_renal_replacement_rules()
     session = build_dialysis_session_procedure(
         patient.patient_id,
         encounter_id,

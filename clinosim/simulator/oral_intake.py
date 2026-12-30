@@ -24,7 +24,13 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from clinosim.datafiles import load_data_yaml
 from clinosim.types.encounter import MedicationAdministration, VitalSignRecord
 
-__all__ = ["OralIntakeRules", "apply_oral_intake_holds", "first_npo_readings", "npo_reason_at", "oral_intake_rules"]
+__all__ = [
+    "OralIntakeRules",
+    "apply_oral_intake_holds",
+    "first_npo_readings",
+    "npo_reason_at",
+    "load_oral_intake_rules",
+]
 
 _AVPU = frozenset("AVPU")
 
@@ -62,7 +68,7 @@ class OralIntakeRules(BaseModel):
 
 
 @functools.cache
-def oral_intake_rules() -> OralIntakeRules:
+def load_oral_intake_rules() -> OralIntakeRules:
     """The validated oral-intake rules."""
     return OralIntakeRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "oral_intake.yaml")
@@ -88,7 +94,7 @@ def npo_reason_at(
     """The reason the patient is nil by mouth at ``at`` (the latest AVPU
     reading is P / U, or on the ventilator or non-invasive ventilation, Issue
     #3705), else None."""
-    rules = oral_intake_rules()
+    rules = load_oral_intake_rules()
     if rules.npo_while_ventilated and ventilated_at(at):
         return rules.hold_reason_ventilated
     if rules.npo_while_niv and niv_at is not None and niv_at(at):
@@ -101,7 +107,7 @@ def npo_reason_at(
 def first_npo_readings(vitals: Iterable[VitalSignRecord], since: datetime) -> list[datetime]:
     """Times of the readings at or after ``since`` whose AVPU level makes the
     patient nil by mouth."""
-    levels = oral_intake_rules().npo_consciousness_levels
+    levels = load_oral_intake_rules().npo_consciousness_levels
     return [v.timestamp for v in vitals if v.timestamp >= since and v.consciousness_level in levels]
 
 
@@ -115,7 +121,7 @@ def apply_oral_intake_holds(
     """Hold, in place, each given oral dose of ``mars`` scheduled while the
     patient is nil by mouth (``npo_reason_at``, judged at the dose time).
     Returns the number held. Draws nothing."""
-    rules = oral_intake_rules()
+    rules = load_oral_intake_rules()
     records = list(vitals)
     held = 0
     for mar in mars:

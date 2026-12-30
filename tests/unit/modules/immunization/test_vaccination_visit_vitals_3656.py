@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.modules.immunization.enricher import _synthesize_vaccination_encounter, vaccination_visit_minutes
+from clinosim.modules.immunization.enricher import _synthesize_vaccination_encounter, load_vaccination_visit_minutes
 from clinosim.modules.output.fhir_r4.lib.ed_reattribution import vital_sign_encounter_id
 from clinosim.types.encounter import ImmunizationRecord
 
@@ -41,8 +41,8 @@ def _ctx(vital_ts: list) -> SimpleNamespace:
 def test_synthesized_visit_has_a_length() -> None:
     imm = ImmunizationRecord(vaccine_cvx="140", occurrence_date=date(2026, 11, 2))
     enc = _synthesize_vaccination_encounter(imm, "POP-000001", "US")
-    assert (enc.discharge_datetime - enc.admission_datetime).total_seconds() == vaccination_visit_minutes() * 60
-    assert vaccination_visit_minutes() > 0
+    assert (enc.discharge_datetime - enc.admission_datetime).total_seconds() == load_vaccination_visit_minutes() * 60
+    assert load_vaccination_visit_minutes() > 0
 
 
 def test_vital_set_inside_the_vaccination_visit_references_it() -> None:

@@ -37,7 +37,7 @@ __all__ = [
     "discharge_planning_line",
     "lab_course_lines",
     "post_procedure_line",
-    "progress_course_rules",
+    "load_progress_course_rules",
     "rehab_line",
 ]
 
@@ -99,7 +99,7 @@ class ProgressCourseRules(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def progress_course_rules() -> ProgressCourseRules:
+def load_progress_course_rules() -> ProgressCourseRules:
     """The post-procedure types, key-lab limit and discharge-planning window
     (``progress_course.yaml``)."""
     return ProgressCourseRules.model_validate(load_validated_yaml(_YAML, ProgressCourseRules))
@@ -124,7 +124,7 @@ def post_procedure_line(ctx: NarrativeContext, as_of: Any) -> str:
     note_day = _note_day(ctx, as_of)
     if note_day is None:
         return ""
-    non_operative = set(progress_course_rules().post_procedure_types)
+    non_operative = set(load_progress_course_rules().post_procedure_types)
     done = []
     for proc in getattr(ctx, "procedures", None) or []:
         ptype = str(_o(proc, "procedure_type", "") or "")
@@ -154,7 +154,7 @@ def complication_order_exists(ctx: NarrativeContext, onset_day: int, onset_at: A
     day to ``hours_after_onset`` hours after the onset time (the end of the
     onset day when the time is unknown), and by ``as_of`` (no order the note's
     writer could not yet see). Issue #3542."""
-    rules = progress_course_rules().complication_management
+    rules = load_progress_course_rules().complication_management
     admitted = parse_iso_datetime(_o(getattr(ctx, "encounter", None), "admission_datetime", None), lenient=True)
     if onset_at is not None:
         day_start = datetime.combine(onset_at.date(), datetime.min.time(), tzinfo=onset_at.tzinfo)
@@ -183,7 +183,7 @@ def lab_change_rule() -> LabMeaningfulChangeRule:
     move by at least the analyte's absolute change (in its unit), or by the
     relative change of the previous value (Issues #4503, #4558). Applied by
     ``lab_timeseries.lab_trend``, so every reader of a lab trend uses it."""
-    rules = progress_course_rules().lab_course
+    rules = load_progress_course_rules().lab_course
     return LabMeaningfulChangeRule(
         min_relative_change=rules.min_relative_change,
         min_absolute_change={k: (v.value, v.unit) for k, v in rules.min_absolute_change.items()},
@@ -217,7 +217,7 @@ def lab_course_lines(ctx: NarrativeContext, as_of: Any) -> list[str]:
         ]
     admission = _o(getattr(ctx, "encounter", None), "admission_datetime", None)
     units = {str(_o(lab, "lab_name", "") or ""): str(_o(lab, "unit", "") or "") for lab in labs}
-    limit = progress_course_rules().lab_course.max_listed
+    limit = load_progress_course_rules().lab_course.max_listed
     named: dict[str, list[str]] = {Transition.IMPROVING: [], Transition.WORSENING: []}
     for entry in lab_trend(labs, admission, ctx.day_index):
         direction = entry["direction"]
@@ -272,11 +272,11 @@ def diet_line(ctx: NarrativeContext, as_of: Any) -> str:
     """ "Diet: soft diet" — the stay's latest diet order known at the note's
     time ("Diet changed to ..." when it was placed since the previous note);
     ``""`` without a diet order."""
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
 
     lang = ctx.target_lang
     admitted = parse_iso_datetime(_o(getattr(ctx, "encounter", None), "admission_datetime", None), lenient=True)
-    window = timedelta(hours=notable_lab_rules().window_hours)
+    window = timedelta(hours=load_notable_lab_rules().window_hours)
     latest = diet_order_at(ctx, as_of)
     if latest is None:
         return ""
@@ -295,11 +295,11 @@ def rehab_line(ctx: NarrativeContext, as_of: Any) -> str:
     """ "Rehabilitation continued (PT, OT)": the therapy types of the rehab
     sessions of the note's period (the window up to ``as_of``, else the
     hospital day); ``""`` without one."""
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
 
     lang = ctx.target_lang
     admitted = parse_iso_datetime(_o(getattr(ctx, "encounter", None), "admission_datetime", None), lenient=True)
-    window = timedelta(hours=notable_lab_rules().window_hours)
+    window = timedelta(hours=load_notable_lab_rules().window_hours)
     kinds: list[str] = []
     for session in getattr(ctx, "rehab_sessions", None) or []:
         when = parse_iso_datetime(_o(session, "session_date", None), lenient=True)
@@ -323,7 +323,7 @@ def discharge_planning_line(ctx: NarrativeContext) -> str:
     ``""`` otherwise."""
     from clinosim.modules.document.narrative._narrative_utils import encounter_died
 
-    rules = progress_course_rules().discharge_planning
+    rules = load_progress_course_rules().discharge_planning
     los = getattr(ctx, "los_days", 0) or 0
     enc = getattr(ctx, "encounter", None)
     if los <= 0 or ctx.day_index + 1 < los - rules.days_before_discharge or encounter_died(enc):

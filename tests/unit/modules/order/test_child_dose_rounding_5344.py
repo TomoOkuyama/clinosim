@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.order.dose_rounding import DoseRoundingFile, _steps
+from clinosim.modules.order.dose_rounding import DoseRoundingFile, _load_steps
 from clinosim.modules.order.pediatric_dose import _rounded, pediatric_dose_text, pediatric_order_name
 from clinosim.modules.output.fhir_r4.lib.dosage import prescribed_absolute_dose
 
@@ -19,7 +19,7 @@ def test_dose_is_rounded_to_the_step_of_its_band(mg: float, text: str) -> None:
 
 def test_every_band_keeps_the_dose_within_five_percent() -> None:
     lower = 0.0
-    for band in _steps():
+    for band in _load_steps():
         if lower >= 1:  # below 1 mg the step is the smallest amount drawn up
             assert band.step_mg / 2 <= 0.05 * lower
         lower = band.below_mg or lower

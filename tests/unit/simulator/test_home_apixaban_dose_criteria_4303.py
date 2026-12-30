@@ -22,7 +22,7 @@ import pytest
 
 from clinosim.codes.drugs import drug_key
 from clinosim.locale.loader import load_chronic_medications
-from clinosim.modules.clinical_course.complication_actions import complication_action_rules, reduced_dose
+from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules, reduced_dose
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.simulator.discharge_rx import build_discharge_rx
@@ -186,7 +186,7 @@ def test_reduced_dose_scope_and_home_creatinine() -> None:
 
 def test_each_chronic_condition_of_a_rule_gives_the_drug_at_home() -> None:
     chronic = load_chronic_medications()
-    for drug_id, rule in complication_action_rules().dose_reductions.items():
+    for drug_id, rule in load_complication_action_rules().dose_reductions.items():
         for code in rule.chronic_conditions:
             block = chronic[code]
             assert drug_id in {m.get("drug_id") for m in block["medications"]}, (drug_id, code)

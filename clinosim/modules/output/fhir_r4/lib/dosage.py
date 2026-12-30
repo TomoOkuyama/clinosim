@@ -167,7 +167,7 @@ _validate_route_maps()
 # output). Matching is substring-based so composite tokens like
 # "IV drip" / "点滴静注" both resolve to the parenteral verb.
 @cache
-def _patient_instructions_ja_from_yaml() -> dict[str, Any]:
+def _load_patient_instructions_ja() -> dict[str, Any]:
     """Load the JA patient-instruction route-family + interval-prefix tables."""
     path = Path(__file__).resolve().parents[4] / "locale" / "jp" / "patient_instructions_ja.yaml"
     return load_data_yaml(path) or {}
@@ -175,7 +175,7 @@ def _patient_instructions_ja_from_yaml() -> dict[str, Any]:
 
 def _pi_route_families_ja_from_yaml() -> tuple[tuple[tuple[str, ...], str], ...]:
     """Build the route-family dispatch tuple preserving yaml ordering."""
-    raw = _patient_instructions_ja_from_yaml().get("route_families", []) or []
+    raw = _load_patient_instructions_ja().get("route_families", []) or []
     out: list[tuple[tuple[str, ...], str]] = []
     for row in raw:
         if not isinstance(row, dict):
@@ -188,7 +188,7 @@ def _pi_route_families_ja_from_yaml() -> tuple[tuple[tuple[str, ...], str], ...]
 
 
 def _interval_freq_prefix_ja_from_yaml() -> dict[str, str]:
-    raw = _patient_instructions_ja_from_yaml().get("interval_prefix", {}) or {}
+    raw = _load_patient_instructions_ja().get("interval_prefix", {}) or {}
     return {str(k): str(v) for k, v in raw.items()}
 
 
@@ -200,15 +200,15 @@ _PI_ROUTE_FAMILIES_JA: tuple[tuple[tuple[str, ...], str], ...] = _pi_route_famil
 _INTERVAL_FREQ_PREFIX_JA: dict[str, str] = _interval_freq_prefix_ja_from_yaml()
 # Oral frequency phrases, "1日N回" labels and timing-only instructions
 # (same yaml, Issue #2402).
-_ORAL_JA: dict[str, str] = {str(k): str(v) for k, v in (_patient_instructions_ja_from_yaml().get("oral") or {}).items()}
+_ORAL_JA: dict[str, str] = {str(k): str(v) for k, v in (_load_patient_instructions_ja().get("oral") or {}).items()}
 _ORAL_FREQ_PHRASE_JA: dict[int, str] = {
-    int(k): str(v) for k, v in (_patient_instructions_ja_from_yaml().get("oral_freq_phrase") or {}).items()
+    int(k): str(v) for k, v in (_load_patient_instructions_ja().get("oral_freq_phrase") or {}).items()
 }
 _PER_DAY_LABEL_JA: dict[int, str] = {
-    int(k): str(v) for k, v in (_patient_instructions_ja_from_yaml().get("per_day_label") or {}).items()
+    int(k): str(v) for k, v in (_load_patient_instructions_ja().get("per_day_label") or {}).items()
 }
 _TIMING_ONLY_JA: dict[str, str] = {
-    str(k): str(v) for k, v in (_patient_instructions_ja_from_yaml().get("timing_only") or {}).items()
+    str(k): str(v) for k, v in (_load_patient_instructions_ja().get("timing_only") or {}).items()
 }
 
 

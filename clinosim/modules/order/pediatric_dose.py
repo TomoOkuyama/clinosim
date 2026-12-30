@@ -114,7 +114,7 @@ class PediatricDosingFile(BaseModel):
 
 
 @cache
-def _table() -> dict[str, Any]:
+def _load_table() -> dict[str, Any]:
     return load_validated_yaml(_REF, PediatricDosingFile)
 
 
@@ -165,7 +165,7 @@ def _neonatal_band(key: str, age_days: int | None) -> dict[str, Any] | None:
     of life, or None (Issue #3063)."""
     if age_days is None or age_days < 0:
         return None
-    for band in (_table().get("neonatal_drugs") or {}).get(key) or []:
+    for band in (_load_table().get("neonatal_drugs") or {}).get(key) or []:
         if age_days <= int(band["max_postnatal_age_days"]):
             return dict(band)
     return None
@@ -178,7 +178,7 @@ def _drug_rule(key: str, country: str, age_days: int | None = None) -> dict[str,
     band = _neonatal_band(key, age_days)
     if band is not None:
         return {"mg_per_kg": band["mg_per_kg"], "max_mg": float("inf"), "min_age_months": 0}
-    table = _table()
+    table = _load_table()
     return (table.get("country_overrides") or {}).get(country_code(country), {}).get(key) or table["drugs"].get(key)
 
 
@@ -196,7 +196,7 @@ def pediatric_order_name(
     or None when the child is below the drug's minimum age. A country's
     ``country_overrides`` rule replaces the shared one (Issue #3012); a
     neonate ``age_days`` old gets the drug's neonatal band (Issue #3063)."""
-    table = _table()
+    table = _load_table()
     if age_months >= pediatric_upper_age_months():
         return name
     key = drug_key(name)
@@ -220,7 +220,7 @@ def pediatric_order_name(
 def withheld_from_child(drug: str, age_months: int) -> bool:
     """True when ``drug`` is not given below ``age_months`` months of age
     (``withheld_below_age_months``; Issue #3829, #5259)."""
-    withheld = (_table().get("withheld_below_age_months") or {}).get(drug_key(drug))
+    withheld = (_load_table().get("withheld_below_age_months") or {}).get(drug_key(drug))
     return withheld is not None and age_months < int(withheld)
 
 
@@ -235,7 +235,7 @@ class ChildSubstitute(NamedTuple):
 def substitute_for_child(drug: str) -> ChildSubstitute | None:
     """The drug written instead of ``drug`` for a child it is withheld from,
     or None when the protocol's drug is simply dropped (Issue #5259)."""
-    entry = (_table().get("pediatric_substitutes") or {}).get(drug_key(drug))
+    entry = (_load_table().get("pediatric_substitutes") or {}).get(drug_key(drug))
     return None if entry is None else ChildSubstitute(entry["drug_id"], entry["dose"], entry["note"])
 
 
@@ -243,7 +243,7 @@ def maintenance_fluid_ml_per_h(weight_kg: float) -> int:
     """Hourly maintenance fluid rate (whole mL/h) for ``weight_kg`` by the
     Holliday-Segar rule (``maintenance_fluid_bands``)."""
     rate, below = 0.0, 0.0
-    for band in _table()["maintenance_fluid_bands"]:
+    for band in _load_table()["maintenance_fluid_bands"]:
         top = band.get("up_to_kg")
         kg = max(0.0, (float(weight_kg) if top is None else min(float(weight_kg), float(top))) - below)
         rate += kg * float(band["ml_per_kg_per_hour"])
@@ -298,7 +298,7 @@ def redose_order_for_child(
     The written strength in the order's name follows. A neonate ``age_days``
     old gets the drug's neonatal band and its dosing interval (Issue #3063).
     Idempotent; adults, unlisted drugs and per-kg orders are unchanged."""
-    table = _table()
+    table = _load_table()
     if age_months >= pediatric_upper_age_months() or not weight_kg or weight_kg <= 0:
         return
     if order.dose_quantity is None:

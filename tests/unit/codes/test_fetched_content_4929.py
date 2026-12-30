@@ -81,7 +81,7 @@ def _master(
     ``blank_name`` gives one a blank name, ``wrong_row`` moves one off its code, ``width`` changes the field count and
     ``raw`` replaces the whole CSV text."""
     rows = []
-    for code, (row_id, _strip) in ssk._selectors().items():
+    for code, (row_id, _strip) in ssk._load_selectors().items():
         if code == drop:
             continue
         fields = _fields(

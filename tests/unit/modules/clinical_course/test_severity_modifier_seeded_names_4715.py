@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.clinical_course.prior_history import prior_history_prevalence
+from clinosim.modules.clinical_course.prior_history import load_prior_history_prevalence
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.disease.reference_ids import known_disease_ids
 
@@ -13,7 +13,7 @@ pytestmark = pytest.mark.unit
 
 def test_no_severity_modifier_names_a_seeded_history() -> None:
     """The severity of an onset is drawn before `seed_prior_history` writes the history that precedes the window."""
-    seeded = {name for entries in prior_history_prevalence().prevalence.values() for name in entries}
+    seeded = {name for entries in load_prior_history_prevalence().prevalence.values() for name in entries}
     assert seeded
 
     found = []

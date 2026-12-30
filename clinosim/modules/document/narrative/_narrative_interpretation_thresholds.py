@@ -36,9 +36,9 @@ __all__ = [
     "interpretation_bands",
     "NotableLabFindingRule",
     "NotableLabRules",
-    "notable_lab_rules",
+    "load_notable_lab_rules",
     "ProgressVitalsRules",
-    "progress_vitals_rules",
+    "load_progress_vitals_rules",
 ]
 
 
@@ -112,14 +112,14 @@ class _InterpretationFile(_Numbers):
 
 
 @lru_cache(maxsize=1)
-def _interpretation() -> _InterpretationFile:
+def _load_interpretation() -> _InterpretationFile:
     """The checked content of ``narrative_interpretation.yaml``."""
     return _InterpretationFile.model_validate(load_validated_yaml(_INTERPRETATION_YAML, _InterpretationFile))
 
 
 def interpretation_bands(country: str) -> _CountryBands:
     """The BMI and HbA1c bands of ``country`` (``narrative_interpretation.yaml``)."""
-    return cast(_CountryBands, getattr(_interpretation().countries, country_slot(country)))
+    return cast(_CountryBands, getattr(_load_interpretation().countries, country_slot(country)))
 
 
 BmiBand = Literal["underweight", "normal", "overweight", "obese"]
@@ -190,14 +190,14 @@ _TARGETS_YAML = Path(__file__).resolve().parents[1] / "reference_data" / "chroni
 
 
 @lru_cache(maxsize=1)
-def _targets_by_country() -> dict[str, ChronicControlTargets]:
+def _load_targets_by_country() -> dict[str, ChronicControlTargets]:
     data = load_validated_yaml(_TARGETS_YAML, _ChronicControlTargetsFile)
     return {k: ChronicControlTargets.model_validate(v) for k, v in data["countries"].items()}
 
 
 def chronic_control_targets(country: str) -> ChronicControlTargets:
     """The BP / LDL bands and targets of ``country`` (``chronic_control_targets.yaml``)."""
-    return _targets_by_country()[country_slot(country)]
+    return _load_targets_by_country()[country_slot(country)]
 
 
 _JP_TARGETS = chronic_control_targets("JP")
@@ -338,7 +338,7 @@ _NOTABLE_LABS_YAML = Path(__file__).resolve().parents[1] / "reference_data" / "n
 
 
 @lru_cache(maxsize=1)
-def notable_lab_rules() -> NotableLabRules:
+def load_notable_lab_rules() -> NotableLabRules:
     """The window, selection cap, per-analyte findings and KDIGO AKI criteria
     of a daily note's notable labs (``notable_labs.yaml``)."""
     return NotableLabRules.model_validate(load_validated_yaml(_NOTABLE_LABS_YAML, NotableLabRules))
@@ -368,10 +368,10 @@ mild-elevation boundary (120-139)."""
 # Nutrition care plan energy + protein estimation
 # ---------------------------------------------------------------------------
 
-NUTRITION_ENERGY_KCAL_PER_KG_MIDPOINT: float = _interpretation().nutrition_care_plan.energy_kcal_per_kg
+NUTRITION_ENERGY_KCAL_PER_KG_MIDPOINT: float = _load_interpretation().nutrition_care_plan.energy_kcal_per_kg
 """Energy (kcal/kg body weight/day) of the initial nutrition care plan estimate."""
 
-NUTRITION_PROTEIN_G_PER_KG_MIDPOINT: float = _interpretation().nutrition_care_plan.protein_g_per_kg
+NUTRITION_PROTEIN_G_PER_KG_MIDPOINT: float = _load_interpretation().nutrition_care_plan.protein_g_per_kg
 """Protein (g/kg body weight/day) of the initial nutrition care plan estimate."""
 
 
@@ -437,7 +437,7 @@ _PROGRESS_VITALS_YAML = Path(__file__).resolve().parents[1] / "reference_data" /
 
 
 @lru_cache(maxsize=1)
-def progress_vitals_rules() -> ProgressVitalsRules:
+def load_progress_vitals_rules() -> ProgressVitalsRules:
     """The trend thresholds, self-report AVPU levels, printed extremes and
     pain sites of a progress note's vitals (``progress_vitals.yaml``)."""
     return ProgressVitalsRules.model_validate(load_validated_yaml(_PROGRESS_VITALS_YAML, ProgressVitalsRules))

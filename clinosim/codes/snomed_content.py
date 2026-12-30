@@ -40,7 +40,7 @@ __all__ = [
     "install",
     "lookup_tx_server",
     "read_rf2",
-    "used_ids",
+    "load_used_ids",
 ]
 
 _REGISTRY = Path(__file__).resolve().parent / "data" / "snomed-ct.yaml"
@@ -60,7 +60,7 @@ class SnomedContentError(RuntimeError):
     """The SNOMED CT content could not be read or fetched; the message says why."""
 
 
-def used_ids() -> list[str]:
+def load_used_ids() -> list[str]:
     """The SNOMED CT concept identifiers clinosim uses (the keys of ``codes/data/snomed-ct.yaml``), in numeric order."""
     return sorted((str(c) for c in (load_data_yaml(_REGISTRY).get("codes") or {})), key=int)
 
@@ -103,7 +103,7 @@ def read_rf2(path: str | os.PathLike[str], ids: list[str] | None = None) -> tupl
     root = Path(path).expanduser()
     if not root.exists():
         raise SnomedContentError(f"{root} does not exist")
-    wanted = set(ids if ids is not None else used_ids())
+    wanted = set(ids if ids is not None else load_used_ids())
     descriptions: dict[str, tuple[str, str, str, str]] = {}  # description id -> (effective time, concept, type, term)
     refsets: dict[
         str, dict[str, tuple[str, str]]
@@ -205,7 +205,7 @@ def lookup_tx_server(
         raise SnomedContentError("--tx-server needs an https:// address (http:// only for localhost)")
     out: dict[str, dict[str, str]] = {}
     versions: set[str] = set()
-    for i, code in enumerate(ids if ids is not None else used_ids()):
+    for i, code in enumerate(ids if ids is not None else load_used_ids()):
         if i:
             time.sleep(delay)
         query = urllib.parse.urlencode({"system": SYSTEM, "code": code, "displayLanguage": "en-US", "_format": "json"})
@@ -236,7 +236,7 @@ def install(
     Only the concepts clinosim uses are written, and only their preferred term (``en``). The file records the edition
     and where it came from. The old content is replaced as a whole, and an empty result is refused.
     """
-    wanted = used_ids()
+    wanted = load_used_ids()
     kept = {c: {"en": concepts[c]["en"]} for c in wanted if concepts.get(c, {}).get("en")}
     if not kept:
         raise SnomedContentError("none of the SNOMED CT concepts clinosim uses was found; nothing was installed")

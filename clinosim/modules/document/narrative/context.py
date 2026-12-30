@@ -173,7 +173,7 @@ def build_devices(record: Any, encounter: Any) -> list[dict[str, Any]]:
     "start", "end_date", "source"}`` per device, in the YAML order."""
     import re
 
-    from clinosim.modules.document.narrative._nursing_shift_items import nursing_shift_items_config
+    from clinosim.modules.document.narrative._nursing_shift_items import load_nursing_shift_items_config
 
     enc_id = str(_o(encounter, "encounter_id", "") or "")
     extensions = _o(record, "extensions", {}) or {}
@@ -194,7 +194,7 @@ def build_devices(record: Any, encounter: Any) -> list[dict[str, Any]]:
         and (not enc_id or str(_o(o, "encounter_id", "") or enc_id) == enc_id)
     ]
     out: list[dict[str, Any]] = []
-    for dk in nursing_shift_items_config().device_kinds:
+    for dk in load_nursing_shift_items_config().device_kinds:
         dev = [d for d in records if _o(d, "device_type", "") in dk.device_types]
         starts: list[tuple[Any, str]] = [
             (_o(p, "start_datetime", None), "procedure")

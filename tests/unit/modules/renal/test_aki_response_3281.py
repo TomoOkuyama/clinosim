@@ -15,13 +15,13 @@ from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.renal.aki_response import (
     aki_course,
-    aki_response_rules,
     discharge_findings_unresolved,
     fever_persists,
     findings_unresolved_blocks_release,
     holds_for_aki,
     holds_for_lactate,
     lactate_course,
+    load_aki_response_rules,
 )
 from clinosim.simulator.discharge_gate import _check_discharge_ready, discharge_disposition_for
 from clinosim.simulator.discharge_rx import build_discharge_rx
@@ -124,7 +124,7 @@ def _order(oid: str, drug: str) -> Order:
 def test_mar_holds_doses_only_while_aki_is_active() -> None:
     orders = [_order("O-MET", "Metformin 500mg PO daily"), _order("O-AML", "Amlodipine 5mg PO daily")]
     course = aki_course([_cr(0, 0.8), _cr(1, 2.0), _cr(3, 0.9)])
-    reason = aki_response_rules().reason
+    reason = load_aki_response_rules().reason
 
     def mar(day: int):
         return generate_mar(
@@ -252,7 +252,7 @@ def test_mar_holds_metformin_on_lactate_and_not_alternating_on_a_creatinine_plat
     orders = [_order("O-MET", "Metformin 500mg PO daily")]
     aki = aki_course([_cr(0, 1.57), _cr(2, 2.46), _cr(4, 2.07), _cr(5, 2.34), _cr(6, 2.3), _cr(7, 2.3)])
     lactate = lactate_course([_lac(30, 6.0)])
-    reason = aki_response_rules().lactate_hold.reason
+    reason = load_aki_response_rules().lactate_hold.reason
     statuses = []
     for day in range(1, 9):
         for m in generate_mar(

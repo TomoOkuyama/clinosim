@@ -42,13 +42,13 @@ def test_every_japanese_code_exists() -> None:
 
 
 def test_every_emitted_identifier_has_a_concept() -> None:
-    from clinosim.codes.snomed import snomed_map
+    from clinosim.codes.snomed import load_snomed_map
 
     policy = load_snomed_policy("JP")
     missing = [
         code
         for kind in ("route", "abo", "rh", "severity", "encounter_type", "oxygen_device")
-        for code in snomed_map(kind).values()
+        for code in load_snomed_map(kind).values()
         if policy.concept(str(code)) is None
     ]
     assert not missing

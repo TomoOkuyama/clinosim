@@ -57,7 +57,7 @@ class LabelDoseLimitsFile(BaseModel):
 
 
 @cache
-def _limits() -> LabelDoseLimitsFile:
+def _load_limits() -> LabelDoseLimitsFile:
     return LabelDoseLimitsFile.model_validate(load_data_yaml(_REF))
 
 
@@ -78,7 +78,7 @@ def within_label(name: str, frequency: str, country: str) -> tuple[str, str]:
     to the label dose, and the number of doses a day lowered (a PRN regimen
     stays PRN) when the daily total is still above the label maximum.
     Unchanged for a drug the country does not limit."""
-    limit = _limits().limits.get(country_code(country), {}).get(drug_ref(name))
+    limit = _load_limits().limits.get(country_code(country), {}).get(drug_ref(name))
     m = parse_strength(name, variant=StrengthVariant.MG_ONLY)
     if limit is None or m is None:
         return name, frequency

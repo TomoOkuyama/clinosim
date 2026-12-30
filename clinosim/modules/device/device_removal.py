@@ -92,7 +92,7 @@ class DeviceRemovalRules(BaseModel):
 
 
 @functools.cache
-def device_removal_rules() -> DeviceRemovalRules:
+def load_device_removal_rules() -> DeviceRemovalRules:
     """The validated catheter placement and removal rules."""
     return DeviceRemovalRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "device_removal.yaml")
@@ -222,9 +222,9 @@ def extubation_date(record: Any, encounter: Any) -> date | None:
     first reading of the encounter after the last ventilated one; ``None``
     when the encounter has no ventilated reading or none after it (the
     ventilator then stays until the discharge or death). RNG-free."""
-    from clinosim.modules.critical_care.oxygen_course import oxygen_course_rules
+    from clinosim.modules.critical_care.oxygen_course import load_oxygen_course_rules
 
-    off = _off_device_date(record, encounter, oxygen_course_rules().ventilation.device)
+    off = _off_device_date(record, encounter, load_oxygen_course_rules().ventilation.device)
     count("device.extubation_date.found", when=off is not None)
     return off
 
@@ -234,10 +234,10 @@ def noninvasive_ventilation_dates(record: Any, encounter: Any) -> tuple[date, da
     (Issue #3705): the date of the first reading that carries the NIV device and the
     date of the first reading after the last one (``None``: still on NIV at the
     discharge or death). ``None`` when no reading carries the device. RNG-free."""
-    from clinosim.modules.critical_care.oxygen_course import oxygen_course_rules
+    from clinosim.modules.critical_care.oxygen_course import load_oxygen_course_rules
     from clinosim.timeutil import parse_iso_datetime
 
-    device = oxygen_course_rules().niv.device
+    device = load_oxygen_course_rules().niv.device
     enc_id = str(_get(encounter, "encounter_id", "") or "")
     first: datetime | None = None
     for v in _get(record, "vital_signs", []) or []:

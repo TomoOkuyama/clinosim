@@ -18,7 +18,7 @@ import yaml
 from clinosim.codes.drugs import drug_key
 from clinosim.modules.order.engine import enrich_medication_order
 from clinosim.modules.order.pediatric_dose import (
-    _table,
+    _load_table,
     pediatric_dose_text,
     pediatric_order_name,
     redose_order_for_child,
@@ -117,7 +117,7 @@ def _unhandled_child_drugs() -> set[str]:
     """Drug keys of mg-dosed ED treatments and take-home scripts reachable by a
     child (protocol ``min_age`` < 18, spec ``min_age_years`` < 18) that the
     pediatric table neither doses nor withholds."""
-    table = _table()
+    table = _load_table()
     handled = set(table["drugs"]) | set(table["neonatal_drugs"]) | set(table.get("withheld_below_age_months") or {})
     handled |= _WRITTEN_DOSE_FITS_A_CHILD
     for overrides in (table.get("country_overrides") or {}).values():

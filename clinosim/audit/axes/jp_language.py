@@ -116,7 +116,7 @@ class _Allowlist(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def _allowlist() -> dict[str, tuple[frozenset[str], tuple[re.Pattern[str], ...]]]:
+def _load_allowlist() -> dict[str, tuple[frozenset[str], tuple[re.Pattern[str], ...]]]:
     """Return ``{"ResourceType|slot": (terms, patterns)}`` from the allowlist YAML."""
     data = load_validated_yaml(_ALLOWLIST_YAML, _Allowlist)
     terms: dict[str, set[str]] = {}
@@ -131,7 +131,7 @@ def _allowlist() -> dict[str, tuple[frozenset[str], tuple[re.Pattern[str], ...]]
 
 def _is_accepted_notation(slot_key: str, text: str) -> bool:
     """True when ``text`` is listed as correct Japanese-record notation for this slot."""
-    entry = _allowlist().get(slot_key)
+    entry = _load_allowlist().get(slot_key)
     if entry is None:
         return False
     terms, patterns = entry

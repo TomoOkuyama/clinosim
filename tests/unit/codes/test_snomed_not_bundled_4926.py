@@ -132,14 +132,14 @@ def test_every_identifier_a_mapping_table_uses_is_in_the_registry() -> None:
     """The fetch asks for the registry's identifiers; an identifier used by a mapping table but missing here would
     have no display for the user."""
     registry = {str(k) for k in load_data_yaml(_CLINOSIM / "codes" / "data" / "snomed-ct.yaml")["codes"]}
-    from clinosim.codes.snomed import snomed_map, snomed_phrase_codes
+    from clinosim.codes.snomed import load_snomed_map, snomed_phrase_codes
 
     used: set[str] = set(snomed_phrase_codes())
     maps = load_data_yaml(_CLINOSIM / "codes" / "data" / "snomed-maps.yaml")
     for kind in maps:
         if kind == "metadata":
             continue
-        used |= {code for code in snomed_map(kind).values() if code.isdigit()}
+        used |= {code for code in load_snomed_map(kind).values() if code.isdigit()}
     missing = sorted(used - registry)
     assert not missing, (
         f"identifiers of snomed-maps.yaml / procedure-phrase-to-snomed.yaml not in snomed-ct.yaml: {missing}"
@@ -262,7 +262,7 @@ def test_install_then_the_display_is_read_back(tmp_path: Path, monkeypatch: pyte
     payload = json.loads((path / fetched.SNOMED_FILE).read_text(encoding="utf-8"))
     assert payload["edition"] == "INT 20250201" and payload["origin"] == "rf2"
     assert set(payload["concepts"]) == {"387713003", "277132007"}
-    assert "387713003" not in absent and len(absent) == len(snomed_content.used_ids()) - 2
+    assert "387713003" not in absent and len(absent) == len(snomed_content.load_used_ids()) - 2
     loader._load_system.cache_clear()
     assert fetched.snomed_displays()["387713003"] == {"en": "TEST TERM 387713003 (preferred)"}
     assert code_system("snomed-ct").display("387713003") == "TEST TERM 387713003 (preferred)"  # type: ignore[union-attr]

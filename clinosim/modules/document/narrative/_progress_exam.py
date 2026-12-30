@@ -51,7 +51,7 @@ __all__ = [
     "course_line",
     "period_states",
     "progress_exam_findings",
-    "progress_exam_rules",
+    "load_progress_exam_rules",
     "coma_avpu",
     "in_exit_band",
     "unchanged_systems",
@@ -220,7 +220,7 @@ class ProgressExamRules(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def progress_exam_rules() -> ProgressExamRules:
+def load_progress_exam_rules() -> ProgressExamRules:
     """The vital limits, vital-stating terms and findings of a progress
     note's exam (``progress_exam.yaml``)."""
     return ProgressExamRules.model_validate(load_validated_yaml(_YAML, ProgressExamRules))
@@ -247,7 +247,7 @@ def _terms(code: str) -> tuple[_Term, ...]:
     ]
     out += [
         _Term(term, tuple(extra.vitals), extra.agree, frozenset(extra.states))
-        for extra in progress_exam_rules().extra_terms
+        for extra in load_progress_exam_rules().extra_terms
         for term in extra.terms.get(code) or extra.terms["en"]
     ]
     return tuple(sorted(out, key=lambda term: -len(term.text)))
@@ -256,7 +256,7 @@ def _terms(code: str) -> tuple[_Term, ...]:
 def _override_low(ctx: NarrativeContext, vital: str) -> float | None:
     """The patient-specific ``low`` limit of ``vital`` (``limit_overrides``),
     ``None`` when no override applies."""
-    overrides = [o for o in progress_exam_rules().limit_overrides if o.vital == vital]
+    overrides = [o for o in load_progress_exam_rules().limit_overrides if o.vital == vital]
     if not overrides:
         return None
     from clinosim.modules.document.narrative.renderers._resolvers import _patient_condition_codes
@@ -298,7 +298,7 @@ def _limit(ctx: NarrativeContext, vital: str, limit: _Limit, when: Any) -> tuple
 def _abnormal(ctx: NarrativeContext, reading: Any, vital: str, when: Any) -> bool:
     """Whether ``reading`` records ``vital`` outside its limits."""
     value = _o(reading, vital, None)
-    limit = progress_exam_rules().limits.get(vital)
+    limit = load_progress_exam_rules().limits.get(vital)
     if value is None or limit is None:
         return False
     low, high, inclusive = _limit(ctx, vital, limit, when)
@@ -312,7 +312,7 @@ def in_exit_band(ctx: NarrativeContext, reading: Any, vital: str, state: str, wh
     abnormal, yet not clear of it either. ``False`` for a side without a finding
     or a finding without a margin."""
     value = _o(reading, vital, None)
-    limit = progress_exam_rules().limits.get(vital)
+    limit = load_progress_exam_rules().limits.get(vital)
     name = None if limit is None else limit.finding(state)
     margin = None if name is None else clinical_finding(name).exit_margin
     if value is None or limit is None or margin is None or _abnormal(ctx, reading, vital, when):
@@ -330,7 +330,7 @@ def _low_marks(ctx: NarrativeContext, vital: str, rows: list, when: Any) -> list
     ``sustained_low`` patients (newborns, Issue #3563), where it counts only
     inside a run of ``min_readings`` consecutive low readings of the vital or
     with another vital abnormal at the same reading."""
-    rules = progress_exam_rules()
+    rules = load_progress_exam_rules()
     limit = rules.limits[vital]
     low = _limit(ctx, vital, limit, when)[0]
     raw = [low is not None and _o(r, vital, None) is not None and float(_o(r, vital, None)) < low for r in rows]
@@ -370,7 +370,7 @@ def period_states(
     an AVPU level other than Alert was recorded). ``before`` / ``after`` are the
     neighbouring readings that only decide whether a low of ``readings`` is
     sustained (Issue #3563); ``sustained=False`` judges each reading alone."""
-    rules = progress_exam_rules()
+    rules = load_progress_exam_rules()
     when = getattr(ctx, "authored_datetime", None) or _o(getattr(ctx, "encounter", None), "admission_datetime", None)
     states: dict[str, set[str]] = {}
     for vital, limit in rules.limits.items():
@@ -411,7 +411,7 @@ def current_states(ctx: NarrativeContext, readings: list, before: list | tuple =
     states = period_states(ctx, [latest_vitals_set(readings)], sustained=False)
     when = getattr(ctx, "authored_datetime", None) or _o(getattr(ctx, "encounter", None), "admission_datetime", None)
     chain = [*before, *readings]
-    for vital in progress_exam_rules().sustained_low:
+    for vital in load_progress_exam_rules().sustained_low:
         if "low" not in states.get(vital, set()):
             continue
         marks = _low_marks(ctx, vital, chain, when)
@@ -446,7 +446,7 @@ def agreeing_clauses(text: str, states: dict[str, set[str]], lang: str) -> str:
     if not text or not states:
         return text
     code = normalize_lang(lang)
-    rules = progress_exam_rules()
+    rules = load_progress_exam_rules()
     separators = rules.clause_separators.get(code) or rules.clause_separators["en"]
 
     terminals = rules.terminal_forms.get(code, {})
@@ -498,17 +498,17 @@ def progress_exam_findings(
     states = period_states(ctx, readings, before)
     now = current_states(ctx, readings, before)
     code = normalize_lang(lang)
-    coma = progress_exam_rules().consciousness_course.coma
+    coma = load_progress_exam_rules().consciousness_course.coma
     coma_level = coma_avpu(readings)
-    sep_coma = progress_exam_rules().clause_separators.get(code, ["", "", ""])[1]
+    sep_coma = load_progress_exam_rules().clause_separators.get(code, ["", "", ""])[1]
     findings: dict[str, str] = {}
     for system in PHYSICAL_EXAM_SYSTEMS:
         text = agreeing_clauses(select_exam_text(phys_exam.get(system), severity), states, lang)
         stated = _states_stated(text, code)
-        sep = progress_exam_rules().clause_separators.get(code, ["", "", ""])[1] if text else ""
+        sep = load_progress_exam_rules().clause_separators.get(code, ["", "", ""])[1] if text else ""
         added = [
             f.text.get(code) or f.text["en"]
-            for f in progress_exam_rules().state_findings
+            for f in load_progress_exam_rules().state_findings
             if f.system == system
             and f.state in now.get(f.vital, set())
             and (f.vital, f.state) not in stated
@@ -539,7 +539,7 @@ def course_line(ctx: NarrativeContext, readings: list, previous: list, lang: str
     from clinosim.modules.document.narrative._progress_state import finding_states
 
     code = normalize_lang(lang)
-    items = progress_exam_rules().course_items
+    items = load_progress_exam_rules().course_items
     states = finding_states(ctx, readings, previous)
     sep = t("list_sep.serial", lang)
     resolved: list[str] = []
@@ -591,7 +591,7 @@ def consciousness_assessment_line(daily: list[list], complications: list[str], l
     problem and its cause work-up with delirium as one differential, and
     names delirium itself only when ``complications`` (the stay's complication
     tokens known at the note) record one. ``""`` otherwise."""
-    rules = progress_exam_rules().consciousness_course
+    rules = load_progress_exam_rules().consciousness_course
     levels: list[str] = []
     for readings in daily:
         latest = ""
@@ -631,7 +631,7 @@ def delirium_active(ctx: NarrativeContext) -> bool:
     the authored time, when both are known) and its recorded resolution day,
     if any, is after the day. A delirium without a recorded course lasts to
     the end of the stay."""
-    names = set(progress_exam_rules().consciousness_course.delirium_complications)
+    names = set(load_progress_exam_rules().consciousness_course.delirium_complications)
     as_of = getattr(ctx, "authored_datetime", None)
     for event in getattr(ctx, "complications_events", None) or []:
         if "_".join(str(_o(event, "name", "") or "").strip().lower().split()) not in names:
@@ -666,7 +666,7 @@ def coma_avpu(readings: list) -> str:
     """The worst AVPU level of ``readings`` when it is a coma level (Pain or
     Unresponsive, Issue #3544), else ``""``."""
     worst = worst_avpu(readings)
-    return worst if worst in progress_exam_rules().consciousness_course.coma.neurological else ""
+    return worst if worst in load_progress_exam_rules().consciousness_course.coma.neurological else ""
 
 
 def unchanged_systems(

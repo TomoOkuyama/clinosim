@@ -12,7 +12,7 @@ import pytest
 from clinosim.modules.drug_safety.hyperkalemia import (
     PotassiumHold,
     holds_potassium_supplement,
-    hyperkalemia_rules,
+    load_hyperkalemia_rules,
     respond_to_hyperkalemia,
 )
 from clinosim.modules.order.mar import generate_mar
@@ -67,7 +67,7 @@ def _hold(*history: tuple[datetime, float]) -> PotassiumHold:
 
 
 def test_rules_name_the_supplement_class_and_a_cited_level() -> None:
-    rule = hyperkalemia_rules().potassium_supplement_hold
+    rule = load_hyperkalemia_rules().potassium_supplement_hold
     assert rule.classes == ["potassium_supplement"]
     assert rule.hold_at_or_above_mmol_l == 5.0
     assert holds_potassium_supplement("potassium_chloride")
@@ -101,7 +101,7 @@ def test_the_dose_is_given_again_once_the_potassium_falls_below_the_level() -> N
 
 
 def test_no_potassium_result_yet_holds_the_dose() -> None:
-    rule = hyperkalemia_rules().potassium_supplement_hold
+    rule = load_hyperkalemia_rules().potassium_supplement_hold
     doses = _mar(0, _hold())
     assert doses
     assert all(m.status == "held" and m.hold_reason == rule.awaiting_result_reason for m in doses)

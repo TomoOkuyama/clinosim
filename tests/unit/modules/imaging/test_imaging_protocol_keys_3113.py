@@ -15,9 +15,9 @@ from clinosim.locale.loader import load_narrative_imaging
 from clinosim.locale.table import ImagingExamTable
 from clinosim.modules.imaging.engine import (
     _expand_views_to_series,
-    bedside_examination_names,
     body_site_key_from_snomed,
     imaging_procedure_loinc,
+    load_bedside_examination_names,
 )
 from clinosim.modules.imaging.inference import infer_imaging_metadata
 
@@ -49,7 +49,7 @@ def _protocol_imaging_keys() -> list[str]:
     keys: set[str] = set()
     for path in sorted(_DISEASES.glob("*.yaml")):
         _walk(yaml.safe_load(path.read_text()), keys)
-    return sorted(keys - bedside_examination_names())
+    return sorted(keys - load_bedside_examination_names())
 
 
 def test_the_walk_finds_the_protocol_imaging_keys() -> None:

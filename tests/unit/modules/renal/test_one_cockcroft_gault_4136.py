@@ -19,7 +19,7 @@ import pytest
 
 from clinosim.modules.prophylaxis.engine import _load_rules as _prophylaxis_rules
 from clinosim.modules.renal.clearance import cockcroft_gault
-from clinosim.modules.renal.renal_antibiotic_dose import _rules as _renal_rules
+from clinosim.modules.renal.renal_antibiotic_dose import _load_rules as _renal_rules
 
 pytestmark = pytest.mark.unit
 

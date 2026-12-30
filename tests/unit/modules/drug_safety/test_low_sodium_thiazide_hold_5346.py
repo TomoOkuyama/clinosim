@@ -13,7 +13,7 @@ from clinosim.modules.drug_safety.sodium_hold import (
     SodiumCourse,
     hold_doses_after_late_sodium,
     holds_for_low_sodium,
-    low_sodium_rules,
+    load_low_sodium_rules,
     sodium_course,
 )
 
@@ -38,7 +38,7 @@ def test_the_dose_at_a_normal_sodium_is_given() -> None:
 
 
 def test_the_level_itself_is_given() -> None:
-    level = low_sodium_rules().hold_below_mmol_l
+    level = load_low_sodium_rules().hold_below_mmol_l
     assert mar_hold_reason(_THIAZIDE, _DOSE, MarHolds(sodium=_course((4, level)))) is None
     assert mar_hold_reason(_THIAZIDE, _DOSE, MarHolds(sodium=_course((4, level - 1)))) is not None
 

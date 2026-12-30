@@ -56,7 +56,7 @@ class LowPressureHoldRules(BaseModel):
 
 
 @functools.cache
-def low_pressure_hold_rules() -> LowPressureHoldRules:
+def load_low_pressure_hold_rules() -> LowPressureHoldRules:
     """The validated class-wide pressure limit."""
     return LowPressureHoldRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "low_pressure_hold.yaml")
@@ -80,7 +80,7 @@ def mar_vital_hold_reason(drug_name: str, vitals: Any) -> str | None:
         threshold = rule.get("threshold")
         if value is not None and threshold is not None and value < threshold:
             return f"{_VITAL_HOLD_LABELS[field]} < {threshold}"
-    rules = low_pressure_hold_rules()
+    rules = load_low_pressure_hold_rules()
     systolic = getattr(vitals, "systolic_bp", None)
     if (
         systolic is not None

@@ -78,9 +78,9 @@ def finding_states(ctx: NarrativeContext, readings: list, previous: list) -> dic
     """The state of each course item, keyed ``(vital, state)`` as in
     ``progress_exam.yaml`` ``course_items``, from the readings of the note's
     period and of the previous one (oldest first)."""
-    from clinosim.modules.document.narrative._progress_exam import progress_exam_rules
+    from clinosim.modules.document.narrative._progress_exam import load_progress_exam_rules
 
-    rules = progress_exam_rules()
+    rules = load_progress_exam_rules()
     window = rules.course_state
     as_of = getattr(ctx, "authored_datetime", None)
     cur_series, prev_series = _series(ctx, readings, previous), _series(ctx, previous, after=readings)

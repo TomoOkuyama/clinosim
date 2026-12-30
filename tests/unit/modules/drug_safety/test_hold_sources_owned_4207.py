@@ -14,8 +14,8 @@ import pytest
 from clinosim.datafiles import load_data_yaml, load_validated_yaml
 from clinosim.modules.drug_safety.admission_holds import (
     RenalMedicationRules,
+    load_renal_medication_rules,
     renal_admission_hold_reason,
-    renal_medication_rules,
 )
 from clinosim.modules.drug_safety.hold_conditions import hold_conditions
 from clinosim.modules.drug_safety.vital_holds import apply_vital_holds, latest_vitals_at, mar_vital_hold_reason
@@ -41,7 +41,7 @@ _MOVED = {
 def test_the_renal_yaml_lives_in_the_module_and_validates() -> None:
     assert _YAML.is_file()
     assert load_validated_yaml(_YAML, RenalMedicationRules) == load_data_yaml(_YAML)
-    assert "ibuprofen" in renal_medication_rules()
+    assert "ibuprofen" in load_renal_medication_rules()
     assert renal_admission_hold_reason()
 
 
@@ -63,5 +63,5 @@ def test_no_simulator_file_defines_a_moved_hold_source() -> None:
 
 
 def test_the_moved_functions_are_the_module_s() -> None:
-    for fn in (apply_vital_holds, latest_vitals_at, mar_vital_hold_reason, renal_medication_rules):
+    for fn in (apply_vital_holds, latest_vitals_at, mar_vital_hold_reason, load_renal_medication_rules):
         assert fn.__module__.startswith("clinosim.modules.drug_safety."), fn

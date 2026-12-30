@@ -83,7 +83,7 @@ class CultureGuidedDischarge(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def culture_guided_rules() -> CultureGuidedDischarge:
+def load_culture_guided_rules() -> CultureGuidedDischarge:
     return CultureGuidedDischarge.model_validate(load_data_yaml(_PATH))
 
 
@@ -135,13 +135,13 @@ def derived_isolates(
 
 def is_judged(drug: str) -> bool:
     """Whether the cultures judge ``drug``: an antibiotic not listed in ``not_judged``."""
-    return "antibiotic" in drug_classes(drug) and drug_key(drug) not in culture_guided_rules().not_judged
+    return "antibiotic" in drug_classes(drug) and drug_key(drug) not in load_culture_guided_rules().not_judged
 
 
 def is_supported(drug: str, isolates: Iterable[Isolate], *, oral: bool) -> bool:
     """Whether every isolate supports ``drug``; an oral drug also needs no isolate that is treated
     intravenously only (``blood_parenteral_only``)."""
-    rules = culture_guided_rules()
+    rules = load_culture_guided_rules()
     key = drug_key(drug)
     for isolate in isolates:
         if oral and isolate.specimen == "blood" and isolate.organism in rules.blood_parenteral_only:
@@ -225,7 +225,7 @@ def stay_cultures(cultures: Iterable[MicrobiologyResult], orders: Iterable[Order
 def parenteral_days_left(isolates: Iterable[Isolate], at: datetime) -> int | None:
     """The days of therapy left at ``at`` for an organism of ``blood_parenteral_only`` grown in blood,
     counted from its last positive blood culture; None when there is none."""
-    rules = culture_guided_rules().blood_parenteral_only
+    rules = load_culture_guided_rules().blood_parenteral_only
     left = [
         rules[i.organism].total_days - (at.date() - i.collected.date()).days
         for i in isolates

@@ -94,7 +94,7 @@ expected range 内なら `pass`、範囲を `[0.5 x 下限, 1.5 x 上限]` に�
   check)。
 - `clinosim.types.output` — `CIFDataset`, `CIFPatientRecord`。
 - その他は標準ライブラリのみ (`numpy` / `yaml` 不使用)。
-- `clinosim.modules.pediatric` — `pediatric_schedule_labels`（関数内の遅延 import）。
+- `clinosim.modules.pediatric` — `load_pediatric_schedule_labels`（関数内の遅延 import）。
 
 ## 定数と設定
 

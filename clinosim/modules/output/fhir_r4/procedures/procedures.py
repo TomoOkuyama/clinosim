@@ -73,7 +73,7 @@ _PROCEDURE_TYPE_ACRONYMS = ("aabr", "crp", "mri", "ms", "cpap", "ecg", "ekg", "u
 
 
 @lru_cache(maxsize=1)
-def _category_table() -> dict[str, Any]:
+def _load_category_table() -> dict[str, Any]:
     """``reference_data/procedure_category.yaml``, keyed by CIF ``procedure_type``."""
     return dict(load_data_yaml(_CATEGORY_FILE).get("procedures") or {})
 
@@ -85,7 +85,7 @@ def procedure_category_code(proc: dict) -> str:
     recorded = str(proc.get("category_code", "") or "")
     if recorded:
         return recorded
-    row = _category_table().get(str(proc.get("procedure_type", "") or "")) or {}
+    row = _load_category_table().get(str(proc.get("procedure_type", "") or "")) or {}
     by_code = row.get("by_code") or {}
     key = next(
         (by_code[c] for c in (str(proc.get(f, "") or "") for f in _CODE_FIELDS) if c in by_code),

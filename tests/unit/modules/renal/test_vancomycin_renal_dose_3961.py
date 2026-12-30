@@ -15,7 +15,7 @@ from clinosim.modules.order.engine import enrich_medication_order, protocol_medi
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalAntibioticDosing,
     RenalDoseContext,
-    _rules,
+    _load_rules,
     apply_renal_dose,
 )
 from clinosim.types.encounter import Order, OrderResult
@@ -84,7 +84,7 @@ def _adjust(order: Order, creatinine: float, country: str = "US", patient: Simpl
 
 
 def test_label_table_is_loaded_as_written() -> None:
-    bands = _rules().drugs["vancomycin"]["US"].bands
+    bands = _load_rules().drugs["vancomycin"]["US"].bands
     assert {b.max_crcl: b.daily_dose_mg for b in bands} == _LABEL_TABLE
     assert all(b.interval_hours == 24 for b in bands)
 
@@ -156,7 +156,7 @@ def test_the_first_dose_is_15_mg_per_kg_then_the_label_dose_daily() -> None:
 
 
 def test_a_band_needs_exactly_one_of_dose_factor_and_daily_dose() -> None:
-    base = {"cockcroft_gault": _rules().cockcroft_gault.model_dump()}
+    base = {"cockcroft_gault": _load_rules().cockcroft_gault.model_dump()}
     with pytest.raises(ValidationError):
         RenalAntibioticDosing.model_validate(
             {**base, "drugs": {"x": {"US": {"bands": [{"max_crcl": 10, "interval_hours": 24}]}}}}

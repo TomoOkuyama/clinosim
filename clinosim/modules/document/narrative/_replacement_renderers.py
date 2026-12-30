@@ -337,7 +337,7 @@ def _render_abnormal_labs(
     * ``as_of``: the document's authored time; later results are left out
       (Issue #3241).
     """
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
     from clinosim.modules.document.narrative._notable_labs import notable_lab_entries
 
     day = day_index if admission_datetime is not None else None
@@ -346,7 +346,7 @@ def _render_abnormal_labs(
         admission_datetime,
         day,
         lang,
-        limit=notable_lab_rules().max_items.llm_context,
+        limit=load_notable_lab_rules().max_items.llm_context,
         as_of=as_of,
     )
     return "; ".join(entries)

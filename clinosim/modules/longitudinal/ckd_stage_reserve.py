@@ -19,7 +19,7 @@ from __future__ import annotations
 import dataclasses
 from typing import Any
 
-from clinosim.modules.longitudinal.stage_refresh import stage_from_labs_rules
+from clinosim.modules.longitudinal.stage_refresh import load_stage_from_labs_rules
 
 __all__ = ["ckd_stage_egfr_target", "profile_for_ckd_stage", "renal_reserve_for_ckd_stage"]
 
@@ -31,7 +31,7 @@ def ckd_stage_egfr_target(stage: str, reserve: float) -> float | None:
     """The eGFR (mL/min/1.73 m2) a person of ``stage`` ("CKD G3a") and drawn ``reserve`` has at
     baseline: a place inside the stage's category that rises with the reserve. ``None`` when
     ``stage`` is not a category of ``stage_from_labs.yaml``."""
-    rules = stage_from_labs_rules().ckd
+    rules = load_stage_from_labs_rules().ckd
     place = rules.stage_egfr
     upper = rules.stages[0].min_egfr + place.open_category_width
     for row in rules.stages:
@@ -71,7 +71,7 @@ def renal_reserve_for_ckd_stage(
     from clinosim.modules.physiology.egfr import estimated_gfr
     from clinosim.modules.physiology.engine import chronic_creatinine
 
-    rules = stage_from_labs_rules().ckd
+    rules = load_stage_from_labs_rules().ckd
     drawn = float(profile.renal_reserve)
     # The simulator's own problem lists carry the bare code. A code that names a stage itself (a
     # forced scenario's "N18.5") is left alone: its stage text is drawn apart from the code.

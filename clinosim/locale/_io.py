@@ -58,14 +58,14 @@ def _load_yaml(path: Path, fallback: Any = None) -> Any:
 _FALLBACK_DEFAULTS_PATH = _LOCALE_DIR / "shared" / "fallback_defaults.yaml"
 
 
-def _read_fallback_defaults() -> dict[str, Any]:
+def _load_fallback_defaults() -> dict[str, Any]:
     if not _FALLBACK_DEFAULTS_PATH.exists():
         return {}
     raw = load_data_yaml(_FALLBACK_DEFAULTS_PATH) or {}
     return raw if isinstance(raw, dict) else {}
 
 
-_FALLBACK_DEFAULTS: dict[str, Any] = _read_fallback_defaults()
+_FALLBACK_DEFAULTS: dict[str, Any] = _load_fallback_defaults()
 
 _FALLBACK_NAMES: dict[str, Any] = _FALLBACK_DEFAULTS.get("names", {}) or {}
 _FALLBACK_FORMATTING: dict[str, Any] = _FALLBACK_DEFAULTS.get("formatting", {}) or {}

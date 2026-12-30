@@ -23,8 +23,8 @@ import pytest
 
 from clinosim.codes.drugs import drug_key
 from clinosim.modules.observation.engine import (
+    load_medication_effect_washout_days,
     medication_effect_share,
-    medication_effect_washout_days,
     medications_being_given,
     medications_in_effect,
 )
@@ -139,7 +139,7 @@ def test_the_renal_withheld_warfarin_fades_over_its_washout(patient_factory, hom
     home_cr["cr"] = 6.0
     patient = _patient_on_home_drugs(patient_factory, WARFARIN, AMLODIPINE)
     orders = _orders(patient, "jp")
-    washout = medication_effect_washout_days()["warfarin"]
+    washout = load_medication_effect_washout_days()["warfarin"]
     home = patient.current_medications
 
     shares = [medication_effect_share("warfarin", home, orders, ADMIT.date(), day) for day in range(washout + 2)]

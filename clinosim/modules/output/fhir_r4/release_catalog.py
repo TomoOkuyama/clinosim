@@ -100,15 +100,15 @@ def _procedures(emit: Emit, country: str, lang: str) -> None:
     for code in system.codes:
         emit({"resourceType": "Procedure", "code": _concept(key, code, lang)})
     # The receipt codes a country's section table can emit in place of a section number (Issue #4982).
-    from clinosim.locale.procedure_receipt import receipt_code_rows
+    from clinosim.locale.procedure_receipt import load_receipt_code_rows
 
-    for rows in receipt_code_rows(country).values():
+    for rows in load_receipt_code_rows(country).values():
         for row in rows:
             emit({"resourceType": "Procedure", "code": _concept("jp-procedure-medical", row.code, lang)})
-    from clinosim.codes.snomed import snomed_map
+    from clinosim.codes.snomed import load_snomed_map
     from clinosim.locale.loader import load_clinician_roles
 
-    snomed = [*snomed_phrase_codes(), *snomed_map("newborn_screen").values()]
+    snomed = [*snomed_phrase_codes(), *load_snomed_map("newborn_screen").values()]
     snomed += [str(r["rehab_session_snomed"]) for r in load_clinician_roles().values() if r.get("rehab_session_snomed")]
     for code in dict.fromkeys(snomed):
         emit({"resourceType": "Procedure", "code": _concept("snomed-ct", code, lang)})
@@ -251,7 +251,7 @@ def _observations(emit: Emit, country: str, lang: str) -> None:
     """Observation codes the builders write from tables and constants rather
     than from the lab mapping: vital signs, nursing scores and the rest."""
     from clinosim.codes import code_system
-    from clinosim.codes.loinc import loinc_map
+    from clinosim.codes.loinc import load_loinc_map
     from clinosim.codes.snomed_concepts import NEWS2_SCALE
     from clinosim.locale.loinc_policy import load_loinc_policy
     from clinosim.modules.document.narrative.registry import load_document_type_specs, load_section_catalog
@@ -260,7 +260,7 @@ def _observations(emit: Emit, country: str, lang: str) -> None:
 
     vitals = [v.loinc for v in vars(rr).values() if isinstance(v, rr.VitalSignReferenceRange)]
     vitals += [rr.BP_SYSTOLIC.loinc, rr.BP_DIASTOLIC.loinc, "85354-9"]
-    vitals += list(loinc_map("anthropometric").values())
+    vitals += list(load_loinc_map("anthropometric").values())
     vital_cat = [_concept("hl7-observation-category", "vital-signs", lang)]
     for code in dict.fromkeys(vitals):
         emit({"resourceType": "Observation", "category": vital_cat, "code": _concept("loinc", code, lang)})
@@ -270,7 +270,7 @@ def _observations(emit: Emit, country: str, lang: str) -> None:
     social = list((social_policy.tables.get("social_history") or {}) if social_policy else [])
     if social:
         social_cat = [_concept("hl7-observation-category", "social-history", lang)]
-        for code in dict.fromkeys([*social, *loinc_map("care_level").values()]):
+        for code in dict.fromkeys([*social, *load_loinc_map("care_level").values()]):
             emit({"resourceType": "Observation", "category": social_cat, "code": _concept("loinc", code, lang)})
     survey_cat = [_concept("hl7-observation-category", "survey", lang)]
     emit(

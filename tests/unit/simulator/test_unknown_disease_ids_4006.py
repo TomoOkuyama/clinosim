@@ -14,7 +14,7 @@ pytestmark = pytest.mark.unit
 
 
 def test_diagnosis_rules_reject_an_unknown_day1_imaging_disease() -> None:
-    rules = dataclasses.replace(diagnosis_rules._rules(), day1_imaging={"no_such_disease": ("CT",)})
+    rules = dataclasses.replace(diagnosis_rules._load_rules(), day1_imaging={"no_such_disease": ("CT",)})
     with pytest.raises(ValueError, match="unknown disease no_such_disease"):
         diagnosis_rules._check(rules)
 

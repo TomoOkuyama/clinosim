@@ -30,7 +30,7 @@ Statin monitoring and ketoacidosis resolution are imported from their submodules
 
 ```python
 from clinosim.modules.metabolic.statin_monitoring import (
-    statin_monitoring_rules,     # validated reference_data/statin_monitoring.yaml
+    load_statin_monitoring_rules,     # validated reference_data/statin_monitoring.yaml
     is_statin_monitoring_visit,  # chronic follow-up renewal visit of a dyslipidemia patient on a statin
     titrate_statin,              # step the statin up the country's ladder
     add_lipid_add_on,            # start ezetimibe on maximal statin therapy
@@ -45,7 +45,7 @@ from clinosim.modules.metabolic.statin_monitoring import (
     on_maximal_statin,           # whether the statin is at the country's maximal dose
 )
 from clinosim.modules.metabolic.ketoacidosis_resolution import (
-    ketoacidosis_resolution_rules,   # validated reference_data/ketoacidosis_resolution.yaml
+    load_ketoacidosis_resolution_rules,   # validated reference_data/ketoacidosis_resolution.yaml
     ketoacidosis_resolved,           # the labs meet the resolution criteria
     ketoacidosis_transition_due,     # an insulin infusion runs and DKA resolved or hit the day cap
     ketoacidosis_transition_time,    # when that switch happens: the resolving lab's result time within the day (Issue #4913)

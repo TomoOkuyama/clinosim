@@ -58,7 +58,7 @@ class KetoacidosisResolutionRules(BaseModel):
 
 
 @functools.cache
-def ketoacidosis_resolution_rules() -> KetoacidosisResolutionRules:
+def load_ketoacidosis_resolution_rules() -> KetoacidosisResolutionRules:
     """The validated ketoacidosis-resolution rules."""
     return KetoacidosisResolutionRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "ketoacidosis_resolution.yaml")
@@ -66,7 +66,7 @@ def ketoacidosis_resolution_rules() -> KetoacidosisResolutionRules:
 
 
 def _is_infusion_order(order: Order) -> bool:
-    rules = ketoacidosis_resolution_rules()
+    rules = load_ketoacidosis_resolution_rules()
     count("stop_marker.ketoacidosis_infusion.marker", when=is_stop_marker(order))
     return (
         order.order_type == OrderType.MEDICATION
@@ -96,7 +96,7 @@ def ketoacidosis_resolved(results: Iterable[OrderResult], at: datetime) -> bool:
     """Whether the labs resulted before ``at`` meet the resolution criteria:
     the latest pH or bicarbonate reaches its limit and the latest ketone (when
     resulted) is below its limit."""
-    rules = ketoacidosis_resolution_rules()
+    rules = load_ketoacidosis_resolution_rules()
     results = list(results)
     ph = _latest(results, rules.ph_lab, at)
     hco3 = _latest(results, rules.bicarbonate_lab, at)
@@ -126,7 +126,7 @@ def ketoacidosis_transition_time(
     ``None`` when it does not that day (Issue #4913): an insulin infusion runs and DKA resolves at a result
     of the day (the transition is dated at that result, at the start of the day when the labs met the
     criteria before it), or the infusion reached ``max_infusion_days`` (at the start of the day)."""
-    rules = ketoacidosis_resolution_rules()
+    rules = load_ketoacidosis_resolution_rules()
     insulin = [o for o in running_ketoacidosis_infusions(orders) if o.drug_id == rules.infusion_insulin_drug_id]
     if not insulin:
         return None
@@ -150,7 +150,7 @@ def ketoacidosis_transition_due(orders: Iterable[Order], results: Iterable[Order
 def basal_regimen_entry(protocol_drugs: dict[str, Any], country_key: str) -> dict[str, Any] | None:
     """The protocol's basal subcutaneous insulin entry for ``country_key``
     (``None`` when it lists none)."""
-    rules = ketoacidosis_resolution_rules()
+    rules = load_ketoacidosis_resolution_rules()
     block = (protocol_drugs or {}).get(rules.regimen_block)
     entries = block.get(country_slot(country_key, scheme="legacy_japan")) if isinstance(block, dict) else block
     for entry in entries or []:
@@ -175,9 +175,9 @@ def stop_ketoacidosis_infusions(orders: Iterable[Order], at: datetime, successor
     because the ketoacidosis resolved, which nothing replaces (Issue #4353 gave
     all of them the transition as the reason). Draws nothing."""
     orders = list(orders)
-    end = at + timedelta(hours=ketoacidosis_resolution_rules().overlap_hours)
+    end = at + timedelta(hours=load_ketoacidosis_resolution_rules().overlap_hours)
     stopped = running_ketoacidosis_infusions(orders)
-    insulin_id = ketoacidosis_resolution_rules().infusion_insulin_drug_id
+    insulin_id = load_ketoacidosis_resolution_rules().infusion_insulin_drug_id
     insulin = [o for o in stopped if o.drug_id == insulin_id]
     continues_own_drug = successor is not None and any(
         o is not successor

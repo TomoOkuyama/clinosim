@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.drug_safety.hyperkalemia import hyperkalemia_rules, potassium_history
+from clinosim.modules.drug_safety.hyperkalemia import load_hyperkalemia_rules, potassium_history
 from clinosim.simulator import run_forced
 from clinosim.types.config import ForcedScenario, SimulatorConfig
 
@@ -15,7 +15,7 @@ pytestmark = pytest.mark.integration
 
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_no_given_potassium_chloride_dose_follows_a_high_potassium(country: str) -> None:
-    level = hyperkalemia_rules().potassium_supplement_hold.hold_at_or_above_mmol_l
+    level = load_hyperkalemia_rules().potassium_supplement_hold.hold_at_or_above_mmol_l
     dataset = run_forced(
         ForcedScenario(
             disease_id="diabetic_ketoacidosis", count=12, severity="severe", patient_overrides={"age": 60, "sex": "M"}

@@ -27,7 +27,7 @@ import clinosim
 from clinosim.modules.drug_safety.hyperkalemia import (
     HyperkalemiaResponse,
     PotassiumHold,
-    hyperkalemia_rules,
+    load_hyperkalemia_rules,
     potassium_history,
     respond_to_hyperkalemia,
 )
@@ -35,7 +35,7 @@ from clinosim.modules.order.engine import parse_dose_string
 from clinosim.modules.renal.aki_response import AkiCourse
 from clinosim.modules.renal.renal_replacement import (
     RenalReplacementStep,
-    renal_replacement_rules,
+    load_renal_replacement_rules,
     renal_replacement_step,
 )
 from clinosim.simulator import daily_loop
@@ -140,7 +140,7 @@ def test_a_first_high_potassium_starts_the_hold_and_the_full_order_set() -> None
     assert response.hold.value == _HIGH_K and response.hold.since == results[1].result_datetime
     assert response.hold.history == potassium_history(results)
     assert response.last_day == 1
-    expected = [entry.drug_id for entry in hyperkalemia_rules().treatment["US"]]
+    expected = [entry.drug_id for entry in load_hyperkalemia_rules().treatment["US"]]
     assert len(response.orders) == len(expected) > 1
     assert all("HYPERK-D1" in order.order_id for order in response.orders)
     assert all(order.ordered_by == "DR-1" for order in response.orders)
@@ -151,7 +151,7 @@ def test_a_high_potassium_on_the_next_day_orders_only_the_ongoing_entries() -> N
     first = _respond(day1, day1, day=1)
     day2 = [*day1, _potassium(2, _HIGH_K)]
     second = _respond(day2, day2[1:], hold=first.hold, last_day=first.last_day, day=2)
-    ongoing = [entry for entry in hyperkalemia_rules().treatment["US"] if entry.ongoing]
+    ongoing = [entry for entry in load_hyperkalemia_rules().treatment["US"] if entry.ongoing]
     assert len(second.orders) == len(ongoing) < len(first.orders)
     assert second.last_day == 2
     # The hold keeps its trigger and carries every potassium resulted so far.
@@ -212,7 +212,7 @@ def test_the_first_indication_is_recorded_and_the_medical_response_comes_first()
 
 
 def test_a_due_session_clears_the_state_and_returns_the_procedure() -> None:
-    rules = renal_replacement_rules()
+    rules = load_renal_replacement_rules()
     state = _failing_kidneys()
     day = 2 + rules.medical_response_days
     step = _step(_aki(True), [_potassium(day, _HIGH_K)], state, day=day, first_indication_day=2)

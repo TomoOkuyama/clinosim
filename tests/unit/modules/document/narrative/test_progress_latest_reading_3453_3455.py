@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.modules.document.narrative._progress_exam import course_line, progress_exam_rules
+from clinosim.modules.document.narrative._progress_exam import course_line, load_progress_exam_rules
 from clinosim.modules.document.narrative.renderers._composers import compose_progress_subjective_from_state
 from tests.unit.modules.document.narrative.test_progress_exam_course_3235_3247 import _ctx, _v
 
@@ -89,7 +89,7 @@ def test_pain_self_report_follows_the_latest_avpu() -> None:
 
 
 def test_course_items_carry_a_meaningful_change_per_vital() -> None:
-    numeric = [i for i in progress_exam_rules().course_items if i.vital not in ("consciousness", "on_oxygen")]
+    numeric = [i for i in load_progress_exam_rules().course_items if i.vital not in ("consciousness", "on_oxygen")]
     assert numeric and all(i.min_change is not None and i.min_change > 0 for i in numeric)
 
 

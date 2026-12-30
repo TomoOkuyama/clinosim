@@ -21,11 +21,11 @@ import yaml
 import clinosim
 from clinosim.locale.free_text import localize_drug_name
 from clinosim.modules.disease import protocol as protocol_module
-from clinosim.modules.order.crystalloid_course import crystalloid_course_rules
+from clinosim.modules.order.crystalloid_course import load_crystalloid_course_rules
 from clinosim.modules.order.engine import place_admission_orders, supportive_detail_raw
 from clinosim.modules.order.maintenance_iv_fluid import (
     is_maintenance_iv_fluid,
-    maintenance_iv_fluid_rules,
+    load_maintenance_iv_fluid_rules,
     stop_maintenance_iv_fluid,
 )
 from clinosim.types.encounter import Order, OrderStatus, OrderType
@@ -84,13 +84,15 @@ def _fluid_orders(disease: str, country: str) -> list[Order]:
 
 
 def test_every_fluid_line_states_a_regimen() -> None:
-    allowed = set(maintenance_iv_fluid_rules().fluid_regimens)
+    allowed = set(load_maintenance_iv_fluid_rules().fluid_regimens)
     assert {sup.get("regimen") for _, sup in _fluid_lines()} <= allowed
 
 
 def test_the_maintenance_fluid_selection_is_the_one_of_the_name_rule() -> None:
     selected = {
-        disease for disease, sup in _fluid_lines() if sup["regimen"] == maintenance_iv_fluid_rules().maintenance_regimen
+        disease
+        for disease, sup in _fluid_lines()
+        if sup["regimen"] == load_maintenance_iv_fluid_rules().maintenance_regimen
     }
     assert selected == _MAINTENANCE_FLUID_DISEASES
 
@@ -109,7 +111,7 @@ def test_the_order_carries_the_regimen_of_its_line_and_no_category_name(country:
         for o in medication:
             # A maintenance drip above the cap is named by the capped rate (Issue #4896).
             capped = re.sub(
-                r"\d+ mL/h", f"{crystalloid_course_rules().maintenance_rate_cap_ml_per_hour:g} mL/h", detail
+                r"\d+ mL/h", f"{load_crystalloid_course_rules().maintenance_rate_cap_ml_per_hour:g} mL/h", detail
             )
             if o.display_name not in {detail, capped} or o.fluid_regimen != sup["regimen"]:
                 wrong.append((disease, o.display_name, o.fluid_regimen))

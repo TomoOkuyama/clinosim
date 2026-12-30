@@ -15,8 +15,8 @@ from clinosim.codes.drugs import drug_classes, drug_ref
 from clinosim.modules.drug_safety.hyperkalemia import (
     PotassiumHold,
     holds_for_hyperkalemia,
-    hyperkalemia_rules,
     hyperkalemia_treatment_orders,
+    load_hyperkalemia_rules,
     potassium_hold_from_results,
 )
 from clinosim.modules.order.mar import generate_mar
@@ -66,7 +66,7 @@ def _mar(orders: list[Order], day: int, hold: PotassiumHold | None) -> list:
 
 
 def test_rules_name_the_held_classes_and_a_cited_threshold() -> None:
-    rules = hyperkalemia_rules()
+    rules = load_hyperkalemia_rules()
     assert rules.treat_threshold_mmol_l == 6.0
     assert {"acei", "arb", "diuretic.k_sparing"} <= set(rules.hold_classes)
     for drug in ("candesartan", "losartan", "enalapril", "lisinopril", "spironolactone"):

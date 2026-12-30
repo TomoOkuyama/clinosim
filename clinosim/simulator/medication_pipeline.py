@@ -44,9 +44,9 @@ from clinosim.locale.loader import hold_reason_display, load_medication_hold_rea
 from clinosim.locale.localized import localized_field
 from clinosim.modules.drug_safety.admission_holds import (
     RenalMeasure,
+    load_renal_medication_rules,
     renal_admission_hold_reason,
     renal_list_hold,
-    renal_medication_rules,
 )
 from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets, placed_lab_analytes
 from clinosim.modules.order.mar_schedule import (
@@ -364,7 +364,7 @@ def _generate_home_medication_orders(
         # is logged and its home course ends (Issue #4270). A listed drug the
         # label does not hold is ordered at the home dose, or at its band's
         # dose (steps 3 and 4).
-        if med_key in renal_medication_rules() and renal_list_hold(med_key, country_key, _usual_renal_value):
+        if med_key in load_renal_medication_rules() and renal_list_hold(med_key, country_key, _usual_renal_value):
             count("drug_safety.admission_hold.renal")
             _log_disease_medication_hold(
                 patient,

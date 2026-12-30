@@ -44,14 +44,14 @@ class DoseRoundingFile(BaseModel):
 
 
 @cache
-def _steps() -> tuple[_RoundingStep, ...]:
+def _load_steps() -> tuple[_RoundingStep, ...]:
     return tuple(DoseRoundingFile.model_validate(load_data_yaml(_REF)).rounding_steps)
 
 
 def rounded_mg(mg: float, cap: float | None = None) -> float:
     """``mg`` rounded to the nearest step of its band, and ``cap`` itself when the step would
     carry it above ``cap`` (the drug's maximum, the written adult dose)."""
-    step = next(band.step_mg for band in _steps() if band.below_mg is None or mg < band.below_mg)
+    step = next(band.step_mg for band in _load_steps() if band.below_mg is None or mg < band.below_mg)
     rounded = round(math.floor(mg / step + 0.5) * step, 2)
     if cap is not None and rounded > cap:
         rounded = round(cap, 2)

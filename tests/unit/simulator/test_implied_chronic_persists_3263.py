@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from clinosim.simulator.helpers import _persist_implied_chronic
-from clinosim.simulator.implied_chronic import _prevalence, implied_chronic_codes_to_add
+from clinosim.simulator.implied_chronic import _load_prevalence, implied_chronic_codes_to_add
 from clinosim.types.population import PersonRecord
 
 pytestmark = pytest.mark.unit
@@ -32,8 +32,8 @@ def _record() -> SimpleNamespace:
 
 
 def test_prevalence_is_configured_for_stroke_af_and_af_hf() -> None:
-    assert 0.0 < _prevalence()["cerebral_infarction"]["I48"] < 1.0
-    assert 0.0 < _prevalence()["atrial_fibrillation_rvr"]["I50"] < 1.0
+    assert 0.0 < _load_prevalence()["cerebral_infarction"]["I48"] < 1.0
+    assert 0.0 < _load_prevalence()["atrial_fibrillation_rvr"]["I50"] < 1.0
 
 
 def test_unlisted_implied_codes_stay_deterministic() -> None:
@@ -48,7 +48,7 @@ def test_stroke_af_share_matches_prevalence() -> None:
         in implied_chronic_codes_to_add("cerebral_infarction", patient_id=f"POP-{i}", sex="M", age=70, have_bases=set())
         for i in range(n)
     )
-    assert abs(hits / n - _prevalence()["cerebral_infarction"]["I48"]) < 0.03
+    assert abs(hits / n - _load_prevalence()["cerebral_infarction"]["I48"]) < 0.03
 
 
 def test_the_draw_is_stable_per_patient() -> None:

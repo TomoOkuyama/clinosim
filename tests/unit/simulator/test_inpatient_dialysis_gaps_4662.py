@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from clinosim.modules.renal.renal_replacement import renal_replacement_rules
+from clinosim.modules.renal.renal_replacement import load_renal_replacement_rules
 from clinosim.seeding import PHASE_OUTPATIENT_CAL, derive_phase_rng
 from clinosim.simulator._scheduling_thresholds import (
     OUTPATIENT_CALENDAR_VISIT_HOUR,
@@ -99,7 +99,7 @@ def _discharge(discharge: datetime, admission: datetime | None = None, patient=N
 def test_a_discharge_after_the_outpatient_start_gets_an_inpatient_session_ending_before_it() -> None:
     day = _schedule_day()
     start = outpatient_session_start(_SEED, _PID, day)
-    rules = renal_replacement_rules()
+    rules = load_renal_replacement_rules()
     gap = timedelta(minutes=rules.discharge_day_session_gap_minutes)
     for hour in range(9, 17):
         discharge = datetime(day.year, day.month, day.day, hour, 37)
@@ -120,7 +120,7 @@ def test_the_discharge_day_session_starts_at_the_morning_hour_when_it_ends_befor
     session = _discharge(datetime(day.year, day.month, day.day, 16, 5))
     assert session is not None
     assert session.start_datetime == datetime(
-        day.year, day.month, day.day, renal_replacement_rules().discharge_day_session_hour
+        day.year, day.month, day.day, load_renal_replacement_rules().discharge_day_session_hour
     )
 
 

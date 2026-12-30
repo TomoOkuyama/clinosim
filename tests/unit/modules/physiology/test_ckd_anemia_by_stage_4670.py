@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.physiology.ckd_anemia import ckd_anemia_rules
+from clinosim.modules.physiology.ckd_anemia import load_ckd_anemia_rules
 from clinosim.modules.physiology.engine import derive_lab_values, initialize_state
 from clinosim.types.patient import ChronicCondition, PatientPhysiologicalProfile
 
@@ -41,7 +41,7 @@ def test_dialysis_patient_is_below_the_epoetin_withhold_limits() -> None:
 
 
 def test_g4_and_g5_without_dialysis_keep_the_stage_lift() -> None:
-    rules = ckd_anemia_rules()
+    rules = load_ckd_anemia_rules()
     assert rules.stage_lift["CKD G4"] > 0 and rules.stage_lift["CKD G5"] > 0
     assert _hb("F", "CKD G5", False) > _hb("F", "CKD G5", True)
     assert _hb("M", "CKD G4") < _hb("M", None)
@@ -54,7 +54,7 @@ def test_no_ckd_is_unchanged() -> None:
 
 
 def test_dialysis_lift_is_not_stacked_on_the_stage_lift() -> None:
-    rules = ckd_anemia_rules()
+    rules = load_ckd_anemia_rules()
     state = initialize_state(
         PatientPhysiologicalProfile(),
         [
@@ -67,7 +67,7 @@ def test_dialysis_lift_is_not_stacked_on_the_stage_lift() -> None:
 
 
 def test_dialysis_hb_is_the_same_for_both_sexes_4674() -> None:
-    target = ckd_anemia_rules().maintenance_dialysis_hb_g_dl
+    target = load_ckd_anemia_rules().maintenance_dialysis_hb_g_dl
     assert _hb("M", "CKD G5", True) == pytest.approx(target)
     assert _hb("F", "CKD G5", True) == pytest.approx(target)
     assert 10.8 <= target <= 11.0  # USRDS 10.8, JSDT 11.0

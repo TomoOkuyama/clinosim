@@ -16,7 +16,7 @@ import pytest
 from clinosim.modules.document.narrative._progress_exam import in_exit_band, period_states
 from clinosim.modules.document.narrative._ros_contradictions import fever_present
 from clinosim.modules.document.narrative._visit_reason import vital_findings
-from clinosim.modules.observation.findings import _table, exit_threshold, finding_threshold
+from clinosim.modules.observation.findings import _load_table, exit_threshold, finding_threshold
 from tests.unit.modules.document.narrative.test_finding_thresholds_characterization_4502 import (
     _ADM,
     _ADULT,
@@ -29,7 +29,7 @@ pytestmark = pytest.mark.unit
 
 
 def test_one_finding_per_statement() -> None:
-    names = set(_table().findings)
+    names = set(_load_table().findings)
     assert not names & {"fever_unresolved", "spo2_desaturation", "hypoxemia"}
     assert finding_threshold("fever") == 38.0
     assert exit_threshold("fever") == 37.5

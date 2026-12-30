@@ -18,8 +18,8 @@ from clinosim.codes.drugs import drug_classes
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules.clinical_course.complication_actions import (
     canonical_action,
-    complication_action_rules,
     complication_stopped_antibiotic_classes,
+    load_complication_action_rules,
     renal_decision,
     stop_actions_of,
     treatment_actions_of,
@@ -56,7 +56,7 @@ def _treatment_like(action: str) -> bool:
 
 
 def test_every_anticoagulation_or_ppi_action_is_executed_or_listed() -> None:
-    rules = complication_action_rules()
+    rules = load_complication_action_rules()
     executed = set(rules.treatment_actions) | set(rules.stop_actions)
     known = executed | set(rules.not_executed_treatment_actions)
     assert executed.isdisjoint(rules.not_executed_treatment_actions)
@@ -68,7 +68,7 @@ def test_every_anticoagulation_or_ppi_action_is_executed_or_listed() -> None:
 
 
 def test_the_regimen_protocols_have_a_regimen_for_both_countries() -> None:
-    rules = complication_action_rules()
+    rules = load_complication_action_rules()
     for action, spec in rules.treatment_actions.items():
         for country in ("us", "japan"):
             assert treatment_candidates(action, country), f"{action}: no {spec.drug_class} regimen for {country}"

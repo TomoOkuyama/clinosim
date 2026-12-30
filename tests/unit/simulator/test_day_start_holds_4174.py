@@ -17,7 +17,7 @@ import numpy as np
 import pytest
 
 from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold
-from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse, aki_response_rules
+from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse, load_aki_response_rules
 from clinosim.simulator import daily_loop as dl
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
@@ -81,12 +81,12 @@ def test_a_potassium_held_drug_started_after_the_potassium_result_is_held() -> N
 
 def test_an_aki_held_drug_started_during_an_active_injury_is_held() -> None:
     doses = _chart(_run(aki=AkiCourse(((RESULTED, 2.4, True),))), "Ibuprofen 400mg PO daily")
-    assert [(m.status, m.hold_reason) for m in doses] == [("held", aki_response_rules().reason)] * len(doses)
+    assert [(m.status, m.hold_reason) for m in doses] == [("held", load_aki_response_rules().reason)] * len(doses)
 
 
 def test_metformin_started_while_the_lactate_is_high_is_held() -> None:
     doses = _chart(_run(lactate=LactateCourse(((RESULTED, 5.0),))), "Metformin 500mg PO daily")
-    held = ("held", aki_response_rules().lactate_hold.reason)
+    held = ("held", load_aki_response_rules().lactate_hold.reason)
     assert [(m.status, m.hold_reason) for m in doses] == [held] * len(doses)
 
 

@@ -59,7 +59,7 @@ class OwnerTextPolicy(BaseModel):
 
 
 @cache
-def _policy() -> OwnerTextPolicy:
+def _load_policy() -> OwnerTextPolicy:
     """The policy file (``reference_data/owner_text_policy.yaml``), read once and checked against its model."""
     return OwnerTextPolicy.model_validate(load_validated_yaml(_POLICY, OwnerTextPolicy))
 
@@ -67,7 +67,7 @@ def _policy() -> OwnerTextPolicy:
 def is_long_enough(text: str) -> bool:
     """True when ``text`` is long enough to count as an owner's name rather than an ordinary word: the policy's
     minimum length, one for Japanese (any non-ASCII character) and one for English."""
-    policy = _policy()
+    policy = _load_policy()
     japanese = not text.isascii()
     return len(text) >= (policy.min_length_japanese if japanese else policy.min_length_english)
 
@@ -75,7 +75,7 @@ def is_long_enough(text: str) -> bool:
 @cache
 def ordinary_terms() -> frozenset[str]:
     """The plain textbook terms the policy lists: long enough to be counted, but not an owner's text."""
-    return frozenset(_policy().ordinary_terms)
+    return frozenset(_load_policy().ordinary_terms)
 
 
 @cache

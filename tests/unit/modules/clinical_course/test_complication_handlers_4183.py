@@ -32,7 +32,7 @@ from clinosim.modules.clinical_course.complication_handlers.context import (
     ComplicationActionContext,
     ComplicationActionEvent,
 )
-from clinosim.modules.critical_care.oxygen_course import oxygen_course_rules
+from clinosim.modules.critical_care.oxygen_course import load_oxygen_course_rules
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
 pytestmark = pytest.mark.unit
@@ -145,7 +145,7 @@ def test_the_fake_context_satisfies_the_protocol() -> None:
 
 def test_niv_starts_non_invasive_ventilation_at_the_onset() -> None:
     niv = _handler("niv")
-    action = oxygen_course_rules().niv.start_action
+    action = load_oxygen_course_rules().niv.start_action
     assert niv.applies({"name": "x", "actions": [action]})
     assert not niv.applies({"name": "x", "actions": ["icu_transfer"]})
     assert not niv.applies({"name": "x"})
@@ -227,7 +227,7 @@ def test_the_icu_handler_sees_the_intubation_of_the_airway_handler() -> None:
 
 
 def test_handlers_run_in_order() -> None:
-    action = oxygen_course_rules().niv.start_action
+    action = load_oxygen_course_rules().niv.start_action
     ctx = _FakeContext(intubated=True)
     run_complication_handlers(_event(name="x", actions=["icu_transfer", action]), ctx)
     assert ctx.calls == [("start_oxygen_support", OXYGEN_SUPPORT_NIV, _ONSET), ("trigger_icu", _DAY)]

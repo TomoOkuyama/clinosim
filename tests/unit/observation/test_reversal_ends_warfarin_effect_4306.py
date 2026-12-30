@@ -16,7 +16,7 @@ from datetime import date, datetime
 import pytest
 
 from clinosim.modules.observation.engine import (
-    medication_effect_reversal_drugs,
+    load_medication_effect_reversal_drugs,
     medication_effect_share,
     medications_in_effect,
 )
@@ -60,7 +60,7 @@ def _order(order_id: str, drug_id: str, at: datetime) -> Order:
 
 
 def test_the_reversal_drugs_of_warfarin_are_listed() -> None:
-    assert {"prothrombin_complex_concentrate", "vitamin_k"} <= set(medication_effect_reversal_drugs()["warfarin"])
+    assert {"prothrombin_complex_concentrate", "vitamin_k"} <= set(load_medication_effect_reversal_drugs()["warfarin"])
 
 
 @pytest.mark.parametrize("drug", ["prothrombin_complex_concentrate", "vitamin_k"])
@@ -95,9 +95,9 @@ def test_the_inr_flag_follows_the_reversal() -> None:
 
 
 def test_a_restart_after_a_reversal_rises_from_no_effect() -> None:
-    from clinosim.modules.observation.engine import medication_effect_onset_days
+    from clinosim.modules.observation.engine import load_medication_effect_onset_days
 
-    onset = medication_effect_onset_days()["warfarin"]
+    onset = load_medication_effect_onset_days()["warfarin"]
     orders = [
         _hold(),
         _order("R1", "vitamin_k", datetime(2026, 3, 1, 15, 0)),

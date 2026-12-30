@@ -46,7 +46,7 @@ __all__ = [
     "cap_names",
     "drug_stop_status",
     "drug_tier",
-    "medication_plan_rules",
+    "load_medication_plan_rules",
     "note_medications",
     "ranked_medication_names",
     "renal_dose_changes_in_period",
@@ -73,10 +73,10 @@ class MedicationPlanRules(BaseModel):
 
     @model_validator(mode="after")
     def _known_classes(self) -> MedicationPlanRules:
-        from clinosim.codes.drugs import all_drug_ids, drug_classes, raw_drug_catalog
+        from clinosim.codes.drugs import all_drug_ids, drug_classes, load_drug_catalog
 
         known = {c for d in all_drug_ids() for c in drug_classes(d)}
-        routes = set(raw_drug_catalog().get("route_classes") or {})
+        routes = set(load_drug_catalog().get("route_classes") or {})
         bad = sorted(c for t in self.tiers for c in t.classes if c not in known)
         bad += sorted(r for t in self.tiers for r in t.route_classes if r not in routes)
         if bad:
@@ -85,7 +85,7 @@ class MedicationPlanRules(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def medication_plan_rules() -> MedicationPlanRules:
+def load_medication_plan_rules() -> MedicationPlanRules:
     """The ranking tiers, one-time frequencies and list cap of a note's
     medication plan (``drug_plan_priority.yaml``)."""
     return MedicationPlanRules.model_validate(load_validated_yaml(_RULES_YAML, MedicationPlanRules))
@@ -130,7 +130,7 @@ def drug_tier(drug_ref: str, route: str) -> int:
     to (by catalog class, else by route class); ``len(tiers)`` for none."""
     from clinosim.codes.drugs import drug_classes, route_class
 
-    rules = medication_plan_rules()
+    rules = load_medication_plan_rules()
     classes = set(drug_classes(drug_ref)) if drug_ref else set()
     rclass = route_class(route) if route else ""
     for i, tier in enumerate(rules.tiers):
@@ -148,7 +148,7 @@ def cap_names(names: list[str], lang: str) -> str:
     """``names`` joined as a list, the drugs beyond ``max_listed`` counted."""
     from clinosim.locale.i18n import t
 
-    cap = medication_plan_rules().max_listed
+    cap = load_medication_plan_rules().max_listed
     text = t("list_sep.serial", lang).join(names[:cap])
     if len(names) > cap:
         text += t("current_medications.truncate_suffix", lang, n=len(names) - cap)
@@ -300,9 +300,9 @@ def _is_marker(order: Any) -> bool:
 
 
 def _window_hours() -> int:
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
 
-    return notable_lab_rules().window_hours
+    return load_notable_lab_rules().window_hours
 
 
 def ranked_medication_names(ctx: NarrativeContext, day: int) -> list[str]:
@@ -329,13 +329,13 @@ def note_medications(ctx: NarrativeContext) -> NoteMedications:
     from clinosim.codes.drugs import drug_key
     from clinosim.locale.free_text import localize_drug_name
     from clinosim.locale.loader import hold_reason_display
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
 
-    rules = medication_plan_rules()
+    rules = load_medication_plan_rules()
     lang = ctx.target_lang
     admitted = _admission(ctx)
     as_of = getattr(ctx, "authored_datetime", None)
-    window = timedelta(hours=notable_lab_rules().window_hours)
+    window = timedelta(hours=load_notable_lab_rules().window_hours)
     stop_status = drug_stop_status(ctx)
     orders = {str(_o(o, "order_id", "")): o for o in list(getattr(ctx, "orders", None) or []) if _o(o, "order_id", "")}
     one_time = {f.casefold() for f in rules.one_time_frequencies}

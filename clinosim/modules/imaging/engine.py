@@ -401,7 +401,7 @@ class _BedsideExaminations(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def bedside_examination_names() -> frozenset[str]:
+def load_bedside_examination_names() -> frozenset[str]:
     """Order names on the imaging work-up list that are bedside examinations,
     not imaging studies (``reference_data/bedside_examinations.yaml``,
     Issue #2796). They get no ImagingStudy and no radiology report."""
@@ -461,7 +461,7 @@ class _ViewLabels(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def _view_labels() -> dict[str, dict[str, str]]:
+def _load_view_labels() -> dict[str, dict[str, str]]:
     raw = load_data_yaml(_REF_DIR / "view_labels.yaml")
     return {str(k): v.model_dump() for k, v in _ViewLabels.model_validate(raw).views.items()}
 
@@ -476,7 +476,7 @@ def series_view_display(description: str, lang: str) -> str:
     with the description's suffix ("parasternal long-axis view"). A
     description of an unlisted view is returned unchanged."""
     m = _SERIES_DESCRIPTION.match(description or "")
-    label = _view_labels().get(m.group("view")) if m else None
+    label = _load_view_labels().get(m.group("view")) if m else None
     if m is None or label is None:
         return description
     return localized({"en": f"{label['en']} {m.group('kind')}", "ja": label["ja"]}, lang)
@@ -1041,7 +1041,7 @@ def imaging_enricher(ctx: Any) -> None:
             if _o(o, "order_type") in (OrderType.IMAGING, "imaging")
             and _o(o, "status") not in (OrderStatus.CANCELLED, "cancelled")
             # Issue #2796: a bedside eye examination is not an imaging study.
-            and (_o(o, "display_name", "") or "") not in bedside_examination_names()
+            and (_o(o, "display_name", "") or "") not in load_bedside_examination_names()
         ]
         if not imaging_orders:
             continue

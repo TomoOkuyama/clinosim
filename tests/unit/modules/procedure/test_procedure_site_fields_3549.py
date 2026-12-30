@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 
 from clinosim.codes import procedures as catalog_mod
-from clinosim.codes.snomed import snomed_map
+from clinosim.codes.snomed import load_snomed_map
 from clinosim.modules.disease.laterality import stroke_lesion_side
 from clinosim.modules.document.narrative.renderers._shared_helpers import primary_surgical_procedure
 from clinosim.modules.document.narrative.renderers.section_builders.op_pn_notes import (
@@ -51,8 +51,8 @@ def test_pci_records_target_vessel_and_access_site():
     rng = np.random.default_rng(11)
     for i in range(80):
         d = procedure_details("coronary_pci", f"ENC-{i}", rng)
-        assert d.target_vessel in snomed_map("coronary_vessel").values()
-        assert d.access_site in snomed_map("arterial_access_site").values()
+        assert d.target_vessel in load_snomed_map("coronary_vessel").values()
+        assert d.access_site in load_snomed_map("arterial_access_site").values()
         assert d.laterality == ""
         vessels.add(d.target_vessel)
         accesses.add(d.access_site)
@@ -64,7 +64,7 @@ def test_central_line_records_an_insertion_vein_and_side():
     rng = np.random.default_rng(12)
     for i in range(120):
         d = procedure_details("central_line", f"ENC-{i}", rng)
-        assert d.body_site_code in snomed_map("central_vein").values()
+        assert d.body_site_code in load_snomed_map("central_vein").values()
         assert d.laterality in ("left", "right")
         veins[d.body_site_code] += 1
     assert len(veins) == 3
@@ -121,7 +121,7 @@ def test_bedside_pci_and_central_line_carry_the_details():
     lines = [p for p in procs if p.procedure_type == "central_line"]
     assert pci and lines
     assert all(p.target_vessel and p.access_site for p in pci)
-    assert all(p.body_site_code in snomed_map("central_vein").values() and p.laterality for p in lines)
+    assert all(p.body_site_code in load_snomed_map("central_vein").values() and p.laterality for p in lines)
 
 
 def test_the_duration_draw_count_does_not_depend_on_the_catalog():
@@ -130,7 +130,7 @@ def test_the_duration_draw_count_does_not_depend_on_the_catalog():
     for label, cleared in (("catalog", False), ("default", True)):
         if cleared:
             catalog_mod._entries.cache_clear()
-            original = catalog_mod._catalog
+            original = catalog_mod._load_catalog
 
             def _no_durations():
                 data = original()
@@ -139,7 +139,7 @@ def test_the_duration_draw_count_does_not_depend_on_the_catalog():
                     "bedside": [{k: v for k, v in e.items() if k != "duration_minutes"} for e in data["bedside"]],
                 }
 
-            catalog_mod._catalog = _no_durations  # type: ignore[assignment]
+            catalog_mod._load_catalog = _no_durations  # type: ignore[assignment]
         try:
             from clinosim.modules.procedure import engine
 
@@ -148,7 +148,7 @@ def test_the_duration_draw_count_does_not_depend_on_the_catalog():
             after[label] = rng.bit_generator.state
         finally:
             if cleared:
-                catalog_mod._catalog = original  # type: ignore[assignment]
+                catalog_mod._load_catalog = original  # type: ignore[assignment]
                 catalog_mod._entries.cache_clear()
     assert after["catalog"] == after["default"]
 

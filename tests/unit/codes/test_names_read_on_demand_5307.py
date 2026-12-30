@@ -19,7 +19,7 @@ def _registry_systems() -> list[str]:
 def test_the_registry_and_the_full_system_agree() -> None:
     """The two views of a system differ in the names only."""
     for key in _registry_systems():
-        if key in loader._fetched_bindings():
+        if key in loader._load_fetched_bindings():
             continue
         registered, full = loader._registered_system(key), loader._load_system(key)
         assert registered is not None and full is not None

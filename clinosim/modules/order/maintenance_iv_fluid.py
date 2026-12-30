@@ -57,7 +57,7 @@ class MaintenanceIVFluidRules(BaseModel):
 
 
 @functools.cache
-def maintenance_iv_fluid_rules() -> MaintenanceIVFluidRules:
+def load_maintenance_iv_fluid_rules() -> MaintenanceIVFluidRules:
     """The validated maintenance IV-fluid stop rules."""
     return MaintenanceIVFluidRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "maintenance_iv_fluid.yaml")
@@ -69,7 +69,7 @@ def is_maintenance_iv_fluid(order: Order) -> bool:
     titrated / resuscitation regimen): its ``fluid_regimen``, the ``regimen`` of
     its protocol line, is the maintenance one (Issue #4398)."""
     return (
-        order.fluid_regimen in maintenance_iv_fluid_rules().oral_stop_regimens
+        order.fluid_regimen in load_maintenance_iv_fluid_rules().oral_stop_regimens
         and order.order_type == OrderType.MEDICATION
     )
 
@@ -88,7 +88,7 @@ def stop_maintenance_iv_fluid(
     order is placed seven hours into its day of the stay, which for an evening admission is
     after the start of the next hospital day, so the stop waits for the day after. ``orders``
     without any diet order state the diet through ``oral_diet_since_day`` alone."""
-    rules = maintenance_iv_fluid_rules()
+    rules = load_maintenance_iv_fluid_rules()
     orders = list(orders)
     oral_done = (
         oral_diet_since_day is not None

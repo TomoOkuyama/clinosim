@@ -301,7 +301,7 @@ from clinosim.modules.physiology._vital_signs_thresholds import (
     TEMPERATURE_INFLAMMATION_SCALE,
 )
 from clinosim.modules.physiology.chemo_myelosuppression import MarrowSuppression
-from clinosim.modules.physiology.ckd_anemia import ckd_anemia_rules
+from clinosim.modules.physiology.ckd_anemia import load_ckd_anemia_rules
 from clinosim.modules.physiology.dehydration_thresholds import (
     BUN_ELEVATION_THRESHOLD,
     HYPERNATREMIA_THRESHOLD,
@@ -339,7 +339,7 @@ def initialize_state(
 
     # Issue #4670: a person on maintenance dialysis carries the Z99.2 problem.
     on_dialysis = any(c.code.upper().startswith(_DIALYSIS_STATUS_PREFIX) for c in conditions)
-    anemia_rules = ckd_anemia_rules()
+    anemia_rules = load_ckd_anemia_rules()
 
     # Chronic condition adjustments (multiplicative)
     for c in conditions:
@@ -504,15 +504,15 @@ class _StateVariableRanges(BaseModel):
 
 
 @cache
-def _chronic_glycemic_thresholds_raw() -> dict[str, Any]:
+def _load_chronic_glycemic_thresholds() -> dict[str, Any]:
     path = Path(__file__).resolve().parent / "reference_data" / "chronic_glycemic_thresholds.yaml"
     data = load_data_yaml(path) or {}
     _GlycemicThresholds.model_validate(data)
     return data
 
 
-_HBA1C_YAML = _chronic_glycemic_thresholds_raw().get("hba1c", {}) or {}
-_GLUCOSE_YAML = _chronic_glycemic_thresholds_raw().get("glucose", {}) or {}
+_HBA1C_YAML = _load_chronic_glycemic_thresholds().get("hba1c", {}) or {}
+_GLUCOSE_YAML = _load_chronic_glycemic_thresholds().get("glucose", {}) or {}
 
 HBA1C_NONDM_BASE: float = float(_HBA1C_YAML["nondm_base"])
 HBA1C_BEST: float = float(_HBA1C_YAML["best"])
@@ -573,7 +573,7 @@ def glycemic_control_from_hba1c(hba1c: float) -> float:
 # `reference_data/chronic_glycemic_thresholds.yaml`.
 _ACID_BASE_RESPIRATORY_FRACTION: dict[str, float] = {
     str(k): float(v)
-    for k, v in (_chronic_glycemic_thresholds_raw().get("acid_base_respiratory_fraction", {}) or {}).items()
+    for k, v in (_load_chronic_glycemic_thresholds().get("acid_base_respiratory_fraction", {}) or {}).items()
 }
 
 
@@ -1354,7 +1354,7 @@ def _add_blood_count_labs(labs: dict[str, float], state: PhysiologicalState, sex
         # patient's hemoglobin to one target range for either sex, so the
         # chronic lift is the one that puts this sex at the registry mean, not
         # the sex-averaged lift held in anemia_level (acute anemia stays added).
-        rules = ckd_anemia_rules()
+        rules = load_ckd_anemia_rules()
         sex_lift = (1.0 - rules.maintenance_dialysis_hb_g_dl / base_hb) / HB_ANEMIA_SCALE
         anemia += sex_lift - rules.maintenance_dialysis_lift
     labs["Hb"] = max(HB_FLOOR_G_DL, base_hb * (1 - anemia * HB_ANEMIA_SCALE))
@@ -1941,7 +1941,7 @@ def derive_observed_vitals(
 
 
 @cache
-def _state_variable_ranges_from_yaml() -> dict[str, tuple[float, float]]:
+def _load_state_variable_ranges() -> dict[str, tuple[float, float]]:
     path = Path(__file__).resolve().parent / "reference_data" / "state_variable_ranges.yaml"
     raw = load_data_yaml(path) or {}
     _StateVariableRanges.model_validate(raw)
@@ -1952,7 +1952,7 @@ def _state_variable_ranges_from_yaml() -> dict[str, tuple[float, float]]:
     return out
 
 
-_VARIABLE_RANGES: dict[str, tuple[float, float]] = _state_variable_ranges_from_yaml()
+_VARIABLE_RANGES: dict[str, tuple[float, float]] = _load_state_variable_ranges()
 
 
 def _variable_range(var: str) -> tuple[float, float]:

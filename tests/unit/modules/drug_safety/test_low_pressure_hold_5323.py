@@ -14,13 +14,13 @@ import pytest
 from pydantic import ValidationError
 
 from clinosim.codes.drugs import all_drug_ids, drug_classes
-from clinosim.modules.drug_safety.vasoactive_hold import vasoactive_hold_rules
+from clinosim.modules.drug_safety.vasoactive_hold import load_vasoactive_hold_rules
 from clinosim.modules.drug_safety.vital_holds import (
     LowPressureHoldRules,
     apply_arrival_vital_holds,
     apply_vital_holds,
     doses_to_judge,
-    low_pressure_hold_rules,
+    load_low_pressure_hold_rules,
     mar_vital_hold_reason,
 )
 from clinosim.types.encounter import MedicationAdministration, VitalSignRecord
@@ -28,7 +28,7 @@ from clinosim.types.patient import BaselineVitals
 
 pytestmark = pytest.mark.unit
 
-RULES = low_pressure_hold_rules()
+RULES = load_low_pressure_hold_rules()
 HELD = sorted(d for d in all_drug_ids() if set(RULES.held_classes) & set(drug_classes(d)))
 ARRIVAL = datetime(2026, 3, 1, 14, 0)
 
@@ -44,7 +44,7 @@ def _dose(drug: str, at: datetime) -> MedicationAdministration:
 
 
 def test_the_held_classes_are_those_held_on_a_vasopressor() -> None:
-    assert set(RULES.held_classes) == set(vasoactive_hold_rules().held_classes)
+    assert set(RULES.held_classes) == set(load_vasoactive_hold_rules().held_classes)
     assert {"carvedilol", "nitroglycerin", "spironolactone", "hydrochlorothiazide"} <= set(HELD)
 
 

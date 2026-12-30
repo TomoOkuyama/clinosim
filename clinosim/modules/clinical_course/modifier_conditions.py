@@ -206,16 +206,16 @@ class ArchetypeHistoryConditions(BaseModel):
 
 
 @functools.cache
-def _history_conditions() -> ArchetypeHistoryConditions:
+def _load_history_conditions() -> ArchetypeHistoryConditions:
     return ArchetypeHistoryConditions.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "archetype_history_conditions.yaml")
     )
 
 
-ARCHETYPE_HISTORY_NAMES: frozenset[str] = frozenset(_history_conditions().names)
+ARCHETYPE_HISTORY_NAMES: frozenset[str] = frozenset(_load_history_conditions().names)
 """Archetype-modifier names read from the problem list or the person's earlier stays (Issue #4641)."""
 
-ARCHETYPE_COUNT_VARS: tuple[str, ...] = tuple(_history_conditions().counts)
+ARCHETYPE_COUNT_VARS: tuple[str, ...] = tuple(_load_history_conditions().counts)
 """Comparison variables that count the person's earlier stays (``prior_dka_episodes``)."""
 
 ARCHETYPE_EXPRESSION_VARS: frozenset[str] = frozenset(
@@ -287,7 +287,7 @@ def _alternative_holds(spec: HistoryConditionSpec, patient: Any, stays: list[Any
 
 
 def _specs(name: str) -> list[HistoryConditionSpec]:
-    spec = _history_conditions().names[name]
+    spec = _load_history_conditions().names[name]
     return spec if isinstance(spec, list) else [spec]
 
 
@@ -317,7 +317,7 @@ HISTORY_KINDS: frozenset[str] = frozenset({HISTORY, STAY_COUNT})
 
 
 def _count_stays(var: str, patient: Any, admitted_on: date | None, *, dated: bool) -> float:
-    spec = _history_conditions().counts[var]
+    spec = _load_history_conditions().counts[var]
     return float(sum(_stay_matches(h, spec) for h in _earlier_stays(patient, admitted_on, dated=dated)))
 
 
@@ -447,7 +447,7 @@ class ArchetypeModifierPrevalence(BaseModel):
 
 
 @functools.cache
-def _prevalence() -> ArchetypeModifierPrevalence:
+def _load_prevalence() -> ArchetypeModifierPrevalence:
     return ArchetypeModifierPrevalence.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "archetype_modifier_prevalence.yaml")
     )
@@ -457,7 +457,7 @@ def archetype_modifier_prevalence(disease_id: str, country: str) -> dict[str, fl
     """The share of the admitted patients of ``disease_id`` in ``country`` for whom each stay-decided
     archetype-modifier condition holds (an empty dict when the disease has none). A country that a per-country
     share does not list has no such patient: share 0."""
-    shares = _prevalence().prevalence.get(disease_id, {})
+    shares = _load_prevalence().prevalence.get(disease_id, {})
     return {c: s.get(country.upper(), 0.0) if isinstance(s, dict) else s for c, s in shares.items()}
 
 
@@ -469,7 +469,7 @@ class SeverityModifierExpectation(BaseModel):
 
 
 @functools.cache
-def _severity_expectation() -> SeverityModifierExpectation:
+def _load_severity_expectation() -> SeverityModifierExpectation:
     return SeverityModifierExpectation.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "severity_modifier_expectation.yaml")
     )
@@ -480,7 +480,7 @@ def expected_severity_multiplier(disease_id: str) -> dict[str, float]:
     of the history-kind modifiers (:data:`HISTORY_KINDS`) that hold (an empty dict when the disease has none); the
     severity draw divides the weight of the category by it, so a history does not move the severity mix of the
     disease (Issue #4676)."""
-    return dict(_severity_expectation().expected_multiplier.get(disease_id, {}))
+    return dict(_load_severity_expectation().expected_multiplier.get(disease_id, {}))
 
 
 def build_archetype_modifier_registry() -> PredicateRegistry[ArchetypeFacts]:

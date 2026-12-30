@@ -15,7 +15,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from clinosim.modules.drug_safety.admission_holds import renal_medication_rules
+from clinosim.modules.drug_safety.admission_holds import load_renal_medication_rules
 from clinosim.modules.order.engine import enrich_medication_order, parse_dose_string
 from clinosim.modules.order.mar import generate_mar
 from clinosim.types.encounter import Order, OrderStatus, OrderType
@@ -73,4 +73,4 @@ def test_daily_order_is_unchanged() -> None:
 
 
 def test_alendronate_is_held_for_renal_impairment() -> None:
-    assert "alendronate" in renal_medication_rules()
+    assert "alendronate" in load_renal_medication_rules()

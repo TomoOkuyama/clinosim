@@ -44,7 +44,7 @@ class VasoactiveWeaningRules(BaseModel):
 
 
 @functools.cache
-def vasoactive_weaning_rules() -> VasoactiveWeaningRules:
+def load_vasoactive_weaning_rules() -> VasoactiveWeaningRules:
     """The validated weaning and post-support discharge rules."""
     return VasoactiveWeaningRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "vasoactive_weaning.yaml")
@@ -77,7 +77,7 @@ def _started_at(order: Order, mars: Iterable[MedicationAdministration]) -> datet
 def _map_target_met(vitals: Iterable[VitalSignRecord], since: datetime, at: datetime) -> bool:
     """Every blood pressure recorded in ``[since, at)`` reaches the MAP target
     and enough of them were recorded."""
-    rules = vasoactive_weaning_rules()
+    rules = load_vasoactive_weaning_rules()
     maps = [
         mean_arterial_pressure(v.systolic_bp, v.diastolic_bp)
         for v in vitals
@@ -109,7 +109,7 @@ def stop_weaned_vasoactive_infusions(
     if not running or shock:
         return []
     mars = list(mars)
-    since = at - timedelta(hours=vasoactive_weaning_rules().stable_hours)
+    since = at - timedelta(hours=load_vasoactive_weaning_rules().stable_hours)
     drug_start: dict[str, datetime] = {}
     for o in running:
         drug = o.drug_id or drug_ref(o.display_name or "")

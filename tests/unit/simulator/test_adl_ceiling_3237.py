@@ -13,8 +13,8 @@ from clinosim.modules.longitudinal.loader import load_attribute_specs
 from clinosim.simulator.adl_ceiling import (
     BARTHEL_ITEM_MAX,
     AdlCeilingRules,
-    adl_ceiling_rules,
     barthel_item_caps,
+    load_adl_ceiling_rules,
 )
 from clinosim.simulator.vitals_pipeline import _generate_adl_assessment
 from clinosim.types.clinical import PhysiologicalState
@@ -104,7 +104,7 @@ def test_the_ceiling_consumes_the_same_draws(seed: int) -> None:
 
 
 def test_every_dementia_stage_has_a_ceiling_entry() -> None:
-    for rule in adl_ceiling_rules().conditions:
+    for rule in load_adl_ceiling_rules().conditions:
         body = load_attribute_specs()[rule.stage_attribute].body
         assert set(rule.item_caps_by_stage) == set(body.states)
 

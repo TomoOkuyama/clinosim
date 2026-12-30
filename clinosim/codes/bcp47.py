@@ -23,7 +23,7 @@ _DATA = Path(__file__).parent / "data" / "bcp-47-language.yaml"
 
 
 @cache
-def _profile_displays() -> dict[str, dict[str, str]]:
+def _load_profile_displays() -> dict[str, dict[str, str]]:
     raw = load_data_yaml(_DATA)
     block = raw.get("profile_displays") or {}
     return {str(p): {str(k): str(v) for k, v in (rows or {}).items()} for p, rows in block.items()}
@@ -34,7 +34,7 @@ def bcp47_display(tag: str, *, profile: str | None = None) -> str | None:
     variant when it has one, else the IETF canonical display; ``None`` when
     the tag is not registered."""
     if profile:
-        variant = _profile_displays().get(profile, {}).get(tag)
+        variant = _load_profile_displays().get(profile, {}).get(tag)
         if variant:
             return variant
     return display("bcp-47-language", tag, "en")

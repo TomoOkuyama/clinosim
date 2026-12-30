@@ -149,18 +149,18 @@ def _run(args: argparse.Namespace) -> None:
 
 def _country_specific(disease: str, condition: str) -> bool:
     """True for a history that is written in some countries only, whose share is therefore given per country."""
-    from clinosim.modules.clinical_course.prior_history import prior_history_prevalence
+    from clinosim.modules.clinical_course.prior_history import load_prior_history_prevalence
 
-    entry = prior_history_prevalence().prevalence.get(disease, {}).get(condition)
+    entry = load_prior_history_prevalence().prevalence.get(disease, {}).get(condition)
     return entry is not None and bool(entry.countries)
 
 
 def _published_shares(disease: str, condition: str) -> str:
     """The per-country share as written in the table: the published share, which the admission step gives exactly on
     average (Issue #4714); the counts of the runs are printed as a check."""
-    from clinosim.modules.clinical_course.prior_history import prior_history_prevalence
+    from clinosim.modules.clinical_course.prior_history import load_prior_history_prevalence
 
-    entry = prior_history_prevalence().prevalence[disease][condition]
+    entry = load_prior_history_prevalence().prevalence[disease][condition]
     return "{" + ", ".join(f"{country}: {entry.share}" for country in entry.countries) + "}"
 
 

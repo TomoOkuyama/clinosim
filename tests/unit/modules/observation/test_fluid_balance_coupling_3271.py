@@ -10,8 +10,8 @@ import pytest
 from clinosim import determinism
 from clinosim.modules.observation.fluid_balance_model import (
     FluidContext,
-    fluid_params,
     insensible_loss_ml,
+    load_fluid_params,
     volume_status_shift,
 )
 from clinosim.simulator.vitals_pipeline import _generate_daily_io
@@ -87,7 +87,7 @@ def test_net_balance_moves_volume_status_in_the_expected_direction() -> None:
 
 
 def test_parameters_load_and_cite_sources() -> None:
-    p = fluid_params()
+    p = load_fluid_params()
     assert p.insensible_ml_per_day_at_reference == 800
     assert p.kidney.oliguria_ml_per_kg_per_hour == 0.5
     assert FluidContext().weight_kg == 70.0

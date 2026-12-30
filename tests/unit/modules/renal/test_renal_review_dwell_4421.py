@@ -16,7 +16,7 @@ from clinosim.modules.order.engine import enrich_medication_order, protocol_medi
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalDoseContext,
     RenalDoseReview,
-    _rules,
+    _load_rules,
     apply_renal_dose_at_placement,
     review_renal_dose,
 )
@@ -90,7 +90,7 @@ def _replaced(review: RenalDoseReview) -> Order:
 
 
 def test_the_stability_rule_is_stated_in_the_yaml() -> None:
-    stability = _rules().review_stability
+    stability = _load_rules().review_stability
     assert (stability.dwell_days, stability.min_band_steps) == (3, 2)
     yaml_text = open("clinosim/modules/renal/reference_data/renal_antibiotic_dosing.yaml", encoding="utf-8").read()
     assert "MODELLING CHOICE OF" in yaml_text and "CLINOSIM" in yaml_text

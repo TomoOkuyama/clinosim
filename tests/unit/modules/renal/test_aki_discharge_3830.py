@@ -9,10 +9,10 @@ import pytest
 
 from clinosim.modules.renal.aki_response import (
     aki_course,
-    aki_response_rules,
     discharge_extension_days,
     discharge_findings_unresolved,
     discharge_findings_unresolved_from_records,
+    load_aki_response_rules,
     metabolic_findings_unresolved,
 )
 from clinosim.types.encounter import OrderResult
@@ -40,7 +40,7 @@ def test_only_the_latest_result_counts() -> None:
 
 
 def test_the_thresholds_are_the_rules() -> None:
-    rules = aki_response_rules()
+    rules = load_aki_response_rules()
     assert rules.unresolved_total_co2_mmol_l == 10.0
     assert metabolic_findings_unresolved([_lab(0, "CO2", rules.unresolved_total_co2_mmol_l)])
     assert not metabolic_findings_unresolved([_lab(0, "CO2", rules.unresolved_total_co2_mmol_l + 0.5)])
@@ -51,7 +51,7 @@ def test_the_gate_defers_discharge_and_extends_the_stay_for_them() -> None:
     course = aki_course(labs)
     assert not course.worsening  # the kidneys alone would let the patient go
     assert discharge_findings_unresolved(course, [], labs)
-    assert discharge_extension_days(course, [], labs) == aki_response_rules().max_extension_days
+    assert discharge_extension_days(course, [], labs) == load_aki_response_rules().max_extension_days
     assert not discharge_findings_unresolved(course, [], [_lab(1, "K", 4.9)])
     assert discharge_extension_days(course, [], [_lab(1, "K", 4.9)]) == 0
 

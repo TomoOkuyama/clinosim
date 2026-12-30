@@ -17,7 +17,7 @@ import pytest
 
 from clinosim.locale.i18n import t
 from clinosim.modules.disease.protocol import load_disease_protocol
-from clinosim.modules.document.narrative._progress_symptoms import progress_symptom_rules
+from clinosim.modules.document.narrative._progress_symptoms import load_progress_symptom_rules
 from clinosim.modules.document.narrative.renderers._composers import _progress_symptom_phrases
 from clinosim.modules.imaging import cardiac_report
 from clinosim.modules.population.aging import _stroke_sequela_promotion
@@ -84,7 +84,7 @@ def test_the_stroke_sequela_codes_and_their_order_are_unchanged(history: list[st
 
 
 def test_the_withdrawal_line_keeps_its_disease_and_cut_off() -> None:
-    withdrawal = progress_symptom_rules().withdrawal
+    withdrawal = load_progress_symptom_rules().withdrawal
     assert withdrawal.diseases == ["alcohol_withdrawal"]
     assert withdrawal.heart_rate_above_bpm == 100
 
@@ -136,4 +136,4 @@ def test_the_acute_mi_reading_is_unchanged(disease_id: str, code: str, acute_mi:
 
 
 def test_the_acute_mi_diseases_are_data() -> None:
-    assert cardiac_report._config().acute_mi_diseases == ["acute_mi"]
+    assert cardiac_report._load_config().acute_mi_diseases == ["acute_mi"]

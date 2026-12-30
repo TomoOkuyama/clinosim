@@ -37,7 +37,7 @@ from clinosim.modules.device.engine import place_home_devices  # (record, device
 from clinosim.modules.device.enricher import enrich_device
 from clinosim.modules.device.device_removal import (
     DeviceRemovalRules,              # reference_data/device_removal.yaml のモデル
-    device_removal_rules,            # () -> DeviceRemovalRules (キャッシュ)
+    load_device_removal_rules,            # () -> DeviceRemovalRules (キャッシュ)
     to_date,                         # (value) -> date | None — datetime・date・ISO 文字列を日付にする
     placing_date,                    # (rule, record, encounter) -> date | None — 最も早い挿入処置またはカテーテルのオーダー
     surgery_dates,                   # (record, encounter) -> list[date]
@@ -69,7 +69,7 @@ from clinosim.modules.device.device_removal import (
   登録済みであることを検証)。
 - `clinosim.datafiles` — `load_data_yaml`。
 - `clinosim.fired_counters` — `count` (リファクタリング証明用のカウンタ)。
-- `clinosim.modules.critical_care` — `escalation.icu_escalation_needed` (抜去規則は ICU 水準のケアが要らなくなるのを待つ)、`oxygen_course.oxygen_course_rules` (人工呼吸器と NIV のデバイス)。どちらも `device_removal.py` の遅延 import。
+- `clinosim.modules.critical_care` — `escalation.icu_escalation_needed` (抜去規則は ICU 水準のケアが要らなくなるのを待つ)、`oxygen_course.load_oxygen_course_rules` (人工呼吸器と NIV のデバイス)。どちらも `device_removal.py` の遅延 import。
 - `clinosim.codes.snomed_concepts` — `SURGICAL_PROCEDURE`、`clinosim.timeutil` — `parse_iso_datetime`。
 - `clinosim.types.device` — `DeviceRecord`。
 - `clinosim.types.encounter` — `Encounter`, `EncounterType`。

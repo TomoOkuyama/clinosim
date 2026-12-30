@@ -10,7 +10,7 @@ import pytest
 from clinosim import determinism
 from clinosim.modules.order.maintenance_iv_fluid import (
     is_maintenance_iv_fluid,
-    maintenance_iv_fluid_rules,
+    load_maintenance_iv_fluid_rules,
     maintenance_iv_fluid_stopped,
     stop_maintenance_iv_fluid,
 )
@@ -43,7 +43,7 @@ def _day_start(day: int) -> datetime:
 
 def test_stops_after_grace_once_the_diet_is_oral() -> None:
     o = _order()
-    grace = maintenance_iv_fluid_rules().grace_days
+    grace = load_maintenance_iv_fluid_rules().grace_days
     assert stop_maintenance_iv_fluid([o], 3, 3 - grace + 1, _day_start(3)) == []
     assert o.status == OrderStatus.PLACED
     assert stop_maintenance_iv_fluid([o], 3, 3 - grace, _day_start(3)) == [o]
@@ -66,7 +66,7 @@ def _diet(name: str, at: datetime) -> Order:
 def test_waits_until_the_oral_diet_is_in_force() -> None:
     """Issue #5345: an evening admission's first diet is ordered after the next hospital day has
     begun, so the fluid is not stopped at that day's start, before the patient has the diet."""
-    grace = maintenance_iv_fluid_rules().grace_days
+    grace = load_maintenance_iv_fluid_rules().grace_days
     o = _order()
     soft = _diet("soft_diet", datetime(2025, 3, 2, 6, 30))  # the diet of day 0, placed on 2 March
     assert stop_maintenance_iv_fluid([o, soft], grace, 0, _day_start(1)) == []
@@ -89,7 +89,7 @@ def test_not_stopped_without_oral_diet_before_the_cap() -> None:
 
 def test_cap_stops_without_oral_diet() -> None:
     o = _order()
-    day = maintenance_iv_fluid_rules().max_days
+    day = load_maintenance_iv_fluid_rules().max_days
     assert stop_maintenance_iv_fluid([o], day, None, _day_start(day)) == [o]
     assert o.status == OrderStatus.STOPPED
 

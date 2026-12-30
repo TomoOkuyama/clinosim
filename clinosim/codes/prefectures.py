@@ -18,7 +18,7 @@ _DATA_FILE = Path(__file__).parent / "data" / "jis-x-0401-prefectures.yaml"
 
 
 @cache
-def _prefecture_codes() -> dict[str, str]:
+def _load_prefecture_codes() -> dict[str, str]:
     raw = load_data_yaml(_DATA_FILE)
     return {str(k): str(v) for k, v in (raw.get("prefectures") or {}).items()}
 
@@ -26,4 +26,4 @@ def _prefecture_codes() -> dict[str, str]:
 def prefecture_code(name: str) -> str:
     """The 2-digit JIS X 0401 code of a prefecture name ("東京都" → "13");
     empty when the name is not a prefecture."""
-    return _prefecture_codes().get(name, "")
+    return _load_prefecture_codes().get(name, "")

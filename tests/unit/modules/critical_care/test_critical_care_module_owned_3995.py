@@ -24,8 +24,8 @@ sys.path.insert(0, {root!r})
 from clinosim.modules.critical_care import escalation, icu_step_down, oxygen_course
 from clinosim.types.clinical import PhysiologicalState
 
-assert oxygen_course.oxygen_course_rules().flow_step_lpm
-assert icu_step_down.icu_step_down_rules().min_icu_days
+assert oxygen_course.load_oxygen_course_rules().flow_step_lpm
+assert icu_step_down.load_icu_step_down_rules().min_icu_days
 assert oxygen_course.OxygenCourse().state() == (False, None, "")
 assert escalation.airway_escalation_needed(PhysiologicalState(consciousness_impairment=1.0))
 assert not escalation.icu_escalation_needed(PhysiologicalState())

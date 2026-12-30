@@ -48,13 +48,13 @@ from clinosim.modules.critical_care.oxygen_course import (
     OxygenCourseRules,         # reference_data/oxygen_course.yaml のモデル
     VentilationRules,          # その人工呼吸ブロック
     NivRules,                  # その非侵襲的陽圧換気ブロック
-    oxygen_course_rules,       # () -> OxygenCourseRules (キャッシュ)
+    load_oxygen_course_rules,       # () -> OxygenCourseRules (キャッシュ)
     round_oxygen_flow,         # (flow) -> 流量計に設定する流量、または None
     device_for_flow,           # (flow) -> "nasal_cannula" | "simple_mask" | "non-rebreather"
 )
 from clinosim.modules.critical_care.icu_step_down import (
     IcuStepDownRules,          # reference_data/icu_step_down.yaml のモデル
-    icu_step_down_rules,       # () -> IcuStepDownRules (キャッシュ)
+    load_icu_step_down_rules,       # () -> IcuStepDownRules (キャッシュ)
     day_has_icu_support,       # (*, physiology_needs_icu, ventilated, vasoactive_infusion, consciousness_levels, oxygen_flows_lpm, icu_complication) -> bool
     step_down_day,             # (transfer_day, support, actual_los, *, died) -> (日 または None, 根拠)
 )

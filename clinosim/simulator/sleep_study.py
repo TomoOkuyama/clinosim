@@ -23,7 +23,7 @@ from clinosim.locale.i18n import t
 from clinosim.locale.loader import order_test_display
 from clinosim.types.encounter import Encounter, Order, OrderResult, OrderStatus, OrderType
 
-__all__ = ["sleep_study_ahi", "sleep_study_result_order", "sleep_study_rules"]
+__all__ = ["sleep_study_ahi", "sleep_study_result_order", "load_sleep_study_rules"]
 
 _YAML = Path(__file__).resolve().parent / "reference_data" / "sleep_study.yaml"
 _UNIT = "{events}/h"
@@ -49,7 +49,7 @@ class SleepStudyRules(BaseModel):
 
 
 @functools.cache
-def sleep_study_rules() -> SleepStudyRules:
+def load_sleep_study_rules() -> SleepStudyRules:
     """The validated ``sleep_study.yaml`` (shared, read-only)."""
     return SleepStudyRules.model_validate(load_data_yaml(_YAML))
 
@@ -57,17 +57,17 @@ def sleep_study_rules() -> SleepStudyRules:
 def sleep_study_ahi(rng: np.random.Generator, severity: str) -> float:
     """The apnea-hypopnea index (events/h, one decimal) of the patient's study,
     uniform within the band of ``severity``: one draw from ``rng``."""
-    lo, hi = sleep_study_rules().severity_bands[severity]
+    lo, hi = load_sleep_study_rules().severity_bands[severity]
     value = lo + float(rng.random()) * (hi - lo)
     return min(round(value, 1), round(hi - 0.1, 1))
 
 
 def _osa_severity(patient: Any) -> str | None:
-    prefix = sleep_study_rules().condition_prefix
+    prefix = load_sleep_study_rules().condition_prefix
     for cond in getattr(patient, "chronic_conditions", None) or []:
         code = str(getattr(cond, "code", "") or "")
         severity = str(getattr(cond, "severity", "") or "")
-        if code.startswith(prefix) and severity in sleep_study_rules().severity_bands:
+        if code.startswith(prefix) and severity in load_sleep_study_rules().severity_bands:
             return severity
     return None
 
@@ -84,7 +84,7 @@ def sleep_study_result_order(
     visit, or None when the visit records no such study or the patient's OSA
     carries no known severity. The result is reported after the study ends; the
     AHI is drawn only for a visit that records the study."""
-    rules = sleep_study_rules()
+    rules = load_sleep_study_rules()
     study = next((p for p in procedures if str(p.procedure_id).endswith(f"-{rules.procedure_snomed}")), None)
     severity = _osa_severity(patient)
     if study is None or severity is None:

@@ -11,7 +11,7 @@ import pytest
 from clinosim import datafiles
 from clinosim.codes import code_exists
 from clinosim.codes.loader import _load_system
-from clinosim.codes.snomed import snomed_map
+from clinosim.codes.snomed import load_snomed_map
 from clinosim.locale import loader as locale_loader
 from clinosim.modules.device.engine import load_devices_config
 from clinosim.modules.hai import engine as hai_engine
@@ -50,7 +50,7 @@ def _clear_hai_caches():
     hai_engine.load_hai_specimens.cache_clear()
     load_devices_config.cache_clear()
     _load_system.cache_clear()
-    snomed_map.cache_clear()  # SNOMED internal-key maps (Issue #2379)
+    load_snomed_map.cache_clear()  # SNOMED internal-key maps (Issue #2379)
     load_devices_config()  # pre-warm with real yaml (before monkeypatch)
     _load_system("icd-10-cm")  # pre-warm icd-10-cm.yaml (HaiCodes)
     _load_system("icd-10")  # pre-warm icd-10.yaml (JP WHO ICD-10, HaiCodes)
@@ -58,7 +58,7 @@ def _clear_hai_caches():
     _load_system("snomed-ct")  # pre-warm snomed-ct.yaml (HaiCodes + HaiSpecimens)
     _load_system("loinc")  # pre-warm loinc.yaml (HaiSpecimens test_loinc cross-ref)
     for _kind in ("abo", "rh", "cchd_site", "encounter_type", "oxygen_device", "stage"):
-        snomed_map(_kind)  # pre-warm snomed-maps.yaml
+        load_snomed_map(_kind)  # pre-warm snomed-maps.yaml
     _load_system("omb-race")  # Phase 3.γ pre-warm
     _load_system("omb-ethnicity")  # Phase 3.γ pre-warm
     yield

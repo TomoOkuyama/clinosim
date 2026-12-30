@@ -30,15 +30,15 @@ def test_a_malformed_file_fails_at_load(change, monkeypatch: pytest.MonkeyPatch,
     path = tmp_path / "checkup_schedule.yaml"
     path.write_text(yaml.safe_dump(table), encoding="utf-8")
     monkeypatch.setattr(engine, "_SCHEDULE_YAML", path)
-    engine._schedule_file.cache_clear()
+    engine._load_schedule.cache_clear()
     with pytest.raises(ValidationError):
-        engine._schedule_file()
-    engine._schedule_file.cache_clear()
+        engine._load_schedule()
+    engine._load_schedule.cache_clear()
 
 
 def test_a_missing_file_fails(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(engine, "_SCHEDULE_YAML", tmp_path / "absent.yaml")
-    engine._schedule_file.cache_clear()
+    engine._load_schedule.cache_clear()
     with pytest.raises(OSError):
-        engine._schedule_file()
-    engine._schedule_file.cache_clear()
+        engine._load_schedule()
+    engine._load_schedule.cache_clear()

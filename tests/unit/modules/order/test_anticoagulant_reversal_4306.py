@@ -19,8 +19,8 @@ import pytest
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.order.anticoagulant_reversal import (
     anticoagulant_reversal_orders,
-    anticoagulant_reversal_rules,
     factor_xa_reversal_regimen,
+    load_anticoagulant_reversal_rules,
     prothrombin_complex_units_per_kg,
 )
 from clinosim.types.encounter import Order, OrderResult
@@ -75,7 +75,7 @@ def test_warfarin_gets_vitamin_k_and_pcc_dosed_by_inr_and_weight(country: str) -
     assert _summary(orders) == [("vitamin_k", 10.0, "mg"), ("prothrombin_complex_concentrate", 1750.0, "IU")]
     for o in orders:
         assert o.single_dose and o.frequency_per_day == 1 and o.route == "IV"
-        assert o.ordered_datetime == INR_AT + timedelta(minutes=anticoagulant_reversal_rules().order_delay_minutes)
+        assert o.ordered_datetime == INR_AT + timedelta(minutes=load_anticoagulant_reversal_rules().order_delay_minutes)
         assert o.encounter_id == "E1" and o.order_id.startswith("ORD-E1-REV-")
     (pcc,) = [o for o in orders if o.drug_id == "prothrombin_complex_concentrate"]
     assert "2.6" in pcc.clinical_intent and "25 IU/kg" in pcc.clinical_intent
@@ -93,7 +93,7 @@ def test_warfarin_without_a_dosable_inr_gets_vitamin_k_only(results: list[OrderR
     assert _summary(orders) == [("vitamin_k", 10.0, "mg")]
     if not results:
         assert orders[0].ordered_datetime == ADMISSION + timedelta(
-            minutes=anticoagulant_reversal_rules().order_delay_minutes
+            minutes=load_anticoagulant_reversal_rules().order_delay_minutes
         )
 
 
@@ -175,7 +175,7 @@ def test_every_reversal_class_has_an_entry_in_each_country_it_lists() -> None:
     from clinosim.codes.drugs import drug_classes
 
     block = _block()
-    for drug, rule in anticoagulant_reversal_rules().reversals.items():
+    for drug, rule in load_anticoagulant_reversal_rules().reversals.items():
         for country in rule.countries:
             entries = block["japan" if country == "JP" else "us"]
             assert any(rule.antidote_class in drug_classes(e["drug_id"]) for e in entries), (drug, country)

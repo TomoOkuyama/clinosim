@@ -22,9 +22,9 @@ from pydantic import ValidationError
 from clinosim.codes.drugs import get_drug
 from clinosim.modules.observation._reference_models import MedicationEffectOnset
 from clinosim.modules.observation.engine import (
-    medication_effect_onset_days,
+    load_medication_effect_onset_days,
+    load_medication_effect_washout_days,
     medication_effect_share,
-    medication_effect_washout_days,
     medications_in_effect,
     therapeutic_range,
 )
@@ -85,11 +85,11 @@ def test_warfarin_onset_is_the_label_value() -> None:
     # generally occurs within 24 hours after warfarin administration. However,
     # peak anticoagulant effect may be delayed 72 to 96 hours." The upper bound,
     # 96 hours, is 4 days.
-    assert medication_effect_onset_days() == {"warfarin": 4}
+    assert load_medication_effect_onset_days() == {"warfarin": 4}
 
 
 def test_onset_drugs_are_catalog_ids() -> None:
-    for drug_id in medication_effect_onset_days():
+    for drug_id in load_medication_effect_onset_days():
         assert get_drug(drug_id) is not None, drug_id
 
 
@@ -102,7 +102,7 @@ def test_onset_data_is_validated() -> None:
 
 
 def test_a_start_rises_linearly_from_none_on_the_order_day_to_full_at_the_end_of_the_onset() -> None:
-    onset = medication_effect_onset_days()["warfarin"]
+    onset = load_medication_effect_onset_days()["warfarin"]
     orders = [_order("o1", 0)]
     assert _share([], orders, 0) == 0.0
     for k in range(1, onset):
@@ -112,7 +112,7 @@ def test_a_start_rises_linearly_from_none_on_the_order_day_to_full_at_the_end_of
 
 
 def test_a_start_on_a_later_day_counts_from_its_order_day() -> None:
-    onset = medication_effect_onset_days()["warfarin"]
+    onset = load_medication_effect_onset_days()["warfarin"]
     orders = [_order("o1", 4, hour=23)]
     for day in range(0, 5):
         assert _share([], orders, day) == 0.0, day
@@ -130,7 +130,7 @@ def test_a_started_drug_is_in_effect_from_the_first_day_its_share_is_above_none(
 def test_physiology_flags_carry_the_rising_share() -> None:
     patient = SimpleNamespace(current_medications=[], patient_id="P1")
     orders = [_order("o1", 0)]
-    onset = medication_effect_onset_days()["warfarin"]
+    onset = load_medication_effect_onset_days()["warfarin"]
     assert medication_flags_from_context(patient, orders, ADMIT, 0)["on_warfarin"] is False
     for k in range(1, onset + 2):
         flags = medication_flags_from_context(patient, orders, ADMIT, k)
@@ -144,7 +144,7 @@ def test_the_inr_rises_without_a_one_day_step() -> None:
     state = PhysiologicalState()
     off = derive_lab_values(state, sex="M", age=60, on_warfarin=False)["PT_INR"]
     full = derive_lab_values(state, sex="M", age=60, on_warfarin=True)["PT_INR"]
-    onset = medication_effect_onset_days()["warfarin"]
+    onset = load_medication_effect_onset_days()["warfarin"]
     inr = [
         derive_lab_values(state, sex="M", age=60, **medication_flags_from_context(patient, orders, ADMIT, day))[
             "PT_INR"
@@ -175,8 +175,8 @@ def test_home_warfarin_continued_in_hospital_stays_at_full_effect() -> None:
 
 
 def test_a_stop_during_the_onset_falls_from_the_level_reached() -> None:
-    onset = medication_effect_onset_days()["warfarin"]
-    washout = medication_effect_washout_days()["warfarin"]
+    onset = load_medication_effect_onset_days()["warfarin"]
+    washout = load_medication_effect_washout_days()["warfarin"]
     orders = [_order("o1", 0), _stop(2, "o1")]
     reached = 2 / onset
     assert _share([], orders, 2) == pytest.approx(reached)
@@ -187,15 +187,15 @@ def test_a_stop_during_the_onset_falls_from_the_level_reached() -> None:
 
 
 def test_a_stop_from_full_effect_keeps_the_washout_of_4178_bit_for_bit() -> None:
-    washout = medication_effect_washout_days()["warfarin"]
+    washout = load_medication_effect_washout_days()["warfarin"]
     orders = [_order("o1", 0), _stop(6, "o1")]
     for k in range(0, washout + 2):
         assert _share([], orders, 6 + k) == min(1.0, max(0.0, 1.0 - k / washout)), k
 
 
 def test_a_restart_during_the_washout_rises_from_the_level_left() -> None:
-    onset = medication_effect_onset_days()["warfarin"]
-    washout = medication_effect_washout_days()["warfarin"]
+    onset = load_medication_effect_onset_days()["warfarin"]
+    washout = load_medication_effect_washout_days()["warfarin"]
     orders = [_stop(0, reason=STOP_REASON_ADMISSION_HOLD, hour=14), _order("o2", 2)]
     left = 1.0 - 2 / washout
     assert _share(HOME_WARFARIN, orders, 2) == pytest.approx(left)
@@ -204,7 +204,7 @@ def test_a_restart_during_the_washout_rises_from_the_level_left() -> None:
 
 
 def test_a_restart_after_the_washout_is_over_rises_from_none() -> None:
-    onset = medication_effect_onset_days()["warfarin"]
+    onset = load_medication_effect_onset_days()["warfarin"]
     restart = 8
     orders = [_stop(0, reason=STOP_REASON_ADMISSION_HOLD, hour=14), _order("o2", restart)]
     assert medications_in_effect(HOME_WARFARIN, orders, ADMIT, restart) == []

@@ -27,18 +27,18 @@ _CATALOG_FIELD = {"cpt": "cpt", "k-codes": "k_code"}
 
 
 @cache
-def _catalog() -> dict[str, Any]:
+def _load_catalog() -> dict[str, Any]:
     return load_data_yaml(_DATA_FILE)
 
 
 def bedside_procedures() -> tuple[dict[str, Any], ...]:
     """Bedside / routine inpatient procedures in dispatch order."""
-    return tuple(_catalog().get("bedside") or ())
+    return tuple(_load_catalog().get("bedside") or ())
 
 
 @cache
 def _entries() -> dict[str, dict[str, Any]]:
-    named = tuple(_catalog().get("named") or ())
+    named = tuple(_load_catalog().get("named") or ())
     return {str(e["type"]): e for e in (*bedside_procedures(), *named)}
 
 
@@ -147,14 +147,14 @@ def procedure_specimens(proc_type: str) -> tuple[str, ...]:
     """Specimens a procedure type removes and sends to histopathology, as
     ``specimen_type`` keys of ``snomed-maps.yaml`` (the catalog's
     ``specimens`` table, Issue #3284); empty for a procedure that sends none."""
-    return tuple(str(s) for s in (_catalog().get("specimens") or {}).get(proc_type) or ())
+    return tuple(str(s) for s in (_load_catalog().get("specimens") or {}).get(proc_type) or ())
 
 
 def procedure_implants(proc_type: str) -> tuple[str, ...]:
     """Devices a procedure type leaves in the patient, as keys of
     ``narrative_op_implants.yaml`` (the catalog's ``implants`` table, Issue
     #3406); empty for a procedure that leaves none."""
-    return tuple(str(i) for i in (_catalog().get("implants") or {}).get(proc_type) or ())
+    return tuple(str(i) for i in (_load_catalog().get("implants") or {}).get(proc_type) or ())
 
 
 def specimen_code(slug: str) -> str:

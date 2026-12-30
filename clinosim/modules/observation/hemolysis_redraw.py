@@ -35,7 +35,7 @@ class HemolysisRedrawRules(BaseModel):
 
 
 @functools.cache
-def hemolysis_redraw_rules() -> HemolysisRedrawRules:
+def load_hemolysis_redraw_rules() -> HemolysisRedrawRules:
     """The validated repeat-draw rules."""
     return HemolysisRedrawRules.model_validate(load_data_yaml(_YAML))
 

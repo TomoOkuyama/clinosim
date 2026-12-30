@@ -144,7 +144,7 @@ class AkiResponseRules(BaseModel):
 
 
 @functools.cache
-def aki_response_rules() -> AkiResponseRules:
+def load_aki_response_rules() -> AkiResponseRules:
     """The validated AKI hold and discharge-gate rules."""
     return AkiResponseRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "aki_response.yaml")
@@ -153,7 +153,7 @@ def aki_response_rules() -> AkiResponseRules:
 
 def holds_for_aki(drug: str) -> bool:
     """True when the drug (catalog id, name or order string) is held during AKI."""
-    rules = aki_response_rules()
+    rules = load_aki_response_rules()
     if set(drug_classes(drug)) & set(rules.hold_classes):
         return True
     return drug_key(drug) in rules.hold_drugs
@@ -163,7 +163,7 @@ def aki_hold_resume_when(drug: str) -> ResumeWhen:
     """The restart rule (``types.patient.ResumeWhen``) of a home medication the
     AKI course held at discharge (Issue #4350): ``never`` for a drug of the
     ``resume`` block's ``stopped_classes`` (the NSAIDs), else its ``when``."""
-    resume = aki_response_rules().resume
+    resume = load_aki_response_rules().resume
     if set(drug_classes(drug)) & set(resume.stopped_classes):
         return RESUME_WHEN_NEVER
     return resume.when
@@ -173,7 +173,7 @@ def lactate_hold_resume_when() -> ResumeWhen:
     """The restart rule (``types.patient.ResumeWhen``) of a home medication the
     discharge held for a high lactate (Issue #4434): ``resume_when`` of the
     ``lactate_hold`` block."""
-    return aki_response_rules().lactate_hold.resume_when
+    return load_aki_response_rules().lactate_hold.resume_when
 
 
 def stay_baseline_creatinine(results: Iterable[OrderResult]) -> float | None:
@@ -183,7 +183,7 @@ def stay_baseline_creatinine(results: Iterable[OrderResult]) -> float | None:
     without one (Issue #4350). A held medication's restart
     reads it only for a patient without a physiological profile (Issue
     #4433)."""
-    lab = aki_response_rules().creatinine_lab
+    lab = load_aki_response_rules().creatinine_lab
     values = [float(r.value) for r in results if r.lab_name == lab and isinstance(r.value, (int, float))]
     return min(values) if values else None
 
@@ -197,7 +197,7 @@ def renal_recovered(creatinine: float, baseline: float) -> bool:
     a rise of ``abs_rise_mg_dl`` within ``abs_rise_window_hours``, has no
     earlier result within its window at a visit after the discharge. That this
     restarts a held drug is a clinosim modelling choice (``aki_response.yaml``)."""
-    return creatinine < aki_response_rules().ratio * baseline - 1e-9
+    return creatinine < load_aki_response_rules().ratio * baseline - 1e-9
 
 
 @dataclass(frozen=True)
@@ -250,7 +250,7 @@ def aki_course(results: Iterable[OrderResult]) -> AkiCourse:
     first result that meets the definition, a result stays active while it is
     above ``(1 - recovery_fall_share)`` of the peak since then (Issue
     #3538)."""
-    rules = aki_response_rules()
+    rules = load_aki_response_rules()
     series = sorted(
         (r.result_datetime, float(r.value))
         for r in results
@@ -287,7 +287,7 @@ def date_aki_complications(
     of the stay shows is not recorded (the state impact stays, and no lab is
     invented). Other complications are returned unchanged. RNG-free."""
     count("aki.complication.date_pass")
-    name = aki_response_rules().complication
+    name = load_aki_response_rules().complication
     first = next((when for when, _value, meets in aki_course(results).points if meets), None)
     out: list[dict[str, Any] | str] = []
     for comp in complications:
@@ -318,7 +318,7 @@ class LactateCourse:
     def active_at(self, at: datetime) -> bool:
         """True when the latest lactate resulted at or before ``at`` is at or
         above the hold threshold."""
-        threshold = aki_response_rules().lactate_hold.hold_at_or_above_mmol_l
+        threshold = load_aki_response_rules().lactate_hold.hold_at_or_above_mmol_l
         active = False
         for when, value in self.points:
             if when > at:
@@ -329,7 +329,7 @@ class LactateCourse:
 
 def lactate_course(results: Iterable[OrderResult]) -> LactateCourse:
     """The stay's lactate results as a ``LactateCourse``."""
-    lab = aki_response_rules().lactate_hold.lab
+    lab = load_aki_response_rules().lactate_hold.lab
     return LactateCourse(
         tuple(
             sorted(
@@ -344,13 +344,13 @@ def lactate_course(results: Iterable[OrderResult]) -> LactateCourse:
 def holds_for_lactate(drug: str) -> bool:
     """True when the drug (catalog id, name or order string) is held while the
     lactate is high."""
-    return drug_key(drug) in aki_response_rules().lactate_hold.hold_drugs
+    return drug_key(drug) in load_aki_response_rules().lactate_hold.hold_drugs
 
 
 def fever_persists(vitals: Iterable[VitalSignRecord]) -> bool:
     """True when a temperature of at least ``fever_celsius`` was recorded in
     the ``fever_window_hours`` up to the latest recorded vital signs."""
-    rules = aki_response_rules()
+    rules = load_aki_response_rules()
     temps = [(v.timestamp, v.temperature_celsius) for v in vitals if v.temperature_celsius is not None]
     if not temps:
         return False
@@ -362,9 +362,9 @@ def metabolic_findings_unresolved(results: Iterable[OrderResult]) -> bool:
     """True when the latest potassium is at or above the hyperkalemia treatment
     threshold or the latest total CO2 is at or below
     ``unresolved_total_co2_mmol_l`` (Issue #3830)."""
-    from clinosim.modules.drug_safety.hyperkalemia import hyperkalemia_rules
+    from clinosim.modules.drug_safety.hyperkalemia import load_hyperkalemia_rules
 
-    rules = aki_response_rules()
+    rules = load_aki_response_rules()
     latest: dict[str, tuple[datetime, float]] = {}
     for r in results:
         if r.lab_name in (rules.potassium_lab, rules.total_co2_lab) and isinstance(r.value, (int, float)):
@@ -373,7 +373,7 @@ def metabolic_findings_unresolved(results: Iterable[OrderResult]) -> bool:
     potassium = latest.get(rules.potassium_lab)
     co2 = latest.get(rules.total_co2_lab)
     return bool(
-        (potassium is not None and potassium[1] >= hyperkalemia_rules().treat_threshold_mmol_l)
+        (potassium is not None and potassium[1] >= load_hyperkalemia_rules().treat_threshold_mmol_l)
         or (co2 is not None and co2[1] <= rules.unresolved_total_co2_mmol_l)
     )
 
@@ -401,7 +401,7 @@ def discharge_extension_days(
     findings still unresolved (Issue #3637): ``fever_max_extension_days`` while
     a fever persists, ``max_extension_days`` for AKI that is still worsening
     or metabolic findings that persist, 0 when nothing is unresolved."""
-    rules = aki_response_rules()
+    rules = load_aki_response_rules()
     vitals = list(vitals)
     if fever_persists(vitals):
         count("aki.discharge_extension.fever")

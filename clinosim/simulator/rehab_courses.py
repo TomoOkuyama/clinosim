@@ -112,13 +112,13 @@ class RehabCoursesFile(BaseModel):
 
 
 @cache
-def _rules() -> RehabCoursesFile:
+def _load_rules() -> RehabCoursesFile:
     return RehabCoursesFile.model_validate(load_validated_yaml(_YAML, RehabCoursesFile))
 
 
 def course_protocol(disease_id: str) -> str | None:
     """The rehabilitation protocol a stay of ``disease_id`` can lead to, or ``None``."""
-    course = _rules().courses.get(disease_id)
+    course = _load_rules().courses.get(disease_id)
     return course.protocol if course else None
 
 
@@ -140,7 +140,7 @@ def course_days(
     session is the first of the drawn weekday pattern on or after the drawn
     start day; the sessions follow on the pattern up to the drawn count or the
     country's day limit of the course."""
-    rules = _rules()
+    rules = _load_rules()
     course = rules.courses.get(disease_id)
     if course is None:
         return []

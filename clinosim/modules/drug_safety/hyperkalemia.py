@@ -55,7 +55,7 @@ POTASSIUM_LAB = "K"
 
 
 @functools.cache
-def hyperkalemia_rules() -> HyperkalemiaResponseFile:
+def load_hyperkalemia_rules() -> HyperkalemiaResponseFile:
     """The validated hyperkalemia response rules."""
     return HyperkalemiaResponseFile.model_validate(load_data_yaml(_RULES_YAML))
 
@@ -63,27 +63,27 @@ def hyperkalemia_rules() -> HyperkalemiaResponseFile:
 def holds_for_hyperkalemia(drug: str) -> bool:
     """True when the drug (catalog id, name or order string) is held for
     hyperkalemia — it belongs to one of ``hold_classes``."""
-    return bool(set(drug_classes(drug)) & set(hyperkalemia_rules().hold_classes))
+    return bool(set(drug_classes(drug)) & set(load_hyperkalemia_rules().hold_classes))
 
 
 def holds_while_hyperkalemic(drug: str) -> bool:
     """True when the drug is held only while the potassium is at or above the
     threshold — it belongs to one of ``hold_while_high_classes`` (Issue #3232)."""
-    return bool(set(drug_classes(drug)) & set(hyperkalemia_rules().hold_while_high_classes))
+    return bool(set(drug_classes(drug)) & set(load_hyperkalemia_rules().hold_while_high_classes))
 
 
 def holds_potassium_supplement(drug: str) -> bool:
     """True when the drug is a potassium supplement held while the potassium
     is high — it belongs to one of ``potassium_supplement_hold.classes``
     (Issue #4758)."""
-    return bool(set(drug_classes(drug)) & set(hyperkalemia_rules().potassium_supplement_hold.classes))
+    return bool(set(drug_classes(drug)) & set(load_hyperkalemia_rules().potassium_supplement_hold.classes))
 
 
 def holds_potassium_raising(drug: str) -> bool:
     """True when the drug raises potassium and is left off a discharge
     prescription or renewal while the potassium is high — it belongs to one of
     ``potassium_raising_hold.classes`` (co-trimoxazole, Issue #5262)."""
-    return bool(set(drug_classes(drug)) & set(hyperkalemia_rules().potassium_raising_hold.classes))
+    return bool(set(drug_classes(drug)) & set(load_hyperkalemia_rules().potassium_raising_hold.classes))
 
 
 def holds_outpatient_renewal(drug: str, potassium: float | None) -> bool:
@@ -97,7 +97,7 @@ def holds_outpatient_renewal(drug: str, potassium: float | None) -> bool:
     holds nothing."""
     if potassium is None:
         return False
-    rules = hyperkalemia_rules()
+    rules = load_hyperkalemia_rules()
     if potassium >= rules.treat_threshold_mmol_l and holds_for_hyperkalemia(drug):
         return True
     return potassium >= rules.potassium_raising_hold.hold_at_or_above_mmol_l and holds_potassium_raising(drug)
@@ -206,7 +206,7 @@ class PotassiumHold:
     def high_at(self, at: datetime) -> bool:
         """True when the latest potassium at ``at`` is at or above the
         threshold (a ``hold_while_high_classes`` drug is held)."""
-        return self.holds_from(at) and self.latest_at(at) >= hyperkalemia_rules().treat_threshold_mmol_l
+        return self.holds_from(at) and self.latest_at(at) >= load_hyperkalemia_rules().treat_threshold_mmol_l
 
     def holds_from(self, at: datetime) -> bool:
         """True when ``at`` is at or after the first potassium at or above the
@@ -218,7 +218,7 @@ class PotassiumHold:
         (Issue #4758): the latest potassium resulted at or before ``at`` when it
         is at or above the supplement hold level, the awaiting-result reason
         when none has resulted yet, ``None`` (given) otherwise."""
-        rule = hyperkalemia_rules().potassium_supplement_hold
+        rule = load_hyperkalemia_rules().potassium_supplement_hold
         latest: float | None = None
         for when, value in self.history:
             if when > at:
@@ -271,7 +271,7 @@ def potassium_hold_from_results(results: Iterable[OrderResult]) -> PotassiumHold
     """The hold the earliest potassium result at or above the threshold
     starts, or ``None`` when no result reaches it. A hemolyzed result is
     skipped: it reads falsely high and is repeated instead (Issue #3452)."""
-    threshold = hyperkalemia_rules().treat_threshold_mmol_l
+    threshold = load_hyperkalemia_rules().treat_threshold_mmol_l
     hits: list[tuple[datetime, float]] = []
     for r in results:
         if r.lab_name != POTASSIUM_LAB or not isinstance(r.value, (int, float)) or is_hemolyzed(r.flag):
@@ -308,7 +308,7 @@ def hyperkalemia_treatment_orders(
     ordered = (hold.since + timedelta(minutes=TREATMENT_ORDER_DELAY_MIN)).replace(second=0, microsecond=0)
     value = f"{hold.value:.1f}"
     orders: list[Order] = []
-    for entry in hyperkalemia_rules().treatment.get(country_code(country), []):
+    for entry in load_hyperkalemia_rules().treatment.get(country_code(country), []):
         if continuing and not entry.ongoing:
             continue
         drug = get_drug(entry.drug_id)

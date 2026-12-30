@@ -201,7 +201,7 @@ class ChronicPropagationRules(BaseModel):
 
 
 @functools.cache
-def _chronic_propagatable() -> frozenset[str]:
+def _load_chronic_propagatable() -> frozenset[str]:
     from clinosim.datafiles import load_validated_yaml
 
     data = load_validated_yaml(
@@ -225,7 +225,7 @@ def chronic_code_from_discharge(dx_code: str, sex: str) -> str | None:
     if not dx_code or is_sex_locked_for(dx_code, (sex or "").upper()[:1]):
         return None
     base = dx_code.split(".")[0]
-    return base if base in _chronic_propagatable() else None
+    return base if base in _load_chronic_propagatable() else None
 
 
 def is_finite_course(item: dict) -> bool:

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.modules.document.narrative._progress_symptoms import progress_symptom_rules
+from clinosim.modules.document.narrative._progress_symptoms import load_progress_symptom_rules
 from clinosim.modules.document.narrative.renderers._composers import compose_progress_subjective_from_state
 from tests.unit.modules.document.narrative.test_progress_exam_course_3235_3247 import _ctx, _v
 
@@ -37,7 +37,7 @@ _IMPROVING = [
 
 
 def test_group_diseases_exist() -> None:
-    assert "asthma_exacerbation" in progress_symptom_rules().respiratory.diseases
+    assert "asthma_exacerbation" in load_progress_symptom_rules().respiratory.diseases
 
 
 def test_improving_dyspnea_is_stated_in_both_languages() -> None:

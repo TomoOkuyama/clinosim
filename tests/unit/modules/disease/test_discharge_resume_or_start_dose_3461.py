@@ -16,7 +16,7 @@ import numpy as np
 import pytest
 
 from clinosim.modules.disease.protocol import load_disease_protocol
-from clinosim.modules.order.insulin_initiation import basal_insulin_start_units, insulin_initiation_rules
+from clinosim.modules.order.insulin_initiation import basal_insulin_start_units, load_insulin_initiation_rules
 from clinosim.simulator.discharge_rx import build_discharge_rx
 from clinosim.types.patient import HomeMedication
 
@@ -106,7 +106,7 @@ def test_dka_patient_with_home_insulin_keeps_the_home_dose(patient_factory) -> N
 
 
 def test_start_dose_rule_is_rounded_to_whole_units_and_sourced() -> None:
-    rules = insulin_initiation_rules()
+    rules = load_insulin_initiation_rules()
     assert rules.basal.units_per_kg > 0
     assert basal_insulin_start_units(73.4) == round(73.4 * rules.basal.units_per_kg)
     assert rules.source

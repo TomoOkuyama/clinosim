@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 import clinosim
-from clinosim.codes.loinc import loinc_display, loinc_for, loinc_map
+from clinosim.codes.loinc import load_loinc_map, loinc_display, loinc_for
 from clinosim.datafiles import load_data_yaml
 
 pytestmark = pytest.mark.unit
@@ -19,7 +19,7 @@ _KINDS = sorted(load_data_yaml(_ROOT / "codes/data/loinc-maps.yaml"))
 
 @pytest.mark.parametrize("kind", _KINDS)
 def test_every_mapped_code_is_registered(kind: str) -> None:
-    for key, code in loinc_map(kind).items():
+    for key, code in load_loinc_map(kind).items():
         assert loinc_display(code, "en"), (kind, key, code)
 
 
@@ -30,7 +30,7 @@ def test_apgar_minutes() -> None:
 
 def test_unknown_kind_and_key_raise() -> None:
     with pytest.raises(KeyError):
-        loinc_map("no_such_kind")
+        load_loinc_map("no_such_kind")
     with pytest.raises(KeyError):
         loinc_for("apgar", "10")
 

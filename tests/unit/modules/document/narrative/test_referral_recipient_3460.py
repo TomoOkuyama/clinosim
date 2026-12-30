@@ -15,7 +15,7 @@ from clinosim.modules.document.narrative.template_generator import TemplateNarra
 from clinosim.modules.document.referral_recipient import (
     format_referral_destination_text,
     is_transfer_disposition,
-    referral_recipients_config,
+    load_referral_recipients_config,
     select_external_hospital,
 )
 from clinosim.types.document import DocumentType, NarrativeContext
@@ -88,7 +88,7 @@ def test_the_recipient_is_a_hospital_not_a_clinic() -> None:
     from clinosim.locale.loader import load_external_organizations
 
     types = {e["id"]: e["type"] for e in load_external_organizations("jp")}
-    allowed = set(referral_recipients_config().recipient_types)
+    allowed = set(load_referral_recipients_config().recipient_types)
     for i in range(200):
         entry = select_external_hospital(f"P{i}", f"E{i}", "jp")
         assert entry is not None and types[entry["id"]] in allowed

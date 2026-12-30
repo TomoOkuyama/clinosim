@@ -15,12 +15,12 @@ from clinosim.modules.clinical_course.complication_handlers.context import (
     ComplicationActionEvent,
     ComplicationActionHandler,
 )
-from clinosim.modules.critical_care.oxygen_course import oxygen_course_rules
+from clinosim.modules.critical_care.oxygen_course import load_oxygen_course_rules
 
 
 def _applies(entry: dict[str, Any]) -> bool:
     """The complication declares the NIV start action of ``critical_care/reference_data/oxygen_course.yaml``."""
-    return oxygen_course_rules().niv.start_action in entry.get("actions", [])
+    return load_oxygen_course_rules().niv.start_action in entry.get("actions", [])
 
 
 def _run(event: ComplicationActionEvent, ctx: ComplicationActionContext) -> None:

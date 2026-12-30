@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.modules.imaging.engine import bedside_examination_names, imaging_enricher
+from clinosim.modules.imaging.engine import imaging_enricher, load_bedside_examination_names
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
 pytestmark = pytest.mark.unit
@@ -42,7 +42,7 @@ def _studies(names: list[str]) -> list:
 
 
 def test_the_eye_examinations_are_bedside_examinations() -> None:
-    assert {"Slit_lamp_exam", "Fluorescein_stain"} <= bedside_examination_names()
+    assert {"Slit_lamp_exam", "Fluorescein_stain"} <= load_bedside_examination_names()
 
 
 def test_a_bedside_examination_gets_no_imaging_study() -> None:

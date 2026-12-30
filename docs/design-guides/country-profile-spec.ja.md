@@ -91,8 +91,8 @@ JP の住所表では、政令指定都市は市単独でなく区ごとのエ�
   読まない。
 - `implementation(kind, country)` — プロファイルが選んだ名前で登録された実装
   (§4)。
-- `fhir_profile_families() -> dict[str, ProfileFamily]` — 宣言された FHIR プロファイルファミリー (§3.4)。
-- `clinosim.countries.optional_country_yaml(country, filename)` — 国ごとの任意の locale ファイル。その国にプロファイルまたはファイルが無ければ `{}`。任意モジュールの入口はこれ 1 つで、`is_us(...) or is_jp(...)` は使わない。
+- `load_fhir_profile_families() -> dict[str, ProfileFamily]` — 宣言された FHIR プロファイルファミリー (§3.4)。
+- `clinosim.countries.load_optional_country_yaml(country, filename)` — 国ごとの任意の locale ファイル。その国にプロファイルまたはファイルが無ければ `{}`。任意モジュールの入口はこれ 1 つで、`is_us(...) or is_jp(...)` は使わない。
 - `supported_countries()` — `country.yaml` を持つ locale ディレクトリの
   国コード (大文字。`_root` と `_template` を除く)。
 - `load_profile_data(country)` — 検証前のマージ結果 (ルートに国のファイルを

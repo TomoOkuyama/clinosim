@@ -16,7 +16,7 @@ import pytest
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules.clinical_course.complication_actions import (
     airway_actions_of,
-    complication_action_rules,
+    load_complication_action_rules,
 )
 from clinosim.modules.clinical_course.complication_dx import complication_diagnosis_code
 from clinosim.simulator import daily_loop as dl
@@ -49,7 +49,7 @@ def test_intubation_actions_resolve_to_one_canonical_key() -> None:
 
 
 def test_every_airway_action_of_the_disease_yamls_is_executed_or_listed() -> None:
-    rules = complication_action_rules()
+    rules = load_complication_action_rules()
     known = {a for a, canonical in rules.aliases.items() if canonical in rules.airway_actions}
     known |= set(rules.airway_actions) | set(rules.not_executed_airway_actions)
     for disease, comp in _complications():

@@ -15,8 +15,8 @@ from clinosim.modules.clinical_course.engine import (
     _authored_change,
     _interpolate,
     course_time_scale,
-    course_time_scale_rules,
     get_daily_directive,
+    load_course_time_scale_rules,
     natural_recovery_directive,
 )
 from clinosim.modules.disease.protocol import load_all_disease_protocols
@@ -27,7 +27,7 @@ ARCH = {"smooth_recovery": {"trajectory": {"inflammation_level": {0: -0.02, 4: -
 
 
 def test_rules_load_and_validate() -> None:
-    rules = course_time_scale_rules()
+    rules = load_course_time_scale_rules()
     assert 0 < rules.min_scale <= 1.0 <= rules.max_scale
 
 
@@ -43,7 +43,7 @@ def test_unknown_disease_or_severity_runs_at_the_authored_speed() -> None:
 
 def test_table_is_the_bounded_ratio_of_the_two_targets_for_every_protocol() -> None:
     """The calibration is traceable: japan mean / us mean, bounded, two decimals; none is missing."""
-    rules = course_time_scale_rules()
+    rules = load_course_time_scale_rules()
     for disease_id, p in load_all_disease_protocols().items():
         for severity in ("mild", "moderate", "severe"):
             jp = (p.target_los.get("japan") or {}).get(severity)
@@ -56,7 +56,7 @@ def test_table_is_the_bounded_ratio_of_the_two_targets_for_every_protocol() -> N
 
 
 def test_table_names_only_known_diseases() -> None:
-    assert set(course_time_scale_rules().scales) <= set(load_all_disease_protocols())
+    assert set(load_course_time_scale_rules().scales) <= set(load_all_disease_protocols())
 
 
 def test_default_scale_leaves_the_directive_unchanged() -> None:

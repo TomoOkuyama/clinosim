@@ -22,8 +22,8 @@ from clinosim.locale.free_text import localize_drug_name
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import COMPLICATION_ANTICOAGULATION_WITHHELD_RULE
 from clinosim.modules.clinical_course.complication_actions import (
-    complication_action_rules,
     complication_note_entry,
+    load_complication_action_rules,
     treatment_candidates,
 )
 from clinosim.modules.clinical_course.complication_handlers.context import ComplicationActionContext
@@ -82,7 +82,7 @@ def complication_stop_orders(
     from clinosim.modules.prophylaxis import prophylaxis_ended_by_anticoagulation
     from clinosim.modules.prophylaxis.engine import dvt_regimen
 
-    rules = complication_action_rules()
+    rules = load_complication_action_rules()
     spec = rules.stop_actions[action]
     when = onset.replace(hour=rules.order_hour)
     held: dict[str, str] = {}

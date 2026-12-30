@@ -23,10 +23,10 @@ from clinosim.simulator.discharge_gate import (
 )
 from clinosim.simulator.vasoactive_support import (
     hospital_day_start,
+    load_vasoactive_weaning_rules,
     mean_arterial_pressure,
     stop_weaned_vasoactive_infusions,
     vasoactive_support_after,
-    vasoactive_weaning_rules,
 )
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType, VitalSignRecord
@@ -77,7 +77,7 @@ def _bp_readings(start: datetime, end: datetime, sbp: int, dbp: int) -> list[Vit
 
 
 def test_rules_load_with_the_ssc_map_target() -> None:
-    rules = vasoactive_weaning_rules()
+    rules = load_vasoactive_weaning_rules()
     assert rules.map_target_mmhg == 65
     assert rules.stable_hours > 0
     assert rules.off_support_days_before_discharge >= 1
@@ -213,7 +213,7 @@ def test_no_release_while_on_vasoactive_support() -> None:
 
 def test_stay_extends_past_max_los_while_on_support_up_to_the_cap() -> None:
     state = PhysiologicalState()
-    cap = vasoactive_weaning_rules().max_extension_days
+    cap = load_vasoactive_weaning_rules().max_extension_days
     assert not extend_stay_for_symptoms(state, 8, 8)
     assert vasoactive_support_keeps_at_ceiling(True, 8, 8, cap)
     assert not vasoactive_support_keeps_at_ceiling(True, 8 + cap, 8, cap)

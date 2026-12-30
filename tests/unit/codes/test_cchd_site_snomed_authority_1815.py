@@ -29,7 +29,7 @@ from __future__ import annotations
 import pytest
 
 from clinosim.codes import lookup as code_lookup
-from clinosim.codes.snomed import snomed_for, snomed_map
+from clinosim.codes.snomed import load_snomed_map, snomed_for
 
 pytestmark = pytest.mark.unit
 
@@ -74,7 +74,7 @@ def test_resolve_cchd_site_snomed_unknown_returns_none() -> None:
 
 
 def test_all_cchd_sites_matches_catalog() -> None:
-    assert tuple(sorted(snomed_map("cchd_site"))) == ("foot", "right_hand")
+    assert tuple(sorted(load_snomed_map("cchd_site"))) == ("foot", "right_hand")
 
 
 # ----------------------------------------------------------------------------
@@ -86,7 +86,7 @@ def test_wrong_laterality_codes_no_longer_mapped() -> None:
     """The pre-fix dict carried 368208006 (Left upper arm) and
     22335008 (Left foot). Both must stay out of the CCHD catalog —
     regression guard against reintroduction."""
-    catalog = snomed_map("cchd_site")
+    catalog = load_snomed_map("cchd_site")
     offenders = [(site, code) for site, code in catalog.items() if code in {"368208006", "22335008"}]
     assert not offenders, f"left-laterality SNOMED codes still mapped: {offenders}"
 

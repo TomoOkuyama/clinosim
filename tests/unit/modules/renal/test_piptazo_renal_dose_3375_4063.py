@@ -14,7 +14,7 @@ from clinosim.modules.order.engine import protocol_medication_orders
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalAntibioticDosing,
     RenalDoseContext,
-    _rules,
+    _load_rules,
     apply_renal_dose,
 )
 from clinosim.types.encounter import Order, OrderResult
@@ -121,21 +121,21 @@ def test_a_dose_of_no_column_and_jp_are_not_adjusted(_dosed) -> None:
 
 
 def test_the_3375_column_is_loaded_as_the_label_states() -> None:
-    rule = _rules().drugs["piperacillin_tazobactam"]["US"]
+    rule = _load_rules().drugs["piperacillin_tazobactam"]["US"]
     assert rule.reference_dose_mg == 4500
     assert [(b.max_crcl, b.dose_factor, b.interval_hours) for b in rule.bands] == [(19, 0.5, 6), (40, 0.75, 6)]
     (column,) = rule.columns
     assert column.reference_dose_mg == 3375
     assert [(b.max_crcl, b.dose_mg, b.interval_hours) for b in column.bands] == [(19, 2250, 8), (40, 2250, 6)]
-    assert "JP" not in _rules().drugs["piperacillin_tazobactam"]
+    assert "JP" not in _load_rules().drugs["piperacillin_tazobactam"]
 
 
 def test_a_column_needs_its_own_distinct_reference_dose() -> None:
     base = {
-        "cockcroft_gault": _rules().cockcroft_gault.model_dump(),
-        "review_stability": _rules().review_stability.model_dump(),
-        "oral_withhold_reason": _rules().oral_withhold_reason,
-        "venous_thromboembolism": _rules().venous_thromboembolism.model_dump(),
+        "cockcroft_gault": _load_rules().cockcroft_gault.model_dump(),
+        "review_stability": _load_rules().review_stability.model_dump(),
+        "oral_withhold_reason": _load_rules().oral_withhold_reason,
+        "venous_thromboembolism": _load_rules().venous_thromboembolism.model_dump(),
     }
     band = {"max_crcl": 40, "dose_mg": 2250, "interval_hours": 6}
 

@@ -32,10 +32,10 @@ def _concept(system_key: str, code: str, lang: str) -> dict[str, Any]:
 
 def _lab_order_names() -> list[str]:
     """Every lab-path order name: the lab analytes of the country mappings and the evaluation procedures."""
-    from clinosim.modules.output.fhir_r4.labs.service_request import _evaluation_orders
+    from clinosim.modules.output.fhir_r4.labs.service_request import _load_evaluation_orders
     from clinosim.modules.output.fhir_r4.release_catalog import _lab_names
 
-    return sorted({*_lab_names(), *_evaluation_orders()["lab_orders"]})
+    return sorted({*_lab_names(), *_load_evaluation_orders()["lab_orders"]})
 
 
 def _imaging_procedure_codes() -> list[str]:
@@ -152,10 +152,10 @@ def _imaging_and_microbiology_reports(emit: Emit, country: str, lang: str) -> No
 
 def _newborn_and_procedure_reports(emit: Emit, country: str, lang: str) -> None:
     """The newborn screening order and report, and the report of a procedure result (a polysomnography)."""
-    from clinosim.codes.loinc import loinc_map
+    from clinosim.codes.loinc import load_loinc_map
     from clinosim.modules.output.fhir_r4.lib.common import PROCEDURE_RESULT_ANALYTES
 
-    panel = loinc_map("newborn_screen")["panel"]
+    panel = load_loinc_map("newborn_screen")["panel"]
     emit({"resourceType": "ServiceRequest", "code": {"coding": [_concept("loinc", panel, lang)["coding"][0]]}})
     emit({"resourceType": "DiagnosticReport", "code": {"coding": [_concept("loinc", panel, lang)["coding"][0]]}})
     for loinc in PROCEDURE_RESULT_ANALYTES.values():
@@ -168,12 +168,12 @@ def _newborn_and_procedure_reports(emit: Emit, country: str, lang: str) -> None:
 def _encounters(emit: Emit, country: str, lang: str) -> None:
     """Encounter.class, type, admitSource and dischargeDisposition, from the builder's own tables."""
     from clinosim.codes.hl7_encounter import AdmitSource, DischargeDisposition
-    from clinosim.codes.snomed import snomed_map
+    from clinosim.codes.snomed import load_snomed_map
     from clinosim.locale.loader import load_encounter_type_profiles
     from clinosim.modules.output.fhir_r4.encounters.encounter import (
         _discharge_disposition_table,
         _encounter_disposition_defaults,
-        _visit_type_table,
+        _load_visit_type_table,
         discharge_disposition_concept,
     )
     from clinosim.modules.output.fhir_r4.lib.common import system_coding
@@ -185,8 +185,8 @@ def _encounters(emit: Emit, country: str, lang: str) -> None:
             classes.append((str(cls["system_key"]), str(cls["code"])))
     for key, code in dict.fromkeys(classes):
         emit({"resourceType": "Encounter", "class": system_coding(key, code, lang)})
-    visit_types = _visit_type_table()["types"]
-    type_codes = [*snomed_map("encounter_type").values(), *(str(v) for v in visit_types.values())]
+    visit_types = _load_visit_type_table()["types"]
+    type_codes = [*load_snomed_map("encounter_type").values(), *(str(v) for v in visit_types.values())]
     for code in dict.fromkeys(type_codes):
         emit({"resourceType": "Encounter", "type": [_concept("snomed-ct", str(code), lang)]})
     defaults = _encounter_disposition_defaults()
@@ -217,7 +217,7 @@ def _encounters(emit: Emit, country: str, lang: str) -> None:
 def _relationships(emit: Emit, country: str, lang: str) -> None:
     """The emergency contact's relationship (RelatedPerson), the relatives of the family history and their
     conditions (FamilyMemberHistory)."""
-    from clinosim.codes import code_system, slug_sex_to_code, slug_to_code, system_key_for
+    from clinosim.codes import code_system, load_slug_to_code, slug_sex_to_code, system_key_for
     from clinosim.locale.loader import map_family_history_code
     from clinosim.modules.family_history.engine import load_reference
     from clinosim.modules.output.fhir_r4.demographics.family_history import (
@@ -226,7 +226,7 @@ def _relationships(emit: Emit, country: str, lang: str) -> None:
     )
     from clinosim.modules.output.fhir_r4.lib.common import build_diagnosis_codeable_concept, english_display_concept
 
-    role_codes = [str(v) for v in slug_to_code("hl7-v3-rolecode").values()]
+    role_codes = [str(v) for v in load_slug_to_code("hl7-v3-rolecode").values()]
     role_codes += [str(v) for by_sex in slug_sex_to_code("hl7-v3-rolecode").values() for v in by_sex.values()]
     for code in dict.fromkeys(role_codes):
         relationship = [
@@ -275,8 +275,8 @@ def _composition_types(emit: Emit, country: str, lang: str) -> None:
 def _body_sites_routes_reactions(emit: Emit, country: str, lang: str) -> None:
     """Procedure.bodySite, Immunization.site and route, MedicationAdministration route, allergy reactions."""
     from clinosim.codes import data_table
-    from clinosim.codes.snomed import snomed_for, snomed_map
-    from clinosim.countries import optional_country_yaml
+    from clinosim.codes.snomed import load_snomed_map, snomed_for
+    from clinosim.countries import load_optional_country_yaml
     from clinosim.modules.allergy.engine import load_allergens
     from clinosim.modules.encounter.protocol import load_all_encounter_conditions
     from clinosim.modules.immunization.engine import load_schedule
@@ -291,7 +291,7 @@ def _body_sites_routes_reactions(emit: Emit, country: str, lang: str) -> None:
             str(v["body_site_snomed"]) for v in condition.get("diagnosis_variants") or [] if v.get("body_site_snomed")
         ]
     for table in ("laterality", "coronary_vessel", "central_vein"):
-        sites += list(snomed_map(table).values())
+        sites += list(load_snomed_map(table).values())
     for code in dict.fromkeys(sites):
         emit({"resourceType": "Procedure", "bodySite": [_concept("snomed-ct", str(code), lang)]})
     # Immunization: each vaccine's route and every site its route has.
@@ -303,7 +303,7 @@ def _body_sites_routes_reactions(emit: Emit, country: str, lang: str) -> None:
     for route in routes:
         route_code = snomed_for("route", route)
         concept = _concept("snomed-ct", route_code, lang) if route_code else None
-        site_rows = optional_country_yaml(country, "immunization_schedule.yaml").get("administration_sites") or {}
+        site_rows = load_optional_country_yaml(country, "immunization_schedule.yaml").get("administration_sites") or {}
         rows = site_rows.get(route) or [{}]
         for row in rows:
             imm: dict[str, Any] = {"resourceType": "Immunization"}
@@ -352,7 +352,7 @@ def _observation_values(emit: Emit, country: str, lang: str) -> None:
     """The coded value of every Observation the builders write with one: vital and social history, blood group,
     code status, assessments, newborn screening, long-term-care level, directive answer and checkup answers."""
     from clinosim.codes import code_system
-    from clinosim.codes.snomed import snomed_map
+    from clinosim.codes.snomed import load_snomed_map
     from clinosim.modules.output.fhir_r4.lib.common import _social_category
 
     profile = country_profile(country)
@@ -368,7 +368,7 @@ def _observation_values(emit: Emit, country: str, lang: str) -> None:
         return _concept("snomed-ct", code, lang)
 
     # Level of consciousness (AVPU), a vital sign.
-    _answered(emit, lang, loinc("80288-4"), [snomed(c) for c in snomed_map("consciousness_level").values()], vital)
+    _answered(emit, lang, loinc("80288-4"), [snomed(c) for c in load_snomed_map("consciousness_level").values()], vital)
     # Occupation: the working-age categories of the country, the life-stage categories the sampler names.
     from clinosim.locale.loader import load_demographics
     from clinosim.modules.output.fhir_r4.demographics.patient import _build_occupation_observation
@@ -396,8 +396,10 @@ def _observation_values(emit: Emit, country: str, lang: str) -> None:
         _LOINC_RH_GROUP,
     )
 
-    _answered(emit, lang, loinc(_LOINC_ABO_GROUP), [snomed(c) for c in snomed_map("abo").values()], lab)
-    _answered(emit, lang, loinc(_LOINC_RH_GROUP), [snomed(c) for c in dict.fromkeys(snomed_map("rh").values())], lab)
+    _answered(emit, lang, loinc(_LOINC_ABO_GROUP), [snomed(c) for c in load_snomed_map("abo").values()], lab)
+    _answered(
+        emit, lang, loinc(_LOINC_RH_GROUP), [snomed(c) for c in dict.fromkeys(load_snomed_map("rh").values())], lab
+    )
     _answered(emit, lang, loinc(_LOINC_ANTIBODY_SCREEN), [snomed(_ANTIBODY_SCREEN_NEGATIVE)], lab)
     # Resuscitation status.
     from clinosim.modules.code_status.engine import load_reference as load_code_status

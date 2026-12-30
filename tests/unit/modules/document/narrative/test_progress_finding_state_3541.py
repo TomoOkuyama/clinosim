@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.modules.document.narrative._progress_exam import course_line, progress_exam_rules
+from clinosim.modules.document.narrative._progress_exam import course_line, load_progress_exam_rules
 from clinosim.modules.document.narrative._progress_state import finding_states
 from clinosim.modules.document.narrative._vitals_line import latest_vitals_set
 from clinosim.modules.document.narrative.renderers._composers import compose_progress_subjective_from_state
@@ -95,7 +95,7 @@ def test_new_fever_is_new_in_both(lang: str) -> None:
 
 
 def test_course_state_window_is_in_yaml() -> None:
-    rules = progress_exam_rules().course_state
+    rules = load_progress_exam_rules().course_state
     assert rules.resolved_window_hours > 0 and rules.resolved_min_readings >= 2
 
 

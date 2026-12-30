@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from clinosim.codes import lookup
-from clinosim.modules.diagnosis.organism_code import isolate_refined_code, organism_sepsis_rules
+from clinosim.modules.diagnosis.organism_code import isolate_refined_code, load_organism_sepsis_rules
 from clinosim.modules.observation.microbiology import antibiotic_loinc_lookup
 from clinosim.types.microbiology import MicrobiologyResult, SusceptibilityResult
 
@@ -77,7 +77,7 @@ def test_other_codes_and_diseases_are_unchanged() -> None:
 def test_every_sepsis_code_is_in_the_code_tables() -> None:
     from clinosim.locale.loader import load_code_mapping
 
-    rules = organism_sepsis_rules()
+    rules = load_organism_sepsis_rules()
     codes = set(rules.organisms.values())
     for split in rules.susceptibility_splits.values():
         codes |= {split.susceptible, split.resistant}
@@ -93,7 +93,7 @@ def test_simulated_sepsis_stays_follow_their_blood_isolate(country: str) -> None
     from clinosim.simulator import run_forced
     from clinosim.types.config import ForcedScenario, SimulatorConfig
 
-    rules = organism_sepsis_rules()
+    rules = load_organism_sepsis_rules()
     dataset = run_forced(
         ForcedScenario(disease_id="sepsis", count=40, severity="moderate"),
         SimulatorConfig(random_seed=11, country=country),

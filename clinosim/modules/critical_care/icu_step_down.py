@@ -37,7 +37,7 @@ class IcuStepDownRules(BaseModel):
 
 
 @functools.cache
-def icu_step_down_rules() -> IcuStepDownRules:
+def load_icu_step_down_rules() -> IcuStepDownRules:
     """The validated step-down rules."""
     return IcuStepDownRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "icu_step_down.yaml")
@@ -54,7 +54,7 @@ def day_has_icu_support(
     icu_complication: bool,
 ) -> bool:
     """Whether one hospital day had ICU-level support (see the YAML header)."""
-    rules = icu_step_down_rules()
+    rules = load_icu_step_down_rules()
     supported = (
         physiology_needs_icu
         or ventilated
@@ -81,7 +81,7 @@ def step_down_day(
         return None, ""
     count("icu_step_down.decided")
     last = actual_los - 2
-    first = transfer_day + icu_step_down_rules().min_icu_days
+    first = transfer_day + load_icu_step_down_rules().min_icu_days
     if first > last:
         return None, ""
     for day in range(first, last + 1):

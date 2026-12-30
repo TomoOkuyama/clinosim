@@ -18,7 +18,7 @@ from clinosim.modules.clinical_course.modifier_conditions import (
 from clinosim.modules.clinical_course.prior_history import (
     PRE_WINDOW_DATE,
     SEEDED_ID_PREFIX,
-    prior_history_prevalence,
+    load_prior_history_prevalence,
     seed_prior_history,
 )
 from clinosim.modules.disease.reference_ids import known_disease_ids
@@ -45,7 +45,7 @@ def _seeded_stays(patient: SimpleNamespace, name: str) -> int:
 
 
 def test_every_entry_names_a_disease_a_history_name_and_a_stay_that_makes_the_name_true() -> None:
-    entries = prior_history_prevalence().prevalence
+    entries = load_prior_history_prevalence().prevalence
     assert entries
     for disease, names in entries.items():
         assert disease in known_disease_ids()
@@ -76,7 +76,7 @@ def test_the_total_share_is_the_published_share() -> None:
     """The record holds `recorded_share` without the table; a patient who does not is given the history with the
     remaining probability, so the total is `share`."""
     n = 20000
-    for disease, names in prior_history_prevalence().prevalence.items():
+    for disease, names in load_prior_history_prevalence().prevalence.items():
         for name, entry in names.items():
             held = 0
             for i in range(n):
@@ -117,7 +117,7 @@ def test_a_stay_precedes_the_window_and_a_disease_without_an_entry_is_untouched(
 
 
 def test_the_names_without_a_sourced_share_are_not_seeded() -> None:
-    seeded = {n for names in prior_history_prevalence().prevalence.values() for n in names}
+    seeded = {n for names in load_prior_history_prevalence().prevalence.values() for n in names}
     assert seeded == {"prior_stroke", "prior_vte", "peptic_ulcer_history", "prior_dka_episodes >= 3"}
 
 
@@ -136,7 +136,7 @@ def test_a_history_known_for_one_country_is_not_drawn_elsewhere() -> None:
 
 
 def test_the_centring_share_of_a_country_is_the_share_its_admissions_are_given() -> None:
-    for disease, names in prior_history_prevalence().prevalence.items():
+    for disease, names in load_prior_history_prevalence().prevalence.items():
         for name, entry in names.items():
             for country in entry.countries:
                 assert archetype_modifier_prevalence(disease, country)[name] == pytest.approx(entry.share)

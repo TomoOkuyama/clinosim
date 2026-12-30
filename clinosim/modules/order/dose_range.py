@@ -46,12 +46,12 @@ class _RuleFile(BaseModel):
 
 
 @cache
-def _rules() -> _RuleFile:
+def _load_rules() -> _RuleFile:
     return _RuleFile.model_validate(load_validated_yaml(_REF, _RuleFile))
 
 
 def _end(unit: str, lo: str, hi: str) -> str:
-    rule = _rules().rules_by_unit.get(unit, _rules().default_rule)
+    rule = _load_rules().rules_by_unit.get(unit, _load_rules().default_rule)
     return hi if rule == "upper" else lo
 
 

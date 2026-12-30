@@ -841,19 +841,21 @@ class DrugEntry(BaseModel):
     @field_validator("only_if")
     @classmethod
     def _only_if_is_a_known_gate(cls, value: str | None) -> str | None:
-        from clinosim.modules.order.volume_gated_orders import volume_gate_rules
+        from clinosim.modules.order.volume_gated_orders import load_volume_gate_rules
 
-        if value is not None and value not in volume_gate_rules().gates:
-            raise ValueError(f"only_if {value!r} is not one of {list(volume_gate_rules().gates)}")
+        if value is not None and value not in load_volume_gate_rules().gates:
+            raise ValueError(f"only_if {value!r} is not one of {list(load_volume_gate_rules().gates)}")
         return value
 
     @field_validator("regimen")
     @classmethod
     def _regimen_is_a_fluid_regimen(cls, value: str | None) -> str | None:
-        from clinosim.modules.order.maintenance_iv_fluid import maintenance_iv_fluid_rules
+        from clinosim.modules.order.maintenance_iv_fluid import load_maintenance_iv_fluid_rules
 
-        if value is not None and value not in maintenance_iv_fluid_rules().fluid_regimens:
-            raise ValueError(f"regimen {value!r} is not one of {list(maintenance_iv_fluid_rules().fluid_regimens)}")
+        if value is not None and value not in load_maintenance_iv_fluid_rules().fluid_regimens:
+            raise ValueError(
+                f"regimen {value!r} is not one of {list(load_maintenance_iv_fluid_rules().fluid_regimens)}"
+            )
         return value
 
 

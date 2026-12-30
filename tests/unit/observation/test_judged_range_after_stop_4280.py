@@ -19,8 +19,8 @@ import pytest
 from clinosim.codes.drugs import same_drug
 from clinosim.modules.observation.engine import (
     determine_flag,
+    load_medication_effect_washout_days,
     medication_effect_share,
-    medication_effect_washout_days,
     medication_name,
     medications_being_given,
     medications_in_effect,
@@ -90,7 +90,7 @@ def _judged_therapeutic(meds: list, country: str = "US") -> bool:
     return therapeutic_range("PT_INR", country, medications=meds, age=60) is not None
 
 
-WASHOUT = medication_effect_washout_days()["warfarin"]
+WASHOUT = load_medication_effect_washout_days()["warfarin"]
 
 
 def test_held_warfarin_stays_in_effect_but_is_judged_by_the_general_range_after_the_stop_day() -> None:

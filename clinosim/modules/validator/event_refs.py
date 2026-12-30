@@ -45,9 +45,9 @@ EVENT_LABELS: frozenset[str] = frozenset(
 
 @cache
 def _pediatric_labels() -> frozenset[str]:
-    from clinosim.modules.pediatric.calendar import pediatric_schedule_labels
+    from clinosim.modules.pediatric.calendar import load_pediatric_schedule_labels
 
-    return pediatric_schedule_labels()
+    return load_pediatric_schedule_labels()
 
 
 @cache

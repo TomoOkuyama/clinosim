@@ -45,7 +45,7 @@ class _FileModel(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def _table() -> _FileModel:
+def _load_table() -> _FileModel:
     path = _country_dir("JP") / _FILE
     return _FileModel.model_validate(load_validated_yaml(path, _FileModel))
 
@@ -56,7 +56,7 @@ def mhlw_icd10_code(code: str, *, open_wound: bool = False) -> str:
     point. An empty code stays empty."""
     if not code:
         return code
-    table = _table()
+    table = _load_table()
     if code in table.suffixed:
         return table.suffixed[code]
     injury = table.injury_fifth_character

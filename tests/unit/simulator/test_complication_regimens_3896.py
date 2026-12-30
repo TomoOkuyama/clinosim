@@ -134,10 +134,10 @@ def test_no_protocol_defines_a_lower_cdi_risk_alternative_so_the_stopped_antibio
     protocol authors a lower-risk alternative (``replacement_block``). No
     protocol does: when one adds the block this test fails, and the ordering of
     the replacement has to be implemented with it, not left silent."""
-    from clinosim.modules.clinical_course.complication_actions import complication_action_rules
+    from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules
     from tests.unit.simulator.test_complication_treatment_3864 import _complications  # noqa: F401
 
-    block = complication_action_rules().stop_actions["stop_offending_antibiotic"].replacement_block
+    block = load_complication_action_rules().stop_actions["stop_offending_antibiotic"].replacement_block
     assert block == "lower_cdi_risk_alternative"
     from pathlib import Path
 
@@ -400,9 +400,9 @@ def test_the_discharge_dose_of_edoxaban_follows_the_weight_and_the_renal_limit(m
 
 def test_the_dose_reduction_rule_is_validated_and_names_catalog_drugs() -> None:
     from clinosim.codes.drugs import get_drug
-    from clinosim.modules.clinical_course.complication_actions import complication_action_rules
+    from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules
 
-    rule = complication_action_rules().dose_reductions["edoxaban"]
+    rule = load_complication_action_rules().dose_reductions["edoxaban"]
     assert rule.weight_kg_at_most == 60.0 and rule.dose == "30mg PO daily"
     assert all(get_drug(d) is not None for d in rule.interacting_drugs)
 
@@ -546,9 +546,9 @@ def test_us_keeps_oral_vancomycin_with_a_home_immunosuppressant(monkeypatch) -> 
 
 def test_the_immunosuppressive_drug_classes_are_data_and_name_catalog_classes() -> None:
     from clinosim.codes.drugs import all_drug_ids, drug_classes
-    from clinosim.modules.clinical_course.complication_actions import complication_action_rules
+    from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules
 
-    rule = complication_action_rules().treatment_actions["start_oral_vancomycin"].recurrence_risk
+    rule = load_complication_action_rules().treatment_actions["start_oral_vancomycin"].recurrence_risk
     assert rule is not None and rule.drug_classes
     catalog = {c for d in all_drug_ids() for c in drug_classes(d)}
     assert set(rule.drug_classes) <= catalog

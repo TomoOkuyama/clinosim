@@ -62,7 +62,7 @@ class LabelDailyMaximumFile(BaseModel):
 
 
 @cache
-def _file() -> LabelDailyMaximumFile:
+def _load_daily_maximum() -> LabelDailyMaximumFile:
     return LabelDailyMaximumFile.model_validate(load_data_yaml(_REF))
 
 
@@ -104,7 +104,7 @@ def _earliest_fit(
 def limit_to_daily_maximum(mars: Iterable[MedicationAdministration], until: datetime | None = None) -> int:
     """Bring the given doses of ``mars`` within the label maximum of every limited ingredient; returns how
     many doses were delayed or held. ``until``: the end of the stay (a delayed dose never passes it)."""
-    cfg = _file()
+    cfg = _load_daily_maximum()
     delay_cap = timedelta(minutes=cfg.max_delay_minutes)
     changed = 0
     for ingredient, limit in cfg.limits.items():

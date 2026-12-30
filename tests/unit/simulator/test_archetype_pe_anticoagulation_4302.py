@@ -19,8 +19,8 @@ import pytest
 
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules.clinical_course.complication_actions import (
-    complication_action_rules,
     complication_discharge_specs,
+    load_complication_action_rules,
 )
 from clinosim.modules.clinical_course.complication_handlers import run_complication_handlers
 from clinosim.modules.clinical_course.complication_handlers.context import ComplicationActionEvent
@@ -125,7 +125,7 @@ def _complication_treatments() -> list[tuple[str, str, str, dict]]:
 
 
 def test_every_complication_treatment_names_executed_treatment_actions() -> None:
-    executed = set(complication_action_rules().treatment_actions)
+    executed = set(load_complication_action_rules().treatment_actions)
     blocks = _complication_treatments()
     assert ("vertebral_compression_fracture", "sudden_deterioration", "day_2") in {b[:3] for b in blocks}
     for disease, arch_name, day, block in blocks:

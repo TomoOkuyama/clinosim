@@ -139,7 +139,7 @@ def test_other_regimens_reproduce_their_label_rates_at_the_deepest_depth(
     # sensitivities are compared at depth 1 by dividing the log-fall back out).
     from clinosim.modules.physiology import chemo_myelosuppression as m
 
-    depth = m._depth(m._profiles()[profile], 2, day, 0)
+    depth = m._depth(m._load_profiles()[profile], 2, day, 0)
     scale = 1.0 / depth
     neutrophils = [_NEUTROPHILS * marrow_suppression(profile, 2, day, (z, 0.0)).neutrophil ** scale for z in _scores()]
     platelets = [_PLATELETS * marrow_suppression(profile, 2, day, (0.0, z)).platelet ** scale for z in _scores()]

@@ -42,11 +42,11 @@ def _discharged(
 
 @pytest.fixture
 def everyone_takes_part(monkeypatch: pytest.MonkeyPatch) -> None:
-    rules = rc._rules()
+    rules = rc._load_rules()
     everyone = rules.model_copy(
         update={"courses": {d: c.model_copy(update={"participation": 1.0}) for d, c in rules.courses.items()}}
     )
-    monkeypatch.setattr(rc, "_rules", lambda: everyone)
+    monkeypatch.setattr(rc, "_load_rules", lambda: everyone)
 
 
 class _FixedRng:
@@ -71,14 +71,14 @@ def _events(record: SimpleNamespace, country: str = "US") -> list[LifeEvent]:
 
 def test_the_table_names_only_diseases_that_exist_and_protocols_with_a_schedule() -> None:
     protocols = load_all_encounter_conditions()
-    assert set(rc._rules().courses) <= set(known_disease_ids())
-    for disease in set(rc._rules().courses):
+    assert set(rc._load_rules().courses) <= set(known_disease_ids())
+    for disease in set(rc._load_rules().courses):
         protocol = rc.course_protocol(disease)
         assert protocol in protocols and protocols[protocol].get("recurring_schedule")
 
 
 def test_the_qualifying_stays_are_the_ones_the_issue_names() -> None:
-    assert set(rc._rules().courses) == {
+    assert set(rc._load_rules().courses) == {
         "acute_mi",
         "hip_fracture",
         "vertebral_compression_fracture",
@@ -118,14 +118,14 @@ def test_a_cardiac_course_is_three_a_week_and_a_full_one_is_36_sessions(everyone
 def test_the_jp_limit_of_150_days_ends_a_long_course(
     everyone_takes_part: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    spec = rc._rules().protocols["cardiac_rehabilitation"]
+    spec = rc._load_rules().protocols["cardiac_rehabilitation"]
     longer = spec.model_copy(
         update={"session_bands": [rc._SessionBand(min=200, max=200, weight=1.0)]},
     )
-    rules = rc._rules()
+    rules = rc._load_rules()
     monkeypatch.setattr(
         rc,
-        "_rules",
+        "_load_rules",
         lambda: rules.model_copy(update={"protocols": {**rules.protocols, "cardiac_rehabilitation": longer}}),
     )
     jp = rc.course_days(_FixedRng(True), "acute_mi", _DISCHARGE.date(), "JP")

@@ -17,7 +17,7 @@ import numpy as np
 import pytest
 import yaml
 
-from clinosim.modules.clinical_course.complication_actions import complication_action_rules
+from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.simulator.discharge_rx import build_discharge_rx
 
@@ -92,7 +92,7 @@ def _drug_entries(node):
 def test_a_drug_with_dose_reductions_has_a_plain_base_dose_in_every_protocol() -> None:
     """The reduced dose of a drug lives in ``dose_reductions`` only: no disease
     protocol writes it into the drug's dose text as a condition."""
-    reduced = set(complication_action_rules().dose_reductions)
+    reduced = set(load_complication_action_rules().dose_reductions)
     root = Path("clinosim/modules/disease/reference_data")
     bad = [
         (path.name, entry["dose"], (entry.get("dose_text") or {}).get("ja", ""))
@@ -113,7 +113,7 @@ def test_no_dose_of_a_drug_with_dose_reductions_states_a_condition() -> None:
     """The guard above, for every rule shape (Issue #4251, the counted
     criteria of apixaban): no condition word in the dose or its authored
     texts of any protocol entry of a drug with a ``dose_reductions`` rule."""
-    reduced = set(complication_action_rules().dose_reductions)
+    reduced = set(load_complication_action_rules().dose_reductions)
     root = Path("clinosim/modules/disease/reference_data")
     bad = [
         (path.name, entry["dose"])
@@ -132,7 +132,7 @@ def test_a_protocol_scoped_rule_names_protocols_that_give_the_drug() -> None:
     a drug whose rule is scoped to another indication."""
     from clinosim.modules.disease.protocol import load_disease_protocol
 
-    rules = complication_action_rules()
+    rules = load_complication_action_rules()
     complication_protocol = rules.treatment_actions["start_anticoagulation"].protocol
     for drug, rule in rules.dose_reductions.items():
         for protocol in rule.protocols:

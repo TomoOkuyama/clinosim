@@ -97,11 +97,11 @@ def test_document_loinc_table_rejects_inconsistent_yaml(monkeypatch: pytest.Monk
 
     engine.document_loinc_table.cache_clear()
     try:
-        monkeypatch.setattr(engine, "_task_loincs_raw", lambda: {"admission_hp": "0-0"})
+        monkeypatch.setattr(engine, "_load_task_loincs", lambda: {"admission_hp": "0-0"})
         with pytest.raises(ImportError, match="redefines document types"):
             engine.document_loinc_table()
         engine.document_loinc_table.cache_clear()
-        monkeypatch.setattr(engine, "_task_loincs_raw", lambda: {"phantom_task": "0-0"})
+        monkeypatch.setattr(engine, "_load_task_loincs", lambda: {"phantom_task": "0-0"})
         with pytest.raises(ImportError, match="unknown LLMTaskType"):
             engine.document_loinc_table()
     finally:

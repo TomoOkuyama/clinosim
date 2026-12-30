@@ -9,7 +9,7 @@ import pytest
 
 from clinosim.codes import lookup
 from clinosim.modules.diagnosis.engine import DIAGNOSIS_PROGRESSION, discharge_code_is_admissible
-from clinosim.modules.diagnosis.organism_code import isolate_refined_code, organism_pneumonia_rules
+from clinosim.modules.diagnosis.organism_code import isolate_refined_code, load_organism_pneumonia_rules
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.types.microbiology import MicrobiologyResult
 
@@ -71,7 +71,7 @@ def test_other_diseases_and_already_specific_codes_are_unchanged() -> None:
 
 
 def test_every_isolate_code_is_declared_and_in_the_code_tables() -> None:
-    rules = organism_pneumonia_rules()
+    rules = load_organism_pneumonia_rules()
     icd = load_disease_protocol("bacterial_pneumonia").icd_codes
     for snomed, code in rules.organisms.items():
         assert discharge_code_is_admissible(code, "J18.9", icd.get("discharge_refinements")), code
@@ -84,7 +84,7 @@ def test_simulated_stays_carry_an_organism_code_only_with_its_isolate(country: s
     from clinosim.simulator import run_forced
     from clinosim.types.config import ForcedScenario, SimulatorConfig
 
-    organism_codes = organism_pneumonia_rules().organisms
+    organism_codes = load_organism_pneumonia_rules().organisms
     dataset = run_forced(
         ForcedScenario(disease_id="bacterial_pneumonia", count=40, severity="moderate"),
         SimulatorConfig(random_seed=11, country=country),
@@ -97,5 +97,5 @@ def test_simulated_stays_carry_an_organism_code_only_with_its_isolate(country: s
             coded += 1
             assert any(organism_codes.get(o) == code for o in isolates), f"{code} without its isolate: {isolates}"
         elif isolates & set(organism_codes):
-            assert code not in organism_pneumonia_rules().refines, f"{code} despite an isolate: {isolates}"
+            assert code not in load_organism_pneumonia_rules().refines, f"{code} despite an isolate: {isolates}"
     assert coded >= 1
