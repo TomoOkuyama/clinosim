@@ -51,6 +51,36 @@ def test_stops_after_grace_once_the_diet_is_oral() -> None:
     assert o.end_datetime == _day_start(3)
 
 
+def _diet(name: str, at: datetime) -> Order:
+    return Order(
+        order_id=f"ORD-E1-DIET-{at:%d%H}",
+        encounter_id="E1",
+        patient_id="P1",
+        order_type=OrderType.DIET,
+        display_name=name,
+        ordered_datetime=at,
+        status=OrderStatus.PLACED,
+    )
+
+
+def test_waits_until_the_oral_diet_is_in_force() -> None:
+    """Issue #5345: an evening admission's first diet is ordered after the next hospital day has
+    begun, so the fluid is not stopped at that day's start, before the patient has the diet."""
+    grace = maintenance_iv_fluid_rules().grace_days
+    o = _order()
+    soft = _diet("soft_diet", datetime(2025, 3, 2, 6, 30))  # the diet of day 0, placed on 2 March
+    assert stop_maintenance_iv_fluid([o, soft], grace, 0, _day_start(1)) == []
+    assert o.status == OrderStatus.PLACED
+    assert stop_maintenance_iv_fluid([o, soft], grace + 1, 0, _day_start(2)) == [o]
+    assert o.end_datetime == _day_start(2)
+
+
+def test_not_stopped_while_the_diet_in_force_is_not_oral() -> None:
+    o = _order()
+    diets = [_diet("soft_diet", datetime(2025, 3, 2, 8)), _diet("NPO", datetime(2025, 3, 3, 20))]
+    assert stop_maintenance_iv_fluid([o, *diets], 3, 1, _day_start(3)) == []
+
+
 def test_not_stopped_without_oral_diet_before_the_cap() -> None:
     o = _order()
     assert stop_maintenance_iv_fluid([o], 3, None, _day_start(3)) == []

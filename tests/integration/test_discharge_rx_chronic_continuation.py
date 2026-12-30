@@ -211,8 +211,9 @@ def test_cerebral_infarction_with_chronic_af_no_cross_source_anticoag_duplicatio
     chronic. Test PASSES (regression guard for post-fix implementation
     forgetting the covered_classes derivation).
     """
-    # every survivor of this seed goes home on an anticoagulant: with seed 902 one has it held for a bleed
-    cfg = SimulatorConfig(random_seed=903, country="US")
+    # every survivor of this seed goes home on an anticoagulant: with seed 902 one has it held for a bleed,
+    # with seed 903 one has it stopped when the course turns to a sudden decline
+    cfg = SimulatorConfig(random_seed=904, country="US")
     scenario = ForcedScenario(
         disease_id="cerebral_infarction",
         count=6,

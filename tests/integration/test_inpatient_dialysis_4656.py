@@ -10,6 +10,7 @@ from datetime import timedelta
 
 import pytest
 
+from clinosim import fired_counters
 from clinosim.simulator.dialysis_visits import session_days
 from clinosim.simulator.engine import run_forced
 from clinosim.types.config import ForcedScenario, SimulatorConfig
@@ -62,6 +63,13 @@ def test_the_stay_has_a_session_on_each_schedule_day_and_the_supplemental_dose(m
 
 
 def test_a_patient_not_on_dialysis_has_no_session_and_no_supplemental_dose(monkeypatch) -> None:
+    fired_counters.reset()
     record = _forced_stay(False, monkeypatch)
-    assert not [p for p in record.procedures if p.procedure_type == "dialysis_acute"]
-    assert not [a for a in record.medication_administrations if a.dose == "0.75g"]
+    fired = fired_counters.snapshot()
+    # No session of a maintenance schedule. The stay may still have a session for the hyperkalemia
+    # or acidosis of an acute kidney injury (response.renal_replacement.session), which is not one.
+    assert not fired.get("inpatient_dialysis.session.placed")
+    sessions = [p for p in record.procedures if p.procedure_type == "dialysis_acute"]
+    assert len(sessions) == fired.get("response.renal_replacement.session", 0)
+    ends = {p.end_datetime for p in sessions}
+    assert not [a for a in record.medication_administrations if a.dose == "0.75g" and a.scheduled_datetime not in ends]

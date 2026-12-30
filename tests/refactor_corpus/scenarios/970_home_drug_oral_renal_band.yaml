@@ -5,13 +5,14 @@
 # (the label's contraindication) is not ordered, as its discharge item is
 # withheld; in Japan a home apixaban or warfarin below 15 mL/min is not
 # ordered (the inserts' contraindication, a withhold without a dose band).
-# Seed 42. 60 stays since Issue #5193, which changed every scaled course: the first 23 US stays no longer reach a
-# withheld home drug. The cohort also reaches the band's lowered dose in the US (not listed in expect). A culture
+# Seed 42. 120 stays: 60 since Issue #5193, which changed every scaled course (the first 23 US stays no longer
+# reached a withheld home drug), and 120 since Issue #5345, which lets a pneumonia admission eat from the first day
+# (the first 60 US stays then withhold the drug only at the review during the stay). The cohort also reaches the band's lowered dose in the US (not listed in expect). A culture
 # reported after death, which kept this cohort small before, is dropped since Issue #4420.
 id: home_drug_oral_renal_band
 disease: bacterial_pneumonia
 severity: moderate
-count: 60
+count: 120
 patient: {age: 90, sex: F, chronic_conditions: [N18.5, F10, I48]}
 expect:
   US:
