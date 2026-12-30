@@ -56,12 +56,15 @@ metadata:
 # Synthetic community pharmacies (invented names, not real businesses). Each patient uses one of them,
 # chosen from the patient id, so every fill of a patient comes from the same pharmacy.
 pharmacies:
-  - {key: riverside, name: "Riverside Community Pharmacy"}
-  - {key: maple-street, name: "Maple Street Pharmacy"}
-  - {key: lakeview, name: "Lakeview Family Pharmacy"}
-  - {key: hillcrest, name: "Hillcrest Health Pharmacy"}
-  - {key: oakwood, name: "Oakwood Drug Store"}
-  - {key: harbor, name: "Harbor Point Pharmacy"}
+# The telephone numbers and addresses are invented too (Issue #5348): the numbers are in the 555-0100 to
+# 555-0199 range that is not assigned to subscribers, the street names do not exist, and the towns
+# and ZIP codes are those of the area of the synthetic hospital (clinosim/locale/us/facility_identity.yaml).
+  - {key: riverside, name: "Riverside Community Pharmacy", phone: "617-555-0121", address_line: "14 Synthetic Riverside Road", city: "Boston", state: "MA", postal_code: "02115"}
+  - {key: maple-street, name: "Maple Street Pharmacy", phone: "617-555-0122", address_line: "230 Synthetic Maple Street", city: "Brookline", state: "MA", postal_code: "02446"}
+  - {key: lakeview, name: "Lakeview Family Pharmacy", phone: "617-555-0123", address_line: "7 Synthetic Lakeview Avenue", city: "Cambridge", state: "MA", postal_code: "02139"}
+  - {key: hillcrest, name: "Hillcrest Health Pharmacy", phone: "617-555-0124", address_line: "58 Synthetic Hillcrest Drive", city: "Somerville", state: "MA", postal_code: "02143"}
+  - {key: oakwood, name: "Oakwood Drug Store", phone: "617-555-0125", address_line: "101 Synthetic Oakwood Lane", city: "Newton", state: "MA", postal_code: "02458"}
+  - {key: harbor, name: "Harbor Point Pharmacy", phone: "617-555-0126", address_line: "3 Synthetic Harbor Point Way", city: "Quincy", state: "MA", postal_code: "02169"}
 
 fill:
   # Chance that a first fill is never picked up. `new_start` and `age_18_and_under` are read from the

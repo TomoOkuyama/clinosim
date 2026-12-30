@@ -286,7 +286,7 @@ described in
 | Practitioner | name (with prefix), gender, telecom, qualification |
 | PractitionerRole | practitioner, organization (dept), location (ward), specialty (SNOMED) |
 | Location | physicalType (wa=ward, bd=bed, area, ro=operating room), partOf (bed→ward), managingOrganization |
-| Organization | hospital-main + dept-{specialty} (partOf hierarchy) |
+| Organization | hospital-main + dept-{specialty} (partOf hierarchy; a department carries the hospital's telecom and address), the community pharmacies of a US export (invented telecom and address), payers and the newborn-screening laboratory (name and identifier only: they stand for real bodies) |
 
 ### CSV
 
