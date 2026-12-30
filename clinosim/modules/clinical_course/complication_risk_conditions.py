@@ -15,20 +15,23 @@ in this order:
    :data:`RISK_FACTOR_COMPARISON_OPS`) for ``delirium_susceptibility`` /
    ``dvt_susceptibility`` of the patient's profile, then for any canonical
    physiology state variable;
-3. :data:`STATE_ALIASES`, :data:`CONTEXT_RESOLVED`, :data:`PATIENT_CONDITIONS`,
-   ``malnutrition`` / ``malnutrition``;
+3. :data:`STATE_ALIASES`, :data:`CONTEXT_RESOLVED`, the stay durations
+   ``<duration> <op> <number>`` (:data:`STAY_DURATION_STARTS`: ``icu_days > 7``),
+   :data:`PATIENT_CONDITIONS`, ``malnutrition``;
 4. the patient-level vocabulary shared with the severity and archetype
    modifiers (``modifier_conditions.PERSON_CONDITIONS``: ``obesity``,
    ``smoking_current``, ``multiple_comorbidities``, ...);
 5. the names of ``reference_data/stay_risk_factors.yaml`` (:mod:`stay_risk_conditions`): the stay's laboratory
-   results and medications decide them (kinds ``stay_lab`` and ``stay_medication``, Issue #4555);
+   results and medications decide them (kinds ``stay_lab`` and ``stay_medication``, Issue #4555), and the
+   comparison ``<reading> <op> <number>`` on a lab reading of that file (``bun > 80``, Issue #5359);
 6. the history names of ``reference_data/archetype_history_conditions.yaml`` and the comparison on the number of
    earlier stays (:mod:`modifier_conditions`, Issue #4676): the problem list and the person's earlier stays, read
    the way the severity and archetype modifiers read them;
 7. :data:`CONTEXT_CONDITIONS`, registered as ``planned``: names that need stay
    or scenario context the complication evaluator does not have yet (drug
    exposure, devices, procedures, imaging findings, disease sub-types). They
-   evaluate False and are listed by ``engine.planned_risk_factor_report``.
+   evaluate False and are listed by ``engine.planned_risk_factor_report``. So is a
+   comparison on a variable of :data:`PLANNED_COMPARISON_VARS` (``ejection_fraction < 30``).
 
 Any other name is unknown: the disease-protocol loader rejects it naming the
 file and the key path, so a typo can no longer silently disable a risk factor.

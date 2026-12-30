@@ -60,9 +60,9 @@ Related specs, linked rather than restated:
 |---|---|---|---|
 | An evaluated condition name is lower-case snake_case, abbreviations included. | — | `ckd`, `prior_mi`, `nsaid_use`, not `CKD` / `prior_MI` | `condition_name` |
 | A meaning has one name. A second name for the same test is removed, and loading rejects it with the canonical name. | — | `ckd`, not also `N18` / `CKD_baseline` / `pre_existing_CKD` | value-set guard of Issue #5359 |
-| A threshold on a number is the comparison `<variable> <operator> <number>` with `<`, `<=`, `>`, `>=`; it says whether the limit is included, and takes decimals and negative numbers. The operator, the digits and the blanks are half-width (ASCII) characters: `>=` is the two keys `>` and `=`. A full-width or one-character form (`＞＝`, `≥`, `≧`, `７５`) and a reversed operator (`=>`) stop the load with the text to write. A name that encodes the limit is not used. | `age >= 75` | not `age_over_75` / `BUN_above_80` / `GCS_below_10` | `condition_name` |
+| A threshold on a number is the comparison `<variable> <operator> <number>` with `<`, `<=`, `>`, `>=`; it says whether the limit is included, and takes decimals and negative numbers. The operator, the digits and the blanks are half-width (ASCII) characters: `>=` is the two keys `>` and `=`. A full-width or one-character form (`＞＝`, `≥`, `≧`, `７５`) and a reversed operator (`=>`) stop the load with the text to write. A name that encodes the limit is not used. The variable is one a vocabulary declares: `age`, a physiology state variable, a stay lab reading of `stay_risk_factors.yaml` (`bun`, `inr`), a stay duration (`icu_days`), an earlier-stay count, or a variable declared as not read yet (`ejection_fraction`; such a comparison is accepted and reported as planned). Two limits at once (below one or above another) are a name whose limits are in a table (`potassium_derangement`). | `age >= 75`, `bun > 80`, `icu_days > 7` | not `age_over_75` / `bun_above_80` / `icu_stay_over_7_days` | `condition_name` (baseline 0) |
 | A level of an attribute is `<attribute>_<level>`; an event before the stay is `prior_<event>`; a current chronic disease is the disease name; taking a drug class is `<class>_use`. | — | `alcohol_use_heavy`, `prior_stroke`, `heart_failure`, `anticoagulant_use` | registry tests of the condition-vocabulary spec |
-| The key `condition` holds an evaluated name only. A sentence for a reader (a monitoring trigger) is under `description`. | — | — | review until migrated (Issue #5359) |
+| The key `condition` holds an evaluated name only. A sentence for a reader (a monitoring trigger) is under `description`. | — | — | review until migrated (Issue #5361) |
 
 ## 5. Tests and documents
 
@@ -91,7 +91,7 @@ Rules stated here whose guard is review only, with the issue that adds the guard
 
 | Gap | Issue |
 |---|---|
-| Synonymous condition names and the `condition` key that holds sentences | #5359 |
+| The `condition` key of the `triggers` lists and of the order rules of a disease protocol holds sentences no code evaluates (178 entries). They become evaluated names of a decision point, or move to `description`, with the decision-point registry | #5361 |
 | Key families whose every use must be read before one key is fixed: `drug` / `drug_id`, `icd` / `icd_code` / `icd_codes`, `min` / `max` against `low` / `high`, `note` / `notes`, `enabled` / `active`; hyphenated `kind` values | #5360 |
 | Enumerated values in YAML: `route` holds upper-case abbreviations (`PO`, `IV`) beside words (`topical`, `inhaled` / `inhalation`); `frequency` and `type` hold sentences beside codes; `sex` holds `M` / `F` beside `male` / `female`. One spelling per value and a load check are decided there, with the change to exported values stated | #5360 |
 | Unit strings: `mmHg` beside `mm[Hg]`, `/min` beside `bpm`, `x10^3/uL` beside `10*3/uL` | #5360 |
