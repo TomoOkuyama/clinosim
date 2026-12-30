@@ -84,7 +84,7 @@ severity:
     moderate: 0.55   # GCS 9-13, focal deficits, operable
     severe: 0.45     # GCS 3-8, midline shift, herniation risk
   modifiers:
-    - {condition: "age_over_80", severe_multiplier: 2.0}
+    - {condition: "age >= 80", severe_multiplier: 2.0}
     - {condition: "anticoagulant_use", severe_multiplier: 2.0}
     - {condition: "gcs_below_8", severe_multiplier: 2.5}
 
@@ -176,7 +176,7 @@ complications:
     onset_day_range: [1, 10]
     risk_factors:
       - {condition: "severity_severe", multiplier: 2.5}
-      - {condition: "age_over_75", multiplier: 1.5}
+      - {condition: "age >= 75", multiplier: 1.5}
     state_impact:
       perfusion_status: -0.08
       inflammation_level: 0.05
@@ -189,7 +189,7 @@ complications:
     onset_day_range: [0, 7]
     risk_factors:
       - {condition: "pain_level > 0.6", multiplier: 1.5}  # risk factor: the complication chance is multiplied by 1.5 while this body-state condition holds (Issue #2094)
-      - {condition: "age_over_75", multiplier: 1.6}
+      - {condition: "age >= 75", multiplier: 1.6}
       - {condition: "delirium_susceptibility > 0.3", multiplier: 1.5}
     state_impact:
       consciousness_impairment: 0.2

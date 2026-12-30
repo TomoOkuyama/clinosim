@@ -50,8 +50,8 @@ _EDGE_STRINGS = (
     "not_a_condition",
     "age_over_x",
     "age_under_",
-    "age_over_70",
-    "age_under_18",
+    "age >= 70",
+    "age < 18",
     "immobility_days > 3",
     "immobility_days >= 3",
     "immobility_days>5",
@@ -84,7 +84,7 @@ def characterized_names() -> list[str]:
         | set(vocab.CONTEXT_CONDITIONS)
         | set(vocab.PATIENT_CONDITIONS)
         | set(EVALUABLE_CONDITIONS)
-        | {"severity_severe", "female", "immobility", "malnutrition", "baseline_malnutrition"}
+        | {"severity_severe", "female", "immobility", "malnutrition", "malnutrition"}
     )
     return sorted(yaml_risk_factor_names() | tables | set(_EDGE_STRINGS))
 
@@ -212,13 +212,15 @@ def test_every_name_evaluates_as_recorded_on_the_grid() -> None:
 
 
 def test_the_grid_exercises_every_supported_name() -> None:
-    """A supported name that is False on every grid point would make the comparison vacuous; only the
-    malformed edge strings were (recorded when the chain accepted them by their prefix, unparsable at
-    evaluation), and they are rejected since Issue #4490."""
+    """A supported name that is False on every grid point would make the comparison vacuous. Only the names
+    read from the person's earlier stays are (the grid patients have none); the malformed edge strings are
+    recorded as unsupported since the signatures were recorded again for Issue #5359 (the canonical condition
+    names; every renamed name reproduced its recorded signature on the grid of that time)."""
     recorded = json.loads(SIGNATURES.read_text(encoding="utf-8"))
     never_true = sorted(n for n, sig in recorded.items() if sig["supported"] and sig["true"] == 0)
-    assert never_true == sorted(_REJECTED_SINCE_4490), never_true
-    assert all(RISK_FACTOR_PREDICATES.resolve(n) is None for n in never_true)
+    assert never_true and all(RISK_FACTOR_PREDICATES.resolve(n).kind == "history" for n in never_true), never_true
+    assert all(not recorded[n]["supported"] for n in _REJECTED_SINCE_4490)
+    assert all(RISK_FACTOR_PREDICATES.resolve(n) is None for n in _REJECTED_SINCE_4490)
     assert all(RISK_FACTOR_PREDICATES.resolve(n).kind == "history" for n in _HISTORY_SINCE_4676)
 
 

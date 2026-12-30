@@ -98,7 +98,7 @@ def test_declared_context_conditions_are_the_planned_entries() -> None:
 def test_unknown_risk_factor_fails_naming_file_and_key_path() -> None:
     complications = [
         {"name": "delirium", "risk_factors": [{"condition": "dementia"}]},
-        {"name": "aspiration", "risk_factors": [{"condition": "age_over_75"}, {"condition": "dysphagai"}]},
+        {"name": "aspiration", "risk_factors": [{"condition": "age >= 75"}, {"condition": "dysphagai"}]},
     ]
     with pytest.raises(ValueError) as exc:
         validate_complication_risk_factors("stroke", complications)

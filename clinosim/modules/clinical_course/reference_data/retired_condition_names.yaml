@@ -1,0 +1,46 @@
+# What it is: Condition names that disease files used to write and no longer may, each with the one name that
+#   replaced it.
+# Affects: Nothing in the generated data. When a disease file writes a retired name, the simulator stops at load
+#   and the message says which name to write instead.
+# Read by: clinosim/modules/clinical_course/predicates.py (load_retired_condition_names, retired_name_hint).
+# How to edit: Text edit only. Add a line `old_name: new_name` when a name is retired; the new name must be one a
+#   disease file may write. A name retired only because of upper-case letters, or an age written as age_over_75,
+#   needs no line: the message works those out.
+# Units: n/a (no numeric values).
+# Source: clinosim's own names (docs/design-guides/naming-spec.md section 4; Issue #5359).
+# Terms: CKD = chronic kidney disease. More: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: retired_condition_names
+  source: clinosim
+
+retired:
+  # one name per meaning: these tested the same code group as the name on the right
+  N18: ckd
+  CKD_baseline: ckd
+  pre_existing_CKD: ckd
+  I48: atrial_fibrillation
+  pre_existing_heart_failure: heart_failure
+  prior_heart_failure: heart_failure
+  dementia_advanced: dementia
+  severe_osteoporosis: osteoporosis
+  active_cancer: malignancy
+  alcohol_dependence_active: alcohol_dependence
+  alcohol_etiology: alcohol_dependence
+  prior_depression: depression
+  obesity_bmi_over_30: obesity
+  baseline_malnutrition: malnutrition
+  severe_DKA: severity_severe
+  GCS_below_10: "consciousness_impairment >= 0.5"
+  reduced_consciousness: altered_consciousness
+  decreased_consciousness: altered_consciousness
+  # complication risk factors that read the stay the same way as the name on the right
+  intubation: mechanical_ventilation
+  surgical_patient: recent_surgery
+  broad_spectrum_antibiotic_over_7_days: antibiotic_duration_over_7_days
+  steroid_use: corticosteroid_use
+  no_dvt_prophylaxis: no_anticoagulant
+  no_pharmacologic_dvt_prophylaxis: no_anticoagulant
+  no_anticoagulation: no_anticoagulant
+  indwelling_catheter: urinary_catheter

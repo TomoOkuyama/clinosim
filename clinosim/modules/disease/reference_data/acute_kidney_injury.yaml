@@ -106,10 +106,10 @@ severity:
     moderate: 0.35    # KDIGO Stage 2
     severe: 0.20      # KDIGO Stage 3
   modifiers:
-    - {condition: "CKD", mild_multiplier: 0.6, severe_multiplier: 2.0}
+    - {condition: ckd, mild_multiplier: 0.6, severe_multiplier: 2.0}
     - {condition: "sepsis", moderate_multiplier: 1.3, severe_multiplier: 2.0}
     - {condition: "heart_failure", moderate_multiplier: 1.3, severe_multiplier: 1.5}
-    - {condition: "age_over_75", mild_multiplier: 0.7, severe_multiplier: 1.5}
+    - {condition: "age >= 75", mild_multiplier: 0.7, severe_multiplier: 1.5}
     - {condition: "liver_cirrhosis", severe_multiplier: 2.5}
 
 # ============================================================
@@ -485,7 +485,7 @@ course_archetypes:
 
 # Removed (Issue #4641): sepsis, prerenal_etiology: decided after the archetype is chosen or not held by the record at admission.
 archetype_modifiers:
-  - condition: "CKD"
+  - condition: ckd
     effect: {treatment_resistant: 0.10, smooth_recovery: -0.10}
   - condition: "age >= 80"
     effect: {plateau_then_recovery: 0.08, smooth_recovery: -0.08}
@@ -500,8 +500,8 @@ complications:
     onset_day_range: [0, 7]
     risk_factors:
       - {condition: "severity_severe", multiplier: 3.0}
-      - {condition: "CKD", multiplier: 2.0}
-      - {condition: "ACE_inhibitor_use", multiplier: 2.0}
+      - {condition: ckd, multiplier: 2.0}
+      - {condition: ace_inhibitor_use, multiplier: 2.0}
       - {condition: "rhabdomyolysis", multiplier: 3.0}
     state_impact:
       ph_status: -0.03
@@ -526,7 +526,7 @@ complications:
     risk_factors:
       - {condition: "heart_failure", multiplier: 3.0}
       - {condition: "oliguric", multiplier: 2.5}
-      - {condition: "excessive_IV_fluid", multiplier: 2.0}
+      - {condition: excessive_iv_fluid, multiplier: 2.0}
     state_impact:
       oxygenation_impairment: 0.25
       volume_status: 0.15
@@ -538,8 +538,8 @@ complications:
     probability_per_day: 0.008
     onset_day_range: [3, 14]
     risk_factors:
-      - {condition: "BUN_above_100", multiplier: 5.0}
-      - {condition: "age_over_75", multiplier: 1.5}
+      - {condition: bun_above_100, multiplier: 5.0}
+      - {condition: "age >= 75", multiplier: 1.5}
     state_impact: {consciousness_impairment: 0.35}
     actions: ["emergent_dialysis", "CT_head_to_exclude_stroke"]
 
@@ -548,7 +548,7 @@ complications:
     probability_per_day: 0.006
     onset_day_range: [2, 14]
     risk_factors:
-      - {condition: "BUN_above_80", multiplier: 2.0}
+      - {condition: bun_above_80, multiplier: 2.0}
       - {condition: "anticoagulation", multiplier: 3.0}
     state_impact:
       volume_status: -0.10
@@ -560,9 +560,9 @@ complications:
     probability_per_day: 0.012
     onset_day_range: [1, 10]
     risk_factors:
-      - {condition: "age_over_75", multiplier: 2.5}
+      - {condition: "age >= 75", multiplier: 2.5}
       - {condition: "dementia", multiplier: 3.0}
-      - {condition: "BUN_above_80", multiplier: 2.0}
+      - {condition: bun_above_80, multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}
     actions: ["reorientation", "correct_electrolytes", "avoid_sedatives"]
 

@@ -59,10 +59,10 @@ def test_prior_stroke_reads_the_problem_list() -> None:
 
 
 def test_fev1_below_30_is_gold_stage_4_of_a_copd_problem() -> None:
-    assert _holds("FEV1_below_30", _person_with([ChronicCondition(code="J44.9", stage="GOLD 4")]))
-    assert not _holds("FEV1_below_30", _person_with([ChronicCondition(code="J44.9", stage="GOLD 3")]))
-    assert not _holds("FEV1_below_30", _person_with([ChronicCondition(code="N18.4", stage="GOLD 4")]))
-    assert not _holds("FEV1_below_30", _person_with())
+    assert _holds("fev1_below_30", _person_with([ChronicCondition(code="J44.9", stage="GOLD 4")]))
+    assert not _holds("fev1_below_30", _person_with([ChronicCondition(code="J44.9", stage="GOLD 3")]))
+    assert not _holds("fev1_below_30", _person_with([ChronicCondition(code="N18.4", stage="GOLD 4")]))
+    assert not _holds("fev1_below_30", _person_with())
 
 
 def test_earlier_stays_are_those_discharged_on_or_before_the_admission() -> None:
@@ -128,4 +128,4 @@ def test_each_history_modifier_of_a_disease_has_a_measured_share() -> None:
     assert used, "no history modifier"
     for disease, names in used.items():
         assert names <= set(archetype_modifier_prevalence(disease, "US")), (disease, names)
-    assert {"prior_stroke", "FEV1_below_30", "prior_vte", "peptic_ulcer_history"} <= ARCHETYPE_HISTORY_NAMES
+    assert {"prior_stroke", "fev1_below_30", "prior_vte", "peptic_ulcer_history"} <= ARCHETYPE_HISTORY_NAMES

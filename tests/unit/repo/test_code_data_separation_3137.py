@@ -90,8 +90,9 @@ def test_the_stored_totals_reproduce_the_counts_before_the_format_change() -> No
     # the other 19 read the country profile or ``optional_country_yaml``, Issue #4820;
     # numeric literals 156 since module values moved to validated YAML, Issue #5194;
     # 154 since the clinical audit axis names its minimum event count, Issue #4764;
-    # 153 since a child's dose is rounded by the steps of the dosing table, Issue #5344).
-    assert cds.load_baseline()["totals"] == {"country_branches": 4, "numeric_literals": 153}
+    # 153 since a child's dose is rounded by the steps of the dosing table, Issue #5344;
+    # 152 since an age threshold of a severity modifier is the comparison the condition writes, Issue #5359).
+    assert cds.load_baseline()["totals"] == {"country_branches": 4, "numeric_literals": 152}
     assert cds.totals(cds.current_scan()) == cds.load_baseline()["totals"]
 
 

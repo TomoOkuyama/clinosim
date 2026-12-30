@@ -9,115 +9,15 @@
   "supported": true,
   "true": 1440
  },
- "ACE_inhibitor_use": {
-  "sha256": "8236ab400fdb47d3",
-  "supported": true,
-  "true": 630
- },
- "BUN_above_100": {
-  "sha256": "8236ab400fdb47d3",
-  "supported": true,
-  "true": 630
- },
- "BUN_above_80": {
-  "sha256": "8236ab400fdb47d3",
-  "supported": true,
-  "true": 630
- },
- "CHA2DS2_VASc_high": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
- },
- "CKD": {
-  "sha256": "34ffac01ab5d572d",
-  "supported": true,
-  "true": 1680
- },
- "CKD_baseline": {
-  "sha256": "34ffac01ab5d572d",
-  "supported": true,
-  "true": 1680
- },
- "COPD": {
-  "sha256": "630a3b34fcb9cafd",
-  "supported": true,
-  "true": 1260
- },
- "EF_below_30": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
- },
- "EF_below_40": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
- },
- "GCS_below_10": {
-  "sha256": "9de27969ab390860",
-  "supported": true,
-  "true": 720
- },
- "GI_bleeding": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
- },
- "I48": {
-  "sha256": "491d111ed172fe9a",
-  "supported": true,
-  "true": 1260
- },
- "INR_above_2": {
-  "sha256": "8236ab400fdb47d3",
-  "supported": true,
-  "true": 630
- },
- "INR_above_2.5": {
-  "sha256": "8236ab400fdb47d3",
-  "supported": true,
-  "true": 630
- },
  "Inflammation_level > 0.5": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
  },
- "K_below_3.0_or_above_6.0": {
+ "ace_inhibitor_use": {
   "sha256": "8236ab400fdb47d3",
   "supported": true,
   "true": 630
- },
- "N18": {
-  "sha256": "34ffac01ab5d572d",
-  "supported": true,
-  "true": 1680
- },
- "NSAID_use": {
-  "sha256": "8236ab400fdb47d3",
-  "supported": true,
-  "true": 630
- },
- "PPI_use": {
-  "sha256": "8236ab400fdb47d3",
-  "supported": true,
-  "true": 630
- },
- "Plt_below_50": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
- },
- "SBP": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
- },
- "active_cancer": {
-  "sha256": "491d111ed172fe9a",
-  "supported": true,
-  "true": 1260
  },
  "active_vomiting": {
   "sha256": "2378046a02a0fc80",
@@ -125,82 +25,62 @@
   "true": 0
  },
  "acute_myocardial_infarction": {
-  "sha256": "9f6d88a08066a6b3",
-  "supported": true,
-  "true": 840
- },
- "admission_K_below_4": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
- },
- "age_over_65": {
   "sha256": "630a3b34fcb9cafd",
   "supported": true,
   "true": 1260
  },
- "age_over_70": {
+ "admission_k_below_4": {
+  "sha256": "2378046a02a0fc80",
+  "supported": false,
+  "true": 0
+ },
+ "age < 18": {
+  "sha256": "732f4c2d9c68e47c",
+  "supported": true,
+  "true": 840
+ },
+ "age < 60": {
+  "sha256": "f926abee10c419cc",
+  "supported": true,
+  "true": 1260
+ },
+ "age >= 65": {
+  "sha256": "630a3b34fcb9cafd",
+  "supported": true,
+  "true": 1260
+ },
+ "age >= 70": {
   "sha256": "9f6d88a08066a6b3",
   "supported": true,
   "true": 840
  },
- "age_over_75": {
+ "age >= 75": {
   "sha256": "bd461d3591dd9bd9",
   "supported": true,
   "true": 420
  },
- "age_over_80": {
-  "sha256": "bd461d3591dd9bd9",
-  "supported": true,
-  "true": 420
- },
- "age_over_85": {
+ "age >= 80": {
   "sha256": "bd461d3591dd9bd9",
   "supported": true,
   "true": 420
  },
  "age_over_x": {
   "sha256": "2378046a02a0fc80",
-  "supported": true,
+  "supported": false,
   "true": 0
  },
  "age_under_": {
   "sha256": "2378046a02a0fc80",
-  "supported": true,
+  "supported": false,
   "true": 0
  },
- "age_under_18": {
-  "sha256": "732f4c2d9c68e47c",
-  "supported": true,
-  "true": 840
- },
- "age_under_5": {
-  "sha256": "732f4c2d9c68e47c",
-  "supported": true,
-  "true": 840
- },
- "age_under_60": {
-  "sha256": "f926abee10c419cc",
-  "supported": true,
-  "true": 1260
- },
- "aggressive_insulin_without_K_monitoring": {
+ "aggressive_insulin_without_k_monitoring": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
  },
  "alcohol_dependence": {
-  "sha256": "491d111ed172fe9a",
-  "supported": true,
-  "true": 1260
- },
- "alcohol_dependence_active": {
-  "sha256": "491d111ed172fe9a",
-  "supported": true,
-  "true": 1260
- },
- "alcohol_etiology": {
-  "sha256": "491d111ed172fe9a",
+  "sha256": "2309d4f9494208e1",
   "supported": true,
   "true": 1260
  },
@@ -214,7 +94,7 @@
   "supported": true,
   "true": 1080
  },
- "anterior_wall_MI": {
+ "anterior_wall_mi": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
@@ -223,11 +103,6 @@
   "sha256": "3a2148fae3026036",
   "supported": true,
   "true": 252
- },
- "anticoagulant_use": {
-  "sha256": "8236ab400fdb47d3",
-  "supported": true,
-  "true": 630
  },
  "anticoagulation": {
   "sha256": "8236ab400fdb47d3",
@@ -240,19 +115,14 @@
   "true": 0
  },
  "atrial_fibrillation": {
-  "sha256": "491d111ed172fe9a",
+  "sha256": "630a3b34fcb9cafd",
   "supported": true,
   "true": 1260
  },
- "baseline_K_low": {
+ "baseline_k_low": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
- },
- "baseline_malnutrition": {
-  "sha256": "c72083bc8371a22d",
-  "supported": true,
-  "true": 840
  },
  "benzodiazepine_use": {
   "sha256": "8236ab400fdb47d3",
@@ -264,10 +134,15 @@
   "supported": false,
   "true": 0
  },
- "broad_spectrum_antibiotic_over_7_days": {
-  "sha256": "3a2148fae3026036",
+ "bun_above_100": {
+  "sha256": "8236ab400fdb47d3",
   "supported": true,
-  "true": 252
+  "true": 630
+ },
+ "bun_above_80": {
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
  },
  "cardiogenic_shock": {
   "sha256": "8df43d227c89be4a",
@@ -289,6 +164,11 @@
   "supported": true,
   "true": 630
  },
+ "cha2ds2_vasc_high": {
+  "sha256": "2378046a02a0fc80",
+  "supported": false,
+  "true": 0
+ },
  "choledocholithiasis": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
@@ -299,15 +179,20 @@
   "supported": true,
   "true": 630
  },
+ "ckd": {
+  "sha256": "5993fd05ef7f7b1a",
+  "supported": true,
+  "true": 840
+ },
  "clindamycin_use": {
   "sha256": "8236ab400fdb47d3",
   "supported": true,
   "true": 630
  },
  "clinical_ascvd": {
-  "sha256": "491d111ed172fe9a",
+  "sha256": "34ffac01ab5d572d",
   "supported": true,
-  "true": 1260
+  "true": 1680
  },
  "closed_loop_obstruction": {
   "sha256": "2378046a02a0fc80",
@@ -325,7 +210,7 @@
   "true": 0
  },
  "colorectal_cancer": {
-  "sha256": "9f6d88a08066a6b3",
+  "sha256": "5993fd05ef7f7b1a",
   "supported": true,
   "true": 840
  },
@@ -344,6 +229,11 @@
   "supported": true,
   "true": 1080
  },
+ "consciousness_impairment >= 0.5": {
+  "sha256": "9de27969ab390860",
+  "supported": true,
+  "true": 720
+ },
  "constipation": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
@@ -359,10 +249,15 @@
   "supported": false,
   "true": 0
  },
- "coronary_heart_disease": {
-  "sha256": "491d111ed172fe9a",
+ "copd": {
+  "sha256": "9f6d88a08066a6b3",
   "supported": true,
-  "true": 1260
+  "true": 840
+ },
+ "coronary_heart_disease": {
+  "sha256": "34ffac01ab5d572d",
+  "supported": true,
+  "true": 1680
  },
  "cortical_infarct": {
   "sha256": "2378046a02a0fc80",
@@ -378,11 +273,6 @@
   "sha256": "8236ab400fdb47d3",
   "supported": true,
   "true": 630
- },
- "decreased_consciousness": {
-  "sha256": "f14710016c6309f3",
-  "supported": true,
-  "true": 1080
  },
  "delayed_antibiotic": {
   "sha256": "2378046a02a0fc80",
@@ -400,14 +290,14 @@
   "true": 420
  },
  "dementia": {
-  "sha256": "491d111ed172fe9a",
+  "sha256": "9f6d88a08066a6b3",
   "supported": true,
-  "true": 1260
+  "true": 840
  },
- "dementia_advanced": {
-  "sha256": "491d111ed172fe9a",
+ "depression": {
+  "sha256": "5993fd05ef7f7b1a",
   "supported": true,
-  "true": 1260
+  "true": 840
  },
  "diabetes": {
   "sha256": "9f6d88a08066a6b3",
@@ -439,6 +329,16 @@
   "supported": false,
   "true": 0
  },
+ "ef_below_30": {
+  "sha256": "2378046a02a0fc80",
+  "supported": false,
+  "true": 0
+ },
+ "ef_below_40": {
+  "sha256": "2378046a02a0fc80",
+  "supported": false,
+  "true": 0
+ },
  "electrolyte_imbalance": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
@@ -464,12 +364,12 @@
   "supported": false,
   "true": 0
  },
- "excessive_IV_fluid": {
+ "excessive_diuresis": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
  },
- "excessive_diuresis": {
+ "excessive_iv_fluid": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
@@ -479,7 +379,12 @@
   "supported": true,
   "true": 1260
  },
- "first_MI": {
+ "fev1_below_30": {
+  "sha256": "2378046a02a0fc80",
+  "supported": true,
+  "true": 0
+ },
+ "first_mi": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
@@ -500,6 +405,11 @@
   "true": 0
  },
  "gangrenous_cholecystitis": {
+  "sha256": "2378046a02a0fc80",
+  "supported": false,
+  "true": 0
+ },
+ "gi_bleeding": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
@@ -621,7 +531,7 @@
  },
  "immobility_days >= 3": {
   "sha256": "2378046a02a0fc80",
-  "supported": true,
+  "supported": false,
   "true": 0
  },
  "immobility_days>5": {
@@ -638,11 +548,6 @@
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
- },
- "indwelling_catheter": {
-  "sha256": "8236ab400fdb47d3",
-  "supported": true,
-  "true": 630
  },
  "infection": {
   "sha256": "2378046a02a0fc80",
@@ -664,15 +569,25 @@
   "supported": false,
   "true": 0
  },
+ "inr_above_2": {
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
+ },
+ "inr_above_2.5": {
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
+ },
  "intraventricular_hemorrhage": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
  },
- "intubation": {
-  "sha256": "fb3a8a0a1bd6386c",
+ "k_below_3.0_or_above_6.0": {
+  "sha256": "8236ab400fdb47d3",
   "supported": true,
-  "true": 504
+  "true": 630
  },
  "large_hematoma": {
   "sha256": "2378046a02a0fc80",
@@ -784,7 +699,7 @@
   "supported": false,
   "true": 0
  },
- "new_onset_T1DM": {
+ "new_onset_t1dm": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
@@ -794,17 +709,7 @@
   "supported": false,
   "true": 0
  },
- "no_anticoagulation": {
-  "sha256": "f6d0968959108190",
-  "supported": true,
-  "true": 1260
- },
- "no_dvt_prophylaxis": {
-  "sha256": "f6d0968959108190",
-  "supported": true,
-  "true": 1260
- },
- "no_pharmacologic_dvt_prophylaxis": {
+ "no_anticoagulant": {
   "sha256": "f6d0968959108190",
   "supported": true,
   "true": 1260
@@ -829,17 +734,17 @@
   "supported": false,
   "true": 0
  },
- "not_switched_to_D5_timely": {
+ "not_switched_to_d5_timely": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
  },
- "obesity": {
-  "sha256": "6654846dce60736a",
+ "nsaid_use": {
+  "sha256": "8236ab400fdb47d3",
   "supported": true,
-  "true": 840
+  "true": 630
  },
- "obesity_bmi_over_30": {
+ "obesity": {
   "sha256": "6654846dce60736a",
   "supported": true,
   "true": 840
@@ -860,24 +765,24 @@
   "true": 630
  },
  "osteoporosis": {
-  "sha256": "491d111ed172fe9a",
+  "sha256": "5993fd05ef7f7b1a",
   "supported": true,
-  "true": 1260
+  "true": 840
  },
  "oxygenation_impairment > 0.3": {
   "sha256": "f14710016c6309f3",
   "supported": true,
   "true": 1080
  },
- "pH_below_7.0": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
- },
  "pain_level > 0.6": {
   "sha256": "9de27969ab390860",
   "supported": true,
   "true": 720
+ },
+ "peptic_ulcer_history": {
+  "sha256": "2378046a02a0fc80",
+  "supported": true,
+  "true": 0
  },
  "perforated_appendicitis": {
   "sha256": "2378046a02a0fc80",
@@ -893,6 +798,16 @@
   "sha256": "9f6d88a08066a6b3",
   "supported": true,
   "true": 840
+ },
+ "ph_below_7.0": {
+  "sha256": "2378046a02a0fc80",
+  "supported": false,
+  "true": 0
+ },
+ "plt_below_50": {
+  "sha256": "2378046a02a0fc80",
+  "supported": false,
+  "true": 0
  },
  "pneumonia_as_source": {
   "sha256": "2378046a02a0fc80",
@@ -924,20 +839,15 @@
   "supported": false,
   "true": 0
  },
- "pre_existing_CKD": {
+ "ppi_use": {
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
+ },
+ "pre_existing_cardiac_disease": {
   "sha256": "34ffac01ab5d572d",
   "supported": true,
   "true": 1680
- },
- "pre_existing_cardiac_disease": {
-  "sha256": "491d111ed172fe9a",
-  "supported": true,
-  "true": 1260
- },
- "pre_existing_heart_failure": {
-  "sha256": "491d111ed172fe9a",
-  "supported": true,
-  "true": 1260
  },
  "pregnancy": {
   "sha256": "2378046a02a0fc80",
@@ -949,38 +859,33 @@
   "supported": true,
   "true": 840
  },
- "prior_MI": {
-  "sha256": "491d111ed172fe9a",
-  "supported": true,
-  "true": 1260
- },
  "prior_cellulitis": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
- },
- "prior_depression": {
-  "sha256": "9f6d88a08066a6b3",
-  "supported": true,
-  "true": 840
  },
  "prior_gi_bleed": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
  },
- "prior_heart_failure": {
-  "sha256": "491d111ed172fe9a",
+ "prior_icu_admission": {
+  "sha256": "2378046a02a0fc80",
   "supported": true,
-  "true": 1260
+  "true": 0
  },
  "prior_icu_for_asthma": {
   "sha256": "2378046a02a0fc80",
-  "supported": false,
+  "supported": true,
   "true": 0
  },
  "prior_ischemic_stroke": {
-  "sha256": "491d111ed172fe9a",
+  "sha256": "5993fd05ef7f7b1a",
+  "supported": true,
+  "true": 840
+ },
+ "prior_mi": {
+  "sha256": "630a3b34fcb9cafd",
   "supported": true,
   "true": 1260
  },
@@ -989,10 +894,15 @@
   "supported": false,
   "true": 0
  },
- "prior_stroke_or_TIA": {
-  "sha256": "491d111ed172fe9a",
+ "prior_stroke": {
+  "sha256": "5993fd05ef7f7b1a",
   "supported": true,
-  "true": 1260
+  "true": 840
+ },
+ "prior_stroke_or_tia": {
+  "sha256": "5993fd05ef7f7b1a",
+  "supported": true,
+  "true": 840
  },
  "prior_transfusion_reaction": {
   "sha256": "2378046a02a0fc80",
@@ -1004,12 +914,17 @@
   "supported": false,
   "true": 0
  },
+ "prior_vte": {
+  "sha256": "2378046a02a0fc80",
+  "supported": true,
+  "true": 0
+ },
  "procedure_recent": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
  },
- "prolonged_NPO": {
+ "prolonged_npo": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
@@ -1038,11 +953,6 @@
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
- },
- "reduced_consciousness": {
-  "sha256": "f14710016c6309f3",
-  "supported": true,
-  "true": 1080
  },
  "renal_function < 0.5": {
   "sha256": "f4c3a055e5db6184",
@@ -1079,12 +989,7 @@
   "supported": false,
   "true": 0
  },
- "severe_DKA": {
-  "sha256": "f2c39fb40af5601d",
-  "supported": true,
-  "true": 840
- },
- "severe_acidosis_pH_below_7.0": {
+ "severe_acidosis_ph_below_7.0": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
@@ -1109,11 +1014,6 @@
   "supported": true,
   "true": 720
  },
- "severe_osteoporosis": {
-  "sha256": "491d111ed172fe9a",
-  "supported": true,
-  "true": 1260
- },
  "severity_severe": {
   "sha256": "f2c39fb40af5601d",
   "supported": true,
@@ -1129,25 +1029,20 @@
   "supported": false,
   "true": 0
  },
- "spot_sign_on_CTA": {
+ "spontaneous_bacterial_peritonitis": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
  },
- "steroid_use": {
-  "sha256": "8236ab400fdb47d3",
-  "supported": true,
-  "true": 630
+ "spot_sign_on_cta": {
+  "sha256": "2378046a02a0fc80",
+  "supported": false,
+  "true": 0
  },
  "subtherapeutic_anticoagulation": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
- },
- "surgical_patient": {
-  "sha256": "8236ab400fdb47d3",
-  "supported": true,
-  "true": 630
  },
  "sympathetic_activation > 0.5": {
   "sha256": "9de27969ab390860",
@@ -1174,7 +1069,7 @@
   "supported": false,
   "true": 0
  },
- "transmural_MI": {
+ "transmural_mi": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
@@ -1225,7 +1120,7 @@
   "true": 0
  },
  "valvular_heart_disease": {
-  "sha256": "5993fd05ef7f7b1a",
+  "sha256": "9f6d88a08066a6b3",
   "supported": true,
   "true": 840
  },

@@ -113,7 +113,6 @@
       "numeric_literals::build_risk_assessments::morse < 45": 1,
       "numeric_literals::build_rp_basic_movement::day_post_op <= 14": 1,
       "numeric_literals::build_rp_basic_movement::day_post_op <= 3": 1,
-      "numeric_literals::build_severity_modifier_registry::int(getattr(person, 'age', 999)) < 5": 1,
       "numeric_literals::calculate_imaging_result_time::weekday >= 5": 1,
       "numeric_literals::calculate_lab_result_time::weekday >= 5": 1,
       "numeric_literals::category_from_score::score >= 0.3": 1,
@@ -152,6 +151,6 @@
   },
   "totals": {
     "country_branches": 4,
-    "numeric_literals": 153
+    "numeric_literals": 152
   }
 }

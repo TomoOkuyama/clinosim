@@ -7,16 +7,16 @@ that :func:`build_risk_factor_registry` builds and ``engine.RISK_FACTOR_PREDICAT
 holds. A name resolves to the first step that knows it,
 in this order:
 
-1. ``age_over_<N>`` / ``age_under_<N>``; ``severity_severe`` and
+1. ``age <op> <number>`` (``age >= 75``); ``severity_severe`` and
    :data:`SEVERITY_ALIASES`; ``female``; ``immobility`` and
-   ``immobility_days > <n>`` (``<N>`` / ``<n>`` a whole number, the name matched
+   ``immobility_days > <n>`` (``<n>`` a whole number, the name matched
    in full, Issue #4490);
 2. ``<variable> <op> <number>`` (:data:`RISK_FACTOR_COMPARISON_VARS`,
    :data:`RISK_FACTOR_COMPARISON_OPS`) for ``delirium_susceptibility`` /
    ``dvt_susceptibility`` of the patient's profile, then for any canonical
    physiology state variable;
 3. :data:`STATE_ALIASES`, :data:`CONTEXT_RESOLVED`, :data:`PATIENT_CONDITIONS`,
-   ``malnutrition`` / ``baseline_malnutrition``;
+   ``malnutrition`` / ``malnutrition``;
 4. the patient-level vocabulary shared with the severity and archetype
    modifiers (``modifier_conditions.PERSON_CONDITIONS``: ``obesity``,
    ``smoking_current``, ``multiple_comorbidities``, ...);
@@ -53,6 +53,7 @@ from clinosim.modules.clinical_course.modifier_conditions import (
     STAY_COUNT,
     evaluate_person_condition,
     load_condition_thresholds,
+    person_age_comparison,
     person_count_comparison,
     person_history_condition,
 )
@@ -82,7 +83,7 @@ IMMOBILITY_DEFAULT_DAYS: int = _THRESHOLDS.immobility_default_days
 """Bare ``immobility``: bed-bound beyond this many hospital days (``condition_thresholds.yaml``)."""
 
 MALNUTRITION_BMI_MAX: float = _THRESHOLDS.malnutrition_bmi_below
-"""``malnutrition`` / ``baseline_malnutrition``: BMI below this (``condition_thresholds.yaml``)."""
+"""``malnutrition`` / ``malnutrition``: BMI below this (``condition_thresholds.yaml``)."""
 
 STATE_ALIASES: dict[str, tuple[str, str, float]] = {
     name: (alias.variable, alias.operator, alias.value) for name, alias in _THRESHOLDS.state_aliases.items()
@@ -96,17 +97,17 @@ CONTEXT_CONDITIONS: frozenset[str] = frozenset(
     {
         # drug exposure / treatment
         "tpa_received",
-        "aggressive_insulin_without_K_monitoring",
+        "aggressive_insulin_without_k_monitoring",
         "contrast_volume_high",
         "delayed_antibiotic",
-        "excessive_IV_fluid",
+        "excessive_iv_fluid",
         "excessive_diuresis",
         "high_vasopressor_dose",
         "massive_fluid_resuscitation",
         "multiple_transfusions",
         "nephrotoxic_drugs",
         "no_reperfusion",
-        "not_switched_to_D5_timely",
+        "not_switched_to_d5_timely",
         "subtherapeutic_anticoagulation",
         # devices / procedures / setting
         "cbd_exploration",
@@ -115,12 +116,12 @@ CONTEXT_CONDITIONS: frozenset[str] = frozenset(
         "ng_tube_high_output",
         "open_surgery",
         "procedure_recent",
-        "prolonged_NPO",
+        "prolonged_npo",
         "no_preoperative_mrcp",
         "incomplete_appendectomy",
         "prior_vertebroplasty",
         # disease sub-type / imaging / exam findings
-        "anterior_wall_MI",
+        "anterior_wall_mi",
         "brainstem_infarct",
         "choledocholithiasis",
         "closed_loop_obstruction",
@@ -152,8 +153,8 @@ CONTEXT_CONDITIONS: frozenset[str] = frozenset(
         "right_hemisphere_infarct",
         "right_heart_failure",
         "saddle_embolus",
-        "spot_sign_on_CTA",
-        "transmural_MI",
+        "spot_sign_on_cta",
+        "transmural_mi",
         "ulcer_with_visible_vessel",
         "unclear_anatomy",
         "variceal_source",
@@ -167,11 +168,11 @@ CONTEXT_CONDITIONS: frozenset[str] = frozenset(
         "nephrotic_range_proteinuria",
         "severe_disability",
         "sepsis",
-        "SBP",
+        "spontaneous_bacterial_peritonitis",
         "infection",
         "hepatic_encephalopathy",
         "alcohol_withdrawal",
-        "GI_bleeding",
+        "gi_bleeding",
         "hematemesis",
         "constipation",
         "vomiting",
@@ -184,24 +185,24 @@ CONTEXT_CONDITIONS: frozenset[str] = frozenset(
         "coagulopathy",
         "cardiogenic_shock_on_arrival",
         "treatment_resistant_archetype",
-        "new_onset_T1DM",
-        "first_MI",
-        "EF_below_30",
-        "EF_below_40",
+        "new_onset_t1dm",
+        "first_mi",
+        "ef_below_30",
+        "ef_below_40",
         # lab-value thresholds not tied to a state variable (held in no draw of the measured cohorts, Issue #4555)
-        "Plt_below_50",
-        "admission_K_below_4",
-        "baseline_K_low",
+        "plt_below_50",
+        "admission_k_below_4",
+        "baseline_k_low",
         "hypokalemia",
         "hypomagnesemia",
         "hyponatremia_below_125",
-        "pH_below_7.0",
-        "severe_acidosis_pH_below_7.0",
+        "ph_below_7.0",
+        "severe_acidosis_ph_below_7.0",
         "ascitic_protein_below_1",
         "hypophosphatemia",
         "rapid_glucose_drop_over_100_per_hour",
         # history / social
-        "CHA2DS2_VASc_high",
+        "cha2ds2_vasc_high",
         "injection_drug_use",
         "poor_dentition",
         "prior_cellulitis",
@@ -268,31 +269,23 @@ CONTEXT_RESOLVED: dict[str, tuple[str, str]] = {
     "icu_stay": ("since", "icu_day"),
     "icu_stay_over_7_days": ("over7", "icu_day"),
     "mechanical_ventilation": ("since", "intubated_day"),
-    "intubation": ("since", "intubated_day"),
     "mechanical_ventilation_over_7_days": ("over7", "intubated_day"),
-    "surgical_patient": ("since", "surgery_day"),
     "recent_surgery": ("since", "surgery_day"),
     "antibiotic_duration_over_7_days": ("over7", "antibiotic_start_day"),
-    "broad_spectrum_antibiotic_over_7_days": ("over7", "antibiotic_start_day"),
     "opioid_use": ("drug", "opioid"),
-    "NSAID_use": ("drug", "nsaid"),
+    "nsaid_use": ("drug", "nsaid"),
     "fluoroquinolone_use": ("drug", "fluoroquinolone"),
     "clindamycin_use": ("drug", "clindamycin"),
     "anticoagulation": ("drug", "therapeutic_anticoagulant"),
-    "anticoagulant_use": ("drug", "therapeutic_anticoagulant"),
     "unfractionated_heparin_use": ("drug", "heparin"),
     "corticosteroid_use": ("drug", "steroid"),
-    "steroid_use": ("drug", "steroid"),
     "chronic_steroid_use": ("home_drug", "steroid"),
-    "PPI_use": ("drug", "ppi"),
+    "ppi_use": ("drug", "ppi"),
     "benzodiazepine_use": ("drug", "benzodiazepine"),
     "diuretic_use": ("drug", "diuretic"),
-    "ACE_inhibitor_use": ("drug", "ace_inhibitor"),
-    "no_dvt_prophylaxis": ("no_drug", "anticoagulant"),
-    "no_pharmacologic_dvt_prophylaxis": ("no_drug", "anticoagulant"),
-    "no_anticoagulation": ("no_drug", "anticoagulant"),
+    "ace_inhibitor_use": ("drug", "ace_inhibitor"),
+    "no_anticoagulant": ("no_drug", "anticoagulant"),
     "urinary_catheter": ("procedure", "urinary_catheter"),
-    "indwelling_catheter": ("procedure", "urinary_catheter"),
     "central_line_present": ("procedure", "central_line"),
 }
 """Context conditions resolved from :class:`ComplicationContext` (Issue #2101)."""
@@ -375,28 +368,15 @@ def _person_view(patient: Any) -> Any:
     )
 
 
-_AGE_OVER = re.compile(r"age_over_([0-9]+)")
-_AGE_UNDER = re.compile(r"age_under_([0-9]+)")
 _IMMOBILITY_DAYS = re.compile(r"immobility_days\s*>\s*([0-9]+)\s*")
-"""The name families with a number, matched in full (Issue #4490): a name that only
-starts like one (``age_over_x``, ``immobility_days >= 3``) is not of the family, so the
-loader rejects it instead of accepting a name that could only evaluate False."""
+"""The name family with a number, matched in full (Issue #4490): a name that only
+starts like it (``immobility_days >= 3``) is not of the family, so the loader rejects
+it instead of accepting a name that could only evaluate False."""
 
 
-def _age_over(name: str) -> RiskEvaluate | None:
-    m = _AGE_OVER.fullmatch(name)
-    if m is None:
-        return None
-    threshold = int(m.group(1))
-    return lambda f: int(getattr(f.patient, "age", 0)) >= threshold
-
-
-def _age_under(name: str) -> RiskEvaluate | None:
-    m = _AGE_UNDER.fullmatch(name)
-    if m is None:
-        return None
-    threshold = int(m.group(1))
-    return lambda f: int(getattr(f.patient, "age", 999)) < threshold
+def _age_comparison(name: str) -> RiskEvaluate | None:
+    holds = person_age_comparison(name)
+    return None if holds is None else lambda f: holds(f.patient)
 
 
 def _immobility_days(name: str) -> RiskEvaluate | None:
@@ -451,8 +431,7 @@ def build_risk_factor_registry(state_vars: frozenset[str]) -> PredicateRegistry[
     module's ``canonical_state_vars()``, passed in by the engine so that this
     vocabulary does not import the physiology engine)."""
     registry: PredicateRegistry[RiskFactorFacts] = PredicateRegistry("complication risk factors")
-    registry.add_family("age_over_<N>", "age", _age_over)
-    registry.add_family("age_under_<N>", "age", _age_under)
+    registry.add_family("age <op> <number>", "age", _age_comparison)
     registry.add_names("severity", {"severity_severe"} | SEVERITY_ALIASES, lambda _n: lambda f: f.severity == "severe")
     registry.add_names("sex", ["female"], lambda _n: lambda f: getattr(f.patient, "sex", "") == "F")
     registry.add_names("immobility", ["immobility"], lambda _n: lambda f: f.day > IMMOBILITY_DEFAULT_DAYS)
@@ -473,7 +452,7 @@ def build_risk_factor_registry(state_vars: frozenset[str]) -> PredicateRegistry[
     registry.add_names("patient_condition", PATIENT_CONDITIONS, lambda n: lambda f: has_condition(f.patient, n))
     registry.add_names(
         "malnutrition",
-        ["malnutrition", "baseline_malnutrition"],
+        ["malnutrition"],
         lambda _n: lambda f: 0 < float(getattr(f.patient, "bmi", 0.0) or 0.0) < MALNUTRITION_BMI_MAX,
     )
     registry.add_names(

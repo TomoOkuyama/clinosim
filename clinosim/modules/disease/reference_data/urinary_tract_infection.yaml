@@ -49,9 +49,9 @@ severity:
     moderate: 0.50    # pyelonephritis requiring hospitalization
     severe: 0.15      # urosepsis / complicated pyelonephritis
   modifiers:
-    - {condition: "age_over_75", mild_multiplier: 0.5, severe_multiplier: 2.0}
+    - {condition: "age >= 75", mild_multiplier: 0.5, severe_multiplier: 2.0}
     - {condition: "diabetes", moderate_multiplier: 1.3, severe_multiplier: 1.5}
-    - {condition: "CKD", moderate_multiplier: 1.2, severe_multiplier: 1.8}
+    - {condition: ckd, moderate_multiplier: 1.2, severe_multiplier: 1.8}
     - {condition: "urinary_obstruction", severe_multiplier: 2.5, mild_multiplier: 0.4}
     - {condition: "immunosuppressed", severe_multiplier: 2.5, mild_multiplier: 0.3}
     - {condition: "urinary_catheter", severe_multiplier: 1.5}
@@ -492,7 +492,7 @@ complications:
     risk_factors:
       - {condition: "severity_severe", multiplier: 3.0}
       - {condition: "urinary_obstruction", multiplier: 3.5}
-      - {condition: "age_over_75", multiplier: 2.0}
+      - {condition: "age >= 75", multiplier: 2.0}
       - {condition: "immunosuppressed", multiplier: 2.5}
       - {condition: "diabetes", multiplier: 1.5}
     state_impact:
@@ -522,7 +522,7 @@ complications:
     risk_factors:
       - {condition: "severity_severe", multiplier: 2.5}
       - {condition: "urinary_obstruction", multiplier: 2.0}
-      - {condition: "age_over_75", multiplier: 1.5}
+      - {condition: "age >= 75", multiplier: 1.5}
     state_impact:
       inflammation_level: 0.10
       perfusion_status: -0.05
@@ -535,8 +535,8 @@ complications:
     risk_factors:
       - {condition: "renal_function < 0.5", multiplier: 3.0}
       - {condition: "volume_status < -0.3", multiplier: 2.5}
-      - {condition: "age_over_75", multiplier: 1.5}
-      - {condition: "CKD", multiplier: 2.0}
+      - {condition: "age >= 75", multiplier: 1.5}
+      - {condition: ckd, multiplier: 2.0}
     state_impact:
       renal_function: -0.15
       ph_status: -0.05
@@ -547,7 +547,7 @@ complications:
     probability_per_day: 0.018
     onset_day_range: [1, 7]
     risk_factors:
-      - {condition: "age_over_75", multiplier: 2.5}
+      - {condition: "age >= 75", multiplier: 2.5}
       - {condition: "dementia", multiplier: 3.0}
       - {condition: "icu_stay", multiplier: 2.0}
       - {condition: "delirium_susceptibility > 0.3", multiplier: 2.0}
@@ -560,7 +560,7 @@ complications:
     onset_day_range: [5, 21]
     risk_factors:
       - {condition: "antibiotic_duration_over_7_days", multiplier: 2.0}
-      - {condition: "age_over_65", multiplier: 1.5}
+      - {condition: "age >= 65", multiplier: 1.5}
       - {condition: "fluoroquinolone_use", multiplier: 2.5}
     state_impact:
       inflammation_level: 0.10
@@ -574,7 +574,7 @@ complications:
     risk_factors:
       - {condition: "immobility_days > 3", multiplier: 2.0}
       - {condition: "dvt_susceptibility > 0.3", multiplier: 2.0}
-      - {condition: "no_dvt_prophylaxis", multiplier: 3.0}
+      - {condition: no_anticoagulant, multiplier: 3.0}
     state_impact:
       coagulation_status: 0.05
     actions: ["start_anticoagulation"]

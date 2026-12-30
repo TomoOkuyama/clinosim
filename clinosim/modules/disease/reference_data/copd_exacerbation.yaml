@@ -85,8 +85,8 @@ severity:
     moderate: 0.55    # requires hospitalization, systemic steroids + antibiotics
     severe: 0.20      # requires ICU / NIV / intubation
   modifiers:
-    - {condition: "age_over_75", mild_multiplier: 0.6, severe_multiplier: 1.8}
-    - {condition: "FEV1_below_30", severe_multiplier: 2.5, mild_multiplier: 0.3}
+    - {condition: "age >= 75", mild_multiplier: 0.6, severe_multiplier: 1.8}
+    - {condition: fev1_below_30, severe_multiplier: 2.5, mild_multiplier: 0.3}
     - {condition: "heart_failure", moderate_multiplier: 1.3, severe_multiplier: 1.8}
     - {condition: "home_oxygen_use", severe_multiplier: 2.0}
     - {condition: "prior_icu_admission", severe_multiplier: 2.0}
@@ -534,7 +534,7 @@ course_archetypes:
 # Archetype selection modifiers (patient profile dependent)
 # Removed (Issue #4641): home_oxygen_use: decided after the archetype is chosen or not held by the record at admission.
 archetype_modifiers:
-  - condition: "FEV1_below_30"
+  - condition: fev1_below_30
     effect: {treatment_resistant: 0.08, gradual_deterioration: 0.05, smooth_recovery: -0.13}
   - condition: "age >= 80"
     effect: {gradual_deterioration: 0.05, sudden_deterioration: 0.02, smooth_recovery: -0.07}
@@ -570,7 +570,7 @@ complications:
     risk_factors:
       - {condition: "severity_severe", multiplier: 2.0}
       - {condition: "hypercapnia_baseline", multiplier: 2.5}
-      - {condition: "age_over_75", multiplier: 1.5}
+      - {condition: "age >= 75", multiplier: 1.5}
     state_impact:
       oxygenation_impairment: 0.2
       ph_status: -0.10
@@ -592,7 +592,7 @@ complications:
     probability_per_day: 0.008
     onset_day_range: [0, 7]
     risk_factors:
-      - {condition: "age_over_75", multiplier: 2.0}
+      - {condition: "age >= 75", multiplier: 2.0}
       - {condition: "heart_failure", multiplier: 2.5}
       - {condition: "hypoxemia_severe", multiplier: 2.0}
       - {condition: "hypokalemia", multiplier: 1.8}
@@ -606,7 +606,7 @@ complications:
     onset_day_range: [2, 14]
     risk_factors:
       - {condition: "immobility_days > 3", multiplier: 2.0}
-      - {condition: "no_dvt_prophylaxis", multiplier: 3.0}
+      - {condition: no_anticoagulant, multiplier: 3.0}
       - {condition: "polycythemia", multiplier: 1.5}
     state_impact:
       perfusion_status: -0.20
@@ -621,7 +621,7 @@ complications:
     risk_factors:
       - {condition: "renal_function < 0.5", multiplier: 3.0}
       - {condition: "volume_status < -0.3", multiplier: 2.0}
-      - {condition: "age_over_75", multiplier: 1.5}
+      - {condition: "age >= 75", multiplier: 1.5}
     state_impact:
       renal_function: -0.15
       ph_status: -0.05
@@ -633,10 +633,10 @@ complications:
     onset_day_range: [1, 7]
     risk_factors:
       - {condition: "oxygenation_impairment > 0.3", multiplier: 1.5}  # risk factor: the complication chance is multiplied by 1.5 while this body-state condition holds (Issue #2094)
-      - {condition: "age_over_75", multiplier: 2.5}
+      - {condition: "age >= 75", multiplier: 2.5}
       - {condition: "dementia", multiplier: 3.0}
       - {condition: "hypercapnia", multiplier: 2.0}
-      - {condition: "steroid_use", multiplier: 1.5}
+      - {condition: corticosteroid_use, multiplier: 1.5}
     state_impact: {consciousness_impairment: 0.2}
     actions: ["reorientation", "sleep_hygiene", "avoid_benzodiazepines", "consider_haloperidol"]
 
@@ -646,7 +646,7 @@ complications:
     onset_day_range: [1, 5]
     risk_factors:
       - {condition: "diabetes", multiplier: 3.0}
-      - {condition: "age_over_65", multiplier: 1.3}
+      - {condition: "age >= 65", multiplier: 1.3}
     state_impact: {}     # hyperglycemia managed separately from core physiological state
     actions: ["sliding_scale_insulin", "endocrine_consult_if_severe", "monitor_glucose_q6h"]
 

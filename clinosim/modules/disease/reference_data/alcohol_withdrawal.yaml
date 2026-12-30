@@ -39,7 +39,7 @@ severity:
     moderate: 0.80   # symptom-triggered benzodiazepine on the ward
     severe: 0.20     # high CIWA scores, history of seizures or delirium tremens
   modifiers:
-    - {condition: "age_over_65", severe_multiplier: 1.5}
+    - {condition: "age >= 65", severe_multiplier: 1.5}
 
 initial_state_impact:
   moderate:
@@ -101,7 +101,7 @@ complications:
     risk_factors:
       - {condition: "sympathetic_activation > 0.55", multiplier: 3.0}  # risk factor: the complication chance is multiplied by 3.0 while this body-state condition holds (Issue #2094)
       - {condition: "severity_severe", multiplier: 3.0}
-      - {condition: "age_over_65", multiplier: 1.5}
+      - {condition: "age >= 65", multiplier: 1.5}
     state_impact:
       consciousness_impairment: 0.35
       sympathetic_activation: 0.25

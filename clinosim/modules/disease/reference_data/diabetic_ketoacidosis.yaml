@@ -56,10 +56,10 @@ severity:
     moderate: 0.65    # pH 7.00-7.24, HCO3 10-15
     severe: 0.35      # pH <7.00, HCO3 <10, obtunded/coma
   modifiers:
-    - {condition: "age_over_65", moderate_multiplier: 0.8, severe_multiplier: 1.5}
-    - {condition: "CKD", severe_multiplier: 1.5}
+    - {condition: "age >= 65", moderate_multiplier: 0.8, severe_multiplier: 1.5}
+    - {condition: ckd, severe_multiplier: 1.5}
     - {condition: "heart_failure", severe_multiplier: 1.3}
-    - {condition: "first_presentation_T1DM", severe_multiplier: 1.4}
+    - {condition: first_presentation_t1dm, severe_multiplier: 1.4}
     - {condition: "delayed_presentation", severe_multiplier: 2.0, moderate_multiplier: 0.5}
 
 # ============================================================
@@ -544,7 +544,7 @@ archetype_modifiers:
     effect: {treatment_resistant: 0.05, smooth_recovery: -0.05}   # non-compliance pattern
   - condition: "treatment_sensitivity > 1.2"
     effect: {smooth_recovery: 0.10, treatment_resistant: -0.05}
-  - condition: "CKD"
+  - condition: ckd
     effect: {gradual_deterioration: 0.05, plateau: 0.03, smooth_recovery: -0.08}
 
 # ============================================================
@@ -559,8 +559,8 @@ complications:
     probability_per_day: 0.05
     onset_day_range: [0, 2]
     risk_factors:
-      - {condition: "admission_K_below_4", multiplier: 2.0}
-      - {condition: "aggressive_insulin_without_K_monitoring", multiplier: 3.0}
+      - {condition: admission_k_below_4, multiplier: 2.0}
+      - {condition: aggressive_insulin_without_k_monitoring, multiplier: 3.0}
       - {condition: "vomiting", multiplier: 1.5}
     state_impact: {}
       # NOTE: electrolyte_status was authored
@@ -575,7 +575,7 @@ complications:
     probability_per_day: 0.04
     onset_day_range: [0, 3]
     risk_factors:
-      - {condition: "not_switched_to_D5_timely", multiplier: 3.0}
+      - {condition: not_switched_to_d5_timely, multiplier: 3.0}
       - {condition: "renal_impairment", multiplier: 1.5}
       - {condition: "poor_oral_intake", multiplier: 1.5}
     state_impact:
@@ -592,9 +592,9 @@ complications:
     probability_per_day: 0.002
     onset_day_range: [0, 1]
     risk_factors:
-      - {condition: "age_under_18", multiplier: 10.0}
-      - {condition: "new_onset_T1DM", multiplier: 3.0}
-      - {condition: "severe_acidosis_pH_below_7.0", multiplier: 2.0}
+      - {condition: "age < 18", multiplier: 10.0}
+      - {condition: new_onset_t1dm, multiplier: 3.0}
+      - {condition: severe_acidosis_ph_below_7.0, multiplier: 2.0}
       - {condition: "rapid_glucose_drop_over_100_per_hour", multiplier: 2.5}
     state_impact:
       consciousness_impairment: 0.25
@@ -609,9 +609,9 @@ complications:
     onset_day_range: [0, 3]
     risk_factors:
       - {condition: "volume_status < -0.5", multiplier: 2.5}
-      - {condition: "age_over_65", multiplier: 1.5}
-      - {condition: "CKD_baseline", multiplier: 2.0}
-      - {condition: "NSAID_use", multiplier: 1.8}
+      - {condition: "age >= 65", multiplier: 1.5}
+      - {condition: ckd, multiplier: 2.0}
+      - {condition: nsaid_use, multiplier: 1.8}
     state_impact:
       renal_function: -0.20
       # NOTE: electrolyte_status silent-drop
@@ -626,7 +626,7 @@ complications:
       - {condition: "consciousness_impairment >= 0.25", multiplier: 2.5}  # risk factor: the complication chance is multiplied by 2.5 while this body-state condition holds (Issue #2094)
       - {condition: "altered_consciousness", multiplier: 5.0}
       - {condition: "active_vomiting", multiplier: 3.0}
-      - {condition: "severe_DKA", multiplier: 2.0}
+      - {condition: severity_severe, multiplier: 2.0}
     state_impact:
       inflammation_level: 0.20
       perfusion_status: -0.05
@@ -637,9 +637,9 @@ complications:
     probability_per_day: 0.008
     onset_day_range: [0, 2]
     risk_factors:
-      - {condition: "K_below_3.0_or_above_6.0", multiplier: 5.0}
+      - {condition: k_below_3.0_or_above_6.0, multiplier: 5.0}
       - {condition: "pre_existing_cardiac_disease", multiplier: 2.0}
-      - {condition: "pH_below_7.0", multiplier: 2.5}
+      - {condition: ph_below_7.0, multiplier: 2.5}
     state_impact:
       perfusion_status: -0.15
     actions: ["correct_electrolytes_emergently", "12_lead_ECG", "cardiology_consult", "consider_icu"]
@@ -662,7 +662,7 @@ complications:
     risk_factors:
       - {condition: "immobility_days > 2", multiplier: 2.0}
       - {condition: "severe_dehydration", multiplier: 1.5}
-      - {condition: "no_dvt_prophylaxis", multiplier: 3.0}
+      - {condition: no_anticoagulant, multiplier: 3.0}
     state_impact:
       coagulation_status: 0.05
     actions: ["start_anticoagulation"]

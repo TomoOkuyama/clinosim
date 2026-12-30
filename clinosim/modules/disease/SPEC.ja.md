@@ -73,7 +73,7 @@ icd_codes:
 severity:
   distribution: {mild: 0.30, moderate: 0.55, severe: 0.15}
   modifiers:                       # 条件名は KNOWN_MODIFIER_CONDITIONS にあること
-    - {condition: "age_over_75", mild_multiplier: 0.6, severe_multiplier: 1.8}
+    - {condition: "age >= 75", mild_multiplier: 0.6, severe_multiplier: 1.8}
     - …
 
 initial_state_impact:              # 発症時の状態の変化、重症度ごと (正準の状態変数のみ)

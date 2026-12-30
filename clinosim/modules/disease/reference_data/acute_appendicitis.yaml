@@ -57,8 +57,8 @@ severity:
     moderate: 0.70    # Non-perforated appendicitis
     severe: 0.30      # Perforated, gangrenous, or with abscess/peritonitis
   modifiers:
-    - {condition: "age_over_65", severe_multiplier: 2.0}
-    - {condition: "age_under_5", severe_multiplier: 2.5}
+    - {condition: "age >= 65", severe_multiplier: 2.0}
+    - {condition: "age < 5", severe_multiplier: 2.5}
     - {condition: "symptom_duration_over_48h", severe_multiplier: 2.0}
     - {condition: "diabetes", severe_multiplier: 1.3}
     - {condition: "immunosuppressed", severe_multiplier: 1.8}
@@ -481,7 +481,7 @@ complications:
     onset_day_range: [2, 10]
     risk_factors:
       - {condition: "immobility_days > 2", multiplier: 2.0}
-      - {condition: "no_dvt_prophylaxis", multiplier: 3.0}
+      - {condition: no_anticoagulant, multiplier: 3.0}
     state_impact:
       coagulation_status: 0.05
     actions: ["start_anticoagulation"]

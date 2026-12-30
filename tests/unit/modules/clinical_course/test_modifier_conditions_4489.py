@@ -29,7 +29,8 @@ def test_severity_vocabulary_kinds() -> None:
     )  # evaluated, like the archetype vocabulary (#4676)
     assert mc.ARCHETYPE_HISTORY_NAMES.isdisjoint(mc.PERSON_CONDITIONS | mc.RESERVED_INTRINSIC_CONDITIONS)
     assert mc.PATIENT_CONDITIONS <= mc.PERSON_CONDITIONS
-    assert reg.resolve("age_over_70") is None  # only the four listed thresholds, unlike the risk factors
+    assert reg.resolve("age >= 70").kind == "age"  # any whole-number age threshold is the comparison form (#5359)
+    assert reg.resolve("age_over_70") is None and reg.resolve("age == 70") is None
     # the names kept in disease.severity are derived from the registry
     assert severity.EVALUABLE_CONDITIONS == mc.PERSON_CONDITIONS | mc.ARCHETYPE_HISTORY_NAMES
     assert severity.RESERVED_INTRINSIC_CONDITIONS == mc.RESERVED_INTRINSIC_CONDITIONS

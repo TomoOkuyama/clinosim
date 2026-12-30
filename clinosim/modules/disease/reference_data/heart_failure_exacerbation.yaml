@@ -45,9 +45,9 @@ severity:
     moderate: 0.55
     severe: 0.25
   modifiers:
-    - {condition: "age_over_80", severe_multiplier: 1.5}
-    - {condition: "N18", severe_multiplier: 1.8}
-    - {condition: "I48", severe_multiplier: 1.3}
+    - {condition: "age >= 80", severe_multiplier: 1.5}
+    - {condition: ckd, severe_multiplier: 1.8}
+    - {condition: atrial_fibrillation, severe_multiplier: 1.3}
 
 initial_state_impact:
   mild:
@@ -170,7 +170,7 @@ complications:
     onset_day_range: [1, 7]
     risk_factors:
       - {condition: "severity_severe", multiplier: 3.0}
-      - {condition: "age_over_75", multiplier: 1.5}
+      - {condition: "age >= 75", multiplier: 1.5}
     state_impact:
       renal_function: -0.05
     actions: ["order_renal_panel"]
@@ -180,7 +180,7 @@ complications:
     probability_per_day: 0.015
     onset_day_range: [0, 5]
     risk_factors:
-      - {condition: "age_over_75", multiplier: 1.5}
+      - {condition: "age >= 75", multiplier: 1.5}
     state_impact:
       cardiac_function: -0.03
       perfusion_status: -0.03

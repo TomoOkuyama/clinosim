@@ -52,7 +52,7 @@ def test_minimum_clamp_excludes_below():
 
 def test_modifier_raises_severe_rate():
     dist = {"mild": 0.2, "moderate": 0.6, "severe": 0.2}
-    mods = [{"condition": "age_over_75", "severe_multiplier": 3.0}]
+    mods = [{"condition": "age >= 75", "severe_multiplier": 3.0}]
     rng = np.random.default_rng(7)
     young = [sample_severity_category(dist, mods, _person(age=50), rng, None) for _ in range(500)]
     rng = np.random.default_rng(7)

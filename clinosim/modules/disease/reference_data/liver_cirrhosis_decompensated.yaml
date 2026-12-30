@@ -47,11 +47,11 @@ severity:
     moderate: 0.50    # Child-Pugh B with ascites/variceal bleeding
     severe: 0.25      # Child-Pugh C or multi-organ involvement
   modifiers:
-    - {condition: "alcohol_dependence_active", moderate_multiplier: 1.3, severe_multiplier: 1.5}
+    - {condition: alcohol_dependence, moderate_multiplier: 1.3, severe_multiplier: 1.5}
     - {condition: "hepatocellular_carcinoma", severe_multiplier: 2.0}
-    - {condition: "CKD", severe_multiplier: 1.8}
+    - {condition: ckd, severe_multiplier: 1.8}
     - {condition: "diabetes", moderate_multiplier: 1.2, severe_multiplier: 1.3}
-    - {condition: "age_over_75", severe_multiplier: 1.5}
+    - {condition: "age >= 75", severe_multiplier: 1.5}
 
 # ============================================================
 # INITIAL PHYSIOLOGICAL STATE IMPACT
@@ -456,13 +456,13 @@ course_archetypes:
             - {procedure: "Packed_RBC_transfusion", detail: "transfuse to Hb 7"}
 
 archetype_modifiers:
-  - condition: "alcohol_dependence_active"
+  - condition: alcohol_dependence
     effect: {treatment_resistant: 0.08, smooth_recovery: -0.08}
   - condition: "hepatocellular_carcinoma"
     effect: {gradual_deterioration: 0.10, smooth_recovery: -0.10}
   - condition: "age >= 75"
     effect: {gradual_deterioration: 0.05, smooth_recovery: -0.05}
-  - condition: "CKD"
+  - condition: ckd
     effect: {treatment_resistant: 0.05, smooth_recovery: -0.05}
 
 # ============================================================
@@ -476,7 +476,7 @@ complications:
     risk_factors:
       - {condition: "ascitic_protein_below_1", multiplier: 3.0}
       - {condition: "prior_sbp", multiplier: 3.0}
-      - {condition: "GI_bleeding", multiplier: 2.0}
+      - {condition: gi_bleeding, multiplier: 2.0}
     state_impact:
       inflammation_level: 0.20
       renal_function: -0.10
@@ -489,7 +489,7 @@ complications:
     onset_day_range: [0, 21]
     risk_factors:
       - {condition: "large_varices", multiplier: 5.0}
-      - {condition: "INR_above_2", multiplier: 2.0}
+      - {condition: inr_above_2, multiplier: 2.0}
       - {condition: "portal_hypertension_severe", multiplier: 3.0}
     state_impact:
       volume_status: -0.25
@@ -502,7 +502,7 @@ complications:
     onset_day_range: [3, 21]
     risk_factors:
       - {condition: "severity_severe", multiplier: 3.0}
-      - {condition: "SBP", multiplier: 3.0}
+      - {condition: spontaneous_bacterial_peritonitis, multiplier: 3.0}
       - {condition: "hyponatremia_below_125", multiplier: 2.5}
     state_impact:
       renal_function: -0.25
@@ -514,7 +514,7 @@ complications:
     probability_per_day: 0.015
     onset_day_range: [0, 14]
     risk_factors:
-      - {condition: "GI_bleeding", multiplier: 3.0}
+      - {condition: gi_bleeding, multiplier: 3.0}
       - {condition: "infection", multiplier: 2.5}
       - {condition: "constipation", multiplier: 2.0}
       - {condition: "hypokalemia", multiplier: 1.5}
@@ -527,8 +527,8 @@ complications:
     onset_day_range: [1, 14]
     risk_factors:
       - {condition: "excessive_diuresis", multiplier: 2.5}
-      - {condition: "SBP", multiplier: 2.0}
-      - {condition: "GI_bleeding", multiplier: 2.0}
+      - {condition: spontaneous_bacterial_peritonitis, multiplier: 2.0}
+      - {condition: gi_bleeding, multiplier: 2.0}
     state_impact:
       renal_function: -0.15
     actions: ["hold_diuretics", "IV_albumin", "assess_cause"]
@@ -538,8 +538,8 @@ complications:
     probability_per_day: 0.006
     onset_day_range: [0, 21]
     risk_factors:
-      - {condition: "INR_above_2.5", multiplier: 3.0}
-      - {condition: "Plt_below_50", multiplier: 2.5}
+      - {condition: inr_above_2.5, multiplier: 3.0}
+      - {condition: plt_below_50, multiplier: 2.5}
       - {condition: "procedure_recent", multiplier: 2.0}
     state_impact:
       volume_status: -0.10
@@ -551,7 +551,7 @@ complications:
     probability_per_day: 0.010
     onset_day_range: [1, 14]
     risk_factors:
-      - {condition: "age_over_75", multiplier: 2.0}
+      - {condition: "age >= 75", multiplier: 2.0}
       - {condition: "alcohol_withdrawal", multiplier: 5.0}
     state_impact: {consciousness_impairment: 0.2}
     actions: ["differentiate_from_encephalopathy", "avoid_benzodiazepines", "thiamine_if_alcohol"]

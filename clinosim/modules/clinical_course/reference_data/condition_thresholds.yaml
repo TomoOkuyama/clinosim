@@ -34,9 +34,6 @@ multiple_comorbidities_from: 3
 # Names read from the patient's state on that day.
 state_aliases:
   altered_consciousness: {variable: consciousness_impairment, operator: ">=", value: 0.25}
-  reduced_consciousness: {variable: consciousness_impairment, operator: ">=", value: 0.25}
-  decreased_consciousness: {variable: consciousness_impairment, operator: ">=", value: 0.25}
-  GCS_below_10: {variable: consciousness_impairment, operator: ">=", value: 0.5}
   hypoxemia_severe: {variable: oxygenation_impairment, operator: ">=", value: 0.35}
   severe_dehydration: {variable: volume_status, operator: "<=", value: -0.4}
   volume_depleted: {variable: volume_status, operator: "<=", value: -0.2}
@@ -46,7 +43,7 @@ state_aliases:
   hyperglycemia: {variable: glucose_status, operator: ">", value: 0.3}
 
 # Names that mean the same as "severity_severe" for the disease that writes them.
-severity_aliases: [severe_DKA]
+severity_aliases: []
 
 # Kinds of drug used by the drug-exposure conditions. A medicine counts when it is one of `drugs` or belongs to
 # one of `classes`, unless it belongs to one of `exclude_classes`.

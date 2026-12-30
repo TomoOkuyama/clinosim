@@ -41,7 +41,7 @@ severity:
     moderate: 0.50    # significant pain, functional limitation
     severe: 0.15      # multiple levels, neurological deficit, or burst fracture
   modifiers:
-    - {condition: "age_over_80", mild_multiplier: 0.7, severe_multiplier: 1.5}
+    - {condition: "age >= 80", mild_multiplier: 0.7, severe_multiplier: 1.5}
     - {condition: "multiple_levels", severe_multiplier: 2.0}
     - {condition: "metastatic_cancer", severe_multiplier: 2.5}
     - {condition: "neurological_deficit", severe_multiplier: 3.0}
@@ -408,8 +408,8 @@ complications:
     onset_day_range: [3, 21]
     risk_factors:
       - {condition: "immobility_days > 3", multiplier: 2.5}
-      - {condition: "no_dvt_prophylaxis", multiplier: 3.0}
-      - {condition: "age_over_75", multiplier: 1.5}
+      - {condition: no_anticoagulant, multiplier: 3.0}
+      - {condition: "age >= 75", multiplier: 1.5}
     state_impact:
       coagulation_status: 0.05
     actions: ["start_anticoagulation"]
@@ -428,9 +428,9 @@ complications:
     probability_per_day: 0.006
     onset_day_range: [3, 21]
     risk_factors:
-      - {condition: "indwelling_catheter", multiplier: 4.0}
+      - {condition: urinary_catheter, multiplier: 4.0}
       - {condition: "female", multiplier: 2.0}
-      - {condition: "age_over_75", multiplier: 1.5}
+      - {condition: "age >= 75", multiplier: 1.5}
     state_impact:
       inflammation_level: 0.08
     actions: ["start_antibiotic", "remove_catheter_if_possible"]
@@ -450,7 +450,7 @@ complications:
     probability_per_day: 0.012
     onset_day_range: [1, 14]
     risk_factors:
-      - {condition: "age_over_80", multiplier: 2.5}
+      - {condition: "age >= 80", multiplier: 2.5}
       - {condition: "dementia", multiplier: 3.0}
       - {condition: "opioid_use", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}
@@ -463,7 +463,7 @@ complications:
     risk_factors:
       - {condition: "immobility", multiplier: 3.0}
       - {condition: "malnutrition", multiplier: 2.5}
-      - {condition: "age_over_80", multiplier: 2.0}
+      - {condition: "age >= 80", multiplier: 2.0}
     state_impact:
       inflammation_level: 0.03
     actions: ["pressure_redistribution", "wound_care", "nutrition_optimization"]
@@ -474,7 +474,7 @@ complications:
     onset_day_range: [7, 60]
     risk_factors:
       - {condition: "prior_vertebroplasty", multiplier: 2.0}
-      - {condition: "severe_osteoporosis", multiplier: 3.0}
+      - {condition: osteoporosis, multiplier: 3.0}
     state_impact:
       inflammation_level: 0.05
     actions: ["pain_management_restart", "reassess_osteoporosis_treatment"]

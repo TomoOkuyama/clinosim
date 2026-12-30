@@ -34,6 +34,7 @@ from pydantic import (
 
 from clinosim.codes.icd10 import is_icd10_shaped
 from clinosim.modules.clinical_course.modifier_conditions import SEVERITY_MODIFIER_PREDICATES
+from clinosim.modules.clinical_course.predicates import retired_name_hint
 from clinosim.modules.order.permissive_hypertension import PermissiveHypertension
 from clinosim.types.patient import ResumeWhen
 
@@ -338,7 +339,7 @@ class SeverityModifier(BaseModel):
     def _registered(cls, condition: str) -> str:
         if SEVERITY_MODIFIER_PREDICATES.resolve(condition) is None:
             raise ValueError(
-                f"unknown severity modifier condition {condition!r} (register it in "
+                f"unknown severity modifier condition {condition!r}{retired_name_hint(condition)} (register it in "
                 "clinical_course/modifier_conditions.py, as planned when it cannot be evaluated yet)"
             )
         return condition

@@ -127,7 +127,7 @@ def test_severity_modifier_obesity_reads_bmi() -> None:
     person = _Person("S-1", 33.0)
     assert person.chronic_conditions == []
     assert evaluate_person_condition("obesity", person) is True
-    assert evaluate_person_condition("obesity_bmi_over_30", person) is True
+    assert evaluate_person_condition("obesity", person) is True
     assert evaluate_person_condition("obesity", _Person("S-2", 27.0, chronic_conditions=["E66.3"])) is False
 
 

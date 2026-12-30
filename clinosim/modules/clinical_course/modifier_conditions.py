@@ -9,8 +9,8 @@ factors (``complication_risk_conditions.py``):
 
 - :data:`SEVERITY_MODIFIER_PREDICATES` reads one person record (a
   ``PersonRecord`` at population time, a patient at admission). In resolution
-  order: the patient-level names (``age_over_65`` / ``_75`` / ``_80`` / ``_85``,
-  ``age_under_5``, ``obesity`` / ``obesity_bmi_over_30``, ``smoking_current``,
+  order: the comparison ``age <op> <number>`` (``age >= 75``, ``age < 5``), the
+  patient-level names (``obesity``, ``smoking_current``,
   ``multiple_comorbidities``), the patient value sets of
   ``codes/data/valuesets.yaml`` (:data:`PATIENT_CONDITIONS`), and
   :data:`RESERVED_INTRINSIC_CONDITIONS` as ``planned``. The non-planned names
@@ -111,18 +111,14 @@ PATIENT_CONDITIONS: frozenset[str] = patient_condition_names()
 internal value sets in ``codes/data/valuesets.yaml``, shared with the
 complication risk factors (Issues #2280, #2285)."""
 
-AGE_OVER_THRESHOLDS: dict[str, int] = {
-    "age_over_65": 65,
-    "age_over_75": 75,
-    "age_over_80": 80,
-    "age_over_85": 85,
-}
-"""``age_over_<N>`` names of the severity vocabulary: age >= N."""
+PERSON_AGE_COMPARISON_OPS: tuple[str, ...] = ("<=", ">=", "<", ">")
+"""Operators of the comparison on the person's age (``age >= 75``, ``age < 5``), the one form of an age
+threshold in the severity-modifier and complication risk-factor vocabularies (naming-spec section 4)."""
 
 
 RESERVED_INTRINSIC_CONDITIONS: frozenset[str] = frozenset(
     {
-        "anterior_wall_MI",
+        "anterior_wall_mi",
         "saddle_embolus",
         "iliofemoral_location",
         "bilateral_dvt",
@@ -130,15 +126,15 @@ RESERVED_INTRINSIC_CONDITIONS: frozenset[str] = frozenset(
         "intraventricular_hemorrhage",
         "acalculous",
         "gcs_below_8",
-        "APACHE_II_above_8",
+        "apache_ii_above_8",
         "hypercapnia_baseline",
-        "first_presentation_T1DM",
+        "first_presentation_t1dm",
         "delayed_presentation",
         "coagulopathy",
         "multiple_levels",
         "neurological_deficit",
         "hernia_incarcerated",
-        "WPW_syndrome",
+        "wpw_syndrome",
         "sepsis",
         "prior_abdominal_surgery",
         "urinary_obstruction",
@@ -345,9 +341,19 @@ def person_count_comparison(name: str) -> Callable[[Any], bool] | None:
 PersonEvaluate = Callable[[Any], bool]
 
 
-def _age_over(name: str) -> PersonEvaluate:
-    threshold = AGE_OVER_THRESHOLDS[name]
-    return lambda person: int(getattr(person, "age", 0)) >= threshold
+def person_age_comparison(name: str) -> PersonEvaluate | None:
+    """The test of ``age <op> <number>`` on a person or patient record (whole years; False when the record has
+    no age), or None when ``name`` is not that form."""
+    c = parse_comparison(name, allowed_vars="age", allowed_ops=PERSON_AGE_COMPARISON_OPS)
+    if c is None:
+        return None
+    _var, op, value = c
+
+    def holds(person: Any) -> bool:
+        age = getattr(person, "age", None)
+        return age is not None and compare(op, float(int(age)), value)
+
+    return holds
 
 
 def build_severity_modifier_registry() -> PredicateRegistry[Any]:
@@ -355,11 +361,10 @@ def build_severity_modifier_registry() -> PredicateRegistry[Any]:
     registry: PredicateRegistry[Any] = PredicateRegistry("severity modifiers")
     thresholds = load_condition_thresholds()
     obesity_bmi, many = thresholds.obesity_bmi_from, thresholds.multiple_comorbidities_from
-    registry.add_names("age", AGE_OVER_THRESHOLDS, _age_over)
-    registry.add_names("age", ["age_under_5"], lambda _n: lambda person: int(getattr(person, "age", 999)) < 5)
+    registry.add_family("age <op> <number>", "age", person_age_comparison)
     registry.add_names(
         "bmi",
-        ["obesity", "obesity_bmi_over_30"],
+        ["obesity"],
         lambda _n: lambda person: float(getattr(person, "bmi", 0.0)) >= obesity_bmi,
     )
     registry.add_names(

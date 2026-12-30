@@ -41,10 +41,10 @@ _DISEASE_YAMLS = Path(clinosim.__file__).parent / "modules" / "disease" / "refer
 _SEVERITY_EDGES = (
     "",
     "not_a_condition",
-    "age_over_70",
+    "age >= 70",
     "age_over_x",
-    "age_under_18",
-    "age_under_6",
+    "age < 18",
+    "age < 6",
     "Obesity",
     "tpa_received",
     "age >= 80",
@@ -67,8 +67,8 @@ _ARCHETYPE_EDGES = (
     "treatment_sensitivity < 0.8",
     "prior_dka_episodes >= 1",
     "prior_abdominal_surgery > 0",
-    "age_over_75",
-    "age_over_70",
+    "age >= 75",
+    "age >= 70",
 )
 
 UNKNOWN_EXPRESSION_VARIABLE_EDGES: tuple[str, ...] = (

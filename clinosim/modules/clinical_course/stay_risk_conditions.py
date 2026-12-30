@@ -3,7 +3,7 @@ antithrombotic therapy or no acid suppression: they are read from the results an
 already present when a complication is drawn. It changes the complication risk of individual
 inpatients in the generated data.
 
-Disease protocols name risk factors such as ``Plt_below_50``, ``triple_therapy`` or ``no_ppi``. The
+Disease protocols name risk factors such as ``plt_below_50``, ``triple_therapy`` or ``no_ppi``. The
 names of ``reference_data/stay_risk_factors.yaml`` are read from what the stay already holds when a
 complication is drawn: the results resulted so far (:attr:`ComplicationContext.lab_results`, read by
 :func:`lab_holds`) and the medications in effect and taken at home (read by

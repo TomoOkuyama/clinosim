@@ -31,7 +31,7 @@
 # Every internal group is a named patient condition that disease YAMLs can use
 # both as a severity modifier and as a complication risk factor; the two
 # evaluators resolve a name the same way (Issue #2285). When two meanings are
-# needed, they get distinct names (prior_MI vs pre_existing_cardiac_disease,
+# needed, they get distinct names (prior_mi vs pre_existing_cardiac_disease,
 # liver_cirrhosis vs liver_disease).
 
 metadata:
@@ -56,39 +56,27 @@ groups:
   heart_failure: {space: internal, match: prefix, members: [I50]}
   # Issue #3554: the acute event (STEMI/NSTEMI and subsequent MI), not the old-MI code I25.2.
   acute_myocardial_infarction: {space: internal, match: prefix, members: [I21, I22]}
-  CKD: {space: internal, match: prefix, members: [N18]}
-  N18: {space: internal, match: prefix, members: [N18]}
-  COPD: {space: internal, match: prefix, members: [J44]}
+  ckd: {space: internal, match: prefix, members: [N18]}
+  copd: {space: internal, match: prefix, members: [J44]}
   liver_cirrhosis: {space: internal, match: prefix, members: [K74]}
   hypertension_uncontrolled: {space: internal, match: prefix, members: [I10]}
   atrial_fibrillation: {space: internal, match: prefix, members: [I48]}
-  I48: {space: internal, match: prefix, members: [I48]}
-  prior_MI: {space: internal, match: prefix, members: [I25, I21]}
-  prior_stroke_or_TIA: {space: internal, match: prefix, members: [I63, I64, G45]}
+  prior_mi: {space: internal, match: prefix, members: [I25, I21]}
+  prior_stroke_or_tia: {space: internal, match: prefix, members: [I63, I64, G45]}
   peripheral_vascular_disease: {space: internal, match: prefix, members: [I73]}
   valvular_heart_disease: {space: internal, match: prefix, members: [I34, I35, I05, I06]}
   hyperthyroidism: {space: internal, match: prefix, members: [E05]}
   dementia: {space: internal, match: prefix, members: [F00, F01, F03, G30]}
-  dementia_advanced: {space: internal, match: prefix, members: [F00, F01, F03, G30]}
   osteoporosis: {space: internal, match: prefix, members: [M80, M81]}
-  active_cancer: {space: internal, match: prefix, members: ["C"]}
   malignancy: {space: internal, match: prefix, members: ["C"]}
   metastatic_cancer: {space: internal, match: prefix, members: [C77, C78, C79, C80]}
   colorectal_cancer: {space: internal, match: prefix, members: [C18, C19, C20]}
   hepatocellular_carcinoma: {space: internal, match: prefix, members: [C22]}
   alcohol_dependence: {space: internal, match: prefix, members: [F10]}
-  alcohol_dependence_active: {space: internal, match: prefix, members: [F10]}
   # --- Complication risk-factor patient conditions (clinical_course) ---
   immunosuppressed: {space: internal, match: prefix, members: [B20, D80, D81, D82, D83, D84, Z94]}
-  CKD_baseline: {space: internal, match: prefix, members: [N18]}
-  pre_existing_CKD: {space: internal, match: prefix, members: [N18]}
-  pre_existing_heart_failure: {space: internal, match: prefix, members: [I50]}
-  prior_heart_failure: {space: internal, match: prefix, members: [I50]}
   pre_existing_cardiac_disease: {space: internal, match: prefix, members: [I50, I25, I21, I48]}
   liver_disease: {space: internal, match: prefix, members: [K70, K72, K74, K76]}
-  prior_depression: {space: internal, match: prefix, members: [F32, F33]}
-  severe_osteoporosis: {space: internal, match: prefix, members: [M80, M81]}
-  alcohol_etiology: {space: internal, match: prefix, members: [F10]}
   # --- Statin titration (modules/metabolic/statin_monitoring.py, Issue #2877) ---
   # Clinical ASCVD of the 2018 ACC/AHA cholesterol guideline: coronary heart
   # disease, ischaemic stroke and its sequelae, atherosclerosis and peripheral
@@ -110,7 +98,7 @@ groups:
   # they select data only, so none is a patient condition a disease YAML may name.
   # Depression on the problem list (F32 single episode, F33 recurrent): the patients whose PHQ-9
   # score follows their recorded severity (Issue #4831).
-  depression: {space: internal, match: prefix, members: [F32, F33], patient_condition: false}
+  depression: {space: internal, match: prefix, members: [F32, F33]}
   disability_hearing: {space: internal, match: prefix, members: [H90, H91], patient_condition: false}
   disability_vision: {space: internal, match: prefix, members: [H25, H26, H35, H40, H54, E11.3, E10.3], patient_condition: false}
   disability_cognition: {space: internal, match: prefix, members: [F00, F01, F02, F03, G30, C71, I69], patient_condition: false}

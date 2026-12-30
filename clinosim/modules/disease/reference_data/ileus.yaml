@@ -45,7 +45,7 @@ severity:
     moderate: 0.55    # complete obstruction requiring decompression
     severe: 0.20      # strangulation, perforation risk, may need surgery
   modifiers:
-    - {condition: "age_over_75", mild_multiplier: 0.7, severe_multiplier: 1.5}
+    - {condition: "age >= 75", mild_multiplier: 0.7, severe_multiplier: 1.5}
     - {condition: "colorectal_cancer", moderate_multiplier: 1.2, severe_multiplier: 2.0}
     - {condition: "hernia_incarcerated", severe_multiplier: 3.0, mild_multiplier: 0.3}
     - {condition: "prior_abdominal_surgery", moderate_multiplier: 1.2}
@@ -349,7 +349,7 @@ complications:
     onset_day_range: [2, 7]
     risk_factors:
       - {condition: "severity_severe", multiplier: 4.0}
-      - {condition: "age_over_75", multiplier: 1.5}
+      - {condition: "age >= 75", multiplier: 1.5}
       - {condition: "closed_loop_obstruction", multiplier: 5.0}
     state_impact:
       inflammation_level: 0.30
@@ -374,7 +374,7 @@ complications:
       - {condition: "consciousness_impairment >= 0.25", multiplier: 2.5}  # risk factor: the complication chance is multiplied by 2.5 while this body-state condition holds (Issue #2094)
       - {condition: "vomiting_persistent", multiplier: 3.0}
       - {condition: "dementia", multiplier: 2.0}
-      - {condition: "age_over_75", multiplier: 1.5}
+      - {condition: "age >= 75", multiplier: 1.5}
     state_impact:
       inflammation_level: 0.15
     actions: ["start_antibiotic", "respiratory_support"]
@@ -385,8 +385,8 @@ complications:
     onset_day_range: [1, 5]
     risk_factors:
       - {condition: "volume_status < -0.3", multiplier: 2.5}
-      - {condition: "age_over_75", multiplier: 1.5}
-      - {condition: "CKD", multiplier: 2.0}
+      - {condition: "age >= 75", multiplier: 1.5}
+      - {condition: ckd, multiplier: 2.0}
     state_impact:
       renal_function: -0.15
       ph_status: -0.05
@@ -410,7 +410,7 @@ complications:
     risk_factors:
       - {condition: "immobility_days > 3", multiplier: 2.0}
       - {condition: "dvt_susceptibility > 0.3", multiplier: 2.0}
-      - {condition: "no_dvt_prophylaxis", multiplier: 3.0}
+      - {condition: no_anticoagulant, multiplier: 3.0}
     state_impact:
       coagulation_status: 0.05
     actions: ["start_anticoagulation"]
@@ -420,7 +420,7 @@ complications:
     probability_per_day: 0.012
     onset_day_range: [1, 7]
     risk_factors:
-      - {condition: "age_over_75", multiplier: 2.5}
+      - {condition: "age >= 75", multiplier: 2.5}
       - {condition: "dementia", multiplier: 3.0}
       - {condition: "electrolyte_imbalance", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}

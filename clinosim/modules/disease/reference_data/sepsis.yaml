@@ -57,10 +57,10 @@ severity:
     moderate: 0.55    # sepsis without organ failure progression
     severe: 0.45      # severe sepsis / septic shock
   modifiers:
-    - {condition: "age_over_75", moderate_multiplier: 0.8, severe_multiplier: 1.4}
+    - {condition: "age >= 75", moderate_multiplier: 0.8, severe_multiplier: 1.4}
     - {condition: "immunosuppressed", moderate_multiplier: 0.7, severe_multiplier: 1.8}
     - {condition: "liver_cirrhosis", severe_multiplier: 2.0}
-    - {condition: "CKD", severe_multiplier: 1.5}
+    - {condition: ckd, severe_multiplier: 1.5}
     - {condition: "malignancy", severe_multiplier: 1.6}
     - {condition: "diabetes", severe_multiplier: 1.3}
 
@@ -624,8 +624,8 @@ complications:
     risk_factors:
       - {condition: "renal_function < 0.5", multiplier: 2.5}
       - {condition: "volume_status < -0.3", multiplier: 2.0}
-      - {condition: "age_over_75", multiplier: 1.5}
-      - {condition: "CKD", multiplier: 3.0}
+      - {condition: "age >= 75", multiplier: 1.5}
+      - {condition: ckd, multiplier: 3.0}
       - {condition: "nephrotoxic_drugs", multiplier: 2.0}
     state_impact:
       renal_function: -0.20
@@ -652,7 +652,7 @@ complications:
     onset_day_range: [1, 14]
     risk_factors:
       - {condition: "oxygenation_impairment > 0.3", multiplier: 1.5}  # risk factor: the complication chance is multiplied by 1.5 while this body-state condition holds (Issue #2094)
-      - {condition: "age_over_75", multiplier: 2.5}
+      - {condition: "age >= 75", multiplier: 2.5}
       - {condition: "dementia", multiplier: 3.0}
       - {condition: "icu_stay", multiplier: 2.0}
       - {condition: "mechanical_ventilation", multiplier: 2.5}
@@ -669,10 +669,10 @@ complications:
     probability_per_day: 0.008
     onset_day_range: [5, 28]
     risk_factors:
-      - {condition: "broad_spectrum_antibiotic_over_7_days", multiplier: 3.0}
-      - {condition: "age_over_65", multiplier: 1.5}
+      - {condition: antibiotic_duration_over_7_days, multiplier: 3.0}
+      - {condition: "age >= 65", multiplier: 1.5}
       - {condition: "fluoroquinolone_use", multiplier: 2.0}
-      - {condition: "PPI_use", multiplier: 1.5}
+      - {condition: ppi_use, multiplier: 1.5}
     state_impact:
       inflammation_level: 0.10
       volume_status: -0.10

@@ -25,7 +25,7 @@ def _ev(condition: str, patient: PatientProfile | None = None, state: Physiologi
 
 @pytest.mark.parametrize(
     ("condition", "code"),
-    [("dementia", "F03.90"), ("diabetes", "E11.9"), ("CKD", "N18.4"), ("heart_failure", "I50.9"), ("COPD", "J44.9")],
+    [("dementia", "F03.90"), ("diabetes", "E11.9"), ("ckd", "N18.4"), ("heart_failure", "I50.9"), ("copd", "J44.9")],
 )
 def test_chronic_condition_factors_follow_the_problem_list(condition: str, code: str) -> None:
     assert _ev(condition, _patient(code))

@@ -2,7 +2,7 @@
 age_over_75, renal_function < 0.5) and the registry turns it into a test, with the first matching
 entry winning. It decides which patients a protocol rule applies to in the generated data.
 
-A disease YAML names conditions as strings (``dementia``, ``age_over_75``,
+A disease YAML names conditions as strings (``dementia``, ``age >= 75``,
 ``renal_function < 0.5``, ``sepsis``). Each vocabulary that reads such strings
 is one :class:`PredicateRegistry`: an ordered list of steps, each either a table
 of exact names or a *family* that recognizes a whole form of names (a prefix, a
@@ -41,8 +41,13 @@ import operator
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache, lru_cache
+from pathlib import Path
 from typing import Generic, NamedTuple, TypeVar
+
+from pydantic import BaseModel, ConfigDict
+
+from clinosim.datafiles import load_validated_yaml
 
 __all__ = [
     "DEVICE_PLACEMENT",
@@ -54,8 +59,10 @@ __all__ = [
     "Predicate",
     "PredicateRegistry",
     "compare",
+    "load_retired_condition_names",
     "named_conditions",
     "parse_comparison",
+    "retired_name_hint",
 ]
 
 F = TypeVar("F")
@@ -233,3 +240,39 @@ def named_conditions(used_in: str) -> frozenset[str]:
     if not names:
         raise KeyError(used_in)
     return names
+
+
+# --- Retired names (Issue #5359, naming-spec section 4) ---
+
+_RETIRED_YAML = Path(__file__).resolve().parent / "reference_data" / "retired_condition_names.yaml"
+_RETIRED_AGE = re.compile(r"age_(over|under)_([0-9]+)")
+
+
+class _RetiredNames(BaseModel):
+    """Shape of ``reference_data/retired_condition_names.yaml``."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    retired: dict[str, str]
+
+
+@cache
+def load_retired_condition_names() -> dict[str, str]:
+    """Retired condition name -> the name that replaced it (``retired_condition_names.yaml``)."""
+    return dict(_RetiredNames.model_validate(load_validated_yaml(_RETIRED_YAML, _RetiredNames)).retired)
+
+
+def retired_name_hint(name: str) -> str:
+    """For an unknown condition ``name``, the sentence that names its replacement, or ``""``.
+
+    A replacement is known for a name of the retired table, for an age written as ``age_over_<N>`` /
+    ``age_under_<N>`` (now ``age >= <N>`` / ``age < <N>``), and for a name with upper-case letters
+    (now lower case). The caller decides that the name is unknown; this only words the hint.
+    """
+    replacement = load_retired_condition_names().get(name)
+    age = _RETIRED_AGE.fullmatch(name)
+    if replacement is None and age is not None:
+        replacement = f"age {'>=' if age.group(1) == 'over' else '<'} {age.group(2)}"
+    if replacement is None and name != name.lower() and " " not in name:
+        replacement = name.lower()
+    return "" if replacement is None else f"; write {replacement!r} (docs/design-guides/naming-spec.md section 4)"
