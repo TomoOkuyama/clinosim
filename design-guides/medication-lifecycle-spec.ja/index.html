@@ -4269,7 +4269,7 @@
 <td><code>tests/unit/simulator/test_complication_consciousness_3540.py</code></td>
 </tr>
 <tr>
-<td>入院時の維持輸液オーダー (支持療法 <code>IV_fluid</code>。ボーラスや用量調整・蘇生輸液は対象外) は、食事が経口食 (軟食・常食) になった日から <code>grace_days</code> 日後の病日の開始時点、経口にならない場合は病日 <code>max_days</code> の開始時点で中止する (status stopped、終了時刻はその病日の開始)。以後は投与せず、その日の I/O 記録に維持輸液の IV 量を入れず、経口摂取量の平均を <code>oral_intake_mean_ml_after_stop</code> 以上とする (補うために飲む) (IV 摂取量は引かない)。値はモデル上の選択であり、ガイドラインの数値ではない。</td>
+<td>入院時の維持輸液オーダー (支持療法 <code>IV_fluid</code>。ボーラスや用量調整・蘇生輸液は対象外) は、食事が経口食 (軟食・常食) になった日から <code>grace_days</code> 日後の病日の開始時点、経口にならない場合は病日 <code>max_days</code> の開始時点で中止する (status stopped、終了時刻はその病日の開始)。その開始時点でまだ有効になっていない経口食では中止しない (食事オーダーは入院の各日の 7 時間後に出るため、夕方の入院では次の病日が始まった後になる。その場合は翌日まで待つ、Issue #5345)。経口食で中止した輸液は、その後に絶食になっても再開しない (未対応)。以後は投与せず、その日の I/O 記録に維持輸液の IV 量を入れず、経口摂取量の平均を <code>oral_intake_mean_ml_after_stop</code> 以上とする (補うために飲む) (IV 摂取量は引かない)。値はモデル上の選択であり、ガイドラインの数値ではない。</td>
 <td><code>modules/order/maintenance_iv_fluid.py</code> (<code>stop_maintenance_iv_fluid</code>, <code>maintenance_iv_fluid_stopped</code>)。データ <code>modules/order/reference_data/maintenance_iv_fluid.yaml</code>。<code>daily_loop.py</code> と <code>vitals_pipeline.py::_generate_daily_io</code> で適用</td>
 <td><code>tests/unit/modules/order/test_maintenance_iv_fluid_stop_3409.py</code></td>
 </tr>
