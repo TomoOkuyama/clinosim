@@ -75,7 +75,7 @@ drug-vs-age/sex (`check_demographic_gate`) and drug-vs-recorded-allergy
   Outpatient (Issues #4759, #4873): a visit's renewal prescription leaves out
   the `hold_classes` drugs while the potassium it reads is at or above the same
   6.0 mmol/L threshold (`holds_outpatient_renewal`); such a visit also orders a
-  potassium recheck (`potassium_recheck_due`), and the renewal carries the
+  potassium recheck (`is_potassium_recheck_due`), and the renewal carries the
   drugs again once the result is below the threshold. The drugs stay the
   patient's current medications. No RNG of its own.
   Which potassium each path reads (one rule: the latest non-hemolyzed
@@ -243,7 +243,7 @@ likewise `from clinosim.modules.drug_safety.vasoactive_hold import
 is_vasoactive_infusion, vasoactive_hold_reason, vasoactive_infusions`.
 The admission renal holds and the vital-sign dose holds (Issue #4207) are
 imported the same way: `from clinosim.modules.drug_safety.admission_holds
-import load_renal_medication_rules, renal_admission_hold_reason, renal_list_hold,
+import load_renal_medication_rules, renal_admission_hold_reason, has_renal_list_hold,
 renal_hold_limit` (also `RenalMedicationRules`, `RenalMeasure`), `from
 clinosim.modules.drug_safety.vital_holds import apply_vital_holds,
 apply_arrival_vital_holds, doses_to_judge, latest_vitals_at, mar_vital_hold_reason,
@@ -265,7 +265,7 @@ department visit that is not admitted (`simulator/emergency.py::_simulate_ed_vis
 calls it on its own one-time doses.
 Whether a listed drug is held for renal function at admission,
 at discharge and at the outpatient visit that re-evaluates a renal hold is
-`renal_list_hold(drug, country, value_of) -> bool` (Issues #4394, #4548): the
+`has_renal_list_hold(drug, country, value_of) -> bool` (Issues #4394, #4548): the
 caller passes `value_of(measure)`, the patient's eGFR (`"egfr"`,
 `renal.renal_antibiotic_dose.estimated_gfr_of_creatinine` /
 `estimated_gfr_at`) or Cockcroft-Gault clearance (`"crcl"`,
@@ -337,7 +337,7 @@ supplement the rule holds.
   `vital_holds.apply_vital_holds`).
 - `clinosim.locale.loader` — `load_chronic_medications` (the
   `hold_conditions` read by `hold_conditions.py`); `clinosim.codes.drugs` —
-  `same_drug`, `drug_key`; `clinosim.types.encounter` —
+  `is_same_drug`, `drug_key`; `clinosim.types.encounter` —
   `MedicationAdministration`, `Order`, `VitalSignRecord`; `clinosim.fired_counters` —
   `drug_safety.vital_hold.applied` (Issue #4207).
 - No other `clinosim.modules.*` is imported.
@@ -500,7 +500,7 @@ clinosim/modules/drug_safety/
   merged admission orders from `simulator/inpatient.py` (via the
   `apply_drug_safety_gate_to_admission_orders` wrapper) and on newly
   placed daily-loop orders from `simulator/daily_loop.py`. Its
-  `allergy_blocked` / `log_allergy_skip` helpers gate prescriptions that
+  `is_allergy_blocked` / `log_allergy_skip` helpers gate prescriptions that
   have no alternative to offer (outpatient renewal, the postpartum
   take-home bundle and C-section analgesic in `simulator/perinatal.py`).
 - `clinosim.modules.patient.activator.derive_home_medications`

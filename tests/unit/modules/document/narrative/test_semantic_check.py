@@ -136,14 +136,14 @@ def _axes(report: Any) -> set[str]:
 def test_structure_pass(tmp_path: Path) -> None:
     cif_dir = _write_fixture(tmp_path)
     report = check_narratives(cif_dir, VERSION)
-    assert report.passed, report.findings
+    assert report.has_passed, report.findings
     assert report.document_count == 2
 
 
 def test_structure_missing_narrative_file_fails(tmp_path: Path) -> None:
     cif_dir = _write_fixture(tmp_path, skip_narrative_for={"doc-sc-pn"})
     report = check_narratives(cif_dir, VERSION)
-    assert not report.passed
+    assert not report.has_passed
     assert any("missing" in f.message for f in report.findings if f.axis == "structure")
 
 
@@ -329,7 +329,7 @@ def _expectations(entry: dict[str, Any], section: str = "chief_complaint") -> di
 def test_phrase_all_of_pass_and_fail(tmp_path: Path) -> None:
     cif_dir = _write_fixture(tmp_path, hp_sections=_hp_sections(chief_complaint="Chest pain and dyspnea"))
     ok = check_narratives(cif_dir, VERSION, _expectations({"all_of": ["Chest pain"]}))
-    assert ok.passed, ok.findings
+    assert ok.has_passed, ok.findings
     bad = check_narratives(cif_dir, VERSION, _expectations({"all_of": ["Abdominal pain"]}))
     assert any(f.axis == "phrase" and "Abdominal pain" in f.message for f in bad.findings)
 
@@ -337,7 +337,7 @@ def test_phrase_all_of_pass_and_fail(tmp_path: Path) -> None:
 def test_phrase_any_of_pass_and_fail(tmp_path: Path) -> None:
     cif_dir = _write_fixture(tmp_path, hp_sections=_hp_sections(chief_complaint="Chest pain"))
     ok = check_narratives(cif_dir, VERSION, _expectations({"any_of": ["pain", "pressure"]}))
-    assert ok.passed, ok.findings
+    assert ok.has_passed, ok.findings
     bad = check_narratives(cif_dir, VERSION, _expectations({"any_of": ["fever", "cough"]}))
     assert any(f.axis == "phrase" and "none of" in f.message for f in bad.findings)
 
@@ -379,7 +379,7 @@ def test_numeric_pass_within_tolerance_and_fail(tmp_path: Path) -> None:
         VERSION,
         _expectations({"numeric": [{"value": 11, "tolerance": 1}]}),
     )
-    assert ok.passed, ok.findings
+    assert ok.has_passed, ok.findings
     bad = check_narratives(
         cif_dir,
         VERSION,

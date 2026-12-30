@@ -60,10 +60,10 @@ def test_health_checkup_skips_below_age_threshold():
 def test_health_checkup_subset_rate_approximately_30pct():
     """N=1000 で、生成器から引いてサブセットに入る割合が 30% ±5% 以内。"""
     from clinosim import determinism
-    from clinosim.modules.health_checkup.engine import _patient_selected
+    from clinosim.modules.health_checkup.engine import _sample_checkup_attendance
 
     rng = determinism.default_rng(1)
-    fires = sum(1 for _ in range(1000) if _patient_selected(rng))
+    fires = sum(1 for _ in range(1000) if _sample_checkup_attendance(rng))
     rate = fires / 1000
     assert 0.25 <= rate <= 0.35, f"subset rate {rate} outside [0.25, 0.35]"
 

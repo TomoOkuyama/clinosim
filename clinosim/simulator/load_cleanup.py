@@ -191,7 +191,7 @@ def plan_cleanup(target: Path) -> CleanupPlan:
     return CleanupPlan(root=root, files=files, kept=kept)
 
 
-def _unchanged(path: Path, recorded: tuple[int, int]) -> bool:
+def _is_unchanged(path: Path, recorded: tuple[int, int]) -> bool:
     try:
         info = path.lstat()
         same_place = path.resolve() == path
@@ -205,7 +205,7 @@ def run_cleanup(plan: CleanupPlan, log: Callable[[str], None] = print) -> bool:
 
     Returns False, with nothing removed, when a planned file changed or moved since the plan was made.
     """
-    changed = [p for p, recorded in plan.files.items() if not _unchanged(p, recorded)]
+    changed = [p for p, recorded in plan.files.items() if not _is_unchanged(p, recorded)]
     if changed:
         log(f"nothing was deleted: {changed[0]} changed while it was loaded ({len(changed)} file(s) in all)")
         return False

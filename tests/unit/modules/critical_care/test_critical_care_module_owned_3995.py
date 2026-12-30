@@ -27,9 +27,9 @@ from clinosim.types.clinical import PhysiologicalState
 assert oxygen_course.load_oxygen_course_rules().flow_step_lpm
 assert icu_step_down.load_icu_step_down_rules().min_icu_days
 assert oxygen_course.OxygenCourse().state() == (False, None, "")
-assert escalation.airway_escalation_needed(PhysiologicalState(consciousness_impairment=1.0))
-assert not escalation.icu_escalation_needed(PhysiologicalState())
-assert not escalation.in_shock(PhysiologicalState())
+assert escalation.is_airway_escalation_needed(PhysiologicalState(consciousness_impairment=1.0))
+assert not escalation.is_icu_escalation_needed(PhysiologicalState())
+assert not escalation.is_in_shock(PhysiologicalState())
 leaked = sorted(m for m in sys.modules if m == "clinosim.simulator" or m.startswith("clinosim.simulator."))
 assert not leaked, leaked
 """
@@ -53,7 +53,7 @@ def test_the_simulator_no_longer_holds_the_critical_care_code() -> None:
     for name in ("oxygen_course.yaml", "icu_step_down.yaml"):
         assert not (simulator / "reference_data" / name).exists(), name
     daily_loop = (simulator / "daily_loop.py").read_text(encoding="utf-8")
-    for name in ("airway_escalation_needed", "in_shock", "icu_escalation_needed"):
+    for name in ("is_airway_escalation_needed", "is_in_shock", "is_icu_escalation_needed"):
         assert f"def {name}(" not in daily_loop, name
     thresholds = (simulator / "_daily_loop_thresholds.py").read_text(encoding="utf-8")
     for name in (

@@ -320,7 +320,7 @@ def _load_rules() -> list[dict[str, Any]]:
     return list(_load_contraindications().get("rules", []))
 
 
-def _exempt(rule: dict[str, Any], lhs_side: set[str], rhs_side: set[str]) -> bool:
+def _is_exempt(rule: dict[str, Any], lhs_side: set[str], rhs_side: set[str]) -> bool:
     """True when the drug pair is one the rule's ``exempt`` list excludes
     (Issue #3003: heparin with antiplatelet aspirin)."""
     return any(ex["lhs"] in lhs_side and ex["rhs"] in rhs_side for ex in rule.get("exempt") or ())
@@ -335,8 +335,8 @@ def _match_rule(classes_a: list[str], classes_b: list[str]) -> SafetyVerdict:
     for rule in _load_rules():
         lhs = rule["lhs"]
         rhs = rule["rhs"]
-        hit_forward = lhs in set_a and rhs in set_b and not _exempt(rule, set_a, set_b)
-        hit_reverse = lhs in set_b and rhs in set_a and not _exempt(rule, set_b, set_a)
+        hit_forward = lhs in set_a and rhs in set_b and not _is_exempt(rule, set_a, set_b)
+        hit_reverse = lhs in set_b and rhs in set_a and not _is_exempt(rule, set_b, set_a)
         if not (hit_forward or hit_reverse):
             continue
         severity: Severity = rule["severity"]
@@ -766,17 +766,17 @@ def _load_shared_substitutions() -> dict[str, dict[str, Any]]:
     return data.get("indications", {}) or {}
 
 
-def _already_running(alt_drug: str, active_meds: Sequence[str]) -> bool:
+def _is_already_running(alt_drug: str, active_meds: Sequence[str]) -> bool:
     """Whether ``alt_drug`` is a drug of ``active_meds`` (catalog identity, ``same_drug``); a stop
     marker names a drug that no longer runs (Issue #4249)."""
-    from clinosim.codes.drugs import same_drug
+    from clinosim.codes.drugs import is_same_drug
 
-    return any(not is_stop_marker(active) and same_drug(alt_drug, active) for active in active_meds)
+    return any(not is_stop_marker(active) and is_same_drug(alt_drug, active) for active in active_meds)
 
 
 def _alt_is_safe(alt_drug: str, active_meds: Sequence[str], allergen_codes: Sequence[str] = ()) -> bool:
     # Issue #4249: a drug already running is no alternative (it would run twice).
-    if _already_running(alt_drug, active_meds):
+    if _is_already_running(alt_drug, active_meds):
         count("drug_safety.alternative.already_running")
         return False
     if check_candidate_against_active(alt_drug, active_meds):

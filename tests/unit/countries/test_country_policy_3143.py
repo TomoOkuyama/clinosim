@@ -57,7 +57,7 @@ def test_care_level_and_tdap_follow_the_profile_features() -> None:
     from clinosim.modules.care_level.engine import load_rates
 
     assert load_rates("JP") and load_rates("US") == {}
-    assert country_profile("JP").feature("care_level") and not country_profile("US").feature("care_level")
+    assert country_profile("JP").has_feature("care_level") and not country_profile("US").has_feature("care_level")
 
 
 @pytest.fixture

@@ -76,7 +76,7 @@ def _holidays(country: str, year: int) -> frozenset[date]:
     return frozenset(out)
 
 
-def _in_period(day: date, start: str, end: str) -> bool:
+def _is_in_period(day: date, start: str, end: str) -> bool:
     """``day`` within the inclusive month-day range ``start``..``end`` (may wrap the year end)."""
     md = (day.month, day.day)
     s = tuple(int(x) for x in start.split("-"))
@@ -89,7 +89,7 @@ def is_clinic_day(day: date, country: str) -> bool:
     cal = load_clinic_calendar(country)
     if day.weekday() in (cal.get("closed_weekdays") or []):
         return False
-    if any(_in_period(day, str(p["start"]), str(p["end"])) for p in cal.get("closed_periods") or []):
+    if any(_is_in_period(day, str(p["start"]), str(p["end"])) for p in cal.get("closed_periods") or []):
         return False
     return day not in _holidays(country, day.year)
 

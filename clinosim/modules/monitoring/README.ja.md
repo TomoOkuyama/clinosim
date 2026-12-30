@@ -79,13 +79,13 @@ lab を visit の `visit_labs` に merge する。
 - 合成 order id は content 由来 (`ORD-<encounter_id>-MED-MON-<NN>`)
   なので同 seed の repeated run で安定。
 - 慢性外来経路: 各 rule の `per_visit_probability` gate は
-  `determinism.sha_bernoulli(f"monitoring:{visit_key}:{rule}", p)` —
+  `determinism.select_sha_bernoulli(f"monitoring:{visit_key}:{rule}", p)` —
   draw-free なので visit の `ev_rng` も enricher sub-seed も消費せず、
   rule を追加しても他の draw はずれない。
 
 ## 依存
 
-- `clinosim.determinism` — `sha_bernoulli` (慢性外来 gate) と
+- `clinosim.determinism` — `select_sha_bernoulli` (慢性外来 gate) と
   enricher の RNG 構築。
 - `clinosim.codes.drugs` — `medication_matches` (catalog identity
   による薬剤 match、Issue #2371)、`drug_display`。

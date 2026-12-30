@@ -304,8 +304,8 @@ JP は独自の `lifestyle_distribution` を持つ (Issue #4880: 現在喫煙は
 - `numpy` — `np.random.Generator`。
 - `clinosim.modules.allergy` — 追加で `load_allergen_config`。
 - `clinosim.modules.encounter` — `screening_schedule`（関数内の遅延 import）。
-- `clinosim.modules.identity` — 追加で `assign_identity_for_person`, `identity_enabled`（関数内の遅延 import）。
-- `clinosim.modules.immunization` — `flu_vaccine_licensed_on`, `seasonal_flu_coverage`。
+- `clinosim.modules.identity` — 追加で `assign_identity_for_person`, `is_identity_enabled`（関数内の遅延 import）。
+- `clinosim.modules.immunization` — `is_flu_vaccine_licensed_on`, `seasonal_flu_coverage`。
 
 ## 定数と設定
 

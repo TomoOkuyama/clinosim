@@ -25,7 +25,7 @@ def _qualifies(encounter_type: str, deceased: bool, icu: bool) -> bool:
     return False
 
 
-def _intubated(rec) -> bool:
+def _is_intubated(rec) -> bool:
     return any(_get(p, "procedure_type", "") == "intubation" for p in _get(rec, "procedures", []) or [])
 
 
@@ -46,6 +46,6 @@ def enrich_code_status(ctx) -> None:
             rng = determinism.default_rng(derive_sub_seed(ctx.master_seed, ENRICHER_SEED_OFFSETS["code_status"], eid))
             # Issue #3551: the airway decision made in the stay is kept (declined:
             # a tier that declines intubation; intubated: one that does not).
-            airway = "declined" if _get(rec, "airway_declined", False) else ("intubated" if _intubated(rec) else "")
+            airway = "declined" if _get(rec, "airway_declined", False) else ("intubated" if _is_intubated(rec) else "")
             code = assign_code_status(age, context, country, rng, airway=airway)
         _set(rec, "code_status", code)

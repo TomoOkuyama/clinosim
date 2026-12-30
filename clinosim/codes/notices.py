@@ -86,7 +86,7 @@ def _writes_snomed(country: str | None) -> bool:
     from clinosim.country_profile import country_profile
 
     try:
-        return bool(country) and country_profile(str(country)).feature("snomed_ct")
+        return bool(country) and country_profile(str(country)).has_feature("snomed_ct")
     except (KeyError, ValueError):
         return False
 

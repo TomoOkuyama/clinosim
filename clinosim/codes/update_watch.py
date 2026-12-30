@@ -69,7 +69,7 @@ class ExistingIssue:
     body: str
 
     @property
-    def by_bot(self) -> bool:
+    def is_by_bot(self) -> bool:
         """Whether the Actions bot created it (only those may be edited by the watch)."""
         return self.author in _BOT_LOGINS
 
@@ -177,7 +177,7 @@ def plan(
         have = by_title.get(want.title)
         if have is None:
             create.append(want)
-        elif have.state == "OPEN" and have.by_bot and have.body.strip() != want.body.strip():
+        elif have.state == "OPEN" and have.is_by_bot and have.body.strip() != want.body.strip():
             update.append((have.number, want))
     return create, update
 

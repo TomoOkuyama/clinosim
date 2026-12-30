@@ -43,7 +43,7 @@ from clinosim.modules.order.engine import (
     place_admission_orders,
     place_imaging_orders,
 )
-from clinosim.modules.order.supersede import orders_replace_each_other
+from clinosim.modules.order.supersede import can_replace_each_other
 from clinosim.types.encounter import Order, OrderType
 
 CO_DISEASE_ID_INFIX = "C"
@@ -77,11 +77,11 @@ def load_mixed_condition_rules() -> MixedConditionRules:
     return rules
 
 
-def co_disease_recognised_late(encounter_id: str) -> bool:
+def is_co_disease_recognised_late(encounter_id: str) -> bool:
     """Whether the co-disease of the stay is recognised late (the missed
     secondary diagnosis of the stay). A SHA of the encounter id decides, with
     ``delayed_recognition_probability``."""
-    return determinism.sha_bernoulli(
+    return determinism.select_sha_bernoulli(
         f"{encounter_id}|co_disease_recognised_late", load_mixed_condition_rules().delayed_recognition_probability
     )
 
@@ -90,7 +90,7 @@ def co_disease_recognition_day(encounter_id: str) -> int:
     """The hospital day the co-disease is worked up and treated from: 0 (the
     admission), or a day between ``min_recognition_day`` and
     ``max_recognition_day`` when it is recognised late."""
-    if not co_disease_recognised_late(encounter_id):
+    if not is_co_disease_recognised_late(encounter_id):
         return 0
     rules = load_mixed_condition_rules()
     span = rules.max_recognition_day - rules.min_recognition_day + 1
@@ -183,7 +183,7 @@ def merge_co_disease_orders(existing: list[Order], co_orders: list[Order], co_im
             if not o.imaging_modality and o.order_id not in legacy_ids:
                 continue
         elif _FIRST_LINE_ID.search(o.order_id):
-            if any(orders_replace_each_other(o, e) for e in existing if e.order_type == OrderType.MEDICATION):
+            if any(can_replace_each_other(o, e) for e in existing if e.order_type == OrderType.MEDICATION):
                 continue
         elif _SUPPORTIVE_ID.search(o.order_id):
             kind = _supportive_type(o)

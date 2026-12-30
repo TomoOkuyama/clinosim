@@ -347,7 +347,7 @@ An entry that applies at discharge may carry `resume: {after_days, indication}` 
 #4288; validated with the entry by `MedicationHoldSpec` / `HoldResumeSpec`): a held home
 drug of that entry is restarted at the first outpatient visit at least `after_days` after
 the first day of the stay, for a patient with a chronic condition of the `indication`
-group (`resumption_due`). Only the hemorrhagic stroke anticoagulant entry has one (49
+group (`is_resumption_due`). Only the hemorrhagic stroke anticoagulant entry has one (49
 days, atrial fibrillation; 2022 AHA/ASA ICH guideline 9.1.3, recommendation 4).
 Issue #4350: a rule may instead be `resume: {when: renal_recovered}` (restart at a visit
 whose creatinine is below 1.5 times the patient's usual creatinine (Issue #4433; the

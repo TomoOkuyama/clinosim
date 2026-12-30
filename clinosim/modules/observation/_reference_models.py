@@ -57,7 +57,7 @@ class LabAliases(RootModel[dict[_Name, _Name]]):
 # ---------------------------------------------------------------------------
 
 
-def _ordered(lo: float | None, hi: float | None) -> bool:
+def _is_ordered(lo: float | None, hi: float | None) -> bool:
     return lo is None or hi is None or lo < hi
 
 
@@ -82,7 +82,7 @@ class LabConstants(BaseModel):
         bad_limits = sorted(lab for lab, (lo, hi) in self.physiologic_limits.items() if not lo < hi)
         if bad_limits:
             raise ValueError(f"physiologic_limits: low must be below high for {bad_limits}")
-        bad_panic = sorted(lab for lab, (lo, hi) in self.panic_thresholds.items() if not _ordered(lo, hi))
+        bad_panic = sorted(lab for lab, (lo, hi) in self.panic_thresholds.items() if not _is_ordered(lo, hi))
         if bad_panic:
             raise ValueError(f"panic_thresholds: low must be below high for {bad_panic}")
         empty_panic = sorted(lab for lab, (lo, hi) in self.panic_thresholds.items() if lo is None and hi is None)

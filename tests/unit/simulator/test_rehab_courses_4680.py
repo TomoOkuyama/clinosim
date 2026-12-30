@@ -191,7 +191,7 @@ def test_dispatch_holds_no_session_during_a_stay() -> None:
     class _Person:
         person_id = "P1"
 
-        def in_population_at(self, when) -> bool:
+        def is_in_population_at(self, when) -> bool:
             return True
 
     ctx = SimpleNamespace(
@@ -216,7 +216,7 @@ def test_dispatch_drops_a_session_dated_after_the_person_left_the_population() -
     class _Gone:
         person_id = "P1"
 
-        def in_population_at(self, when) -> bool:
+        def is_in_population_at(self, when) -> bool:
             return False
 
     ctx = SimpleNamespace(population=SimpleNamespace(get_person=lambda pid: _Gone()), patient_records=[])

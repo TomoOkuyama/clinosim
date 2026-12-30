@@ -50,7 +50,7 @@ from pathlib import Path
 from typing import Any
 
 from clinosim.codes.drugs import medication_matches
-from clinosim.determinism import sha_bernoulli
+from clinosim.determinism import select_sha_bernoulli
 
 _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
@@ -109,7 +109,7 @@ def monitoring_labs_for_patient(
         ):
             continue
         prob = float(entry["per_visit_probability"])
-        if not sha_bernoulli(f"monitoring:{visit_key}:{key}", prob):
+        if not select_sha_bernoulli(f"monitoring:{visit_key}:{key}", prob):
             continue
         for lab in entry["labs"]:
             if lab not in seen:

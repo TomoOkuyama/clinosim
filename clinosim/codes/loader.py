@@ -198,7 +198,7 @@ def _icd10_who_names(codes: list[str]) -> dict[str, dict[str, str]]:
     from clinosim.codes import icd10_text
 
     english = icd10_text.english_titles(codes)
-    japanese = icd10_text.japanese_names(codes) if icd10_text.mhlw_installed() else {}
+    japanese = icd10_text.japanese_names(codes) if icd10_text.is_mhlw_installed() else {}
     return {code: {**english.get(code, {}), **japanese.get(code, {})} for code in {*english, *japanese}}
 
 
@@ -210,7 +210,7 @@ def _icd10_mhlw_names(codes: list[str]) -> dict[str, dict[str, str]]:
     from clinosim.codes import icd10_text
 
     english = icd10_text.english_titles(codes)
-    japanese = icd10_text.japanese_names(codes) if icd10_text.mhlw_installed() else {}
+    japanese = icd10_text.japanese_names(codes) if icd10_text.is_mhlw_installed() else {}
     return {code: {**english.get(code, {}), **japanese.get(code, {})} for code in {*english, *japanese}}
 
 
@@ -221,7 +221,7 @@ def _k_codes_names(codes: list[str]) -> dict[str, dict[str, str]]:
     master that is installed but no longer holds a row clinosim reads raises."""
     from clinosim.codes import ssk
 
-    return ssk.japanese_names(codes) if ssk.installed() else {}
+    return ssk.japanese_names(codes) if ssk.is_installed() else {}
 
 
 def _yj_names(codes: list[str]) -> dict[str, dict[str, str]]:

@@ -42,8 +42,9 @@ BASELINE = Path(__file__).with_name("naming_baseline.json")
 REGENERATE = "python -m tests.unit.naming --write"
 
 RULES = {
-    "predicate_prefix": "A function annotated to return bool starts with is_, has_, can_, should_ "
-    "or a third-person verb (holds_, applies_, matches_, contains_, needs_, uses_)",
+    "predicate_prefix": "A function annotated to return bool reads as a statement: it starts with is_, has_, "
+    "can_ or should_, or it holds a third-person verb of PREDICATE_VERBS (first, or after its subject); "
+    "one that does work and reports whether it did starts with a verb of ACTION_VERBS",
     "loader_prefix": "A function that reads a YAML file is named load_<what>",
     "draw_verb": "sample_<what> draws with a generator (given, or built from a seed of its arguments), "
     "select_<what> chooses without one; "
@@ -69,8 +70,19 @@ RULES = {
 }
 KINDS = tuple(RULES)
 
-PREDICATE_PREFIXES = frozenset(
-    {"is", "has", "can", "should", "holds", "applies", "matches", "contains", "needs", "uses"}
+PREDICATE_PREFIXES = frozenset({"is", "has", "can", "should"})
+# The third-person verbs a statement name may be built on (ventilation_blocks_release). A new statement
+# takes a verb of this list; a verb is added here, and to the naming specification, in the same change.
+PREDICATE_VERBS = frozenset(
+    "addresses agrees allows applies blocks carries changes contains contradicts covers declares detects dies "
+    "drops exists fires fits follows generalises gives holds keeps leaves limits looks matches meets merges "
+    "names needs overlaps persists prefers qualifies reaches records refines repeats replaces satisfies says "
+    "starts states stays supersedes supports takes treats uses waits withholds writes".split()
+)
+# The verbs of a function that does work and returns whether it did (or what it decided).
+ACTION_VERBS = frozenset(
+    "add apply assign check claim clip compare defer evaluate extend load log mark place read register "
+    "resolve rewrite run sample select".split()
 )
 YAML_READERS = frozenset({"load_data_yaml", "load_validated_yaml", "safe_load"})
 DRAW_VERBS_UNUSED = frozenset({"pick", "draw", "choose", "roll"})
@@ -116,6 +128,11 @@ def _time_field_ok(name: str, is_date: bool) -> bool:
     return name == "datetime" or name.endswith("_datetime")
 
 
+def _reads_as_statement(name: str) -> bool:
+    words = name.split("_")
+    return words[0] in ACTION_VERBS or any(word in PREDICATE_PREFIXES or word in PREDICATE_VERBS for word in words)
+
+
 def _function_findings(node: ast.FunctionDef | ast.AsyncFunctionDef, qual: str) -> Iterator[Finding]:
     name = _bare(node.name)
     if not name or (node.name.startswith("__") and node.name.endswith("__")):
@@ -123,7 +140,7 @@ def _function_findings(node: ast.FunctionDef | ast.AsyncFunctionDef, qual: str) 
     verb = name.split("_", 1)[0]
     params = [a.arg for a in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs)]
     plain = [p for p in params if p not in ("self", "cls")]
-    if isinstance(node.returns, ast.Name) and node.returns.id == "bool" and verb not in PREDICATE_PREFIXES:
+    if isinstance(node.returns, ast.Name) and node.returns.id == "bool" and not _reads_as_statement(name):
         yield "predicate_prefix", qual, node.name
     own_calls = {_callee(c) for c in ast.walk(node) if isinstance(c, ast.Call)}
     if own_calls & YAML_READERS and not name.startswith("load_"):

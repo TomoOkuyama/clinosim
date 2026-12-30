@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse
-from clinosim.modules.observation.nursing import compute_news2, news2_inputs_complete
+from clinosim.modules.observation.nursing import compute_news2, has_complete_news2_inputs
 from clinosim.modules.observation.nursing_enricher import enrich_nursing
 from clinosim.simulator.vitals_pipeline import _generate_vitals
 from clinosim.types.clinical import PhysiologicalState
@@ -30,19 +30,19 @@ FULL = {
 
 
 def test_complete_set_is_scored_as_before() -> None:
-    assert news2_inputs_complete(FULL)
+    assert has_complete_news2_inputs(FULL)
     assert compute_news2(FULL) == 0
 
 
 @pytest.mark.parametrize("missing", list(FULL))
 def test_a_set_missing_any_parameter_is_incomplete(missing: str) -> None:
     vs = {k: v for k, v in FULL.items() if k != missing}
-    assert not news2_inputs_complete(vs)
-    assert not news2_inputs_complete({**FULL, missing: None})
+    assert not has_complete_news2_inputs(vs)
+    assert not has_complete_news2_inputs({**FULL, missing: None})
 
 
 def test_blank_consciousness_level_is_incomplete() -> None:
-    assert not news2_inputs_complete({**FULL, "consciousness_level": ""})
+    assert not has_complete_news2_inputs({**FULL, "consciousness_level": ""})
 
 
 def _enrich(vitals: list[VitalSignRecord]) -> list[VitalSignRecord]:

@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr
 
 from clinosim.codes import display as registry_display
 from clinosim.codes import system_key_for
-from clinosim.codes.drugs import drug_classes, drug_ref, protocol_drug_name, same_drug
+from clinosim.codes.drugs import drug_classes, drug_ref, is_same_drug, protocol_drug_name
 from clinosim.countries import country_slot, lang_for
 from clinosim.country_profile import implementation, register_implementation
 from clinosim.datafiles import load_validated_yaml
@@ -428,7 +428,7 @@ def repeats_order(candidate: Order, order: Order) -> bool:
     changed. A writer checks a new order against the running order of its drug
     with it: an order that repeats it changes nothing and is not placed."""
     a, b = enrich_medication_order(replace(candidate)), enrich_medication_order(replace(order))
-    return same_drug(a.drug_id or a.display_name, b.drug_id or b.display_name) and (
+    return is_same_drug(a.drug_id or a.display_name, b.drug_id or b.display_name) and (
         a.dose_quantity,
         (a.dose_unit or "").lower(),
         (a.route or "").upper(),
@@ -486,7 +486,7 @@ def _apply_range_cadence(s_lower: str, result: dict[str, Any]) -> None:
         result["single_dose"] = True
 
 
-def _cadence_recognized(phrase: str) -> bool:
+def _is_cadence_recognized(phrase: str) -> bool:
     key = " ".join(phrase.lower().replace("_", " ").split())
     known = {t.replace("_", " ") for t in (*_freq_per_day(), *_interval_days_by_token())}
     compact = key.replace(" ", "")
@@ -505,7 +505,7 @@ def unrecognized_cadence(text: str) -> str | None:
     An unresolved cadence used to fall through to the daily default, so a
     "60mg SC q6months" injection was given every day."""
     for m in _CADENCE_PHRASE.finditer((text or "").lower()):
-        if not _cadence_recognized(m.group(0)):
+        if not _is_cadence_recognized(m.group(0)):
             return m.group(0)
     return None
 
@@ -1002,7 +1002,7 @@ def phased_orders(order: Order, phases: list[Phase], drug_name: str, states_regi
 _SHARED_DOSE_TAIL = re.compile(r"^[A-Za-z][\w'-]*\s+(\d.*)$", re.DOTALL)
 
 
-def _ingredient_already_ordered(order: Order, placed: list[Order]) -> bool:
+def _is_ingredient_already_ordered(order: Order, placed: list[Order]) -> bool:
     """Whether a medication order of the same ingredient as ``order`` (by drug
     catalogue identity; an unidentified drug is never a duplicate) is already
     among ``placed`` (Issue #3915)."""
@@ -1406,7 +1406,7 @@ def place_admission_orders(
         # ingredient is already ordered (the first-line drug, or an earlier
         # supportive line); the first order stays. Kept after the order build
         # so the RNG cursor above stays unchanged.
-        if order_type == OrderType.MEDICATION and _ingredient_already_ordered(order, orders):
+        if order_type == OrderType.MEDICATION and _is_ingredient_already_ordered(order, orders):
             continue
         orders.append(order)
 

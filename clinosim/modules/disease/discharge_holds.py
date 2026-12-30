@@ -123,7 +123,9 @@ def resume_rule(hold: Any) -> HoldResumeSpec | None:
     return hold_resume_rule(load_disease_protocol(reason), drug)
 
 
-def resumption_due(hold: Any, visit_day: date, chronic_conditions: Iterable[Any], *, creatinine: float | None) -> bool:
+def is_resumption_due(
+    hold: Any, visit_day: date, chronic_conditions: Iterable[Any], *, creatinine: float | None
+) -> bool:
     """Whether an outpatient visit on ``visit_day`` restarts the held home
     medication ``hold`` (``HeldMedication`` or dict, Issue #4288): the hold is
     open and its restart rule (:func:`resume_rule`) is met.
@@ -149,9 +151,9 @@ def resumption_due(hold: Any, visit_day: date, chronic_conditions: Iterable[Any]
         baseline = _o(hold, "baseline_creatinine", None)
         if rule.when != RESUME_WHEN_RENAL_RECOVERED or creatinine is None or baseline is None:
             return False
-        from clinosim.modules.renal.aki_response import renal_recovered
+        from clinosim.modules.renal.aki_response import is_renal_recovered
 
-        return renal_recovered(float(creatinine), float(baseline))
+        return is_renal_recovered(float(creatinine), float(baseline))
     start = _o(hold, "admitted_on", None) or _o(hold, "held_on", None)
     if start is None or rule.indication is None or rule.after_days is None:
         return False

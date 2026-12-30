@@ -21,8 +21,8 @@ from clinosim.modules.observation.nursing import (
     compute_gcs,
     compute_morse_fall_risk,
     compute_news2,
+    has_complete_news2_inputs,
     morse_forgets_limitations_from,
-    news2_inputs_complete,
     news2_min_age_years,
 )
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
@@ -70,7 +70,7 @@ def enrich_nursing(ctx) -> None:
         # scale is not authored for the other to contradict.
         for vs in _get(rec, "vital_signs", []) or []:
             vsd = vs if isinstance(vs, dict) else vs.__dict__
-            news2 = compute_news2(vsd) if news2_applies and news2_inputs_complete(vsd) else None
+            news2 = compute_news2(vsd) if news2_applies and has_complete_news2_inputs(vsd) else None
             loc_val = vsd.get("consciousness_level", "") or ""
             # Issue #3243: a set whose GCS its writer already recorded (the ED
             # arrival set of the triage enricher) keeps it and draws nothing
@@ -118,12 +118,12 @@ def enrich_nursing(ctx) -> None:
         # the reason for this stay (any chronic condition on the problem list).
         has_secondary = bool(_get(patient, "chronic_conditions", None))
         # Morse "history of falling": once per stay, from a hash (no RNG).
-        from clinosim.modules.observation.nursing import morse_fall_history
+        from clinosim.modules.observation.nursing import has_morse_fall_history
         from clinosim.seeding import morse_fall_history_unit
 
         _encs = _get(rec, "encounters", []) or []
         _enc_id = str(_get(_encs[0], "encounter_id", "") or "") if _encs else ""
-        fell_recently = morse_fall_history(age, morse_fall_history_unit(pid or "x", _enc_id))
+        fell_recently = has_morse_fall_history(age, morse_fall_history_unit(pid or "x", _enc_id))
         # Issue #3307: staged dementia / delirium score the mental-status item.
         forgets_from = morse_forgets_limitations_from(
             _get(patient, "chronic_conditions", None) or [] if patient else [],

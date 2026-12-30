@@ -313,7 +313,7 @@ def refresh_stages_from_labs(ctx: Any) -> None:
                     course = _aki_course(record, rules.ckd.creatinine_lab)
                 # Issue #4549: a result drawn while the record's AKI course
                 # is active is not a chronic kidney function.
-                target.append((at, egfr, course.active_at(at)))
+                target.append((at, egfr, course.is_active_at(at)))
         # A creatinine-derived eGFR joins the eGFR series; a measured eGFR at
         # the same time wins (Issue #3466).
         measured_at = {r[0] for r in measured}

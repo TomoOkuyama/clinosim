@@ -30,9 +30,9 @@ from clinosim.codes.drugs import drug_key
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.drug_safety.admission_holds import (
     RenalMedicationRules,
+    has_renal_list_hold,
     load_renal_medication_rules,
     renal_hold_limit,
-    renal_list_hold,
 )
 from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
@@ -249,12 +249,12 @@ def test_the_rule_reads_the_label_table() -> None:
     assert renal_hold_limit("alendronate", "US") == ("crcl", 34)
     assert renal_hold_limit("alendronate", "JP") is None
     assert renal_hold_limit("candesartan", "US") is None
-    assert renal_list_hold("naproxen", "US", {"crcl": 29.4, "egfr": 80.0}.__getitem__)
-    assert not renal_list_hold("naproxen", "US", {"crcl": 29.5, "egfr": 5.0}.__getitem__)
-    assert not renal_list_hold("naproxen", "US", {"crcl": None, "egfr": 5.0}.__getitem__)
-    assert not renal_list_hold("loxoprofen", "JP", {"crcl": 80.0, "egfr": 5.0}.__getitem__)
-    assert renal_list_hold("loxoprofen", "JP", {"crcl": 5.0, "egfr": 80.0}.__getitem__)
-    assert not renal_list_hold("candesartan", "JP", {"crcl": 5.0, "egfr": 5.0}.__getitem__)
+    assert has_renal_list_hold("naproxen", "US", {"crcl": 29.4, "egfr": 80.0}.__getitem__)
+    assert not has_renal_list_hold("naproxen", "US", {"crcl": 29.5, "egfr": 5.0}.__getitem__)
+    assert not has_renal_list_hold("naproxen", "US", {"crcl": None, "egfr": 5.0}.__getitem__)
+    assert not has_renal_list_hold("loxoprofen", "JP", {"crcl": 80.0, "egfr": 5.0}.__getitem__)
+    assert has_renal_list_hold("loxoprofen", "JP", {"crcl": 5.0, "egfr": 80.0}.__getitem__)
+    assert not has_renal_list_hold("candesartan", "JP", {"crcl": 5.0, "egfr": 5.0}.__getitem__)
 
 
 def test_every_rule_names_a_listed_drug() -> None:

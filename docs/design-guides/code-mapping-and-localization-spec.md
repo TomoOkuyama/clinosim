@@ -285,7 +285,7 @@ Consumers resolve names only through these functions.
 | `codes.loinc`: `loinc_for(kind, key)`, `loinc_map(kind)` | LOINC code of an internal key (`codes/data/loinc-maps.yaml`: anthropometric, vital_sign, blood_group, care_level, report, section, apgar, newborn_screen) | `KeyError` on an unknown kind or key |
 | `modules.document.narrative.registry.document_loinc(doc_type)` | a document type's LOINC code, defined once in `document_type_specs.yaml` | raises on an unknown type |
 | `codes.valuesets`: `concept_group`, `has_condition`, `patient_condition_names`, `code_by_chronic_prefix` | value-set membership | `KeyError` on an unknown group |
-| `codes.drugs`: `resolve_drug`, `get_drug`, `find_drug`, `drug_key(ref)`, `same_drug(a, b)` | drug identity; identity key (catalog id, else the normalised name) and whether two references name the same drug — no substring matching | raises / `None` / `""` / `False` |
+| `codes.drugs`: `resolve_drug`, `get_drug`, `find_drug`, `drug_key(ref)`, `is_same_drug(a, b)` | drug identity; identity key (catalog id, else the normalised name) and whether two references name the same drug — no substring matching | raises / `None` / `""` / `False` |
 | `codes.yj`: `jp_drug_system_key(code)`, `is_verified_yj(code)` | registry key of a JP drug code by its format (YJ, HOT7 / HOT9 / HOT13); whether a YJ code is a row of the bundled 薬価基準収載品目リスト | `hot9` / `False` |
 | `codes.drugs`: `route_class(route)`, `jp_drug_code(drug, route)`, `jp_drug_code_table(route)` | route class of an order route; the JP YJ product for a drug and route | `""` / `None` / no entry |
 | `codes.drugs`: `drug_display(ref, lang)` | catalog name of a drug id, name or alias (then its longest leading-word prefix) in `lang`, then English | `None` |

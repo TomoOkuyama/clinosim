@@ -26,7 +26,7 @@
 | 重症度の修飾因子 | 疾患 YAML: `severity.modifiers[i].condition` | `clinosim/modules/clinical_course/modifier_conditions.py::SEVERITY_MODIFIER_PREDICATES` | `clinosim/modules/disease/severity.py::evaluate_condition` (読む事実: 人の記録一つ) | 完全一致の名前、履歴の名前と過去の入院数の比較式 (Issue #4676)、`planned` の名前 |
 | アーキタイプの修飾因子 | 疾患 YAML: `archetype_modifiers[i].condition` | `clinosim/modules/clinical_course/modifier_conditions.py::ARCHETYPE_MODIFIER_PREDICATES` | `clinosim/modules/clinical_course/engine.py::_apply_archetype_modifiers` (読む事実: 生理プロファイル、患者、入院日) | 完全一致の名前、比較式 (年齢、プロファイル、過去の入院の回数)、`planned` の名前は無い |
 | デバイスの留置条件 | `clinosim/modules/device/reference_data/devices.yaml`: `devices.<device>.placement_criteria[i].any[j]` | `clinosim/modules/clinical_course/predicates.py::NAMED_CONDITIONS` (`used_in` = `DEVICE_PLACEMENT`) | `clinosim/modules/device/engine.py::_evaluate_indications` (入院中の最悪の状態、GCS、挿管) | 完全一致の名前。`any` の名前のどれか一つが成り立てばデバイスを留置する |
-| ROS の矛盾規則 | `clinosim/modules/document/reference_data/hpi_pertinent_negatives.yaml`: `<disease>[i].contradicted_by[j]` | `clinosim/modules/clinical_course/predicates.py::NAMED_CONDITIONS` (`used_in` = `ROS_CONTRADICTION`) | `clinosim/modules/document/narrative/_ros_contradictions.py::contradicted` (受診の画像検査、来院時のバイタル) | 完全一致の名前。規則のどれか一つが成り立てば陰性所見を除く |
+| ROS の矛盾規則 | `clinosim/modules/document/reference_data/hpi_pertinent_negatives.yaml`: `<disease>[i].contradicted_by[j]` | `clinosim/modules/clinical_course/predicates.py::NAMED_CONDITIONS` (`used_in` = `ROS_CONTRADICTION`) | `clinosim/modules/document/narrative/_ros_contradictions.py::is_contradicted` (受診の画像検査、来院時のバイタル) | 完全一致の名前。規則のどれか一つが成り立てば陰性所見を除く |
 
 名前を組み合わせる方法は、デバイスの条件の (`any`) と `contradicted_by` のリストだけで、どちらも常に「どれか一つが成り立つ」を意味する。式ではなく、名前の YAML リストである。
 

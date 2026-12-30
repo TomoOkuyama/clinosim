@@ -302,7 +302,7 @@ def sha_index(salt: str, n: int, byte_count: int = 8) -> int:
     return int.from_bytes(digest[:byte_count], "big") % n
 
 
-def sha_bernoulli(salt: str, probability: float) -> bool:
+def select_sha_bernoulli(salt: str, probability: float) -> bool:
     """Return ``True`` iff :func:`sha_quantile` of ``salt`` falls
     below ``probability``.
 

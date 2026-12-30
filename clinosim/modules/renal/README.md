@@ -35,12 +35,12 @@ section 3.2). Everything here is RNG-free.
     (`date_aki_complications`), the drugs held while AKI is active
     (`holds_for_aki`) and while lactate is high (`holds_for_lactate`,
     `lactate_course`), the discharge gate and its extension
-    (`discharge_findings_unresolved`, `discharge_extension_days`) and the
+    (`has_unresolved_discharge_findings`, `discharge_extension_days`) and the
     same checks over recorded CIF records for the narrative
     (`*_from_records`); rules in `reference_data/aki_response.yaml`.
   - `renal_replacement.py` — intermittent hemodialysis for AKI whose
     potassium or total CO2 persists after the medical response
-    (`renal_replacement_due`, `start_session`, `decay_dialysis_clearance`);
+    (`is_renal_replacement_due`, `start_session`, `decay_dialysis_clearance`);
     rules in `reference_data/renal_replacement.yaml`.
 - **Out of scope**: the renal state and its coupling
   ([`physiology`](../physiology/README.md)); dose arithmetic of orders
@@ -91,30 +91,30 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
 from clinosim.modules.renal.aki_response import (
     AkiResponseRules, LactateHoldRules,   # models of reference_data/aki_response.yaml
     load_aki_response_rules,            # () -> AkiResponseRules (cached)
-    AkiCourse,                     # per-result AKI course: .active, .active_at(at), .worsening
+    AkiCourse,                     # per-result AKI course: .is_active, .is_active_at(at), .is_worsening
     aki_course,                    # (results) -> AkiCourse — KDIGO 2012 over the creatinine results
     date_aki_complications,        # (complications, results, admission_time) -> complications with AKI dated by the lab
     holds_for_aki,                 # (drug) -> bool
     AkiHoldResume, aki_hold_resume_when,  # the restart rule of a drug the AKI course held at discharge (Issue #4350)
     stay_baseline_creatinine,      # (results) -> float | None — the stay's lowest creatinine
-    renal_recovered,               # (creatinine, baseline) -> bool — below ratio x baseline: the AKI definition no longer met
+    is_renal_recovered,               # (creatinine, baseline) -> bool — below ratio x baseline: the AKI definition no longer met
     LactateCourse, lactate_course, holds_for_lactate,
     fever_persists,                # (vitals) -> bool
-    metabolic_findings_unresolved, # (results) -> bool — potassium / total CO2 of kidney failure
-    discharge_findings_unresolved, # (course, vitals, results=(), dialysis_recent=False) -> bool
+    has_unresolved_metabolic_findings, # (results) -> bool — potassium / total CO2 of kidney failure
+    has_unresolved_discharge_findings, # (course, vitals, results=(), dialysis_recent=False) -> bool
     discharge_extension_days,      # (course, vitals, results=(), dialysis_recent=False) -> int
     findings_unresolved_blocks_release,   # (unresolved) -> bool — discharge criterion (Issue #4142)
     findings_unresolved_keeps_at_ceiling, # (unresolved, los_ceiling, target_los, course, vitals, results=(), dialysis_recent=False) -> bool — kept up to target_los + discharge_extension_days
-    aki_active_from_records,       # (records) -> bool — over OrderResult objects or their JSON dicts
+    is_aki_active_from_records,       # (records) -> bool — over OrderResult objects or their JSON dicts
     fever_persists_from_records,
-    discharge_findings_unresolved_from_records,
-    metabolic_findings_unresolved_from_records,
+    has_unresolved_discharge_findings_from_records,
+    has_unresolved_metabolic_findings_from_records,
 )
 from clinosim.modules.renal.renal_replacement import (
     RenalReplacementRules,         # model of reference_data/renal_replacement.yaml
     load_renal_replacement_rules,       # () -> RenalReplacementRules (cached)
-    indication_present,            # (results) -> bool
-    renal_replacement_due,         # (day_results, state, *, day, first_indication_day) -> bool
+    is_indication_present,            # (results) -> bool
+    is_renal_replacement_due,         # (day_results, state, *, day, first_indication_day) -> bool
     start_session,                 # (state) -> None — sets state.dialysis_clearance
     decay_dialysis_clearance,      # (state) -> None — the effect of the last session wears off
     RenalReplacementStep,          # (first_indication_day, last_session_day, procedure) — what the day's response changed

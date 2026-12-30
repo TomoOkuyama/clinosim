@@ -58,13 +58,15 @@ def _entries(protocol: DiseaseProtocol, block: str, country_key: str) -> list[di
     return [entries] if isinstance(entries, dict) else [e for e in entries if isinstance(e, dict)]
 
 
-def home_anticoagulant(patient: PatientProfile) -> bool:
+def has_home_anticoagulant(patient: PatientProfile) -> bool:
     """True when the patient takes an oral anticoagulant at home."""
     meds = [*(patient.baseline_chronic_medications or []), *(patient.current_medications or [])]
     return any(_ANTICOAGULANT_CLASSES & _classes(m.drug_name) for m in meds if m.drug_name)
 
 
-def anticoagulant_indicated(patient: PatientProfile, protocol: DiseaseProtocol, plan: AntithromboticPlanSpec) -> bool:
+def is_anticoagulant_indicated(
+    patient: PatientProfile, protocol: DiseaseProtocol, plan: AntithromboticPlanSpec
+) -> bool:
     """True when the patient has a chronic condition of the plan's
     ``oac_indication_codes`` (atrial fibrillation), or takes an oral
     anticoagulant at home.
@@ -78,7 +80,7 @@ def anticoagulant_indicated(patient: PatientProfile, protocol: DiseaseProtocol, 
         code = str(getattr(c, "code", c) or "")
         if code and any(code.startswith(prefix) for prefix in plan.oac_indication_codes):
             return True
-    return home_anticoagulant(patient)
+    return has_home_anticoagulant(patient)
 
 
 def is_dapt(plan: AntithromboticPlanSpec, severity: str) -> bool:
@@ -182,10 +184,10 @@ def steps_for_day(
     anticoagulant = chosen_anticoagulant(
         protocol, plan, country_key, patient.patient_id, encounter_id, patient.anticoagulant_choice
     )
-    if home_anticoagulant(patient):
+    if has_home_anticoagulant(patient):
         return []
     steps: list[PlanStep] = []
-    if anticoagulant_indicated(patient, protocol, plan) and anticoagulant is not None:
+    if is_anticoagulant_indicated(patient, protocol, plan) and anticoagulant is not None:
         start_day = country_plan.anticoagulant_start_day[severity]
         aspirin = [e for e in single if not e.get("dapt_addon")]
         if day == country_plan.antiplatelet_start_day and day < start_day:
@@ -245,7 +247,7 @@ def discharge_specs(
         return None
     if hemorrhage:
         return []
-    indicated = anticoagulant_indicated(patient, protocol, plan)
+    indicated = is_anticoagulant_indicated(patient, protocol, plan)
     if block_name == plan.antiplatelet_block:
         if indicated:
             return []

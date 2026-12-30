@@ -39,6 +39,6 @@ class LLMProvider(Protocol):
         """Synchronous text completion. Raises on error; LLMService handles retry/fallback."""
         ...
 
-    def health_check(self) -> bool:
+    def check_health(self) -> bool:
         """Quick reachability check. Must not raise."""
         ...

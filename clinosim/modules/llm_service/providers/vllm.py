@@ -116,7 +116,7 @@ class VLLMProvider:
             metadata={"finish_reason": finish_reason},
         )
 
-    def health_check(self) -> bool:
+    def check_health(self) -> bool:
         import httpx
 
         try:

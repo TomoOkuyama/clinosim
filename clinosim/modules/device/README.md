@@ -51,7 +51,7 @@ from clinosim.modules.device.device_removal import (
 ```
 
 Internal helpers (in `engine.py`): `_evaluate_indications`,
-`_indications_met`, `_altered_consciousness_for_encounter`,
+`_meets_indications`, `_has_altered_consciousness`,
 `_peak_state_for_encounter`.
 
 ## Determinism
@@ -71,7 +71,7 @@ Internal helpers (in `engine.py`): `_evaluate_indications`,
   must be registered).
 - `clinosim.datafiles` — `load_data_yaml`.
 - `clinosim.fired_counters` — `count` (the refactoring-proof counters).
-- `clinosim.modules.critical_care` — `escalation.icu_escalation_needed` (the removal rule waits for a stay without ICU-level care) and `oxygen_course.load_oxygen_course_rules` (the ventilator and NIV devices), both lazy imports in `device_removal.py`.
+- `clinosim.modules.critical_care` — `escalation.is_icu_escalation_needed` (the removal rule waits for a stay without ICU-level care) and `oxygen_course.load_oxygen_course_rules` (the ventilator and NIV devices), both lazy imports in `device_removal.py`.
 - `clinosim.codes.snomed_concepts` — `SURGICAL_PROCEDURE`; `clinosim.timeutil` — `parse_iso_datetime`.
 - `clinosim.types.device` — `DeviceRecord`.
 - `clinosim.types.encounter` — `Encounter`, `EncounterType`.

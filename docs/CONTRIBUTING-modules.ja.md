@@ -33,7 +33,7 @@ ADR (AD-1 〜 AD-74) は [`docs/architecture/`](architecture/README.ja.md) 配�
 
 ## 判断: Base か Module か
 
-新しいデータ/機能を追加するとき、最初に **Base (always-on, core を拡張)** か **opt-in Module (`SimulatorConfig.modules` + `config.module_enabled()` でゲート)** か **always-on Module = near-essential clinical cascade**(上流 `extensions[X]` の存在を前提に clinically coherent な拡張を不可避的に出すモジュール。例 `device`/`hai`/`antibiotic`/`imaging`)を決めます (AD-55)。
+新しいデータ/機能を追加するとき、最初に **Base (always-on, core を拡張)** か **opt-in Module (`SimulatorConfig.modules` + `config.is_module_enabled()` でゲート)** か **always-on Module = near-essential clinical cascade**(上流 `extensions[X]` の存在を前提に clinically coherent な拡張を不可避的に出すモジュール。例 `device`/`hai`/`antibiotic`/`imaging`)を決めます (AD-55)。
 
 **always-on Module 先例:**
 - `device`: ICU デバイス配置 (POST_ENCOUNTER order=70)
@@ -61,7 +61,7 @@ ADR (AD-1 〜 AD-74) は [`docs/architecture/`](architecture/README.ja.md) 配�
 
 ### ゲートの実装 (opt-in の場合)
 
-opt-in module は `Enricher.enabled` で gate します。`config.module_enabled(name, default=...)` を使うのが正しい作法です (AD-56)。
+opt-in module は `Enricher.enabled` で gate します。`config.is_module_enabled(name, default=...)` を使うのが正しい作法です (AD-56)。
 
 ```python
 # clinosim/simulator/enrichers.py の register_builtin_enrichers() 内
@@ -70,11 +70,11 @@ register_enricher(Enricher(
     stage=POST_RECORDS,
     run=run_my_module_enricher,
     order=200,
-    enabled=lambda c: c.module_enabled("my_module", default=True),
+    enabled=lambda c: c.is_module_enabled("my_module", default=True),
 ))
 ```
 
-> **注意:** `SimulatorConfig.modules` はプログラムからのみ設定 (CLI フラグなし) され、現在 `module_enabled()` で gate する built-in enricher は `health_checkup` (JP、既定 off) のみです。他の built-in enricher は `enabled=lambda c: True` か国判定です。新規 opt-in module は上記のように `module_enabled` 経由で gate してください。`default=True` を保てば既存 golden は不変です。
+> **注意:** `SimulatorConfig.modules` はプログラムからのみ設定 (CLI フラグなし) され、現在 `is_module_enabled()` で gate する built-in enricher は `health_checkup` (JP、既定 off) のみです。他の built-in enricher は `enabled=lambda c: True` か国判定です。新規 opt-in module は上記のように `is_module_enabled` 経由で gate してください。`default=True` を保てば既存 golden は不変です。
 
 ### locale 依存の signature 規約
 
@@ -550,7 +550,7 @@ register_enricher(Enricher(
     stage=POST_RECORDS,                 # or POST_POPULATION / POST_ENCOUNTER
     run=run_my_pass,
     order=300,                          # 昇順実行。order は固定 = 決定論
-    enabled=lambda c: c.module_enabled("my_module", default=True),   # c は SimulatorConfig
+    enabled=lambda c: c.is_module_enabled("my_module", default=True),   # c は SimulatorConfig
 ))
 ```
 
@@ -558,7 +558,7 @@ enricher が従う契約:
 
 - `EnricherContext` の field: `config` (`SimulatorConfig`)、`master_seed`、`records` (`CIFPatientRecord` のリスト) は MINOR リリース間で保証される。`population` (`POST_POPULATION` のみ。使ってよいのは `persons` と `get_person` だけ) と `roster` は内部詳細で保証されない。
 - RNG (AD-16): enricher は `ctx.master_seed` から自前の sub-stream を導出し、メイン simulation stream には触れない。in-tree の enricher は `ENRICHER_SEED_OFFSETS` (`clinosim/seeding.py`) の offset を使うが、この表はリポジトリ外の plug-in からは拡張できない。plug-in は `derive_sub_seed(ctx.master_seed, 0, f"<enricher 名>:<安定した id>")` を呼ぶ。in-tree の stream と衝突するのは SHA-256 が偶然一致する場合のみ。式は固定なので plug-in の stream はリリースをまたいで再現できる。
-- `enabled` は `SimulatorConfig` を受け取り bool を返す callable。built-in は `c.module_enabled("name", default=...)` を使う。
+- `enabled` は `SimulatorConfig` を受け取り bool を返す callable。built-in は `c.is_module_enabled("name", default=...)` を使う。
 
 - stage は `POST_POPULATION` (population 生成後/simulation 前、`ctx.population` を mutate)、`POST_ENCOUNTER` (encounter simulator 内で各 encounter の daily loop 直後、`ctx.records` はその 1 件の partial record のみ)、または `POST_RECORDS` (全 record 生成後、`ctx.records` を読み/extend)。
 - registry は name をキーとする (後勝ち、警告あり)。stage 内は `(order, name)` 順で実行 = 決定論を支配します。

@@ -200,7 +200,7 @@ def _derive_checkup_values(
     return {"BMI": bmi, "SBP": sbp, "DBP": dbp, "HbA1c": hba1c, "LDL": ldl}
 
 
-def _patient_selected(rng: np.random.Generator) -> bool:
+def _sample_checkup_attendance(rng: np.random.Generator) -> bool:
     """(患者, 年度) の生成器 ``rng`` から、その年度に受診するか (30%) を判定。"""
     return float(rng.random()) < HEALTH_CHECKUP_SUBSET_RATE
 
@@ -319,18 +319,18 @@ def _run_window(config: Any) -> tuple[date, date]:
     return date.fromisoformat(str(start)[:10]), date.fromisoformat(str(snapshot or end)[:10])
 
 
-def _alive_on_checkup_date(ctx: Any, patient_id: str, patient: Any, checkup_date: date) -> bool:
+def _is_alive_on_checkup_date(ctx: Any, patient_id: str, patient: Any, checkup_date: date) -> bool:
     """健診日に本人が在籍・生存しているか (Issue #2940)。
 
     死亡の正本は ``PersonRecord`` (``record_death``) なので、population
-    registry があれば ``PersonRecord.in_population_at`` をそのまま使う
+    registry があれば ``PersonRecord.is_in_population_at`` をそのまま使う
     (死亡日当日以降は不在扱い)。registry の無い呼び出し (unit test 等)
     では ``sync_profile_death_dates`` が profile に写した死亡日で判定する。
     """
     persons = _o(_o(ctx, "population", None), "persons", None) or {}
     person = persons.get(patient_id)
     if person is not None:
-        return bool(person.in_population_at(checkup_date))
+        return bool(person.is_in_population_at(checkup_date))
     dod = _o(patient, "date_of_death", None)
     if isinstance(dod, datetime):
         dod = dod.date()
@@ -545,7 +545,7 @@ def enrich_health_checkup(ctx: Any) -> None:
          CIFPatientRecord を append
 
     enabled gate は register_builtin_enrichers 側で country=JP かつ
-    config.module_enabled("health_checkup") == True を確認する。
+    config.is_module_enabled("health_checkup") == True を確認する。
     ここでは gate 突破後の処理のみ。
 
     RNG: (患者, 年度) ごとの sub-seed を
@@ -589,7 +589,7 @@ def enrich_health_checkup(ctx: Any) -> None:
     for patient_id, fiscal_year in due:
         # (患者, 年度) の sub-rng(AD-16):同 seed なら同じ受診判定・日付・検査値。
         patient_rng = determinism.default_rng(derive_sub_seed(master_seed, hc_offset, f"{patient_id}|{fiscal_year}"))
-        if not _patient_selected(patient_rng):
+        if not _sample_checkup_attendance(patient_rng):
             continue
         records = records_of[patient_id]
         visits = [day for r in records if (day := _admitted_on(r)) is not None]
@@ -611,7 +611,7 @@ def enrich_health_checkup(ctx: Any) -> None:
         if age < HEALTH_CHECKUP_MIN_AGE:
             continue
         # Issue #2940: 死亡日当日以降の健診は作らない。
-        if not _alive_on_checkup_date(ctx, patient_id, patient, checkup_date):
+        if not _is_alive_on_checkup_date(ctx, patient_id, patient, checkup_date):
             continue
         checkup_type = _select_checkup_type(age)
         encounter = _build_checkup_encounter(

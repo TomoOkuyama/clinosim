@@ -35,7 +35,7 @@ from clinosim.modules.output.fhir_r4.conditions.care_goals import (
     GoalTarget,
     established_at,
     goals_for,
-    same_instant,
+    is_same_instant,
 )
 from clinosim.modules.output.fhir_r4.conditions.conditions import (
     _build_conditions,
@@ -132,7 +132,7 @@ def goal_rules_of(ctx: BundleContext) -> list[GoalRule]:
     return goals_for([_chronic_fields(c)[0] for c in chronic_list], age if isinstance(age, (int, float)) else None)
 
 
-def _established_here(rule: GoalRule, ctx: BundleContext, record_start: str) -> bool:
+def _is_established_here(rule: GoalRule, ctx: BundleContext, record_start: str) -> bool:
     """True when this record is the one that establishes the goal: its first
     start is the moment the patient first had the goal. A record built without
     the export's first-seen table (a single-record caller) establishes it."""
@@ -140,7 +140,7 @@ def _established_here(rule: GoalRule, ctx: BundleContext, record_start: str) -> 
     established = established_at(rule, first_seen) if first_seen else ""
     if not established:
         return True
-    return same_instant(established, record_start)
+    return is_same_instant(established, record_start)
 
 
 def _target(target: GoalTarget, lang: str) -> dict[str, Any]:
@@ -215,7 +215,7 @@ def _bb_goals(ctx: BundleContext) -> list[dict[str, Any]]:
     death_date = patient_death_date(ctx)
     goals: list[dict[str, Any]] = []
     for rule in goal_rules_of(ctx):
-        if not _established_here(rule, ctx, record_start):
+        if not _is_established_here(rule, ctx, record_start):
             continue
         addressed = [p.condition["id"] for p in problems if goal_addresses(rule, p.code)]
         goals.append(_build_goal(rule, patient_id, lang, record_start, attending, addressed, death_date))

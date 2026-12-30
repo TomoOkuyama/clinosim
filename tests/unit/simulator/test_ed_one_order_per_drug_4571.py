@@ -19,7 +19,7 @@ from datetime import datetime
 import pytest
 
 from clinosim import determinism, fired_counters
-from clinosim.codes.drugs import same_drug
+from clinosim.codes.drugs import is_same_drug
 from clinosim.modules.encounter import protocol as encounter_protocol
 from clinosim.modules.encounter.protocol import load_encounter_condition
 from clinosim.modules.staff.engine import generate_roster
@@ -56,7 +56,7 @@ def _medications(orders: list) -> list:
 def test_jp_low_back_pain_gives_the_iv_acetaminophen_and_no_oral_second_dose(patient_factory) -> None:
     fired_counters.reset()
     orders = _treatment(patient_factory(age=40), "JP", _every_item("low_back_pain"))
-    acetaminophen = [o for o in _medications(orders) if same_drug(o.display_name, "acetaminophen")]
+    acetaminophen = [o for o in _medications(orders) if is_same_drug(o.display_name, "acetaminophen")]
     assert len(acetaminophen) == 1, [(o.display_name, o.route) for o in acetaminophen]
     (kept,) = acetaminophen
     assert kept.route == "IV"
@@ -73,8 +73,8 @@ def test_us_low_back_pain_keeps_ketorolac_and_the_oral_acetaminophen(patient_fac
     """Different drugs are not reconciled: the US ketorolac and acetaminophen are both placed."""
     meds = _medications(_treatment(patient_factory(age=40), "US", _every_item("low_back_pain")))
     names = [o.display_name for o in meds]
-    assert any(same_drug(n, "ketorolac") for n in names)
-    assert sum(same_drug(n, "acetaminophen") for n in names) == 1
+    assert any(is_same_drug(n, "ketorolac") for n in names)
+    assert sum(is_same_drug(n, "acetaminophen") for n in names) == 1
     assert all(not o.notes for o in meds)
 
 
@@ -90,7 +90,7 @@ def test_jp_low_back_pain_visit_charts_one_acetaminophen_dose(monkeypatch, patie
         country="JP",
         force_severity="moderate",
     )
-    doses = [m for m in record.medication_administrations if same_drug(m.drug_name, "acetaminophen")]
+    doses = [m for m in record.medication_administrations if is_same_drug(m.drug_name, "acetaminophen")]
     assert len(doses) == 1
     assert doses[0].route == "IV"
 
@@ -100,7 +100,7 @@ def test_the_note_is_in_english_outside_japan(patient_factory) -> None:
     protocol = _every_item("low_back_pain")
     protocol["treatment"].append({"name": "Acetaminophen 650mg", "probability": 1.0, "route": "PO"})
     meds = _medications(_treatment(patient_factory(age=40), "US", protocol))
-    (kept,) = [o for o in meds if same_drug(o.display_name, "acetaminophen")]
+    (kept,) = [o for o in meds if is_same_drug(o.display_name, "acetaminophen")]
     assert [n["text"] for n in kept.notes] == [
         "One dose of Acetaminophen 1000mg in this visit; no second order of the drug written"
     ]

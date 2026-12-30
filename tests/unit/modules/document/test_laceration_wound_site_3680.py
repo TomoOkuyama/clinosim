@@ -20,9 +20,9 @@ from clinosim.codes.loader import system_key_for
 from clinosim.modules.document.narrative import _template_helpers as th
 from clinosim.modules.encounter.protocol import (
     EncounterConditionProtocol,
+    is_study_in_site,
     load_encounter_condition,
     matching_diagnosis_variant_indices,
-    study_in_site,
     visit_body_site,
 )
 from clinosim.modules.output.fhir_r4.lib.inline_bb import _visit_wound_site
@@ -118,9 +118,9 @@ def test_ed_note_names_the_site_of_the_coded_diagnosis(country: str, lang: str) 
 def test_hand_imaging_only_for_hand_and_finger_visits() -> None:
     [img] = [i for i in _SPEC["workup"]["imaging"] if i["test"] == "Hand_Xray"]
     for v in _VARIANTS:
-        assert study_in_site(img, v) == (v["site"] in {"hand", "finger"})
-    assert study_in_site({"test": "X"}, None)
-    assert not study_in_site(img, None)
+        assert is_study_in_site(img, v) == (v["site"] in {"hand", "finger"})
+    assert is_study_in_site({"test": "X"}, None)
+    assert not is_study_in_site(img, None)
 
 
 def test_validator_requires_a_code_for_every_country() -> None:

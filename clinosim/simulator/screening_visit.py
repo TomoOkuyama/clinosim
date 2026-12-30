@@ -23,14 +23,14 @@ from clinosim.modules.encounter.protocol import load_encounter_condition
 from clinosim.types.patient import PatientProfile
 
 
-def _in_countries(countries: list[str] | None, country: str) -> bool:
+def _is_in_countries(countries: list[str] | None, country: str) -> bool:
     return not countries or country_slot(country) in {c.lower() for c in countries}
 
 
 def screening_lab_applies(lab: dict[str, Any], patient: PatientProfile, country: str) -> bool:
     """Whether the protocol's ``screening_labs`` entry ``lab`` is recommended
     for ``patient`` in ``country`` (age band, sex, minimum BMI)."""
-    if not _in_countries(lab.get("countries"), country):
+    if not _is_in_countries(lab.get("countries"), country):
         return False
     if not age_band_covers(lab["age"], int(patient.age)):
         return False
@@ -78,7 +78,7 @@ def screening_visit_spec(
     imaging: list[dict[str, Any]] = []
     for item in workup.get("imaging") or []:
         drawn = rng.random() < float(item.get("probability", 1.0))
-        if drawn and _in_countries(item.get("countries"), country):
+        if drawn and _is_in_countries(item.get("countries"), country):
             imaging.append(
                 {
                     "test": str(item["test"]),

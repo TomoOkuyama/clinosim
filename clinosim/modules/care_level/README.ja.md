@@ -70,7 +70,7 @@ tier が `independent` の場合に `""` を返す。それ以外は `jp-care-le
 
 ## 依存
 
-- `clinosim.country_profile` — `country_profile(country).feature("care_level")`
+- `clinosim.country_profile` — `country_profile(country).has_feature("care_level")`
   (国別ゲート)。
 - `clinosim.modules._shared` — `normalize_probabilities` (`fallback="raise"`)、
   `get_attr_or_key` / `set_attr_or_key`。
@@ -121,7 +121,7 @@ clinosim/modules/care_level/
 `register_builtin_enrichers` で登録:
 
 - `name="care_level"`, `stage=POST_RECORDS`, `order=60`,
-  `enabled=lambda c: country_profile(c.country).feature("care_level")` —
+  `enabled=lambda c: country_profile(c.country).has_feature("care_level")` —
   登録段階で JP gate。
 - `code_status` (order 50) の後、`medication_monitoring` (order 65)
   と JP 限定の `health_checkup` (order 70) の前に実行。

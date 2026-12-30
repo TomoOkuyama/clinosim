@@ -79,7 +79,7 @@ def configure(path: str | Path | None, *, rules: Collection[str] | None = None) 
         _sink = target.open("w", encoding="utf-8")
 
 
-def enabled() -> bool:
+def is_enabled() -> bool:
     """Whether a sink is configured."""
     return _sink is not None
 

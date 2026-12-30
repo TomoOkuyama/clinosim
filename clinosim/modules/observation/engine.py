@@ -423,9 +423,9 @@ def _effect_course(
     An order of a drug that reverses it (:func:`medication_effect_reversal_drugs`,
     Issue #4306) leaves no effect from the day after its order day.
     Day counts are stay days, as for the washout (Issue #4178)."""
-    from clinosim.codes.drugs import drug_key, same_drug
+    from clinosim.codes.drugs import drug_key, is_same_drug
 
-    on_home = any(same_drug(medication_name(m), drug_id) for m in home_medications or [])
+    on_home = any(is_same_drug(medication_name(m), drug_id) for m in home_medications or [])
     key = drug_key(drug_id)
     typed = _course_view_orders(medication_orders)
     courses = [c for c in medication_courses_in_time_order(typed) if c.drug_id == key]
@@ -492,9 +492,9 @@ def medication_effect_share(
     admission date or day: 1.0 for a home medication, else 0.0. Read it for a
     drug :func:`medications_in_effect` returns."""
     if not medication_orders or admission_date is None or current_day is None:
-        from clinosim.codes.drugs import same_drug
+        from clinosim.codes.drugs import is_same_drug
 
-        return 1.0 if any(same_drug(medication_name(m), drug_id) for m in home_medications or []) else 0.0
+        return 1.0 if any(is_same_drug(medication_name(m), drug_id) for m in home_medications or []) else 0.0
     return _effect_course(drug_id, home_medications, medication_orders, admission_date, current_day)[0]
 
 
@@ -532,7 +532,7 @@ def medications_in_effect(
     (:func:`medications_being_given`, Issue #4280). A drug rising over its
     onset is given and is not in its washout.
     """
-    from clinosim.codes.drugs import same_drug
+    from clinosim.codes.drugs import is_same_drug
 
     meds = list(home_medications or [])
     if not medication_orders or admission_date is None or current_day is None:
@@ -557,9 +557,9 @@ def medications_in_effect(
         when=any(s <= 0.0 and taken and not running for s, running, taken, _ in states.values()),
     )
     if worn_off:
-        meds = [m for m in meds if not any(same_drug(medication_name(m), d) for d in worn_off)]
+        meds = [m for m in meds if not any(is_same_drug(medication_name(m), d) for d in worn_off)]
     for drug_id in onset_drugs:
-        if drug_id in worn_off or any(same_drug(medication_name(m), drug_id) for m in meds):
+        if drug_id in worn_off or any(is_same_drug(medication_name(m), drug_id) for m in meds):
             continue
         meds.append(drug_id)
     # Issue #4280: the drugs in their washout act on the value but are no longer given.
@@ -577,10 +577,10 @@ def medications_being_given(medications: Any) -> list[Any]:
     :func:`therapeutic_range` reads it, so the simulator's flag and the FHIR
     reference range agree. A plain list (no washout recorded) is given whole.
     A drug rising over its onset after a start is being given (Issue #4274)."""
-    from clinosim.codes.drugs import same_drug
+    from clinosim.codes.drugs import is_same_drug
 
     washing_out = getattr(medications, "in_washout", ())
-    given = [m for m in medications or [] if not any(same_drug(medication_name(m), d) for d in washing_out)]
+    given = [m for m in medications or [] if not any(is_same_drug(medication_name(m), d) for d in washing_out)]
     count("observation.medications_being_given.washout_dropped", when=len(given) < len(medications or []))
     return given
 
@@ -670,7 +670,7 @@ def therapeutic_range(
     it (``indication``, from :func:`anticoagulation_indication`); a row
     without one applies to any (Issue #4372). The first matching row wins.
     """
-    from clinosim.codes.drugs import same_drug
+    from clinosim.codes.drugs import is_same_drug
     from clinosim.locale.loader import load_reference_ranges
 
     rows = ((load_reference_ranges(country) or {}).get("therapeutic_ranges") or {}).get(lab_name) or []
@@ -680,7 +680,7 @@ def therapeutic_range(
     names = [medication_name(med) for med in medications_being_given(medications)]
     for row in rows:
         drugs = [str(d) for d in row.get("drugs") or []]
-        if not any(same_drug(n, d) for d in drugs for n in names):
+        if not any(is_same_drug(n, d) for d in drugs for n in names):
             continue
         if row.get("indication") is not None and row["indication"] != indication:
             continue

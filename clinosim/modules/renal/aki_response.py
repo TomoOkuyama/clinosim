@@ -188,7 +188,7 @@ def stay_baseline_creatinine(results: Iterable[OrderResult]) -> float | None:
     return min(values) if values else None
 
 
-def renal_recovered(creatinine: float, baseline: float) -> bool:
+def is_renal_recovered(creatinine: float, baseline: float) -> bool:
     """True when a creatinine drawn after the stay no longer meets the AKI
     definition against the hold's ``baseline`` (Issue #4350; the patient's
     usual creatinine, Issue #4433): it is below
@@ -210,7 +210,7 @@ class AkiCourse:
 
     points: tuple[tuple[datetime, float, bool], ...] = ()
 
-    def active_at(self, at: datetime) -> bool:
+    def is_active_at(self, at: datetime) -> bool:
         """True when the injury is active at the latest creatinine resulted at
         or before ``at``."""
         active = False
@@ -221,12 +221,12 @@ class AkiCourse:
         return active
 
     @property
-    def active(self) -> bool:
+    def is_active(self) -> bool:
         """True when the injury is active at the latest creatinine."""
         return bool(self.points) and self.points[-1][2]
 
     @property
-    def worsening(self) -> bool:
+    def is_worsening(self) -> bool:
         """True while AKI is active and the latest creatinine is a new peak of
         the injury: higher than the one before it and than every result since
         the injury began (Issue #4574). Once it has begun to fall the injury may
@@ -235,7 +235,7 @@ class AkiCourse:
         sessions, or a small rise of a recovering value) is not worsening.
         Before, a creatinine within ``recovery_fall_share`` of its peak kept
         the patient, an amount no source fixes."""
-        if not self.active or len(self.points) < 2:
+        if not self.is_active or len(self.points) < 2:
             return False
         first = next(i for i, p in enumerate(self.points) if p[2])
         latest = self.points[-1][1]
@@ -315,7 +315,7 @@ class LactateCourse:
 
     points: tuple[tuple[datetime, float], ...] = ()
 
-    def active_at(self, at: datetime) -> bool:
+    def is_active_at(self, at: datetime) -> bool:
         """True when the latest lactate resulted at or before ``at`` is at or
         above the hold threshold."""
         threshold = load_aki_response_rules().lactate_hold.hold_at_or_above_mmol_l
@@ -358,7 +358,7 @@ def fever_persists(vitals: Iterable[VitalSignRecord]) -> bool:
     return any(t > since and c >= rules.fever_celsius for t, c in temps)
 
 
-def metabolic_findings_unresolved(results: Iterable[OrderResult]) -> bool:
+def has_unresolved_metabolic_findings(results: Iterable[OrderResult]) -> bool:
     """True when the latest potassium is at or above the hyperkalemia treatment
     threshold or the latest total CO2 is at or below
     ``unresolved_total_co2_mmol_l`` (Issue #3830)."""
@@ -378,17 +378,19 @@ def metabolic_findings_unresolved(results: Iterable[OrderResult]) -> bool:
     )
 
 
-def discharge_findings_unresolved(
+def has_unresolved_discharge_findings(
     course: AkiCourse,
     vitals: Iterable[VitalSignRecord],
     results: Iterable[OrderResult] = (),
     dialysis_recent: bool = False,
 ) -> bool:
     """True while the patient is not fit to go home for the kidneys or a
-    fever: AKI that is still worsening (``AkiCourse.worsening``), a fever in the last day, the
+    fever: AKI that is still worsening (``AkiCourse.is_worsening``), a fever in the last day, the
     potassium / total CO2 of kidney failure, or a hemodialysis session in the
     last days, whose labs say nothing about the kidneys (Issue #3830)."""
-    return course.worsening or fever_persists(vitals) or metabolic_findings_unresolved(results) or dialysis_recent
+    return (
+        course.is_worsening or fever_persists(vitals) or has_unresolved_metabolic_findings(results) or dialysis_recent
+    )
 
 
 def discharge_extension_days(
@@ -406,7 +408,7 @@ def discharge_extension_days(
     if fever_persists(vitals):
         count("aki.discharge_extension.fever")
         return rules.fever_max_extension_days
-    if course.worsening or metabolic_findings_unresolved(results) or dialysis_recent:
+    if course.is_worsening or has_unresolved_metabolic_findings(results) or dialysis_recent:
         count("aki.discharge_extension.findings")
         return rules.max_extension_days
     return 0
@@ -456,12 +458,12 @@ def _course_from_records(records: Iterable[object]) -> AkiCourse:
     return aki_course(_results_from_records(records))
 
 
-def aki_active_from_records(records: Iterable[object]) -> bool:
+def is_aki_active_from_records(records: Iterable[object]) -> bool:
     """Whether the final creatinine of ``records`` (``OrderResult`` objects or
     their JSON dicts) meets the AKI definition — the discharge instructions'
     gate (``applies_when: {aki_at_discharge: true}``)."""
     count("aki.records.active_checked")
-    return _course_from_records(records).active
+    return _course_from_records(records).is_active
 
 
 def _vitals_from_records(records: Iterable[object]) -> list[VitalSignRecord]:
@@ -479,18 +481,20 @@ def fever_persists_from_records(vital_records: Iterable[object]) -> bool:
     return fever_persists(_vitals_from_records(vital_records))
 
 
-def discharge_findings_unresolved_from_records(lab_records: Iterable[object], vital_records: Iterable[object]) -> bool:
+def has_unresolved_discharge_findings_from_records(
+    lab_records: Iterable[object], vital_records: Iterable[object]
+) -> bool:
     """``discharge_findings_unresolved`` over a stay's recorded creatinine
     results and vital signs (objects or their JSON dicts): True when the stay
     ended with AKI not recovering or a fever in the last day, i.e. it was
     discharged at the deferral cap rather than because the gate was met."""
     count("aki.records.discharge_findings_checked")
     results = _results_from_records(lab_records)
-    return discharge_findings_unresolved(aki_course(results), _vitals_from_records(vital_records), results)
+    return has_unresolved_discharge_findings(aki_course(results), _vitals_from_records(vital_records), results)
 
 
-def metabolic_findings_unresolved_from_records(lab_records: Iterable[object]) -> bool:
+def has_unresolved_metabolic_findings_from_records(lab_records: Iterable[object]) -> bool:
     """``metabolic_findings_unresolved`` over recorded lab results (objects or
     their JSON dicts)."""
     count("aki.records.metabolic_checked")
-    return metabolic_findings_unresolved(_results_from_records(lab_records))
+    return has_unresolved_metabolic_findings(_results_from_records(lab_records))

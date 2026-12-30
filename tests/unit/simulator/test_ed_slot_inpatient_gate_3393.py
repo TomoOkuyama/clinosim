@@ -27,7 +27,7 @@ class _Stays:
 
 
 def _run(monkeypatch: pytest.MonkeyPatch, active: object | None) -> tuple[list, list]:
-    person = SimpleNamespace(in_population_at=lambda _d: True)
+    person = SimpleNamespace(is_in_population_at=lambda _d: True)
     activated: list = []
     simulated: list = []
     ctx = SimpleNamespace(
@@ -43,7 +43,7 @@ def _run(monkeypatch: pytest.MonkeyPatch, active: object | None) -> tuple[list, 
     )
     sampler = SimpleNamespace(ctx=ctx, conditions=[], condition=lambda _s: ({}, None))
     monkeypatch.setattr(_ed_slot, "_activate_cached_person", lambda *a, **k: activated.append(1) or object())
-    monkeypatch.setattr(_ed_slot, "neonate_excluded", lambda *a, **k: False)
+    monkeypatch.setattr(_ed_slot, "is_neonate_excluded", lambda *a, **k: False)
     monkeypatch.setattr(_ed_slot, "_simulate_ed_visit", lambda *a, **k: simulated.append(1) or _REC)
     slot = SimpleNamespace(when=_WHEN, person_id="P1", rng=np.random.default_rng(1))
     _ed_slot.dispatch_ed_slot(slot, sampler)  # type: ignore[arg-type]

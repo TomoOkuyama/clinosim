@@ -26,7 +26,7 @@ def _applies(entry: dict[str, Any]) -> bool:
 def _run(event: ComplicationActionEvent, ctx: ComplicationActionContext) -> None:
     # The patient is then ventilated and in the ICU, unless already intubated or the
     # patient has declined intubation (asked only when not intubated).
-    if not ctx.intubated and ctx.airway_escalation_allowed():
+    if not ctx.is_intubated and ctx.is_airway_escalation_allowed():
         count("complication.airway.secured")
         ctx.secure_airway(event.onset)
 

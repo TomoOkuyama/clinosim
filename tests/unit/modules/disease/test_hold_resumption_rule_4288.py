@@ -20,7 +20,7 @@ from datetime import date, timedelta
 import pytest
 from pydantic import ValidationError
 
-from clinosim.modules.disease.discharge_holds import hold_resume_rule, resumption_due
+from clinosim.modules.disease.discharge_holds import hold_resume_rule, is_resumption_due
 from clinosim.modules.disease.protocol import load_all_disease_protocols, load_disease_protocol
 from clinosim.modules.disease.protocol_blocks import MedicationHoldSpec
 from clinosim.types.patient import ChronicCondition, HeldMedication, HomeMedication
@@ -75,31 +75,31 @@ def test_only_the_ich_anticoagulant_entry_declares_a_timed_resume_block() -> Non
 
 def test_due_from_day_49_after_the_hemorrhage() -> None:
     hold = _hold()
-    assert not resumption_due(hold, ADMIT + timedelta(days=48), AF, creatinine=None)
-    assert resumption_due(hold, ADMIT + timedelta(days=49), AF, creatinine=None)
-    assert resumption_due(hold, ADMIT + timedelta(days=200), AF, creatinine=None)
+    assert not is_resumption_due(hold, ADMIT + timedelta(days=48), AF, creatinine=None)
+    assert is_resumption_due(hold, ADMIT + timedelta(days=49), AF, creatinine=None)
+    assert is_resumption_due(hold, ADMIT + timedelta(days=200), AF, creatinine=None)
 
 
 def test_the_day_count_starts_at_the_discharge_when_the_admission_is_unknown() -> None:
     hold = _hold(admitted_on=None)
-    assert not resumption_due(hold, DISCHARGE + timedelta(days=48), AF, creatinine=None)
-    assert resumption_due(hold, DISCHARGE + timedelta(days=49), AF, creatinine=None)
+    assert not is_resumption_due(hold, DISCHARGE + timedelta(days=48), AF, creatinine=None)
+    assert is_resumption_due(hold, DISCHARGE + timedelta(days=49), AF, creatinine=None)
 
 
 def test_not_due_without_atrial_fibrillation() -> None:
     later = ADMIT + timedelta(days=120)
-    assert not resumption_due(_hold(), later, [ChronicCondition(code="I25.10", system="icd-10-cm")], creatinine=None)
-    assert not resumption_due(_hold(), later, [], creatinine=None)
-    assert resumption_due(_hold(), later, ["I48.0"], creatinine=None)
+    assert not is_resumption_due(_hold(), later, [ChronicCondition(code="I25.10", system="icd-10-cm")], creatinine=None)
+    assert not is_resumption_due(_hold(), later, [], creatinine=None)
+    assert is_resumption_due(_hold(), later, ["I48.0"], creatinine=None)
 
 
 def test_never_due_for_an_ended_hold_an_antiplatelet_or_another_protocol() -> None:
     later = ADMIT + timedelta(days=120)
-    assert not resumption_due(_hold(ended_on=ADMIT + timedelta(days=60)), later, AF, creatinine=None)
-    assert not resumption_due(_hold("Aspirin"), later, AF, creatinine=None)
-    assert not resumption_due(_hold(reason="subdural_hematoma"), later, AF, creatinine=None)
-    assert not resumption_due(_hold("Metformin", reason="acute_kidney_injury"), later, AF, creatinine=None)
-    assert not resumption_due(_hold(reason="no_such_disease"), later, AF, creatinine=None)
+    assert not is_resumption_due(_hold(ended_on=ADMIT + timedelta(days=60)), later, AF, creatinine=None)
+    assert not is_resumption_due(_hold("Aspirin"), later, AF, creatinine=None)
+    assert not is_resumption_due(_hold(reason="subdural_hematoma"), later, AF, creatinine=None)
+    assert not is_resumption_due(_hold("Metformin", reason="acute_kidney_injury"), later, AF, creatinine=None)
+    assert not is_resumption_due(_hold(reason="no_such_disease"), later, AF, creatinine=None)
 
 
 def test_the_resume_block_is_validated() -> None:

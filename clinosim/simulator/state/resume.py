@@ -25,7 +25,7 @@ class ResumeSettings:
     end_chain: list[str]
 
     @property
-    def nothing_to_do(self) -> bool:
+    def has_nothing_to_do(self) -> bool:
         """The new end is the saved end, so there is nothing to simulate."""
         return self.end == self.saved_end
 

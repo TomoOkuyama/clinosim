@@ -161,7 +161,7 @@ class DocumentTypeSpec:
     """
 
     @staticmethod
-    def _jp_clins_structure(country: str) -> bool:
+    def _uses_jp_clins_structure(country: str) -> bool:
         """Whether ``country`` writes documents in the JP-CLINS structure
         (its profile applies the ``jp_clins`` family)."""
         from clinosim.country_profile import country_profile
@@ -177,7 +177,7 @@ class DocumentTypeSpec:
         the JP-specific list is preferred. Otherwise the
         country-neutral ``composition_sections`` is returned as-is.
         """
-        if self._jp_clins_structure(country) and self.composition_sections_jp:
+        if self._uses_jp_clins_structure(country) and self.composition_sections_jp:
             return self.composition_sections_jp
         return self.composition_sections
 
@@ -195,7 +195,7 @@ class DocumentTypeSpec:
         review flagged. The US path always returns
         ``llm_enabled_sections`` unchanged.
         """
-        if self._jp_clins_structure(country) and self.llm_enabled_sections_jp:
+        if self._uses_jp_clins_structure(country) and self.llm_enabled_sections_jp:
             merged: list[str] = list(self.llm_enabled_sections)
             for s in self.llm_enabled_sections_jp:
                 if s not in merged:
@@ -558,7 +558,7 @@ class SemanticCheckReport:
     info: dict[str, Any] = field(default_factory=dict)
 
     @property
-    def passed(self) -> bool:
+    def has_passed(self) -> bool:
         return not self.findings
 
     def to_dict(self) -> dict[str, Any]:
@@ -567,7 +567,7 @@ class SemanticCheckReport:
             "cif_dir": self.cif_dir,
             "version_id": self.version_id,
             "document_count": self.document_count,
-            "passed": self.passed,
+            "passed": self.has_passed,
             "findings": [
                 {
                     "axis": f.axis,

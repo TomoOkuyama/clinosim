@@ -84,7 +84,7 @@ JP の住所表では、政令指定都市は市単独でなく区ごとのエ�
 - `profile.code`、`profile.language`、`profile.language_tag` (BCP 47 の
   `<language>-<code>`、例 `ja-JP`)、`profile.timezone` (`"Z"` または
   `+HH:MM` / `-HH:MM` の UTC オフセット)、`profile.formats`。
-- `profile.uses(profile_name) -> bool`、`profile.profile_family(profile_name) -> ProfileFamily`、`profile.feature(name) -> bool`、
+- `profile.uses(profile_name) -> bool`、`profile.profile_family(profile_name) -> ProfileFamily`、`profile.has_feature(name) -> bool`、
   `profile.code_system(kind) -> str`、`profile.implementation(kind) -> str`。
   未知の名前 (既知の集合にない FHIR プロファイル、プロファイルが持たない
   feature や種類) はどれも `KeyError` にし、綴り間違いを「無効」として

@@ -74,7 +74,7 @@ from datetime import datetime
 from typing import Any
 
 from clinosim.fired_counters import count
-from clinosim.modules._shared import ED_TRIAGE_DATA_SOURCE, admitted_via_ed, get_attr_or_key
+from clinosim.modules._shared import ED_TRIAGE_DATA_SOURCE, get_attr_or_key, is_admitted_via_ed
 from clinosim.modules.document.narrative.registry import document_loinc
 from clinosim.modules.triage.engine import ed_bridge_encounter_id, ed_phase_window
 from clinosim.timeutil import parse_iso_datetime
@@ -152,7 +152,7 @@ def _ed_imp_id_of_record(record: Any) -> str | None:
     encounters = record.get("encounters", []) if isinstance(record, dict) else []
     if encounters:
         imp = encounters[0]
-        if admitted_via_ed(imp):
+        if is_admitted_via_ed(imp):
             raw = get_attr_or_key(imp, "encounter_id") or ""
             if raw:
                 return str(raw)
@@ -203,7 +203,7 @@ def ed_window_of_record(record: Any) -> tuple[datetime, datetime] | None:
     return _ed_window_of_record(record, _ed_imp_id_of_record(record))
 
 
-def time_in_ed_window(window: tuple[datetime, datetime] | None, value: Any) -> bool:
+def is_time_in_ed_window(window: tuple[datetime, datetime] | None, value: Any) -> bool:
     """Whether ``value`` (a datetime or an ISO string) lies in the ED window
     ``[start, end)``; the one predicate that routes a resource to the bridge."""
     at = _naive_datetime(value)
@@ -264,7 +264,7 @@ class EncounterAttribution:
         time_routed = resource_type in _TIME_ROUTED_TYPES or (
             resource_type == "Composition" and doc_type == _IMAGING_REPORT_LOINC
         )
-        if time_routed and time_in_ed_window(self.ed_window, clinical_time):
+        if time_routed and is_time_in_ed_window(self.ed_window, clinical_time):
             return self.bridge_id
         return self.imp_id
 

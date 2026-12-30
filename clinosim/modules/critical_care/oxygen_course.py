@@ -159,19 +159,19 @@ class OxygenCourse:
     niv_until: datetime | None = None
     niv_ready_days: int = 0
 
-    def niv_at(self, when: datetime) -> bool:
+    def is_on_niv_at(self, when: datetime) -> bool:
         """True while the patient is on non-invasive ventilation at ``when``."""
         return (
             self.niv_since is not None and when >= self.niv_since and (self.niv_until is None or when < self.niv_until)
         )
 
-    def niv_during(self, start: datetime) -> bool:
+    def is_on_niv_during(self, start: datetime) -> bool:
         """True when the patient is, or was after ``start``, on NIV."""
         return self.niv_since is not None and (self.niv_until is None or self.niv_until > start)
 
     def start_niv(self, when: datetime) -> None:
         """NIV started at ``when`` (no effect on the ventilator): on NIV until :meth:`end_niv`."""
-        if self.ventilated_at(when):
+        if self.is_ventilated_at(when):
             return
         rules = load_oxygen_course_rules().niv
         count("oxygen.niv.started")
@@ -186,12 +186,12 @@ class OxygenCourse:
         rules = load_oxygen_course_rules().niv
         count("oxygen.niv.ended")
         self.niv_until = when
-        if not self.ventilated_at(when):
+        if not self.is_ventilated_at(when):
             self.on, self.flow, self.device = True, rules.post_niv_flow_lpm, rules.post_niv_device
             self.stable_since, self.stable_readings = None, 0
             self.high_since, self.high_readings = None, 0
 
-    def niv_wean_due(
+    def is_niv_wean_due(
         self, oxygenation_impairment: float, consciousness_impairment: float, days_after_start: int, *, force: bool
     ) -> bool:
         """Evaluate the NIV weaning rule on one end-of-day state (stateful: counts
@@ -212,7 +212,7 @@ class OxygenCourse:
         count("oxygen.niv.wean_due", when=due)
         return due
 
-    def ventilated_at(self, when: datetime) -> bool:
+    def is_ventilated_at(self, when: datetime) -> bool:
         """True while the patient is on the ventilator at ``when``."""
         return (
             self.ventilated_since is not None
@@ -220,7 +220,7 @@ class OxygenCourse:
             and (self.ventilated_until is None or when < self.ventilated_until)
         )
 
-    def ventilated_during(self, start: datetime) -> bool:
+    def is_ventilated_during(self, start: datetime) -> bool:
         """True when the patient is, or was after ``start``, on the ventilator."""
         return self.ventilated_since is not None and (self.ventilated_until is None or self.ventilated_until > start)
 
@@ -245,7 +245,7 @@ class OxygenCourse:
         self.stable_since, self.stable_readings = None, 0
         self.high_since, self.high_readings = None, 0
 
-    def extubation_due(
+    def is_extubation_due(
         self, oxygenation_impairment: float, consciousness_impairment: float, days_after_intubation: int, *, force: bool
     ) -> bool:
         """Evaluate the extubation rule on one end-of-day state (stateful:
@@ -260,13 +260,13 @@ class OxygenCourse:
         else:
             self.extubation_ready_days = 0
         if force or days_after_intubation >= rules.max_days:
-            count("oxygen.ventilation.extubation_due")
+            count("oxygen.ventilation.is_extubation_due")
             return True
         due = (
             days_after_intubation >= rules.min_days_after_intubation
             and self.extubation_ready_days >= rules.consecutive_days
         )
-        count("oxygen.ventilation.extubation_due", when=due)
+        count("oxygen.ventilation.is_extubation_due", when=due)
         return due
 
     def observe(
@@ -319,11 +319,11 @@ class OxygenCourse:
         (Issue #3632). Returns (on, flow, device, recorded SpO2). While
         ventilated (Issue #3535) the device is the ventilator and the SpO2 is
         raised as by ``ventilation.equivalent_flow_lpm``."""
-        if self.ventilated_at(when):
+        if self.is_ventilated_at(when):
             count("oxygen.reading.ventilated")
             vent = load_oxygen_course_rules().ventilation
             return True, None, vent.device, spo2_on_oxygen(room_air_spo2, vent.equivalent_flow_lpm)
-        if self.niv_at(when):
+        if self.is_on_niv_at(when):
             count("oxygen.reading.niv")
             niv = load_oxygen_course_rules().niv
             return True, None, niv.device, spo2_on_oxygen(room_air_spo2, niv.equivalent_flow_lpm)
@@ -331,7 +331,7 @@ class OxygenCourse:
         if not on:
             return False, None, "", room_air_spo2
         spo2 = spo2_on_oxygen(room_air_spo2, flow or 0.0)
-        if self._lower_flow_due(when, spo2, target):
+        if self._is_lower_flow_due(when, spo2, target):
             rules = load_oxygen_course_rules()
             count("oxygen.course.flow_lowered")
             step = rules.flow_step_lpm
@@ -352,7 +352,7 @@ class OxygenCourse:
             spo2 = spo2_on_oxygen(room_air_spo2, flow)
         return True, flow, device, spo2
 
-    def _lower_flow_due(self, when: datetime, spo2: float, target: float) -> bool:
+    def _is_lower_flow_due(self, when: datetime, spo2: float, target: float) -> bool:
         """Stateful (Issue #3632): True once the SpO2 on oxygen has stayed above
         ``target + down_margin_spo2`` for ``down_hours`` over at least
         ``down_min_readings`` readings and the flow is above the minimum."""

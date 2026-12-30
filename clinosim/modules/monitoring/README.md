@@ -83,13 +83,13 @@ the returned labs are merged into the visit's `visit_labs`.
   (`ORD-<encounter_id>-MED-MON-<NN>`) so it stays stable across
   repeated runs on the same seed.
 - Chronic-visit path: each rule's `per_visit_probability` gate is
-  `determinism.sha_bernoulli(f"monitoring:{visit_key}:{rule}", p)` —
+  `determinism.select_sha_bernoulli(f"monitoring:{visit_key}:{rule}", p)` —
   draw-free, so it consumes neither the visit's `ev_rng` nor the
   enricher sub-seed, and adding a rule shifts no other draw.
 
 ## Dependencies
 
-- `clinosim.determinism` — `sha_bernoulli` (chronic-visit gate) and
+- `clinosim.determinism` — `select_sha_bernoulli` (chronic-visit gate) and
   the enricher's RNG construction.
 - `clinosim.codes.drugs` — `medication_matches` (catalog-identity
   drug matching, Issue #2371), `drug_display`.

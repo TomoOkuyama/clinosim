@@ -61,14 +61,14 @@ def dose_periods(
     ``crcl_of(creatinine)`` gives the clearance, or None when it cannot be
     computed (the standard tier)."""
 
-    def reduced(creatinine: float) -> bool:
+    def is_reduced(creatinine: float) -> bool:
         crcl = crcl_of(creatinine)
         return crcl is not None and crcl < crcl_below
 
     prior = [v for t, v in series if t <= start]
-    if prior and reduced(prior[-1]):
+    if prior and is_reduced(prior[-1]):
         return [(start, True)]
     for when, value in series:
-        if start < when < end and reduced(value):
+        if start < when < end and is_reduced(value):
             return [(start, False), (when, True)]
     return [(start, False)]

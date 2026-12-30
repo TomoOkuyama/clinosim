@@ -48,7 +48,7 @@ from clinosim.modules.observation.ventricular_rate import VentricularRateCourse
 from clinosim.modules.renal.aki_response import load_aki_response_rules
 from clinosim.modules.renal.renal_replacement import RenalReplacementStep, load_renal_replacement_rules
 from clinosim.simulator import daily_loop
-from clinosim.simulator.discharge_gate import _check_discharge_ready, unsafe_for_home
+from clinosim.simulator.discharge_gate import _check_discharge_ready, is_unsafe_for_home
 from clinosim.simulator.vasoactive_support import hospital_day_start, load_vasoactive_weaning_rules
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType, VitalSignRecord
@@ -251,7 +251,7 @@ def _install(monkeypatch: pytest.MonkeyPatch, case: Case) -> None:
     """Pin every input of the decision for ``case`` (each name must exist: ``raising=True``)."""
     for name in _NO_OP_PHASES:
         monkeypatch.setattr(daily_loop, name, lambda *a, **k: None)
-    monkeypatch.setattr(daily_loop, "_planned_dvt_prophylaxis", lambda *a, **k: False)
+    monkeypatch.setattr(daily_loop, "_is_dvt_prophylaxis_planned", lambda *a, **k: False)
     monkeypatch.setattr(daily_loop, "_dies_today", lambda *a, **k: False)
     monkeypatch.setattr(daily_loop, "_advance_state", lambda stay, run, day: None)
     monkeypatch.setattr(daily_loop, "generate_mar", lambda *a, **k: [])
@@ -364,11 +364,11 @@ def _check(monkeypatch: pytest.MonkeyPatch, cases: Iterator[Case]) -> int:
 def test_state_classes_mean_what_the_table_says() -> None:
     for country in COUNTRIES:
         assert _check_discharge_ready(_state("ready"), TARGET_LOS, country)
-        assert not unsafe_for_home(_state("ready"), None)
+        assert not is_unsafe_for_home(_state("ready"), None)
         assert not _check_discharge_ready(_state("not_ready"), TARGET_LOS, country)
-        assert not unsafe_for_home(_state("not_ready"), None)
+        assert not is_unsafe_for_home(_state("not_ready"), None)
         assert not _check_discharge_ready(_state("unsafe"), TARGET_LOS, country)
-        assert unsafe_for_home(_state("unsafe"), None)
+        assert is_unsafe_for_home(_state("unsafe"), None)
 
 
 def test_extension_caps_differ_so_the_table_tells_them_apart() -> None:

@@ -43,7 +43,7 @@ def _chronic_code(entry) -> str:
     return str(getattr(entry, "code", "") or "")
 
 
-def _ltci_eligible(age: int, patient) -> bool:
+def _is_ltci_eligible(age: int, patient) -> bool:
     """Apply Issue #940 eligibility gates before emitting a care-level code."""
     gates = load_reference().get("eligibility_gates") or {}
     primary = int(gates.get("primary_insured_min_age", 65))
@@ -67,6 +67,6 @@ def enrich_care_level(ctx) -> None:
         # Issue #940: enforce 介護保険 eligibility AFTER the (RNG-consuming)
         # draw so per-patient RNG shape is untouched — the ineligible
         # cohort loses only the emitted value.
-        if code and not _ltci_eligible(age, patient):
+        if code and not _is_ltci_eligible(age, patient):
             code = ""
         _set(rec, "care_level", code)

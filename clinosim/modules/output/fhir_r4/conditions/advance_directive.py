@@ -33,7 +33,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from clinosim.age_bands import age_in_years, lookup_age_band, parse_closed_age_band
 from clinosim.codes import code_exists
 from clinosim.datafiles import load_validated_yaml
-from clinosim.determinism import sha_bernoulli, sha_index, sha_quantile
+from clinosim.determinism import select_sha_bernoulli, sha_index, sha_quantile
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.code_status.engine import load_reference as _load_code_status_reference
 from clinosim.modules.output.fhir_r4.conditions.conditions import record_first_start
@@ -364,10 +364,10 @@ def _general_directive(facts: DirectiveFacts, age: int, contact: datetime) -> Ge
         return None
     multiplier = table.illness_multiplier["ill" if facts.chronic else "healthy"]
     probability = lookup_age_band(table.completion_by_age, age, 0.0) * multiplier
-    if not sha_bernoulli(f"advdir|general|{facts.patient_id}", probability):
+    if not select_sha_bernoulli(f"advdir|general|{facts.patient_id}", probability):
         return None
-    living_will = sha_bernoulli(f"advdir|living_will|{facts.patient_id}", table.living_will_share)
-    hcpoa = sha_bernoulli(f"advdir|hcpoa|{facts.patient_id}", table.hcpoa_share)
+    living_will = select_sha_bernoulli(f"advdir|living_will|{facts.patient_id}", table.living_will_share)
+    hcpoa = select_sha_bernoulli(f"advdir|hcpoa|{facts.patient_id}", table.hcpoa_share)
     kind: Literal["living_will", "hcpoa", "living_will_and_hcpoa", "general"]
     text_key: Literal["living_will", "hcpoa", "general"]
     if living_will and hcpoa:
@@ -395,13 +395,13 @@ def _order_directive(facts: DirectiveFacts, age: int) -> OrderDirective | None:
     stance = "full_code"
     if stay is not None:
         stance = "dnr_dni" if stay.airway_declined else "dnr"
-        polst = sha_bernoulli(f"advdir|polst|{facts.patient_id}", table.polst_share_of_not_for_resuscitation)
+        polst = select_sha_bernoulli(f"advdir|polst|{facts.patient_id}", table.polst_share_of_not_for_resuscitation)
     else:
         stay = facts.full_decedent
         if stay is None:
             return None
         probability = lookup_age_band(table.decedent_polst_by_age, age, 0.0) * table.attempt_cpr_share_of_polst
-        if not sha_bernoulli(f"advdir|polst|{facts.patient_id}", probability):
+        if not select_sha_bernoulli(f"advdir|polst|{facts.patient_id}", probability):
             return None
         polst = True
     kind: Literal["polst", "dnr_order"] = "polst" if polst else "dnr_order"
@@ -446,7 +446,7 @@ def plan_for_patient(facts: DirectiveFacts) -> DirectivePlan | None:
     )
     phrase = (
         care.phrases[sha_index(f"advdir|care_phrase|{facts.patient_id}", len(care.phrases))]
-        if sha_bernoulli(f"advdir|care|{facts.patient_id}", probability)
+        if select_sha_bernoulli(f"advdir|care|{facts.patient_id}", probability)
         else None
     )
 

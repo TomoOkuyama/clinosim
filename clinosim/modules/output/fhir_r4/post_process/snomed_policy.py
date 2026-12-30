@@ -27,7 +27,7 @@ from clinosim.locale.localized import localized
 from clinosim.locale.snomed_policy import JpCode, SnomedConcept, SnomedPolicy, load_snomed_policy
 from clinosim.modules.output.fhir_r4.lib.common import system_coding
 
-__all__ = ["apply_country_snomed_policy", "snomed_free_for"]
+__all__ = ["apply_country_snomed_policy", "is_snomed_free_for"]
 
 SNOMED_URI = get_system_uri("snomed-ct")
 
@@ -35,9 +35,9 @@ SNOMED_URI = get_system_uri("snomed-ct")
 _DROP = object()
 
 
-def snomed_free_for(country: str) -> bool:
+def is_snomed_free_for(country: str) -> bool:
     """True when ``country`` emits no SNOMED CT coding (its profile has ``snomed_ct`` switched off)."""
-    return not country_profile(country).feature("snomed_ct")
+    return not country_profile(country).has_feature("snomed_ct")
 
 
 def _is_snomed(coding: Any) -> bool:
@@ -129,7 +129,7 @@ def apply_country_snomed_policy(resource: dict[str, Any], country: str) -> None:
     ``MedicationRequest.dosageInstruction.route``), without list positions. A country that emits SNOMED CT
     (``snomed_ct`` on) is left untouched.
     """
-    if not snomed_free_for(country):
+    if not is_snomed_free_for(country):
         return
     policy = load_snomed_policy(country)
     path = str(resource.get("resourceType", ""))

@@ -15,7 +15,7 @@ from types import SimpleNamespace
 import pytest
 
 from clinosim.modules.prophylaxis.engine import dvt_prophylaxis_skip
-from clinosim.simulator.daily_loop import _planned_dvt_prophylaxis
+from clinosim.simulator.daily_loop import _is_dvt_prophylaxis_planned
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
 ADMIT = datetime(2026, 1, 1, 9, 0)
@@ -41,20 +41,20 @@ def _protocol() -> SimpleNamespace:
 def test_a_heparin_infusion_among_the_orders_plans_no_prophylaxis(country: str, patient_factory) -> None:
     patient = patient_factory(age=68)
     orders = [_med("Heparin", "CONTINUOUS")]
-    assert not _planned_dvt_prophylaxis(patient, _protocol(), ADMIT, 7, orders=orders, country=country)
+    assert not _is_dvt_prophylaxis_planned(patient, _protocol(), ADMIT, 7, orders=orders, country=country)
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_no_anticoagulant_plans_the_prophylaxis(country: str, patient_factory) -> None:
     patient = patient_factory(age=68)
-    assert _planned_dvt_prophylaxis(patient, _protocol(), ADMIT, 7, orders=[], country=country)
-    assert _planned_dvt_prophylaxis(patient, _protocol(), ADMIT, 7, orders=[_med("Furosemide")], country=country)
+    assert _is_dvt_prophylaxis_planned(patient, _protocol(), ADMIT, 7, orders=[], country=country)
+    assert _is_dvt_prophylaxis_planned(patient, _protocol(), ADMIT, 7, orders=[_med("Furosemide")], country=country)
 
 
 def test_a_cancelled_anticoagulant_order_does_not_count(patient_factory) -> None:
     patient = patient_factory(age=68)
     orders = [_med("Heparin", "CONTINUOUS", OrderStatus.CANCELLED)]
-    assert _planned_dvt_prophylaxis(patient, _protocol(), ADMIT, 7, orders=orders, country="US")
+    assert _is_dvt_prophylaxis_planned(patient, _protocol(), ADMIT, 7, orders=orders, country="US")
 
 
 def test_the_planning_check_and_the_shared_rule_agree(patient_factory) -> None:
@@ -64,5 +64,5 @@ def test_the_planning_check_and_the_shared_rule_agree(patient_factory) -> None:
         skip, _reason = dvt_prophylaxis_skip(
             patient=patient, encounter=encounter, admission_dx_code="I21.4", orders=orders, country="US"
         )
-        planned = _planned_dvt_prophylaxis(patient, _protocol(), ADMIT, 7, orders=orders, country="US")
+        planned = _is_dvt_prophylaxis_planned(patient, _protocol(), ADMIT, 7, orders=orders, country="US")
         assert planned is (not skip)

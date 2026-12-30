@@ -18,8 +18,8 @@ import pytest
 
 from clinosim.modules import drug_safety
 from clinosim.modules.drug_safety._models import AllergyContraindicationsFile
-from clinosim.simulator.emergency import _ed_medication_skipped
-from clinosim.simulator.medication_pipeline import allergy_blocked, apply_drug_safety_gate_to_orders
+from clinosim.simulator.emergency import _is_ed_medication_skipped
+from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders, is_allergy_blocked
 from clinosim.types.allergy import Allergy
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import HomeMedication, PatientProfile
@@ -186,17 +186,17 @@ def test_order_gate_keeps_amoxicillin_without_a_penicillin_allergy() -> None:
 
 def test_ed_gate_skips_tmp_smx_in_sulfonamide_allergy() -> None:
     patient = _patient(_allergy(SULFONAMIDE))
-    assert _ed_medication_skipped(
+    assert _is_ed_medication_skipped(
         "Trimethoprim/Sulfamethoxazole 160/800mg", patient, ["N39.0"], [], "ENC-1", _WHEN, "uti", "ed_discharge_rx"
     )
     assert patient.safety_skip_log[-1].verdict.rule_id == "sulfonamide-allergy-sulfonamide-antibiotics"
-    assert not _ed_medication_skipped("Hydrochlorothiazide", patient, [], [], "ENC-1", _WHEN, "htn", "ed_treatment")
+    assert not _is_ed_medication_skipped("Hydrochlorothiazide", patient, [], [], "ENC-1", _WHEN, "htn", "ed_treatment")
 
 
 def test_prescription_helper_blocks_and_logs() -> None:
     patient = _patient(_allergy(ASPIRIN))
-    assert allergy_blocked(patient, "Ibuprofen", encounter_id="ENC-1", timestamp=_WHEN)
-    assert not allergy_blocked(patient, "Acetaminophen", encounter_id="ENC-1", timestamp=_WHEN)
+    assert is_allergy_blocked(patient, "Ibuprofen", encounter_id="ENC-1", timestamp=_WHEN)
+    assert not is_allergy_blocked(patient, "Acetaminophen", encounter_id="ENC-1", timestamp=_WHEN)
     assert [s.candidate_drug for s in patient.safety_skip_log] == ["Ibuprofen"]
 
 

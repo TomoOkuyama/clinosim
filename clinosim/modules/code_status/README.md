@@ -25,13 +25,13 @@ row respectively.
   age bands and higher-severity contexts skew toward DNR / Comfort.
 - **Airway decision**: the enricher runs after the stay, so
   the daily loop decides first whether the patient has declined
-  intubation: `airway_declined(age, country, rng)` is one draw from
+  intubation: `sample_airway_declined(age, country, rng)` is one draw from
   the stay's RNG, made at the first escalation and kept on the run
   (`_Run.airway_decided`), so asking again gives the same answer. The probability
   (`airway_declined_probability(age, country)`) is the share of the ICU-context weights of the
   tiers flagged `declines_intubation`, i.e. `dnr_dni` and `comfort`. A declining patient
   is not intubated when the airway threshold is crossed
-  (`CIFPatientRecord.airway_declined`), and the enricher then samples only
+  (`CIFPatientRecord.sample_airway_declined`), and the enricher then samples only
   the declining tiers (`airway="declined"`); a stay with an intubation
   samples only the other tiers (`airway="intubated"`). Both are still one
   draw, and a stay with neither is sampled exactly as before. The
@@ -51,7 +51,7 @@ building blocks directly:
 from clinosim.modules.code_status.engine import (
     assign_code_status,   # (age, context, country, rng, *, airway="") -> SNOMED code str
     assign_tier,          # same, returns the tier dict (key, snomed, en, ja, declines_intubation)
-    airway_declined,      # (age, country, rng) -> bool
+    sample_airway_declined,      # (age, country, rng) -> bool
     load_reference,       # -> {observable_snomed, age_bands, tiers}
     load_rates,           # (country) -> {context: {age_band: [w_full, w_dnr, w_dnr_dni, w_comfort]}}
 )

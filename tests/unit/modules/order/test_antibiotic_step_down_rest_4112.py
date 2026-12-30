@@ -14,8 +14,8 @@ import pytest
 
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.order.antibiotic_step_down import (
-    criteria_met,
     load_antibiotic_step_down_rules,
+    meets_criteria,
     step_down_courses,
     step_down_orders,
 )
@@ -66,9 +66,9 @@ def test_criteria_values_of_the_new_sets() -> None:
     ],
 )
 def test_each_limit_of_the_new_sets(key: str, ok: dict, failing: dict) -> None:
-    assert criteria_met(key, [_vital(**ok)], _DAY1, oral_intake=True)
-    assert not criteria_met(key, [_vital(**failing)], _DAY1, oral_intake=True)
-    assert not criteria_met(key, [_vital(**ok)], _DAY1, oral_intake=False), "oral intake is required"
+    assert meets_criteria(key, [_vital(**ok)], _DAY1, oral_intake=True)
+    assert not meets_criteria(key, [_vital(**failing)], _DAY1, oral_intake=True)
+    assert not meets_criteria(key, [_vital(**ok)], _DAY1, oral_intake=False), "oral intake is required"
 
 
 def _admission(disease: str, country: str, seed: int = 7):

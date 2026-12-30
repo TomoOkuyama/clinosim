@@ -956,7 +956,7 @@ def complication_held_classes(marker: Order) -> tuple[frozenset[str], frozenset[
     return frozenset(), frozenset()
 
 
-def complication_hold_on(orders: Iterable[Order], order: Order, bleed_hold: StayBleedHold | None = None) -> bool:
+def has_complication_hold_on(orders: Iterable[Order], order: Order, bleed_hold: StayBleedHold | None = None) -> bool:
     """Whether a complication's hold or stop rules the medication ``order`` out
     (Issue #4385): a complication stop marker among ``orders`` dated before it holds
     its drug class, or (Issue #4457) the stay's intracranial-bleed hold ``bleed_hold``

@@ -78,7 +78,7 @@ from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
     attributed_encounter_id,
     ed_window_of_record,
     encounter_attribution,
-    time_in_ed_window,
+    is_time_in_ed_window,
 )
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import (
@@ -300,7 +300,7 @@ def group_lab_orders(
         if not lab_name:
             continue
         # Issue #3958: the Encounter of the order, by its effective time (ED = 0).
-        key = (when, 0 if time_in_ed_window(ed_window, effective_raw) else 1)
+        key = (when, 0 if is_time_in_ed_window(ed_window, effective_raw) else 1)
         by_bucket[key][lab_name].append(idx)
         panel_of_idx[idx] = str(_o(order, "panel_key", "") or "")
         effective_by_idx[idx] = dt_full

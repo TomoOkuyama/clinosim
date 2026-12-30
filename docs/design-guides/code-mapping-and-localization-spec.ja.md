@@ -285,7 +285,7 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 | `codes.loinc`: `loinc_for(kind, key)`, `loinc_map(kind)` | 内部キーの LOINC コード (`codes/data/loinc-maps.yaml`: anthropometric、vital_sign、blood_group、care_level、report、section、apgar、newborn_screen) | 未知の kind / key は `KeyError` |
 | `modules.document.narrative.registry.document_loinc(doc_type)` | 文書種別の LOINC コード。`document_type_specs.yaml` に 1 度だけ定義する | 未知の種別は例外 |
 | `codes.valuesets`: `concept_group`, `has_condition`, `patient_condition_names`, `code_by_chronic_prefix` | value set の該当判定 | 未知のグループは `KeyError` |
-| `codes.drugs`: `resolve_drug`, `get_drug`, `find_drug`, `drug_key(ref)`, `same_drug(a, b)` | 薬の同定。同一性キー (カタログ id、なければ正規化した名前) と、2 つの参照が同じ薬か (部分一致は使わない) | 例外 / `None` / `""` / `False` |
+| `codes.drugs`: `resolve_drug`, `get_drug`, `find_drug`, `drug_key(ref)`, `is_same_drug(a, b)` | 薬の同定。同一性キー (カタログ id、なければ正規化した名前) と、2 つの参照が同じ薬か (部分一致は使わない) | 例外 / `None` / `""` / `False` |
 | `codes.yj`: `jp_drug_system_key(code)`, `is_verified_yj(code)` | JP の薬剤コードの形式 (YJ、HOT7 / HOT9 / HOT13) に対応するレジストリキー / YJ コードが国の YJ マスタにあるか | `hot9` / `False` |
 | `codes.drugs`: `route_class(route)`, `jp_drug_code(drug, route)`, `jp_drug_code_table(route)` | オーダ経路の経路区分 / 薬と経路に対応する JP の YJ 製品 | `""` / `None` / エントリなし |
 | `codes.drugs`: `drug_display(ref, lang)` | 薬の id・名前・別名 (なければ先頭語の最長一致) のカタログ名を `lang` で、なければ英語で返す | `None` |

@@ -25,7 +25,7 @@ from clinosim.modules.renal import aki_response, renal_antibiotic_dose, renal_re
 assert aki_response.load_aki_response_rules().creatinine_lab
 assert renal_replacement.load_renal_replacement_rules().medical_response_days
 assert renal_antibiotic_dose.RenalAntibioticDosing.model_fields
-assert not aki_response.aki_course([]).active
+assert not aki_response.aki_course([]).is_active
 leaked = sorted(m for m in sys.modules if m == "clinosim.simulator" or m.startswith("clinosim.simulator."))
 assert not leaked, leaked
 """

@@ -286,7 +286,7 @@ def _run_check_narratives(args: Any) -> None:
             loc += f"/{finding.section}"
         print(f"  [{finding.axis}] {loc}: {finding.message}")
 
-    if not report.passed:
+    if not report.has_passed:
         print("check-narratives: FAIL", file=sys.stderr)
         sys.exit(1)
     print("check-narratives: PASS")

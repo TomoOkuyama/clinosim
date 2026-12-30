@@ -78,7 +78,7 @@ def _cesarean_orders(country: str, patient_id: str, monkeypatch: pytest.MonkeyPa
         calls.append((drug_name, substituted_with))
         return blocked and drug_name == "Ketorolac"
 
-    monkeypatch.setattr(perinatal, "allergy_blocked", fake_blocked)
+    monkeypatch.setattr(perinatal, "is_allergy_blocked", fake_blocked)
     records = perinatal.simulate_delivery_encounter(
         patient=PatientProfile(patient_id=patient_id, sex="F", age=28),
         visit_date=datetime(2024, 7, 15, 10, 0),

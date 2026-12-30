@@ -115,7 +115,7 @@ def ventricular_rate_course(
     return VentricularRateCourse.build(spec, severity, archetype, encounter_id, first_rate_control_dose(spec, mars))
 
 
-def ventricular_rate_uncontrolled(
+def is_ventricular_rate_uncontrolled(
     spec: VentricularRateSpec | None, course: VentricularRateCourse | None, end_of_day: datetime
 ) -> bool:
     """True while the ventricular rate at ``end_of_day`` is at or above the

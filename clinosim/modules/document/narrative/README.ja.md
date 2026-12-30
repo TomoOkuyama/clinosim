@@ -127,10 +127,10 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
 - `clinosim.modules.health_checkup.engine` — `checkup_lab_names`
   (`renderers/section_builders/jp_clins.py` で lazy import)。
 - `clinosim.log` — シミュレーションログ (`passes.py`)。
-- `clinosim.modules.renal.aki_response` — `aki_active_from_records`、
-  `fever_persists_from_records`、`metabolic_findings_unresolved_from_records`
+- `clinosim.modules.renal.aki_response` — `is_aki_active_from_records`、
+  `fever_persists_from_records`、`has_unresolved_metabolic_findings_from_records`
   (退院指導のゲート。`renderers/_resolvers.py`)、
-  `discharge_findings_unresolved_from_records` (看護の退院行。
+  `has_unresolved_discharge_findings_from_records` (看護の退院行。
   `renderers/section_builders/nursing.py`)。
 - `clinosim.modules.clinical_course.complications` —
   `complication_names`, `normalized_complications` (`passes.py`,
@@ -275,7 +275,7 @@ clinosim/modules/document/narrative/
   _state_change.py                         Transition / classify_transition — 記録の経過の語 (新規、持続、改善、増悪、消失、不変など) と、それを選ぶ名前つきの規則 FindingCourseRule、LabFlagTrendRule、LabMeaningfulChangeRule、RespiratoryDirectionRule (Issue #4503)
   _outpatient_results.py                   known_labs / latest_lab_stage / note_time — 外来ノートの時点で判明している検査結果と慢性疾患の病期
   _interval_events.py                      interval_event_line — 前回受診以降の入院・ED 受診 (Issue #3407)
-  _ros_contradictions.py                   contradicted — 記録と矛盾する ROS の陰性所見 (Issue #3391)
+  _ros_contradictions.py                   is_contradicted — 記録と矛盾する ROS の陰性所見 (Issue #3391)
   _narrative_interpretation_thresholds.py  interpretation cutoff scalars (Issue #637)
   reference_data/
     chief_complaint_variants.yaml          chief-complaint phrasing variants (load_chief_complaint_variant_rules)

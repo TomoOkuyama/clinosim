@@ -27,7 +27,7 @@ from typing import Any, NamedTuple
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from clinosim.codes.drugs import all_drug_ids, drug_classes, same_drug
+from clinosim.codes.drugs import all_drug_ids, drug_classes, is_same_drug
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 from clinosim.modules.drug_safety.hold_conditions import hold_conditions
@@ -74,7 +74,7 @@ def mar_vital_hold_reason(drug_name: str, vitals: Any) -> str | None:
         field = rule.get("field")
         if field not in _VITAL_HOLD_LABELS or rule.get("direction") != "below":
             continue
-        if not same_drug(str(rule.get("drug", "")), drug_name):
+        if not is_same_drug(str(rule.get("drug", "")), drug_name):
             continue
         value = getattr(vitals, field, None)
         threshold = rule.get("threshold")

@@ -70,7 +70,7 @@ def _iso(value: object) -> str:
     return str(value or "").replace(" ", "T")[:19]
 
 
-def _admitted_from_ed(ctx: NarrativeContext) -> bool:
+def _is_admitted_from_ed(ctx: NarrativeContext) -> bool:
     """True when this ED note belongs to a visit that ended in admission."""
     enc = ctx.encounter
     if enc is None:
@@ -83,7 +83,7 @@ def _admitted_from_ed(ctx: NarrativeContext) -> bool:
 def _ed_departure(ctx: NarrativeContext) -> str:
     """ISO time at which the ED part ended (the admission time) for an
     admitted patient, else ``""`` (no cutoff)."""
-    if not _admitted_from_ed(ctx):
+    if not _is_admitted_from_ed(ctx):
         return ""
     return _iso(_o(ctx.encounter, "admission_datetime", ""))
 
@@ -296,7 +296,7 @@ def build_ed_physical_exam(generator: TemplateNarrativeGenerator, ctx: Narrative
         vital_line = generator._compose_vital_signs_line(ctx)
         if vital_line:
             facts.append("ctx.vitals[0]")
-            if not _admitted_from_ed(ctx):
+            if not _is_admitted_from_ed(ctx):
                 return t("ed.on_arrival_no_findings", lang, vitals=vital_line), facts
             # Issue #3243: an admitted patient's exam is the admitting
             # disease's day-0 exam, agreeing with the arrival vitals; the
@@ -305,7 +305,7 @@ def build_ed_physical_exam(generator: TemplateNarrativeGenerator, ctx: Narrative
             if exam:
                 return t("ed.on_arrival_exam", lang, vitals=vital_line, exam=exam), facts
             return t("ed.on_arrival_vitals", lang, vitals=vital_line), facts
-        if _admitted_from_ed(ctx):
+        if _is_admitted_from_ed(ctx):
             # No reading from the ED period (Issue #3242): say nothing was
             # recorded rather than assert a normal exam.
             return t("ed.exam_not_recorded", lang), facts
@@ -556,7 +556,7 @@ def build_ed_workup(generator: TemplateNarrativeGenerator, ctx: NarrativeContext
     # on the ward after the ED note was authored is not stated); result
     # values are limited to those available at the ED departure (Issue #2856).
     cutoff = _ed_cutoff(ctx)
-    admitted = _admitted_from_ed(ctx)
+    admitted = _is_admitted_from_ed(ctx)
     for order in ctx.orders or []:
         # Scope to the ED encounter only — record.orders can include a
         # follow-up outpatient order carried on the same patient file
@@ -865,7 +865,7 @@ def _encounter_disposition(generator: TemplateNarrativeGenerator, ctx: Narrative
     # stay, whose discharge disposition (home / exp) is not the ED's.
     # Deprecated `admit_to_ward` (legacy fixtures) is normalized to the same
     # "admitted" path as an inbound transfer disposition.
-    if adm or dispo == "hosp" or _admitted_from_ed(ctx):
+    if adm or dispo == "hosp" or _is_admitted_from_ed(ctx):
         # Issue #4765: the reason to admit is the admission diagnosis, not the complaint repeated.
         return "admitted", t("fallback.ed_disposition_admission", lang).format(
             reason=_ed_diagnosis_display(ctx, lang) or reason

@@ -159,7 +159,7 @@ def _check_cs_usage(lab_obs: list[dict]) -> EvalCheck:
         return EvalCheck(
             name=name, outcome=Outcome.NA, severity=Severity.MAJOR, message="No JP lab Observations found."
         )
-    hits = sum(1 for obs in lab_obs if _any_defined_system(obs))
+    hits = sum(1 for obs in lab_obs if _has_defined_system(obs))
     ratio = hits / total
     return _ratio_to_check(
         name=name,
@@ -264,7 +264,7 @@ def _check_rule_satisfaction(lab_obs: list[dict]) -> EvalCheck:
         return EvalCheck(
             name=name, outcome=Outcome.NA, severity=Severity.MAJOR, message="No JP lab Observations found."
         )
-    satisfied = sum(1 for obs in lab_obs if _rule_satisfied(obs))
+    satisfied = sum(1 for obs in lab_obs if _is_rule_satisfied(obs))
     ratio = satisfied / total
     return _ratio_to_check(
         name=name,
@@ -283,14 +283,14 @@ def _check_rule_satisfaction(lab_obs: list[dict]) -> EvalCheck:
 # Predicates
 
 
-def _any_defined_system(obs: dict) -> bool:
+def _has_defined_system(obs: dict) -> bool:
     for coding in (obs.get("code") or {}).get("coding") or []:
         if (coding.get("system") or "") in _JP_CLINS_DEFINED_SYSTEMS:
             return True
     return False
 
 
-def _rule_satisfied(obs: dict) -> bool:
+def _is_rule_satisfied(obs: dict) -> bool:
     has_local = False
     has_typed = False
     for coding in (obs.get("code") or {}).get("coding") or []:

@@ -62,7 +62,7 @@ from clinosim.modules.immunization.engine import (
     add_first_season_flu_doses,
     dose_intervals_by_cvx,
     flu_season_of,
-    licensed_on,
+    is_licensed_on,
     parse_schedule_date,
     product_cvx,
     redate,
@@ -203,7 +203,7 @@ def flu_season_months(schedule: dict) -> dict[str, frozenset[int]]:
     return out
 
 
-def _completed(imm: Any) -> bool:
+def _is_completed(imm: Any) -> bool:
     return (_get(imm, "status", "completed") or "completed") == "completed"
 
 
@@ -233,7 +233,7 @@ def _flu_vaccine_for(annual: list[dict], dob: date | None, day: date, base_age: 
     else one they are old enough for, else the first. Only vaccines past
     their licensure floor on ``day`` count (Issue #2979: no flu dose before
     6 months); ``None`` when there is none."""
-    licensed = [v for v in annual if licensed_on(v, dob, day)]
+    licensed = [v for v in annual if is_licensed_on(v, dob, day)]
     age = _age_on(dob, day, base_age)
     covered = [
         v for v in licensed if int(v["min_age"]) <= age and _coverage(v.get("coverage_by_age_sex", {}), age, sex)
@@ -297,13 +297,13 @@ def _bind_flu(
     # (6 months) gives none.
     first_visit: dict[int, VaccinationVisit] = {}
     for v in visits:
-        if v.is_flu and any(licensed_on(a, dob, v.day) for a in annual):
+        if v.is_flu and any(is_licensed_on(a, dob, v.day) for a in annual):
             first_visit.setdefault(flu_season_of(v.day), v)
 
     for season in sorted(set(flu_by_season) | set(first_visit)):
         records = flu_by_season.get(season, [])
-        done = [r for r in records if _completed(r)]
-        refused = [r for r in records if not _completed(r)]
+        done = [r for r in records if _is_completed(r)]
+        refused = [r for r in records if not _is_completed(r)]
         visit = first_visit.get(season)
         candidate = flu_visit_candidate(season) if callable(flu_visit_candidate) else flu_visit_candidate
         # In a season the calendar runs, its visit is the candidate's season
@@ -316,7 +316,7 @@ def _bind_flu(
             earlier = [r for r in records if _get(r, "occurrence_date") < visit.day]
             if not by_visit and earlier:
                 # Given or declined before the visit: the visit changes nothing.
-                rest.append(next((r for r in earlier if _completed(r)), earlier[0]))
+                rest.append(next((r for r in earlier if _is_completed(r)), earlier[0]))
                 continue
             if done and not by_visit and taken_before(done[0], visit.day, records):
                 rest.append(done[0])  # given at an earlier visit by the alignment
@@ -324,7 +324,7 @@ def _bind_flu(
             if done:
                 dose = done[0]
                 drawn = vaccine_of[str(_get(dose, "vaccine_cvx", ""))]
-                _give_at(dose, drawn if licensed_on(drawn, dob, visit.day) else vaccine or drawn, visit)
+                _give_at(dose, drawn if is_licensed_on(drawn, dob, visit.day) else vaccine or drawn, visit)
             elif vaccine is not None:
                 dose = _new_dose(vaccine, visit, nurse)
             else:
@@ -372,7 +372,7 @@ def _bind_pediatric(
             vaccine
         )
 
-    def _same_series(imm: Any, vaccine: dict) -> bool:
+    def _is_same_series(imm: Any, vaccine: dict) -> bool:
         return _get(imm, "dose_number", None) is not None and str(_get(imm, "vaccine_cvx", "")) in _cvx_codes(vaccine)
 
     for visit in visits:
@@ -386,7 +386,7 @@ def _bind_pediatric(
             if parse_schedule_date(str(vaccine["available_from"])) > visit.day:
                 continue
             dose_number = int(dose.get("dose_number", 0)) or 1
-            others = [i for i in imms if _same_series(i, vaccine) and not _is(i, vaccine, dose_number)]
+            others = [i for i in imms if _is_same_series(i, vaccine) and not _is(i, vaccine, dose_number)]
             # The series stays in order: earlier doses before the visit,
             # later ones after it.
             if any((_get(i, "dose_number") < dose_number) != (_get(i, "occurrence_date") < visit.day) for i in others):
@@ -416,7 +416,7 @@ def _bind_pediatric(
                 hosted.add(id(existing))
                 given_here.add(id(vaccine))
                 continue
-            on_track = dose_number == 1 or any(_is(i, vaccine, dose_number - 1) and _completed(i) for i in others)
+            on_track = dose_number == 1 or any(_is(i, vaccine, dose_number - 1) and _is_completed(i) for i in others)
             if on_track:
                 new = _new_dose(vaccine, visit, nurse, dose_number)
                 if not series_allows(new, visit.day, imms, intervals.get(str(vaccine["cvx"]))):
@@ -452,7 +452,7 @@ def _catch_up(
             continue
         cvx = _cvx_codes(vaccine)
         same = [i for i in imms if _get(i, "dose_number", None) is not None and str(_get(i, "vaccine_cvx", "")) in cvx]
-        if any(not _completed(i) for i in same):
+        if any(not _is_completed(i) for i in same):
             continue
         numbers = sorted(int(_get(i, "dose_number")) for i in same)
         if numbers != list(range(1, len(numbers) + 1)):
@@ -496,7 +496,7 @@ def _chart_not_done(
         same = [
             i for i in imms if _get(i, "dose_number", None) == dose_number and str(_get(i, "vaccine_cvx", "")) in cvx
         ]
-        if any(_completed(i) for i in same):
+        if any(_is_completed(i) for i in same):
             continue
         # A refusal dated before the visit, or taken by an earlier visit,
         # stays where it is (Issue #5163); this visit charts its own.
@@ -523,7 +523,7 @@ def _chart_not_done(
         return
 
 
-def _no_earlier_visit(imm: Any, day: date, imm_recs: list) -> bool:
+def _has_no_earlier_visit(imm: Any, day: date, imm_recs: list) -> bool:
     return False
 
 
@@ -564,7 +564,7 @@ def bind_to_vaccination_visits_for_country(
     sim_start: date | None,
     flu_visit_candidate: bool | Callable[[int], bool],
     nurse: str = "",
-    taken_before: TakenBefore = _no_earlier_visit,
+    taken_before: TakenBefore = _has_no_earlier_visit,
 ) -> list:
     """Give the doses at the patient's vaccination visits (module docstring).
 

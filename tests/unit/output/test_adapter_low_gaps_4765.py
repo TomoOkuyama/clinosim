@@ -11,7 +11,7 @@ from clinosim.codes.snomed import snomed_for
 from clinosim.locale._io import _LOCALE_DIR
 from clinosim.modules.output.fhir_r4.labs.diagnostic_report import group_lab_orders
 from clinosim.modules.output.fhir_r4.lib.dosage import build_dosage_instruction, build_route_concept
-from clinosim.modules.output.fhir_r4.lib.inline_bb import _dosed_after
+from clinosim.modules.output.fhir_r4.lib.inline_bb import _is_dosed_after
 from clinosim.modules.output.fhir_r4.lib.text_notation import dose_text_notation, measured_hold_reason
 from clinosim.modules.output.fhir_r4.medications.medications import _order_end
 from clinosim.modules.output.fhir_r4.procedures.procedures import (
@@ -108,9 +108,9 @@ def test_an_order_ends_at_the_earlier_of_its_end_and_its_administer_until() -> N
 
 
 def test_a_dose_charted_after_administer_until_keeps_the_order_s_end() -> None:
-    assert _dosed_after("2026-01-01T10:00:00", "2026-01-01T12:00:00")
-    assert not _dosed_after("2026-01-01T10:00:00", "2026-01-01T09:00:00")
-    assert not _dosed_after(None, "2026-01-01T09:00:00")
+    assert _is_dosed_after("2026-01-01T10:00:00", "2026-01-01T12:00:00")
+    assert not _is_dosed_after("2026-01-01T10:00:00", "2026-01-01T09:00:00")
+    assert not _is_dosed_after(None, "2026-01-01T09:00:00")
 
 
 def test_a_shared_analyte_stays_with_its_own_panel_report() -> None:

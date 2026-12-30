@@ -97,7 +97,7 @@ CO_DISEASE_SEVERITY: str = "moderate"
 ED_TRIAGE_DATA_SOURCE: str = "ed_triage"
 
 
-def admitted_via_ed(encounter: Any) -> bool:
+def is_admitted_via_ed(encounter: Any) -> bool:
     """True when ``encounter`` is a stay admitted through the ED
     (``admit_source`` ``emd``, as the enum or its serialized string)."""
     raw = get_attr_or_key(encounter, "admit_source", "") or ""
@@ -202,7 +202,7 @@ def sanitize_id_token(token: str, max_len: int = 40) -> str:
     return out[:max_len]
 
 
-def drug_spec_in_age_band(spec: dict, patient_age: int | None) -> bool:
+def is_drug_spec_in_age_band(spec: dict, patient_age: int | None) -> bool:
     """True when ``patient_age`` lies inside the drug spec's optional
     ``min_age`` / ``max_age`` bounds (inclusive); always true for an unknown
     age."""
@@ -297,7 +297,7 @@ def sample_with_exclusive_classes(
         # filtered before their Bernoulli loop (see docs). Silent skip
         # is intentional; the emit is a data-quality preference, not a
         # hard contraindication (call the drug-safety module for those).
-        if not drug_spec_in_age_band(spec, patient_age):
+        if not is_drug_spec_in_age_band(spec, patient_age):
             continue
         cls = spec.get("drug_class")
         if cls and cls in exclusive_classes:

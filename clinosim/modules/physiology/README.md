@@ -124,7 +124,7 @@ from clinosim.modules.physiology.engine import (
   shrinks it by the fraction the inflammation level falls, so the deficit
   resolves with the infection. `perfusion_relative_to_baseline` gives the
   perfusion as a drop below the chronic baseline; the daily loop's shock
-  check (`critical_care.escalation.in_shock`) uses it.
+  check (`critical_care.escalation.is_in_shock`) uses it.
 - **Readers of `perfusion_status` (Issues #4539, #4540, #4541)**: every
   reader belongs to one class of the SPEC table "Readers of
   `perfusion_status`" (guard test
@@ -206,7 +206,7 @@ from clinosim.modules.physiology.engine import (
   `medication_effect_share` (warfarin effect on the day: onset after a start, washout after a stop; Issues #4178, #4274);
   `clinosim.modules.observation.pediatric_ranges` — pediatric lab /
   vital scaling (lazy import).
-- `clinosim.codes.drugs` (`same_drug`), `clinosim.codes.valuesets`
+- `clinosim.codes.drugs` (`is_same_drug`), `clinosim.codes.valuesets`
   (`concept_group`, `has_condition`).
 - `clinosim.modules.longitudinal.engine` — `state_at` (lazy, inside
   `hba1c_latent_at`).

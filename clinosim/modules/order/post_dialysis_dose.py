@@ -39,7 +39,7 @@ def supplemental_dose_text(order: Order, dose_mg: float) -> str:
     return f"{dose_mg:g}mg"
 
 
-def _running_at(order: Order, session_end: datetime, admission_time: datetime, dose_floor: datetime | None) -> bool:
+def _is_running_at(order: Order, session_end: datetime, admission_time: datetime, dose_floor: datetime | None) -> bool:
     """Whether the order is a placed medication order that has started by the
     end of the session and is still within its stated course or lead-in."""
     if order.order_type != OrderType.MEDICATION or order.status != OrderStatus.PLACED or is_stop_marker(order):
@@ -69,7 +69,7 @@ def post_dialysis_administrations(
     doses: list[MedicationAdministration] = []
     for order in orders:
         dose_mg = order.hemodialysis_supplemental_dose_mg
-        if dose_mg is None or not _running_at(order, session_end, admission_time, dose_floor):
+        if dose_mg is None or not _is_running_at(order, session_end, admission_time, dose_floor):
             continue
         count("order.post_dialysis_dose.charted")
         doses.append(

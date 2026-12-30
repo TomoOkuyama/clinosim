@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 import clinosim
-from clinosim.codes.drugs import same_drug
+from clinosim.codes.drugs import is_same_drug
 from clinosim.datafiles import load_data_yaml
 from clinosim.simulator.engine import run_forced
 from clinosim.types.config import ForcedScenario, SimulatorConfig
@@ -60,7 +60,7 @@ def test_no_stop_marker_for_a_drug_never_ordered(disease: str, archetype: str, c
                 not (p.display_name or "").startswith("DISCONTINUE:")
                 and p.order_type == OrderType.MEDICATION
                 and p.encounter_id == o.encounter_id
-                and same_drug(p.drug_id or p.display_name, drug)
+                and is_same_drug(p.drug_id or p.display_name, drug)
                 for p in orders
             ):
                 bad.append(f"{disease}/{archetype} {country}: {name}")

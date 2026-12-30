@@ -57,7 +57,7 @@ class _Stays:
 
 
 def _dispatch(monkeypatch: pytest.MonkeyPatch, spans: dict, hours: float = 3.0) -> tuple[list, list]:
-    person = SimpleNamespace(in_population_at=lambda _d: True)
+    person = SimpleNamespace(is_in_population_at=lambda _d: True)
     ctx = SimpleNamespace(
         population=SimpleNamespace(get_person=lambda _pid: person),
         inpatient_stays=_Stays(),
@@ -77,7 +77,7 @@ def _dispatch(monkeypatch: pytest.MonkeyPatch, spans: dict, hours: float = 3.0) 
         return _visit_of(when, when + timedelta(hours=hours))
 
     monkeypatch.setattr(_ed_slot, "_activate_cached_person", lambda *a, **k: object())
-    monkeypatch.setattr(_ed_slot, "neonate_excluded", lambda *a, **k: False)
+    monkeypatch.setattr(_ed_slot, "is_neonate_excluded", lambda *a, **k: False)
     monkeypatch.setattr(_ed_slot, "_simulate_ed_visit", simulate)
     monkeypatch.setattr(_ed_slot, "schedule_wound_followup", lambda *a, **k: None)
     slot = SimpleNamespace(when=_DAY.replace(hour=10, minute=2), person_id="P1", rng=np.random.default_rng(5))

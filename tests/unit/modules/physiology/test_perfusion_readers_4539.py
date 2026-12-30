@@ -28,7 +28,7 @@ from clinosim.modules.physiology.engine import (
     perfusion_acute_reading,
     perfusion_healthy_reference,
 )
-from clinosim.simulator.discharge_gate import _check_discharge_ready, unsafe_for_home
+from clinosim.simulator.discharge_gate import _check_discharge_ready, is_unsafe_for_home
 from clinosim.simulator.vitals_pipeline import monitoring_tier
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.patient import BaselineVitals, ChronicCondition, PatientPhysiologicalProfile
@@ -194,7 +194,7 @@ def test_monitoring_tier_chronic_patient_at_baseline_is_routine() -> None:
 
 def test_discharge_gates_chronic_patient_at_baseline_is_safe() -> None:
     state = _low_chronic()
-    assert not unsafe_for_home(state, None)
+    assert not is_unsafe_for_home(state, None)
     state.perfusion_status = state.perfusion_baseline = 0.62  # reads 0.95 with the shortfall added back
     assert _check_discharge_ready(state, 10, "JP")
 
@@ -202,7 +202,7 @@ def test_discharge_gates_chronic_patient_at_baseline_is_safe() -> None:
 @pytest.mark.parametrize("drop", [0.0, 0.3, 0.5])
 def test_discharge_gates_same_acute_drop_same_decision(drop: float) -> None:
     healthy, chronic = _pair(drop)
-    assert unsafe_for_home(chronic, None) == unsafe_for_home(healthy, None)
+    assert is_unsafe_for_home(chronic, None) == is_unsafe_for_home(healthy, None)
     assert _check_discharge_ready(chronic, 10, "US") == _check_discharge_ready(healthy, 10, "US")
 
 

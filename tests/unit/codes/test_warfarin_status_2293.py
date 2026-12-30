@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.codes.drugs import get_drug, same_drug
+from clinosim.codes.drugs import get_drug, is_same_drug
 from clinosim.locale.loader import load_reference_ranges
 from clinosim.modules.observation.engine import determine_flag, medications_in_effect, therapeutic_range
 from clinosim.modules.output.fhir_r4.labs.observations import _medications_on_result_day
@@ -77,11 +77,11 @@ def test_therapeutic_range_drugs_are_catalog_ids() -> None:
 
 
 def test_same_drug_uses_catalog_names_and_aliases() -> None:
-    assert same_drug("warfarin", "warfarin")
-    assert same_drug("ワルファリンK錠", "warfarin")
-    assert same_drug("COUMADIN", "warfarin")
-    assert not same_drug("", "warfarin")
-    assert not same_drug("Heparin", "warfarin")
+    assert is_same_drug("warfarin", "warfarin")
+    assert is_same_drug("ワルファリンK錠", "warfarin")
+    assert is_same_drug("COUMADIN", "warfarin")
+    assert not is_same_drug("", "warfarin")
+    assert not is_same_drug("Heparin", "warfarin")
 
 
 def test_a_discontinue_marker_is_not_an_order_to_give_the_drug() -> None:

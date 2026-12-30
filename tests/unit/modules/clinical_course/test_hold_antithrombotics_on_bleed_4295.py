@@ -63,7 +63,7 @@ def test_a_running_complication_heparin_infusion_and_the_plan_agents_are_held_at
     clopidogrel = _order("Clopidogrel", "clopidogrel", "ORD-E1-ANTITHR-D0-Clopidog-MAINT")
     statin = _order("Atorvastatin", "atorvastatin", "ORD-E1-ADM-M01")
     ctx = _FakeContext(
-        orders=[infusion, oral, aspirin, clopidogrel, statin], country="japan", dvt_prophylaxis_planned=True
+        orders=[infusion, oral, aspirin, clopidogrel, statin], country="japan", is_dvt_prophylaxis_planned=True
     )
     markers = complication_stop_orders(ctx, _DAY, "hemorrhagic_transformation", "hold_antithrombotics", _ONSET)
     assert [(m.display_name, m.stops_order_id) for m in markers] == [
@@ -84,5 +84,5 @@ def test_a_running_complication_heparin_infusion_and_the_plan_agents_are_held_at
 
 def test_no_planned_vte_prophylaxis_and_no_running_agent_gets_no_marker() -> None:
     # Issue #4384: a planned prophylaxis is held (see test_prophylaxis_held_at_brain_bleed_4384.py).
-    ctx = _FakeContext(country="japan", dvt_prophylaxis_planned=False)
+    ctx = _FakeContext(country="japan", is_dvt_prophylaxis_planned=False)
     assert complication_stop_orders(ctx, _DAY, "hemorrhagic_transformation", "hold_antithrombotics", _ONSET) == []

@@ -74,7 +74,7 @@ def _started_at(order: Order, mars: Iterable[MedicationAdministration]) -> datet
     return start
 
 
-def _map_target_met(vitals: Iterable[VitalSignRecord], since: datetime, at: datetime) -> bool:
+def _is_map_target_met(vitals: Iterable[VitalSignRecord], since: datetime, at: datetime) -> bool:
     """Every blood pressure recorded in ``[since, at)`` reaches the MAP target
     and enough of them were recorded."""
     rules = load_vasoactive_weaning_rules()
@@ -117,7 +117,7 @@ def stop_weaned_vasoactive_infusions(
         drug_start[drug] = min(drug_start.get(drug, start), start)
     if any(start > since for start in drug_start.values()):
         return []
-    if not _map_target_met(vitals, since, at):
+    if not _is_map_target_met(vitals, since, at):
         return []
     for order in running:
         stop_order(order, stop_reason=STOP_REASON_HEMODYNAMICS_STABLE)
@@ -125,7 +125,7 @@ def stop_weaned_vasoactive_infusions(
     return running
 
 
-def vasoactive_support_after(orders: Iterable[Order], cutoff: datetime) -> bool:
+def has_vasoactive_support_after(orders: Iterable[Order], cutoff: datetime) -> bool:
     """True while a vasopressor / inotrope infusion still runs, or ran after
     ``cutoff`` (ended later than it)."""
     for o in orders:
@@ -138,7 +138,7 @@ def vasoactive_support_after(orders: Iterable[Order], cutoff: datetime) -> bool:
     return False
 
 
-def vasoactive_infusion_during(orders: Iterable[Order], start: datetime, end: datetime) -> bool:
+def has_vasoactive_infusion_during(orders: Iterable[Order], start: datetime, end: datetime) -> bool:
     """True when a vasopressor / inotrope infusion ran at any time in
     ``[start, end)``: placed before ``end`` and still running, or ended after
     ``start`` (Issue #3555)."""

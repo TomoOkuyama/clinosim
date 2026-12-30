@@ -67,7 +67,7 @@ def test_every_country_branch_is_listed_with_a_reason() -> None:
     stale = sorted(set(KEPT_BRANCHES) - found)
     assert not new, (
         "a country / language comparison was added outside clinosim/countries/: read the value from the country "
-        "profile (profile.uses / profile.feature / profile.implementation / supported_countries) or YAML; "
+        "profile (profile.uses / profile.has_feature / profile.implementation / supported_countries) or YAML; "
         f"if it is genuinely country-specific behaviour, add it to KEPT_BRANCHES with the reason: {new}"
     )
     assert not stale, f"KEPT_BRANCHES lists a branch that no longer exists: {stale}"

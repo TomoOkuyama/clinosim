@@ -19,10 +19,10 @@ import pytest
 
 import clinosim
 from clinosim.modules.clinical_course.discharge_criteria import DISCHARGE_CRITERIA, DischargeInputs
-from clinosim.modules.critical_care.discharge_holds import on_ventilator_or_niv
+from clinosim.modules.critical_care.discharge_holds import is_on_ventilator_or_niv
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse
 from clinosim.modules.disease.protocol import load_disease_protocol
-from clinosim.modules.observation.ventricular_rate import VentricularRateCourse, ventricular_rate_uncontrolled
+from clinosim.modules.observation.ventricular_rate import VentricularRateCourse, is_ventricular_rate_uncontrolled
 from clinosim.modules.renal.aki_response import AkiCourse, aki_course, load_aki_response_rules
 from clinosim.types.encounter import OrderResult, VitalSignRecord
 
@@ -126,7 +126,7 @@ def test_unresolved_findings_keep_up_to_the_fever_or_the_kidney_cap() -> None:
     worsening = aki_course(
         [OrderResult(_T0 + timedelta(days=d), lab_name=lab, value=v) for d, v in ((0, 0.8), (1, 1.5), (2, 2.0))]
     )
-    assert worsening.worsening
+    assert worsening.is_worsening
     kidney = _inputs(findings_unresolved=True, aki=worsening, vitals=(_temp(0, 36.8),))
     assert keeps(kidney, TARGET_LOS + rules.max_extension_days - 1)
     assert not keeps(kidney, TARGET_LOS + rules.max_extension_days)
@@ -138,11 +138,11 @@ def test_unresolved_findings_keep_up_to_the_fever_or_the_kidney_cap() -> None:
 
 def test_ventilator_or_niv_is_read_from_the_oxygen_course() -> None:
     day_start = _T0 + timedelta(days=2)
-    assert not on_ventilator_or_niv(OxygenCourse(), day_start)
-    assert on_ventilator_or_niv(OxygenCourse(ventilated_since=_T0), day_start)
-    assert on_ventilator_or_niv(OxygenCourse(niv_since=_T0, niv_until=day_start + timedelta(hours=1)), day_start)
-    assert not on_ventilator_or_niv(OxygenCourse(niv_since=_T0, niv_until=day_start), day_start)
-    assert not on_ventilator_or_niv(OxygenCourse(ventilated_since=_T0, ventilated_until=day_start), day_start)
+    assert not is_on_ventilator_or_niv(OxygenCourse(), day_start)
+    assert is_on_ventilator_or_niv(OxygenCourse(ventilated_since=_T0), day_start)
+    assert is_on_ventilator_or_niv(OxygenCourse(niv_since=_T0, niv_until=day_start + timedelta(hours=1)), day_start)
+    assert not is_on_ventilator_or_niv(OxygenCourse(niv_since=_T0, niv_until=day_start), day_start)
+    assert not is_on_ventilator_or_niv(OxygenCourse(ventilated_since=_T0, ventilated_until=day_start), day_start)
 
 
 def test_the_rate_is_uncontrolled_at_or_above_the_discharge_rate() -> None:
@@ -150,10 +150,12 @@ def test_the_rate_is_uncontrolled_at_or_above_the_discharge_rate() -> None:
     assert spec is not None
     limit = spec.discharge_below_bpm
     end_of_day = _T0 + timedelta(days=1)
-    assert ventricular_rate_uncontrolled(spec, VentricularRateCourse(limit, limit, None, 1.0), end_of_day)
-    assert not ventricular_rate_uncontrolled(spec, VentricularRateCourse(limit - 1, limit - 1, None, 1.0), end_of_day)
-    assert not ventricular_rate_uncontrolled(spec, None, end_of_day)
-    assert not ventricular_rate_uncontrolled(None, VentricularRateCourse(limit, limit, None, 1.0), end_of_day)
+    assert is_ventricular_rate_uncontrolled(spec, VentricularRateCourse(limit, limit, None, 1.0), end_of_day)
+    assert not is_ventricular_rate_uncontrolled(
+        spec, VentricularRateCourse(limit - 1, limit - 1, None, 1.0), end_of_day
+    )
+    assert not is_ventricular_rate_uncontrolled(spec, None, end_of_day)
+    assert not is_ventricular_rate_uncontrolled(None, VentricularRateCourse(limit, limit, None, 1.0), end_of_day)
 
 
 _REPO_ROOT = Path(clinosim.__file__).resolve().parent.parent

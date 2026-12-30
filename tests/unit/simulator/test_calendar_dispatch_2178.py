@@ -17,7 +17,7 @@ pytestmark = pytest.mark.unit
 
 
 def _ctx() -> SimpleNamespace:
-    person = SimpleNamespace(in_population_at=lambda _d: True)
+    person = SimpleNamespace(is_in_population_at=lambda _d: True)
     return SimpleNamespace(
         population=SimpleNamespace(get_person=lambda _pid: person),
         patient_records=[],

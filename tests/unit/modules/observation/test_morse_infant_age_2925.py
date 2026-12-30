@@ -20,7 +20,7 @@ def test_morse_fall_history_reads_the_recorded_age(monkeypatch, age, expected) -
         seen.append(age_arg)
         return False
 
-    monkeypatch.setattr(nursing, "morse_fall_history", _spy)
+    monkeypatch.setattr(nursing, "has_morse_fall_history", _spy)
     patient = PatientProfile(patient_id="p", age=0)
     if age is None:
         patient.age = None  # type: ignore[assignment]

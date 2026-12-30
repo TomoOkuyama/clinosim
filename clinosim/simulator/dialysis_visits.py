@@ -66,7 +66,7 @@ def dialysis_visit_events(persons: Any, year: int, country: str) -> list[LifeEve
     for person in persons:
         dob = getattr(person, "date_of_birth", None)
         age = year - dob.year if dob is not None and hasattr(dob, "year") else int(person.age)
-        if age < min_age or not person.in_population_during(date(year, 1, 1), date(year, 12, 31)):
+        if age < min_age or not person.is_in_population_during(date(year, 1, 1), date(year, 12, 31)):
             continue
         if not mark_from_stage_history(person, year, country):
             continue

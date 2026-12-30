@@ -416,12 +416,12 @@ def build_op_postop_plan(generator: TemplateNarrativeGenerator, ctx: NarrativeCo
     if proc is None:
         return t("op_note.postop_plan_not_documented", lang), []
     facts = ["ctx.procedures", "ctx.icu_transferred_day"]
-    in_icu = _in_icu_at(ctx, _o(proc, "end_datetime", None) or _o(proc, "start_datetime", None))
+    in_icu = _is_in_icu_at(ctx, _o(proc, "end_datetime", None) or _o(proc, "start_datetime", None))
     dest = t("op_note.postop_dest_icu" if in_icu else "op_note.postop_dest_ward", lang)
     return t("op_note.postop_plan_line", lang, dest=dest, monitor=_aftercare_text(proc, lang)), facts
 
 
-def _in_icu_at(ctx: NarrativeContext, when: Any) -> bool:
+def _is_in_icu_at(ctx: NarrativeContext, when: Any) -> bool:
     """Whether the patient was in the ICU at ``when``: an ICU encounter, or a
     stay transferred to the ICU on or before that time. The ICU period starts
     ``icu_transferred_day`` days after admission and lasts to the step-down

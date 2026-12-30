@@ -59,13 +59,7 @@ from clinosim.modules.document.narrative._narrative_utils import (
     _age_at as _age_at,
 )
 from clinosim.modules.document.narrative._narrative_utils import (
-    _autopsy_performed_sha256 as _autopsy_performed_sha256,
-)
-from clinosim.modules.document.narrative._narrative_utils import (
     _cc_altered_consciousness_keywords as _cc_altered_consciousness_keywords,
-)
-from clinosim.modules.document.narrative._narrative_utils import (
-    _cc_keyword_positively_present as _cc_keyword_positively_present,
 )
 from clinosim.modules.document.narrative._narrative_utils import (
     _cc_severe_dyspnea_keywords as _cc_severe_dyspnea_keywords,

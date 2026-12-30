@@ -42,7 +42,7 @@ if TYPE_CHECKING:
     from clinosim.types.population import PersonRecord
 
 
-def _chronic_codes_match(person_codes: list[str], required_prefixes: list[str]) -> bool:
+def _has_matching_chronic_codes(person_codes: list[str], required_prefixes: list[str]) -> bool:
     """A required prefix matches when any person-code starts with it.
     An empty requirement list is satisfied by every person."""
     if not required_prefixes:
@@ -61,12 +61,12 @@ def _age_at_year(person: PersonRecord, year: int) -> int:
     return year - person.date_of_birth.year
 
 
-def _attribute_in_scope(spec: AttributeSpec, person: PersonRecord, year: int) -> bool:
+def _is_attribute_in_scope(spec: AttributeSpec, person: PersonRecord, year: int) -> bool:
     """``clinical_scope`` evaluation. Sex-lock, chronic-code prefix
     match, and age-band containment must all hold."""
     if spec.clinical_scope.requires_sex and person.sex != spec.clinical_scope.requires_sex:
         return False
-    if not _chronic_codes_match(person.chronic_conditions, spec.clinical_scope.requires_chronic_codes):
+    if not _has_matching_chronic_codes(person.chronic_conditions, spec.clinical_scope.requires_chronic_codes):
         return False
     age = _age_at_year(person, year)
     lo, hi = spec.clinical_scope.requires_age_band
@@ -423,7 +423,7 @@ def initial_snapshot(
     snap = YearSnapshot(year=year)
     specs = load_attribute_specs()
     order = topological_order(specs)
-    in_scope = {aid for aid in order if _attribute_in_scope(specs[aid], person, year)}
+    in_scope = {aid for aid in order if _is_attribute_in_scope(specs[aid], person, year)}
     winners = _select_markov_winners(specs, in_scope, person)
     for aid in order:
         if aid not in winners:
@@ -432,7 +432,7 @@ def initial_snapshot(
     # Phase 4b.2.γ: see `advance_one_year` — an event may have added a
     # chronic code mid-pass; dispatch any newly-in-scope Markov on the
     # same snapshot via its initial draw.
-    post_scope = {aid for aid in order if _attribute_in_scope(specs[aid], person, year)}
+    post_scope = {aid for aid in order if _is_attribute_in_scope(specs[aid], person, year)}
     newly_in_scope = post_scope - in_scope
     if newly_in_scope:
         post_winners = _select_markov_winners(specs, post_scope, person)
@@ -493,7 +493,7 @@ def advance_one_year(
     prev = person.longitudinal_history[-1]
     specs = load_attribute_specs()
     order = topological_order(specs)
-    in_scope = {aid for aid in order if _attribute_in_scope(specs[aid], person, year)}
+    in_scope = {aid for aid in order if _is_attribute_in_scope(specs[aid], person, year)}
     winners = _select_markov_winners(specs, in_scope, person)
     for aid in order:
         if aid not in winners:
@@ -512,7 +512,7 @@ def advance_one_year(
     # are strictly additive — attributes already dispatched above don't
     # re-draw. Cohorts without a mid-sim event→Markov acquisition stay
     # byte-identical.
-    post_scope = {aid for aid in order if _attribute_in_scope(specs[aid], person, year)}
+    post_scope = {aid for aid in order if _is_attribute_in_scope(specs[aid], person, year)}
     newly_in_scope = post_scope - in_scope
     if newly_in_scope:
         post_winners = _select_markov_winners(specs, post_scope, person)
@@ -587,7 +587,7 @@ def seed_missing_stages(
     )
     specs = load_attribute_specs()
     order = topological_order(specs)
-    in_scope = {aid for aid in order if _attribute_in_scope(specs[aid], view, snap.year)}
+    in_scope = {aid for aid in order if _is_attribute_in_scope(specs[aid], view, snap.year)}
     winners = _select_markov_winners(specs, in_scope, view)
     written: dict[str, str] = {}
     for aid in order:

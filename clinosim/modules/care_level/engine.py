@@ -74,7 +74,7 @@ def load_rates(country: str) -> dict:
     care_level is currently JP-only, but the signature matches immunization /
     family_history / code_status so future locale additions slot in without
     API churn."""
-    if not country_profile(country).feature("care_level"):
+    if not country_profile(country).has_feature("care_level"):
         return {}
     return (load_data_yaml(_LOCALE / "jp" / "care_level_rates.yaml") or {}).get("weights", {})
 
@@ -110,7 +110,7 @@ def patient_qualifies_for_secondary_ltci(chronic_condition_codes: list[str]) -> 
 def assign_care_level(age: int, country: str, rng: np.random.Generator) -> str:
     """Return the jp-care-level code (or "" for independent / a country without
     the ``care_level`` feature). Deterministic."""
-    if not country_profile(country).feature("care_level"):
+    if not country_profile(country).has_feature("care_level"):
         return ""
     ref = load_reference()
     levels = ref["levels"]

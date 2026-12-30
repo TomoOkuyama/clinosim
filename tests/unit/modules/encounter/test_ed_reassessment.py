@@ -13,7 +13,7 @@ from clinosim.modules.encounter.protocol import load_encounter_condition
 from clinosim.modules.patient.activator import activate_patient
 from clinosim.modules.population.engine import PersonRecord
 from clinosim.modules.staff.engine import generate_roster
-from clinosim.simulator.emergency import _simulate_ed_visit, ed_release_safe, ed_treatment_response
+from clinosim.simulator.emergency import _simulate_ed_visit, ed_treatment_response, is_ed_release_safe
 from clinosim.types.clinical import PhysiologicalState
 
 pytestmark = pytest.mark.unit
@@ -41,7 +41,7 @@ def test_treatment_response_halves_symptoms_and_volume_deficit() -> None:
     ],
 )
 def test_release_criteria(spo2: float, sbp: int, avpu: str, pain: int, copd: bool, safe: bool) -> None:
-    assert ed_release_safe(spo2=spo2, sbp=sbp, avpu=avpu, pain=pain, copd=copd) is safe
+    assert is_ed_release_safe(spo2=spo2, sbp=sbp, avpu=avpu, pain=pain, copd=copd) is safe
 
 
 def test_hypoxic_ed_patient_is_reassessed_and_observed_until_safe(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -14,7 +14,7 @@ import pytest
 
 from clinosim import determinism
 from clinosim.modules.encounter.protocol import load_encounter_condition, screening_schedule
-from clinosim.modules.population.engine import PersonRecord, _calendar_screening_offered
+from clinosim.modules.population.engine import PersonRecord, _is_calendar_screening_offered
 from clinosim.simulator.outpatient import _simulate_outpatient_visit
 from clinosim.simulator.screening_visit import screening_lab_applies, screening_visit_spec
 from clinosim.types.encounter import OrderType
@@ -89,7 +89,7 @@ def test_mammogram_is_offered_to_women_40_to_74_only() -> None:
             person_id=f"p-{sex}-{age}", household_id="h", age=age, sex=sex, date_of_birth=date(1970, 1, 1)
         )
         rng = determinism.default_rng(1)
-        return sum(_calendar_screening_offered("mammography_screening", person, age, y, rng) for y in years)
+        return sum(_is_calendar_screening_offered("mammography_screening", person, age, y, rng) for y in years)
 
     assert offered("M", 55) == 0
     assert offered("F", 39) == 0
@@ -130,7 +130,7 @@ def test_colonoscopies_are_at_least_the_protocol_interval_apart() -> None:
         years = [
             y
             for y in range(2000, 2040)
-            if _calendar_screening_offered("colonoscopy_screening", person, y - 1960, y, rng)
+            if _is_calendar_screening_offered("colonoscopy_screening", person, y - 1960, y, rng)
         ]
         assert all(b - a >= 10 for a, b in zip(years, years[1:])), years
         assert all(45 <= y - 1960 <= 75 for y in years)
@@ -141,7 +141,7 @@ def test_colonoscopy_uptake_spreads_over_the_cycle() -> None:
     rng = determinism.default_rng(3)
     n = 4000
     hits = sum(
-        _calendar_screening_offered(
+        _is_calendar_screening_offered(
             "colonoscopy_screening",
             PersonRecord(person_id=f"q-{i}", household_id="h", age=60, sex="F", date_of_birth=date(1964, 1, 1)),
             60,

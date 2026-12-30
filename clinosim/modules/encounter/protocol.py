@@ -319,14 +319,14 @@ def closure_follow_up_entry(protocol: Any, ordered: Any, site: str | None) -> An
     return None
 
 
-def study_in_site(spec: Mapping[str, Any], variant: Mapping[str, Any] | None) -> bool:
+def is_study_in_site(spec: Mapping[str, Any], variant: Mapping[str, Any] | None) -> bool:
     """True when the workup entry ``spec`` applies to the visit's diagnosis
     variant: an entry without ``sites`` applies to every visit (Issue #3680)."""
     sites = spec.get("sites")
     return not sites or (variant is not None and variant.get("site") in set(sites))
 
 
-def study_in_country(spec: Mapping[str, Any], country: str) -> bool:
+def is_study_in_country(spec: Mapping[str, Any], country: str) -> bool:
     """True when the workup entry ``spec`` applies in ``country``: an entry
     without ``countries`` applies everywhere (Issue #3294)."""
     from clinosim.countries import country_slot
@@ -335,7 +335,7 @@ def study_in_country(spec: Mapping[str, Any], country: str) -> bool:
     return not countries or country_slot(country) in {str(c).lower() for c in countries}
 
 
-def imaging_red_flag(spec: Mapping[str, Any], patient: Any, when: datetime) -> bool:
+def has_imaging_red_flag(spec: Mapping[str, Any], patient: Any, when: datetime) -> bool:
     """True when ``patient`` meets one of the ``required_if`` red flags of the
     workup imaging entry ``spec`` at the visit time ``when`` (Issue #3238)."""
     from clinosim.codes.drugs import medication_matches

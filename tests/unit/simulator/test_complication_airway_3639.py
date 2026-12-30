@@ -95,7 +95,7 @@ def _fire(monkeypatch, stay, run, name="intubation_required", actions=("intubati
 
 def test_intubation_complication_secures_the_airway_at_its_onset(monkeypatch) -> None:
     stay, run = _stay(), _run()
-    monkeypatch.setattr(dl, "_airway_escalation_allowed", lambda s, r: True)
+    monkeypatch.setattr(dl, "_is_airway_escalation_allowed", lambda s, r: True)
     _fire(monkeypatch, stay, run)
     onset = (ADMIT + timedelta(days=DAY)).replace(hour=12, minute=0, second=0, microsecond=0)
     assert run.intubated and run.intubated_day == DAY
@@ -109,7 +109,7 @@ def test_intubation_complication_secures_the_airway_at_its_onset(monkeypatch) ->
 
 def test_an_already_intubated_patient_is_not_intubated_twice(monkeypatch) -> None:
     stay, run = _stay(), _run()
-    monkeypatch.setattr(dl, "_airway_escalation_allowed", lambda s, r: True)
+    monkeypatch.setattr(dl, "_is_airway_escalation_allowed", lambda s, r: True)
     _fire(monkeypatch, stay, run)
     _fire(monkeypatch, stay, run, "respiratory_failure", ("intubation", "mechanical_ventilation"))
     assert len(run.escalation_procedures) == 1
@@ -117,7 +117,7 @@ def test_an_already_intubated_patient_is_not_intubated_twice(monkeypatch) -> Non
 
 def test_a_patient_who_declined_intubation_is_not_intubated(monkeypatch) -> None:
     stay, run = _stay(), _run()
-    monkeypatch.setattr(dl, "_airway_escalation_allowed", lambda s, r: False)
+    monkeypatch.setattr(dl, "_is_airway_escalation_allowed", lambda s, r: False)
     _fire(monkeypatch, stay, run)
     assert not run.intubated and not run.escalation_procedures
     assert run.oxygen.ventilated_since is None
@@ -125,7 +125,7 @@ def test_a_patient_who_declined_intubation_is_not_intubated(monkeypatch) -> None
 
 def test_a_complication_without_an_airway_action_is_unchanged(monkeypatch) -> None:
     stay, run = _stay(), _run()
-    monkeypatch.setattr(dl, "_airway_escalation_allowed", lambda s, r: True)
+    monkeypatch.setattr(dl, "_is_airway_escalation_allowed", lambda s, r: True)
     _fire(monkeypatch, stay, run, "pneumothorax", ("chest_tube_insertion", "icu_transfer"))
     assert not run.intubated and not run.escalation_procedures
     assert run.icu_transferred

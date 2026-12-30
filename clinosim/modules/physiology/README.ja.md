@@ -121,7 +121,7 @@ from clinosim.modules.physiology.engine import (
   delta は 0 に向けて縮め、`update` は炎症レベルが下がった割合だけ縮める
   ので、低下は感染とともに解消する。`perfusion_relative_to_baseline` は
   慢性の基準値からの低下として灌流を返し、daily loop の shock 判定
-  (`critical_care.escalation.in_shock`) が使う。
+  (`critical_care.escalation.is_in_shock`) が使う。
 - **`perfusion_status` の読み手 (Issues #4539, #4540, #4541)**: すべての
   読み手は SPEC の表「Readers of `perfusion_status`」のいずれかの区分に
   属する (guard test
@@ -196,7 +196,7 @@ from clinosim.modules.physiology.engine import (
   `medication_effect_share` (その日のワルファリンの作用: 開始後の作用発現、中止後の washout、Issue #4178、#4274)。
   `clinosim.modules.observation.pediatric_ranges` — 小児の lab /
   vital scaling (遅延 import)。
-- `clinosim.codes.drugs` (`same_drug`)、`clinosim.codes.valuesets`
+- `clinosim.codes.drugs` (`is_same_drug`)、`clinosim.codes.valuesets`
   (`concept_group`, `has_condition`)。
 - `clinosim.modules.longitudinal.engine` — `state_at`
   (`hba1c_latent_at` 内で遅延 import)。

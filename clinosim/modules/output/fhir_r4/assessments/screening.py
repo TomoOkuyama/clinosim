@@ -41,7 +41,7 @@ from clinosim.codes import get_system_uri
 from clinosim.codes import lookup as code_lookup
 from clinosim.codes.valuesets import concept_group
 from clinosim.countries import lang_for
-from clinosim.determinism import sha_bernoulli, sha_index, sha_quantile, sha_weighted_choice
+from clinosim.determinism import select_sha_bernoulli, sha_index, sha_quantile, sha_weighted_choice
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.output.fhir_r4.assessments.common import (
     Visit,
@@ -73,8 +73,8 @@ def _qr_key(encounter_id: str, form: str) -> str:
     return f"questionnaire-response|{encounter_id}|{form}"
 
 
-def _answered(visit: Visit, form: str, uptake: float) -> bool:
-    return sha_bernoulli(f"assessment-uptake|{visit.encounter_id}|{form}", uptake)
+def _is_answered(visit: Visit, form: str, uptake: float) -> bool:
+    return select_sha_bernoulli(f"assessment-uptake|{visit.encounter_id}|{form}", uptake)
 
 
 def _select_by_hash(salt: str, weighted: list[list[float]]) -> float:
@@ -122,11 +122,11 @@ def _hrsn(visit: Visit, ctx: BundleContext) -> list[dict[str, Any]]:
     cfg = load_assessments().hrsn
     pid = visit.patient_id
     group = cfg.payer_group.get(visit.insurance_type, "private")
-    needs = sha_bernoulli(f"hrsn-need|{pid}", cfg.any_need_probability[group].value)
+    needs = select_sha_bernoulli(f"hrsn-need|{pid}", cfg.any_need_probability[group].value)
     domains: set[str] = set()
     if needs:
         shares = {d: s.value for d, s in cfg.domain_share_given_need.items()}
-        domains = {d for d, share in shares.items() if sha_bernoulli(f"hrsn-domain|{pid}|{d}", share)}
+        domains = {d for d, share in shares.items() if select_sha_bernoulli(f"hrsn-domain|{pid}|{d}", share)}
         if not domains:  # a patient with a need reports at least one domain
             names = tuple(shares)
             domains = {sha_weighted_choice(f"hrsn-domain-first|{pid}", names, tuple(shares[n] for n in names))}
@@ -180,7 +180,7 @@ def _phq9_total(visit: Visit) -> int:
         return low + int(sha_quantile(f"phq9-score|{pid}") * (high - low + 1))
     rates = cfg.positive_rate.female if visit.sex == "F" else cfg.positive_rate.male
     published = float(lookup_age_band(rates, visit.age or 0, 0.0, skip_malformed=True))
-    if sha_bernoulli(f"phq9-positive|{pid}", published * cfg.undiagnosed_share.value):
+    if select_sha_bernoulli(f"phq9-positive|{pid}", published * cfg.undiagnosed_share.value):
         low, high = cfg.positive_band
         return low + int(sha_quantile(f"phq9-score|{pid}") * (high - low + 1))
     weights = cfg.negative_weights
@@ -237,7 +237,7 @@ def _evs_answers(visit: Visit) -> tuple[int, int]:
     chance = float(lookup_age_band(cfg.meets_aerobic_guideline.by_age, visit.age or 0, 0.0, skip_malformed=True))
     if _limits_mobility(visit):
         chance *= cfg.limited_mobility_factor.value
-    meets = sha_bernoulli(f"evs-meets|{pid}", chance)
+    meets = select_sha_bernoulli(f"evs-meets|{pid}", chance)
     days = int(_select_by_hash(f"evs-days|{pid}", cfg.days_meeting if meets else cfg.days_not_meeting))
     minutes = int(_select_by_hash(f"evs-minutes|{pid}", cfg.minutes_meeting if meets else cfg.minutes_not_meeting))
     if days == 0:
@@ -320,7 +320,7 @@ def _has_difficulty(visit: Visit, name: str, question: Question) -> bool:
     else:
         factor = float(lookup_age_band(cfg.age_factor, visit.age or 0, 1.0, skip_malformed=True))
         chance = question.rate * cfg.no_condition_share.value * factor
-    return sha_bernoulli(f"disability|{visit.patient_id}|{name}", min(chance, 0.95))
+    return select_sha_bernoulli(f"disability|{visit.patient_id}|{name}", min(chance, 0.95))
 
 
 def _disability(visit: Visit, ctx: BundleContext) -> list[dict[str, Any]]:
@@ -361,6 +361,6 @@ def _bb_screening_assessments(ctx: BundleContext) -> list[dict[str, Any]]:
         if not visit.is_wellness() or visit.age is None:
             continue
         for form, min_age, uptake, build in forms:
-            if visit.age >= min_age and _answered(visit, form, uptake):
+            if visit.age >= min_age and _is_answered(visit, form, uptake):
                 out.extend(build(visit, ctx))
     return out

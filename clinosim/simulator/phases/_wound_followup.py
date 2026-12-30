@@ -142,7 +142,7 @@ def dispatch_wound_followup(item: WoundFollowup, ctx: ForwardContext) -> None:
     from clinosim.simulator.phases._healthcare_calendar import note_visit_span, place_outpatient_visit
 
     person = ctx.population.get_person(item.person_id)
-    if not person or not person.in_population_at(item.when.date()):
+    if not person or not person.is_in_population_at(item.when.date()):
         return
     if ctx.inpatient_stays.active_at(ctx.patient_records, item.person_id, item.when) is not None:
         return

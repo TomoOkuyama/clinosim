@@ -29,7 +29,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from clinosim.fired_counters import count
-from clinosim.modules.order.antibiotic_step_down import _admission_order_of
+from clinosim.modules.order.antibiotic_step_down import _is_admission_order_of
 from clinosim.modules.order.medication_course import running_order
 from clinosim.modules.order.step_down import step_down_days_left
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType
@@ -73,7 +73,7 @@ def _admission_iv(orders: list[Order], drug_id: str, encounter_id: str) -> Order
     ):
         return None
     prefix = f"ORD-{encounter_id}-ADM-"
-    return running if _admission_order_of(running, {o.order_id: o for o in orders}, prefix) else None
+    return running if _is_admission_order_of(running, {o.order_id: o for o in orders}, prefix) else None
 
 
 def _start_date(order: Order, admission_time: datetime) -> Any:

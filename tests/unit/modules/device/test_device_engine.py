@@ -8,7 +8,7 @@ import pytest
 
 from clinosim.modules.device.engine import (
     _evaluate_indications,
-    _indications_met,
+    _meets_indications,
     load_devices_config,
     place_devices_for_encounter,
 )
@@ -40,18 +40,18 @@ def test_load_devices_config_snomed_codes():
 
 def test_indications_met_any_clause_true_if_any_token_in_set():
     criteria = [{"any": ["severity_moderate_plus", "altered_consciousness"]}]
-    assert _indications_met(criteria, {"severity_moderate_plus"}) is True
-    assert _indications_met(criteria, {"altered_consciousness"}) is True
-    assert _indications_met(criteria, {"hypoxia"}) is False
+    assert _meets_indications(criteria, {"severity_moderate_plus"}) is True
+    assert _meets_indications(criteria, {"altered_consciousness"}) is True
+    assert _meets_indications(criteria, {"hypoxia"}) is False
 
 
 def test_indications_met_empty_set_is_false():
     criteria = [{"any": ["severity_moderate_plus"]}]
-    assert _indications_met(criteria, set()) is False
+    assert _meets_indications(criteria, set()) is False
 
 
 def test_indications_met_empty_criteria_is_false():
-    assert _indications_met([], {"severity_moderate_plus"}) is False
+    assert _meets_indications([], {"severity_moderate_plus"}) is False
 
 
 def test_evaluate_indications_severity_moderate_only():

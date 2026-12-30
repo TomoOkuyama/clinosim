@@ -94,7 +94,7 @@ from clinosim.simulator._stay_thresholds import (
     INPATIENT_WARD_CAPACITY_DEFAULT,
 )
 from clinosim.simulator.daily_loop import SYMPTOM_AXES, DailyLoopResult, _run_daily_loop
-from clinosim.simulator.discharge_gate import discharge_disposition_for, sent_to_facility
+from clinosim.simulator.discharge_gate import discharge_disposition_for, sample_sent_to_facility
 from clinosim.simulator.discharge_rx import build_discharge_rx, pending_phase_doses
 from clinosim.simulator.encounter_setup import (
     align_echo_procedures_to_imaging,
@@ -121,8 +121,8 @@ from clinosim.simulator.mixed_condition import (
     CoDiseaseCourse,
     co_disease_course,
     co_disease_orders,
-    co_disease_recognised_late,
     co_disease_recognition_day,
+    is_co_disease_recognised_late,
 )
 from clinosim.simulator.sepsis_severity import sepsis_severity_code
 from clinosim.types.clinical import (
@@ -627,7 +627,7 @@ def _finalize_discharge(
         # Issue #4585: a live discharge the state allows home may still go on to
         # a nursing facility, from the record (age, discharge Barthel, marital
         # status), at the country's share.
-        if encounter.discharge_disposition == DischargeDisposition.HOME and sent_to_facility(
+        if encounter.discharge_disposition == DischargeDisposition.HOME and sample_sent_to_facility(
             rng, patient.age, discharge_barthel, patient.marital_status, country_key
         ):
             encounter.discharge_disposition = DischargeDisposition.SNF
@@ -1465,7 +1465,7 @@ def _record_diagnosis(
         mars=loop_result.mars,
         lab_results=loop_result.lab_results,
         encounter_id=encounter.encounter_id,
-        secondary_recognised_late=co_disease_recognised_late(encounter.encounter_id),
+        secondary_recognised_late=is_co_disease_recognised_late(encounter.encounter_id),
     )
 
     # Issue #3673: every coded complication (acute kidney injury, deep vein

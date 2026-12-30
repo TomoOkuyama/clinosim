@@ -156,7 +156,7 @@ facade sorts NDJSON by id post-write.
   an email `telecom` (reserved example domains). `sexual_orientation.py`
   emits the `us-core-observation-sexual-orientation` Observation (LOINC
   76690-7, adults with an answer on file). Every decision comes from a
-  hash of the patient id (`determinism.sha_bernoulli` /
+  hash of the patient id (`determinism.select_sha_bernoulli` /
   `sha_weighted_choice`), so no shared random stream is read and the
   CIF does not change. Shares, sources and codes are in
   [`clinosim/locale/us/sogi_demographics.yaml`](../../../../locale/us/sogi_demographics.yaml).

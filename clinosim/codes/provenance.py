@@ -221,7 +221,7 @@ def package_texts(package_dir: Path, codesystem: str) -> dict[str, frozenset[str
     return {k: frozenset(v) for k, v in out.items()}
 
 
-def _equal(text: str, candidates: frozenset[str], match: Match) -> bool:
+def _is_equal(text: str, candidates: frozenset[str], match: Match) -> bool:
     if match == "exact":
         return text in candidates
     if match == "casefold":
@@ -252,7 +252,7 @@ def check_lang(
     for code in sorted(excepted - set(present)):
         problems.append(f"{file} {lang}: exception {code!r} has no {lang} display in the file")
     for code, text in sorted(present.items()):
-        holds = code in reference and _equal(text, reference[code], claim.match)
+        holds = code in reference and _is_equal(text, reference[code], claim.match)
         if code in excepted and holds:
             problems.append(f"{file} {lang}: {code!r} now equals the {claim.origin}; remove it from the exceptions")
         elif code not in excepted and not holds:

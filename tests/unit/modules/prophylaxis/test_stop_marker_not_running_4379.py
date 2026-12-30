@@ -24,7 +24,7 @@ from clinosim.modules.order.stop_marker import (
 )
 from clinosim.modules.prophylaxis.engine import dvt_prophylaxis_skip
 from clinosim.modules.prophylaxis.enricher import enrich_prophylaxis
-from clinosim.simulator.daily_loop import _planned_dvt_prophylaxis
+from clinosim.simulator.daily_loop import _is_dvt_prophylaxis_planned
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.enricher import EnricherContext
 from clinosim.types.patient import PatientProfile
@@ -109,7 +109,7 @@ def test_a_stop_marker_alone_does_not_skip_the_prophylaxis(country: str) -> None
     )
     assert (skip, reason) == (False, "")
     protocol = SimpleNamespace(icd_codes={"primary": "N17.9"})
-    assert _planned_dvt_prophylaxis(patient, protocol, ADMIT, 8, orders=[marker], country=country)
+    assert _is_dvt_prophylaxis_planned(patient, protocol, ADMIT, 8, orders=[marker], country=country)
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])

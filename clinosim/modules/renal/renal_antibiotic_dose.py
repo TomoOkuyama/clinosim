@@ -412,7 +412,7 @@ def _column(rule: _CountryRule, order: Order) -> tuple[float | None, list[_Band]
     return rule.reference_dose_mg, rule.bands, rule.hemodialysis
 
 
-def on_maintenance_dialysis(patient: Any) -> bool:
+def is_on_maintenance_dialysis(patient: Any) -> bool:
     """Whether ``patient`` is on maintenance dialysis (the marker of
     ``patient.dialysis_marker``, Issue #4644): the renal dosing then reads the
     label's hemodialysis row, not a clearance band (Issue #4646)."""
@@ -525,10 +525,10 @@ def has_renal_review_rule(order: Order, country: str) -> bool:
     results (``review_renal_dose``): its drug has an antibiotic renal dose
     rule in ``country`` or (Issue #4422) an oral band (``oral_bands``)
     and the order is oral (read from the drug and route alone)."""
-    return has_renal_dose_rule(order, country) or _oral_band_order(order, country)
+    return has_renal_dose_rule(order, country) or _is_oral_band_order(order, country)
 
 
-def _oral_band_order(order: Order, country: str) -> bool:
+def _is_oral_band_order(order: Order, country: str) -> bool:
     """Whether ``order`` is an oral order of a drug with an oral band in
     ``country`` and without an antibiotic rule (Issue #4422)."""
     return (
@@ -572,7 +572,7 @@ def review_renal_dose(
 
     if order.renal_crcl_ml_min is None:
         return None
-    oral = _oral_band_order(order, context.country)
+    oral = _is_oral_band_order(order, context.country)
     later = [
         (when, value)
         for when, value in _creatinine_series(context.results, load_aki_response_rules().creatinine_lab)
@@ -610,7 +610,7 @@ def review_renal_dose(
     ):
         count("renal.antibiotic_dose.review.same_regimen")
         return None
-    if last_change_at is not None and _held_by_dwell(
+    if last_change_at is not None and _is_held_by_dwell(
         rule, regimen, order.renal_crcl_ml_min, crcl, resulted_at - last_change_at
     ):
         count("renal.antibiotic_dose.review.dwell_held")
@@ -629,7 +629,9 @@ def _band_steps(rule: _CountryRule, order: Order, crcl_a: float, crcl_b: float) 
     return sum(low <= band.max_crcl < high for band in _column(rule, order)[1])
 
 
-def _held_by_dwell(rule: _CountryRule, order: Order, decided_crcl: float, crcl: float, since_change: timedelta) -> bool:
+def _is_held_by_dwell(
+    rule: _CountryRule, order: Order, decided_crcl: float, crcl: float, since_change: timedelta
+) -> bool:
     """Whether a regimen change of a reviewed antibiotic is held back
     (Issue #4421): a review replaced the order ``since_change`` ago, under
     ``dwell_days``, and the clearance ``crcl`` is fewer than
@@ -661,7 +663,7 @@ def _apply_band(
     ordered_bands = sorted(bands, key=lambda b: b.max_crcl)
     dialysis_basis = ""
     band: _DoseStep | None
-    if on_maintenance_dialysis(patient):
+    if is_on_maintenance_dialysis(patient):
         # Issue #4646: a patient on maintenance dialysis takes the label's
         # hemodialysis row; a drug whose label states none keeps its lowest band.
         band = hemodialysis or ordered_bands[0]
@@ -910,7 +912,7 @@ def oral_renal_dose_at_placement(
     if crcl is None:
         return None
     vte = treats_venous_thromboembolism(patient, disease_id)
-    decided = _decide_oral_band(drug_id, context.country, dose, per_day, crcl, vte, on_maintenance_dialysis(patient))
+    decided = _decide_oral_band(drug_id, context.country, dose, per_day, crcl, vte, is_on_maintenance_dialysis(patient))
     if decided is None:
         return None
     decision, outcome = decided
@@ -952,7 +954,7 @@ def _review_oral_band(
         regimen.frequency_per_day,
         crcl,
         vte,
-        on_maintenance_dialysis(patient),
+        is_on_maintenance_dialysis(patient),
     )
     if decided is None:
         return None

@@ -558,7 +558,7 @@ def _proof_structural_cif_zero_narrative_content() -> int:
         return leak_count
 
 
-def _proof_triage_levels_1_and_5_ratio_min() -> bool:
+def _proof_triage_levels_1_and_5_ratio_min_holds() -> bool:
     """F-6 adv-1 alias gate: canonical named key for triage L1+L5 sensitivity.
 
     Delegates to the triage_chain audit spec's proof — this key exists so
@@ -577,7 +577,7 @@ def _proof_triage_levels_1_and_5_ratio_min() -> bool:
     return severe_l1 and mild_l5
 
 
-def _proof_explicit_population_respected() -> bool:
+def _proof_explicit_population_is_respected() -> bool:
     """F-6 adv-1 gate (Bug D): SimulatorConfig honors explicit catchment_population.
 
     Bug D root cause: pre-fix engine.py had a `== 10_000` sentinel that
@@ -1197,12 +1197,12 @@ def _build_document_proof() -> dict[str, Any]:
             ),
             (
                 "triage_levels_1_and_5_ratio_min",
-                _proof_triage_levels_1_and_5_ratio_min(),
+                _proof_triage_levels_1_and_5_ratio_min_holds(),
                 True,
             ),
             (
                 "explicit_population_respected",
-                _proof_explicit_population_respected(),
+                _proof_explicit_population_is_respected(),
                 True,
             ),
             # === adv-1 F-6b fixture-strengthening gates ===

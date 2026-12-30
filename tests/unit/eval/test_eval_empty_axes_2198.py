@@ -23,7 +23,7 @@ def test_empty_axis_is_not_applicable_and_excluded_from_the_mean() -> None:
     full = _axis("structural", Outcome.PASS, Outcome.PASS)
     half = _axis("clinical", Outcome.PASS, Outcome.FAIL)
     report = _report(full, half, empty)
-    assert not empty.applicable and empty.status == "N/A"
+    assert not empty.is_applicable and empty.status == "N/A"
     assert report.overall_score == 75.0  # mean of 100 and 50, the empty axis is left out
     assert report.to_dict()["axes"][2]["applicable"] is False
 

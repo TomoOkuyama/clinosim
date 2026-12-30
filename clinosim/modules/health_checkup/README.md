@@ -61,13 +61,13 @@ from clinosim.modules.health_checkup import (
 ```
 
 Internal helpers (in `engine.py`) — not part of the public surface
-but useful for tests: `_patient_selected(rng)`,
+but useful for tests: `_sample_checkup_attendance(rng)`,
 `_select_checkup_type(age)`, `_checkup_date(draw, fiscal_year, country, *, window_start, first_visit, stays)`,
 `_derive_checkup_values(patient, rng, *, charted_bmi, when)`, `_interp_for(lab_name, value)`, `checkup_lab_names()`,
 `_build_checkup_encounter`, `_build_checkup_lab_results`,
-`_build_checkup_document_stub`, `_alive_on_checkup_date` (skips a
+`_build_checkup_document_stub`, `_is_alive_on_checkup_date` (skips a
 patient who died before the checkup date — read from
-`PersonRecord.in_population_at` when the population registry is
+`PersonRecord.is_in_population_at` when the population registry is
 present, else from the profile's `date_of_death`).
 The minimum age is `min_age_years` of `reference_data/checkup_schedule.yaml`; the age-tier
 thresholds (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
@@ -179,8 +179,8 @@ under `register_builtin_enrichers`:
 
 - `name="health_checkup"`, `stage=POST_RECORDS`, `order=70`.
 - `enabled=_health_checkup_enabled` — requires the country profile's
-  `health_checkup` feature (`country_profile(config.country).feature("health_checkup")`)
-  AND `config.module_enabled("health_checkup")`. `None`-safe (mirrors the `care_level`
+  `health_checkup` feature (`country_profile(config.country).has_feature("health_checkup")`)
+  AND `config.is_module_enabled("health_checkup")`. `None`-safe (mirrors the `care_level`
   pattern) so registry-helper tests with `ctx.config=None` still pass.
 - Runs after the other content-adding POST_RECORDS enrichers (nursing 20 /
   immunization 30 / family_history 40 / code_status 50 /

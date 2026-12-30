@@ -101,7 +101,7 @@ class EDSlotSampler:
             return []
         first = date(year, month, 1)
         last = date(year, month, calendar.monthrange(year, month)[1])
-        residents = [p for p in self.ctx.population.persons.values() if p.in_population_during(first, last)]
+        residents = [p for p in self.ctx.population.persons.values() if p.is_in_population_during(first, last)]
         n, self.carry = monthly_ed_slot_count(len(residents), self.rate, self.carry)
         resident_ids = [p.person_id for p in residents]
         hashes = id_hashes(resident_ids) if n else None
@@ -152,7 +152,7 @@ def dispatch_ed_slot(slot: EDSlot, sampler: EDSlotSampler) -> WoundFollowup | No
     (Issue #4682), if any."""
     ctx = sampler.ctx
     person = ctx.population.get_person(slot.person_id)
-    if not person or not person.in_population_at(slot.when.date()):
+    if not person or not person.is_in_population_at(slot.when.date()):
         return None
     # Issue #3393: an acute presentation while admitted belongs to the ward;
     # the ED is not visited, and nothing is deferred (an ED visit is not a
@@ -168,7 +168,7 @@ def dispatch_ed_slot(slot: EDSlot, sampler: EDSlotSampler) -> WoundFollowup | No
         demo=ctx.demo,
     )
     cond, allowed = sampler.condition(slot)
-    if neonate_excluded(cond, person, slot.when, sampler.conditions):
+    if is_neonate_excluded(cond, person, slot.when, sampler.conditions):
         return None
     # Issue #4763: the patient is in one place at a time. The visit's length is
     # drawn inside the simulation, so the visit is simulated, and when its
@@ -215,7 +215,7 @@ def _neonatal_period_days(conditions: list[tuple[str, dict[str, Any]]]) -> int |
     return max(days) if days else None
 
 
-def neonate_excluded(
+def is_neonate_excluded(
     spec: dict[str, Any], person: Any, when: datetime, conditions: list[tuple[str, dict[str, Any]]]
 ) -> bool:
     """True when ``spec`` is an ordinary ED condition and ``person`` is a
@@ -249,7 +249,7 @@ def neonatal_ed_onsets(
         if dob is None or not first - timedelta(days=hi) <= dob <= last - timedelta(days=lo):
             continue
         salt = f"{master_seed}|{spec['condition_id']}|{person.person_id}"
-        if not determinism.sha_bernoulli(salt, rate):
+        if not determinism.select_sha_bernoulli(salt, rate):
             continue
         day = dob + timedelta(days=lo + determinism.sha_index(f"{salt}|day", hi - lo + 1))
         if not first <= day <= last:

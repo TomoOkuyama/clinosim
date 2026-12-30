@@ -269,7 +269,7 @@ class SimulatorConfig(BaseModel):
         }
         return cls(**presets[name])
 
-    def module_enabled(self, name: str, default: bool = False) -> bool:
+    def is_module_enabled(self, name: str, default: bool = False) -> bool:
         """Whether an opt-in module is enabled (AD-56). See `modules`."""
         return self.modules.get(name, default)
 

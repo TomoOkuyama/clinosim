@@ -126,7 +126,7 @@ def _evaluate_readmission(
     )
 
 
-def hypoperfusion_recorded(vitals: Iterable[VitalSignRecord], results: Iterable[OrderResult] = ()) -> bool:
+def is_hypoperfusion_recorded(vitals: Iterable[VitalSignRecord], results: Iterable[OrderResult] = ()) -> bool:
     """True when the record of the ``hypoperfusion.window_hours`` (``discharge_gate.yaml``) up to
     the latest recorded blood pressure shows hypoperfusion (Issue #4574): a
     systolic blood pressure below ``hypoperfusion.systolic_bp_below`` or a
@@ -150,7 +150,7 @@ def hypoperfusion_recorded(vitals: Iterable[VitalSignRecord], results: Iterable[
     )
 
 
-def unsafe_for_home(
+def is_unsafe_for_home(
     state: PhysiologicalState,
     symptom_floor: dict[str, float] | None,
     *,
@@ -199,7 +199,7 @@ def discharge_disposition_for(
     (Issue #4574)."""
     if died:
         return DischargeDisposition.EXP
-    if findings_unresolved or unsafe_for_home(
+    if findings_unresolved or is_unsafe_for_home(
         final_state,
         symptom_floor,
         on_vasoactive_support=on_vasoactive_support,
@@ -237,7 +237,7 @@ def facility_discharge_probability(
     return min(cfg.probability_cap, band.rate * weight / band.expected_compound)
 
 
-def sent_to_facility(
+def sample_sent_to_facility(
     rng: np.random.Generator, age: int, discharge_barthel: int | None, marital_status: str, country_key: str
 ) -> bool:
     """The facility draw of a live discharge (``facility_discharge_probability``),
@@ -269,7 +269,7 @@ def _check_discharge_ready(
     # no patient should be discharged with Hgb below transfusion trigger.
     anemia_ok = state.anemia_level < load_discharge_gate().discharge.anemia_below
     # Autonomic symptoms, oxygenation, consciousness and perfusion safe for home.
-    symptoms_ok = not unsafe_for_home(state, symptom_floor)
+    symptoms_ok = not is_unsafe_for_home(state, symptom_floor)
 
     # Issue #3142: the country's criteria (locale/<cc>/care_practice.yaml).
     criteria = load_care_practice(country_key).discharge_criteria
@@ -307,7 +307,7 @@ def extend_stay_for_symptoms(
     """
     if max_los is None:
         return False
-    return los_ceiling < max_los and unsafe_for_home(
+    return los_ceiling < max_los and is_unsafe_for_home(
         state, symptom_floor, hypoperfusion_in_record=hypoperfusion_in_record
     )
 

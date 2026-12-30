@@ -68,23 +68,23 @@ def test_only_renewal_visits_of_dyslipidemia_patients_on_a_statin_are_monitored(
 
 def test_panel_cadence_first_visit_recheck_after_change_and_maintenance() -> None:
     patient = _patient("E78")
-    assert sm.lipid_panel_due(patient, date(2023, 1, 10))  # nothing on record
+    assert sm.is_lipid_panel_due(patient, date(2023, 1, 10))  # nothing on record
     sm.note_lipid_panel(patient, date(2023, 1, 10), _ldl(150))
-    assert not sm.lipid_panel_due(patient, date(2023, 4, 10))  # 90 days
-    assert sm.lipid_panel_due(patient, date(2023, 7, 10))  # 181 days
+    assert not sm.is_lipid_panel_due(patient, date(2023, 4, 10))  # 90 days
+    assert sm.is_lipid_panel_due(patient, date(2023, 7, 10))  # 181 days
 
     sm.note_lipid_panel(patient, date(2023, 7, 10), _ldl(195))
     assert sm.titrate_statin(patient, date(2023, 10, 10), "US") is not None
-    assert not sm.lipid_panel_due(patient, date(2023, 10, 10))  # titrated today
-    assert not sm.lipid_panel_due(patient, date(2023, 10, 30))  # < 4 weeks
-    assert sm.lipid_panel_due(patient, date(2023, 11, 7))  # 4 weeks after the change
+    assert not sm.is_lipid_panel_due(patient, date(2023, 10, 10))  # titrated today
+    assert not sm.is_lipid_panel_due(patient, date(2023, 10, 30))  # < 4 weeks
+    assert sm.is_lipid_panel_due(patient, date(2023, 11, 7))  # 4 weeks after the change
 
 
 def test_a_change_made_elsewhere_is_rechecked_at_once() -> None:
     patient = _patient("E78")
     sm.note_lipid_panel(patient, date(2023, 1, 10), _ldl(150))
     patient.current_medications[1] = HomeMedication(drug_name="Rosuvastatin", dose="20mg", route="PO")
-    assert sm.lipid_panel_due(patient, date(2023, 2, 1))
+    assert sm.is_lipid_panel_due(patient, date(2023, 2, 1))
 
 
 def test_us_ldl_190_steps_moderate_to_high_intensity() -> None:

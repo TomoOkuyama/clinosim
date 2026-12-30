@@ -210,7 +210,7 @@ def plan_revascularization(
         return RevascularizationPlan(PCI, True, pci_delay_hours=delay)
     if strategy == CABG:
         return RevascularizationPlan(CABG, True, postoperative_days=rules.cabg_postoperative_days)
-    angiography = needs_angiography or determinism.sha_bernoulli(
+    angiography = needs_angiography or determinism.select_sha_bernoulli(
         f"{encounter_id}|angiography", rules.angiography_without_revascularization
     )
     return RevascularizationPlan(MEDICAL, angiography)

@@ -31,7 +31,7 @@ from clinosim.modules.document.narrative._as_of import in_force_at
 from clinosim.modules.document.narrative._drug_names import administered_drug_key, administered_drug_label
 from clinosim.modules.document.narrative._narrative_utils import (
     _lookup_nursing_content,
-    encounter_died,
+    is_death_encounter,
     is_neonate,
     nursing_care_plan_detail,
 )
@@ -364,19 +364,19 @@ def _home_discharge_line(ctx: NarrativeContext, lang: str, facts: list[str]) -> 
     at the deferral cap with AKI not recovering or a fever persisting says so,
     and for AKI that the creatinine recheck is arranged."""
     from clinosim.modules.renal.aki_response import (
-        aki_active_from_records,
-        discharge_findings_unresolved_from_records,
         fever_persists_from_records,
+        has_unresolved_discharge_findings_from_records,
+        is_aki_active_from_records,
     )
 
     labs, vitals = getattr(ctx, "lab_results", None) or [], getattr(ctx, "vitals", None) or []
-    if not discharge_findings_unresolved_from_records(labs, vitals):
+    if not has_unresolved_discharge_findings_from_records(labs, vitals):
         return t("nursing_admission_status.discharge_met_line", lang)
     lines = []
     if fever_persists_from_records(vitals):
         facts.append("ctx.vitals")
         lines.append(t("nursing_admission_status.discharge_at_cap_fever_line", lang))
-    if aki_active_from_records(labs):
+    if is_aki_active_from_records(labs):
         facts.append("ctx.lab_results")
         lines.append(t("nursing_admission_status.discharge_at_cap_aki_line", lang))
     return "".join(lines).rstrip()
@@ -405,7 +405,7 @@ def build_nursing_admission_status(
         sep = t("list_sep.serial", lang)
         parts.append(t("nursing_admission_status.complications_line", lang, list=sep.join(comp_labels)))
         facts.append("ctx.complications_occurred")
-    if encounter_died(ctx.encounter):
+    if is_death_encounter(ctx.encounter):
         # Issue #2875: a stay that ended in death records the death, not
         # discharge criteria.
         facts.append("encounter.discharge_disposition")
@@ -475,10 +475,10 @@ def build_nursing_interventions_provided(
     if sessions:
         facts.append("ctx.rehab_sessions")
         parts.append(t("nursing_interventions.rehab", lang, n=len(sessions)))
-    if _any_risk(ctx, "fall_risk_level", lambda v: str(v).lower() in ("high", "moderate")):
+    if _has_any_risk(ctx, "fall_risk_level", lambda v: str(v).lower() in ("high", "moderate")):
         facts.append("ctx.nursing_risk_assessments")
         parts.append(t("nursing_interventions.fall_precautions", lang))
-    if _any_risk(ctx, "braden_total", lambda v: v is not None and v <= _BRADEN_AT_RISK):
+    if _has_any_risk(ctx, "braden_total", lambda v: v is not None and v <= _BRADEN_AT_RISK):
         facts.append("ctx.nursing_risk_assessments")
         parts.append(t("nursing_interventions.pu_prevention", lang))
     # Intake/output totals
@@ -493,7 +493,7 @@ def build_nursing_interventions_provided(
             t("nursing_interventions.io_line", lang, in_ml=total_in, out_ml=total_out, net=total_in - total_out)
         )
     detail = nursing_care_plan_detail(ctx, lang)
-    if detail is not None and detail["education"] and not encounter_died(ctx.encounter):
+    if detail is not None and detail["education"] and not is_death_encounter(ctx.encounter):
         facts.append(detail["fact"])
         parts.append(
             t("nursing_interventions.education", lang, items=t("list_sep.semicolon", lang).join(detail["education"]))
@@ -520,7 +520,7 @@ def _distinct_drug_names(administrations: list[Any], lang: str) -> list[str]:
     return names
 
 
-def _any_risk(ctx: NarrativeContext, field: str, test: Any) -> bool:
+def _has_any_risk(ctx: NarrativeContext, field: str, test: Any) -> bool:
     """True when any risk assessment of the stay has ``field`` satisfying ``test``."""
     return any(test(_o(r, field, None)) for r in (getattr(ctx, "nursing_risk_assessments", None) or []))
 
@@ -539,7 +539,7 @@ def build_patient_education(generator: TemplateNarrativeGenerator, ctx: Narrativ
     care_plan) — patient education is disease-driven only.
     """
     lang = ctx.target_lang
-    if encounter_died(ctx.encounter):
+    if is_death_encounter(ctx.encounter):
         # Issue #2875: no self-care teaching for a patient who died.
         return t("patient_education.after_death", lang), ["encounter.discharge_disposition"]
     topics, facts = _lookup_nursing_content(ctx, "patient_education", lang, cap=4)
@@ -558,7 +558,7 @@ def build_discharge_readiness(generator: TemplateNarrativeGenerator, ctx: Narrat
     (Issue #2875)."""
     facts: list[str] = []
     lang = ctx.target_lang
-    if encounter_died(ctx.encounter):
+    if is_death_encounter(ctx.encounter):
         return t("discharge_readiness.after_death", lang), ["encounter.discharge_disposition"]
     parts: list[str] = []
     adl = _adl_at(ctx)

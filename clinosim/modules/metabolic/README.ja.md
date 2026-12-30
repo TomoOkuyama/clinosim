@@ -36,18 +36,18 @@ from clinosim.modules.metabolic.statin_monitoring import (
     add_lipid_add_on,            # 最大スタチン療法中にエゼチミブを開始
     restore_titrated_statin,     # 増量した用量を後年のプロファイルへ引き継ぐ
     restore_lipid_add_on,        # 追加薬を後年のプロファイルへ引き継ぐ
-    lipid_panel_due,             # 脂質パネル全体の実施間隔
+    is_lipid_panel_due,             # 脂質パネル全体の実施間隔
     lipid_panel_labs,            # 受診に追加する脂質パネルの項目
     note_lipid_panel,            # 受診の LDL を台帳に記録
     annotate_titration,          # 更新したスタチン項目に増量の印を付ける
     ldl_target,                  # ノートが述べる LDL 目標 (目標値方式の国)
     ldl_risk_threshold,          # ノートが述べるリスクに基づく LDL 閾値 (US)
-    on_maximal_statin,           # スタチンが国の最大量以上か
+    is_on_maximal_statin,           # スタチンが国の最大量以上か
 )
 from clinosim.modules.metabolic.ketoacidosis_resolution import (
     load_ketoacidosis_resolution_rules,   # 検証済み reference_data/ketoacidosis_resolution.yaml
-    ketoacidosis_resolved,           # 検査が改善基準を満たすか
-    ketoacidosis_transition_due,     # インスリン持続静注中で、DKA 改善または日数上限に達したか
+    is_ketoacidosis_resolved,           # 検査が改善基準を満たすか
+    is_ketoacidosis_transition_due,     # インスリン持続静注中で、DKA 改善または日数上限に達したか
     ketoacidosis_transition_time,    # 切り替えの時刻: その日の改善を示した検査の結果時刻 (Issue #4913)
     ketoacidosis_resolution_time,    # 改善基準を初めて満たした検査結果の時刻
     basal_regimen_entry,             # プロトコルの皮下基礎インスリンの項目

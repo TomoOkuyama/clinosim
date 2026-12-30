@@ -17,8 +17,8 @@ from clinosim.simulator.inpatient import _derive_final_diagnosis
 from clinosim.simulator.mixed_condition import (
     CO_DISEASE_ID_INFIX,
     co_disease_course,
-    co_disease_recognised_late,
     co_disease_recognition_day,
+    is_co_disease_recognised_late,
     load_mixed_condition_rules,
     merge_co_disease_orders,
 )
@@ -57,7 +57,7 @@ def test_recognition_day_follows_the_encounter_id_only() -> None:
     late = [d for d in days if d]
     assert all(rules.min_recognition_day <= d <= rules.max_recognition_day for d in late)
     assert {d for d in late} == set(range(rules.min_recognition_day, rules.max_recognition_day + 1))
-    assert all((d > 0) == co_disease_recognised_late(i) for d, i in zip(days, ids, strict=True))
+    assert all((d > 0) == is_co_disease_recognised_late(i) for d, i in zip(days, ids, strict=True))
     assert abs(len(late) / len(ids) - rules.delayed_recognition_probability) < 0.05
 
 

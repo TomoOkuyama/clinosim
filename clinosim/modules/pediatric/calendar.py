@@ -34,7 +34,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 
 from clinosim.age_bands import find_age_band_or_last, parse_age_band
 from clinosim.datafiles import load_data_yaml
-from clinosim.determinism import sha_bernoulli
+from clinosim.determinism import select_sha_bernoulli
 from clinosim.modules._shared import random_day_of_month
 
 _YAML_PATH = Path(__file__).parent / "reference_data" / "pediatric_schedule.yaml"
@@ -193,7 +193,7 @@ class Presentation(BaseModel):
     def visit_state(self, encounter_id: str) -> Literal["febrile", "afebrile"]:
         """Whether the visit ``encounter_id`` is febrile — a stream-free draw,
         so no simulation RNG stream moves."""
-        febrile = sha_bernoulli(f"pediatric-fever|{encounter_id}", self.febrile_probability)
+        febrile = select_sha_bernoulli(f"pediatric-fever|{encounter_id}", self.febrile_probability)
         return "febrile" if febrile else "afebrile"
 
 

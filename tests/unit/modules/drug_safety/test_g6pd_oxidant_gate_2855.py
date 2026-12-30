@@ -12,7 +12,7 @@ from datetime import datetime
 import pytest
 
 from clinosim.modules import drug_safety
-from clinosim.simulator.emergency import _ed_medication_skipped
+from clinosim.simulator.emergency import _is_ed_medication_skipped
 from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import ChronicCondition, PatientProfile
@@ -89,7 +89,7 @@ def test_order_gate_keeps_tmp_smx_without_g6pd() -> None:
 
 def test_ed_gate_skips_nitrofurantoin_for_g6pd_patient() -> None:
     patient = _patient("D55.0")
-    skipped = _ed_medication_skipped(
+    skipped = _is_ed_medication_skipped(
         "Nitrofurantoin 100mg", patient, ["N39.0"], [], "ENC-1", _WHEN, "uti_uncomplicated", "discharge_rx"
     )
     assert skipped

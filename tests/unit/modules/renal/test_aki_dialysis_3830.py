@@ -14,8 +14,8 @@ import pytest
 from clinosim.modules.physiology.engine import derive_lab_values
 from clinosim.modules.renal.renal_replacement import (
     decay_dialysis_clearance,
+    is_renal_replacement_due,
     load_renal_replacement_rules,
-    renal_replacement_due,
     start_session,
 )
 from clinosim.types.clinical import PhysiologicalState
@@ -70,15 +70,15 @@ def _res(day: int, name: str, value: float) -> OrderResult:
 def test_a_session_is_due_only_once_the_indication_persisted_past_the_medical_response() -> None:
     state = _failing_kidneys()
     today = [_res(1, "K", 6.6)]
-    assert not renal_replacement_due(today, state, day=0, first_indication_day=0)
-    assert renal_replacement_due(today, state, day=1, first_indication_day=0)
-    assert not renal_replacement_due([_res(1, "K", 5.4), _res(1, "CO2", 18.0)], state, day=1, first_indication_day=0)
-    assert renal_replacement_due([_res(1, "CO2", 9.0)], state, day=1, first_indication_day=0)
+    assert not is_renal_replacement_due(today, state, day=0, first_indication_day=0)
+    assert is_renal_replacement_due(today, state, day=1, first_indication_day=0)
+    assert not is_renal_replacement_due([_res(1, "K", 5.4), _res(1, "CO2", 18.0)], state, day=1, first_indication_day=0)
+    assert is_renal_replacement_due([_res(1, "CO2", 9.0)], state, day=1, first_indication_day=0)
 
 
 def test_no_session_once_the_kidneys_have_recovered() -> None:
     recovered = PhysiologicalState(renal_function=load_renal_replacement_rules().renal_function_below + 0.1)
-    assert not renal_replacement_due([_res(1, "K", 6.6)], recovered, day=1, first_indication_day=0)
+    assert not is_renal_replacement_due([_res(1, "K", 6.6)], recovered, day=1, first_indication_day=0)
 
 
 def test_forced_severe_aki_stays_get_recurring_sessions_and_correct_labs() -> None:

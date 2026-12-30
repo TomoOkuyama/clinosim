@@ -159,7 +159,7 @@ def _capped(names: list[str], cap: int, lang: str) -> str:
     return text
 
 
-def _known_at(ctx: NarrativeContext, when: datetime | None) -> bool:
+def _is_known_at(ctx: NarrativeContext, when: datetime | None) -> bool:
     as_of = getattr(ctx, "authored_datetime", None)
     return as_of is None or when is None or when <= as_of
 
@@ -185,7 +185,7 @@ def _given(ctx: NarrativeContext) -> list[tuple[datetime | None, Any]]:
             continue
         raw = _o(m, "actual_datetime", None) or _o(m, "scheduled_datetime", None)
         when = parse_iso_datetime(raw, lenient=True) if raw is not None else None
-        if _known_at(ctx, when):
+        if _is_known_at(ctx, when):
             doses.append((i, when, m))
     doses.sort(key=lambda d: (d[1] is None, d[1] or datetime.min, d[0]))
     return [(when, m) for _, when, m in doses]
@@ -280,7 +280,7 @@ def procedures_sentence(ctx: NarrativeContext) -> tuple[str, str]:
     first: dict[str, str] = {}
     for proc in ctx.procedures or []:
         start = parse_iso_datetime(_o(proc, "start_datetime", None), lenient=True)
-        if not _known_at(ctx, start):
+        if not _is_known_at(ctx, start):
             continue
         name = procedure_prose_name(proc, lang)
         if name and name not in first:
@@ -346,7 +346,7 @@ def complications_sentence(ctx: NarrativeContext) -> tuple[str, str]:
             continue
         seen.add(name)
         onset = parse_iso_datetime(_o(event, "onset_datetime", None), lenient=True)
-        if not _known_at(ctx, onset):
+        if not _is_known_at(ctx, onset):
             continue
         day = _o(event, "onset_day", None)
         if day is None:
@@ -410,7 +410,7 @@ def notable_labs_sentence(ctx: NarrativeContext) -> tuple[str, str]:
     labs = [
         lab
         for lab in ctx.lab_results or []
-        if _known_at(ctx, parse_iso_datetime(_o(lab, "result_datetime", None), lenient=True))
+        if _is_known_at(ctx, parse_iso_datetime(_o(lab, "result_datetime", None), lenient=True))
     ]
     days = sorted({d for d in (_lab_day(lab, admitted) for lab in labs) if d is not None})
     picked: dict[tuple[str, str], tuple[int, Any]] = {}
@@ -754,7 +754,7 @@ def microbiology_sentence(ctx: NarrativeContext) -> tuple[str, str]:
         if not _o(culture, "growth", False):
             continue
         collected = parse_iso_datetime(_o(culture, "collected_datetime", None), lenient=True)
-        if not _known_at(ctx, collected):
+        if not _is_known_at(ctx, collected):
             continue
         specimen, organism = culture_labels(culture, lang)
         if not (specimen and organism):

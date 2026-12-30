@@ -15,7 +15,7 @@ from datetime import datetime
 import pytest
 
 from clinosim import determinism
-from clinosim.codes.drugs import same_drug
+from clinosim.codes.drugs import is_same_drug
 from clinosim.modules.encounter.protocol import (
     EncounterConditionProtocol,
     load_all_encounter_conditions,
@@ -72,7 +72,7 @@ def test_every_pain_visit_orders_an_analgesic(patient_factory, condition: str, c
     patient = patient_factory(age=40)
     for i in range(150):
         meds = [o.display_name for o in _orders(patient, country, protocol, i) if o.order_type == OrderType.MEDICATION]
-        assert any(same_drug(m, e) for m in meds for e in expected), (condition, country, i, meds)
+        assert any(is_same_drug(m, e) for m in meds for e in expected), (condition, country, i, meds)
 
 
 def test_group_adds_a_member_when_no_draw_succeeds(patient_factory) -> None:
@@ -87,7 +87,7 @@ def test_group_adds_a_member_when_no_draw_succeeds(patient_factory) -> None:
         if o.order_type == OrderType.MEDICATION
     }
     assert len(picked) > 1  # the choice among members stays random, by weight
-    assert all(any(same_drug(p, e) for e in _analgesic_names(protocol, "US")) for p in picked)
+    assert all(any(is_same_drug(p, e) for e in _analgesic_names(protocol, "US")) for p in picked)
 
 
 def test_group_does_not_consume_the_visit_stream(patient_factory) -> None:

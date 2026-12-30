@@ -7,7 +7,7 @@ from datetime import datetime
 import numpy as np
 import pytest
 
-from clinosim.modules.critical_care.escalation import airway_escalation_needed, icu_escalation_needed
+from clinosim.modules.critical_care.escalation import is_airway_escalation_needed, is_icu_escalation_needed
 from clinosim.modules.device.engine import _evaluate_indications
 from clinosim.modules.procedure.engine import build_intubation_procedure, generate_bedside_procedures
 from clinosim.types.clinical import PhysiologicalState
@@ -27,8 +27,8 @@ pytestmark = pytest.mark.unit
     ],
 )
 def test_escalation_thresholds(state: PhysiologicalState, airway: bool, icu: bool) -> None:
-    assert airway_escalation_needed(state) is airway
-    assert icu_escalation_needed(state) is icu
+    assert is_airway_escalation_needed(state) is airway
+    assert is_icu_escalation_needed(state) is icu
 
 
 @pytest.mark.parametrize(("country", "code"), [("US", "31500"), ("JP", "J044")])

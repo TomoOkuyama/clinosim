@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.modules.disease.discharge_holds import resumption_due
+from clinosim.modules.disease.discharge_holds import is_resumption_due
 from clinosim.modules.physiology.engine import baseline_creatinine
 from clinosim.simulator.helpers import _note_baseline_creatinine
 from clinosim.types.encounter import OrderResult
@@ -87,9 +87,9 @@ def test_the_restart_follows_the_usual_creatinine() -> None:
     assert usual is not None and usual >= 1.5 * STAY_MINIMUM
     metformin = _held(patient)["Metformin"]
     day = date(2025, 2, 1)
-    assert resumption_due(metformin, day, [], creatinine=usual)
-    assert resumption_due(metformin, day, [], creatinine=1.5 * usual - 0.01)
-    assert not resumption_due(metformin, day, [], creatinine=1.5 * usual)
+    assert is_resumption_due(metformin, day, [], creatinine=usual)
+    assert is_resumption_due(metformin, day, [], creatinine=1.5 * usual - 0.01)
+    assert not is_resumption_due(metformin, day, [], creatinine=1.5 * usual)
 
 
 def _hold() -> HeldMedication:

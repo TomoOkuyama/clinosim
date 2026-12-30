@@ -48,11 +48,11 @@ class _FakeContext:
     """Records what the handlers ask of the stay; ``secure_airway`` intubates, as the simulator's does."""
 
     orders: list[Order] = field(default_factory=list)
-    intubated: bool = False
+    is_intubated: bool = False
     allowed: bool = True
     calls: list[tuple[Any, ...]] = field(default_factory=list)
 
-    def airway_escalation_allowed(self) -> bool:
+    def is_airway_escalation_allowed(self) -> bool:
         self.calls.append(("airway_escalation_allowed",))
         return self.allowed
 
@@ -61,7 +61,7 @@ class _FakeContext:
 
     def secure_airway(self, at: datetime) -> None:
         self.calls.append(("secure_airway", at))
-        self.intubated = True
+        self.is_intubated = True
 
     def trigger_icu(self, day: int) -> None:
         self.calls.append(("trigger_icu", day))
@@ -140,7 +140,7 @@ def test_the_registry_imports_without_the_simulator() -> None:
 
 def test_the_fake_context_satisfies_the_protocol() -> None:
     ctx: ComplicationActionContext = _FakeContext()
-    assert ctx.intubated is False
+    assert ctx.is_intubated is False
 
 
 def test_niv_starts_non_invasive_ventilation_at_the_onset() -> None:
@@ -168,7 +168,7 @@ def test_airway_secures_the_airway_of_a_patient_not_yet_intubated() -> None:
 def test_airway_does_nothing_when_intubated_or_declined() -> None:
     airway = _handler("airway")
     before = _fired("complication.airway.secured")
-    intubated = _FakeContext(intubated=True)
+    intubated = _FakeContext(is_intubated=True)
     airway.run(_event(name="x", actions=["intubation"]), intubated)
     # The decision against intubation is not consulted for an intubated patient.
     assert intubated.calls == []
@@ -187,7 +187,7 @@ def test_icu_transfer_on_the_action_or_on_an_intubating_complication_of_an_intub
     ctx = _FakeContext()
     icu.run(_event(name="x", actions=["icu_transfer"]), ctx)
     assert ctx.calls == [("trigger_icu", _DAY)]
-    intubated = _FakeContext(intubated=True)
+    intubated = _FakeContext(is_intubated=True)
     icu.run(_event(name="x", actions=["intubation"]), intubated)
     assert intubated.calls == [("trigger_icu", _DAY)]
     not_intubated = _FakeContext()
@@ -228,6 +228,6 @@ def test_the_icu_handler_sees_the_intubation_of_the_airway_handler() -> None:
 
 def test_handlers_run_in_order() -> None:
     action = load_oxygen_course_rules().niv.start_action
-    ctx = _FakeContext(intubated=True)
+    ctx = _FakeContext(is_intubated=True)
     run_complication_handlers(_event(name="x", actions=["icu_transfer", action]), ctx)
     assert ctx.calls == [("start_oxygen_support", OXYGEN_SUPPORT_NIV, _ONSET), ("trigger_icu", _DAY)]

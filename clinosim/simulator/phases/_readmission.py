@@ -70,7 +70,7 @@ def dispatch_readmission(re_event: LifeEvent, ctx: ForwardContext) -> CIFPatient
     )
 
     person = ctx.population.get_person(re_event.person_id)
-    if not person or not person.in_population_at(re_event.timestamp):
+    if not person or not person.is_in_population_at(re_event.timestamp):
         return None
     protocol = ctx.protocols.get(re_event.disease_id)
     if not protocol:

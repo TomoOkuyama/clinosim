@@ -129,7 +129,7 @@ class Predicate(Generic[F]):
     evaluate: Callable[[F], bool]
 
 
-def _never(_facts: object) -> bool:
+def _holds_never(_facts: object) -> bool:
     return False
 
 
@@ -158,7 +158,8 @@ class PredicateRegistry(Generic[F]):
         evaluate function of a name. For :data:`PLANNED` the evaluator is ignored
         and every name evaluates False."""
         table = {
-            name: Predicate(name, kind, _never if kind == PLANNED else evaluator(name)) for name in sorted(set(names))
+            name: Predicate(name, kind, _holds_never if kind == PLANNED else evaluator(name))
+            for name in sorted(set(names))
         }
         self._steps.append(_Names(kind, table))
         self._resolved.clear()

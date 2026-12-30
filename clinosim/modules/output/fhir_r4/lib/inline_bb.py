@@ -434,7 +434,7 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
             _oid = order.get("order_id", "") or ""
             # A dose charted after ``administer_until`` shows the order did not
             # stop there, so the request keeps the order's own end.
-            if _dosed_after(order.get("administer_until"), _latest_admin_by_oid.get(_oid, "")):
+            if _is_dosed_after(order.get("administer_until"), _latest_admin_by_oid.get(_oid, "")):
                 order = {**order, "administer_until": None}
             out.append(
                 _build_medication_request(
@@ -478,7 +478,7 @@ def _build_latest_admin_map(mars: list) -> dict[str, str]:
     return out
 
 
-def _dosed_after(until: Any, latest_admin: str) -> bool:
+def _is_dosed_after(until: Any, latest_admin: str) -> bool:
     """True when the latest charted dose is later than ``until``."""
     at, end = parse_iso_datetime(latest_admin, lenient=True), parse_iso_datetime(until, lenient=True)
     return at is not None and end is not None and at > end

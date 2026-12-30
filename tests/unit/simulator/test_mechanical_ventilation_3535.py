@@ -41,7 +41,7 @@ def test_ventilated_readings_carry_the_ventilator_device() -> None:
     c = OxygenCourse()
     c.start_ventilation(T0 + timedelta(hours=2))
     # Before the intubation the course is not ventilated.
-    assert c.ventilated_at(T0 + timedelta(hours=1)) is False
+    assert c.is_ventilated_at(T0 + timedelta(hours=1)) is False
     on, flow, device, spo2 = c.resolve(T0 + timedelta(hours=3), 84.0, 92.0, (False, None, ""), _gain)
     assert (on, flow, device) == (True, None, VENT.device)
     assert spo2 == _gain(84.0, VENT.equivalent_flow_lpm)
@@ -58,22 +58,22 @@ def test_extubation_rule_and_post_extubation_oxygen() -> None:
     c = OxygenCourse()
     c.start_ventilation(T0)
     sick = (VENT.oxygenation_impairment_below + 0.1, 0.0)
-    assert c.extubation_due(*sick, 1, force=False) is False
-    assert c.extubation_due(0.1, 0.1, 0, force=False) is False  # before the minimum days
-    ready_days = [c.extubation_due(0.1, 0.1, VENT.min_days_after_intubation, force=False) for _ in range(5)]
+    assert c.is_extubation_due(*sick, 1, force=False) is False
+    assert c.is_extubation_due(0.1, 0.1, 0, force=False) is False  # before the minimum days
+    ready_days = [c.is_extubation_due(0.1, 0.1, VENT.min_days_after_intubation, force=False) for _ in range(5)]
     assert ready_days[VENT.consecutive_days - 1 :] == [True] * (6 - VENT.consecutive_days)
     c.end_ventilation(T0 + timedelta(days=3))
-    assert c.ventilated_at(T0 + timedelta(days=3, hours=1)) is False
+    assert c.is_ventilated_at(T0 + timedelta(days=3, hours=1)) is False
     assert (c.on, c.device) == (True, VENT.post_extubation_device)
-    assert c.ventilated_during(T0 + timedelta(days=2)) is True
-    assert c.ventilated_during(T0 + timedelta(days=3)) is False
+    assert c.is_ventilated_during(T0 + timedelta(days=2)) is True
+    assert c.is_ventilated_during(T0 + timedelta(days=3)) is False
 
 
 def test_extubation_forced_after_max_days_and_at_the_end() -> None:
     c = OxygenCourse()
     c.start_ventilation(T0)
-    assert c.extubation_due(0.9, 0.9, VENT.max_days, force=False) is True
-    assert OxygenCourse().extubation_due(0.9, 0.9, 1, force=True) is True
+    assert c.is_extubation_due(0.9, 0.9, VENT.max_days, force=False) is True
+    assert OxygenCourse().is_extubation_due(0.9, 0.9, 1, force=True) is True
 
 
 def test_put_on_ventilator_rewrites_only_later_readings() -> None:
@@ -162,7 +162,7 @@ def _stay_and_run(state: PhysiologicalState):
 
 
 def test_intubation_puts_the_stay_on_the_ventilator_with_an_npo_diet(monkeypatch) -> None:
-    monkeypatch.setattr(dl, "airway_declined", lambda age, country, rng: False)  # the patient accepts intubation
+    monkeypatch.setattr(dl, "sample_airway_declined", lambda age, country, rng: False)  # the patient accepts intubation
     severe = PhysiologicalState(oxygenation_impairment=0.9)
     stay, run = _stay_and_run(severe)
     run.prev_diet = "soft_diet"

@@ -67,7 +67,7 @@ class MockProvider:
             latency_ms=0,
         )
 
-    def health_check(self) -> bool:
+    def check_health(self) -> bool:
         return True
 
     def list_models(self) -> list[str]:

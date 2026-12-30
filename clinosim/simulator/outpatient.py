@@ -29,9 +29,9 @@ from clinosim.locale.localized import localized
 from clinosim.modules.drug_safety.hyperkalemia import (
     POTASSIUM_LAB,
     holds_for_hyperkalemia,
+    is_potassium_recheck_due,
     note_potassium,
     potassium_at,
-    potassium_recheck_due,
     potassium_resulted_at,
 )
 from clinosim.modules.encounter.engine import create_inpatient_encounter
@@ -66,7 +66,7 @@ from clinosim.simulator.encounter_setup import (
     finalize_encounter,
 )
 from clinosim.simulator.held_replacement import end_as_replaced, replacing_verdict
-from clinosim.simulator.medication_pipeline import allergy_blocked
+from clinosim.simulator.medication_pipeline import is_allergy_blocked
 from clinosim.simulator.outpatient_oncology import chemo_cycle, radiation_therapy, visit_marrow_suppression
 from clinosim.simulator.outpatient_order_timing import outpatient_order_time
 from clinosim.simulator.perinatal import epds_screening_cutoff, sample_epds_score
@@ -681,7 +681,7 @@ def _resume_held_medications(
 
     from clinosim.codes.drugs import drug_key
     from clinosim.modules import drug_safety
-    from clinosim.modules.disease.discharge_holds import held_drug_keys, resume_rule, resumption_due
+    from clinosim.modules.disease.discharge_holds import held_drug_keys, is_resumption_due, resume_rule
     from clinosim.types.patient import RESUME_WHEN_RENAL_RECOVERED
 
     day = visit_date.date()
@@ -690,7 +690,7 @@ def _resume_held_medications(
     creatinine = _visit_creatinine(lab_results, decided_at)
     restarted: list[Any] = []
     for hold in patient.held_medications:
-        if not resumption_due(hold, day, patient.chronic_conditions, creatinine=creatinine):
+        if not is_resumption_due(hold, day, patient.chronic_conditions, creatinine=creatinine):
             continue
         med = hold.medication
         rule = resume_rule(hold)
@@ -780,13 +780,13 @@ def _renal_rule_at_visit(
     the visit's creatinine, as the label states it; the visit's unitless renal
     state is not read. Draws nothing."""
     from clinosim.codes.drugs import drug_key
-    from clinosim.modules.drug_safety.admission_holds import renal_hold_limit, renal_list_hold
+    from clinosim.modules.drug_safety.admission_holds import has_renal_list_hold, renal_hold_limit
     from clinosim.modules.order.engine import parse_dose_string
     from clinosim.modules.renal.renal_antibiotic_dose import (
         clearance_of_creatinine,
         estimated_gfr_of_creatinine,
         has_oral_band,
-        on_maintenance_dialysis,
+        is_on_maintenance_dialysis,
         oral_band_decision,
         treats_venous_thromboembolism,
     )
@@ -817,7 +817,7 @@ def _renal_rule_at_visit(
             per_day,
             crcl,
             vte=treats_venous_thromboembolism(patient),
-            dialysis=on_maintenance_dialysis(patient),
+            dialysis=is_on_maintenance_dialysis(patient),
         )
         if decision is not None and decision.withhold:
             return True, dose
@@ -836,7 +836,7 @@ def _renal_rule_at_visit(
         if limit is not None and values[limit[0]] is None:
             # The visit cannot judge the label's value: the hold stays open.
             return None
-        if renal_list_hold(key, country, values.__getitem__):
+        if has_renal_list_hold(key, country, values.__getitem__):
             return True, dose
     return False, dose
 
@@ -897,7 +897,7 @@ def _restart_renal_holds(
     return restarted
 
 
-def _held_for_potassium(drug_name: str, potassium: float | None) -> bool:
+def _is_held_for_potassium(drug_name: str, potassium: float | None) -> bool:
     """Issue #4759: True when the renewal leaves ``drug_name`` out because the
     patient's last potassium is at or above the inpatient response's threshold
     (``hyperkalemia_response.yaml``: the ``hold_classes`` — ACE inhibitors,
@@ -1085,11 +1085,11 @@ def _renewal_prescription(
                     and _course_days_left(med, visit_date) != 0
                     # Issue #4785: a drug whose supply runs past the refill margin is reviewed, not renewed.
                     and not supply_covers(patient.visit_ledger, med.drug_name, med.dose, visit_date.date())
-                    and not _held_for_potassium(med.drug_name, potassium)
+                    and not _is_held_for_potassium(med.drug_name, potassium)
                     # Issue #5083: a drug the pregnancy rules out is not renewed, unless the substitution table
                     # above swaps it for a pregnancy-safe one.
                     and (med.drug_name in _preg_subs or not _pregnancy_blocks(med.drug_name))
-                    and not allergy_blocked(
+                    and not is_allergy_blocked(
                         patient, med.drug_name, encounter_id=encounter.encounter_id, timestamp=visit_date
                     )
                 ]
@@ -1129,7 +1129,7 @@ def _acute_visit_prescription(
     for spec in presentation.prescriptions:
         names = resolve_drug(spec.drug_id).names
         chosen = spec
-        if allergy_blocked(
+        if is_allergy_blocked(
             patient,
             names.get("en", ""),
             encounter_id=encounter.encounter_id,
@@ -1209,7 +1209,7 @@ def home_medication_continuation_items(
             }
             for med in patient.current_medications
             if med.drug_name.strip().lower() not in skip
-            and not allergy_blocked(patient, med.drug_name, encounter_id=encounter.encounter_id, timestamp=when)
+            and not is_allergy_blocked(patient, med.drug_name, encounter_id=encounter.encounter_id, timestamp=when)
         ]
     )
 
@@ -1732,10 +1732,10 @@ def _simulate_outpatient_visit(
     # add-on threshold, add ezetimibe (only when the statin was not stepped up).
     if statin_monitored and titration is None:
         statin_monitoring.add_lipid_add_on(patient, visit_date, country)
-    if statin_monitored and statin_monitoring.lipid_panel_due(patient, visit_date):
+    if statin_monitored and statin_monitoring.is_lipid_panel_due(patient, visit_date):
         spec = {**spec, "labs": statin_monitoring.lipid_panel_labs(list(spec.get("labs", [])))}
     # Issue #4759: a visit whose renewal leaves a drug out for the last potassium rechecks it.
-    if (spec.get("prescriptions_renewed") or visit_type == "post_discharge") and potassium_recheck_due(patient):
+    if (spec.get("prescriptions_renewed") or visit_type == "post_discharge") and is_potassium_recheck_due(patient):
         labs = list(spec.get("labs", []))
         if all(canonical_lab_name(lab) != POTASSIUM_LAB for lab in labs):
             spec = {**spec, "labs": [*labs, POTASSIUM_LAB]}

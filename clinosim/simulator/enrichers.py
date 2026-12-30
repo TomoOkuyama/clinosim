@@ -139,14 +139,14 @@ def register_builtin_enrichers() -> None:
     # that ship an ``identity.yaml`` (or don't) don't need this line
     # touched.
     from clinosim.modules.identity import assign_identities
-    from clinosim.modules.identity.assign import identity_enabled
+    from clinosim.modules.identity.assign import is_identity_enabled
 
     register_enricher(
         Enricher(
             name="identity",
             stage=POST_POPULATION,
             order=10,
-            enabled=identity_enabled,
+            enabled=is_identity_enabled,
             run=lambda ctx: assign_identities(ctx.population, ctx.config.country, ctx.master_seed),
         )
     )
@@ -294,7 +294,7 @@ def register_builtin_enrichers() -> None:
             name="care_level",
             stage=POST_RECORDS,
             order=60,
-            enabled=lambda c: country_profile(getattr(c, "country", "US")).feature("care_level"),
+            enabled=lambda c: country_profile(getattr(c, "country", "US")).has_feature("care_level"),
             run=enrich_care_level,
         )
     )
@@ -552,12 +552,12 @@ def register_builtin_enrichers() -> None:
     # (BMI / SBP / DBP / HbA1c / LDL) and a HEALTH_CHECKUP_REPORT stub.
     from clinosim.modules.health_checkup import enrich_health_checkup
 
-    def _health_checkup_enabled(c: Any) -> bool:
+    def _is_health_checkup_enabled(c: Any) -> bool:
         # None-safe (care_level pattern): use getattr fallback so that
         # test_registry_helpers.run_stage(ctx.config=None) still passes.
         country = getattr(c, "country", "") if c is not None else ""
         # Issue #3192: the country profile's health_checkup feature.
-        if not country or not country_profile(country).feature("health_checkup"):
+        if not country or not country_profile(country).has_feature("health_checkup"):
             return False
         module_enabled = getattr(c, "module_enabled", None)
         if module_enabled is None:
@@ -569,7 +569,7 @@ def register_builtin_enrichers() -> None:
             name="health_checkup",
             stage=POST_RECORDS,
             order=70,
-            enabled=_health_checkup_enabled,
+            enabled=_is_health_checkup_enabled,
             run=enrich_health_checkup,
         )
     )

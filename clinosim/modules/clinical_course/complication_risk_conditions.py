@@ -251,7 +251,7 @@ DRUG_CLASSES: dict[str, dict[str, tuple[str, ...]]] = {
 }
 
 
-def in_drug_class(name: str, drug_class: str) -> bool:
+def is_in_drug_class(name: str, drug_class: str) -> bool:
     """True when the medication ``name`` belongs to the context drug class."""
     sel = DRUG_CLASSES[drug_class]
     if not medication_matches(name, sel.get("drugs", ()), sel.get("classes", ())):
@@ -299,7 +299,7 @@ def resolve_context_condition(condition: str, ctx: ComplicationContext | None, d
         return start is not None and day >= start
     if kind in ("drug", "no_drug", "home_drug"):
         names = ctx.home_medications if kind == "home_drug" else ctx.medications | ctx.home_medications
-        present = any(in_drug_class(name, arg) for name in names)
+        present = any(is_in_drug_class(name, arg) for name in names)
         if arg == "anticoagulant" and kind == "no_drug" and ctx.dvt_prophylaxis:
             present = True  # planned prophylaxis counts only against "no prophylaxis"
         return not present if kind == "no_drug" else present
@@ -313,8 +313,8 @@ def stay_medication_holds(spec: MedicationCondition, ctx: ComplicationContext | 
     if ctx is None:
         return False
     names = ctx.medications | ctx.home_medications
-    return all(any(in_drug_class(n, c) for n in names) for c in spec.all) and not any(
-        in_drug_class(n, c) for c in spec.none for n in names
+    return all(any(is_in_drug_class(n, c) for n in names) for c in spec.all) and not any(
+        is_in_drug_class(n, c) for c in spec.none for n in names
     )
 
 

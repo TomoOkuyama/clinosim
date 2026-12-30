@@ -56,7 +56,7 @@ them). A new module author should grasp these 8 first:
 
 When adding new data or a new feature, first decide between **Base
 (always-on, extends the core)**, **opt-in Module (gated by
-`SimulatorConfig.modules` + `config.module_enabled()`)**, and
+`SimulatorConfig.modules` + `config.is_module_enabled()`)**, and
 **always-on Module = near-essential clinical cascade** (a module
 that inevitably emits a clinically-coherent extension on top of an upstream
 `extensions[X]` — e.g. `device` / `hai` / `antibiotic` / `imaging`)
@@ -96,7 +96,7 @@ Conversely, an **opt-in Module** if any of these apply:
 ### Gate implementation (for opt-in)
 
 An opt-in module is gated via `Enricher.enabled`. The correct idiom
-is `config.module_enabled(name, default=...)` (AD-56).
+is `config.is_module_enabled(name, default=...)` (AD-56).
 
 ```python
 # in register_builtin_enrichers() in clinosim/simulator/enrichers.py
@@ -105,16 +105,16 @@ register_enricher(Enricher(
     stage=POST_RECORDS,
     run=run_my_module_enricher,
     order=200,
-    enabled=lambda c: c.module_enabled("my_module", default=True),
+    enabled=lambda c: c.is_module_enabled("my_module", default=True),
 ))
 ```
 
 > **Note:** `SimulatorConfig.modules` is only set
 > programmatically (there is no CLI flag), and the one built-in
-> enricher that gates on `module_enabled()` today is `health_checkup`
+> enricher that gates on `is_module_enabled()` today is `health_checkup`
 > (JP, default off). The other built-in enrichers use
 > `enabled=lambda c: True` or a country check. New opt-in modules
-> should gate via `module_enabled` as shown above; keeping
+> should gate via `is_module_enabled` as shown above; keeping
 > `default=True` preserves the existing goldens.
 
 ### Locale-dependent signature convention
@@ -815,7 +815,7 @@ register_enricher(Enricher(
     stage=POST_RECORDS,                 # or POST_POPULATION / POST_ENCOUNTER
     run=run_my_pass,
     order=300,                          # ascending execution. Fixed order = determinism.
-    enabled=lambda c: c.module_enabled("my_module", default=True),   # c is the SimulatorConfig
+    enabled=lambda c: c.is_module_enabled("my_module", default=True),   # c is the SimulatorConfig
 ))
 ```
 
@@ -823,7 +823,7 @@ The contract an enricher is written against:
 
 - `EnricherContext` fields: `config` (the `SimulatorConfig`), `master_seed` and `records` (a list of `CIFPatientRecord`) are promised across MINOR releases. `population` (only in `POST_POPULATION`; use `persons` and `get_person` only) and `roster` are internal detail and not promised.
 - RNG (AD-16): an enricher derives its own sub-stream from `ctx.master_seed` and never touches the main simulation stream. The in-tree enrichers use an offset from `ENRICHER_SEED_OFFSETS` (`clinosim/seeding.py`), a table an out-of-tree plug-in cannot extend; a plug-in calls `derive_sub_seed(ctx.master_seed, 0, f"<enricher name>:<stable id>")`. A clash with an in-tree stream would need a SHA-256 coincidence. The formula is fixed, so a plug-in's stream is reproducible across releases.
-- `enabled` is a callable that receives the `SimulatorConfig` and returns a bool; the built-ins use `c.module_enabled("name", default=...)`.
+- `enabled` is a callable that receives the `SimulatorConfig` and returns a bool; the built-ins use `c.is_module_enabled("name", default=...)`.
 
 - `stage` is `POST_POPULATION` (after population generation, before
   simulation — mutates `ctx.population`), `POST_ENCOUNTER` (per

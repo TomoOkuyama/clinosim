@@ -136,7 +136,7 @@ def _evaluate_indications(
     return indications
 
 
-def _indications_met(criteria: list[dict], met: set[str]) -> bool:
+def _meets_indications(criteria: list[dict], met: set[str]) -> bool:
     """Evaluate a criteria list. Currently only 'any:' clauses supported."""
     if not criteria:
         return False
@@ -146,7 +146,7 @@ def _indications_met(criteria: list[dict], met: set[str]) -> bool:
     return False
 
 
-def _altered_consciousness_for_encounter(record: CIFPatientRecord, encounter: Encounter) -> bool:
+def _has_altered_consciousness(record: CIFPatientRecord, encounter: Encounter) -> bool:
     """True if any vital_sign for this encounter has GCS < 13."""
     enc_id = encounter.encounter_id
     for vs in record.vital_signs or []:
@@ -243,7 +243,7 @@ def place_devices_for_encounter(
 
     if record.icu_transferred:
         # severity_moderate_plus: ICU transfer ≈ severity moderate+
-        altered = _altered_consciousness_for_encounter(record, encounter)
+        altered = _has_altered_consciousness(record, encounter)
         state = _peak_state_for_encounter(record, encounter)
         intubated = any(
             getattr(p, "procedure_type", "") == "intubation"
@@ -254,7 +254,7 @@ def place_devices_for_encounter(
         icu_day = record.icu_transferred_day if record.icu_transferred_day > 0 else 0
         icu_date = admitted + timedelta(days=icu_day)
         for device_type, cfg in devices_config["devices"].items():
-            if not _indications_met(cfg["placement_criteria"], indications):
+            if not _meets_indications(cfg["placement_criteria"], indications):
                 continue
             placed = placing_date(rules[device_type], record, encounter) or icu_date
             _add(device_type, placed, ",".join(sorted(indications)), "icu_stay")

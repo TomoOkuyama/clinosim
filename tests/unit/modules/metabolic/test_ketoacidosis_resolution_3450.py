@@ -9,8 +9,8 @@ import pytest
 
 from clinosim.modules.metabolic.ketoacidosis_resolution import (
     basal_regimen_entry,
-    ketoacidosis_resolved,
-    ketoacidosis_transition_due,
+    is_ketoacidosis_resolved,
+    is_ketoacidosis_transition_due,
     load_ketoacidosis_resolution_rules,
     running_ketoacidosis_infusions,
     stop_ketoacidosis_infusions,
@@ -52,25 +52,25 @@ def _infusions() -> list[Order]:
 
 
 def test_resolved_on_bicarbonate_or_ph() -> None:
-    assert ketoacidosis_resolved([_lab("HCO3", 19.0, _day(1))], _day(2))
-    assert ketoacidosis_resolved([_lab("pH", 7.31, _day(1))], _day(2))
+    assert is_ketoacidosis_resolved([_lab("HCO3", 19.0, _day(1))], _day(2))
+    assert is_ketoacidosis_resolved([_lab("pH", 7.31, _day(1))], _day(2))
 
 
 def test_not_resolved_while_acidotic_or_without_labs() -> None:
-    assert not ketoacidosis_resolved([], _day(2))
-    assert not ketoacidosis_resolved([_lab("HCO3", 15.0, _day(1)), _lab("pH", 7.28, _day(1))], _day(2))
+    assert not is_ketoacidosis_resolved([], _day(2))
+    assert not is_ketoacidosis_resolved([_lab("HCO3", 15.0, _day(1)), _lab("pH", 7.28, _day(1))], _day(2))
 
 
 def test_latest_result_decides_and_future_results_are_unseen() -> None:
     labs = [_lab("HCO3", 20.0, _day(1)), _lab("HCO3", 12.0, _day(1) + timedelta(hours=5))]
-    assert not ketoacidosis_resolved(labs, _day(2))
-    assert not ketoacidosis_resolved([_lab("HCO3", 20.0, _day(2) + timedelta(hours=3))], _day(2))
+    assert not is_ketoacidosis_resolved(labs, _day(2))
+    assert not is_ketoacidosis_resolved([_lab("HCO3", 20.0, _day(2) + timedelta(hours=3))], _day(2))
 
 
 def test_ketone_above_limit_blocks_resolution() -> None:
     labs = [_lab("HCO3", 20.0, _day(1)), _lab("Beta_hydroxybutyrate", 2.0, _day(1))]
-    assert not ketoacidosis_resolved(labs, _day(2))
-    assert ketoacidosis_resolved(
+    assert not is_ketoacidosis_resolved(labs, _day(2))
+    assert is_ketoacidosis_resolved(
         [
             *labs,
             _lab(
@@ -88,16 +88,16 @@ def test_ketone_above_limit_blocks_resolution() -> None:
 
 def test_transition_due_only_with_a_running_insulin_infusion() -> None:
     labs = [_lab("HCO3", 20.0, _day(1))]
-    assert ketoacidosis_transition_due(_infusions(), labs, _day(2))
-    assert not ketoacidosis_transition_due([_order("normal_saline")], labs, _day(2))
-    assert not ketoacidosis_transition_due(_infusions(), [_lab("HCO3", 12.0, _day(1))], _day(2))
+    assert is_ketoacidosis_transition_due(_infusions(), labs, _day(2))
+    assert not is_ketoacidosis_transition_due([_order("normal_saline")], labs, _day(2))
+    assert not is_ketoacidosis_transition_due(_infusions(), [_lab("HCO3", 12.0, _day(1))], _day(2))
 
 
 def test_cap_forces_the_transition() -> None:
     cap = load_ketoacidosis_resolution_rules().max_infusion_days
     acidotic = [_lab("HCO3", 12.0, _day(1))]
-    assert not ketoacidosis_transition_due(_infusions(), acidotic, ADMIT.replace(hour=0) + timedelta(days=cap - 1))
-    assert ketoacidosis_transition_due(_infusions(), acidotic, ADMIT + timedelta(days=cap))
+    assert not is_ketoacidosis_transition_due(_infusions(), acidotic, ADMIT.replace(hour=0) + timedelta(days=cap - 1))
+    assert is_ketoacidosis_transition_due(_infusions(), acidotic, ADMIT + timedelta(days=cap))
 
 
 def test_stop_ends_infusions_after_the_overlap_and_leaves_others() -> None:

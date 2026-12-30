@@ -348,7 +348,7 @@ def drug_key(name_or_id: str) -> str:
     return drug_ref(name_or_id) or " ".join((name_or_id or "").casefold().split())
 
 
-def same_drug(a: str, b: str) -> bool:
+def is_same_drug(a: str, b: str) -> bool:
     """True when two drug references (ids, names, aliases, order strings with
     a dose) name the same drug (Issue #2377)."""
     key = drug_key(a)

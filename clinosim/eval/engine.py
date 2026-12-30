@@ -91,7 +91,7 @@ class EvalAxisResult:
     checks: list[EvalCheck] = field(default_factory=list)
 
     @property
-    def applicable(self) -> bool:
+    def is_applicable(self) -> bool:
         """False when the axis produced no checks (e.g. a country-conditional
         axis on a cohort of another locale). Issue #2198."""
         return bool(self.checks)
@@ -106,7 +106,7 @@ class EvalAxisResult:
 
     @property
     def status(self) -> str:
-        if not self.applicable:
+        if not self.is_applicable:
             return "N/A"
         if any(c.outcome is Outcome.FAIL for c in self.checks):
             return "FAIL"
@@ -120,7 +120,7 @@ class EvalAxisResult:
             "country": self.country,
             "score": self.score,
             "status": self.status,
-            "applicable": self.applicable,
+            "applicable": self.is_applicable,
             "checks": [c.to_dict() for c in self.checks],
         }
 
@@ -139,7 +139,7 @@ class EvalReport:
         # Only axes that produced checks count; an axis that does not apply
         # to the cohort's locale would otherwise pull the mean down by a
         # whole axis at 0.0 (Issue #2198).
-        applicable = [a for a in self.axes if a.applicable]
+        applicable = [a for a in self.axes if a.is_applicable]
         if not applicable:
             return 0.0
         return round(sum(a.score for a in applicable) / len(applicable), 1)

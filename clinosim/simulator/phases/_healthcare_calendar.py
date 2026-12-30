@@ -196,7 +196,7 @@ def newborn_calendar_events(person: Any, year: int, ctx: ForwardContext) -> list
     key = f"{ctx.config.country}|{year:04d}|calendar|{person.person_id}"
     rng = derive_phase_rng(ctx.master_seed, PHASE_OUTPATIENT_CAL, key)
     events = generate_healthcare_calendar(solo, year, ctx.config.country, rng)
-    return [e for e in events if e.timestamp and person.in_population_at(e.timestamp)]
+    return [e for e in events if e.timestamp and person.is_in_population_at(e.timestamp)]
 
 
 def chemo_visit_spec(protocol_source: str, cycle: int, day: int = 1, recheck: int = 0) -> dict:
@@ -293,7 +293,7 @@ def dispatch_calendar_event(
 
     day = visit_day or event.timestamp
     person = ctx.population.get_person(event.person_id)
-    if not person or not person.in_population_at(day):
+    if not person or not person.is_in_population_at(day):
         return None
 
     ev_key = f"{event.person_id}|{event.timestamp.isoformat()}|{event.event_type}|{event.disease_id}"

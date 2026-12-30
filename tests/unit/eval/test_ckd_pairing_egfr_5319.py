@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from clinosim.eval.axes.clinical import _CONDITION_LAB_PAIRINGS, _as_egfr, _value_in_band
+from clinosim.eval.axes.clinical import _CONDITION_LAB_PAIRINGS, _as_egfr, _is_value_in_band
 
 pytestmark = pytest.mark.unit
 
@@ -17,7 +17,7 @@ def _fits(creatinine: float, birth: date, sex: str, country: str) -> bool:
     pairing = next(p for p in _CONDITION_LAB_PAIRINGS if p.name == "ckd_stage_creatinine")
     assert pairing.judge_by == "egfr"
     ((_, egfr),) = _as_egfr([(_DAY, creatinine)], birth, sex, country)
-    return _value_in_band(egfr, pairing.expected_band, pairing.direction)
+    return _is_value_in_band(egfr, pairing.expected_band, pairing.direction)
 
 
 def test_older_woman_with_low_filtration_and_a_small_creatinine_fits() -> None:

@@ -85,7 +85,7 @@ def test_the_index_sees_records_appended_after_it_was_built() -> None:
 class _Person:
     person_id = "P1"
 
-    def in_population_at(self, when) -> bool:
+    def is_in_population_at(self, when) -> bool:
         return True
 
 

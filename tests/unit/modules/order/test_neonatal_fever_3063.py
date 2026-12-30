@@ -17,7 +17,7 @@ from clinosim.modules.patient.activator import activate_patient
 from clinosim.modules.population.engine import PersonRecord
 from clinosim.modules.staff.engine import generate_roster
 from clinosim.simulator.emergency import _simulate_ed_visit, encounter_weight_kg
-from clinosim.simulator.phases._ed_slot import neonatal_ed_onsets, neonate_excluded
+from clinosim.simulator.phases._ed_slot import is_neonate_excluded, neonatal_ed_onsets
 from clinosim.types.encounter import OrderType
 
 pytestmark = pytest.mark.unit
@@ -100,10 +100,10 @@ def test_neonates_get_no_generic_ed_condition() -> None:
     person = SimpleNamespace(date_of_birth=date(2024, 6, 1))
     colic, nf = load_encounter_condition("renal_colic"), load_encounter_condition("neonatal_fever")
     conditions = [("renal_colic", colic), ("neonatal_fever", nf)]
-    assert neonate_excluded(colic, person, datetime(2024, 6, 20), conditions)  # 19 days old
-    assert neonate_excluded(colic, person, datetime(2024, 6, 29), conditions)  # 28 days old
-    assert not neonate_excluded(colic, person, datetime(2024, 6, 30), conditions)  # 29 days old
-    assert not neonate_excluded(nf, person, datetime(2024, 6, 20), conditions)
+    assert is_neonate_excluded(colic, person, datetime(2024, 6, 20), conditions)  # 19 days old
+    assert is_neonate_excluded(colic, person, datetime(2024, 6, 29), conditions)  # 28 days old
+    assert not is_neonate_excluded(colic, person, datetime(2024, 6, 30), conditions)  # 29 days old
+    assert not is_neonate_excluded(nf, person, datetime(2024, 6, 20), conditions)
 
 
 def _newborns(n: int, born: date) -> list:

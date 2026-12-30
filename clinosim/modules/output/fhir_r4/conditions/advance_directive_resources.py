@@ -83,7 +83,7 @@ _PMO_CATEGORY_LOINC = "100822-6"
 _ADI_ANSWER_SNOMED = {"yes": "373066001", "no": "373067005"}
 
 
-def _us_core(ctx: BundleContext) -> bool:
+def _is_us_core(ctx: BundleContext) -> bool:
     return country_profile(ctx.country).uses("us_core")
 
 
@@ -312,7 +312,7 @@ def _adi_documentation(plan: DirectivePlan, ctx: BundleContext) -> dict[str, Any
 def _bb_advance_directives(ctx: BundleContext) -> list[dict]:
     """Advance-directive DocumentReferences and the preference / documentation Observations
     of the patient (US output only; each is written once per patient)."""
-    if not _us_core(ctx):
+    if not _is_us_core(ctx):
         return []
     plan = plan_of(ctx)
     if plan is None:
@@ -333,7 +333,7 @@ def _bb_portable_medical_orders(ctx: BundleContext) -> list[dict]:
     actionable CPR order when the stay's code status is of the same class as the document
     and the stay starts on or after the document. US Core: the derived order is only
     relevant to the encounter it is written in."""
-    if not _us_core(ctx):
+    if not _is_us_core(ctx):
         return []
     plan = plan_of(ctx)
     if plan is None or plan.order is None:

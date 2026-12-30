@@ -49,7 +49,7 @@ rule engine によって 0 件に低減する。薬剤 × 疾患状態
   RNG は消費しない。
   外来 (Issue #4759, #4873): 受診時の処方更新は、読んだ K が同じ 6.0 mmol/L 以上の間、
   `hold_classes` の薬剤を外す (`holds_outpatient_renewal`)。この受診では K の
-  再検も出し (`potassium_recheck_due`)、結果が閾値を下回れば処方更新に再び
+  再検も出し (`is_potassium_recheck_due`)、結果が閾値を下回れば処方更新に再び
   含める。薬剤は現在の服用薬のまま残る。独自の乱数は使わない。
   各経路が読む K (規則は共通: オーダー・処方を書く時点までに結果が出ている溶血でない最新の K):
   - 入院 MAR: 各投与予定は、それより前に結果が出たその入院の最新の K を読む
@@ -212,7 +212,7 @@ mar_hold_flags, mar_hold_reason`。ほかに `MarHoldFlags`)。
 is_vasoactive_infusion, vasoactive_hold_reason, vasoactive_infusions` も同様。
 入院時の腎機能による保留とバイタルによる投与保留 (Issue #4207) も同じく
 サブモジュールから import する: `from clinosim.modules.drug_safety.admission_holds
-import load_renal_medication_rules, renal_admission_hold_reason, renal_list_hold,
+import load_renal_medication_rules, renal_admission_hold_reason, has_renal_list_hold,
 renal_hold_limit` (ほかに `RenalMedicationRules`、`RenalMeasure`)、`from
 clinosim.modules.drug_safety.vital_holds import apply_vital_holds,
 apply_arrival_vital_holds, doses_to_judge, latest_vitals_at, mar_vital_hold_reason,
@@ -233,7 +233,7 @@ clinosim.modules.drug_safety.hold_conditions import hold_conditions`
 `apply_vital_holds` を呼び、入院にならない救急外来の受診
 (`simulator/emergency.py::_simulate_ed_visit`) は自分の単回投与に対して呼ぶ。
 一覧の薬を入院時・退院時・腎機能による保留を見直す外来受診で腎機能を理由に
-保留するかは `renal_list_hold(drug, country, value_of) -> bool` が決める
+保留するかは `has_renal_list_hold(drug, country, value_of) -> bool` が決める
 (Issue #4394、#4548)。呼び出し側は `value_of(measure)` として、その判断時点の
 クレアチニン (入院時は普段のクレアチニン、退院時は最後に結果が出たもの、受診時
 は受診のもの) による患者の eGFR (`"egfr"`、
@@ -296,7 +296,7 @@ HyperkalemiaResponse` (`hold`, `last_day`, `orders`)。`_run_daily_loop`
   `permissive_windows` (`vital_holds.apply_vital_holds` の許容高血圧による
   投与保留)。
 - `clinosim.locale.loader` — `load_chronic_medications` (`hold_conditions.py`
-  が読む `hold_conditions`)。`clinosim.codes.drugs` — `same_drug`、
+  が読む `hold_conditions`)。`clinosim.codes.drugs` — `is_same_drug`、
   `drug_key`。`clinosim.types.encounter` — `MedicationAdministration`、
   `Order`、`VitalSignRecord`。`clinosim.fired_counters` —
   `drug_safety.vital_hold.applied` (Issue #4207)。
@@ -450,7 +450,7 @@ clinosim/modules/drug_safety/
   — DDI + 疾患状態 + アレルギー gate + substitution。`simulator/inpatient.py` から
   (`apply_drug_safety_gate_to_admission_orders` wrapper 経由で) 統合
   済み入院時 order に、`simulator/daily_loop.py` から新規 daily-loop
-  order に適用。同モジュールの `allergy_blocked` / `log_allergy_skip`
+  order に適用。同モジュールの `is_allergy_blocked` / `log_allergy_skip`
   は代替を出さない処方 (外来 renewal、`simulator/perinatal.py` の産後
   持ち帰り処方と帝王切開の鎮痛薬) をアレルギーで gate する。
 - `clinosim.modules.patient.activator.derive_home_medications`

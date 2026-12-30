@@ -206,7 +206,7 @@ def _safe_extract(archive: Path, dest: Path) -> None:
         raise FetchError(f"not a readable .tgz archive: {exc}") from exc
 
 
-def _installed(target: Path, pkg: Package) -> bool:
+def _is_installed(target: Path, pkg: Package) -> bool:
     """True when ``target`` holds this package, fetched and verified by us."""
     try:
         marker = json.loads((target / _MARKER).read_text(encoding="utf-8"))
@@ -238,7 +238,7 @@ def fetch_package(
         raise FetchError(f"{pkg.id}#{pkg.version} has no URL and checksum pinned in the manifest; nothing to fetch")
     root = cache_dir(cache)
     target = root / package_dir_name(pkg)
-    if not force and _installed(target, pkg):
+    if not force and _is_installed(target, pkg):
         return target, False
     root.mkdir(parents=True, exist_ok=True)
     sources = [(pkg.url, pkg.sha256)] + [(m.url, m.sha256) for m in pkg.mirrors]
@@ -503,7 +503,7 @@ def locate_artifact(pkg: Package, *, cache: str | os.PathLike[str] | None = None
     if not (pkg.url and pkg.url.endswith(".jar")):
         raise ValueError(f"{pkg.id}#{pkg.version} is not a single-file artifact")
     target = cache_dir(cache) / package_dir_name(pkg)
-    return target / pkg.url.rsplit("/", 1)[-1] if _installed(target, pkg) else None
+    return target / pkg.url.rsplit("/", 1)[-1] if _is_installed(target, pkg) else None
 
 
 def validator_package_name(pkg: Package) -> str:
@@ -575,7 +575,7 @@ def install_for_validator(
     naming the fetch command. An older copy under the same name is replaced.
     """
     target = cache_dir(cache) / package_dir_name(pkg)
-    if not _installed(target, pkg):
+    if not _is_installed(target, pkg):
         raise FetchError(
             f"{package_dir_name(pkg)} is not in the cache {cache_dir(cache)}; "
             "run `clinosim terminology fetch --country <cc> --with-validation`"

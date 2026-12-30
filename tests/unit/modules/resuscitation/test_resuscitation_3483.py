@@ -134,11 +134,11 @@ def test_duration_varies_between_patients() -> None:
 
 
 def test_the_death_summary_detection_recognises_the_record() -> None:
-    from clinosim.modules.document.narrative.renderers.section_builders.mortality import _recorded_cpr
+    from clinosim.modules.document.narrative.renderers.section_builders.mortality import _has_recorded_cpr
 
     rec = _record(FULL_CODE)
     _run(rec)
-    assert _recorded_cpr(SimpleNamespace(procedures=rec.procedures))
+    assert _has_recorded_cpr(SimpleNamespace(procedures=rec.procedures))
 
 
 @pytest.mark.needs_fetched("ssk-medical-procedures")

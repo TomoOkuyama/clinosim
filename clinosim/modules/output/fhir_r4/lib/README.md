@@ -100,7 +100,7 @@ rename).
     was removed by Issue #4193, the document builders route the ED note and
     ED triage note themselves; the time walker `reattribute_ed_phase_by_time` was removed by Issue #4234, every builder of a routed resource sets its encounter. Issue #3672: orders, results, doses and
     procedures dated in the ED window `[admission - admitted_ed_stay(), admission)` go to the bridge; Issue #3866: a MedicationAdministration carries it in its `context`, an ImagingStudy is dated by `started`, and the imaging-report Composition by the start of the ImagingStudy it describes; Issue #3888: a MedicationRequest or ServiceRequest on the bridge is requested by the stay's `ed_physician_id`, with the recorder / performer that repeats the requester, and keeps its requester when the stay has no ED physician),
-    `ed_window_of_record(record)` and `time_in_ed_window(window, value)` (the one ED-window predicate, also used to group lab panel reports by Encounter, Issue #3958),
+    `ed_window_of_record(record)` and `is_time_in_ed_window(window, value)` (the one ED-window predicate, also used to group lab panel reports by Encounter, Issue #3958),
     and `vital_sign_encounter_id(vs, ctx)`, which
     places the ED arrival vital-sign set (`data_source == "ed_triage"`)
     and its NEWS2 / GCS on that bridge (Issue #3243), and a set taken outside the primary encounter's period on the record's other outpatient encounter whose period holds it (the companion vaccination visit, Issue #3656); `vital_sign_encounter_end(vs, ctx)` gives the end of that Encounter (the ED window end for the bridge), which the vital-sign time offsets do not pass (Issue #3959).

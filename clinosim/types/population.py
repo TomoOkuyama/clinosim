@@ -289,7 +289,7 @@ class PersonRecord:
             self.death_place = place
             self.death_datetime = at
 
-    def in_population_at(self, when: date) -> bool:
+    def is_in_population_at(self, when: date) -> bool:
         """True when the person is alive and enrolled on ``when`` (Issue #2168).
 
         This is the gate for population events. ``is_alive_at`` answers the
@@ -300,7 +300,7 @@ class PersonRecord:
             return False
         return self.is_alive_at(when)
 
-    def in_population_during(self, start: date, end: date) -> bool:
+    def is_in_population_during(self, start: date, end: date) -> bool:
         """True when the person is in the population on any day of ``[start, end]``."""
         first = max(start, self.enrolled_from or self.date_of_birth, self.date_of_birth)
         return first <= end and self.is_alive_at(first)

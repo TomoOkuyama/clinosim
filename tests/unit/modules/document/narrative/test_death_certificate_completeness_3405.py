@@ -68,7 +68,7 @@ def test_duration_has_no_meta_text(lang: str) -> None:
 def test_autopsy_at_death_is_planned_with_findings_to_follow(lang: str, monkeypatch: pytest.MonkeyPatch) -> None:
     import clinosim.modules.document.narrative.renderers.section_builders.mortality as m
 
-    monkeypatch.setattr(m, "_autopsy_performed_sha256", lambda ctx: True)
+    monkeypatch.setattr(m, "_is_autopsy_performed", lambda ctx: True)
     ctx = _ctx(lang, adm="K74.6", dis="K74.6")
     gen = TemplateNarrativeGenerator()
     dds, _ = build_dds_autopsy_status_and_findings(gen, ctx)

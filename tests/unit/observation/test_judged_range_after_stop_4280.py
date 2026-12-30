@@ -16,7 +16,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.codes.drugs import same_drug
+from clinosim.codes.drugs import is_same_drug
 from clinosim.modules.observation.engine import (
     determine_flag,
     load_medication_effect_washout_days,
@@ -83,7 +83,7 @@ def _order(order_id: str, name: str, day: int, drug_id: str) -> Order:
 
 
 def _in_effect(meds: list) -> bool:
-    return any(same_drug(medication_name(m), "warfarin") for m in meds)
+    return any(is_same_drug(medication_name(m), "warfarin") for m in meds)
 
 
 def _judged_therapeutic(meds: list, country: str = "US") -> bool:
@@ -105,7 +105,7 @@ def test_held_warfarin_stays_in_effect_but_is_judged_by_the_general_range_after_
         assert 0.0 < medication_effect_share("warfarin", HOME, orders, ADMIT, day) < 1.0, day
         # The range is the general one: an INR of 1.6 is high, not low.
         assert not _judged_therapeutic(meds), day
-        assert not any(same_drug(medication_name(m), "warfarin") for m in medications_being_given(meds)), day
+        assert not any(is_same_drug(medication_name(m), "warfarin") for m in medications_being_given(meds)), day
         assert determine_flag("PT_INR", 1.6, "M", country="US", medications=meds, age=60) == "H", day
         assert determine_flag("PT_INR", 1.6, "M", country="JP", medications=meds, age=75) == "H", day
     for day in (WASHOUT, WASHOUT + 3):

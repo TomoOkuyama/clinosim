@@ -53,7 +53,7 @@ __all__ = [
     "progress_exam_findings",
     "load_progress_exam_rules",
     "coma_avpu",
-    "in_exit_band",
+    "is_in_exit_band",
     "unchanged_systems",
     "worst_avpu",
 ]
@@ -295,7 +295,7 @@ def _limit(ctx: NarrativeContext, vital: str, limit: _Limit, when: Any) -> tuple
     )
 
 
-def _abnormal(ctx: NarrativeContext, reading: Any, vital: str, when: Any) -> bool:
+def _is_abnormal(ctx: NarrativeContext, reading: Any, vital: str, when: Any) -> bool:
     """Whether ``reading`` records ``vital`` outside its limits."""
     value = _o(reading, vital, None)
     limit = load_progress_exam_rules().limits.get(vital)
@@ -306,7 +306,7 @@ def _abnormal(ctx: NarrativeContext, reading: Any, vital: str, when: Any) -> boo
     return (low is not None and x < low) or (high is not None and (x >= high if inclusive else x > high))
 
 
-def in_exit_band(ctx: NarrativeContext, reading: Any, vital: str, state: str, when: Any) -> bool:
+def is_in_exit_band(ctx: NarrativeContext, reading: Any, vital: str, state: str, when: Any) -> bool:
     """Whether ``reading`` records ``vital`` inside its limits but within the
     ``exit_margin`` of the ``state`` ("high" / "low") finding (Issue #3964): not
     abnormal, yet not clear of it either. ``False`` for a side without a finding
@@ -315,7 +315,7 @@ def in_exit_band(ctx: NarrativeContext, reading: Any, vital: str, state: str, wh
     limit = load_progress_exam_rules().limits.get(vital)
     name = None if limit is None else limit.finding(state)
     margin = None if name is None else clinical_finding(name).exit_margin
-    if value is None or limit is None or margin is None or _abnormal(ctx, reading, vital, when):
+    if value is None or limit is None or margin is None or _is_abnormal(ctx, reading, vital, when):
         return False
     low, high, _inclusive = _limit(ctx, vital, limit, when)
     x = float(value)
@@ -350,7 +350,7 @@ def _low_marks(ctx: NarrativeContext, vital: str, rows: list, when: Any) -> list
                 marks[j] = True
         run = []
     for i in measured:
-        if raw[i] and any(_abnormal(ctx, rows[i], v, when) for v in rule.accompanying_vitals):
+        if raw[i] and any(_is_abnormal(ctx, rows[i], v, when) for v in rule.accompanying_vitals):
             marks[i] = True
     return marks
 
@@ -432,7 +432,7 @@ def _matches(text: str, code: str) -> list[_Term]:
     return found
 
 
-def _consistent(term: _Term, states: dict[str, set[str]]) -> bool:
+def _is_consistent(term: _Term, states: dict[str, set[str]]) -> bool:
     judged = [states[v] for v in term.vitals if v in states]
     if not judged:
         return True
@@ -453,7 +453,7 @@ def agreeing_clauses(text: str, states: dict[str, set[str]], lang: str) -> str:
 
     def keep(piece: str, level: int) -> str:
         if level == len(separators):
-            return piece if all(_consistent(term, states) for term in _matches(piece, code)) else ""
+            return piece if all(_is_consistent(term, states) for term in _matches(piece, code)) else ""
         sep = separators[level]
         kept_parts = [kept for kept in (keep(part, level + 1) for part in piece.split(sep)) if kept]
         result = sep.join(kept_parts)
@@ -625,7 +625,7 @@ def consciousness_assessment_line(daily: list[list], complications: list[str], l
     return t("progress.consciousness_differential_workup", lang, a=levels[0], n=len(levels), causes=causes)
 
 
-def delirium_active(ctx: NarrativeContext) -> bool:
+def is_delirium_active(ctx: NarrativeContext) -> bool:
     """Whether a delirium complication of the stay is active on the note's
     hospital day (Issue #3678): its onset is at or before the day (and before
     the authored time, when both are known) and its recorded resolution day,

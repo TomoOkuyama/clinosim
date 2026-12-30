@@ -321,12 +321,12 @@ def discharge_planning_line(ctx: NarrativeContext) -> str:
     """The discharge arrangement ("Discharge planning: home") on the last
     ``days_before_discharge`` + 1 days of a stay that ends in a discharge;
     ``""`` otherwise."""
-    from clinosim.modules.document.narrative._narrative_utils import encounter_died
+    from clinosim.modules.document.narrative._narrative_utils import is_death_encounter
 
     rules = load_progress_course_rules().discharge_planning
     los = getattr(ctx, "los_days", 0) or 0
     enc = getattr(ctx, "encounter", None)
-    if los <= 0 or ctx.day_index + 1 < los - rules.days_before_discharge or encounter_died(enc):
+    if los <= 0 or ctx.day_index + 1 < los - rules.days_before_discharge or is_death_encounter(enc):
         return ""
     group = rules.groups.get(str(_o(enc, "discharge_disposition", "") or ""))
     return t(f"progress.discharge_planning.{group}", ctx.target_lang) if group else ""

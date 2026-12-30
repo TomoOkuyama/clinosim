@@ -51,7 +51,7 @@ __all__ = ["finding_states"]
 _AVPU = frozenset({"A", "V", "P", "U"})
 
 
-def _measured(reading: Any, vital: str) -> bool:
+def _is_measured(reading: Any, vital: str) -> bool:
     """Whether ``reading`` recorded ``vital`` (a blank AVPU is not a value; the
     oxygen state comes with the SpO2 reading)."""
     if vital == "consciousness":
@@ -124,18 +124,18 @@ class _ItemPeriod:
         return [
             self._state in self._series[i].get(self._vital, set())
             for i in picked
-            if _measured(self._rows[i], self._vital)
+            if _is_measured(self._rows[i], self._vital)
         ]
 
     def _borderline(self, idx: list[int] | None) -> list[bool]:
         """Per measured reading: inside the limit but within the exit margin."""
-        from clinosim.modules.document.narrative._progress_exam import in_exit_band
+        from clinosim.modules.document.narrative._progress_exam import is_in_exit_band
 
         picked = range(len(self._rows)) if idx is None else idx
         return [
-            in_exit_band(self._ctx, self._rows[i], self._vital, self._state, self._when)
+            is_in_exit_band(self._ctx, self._rows[i], self._vital, self._state, self._when)
             for i in picked
-            if _measured(self._rows[i], self._vital)
+            if _is_measured(self._rows[i], self._vital)
         ]
 
     @cached_property

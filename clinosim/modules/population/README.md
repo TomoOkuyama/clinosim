@@ -333,8 +333,8 @@ in `chronic_prevalence` are removed from the locale `demographics.yaml`.
 - `numpy` — `np.random.Generator`.
 - `clinosim.modules.allergy` — also `load_allergen_config`.
 - `clinosim.modules.encounter` — `screening_schedule` (lazy, in-function import).
-- `clinosim.modules.identity` — also `assign_identity_for_person`, `identity_enabled` (lazy, in-function import).
-- `clinosim.modules.immunization` — `flu_vaccine_licensed_on`, `seasonal_flu_coverage`.
+- `clinosim.modules.identity` — also `assign_identity_for_person`, `is_identity_enabled` (lazy, in-function import).
+- `clinosim.modules.immunization` — `is_flu_vaccine_licensed_on`, `seasonal_flu_coverage`.
 
 ## Constants and configuration
 

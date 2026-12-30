@@ -150,7 +150,7 @@ NDJSON を id で sort する。
   (`name.given` の 2 番目)、email の `telecom`(例示用の予約ドメイン)。
   `sexual_orientation.py` は `us-core-observation-sexual-orientation`
   Observation(LOINC 76690-7、回答が記録されている成人)を出力する。
-  判定はすべて患者 ID のハッシュ(`determinism.sha_bernoulli` /
+  判定はすべて患者 ID のハッシュ(`determinism.select_sha_bernoulli` /
   `sha_weighted_choice`)から行い、共有乱数ストリームを読まないため CIF は
   変わらない。割合・出典・コードは
   [`clinosim/locale/us/sogi_demographics.yaml`](../../../../locale/us/sogi_demographics.yaml)。

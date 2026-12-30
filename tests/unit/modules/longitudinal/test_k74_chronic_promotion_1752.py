@@ -69,7 +69,7 @@ def test_scope_check_passes_once_k74_is_on_person() -> None:
     ``advance_one_year``."""
     from datetime import date
 
-    from clinosim.modules.longitudinal.engine import _attribute_in_scope
+    from clinosim.modules.longitudinal.engine import _is_attribute_in_scope
     from clinosim.modules.longitudinal.loader import load_attribute_specs
     from clinosim.types.population import PersonRecord
 
@@ -83,4 +83,4 @@ def test_scope_check_passes_once_k74_is_on_person() -> None:
         date_of_birth=date(1969, 1, 1),
         chronic_conditions=["K74"],
     )
-    assert _attribute_in_scope(spec, person, 2024)
+    assert _is_attribute_in_scope(spec, person, 2024)

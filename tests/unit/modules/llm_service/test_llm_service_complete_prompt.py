@@ -27,7 +27,7 @@ class _RaisingProvider:
         self.call_count += 1
         raise ConnectionError("refused")
 
-    def health_check(self) -> bool:
+    def check_health(self) -> bool:
         return False
 
 

@@ -33,7 +33,7 @@ from functools import cached_property
 from pathlib import Path
 from typing import Any
 
-from clinosim.modules._shared import admitted_via_ed
+from clinosim.modules._shared import is_admitted_via_ed
 from clinosim.modules.triage.engine import admitted_ed_stay
 
 STOP_MARKER_PREFIX = "DISCONTINUE:"
@@ -162,7 +162,7 @@ class RecordView:
             start = parse_time(enc.get("admission_datetime"))
             if start is None:
                 continue
-            if str(enc.get("encounter_type") or "") == "inpatient" and admitted_via_ed(enc):
+            if str(enc.get("encounter_type") or "") == "inpatient" and is_admitted_via_ed(enc):
                 start -= admitted_ed_stay()
             end = parse_time(enc.get("discharge_datetime"))
             is_open = False

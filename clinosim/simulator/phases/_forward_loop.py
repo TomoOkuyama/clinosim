@@ -19,7 +19,7 @@ Each simulated month runs these steps in order:
      gets a rest-of-year calendar.
 
 Because a death is recorded the moment its stay is dispatched, and every
-later event is gated on ``in_population_at`` its own date, nobody has an
+later event is gated on ``is_in_population_at`` its own date, nobody has an
 encounter after death; and a person who joins mid-window (a newborn) takes
 part in everything from enrollment on.
 
@@ -236,23 +236,23 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
     ed_sampler = ctx.ed_sampler
     known_persons = ctx.known_persons
 
-    def after_start(when: date) -> bool:
+    def is_after_start(when: date) -> bool:
         return ctx.window[0] <= when
 
     def queue_inpatient_followups(record: CIFPatientRecord, *, index_stay: bool) -> None:
         if not record.encounters or record.encounters[0].encounter_type != EncounterType.INPATIENT:
             return
         followup = schedule_post_discharge(record, ctx)
-        if followup is not None and after_start(followup.date()):
+        if followup is not None and is_after_start(followup.date()):
             queue.push(followup, "post_discharge", (record, followup))
         if index_stay:
             # Issue #4680: a home discharge after a qualifying stay may start a
             # course of outpatient rehabilitation sessions.
             for session in rehab_visit_events(record, ctx.config.country, ctx.master_seed):
-                if after_start(session.timestamp):
+                if is_after_start(session.timestamp):
                     queue.push(session.timestamp, "calendar", session)
             re_event = schedule_readmission(record, ctx)
-            if re_event is not None and after_start(re_event.timestamp):
+            if re_event is not None and is_after_start(re_event.timestamp):
                 queue.push(re_event.timestamp, "readmission", re_event)
 
     def enroll_new_persons(year: int) -> None:
@@ -260,7 +260,7 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
             known_persons.add(pid)
             newborn_events = newborn_calendar_events(ctx.population.persons[pid], year, ctx)
             for day, ev, visit_day in clinic_visit_events(newborn_events, ctx.config.country):
-                if after_start(day):
+                if is_after_start(day):
                     queue.push(day, "calendar", (ev, visit_day) if visit_day else ev)
 
     def queue_bookings(year: int, month: int) -> None:
@@ -273,12 +273,12 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
             inpatient_departments=ctx.inpatient_departments,
         )
         for ev in booked:
-            if not after_start(ev.timestamp):
+            if not is_after_start(ev.timestamp):
                 continue
             ctx.n_life_events += 1
             queue.push(ev.timestamp, "life", ev)
             day = booked_visit_day(ev.person_id, ev.timestamp, master_seed=ctx.master_seed, country=ctx.config.country)
-            if day is not None and after_start(day):
+            if day is not None and is_after_start(day):
                 queue.push(day, "preoperative", ev)
 
     for i, (year, month) in enumerate(months):
@@ -289,7 +289,7 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
             advance_population(ctx.population, year, ctx.config.country, window_start=ctx.window[0], rng=month_rng)
             year_events = calendar_events_for_year(ctx.population, year, ctx)
             for day, ev, visit_day in clinic_visit_events(year_events, ctx.config.country):
-                if day and after_start(day):
+                if day and is_after_start(day):
                     queue.push(day, "calendar", (ev, visit_day) if visit_day else ev)
             ed_sampler.refresh_population_shares()
 
@@ -302,7 +302,7 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
                 country=ctx.config.country,
                 inpatient_departments=ctx.inpatient_departments,
             )
-            monthly = [e for e in monthly if not e.timestamp or after_start(e.timestamp)]
+            monthly = [e for e in monthly if not e.timestamp or is_after_start(e.timestamp)]
             ctx.n_life_events += len(monthly)
             for ev in monthly:
                 if ev.requires_hospital:
@@ -315,7 +315,7 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
                 queue_bookings(*_months_ahead(year, month, ahead))
 
             for slot in ed_sampler.slots_for_month(year, month):
-                if after_start(slot.when.date()):
+                if is_after_start(slot.when.date()):
                     queue.push(slot.when, "ed", slot)
 
         for item in queue.pop_through(min(_month_last_day(year, month), ctx.stop_day)):
@@ -341,13 +341,13 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
                 outcome = dispatch_calendar_event(event, ctx, visit_day=visit_day)
                 if isinstance(outcome, LifeEvent):
                     # Issue #4689: the re-check of a delayed chemotherapy dose.
-                    if after_start(outcome.timestamp):
+                    if is_after_start(outcome.timestamp):
                         queue.push(outcome.timestamp, "calendar", outcome)
-                elif outcome is not None and after_start(outcome.date()):
+                elif outcome is not None and is_after_start(outcome.date()):
                     queue.push(outcome, "calendar", (event, outcome.date()))
             elif item.kind == "ed":
                 wound_visit = dispatch_ed_slot(item.payload, ed_sampler)
-                if wound_visit is not None and after_start(wound_visit.when.date()):
+                if wound_visit is not None and is_after_start(wound_visit.when.date()):
                     queue.push(wound_visit.when, "wound_care", wound_visit)
             elif item.kind == "wound_care":
                 dispatch_wound_followup(item.payload, ctx)

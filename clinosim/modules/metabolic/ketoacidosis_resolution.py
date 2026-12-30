@@ -92,7 +92,7 @@ def _latest(results: Iterable[OrderResult], lab: str, before: datetime) -> float
     return max(series)[1] if series else None
 
 
-def ketoacidosis_resolved(results: Iterable[OrderResult], at: datetime) -> bool:
+def is_ketoacidosis_resolved(results: Iterable[OrderResult], at: datetime) -> bool:
     """Whether the labs resulted before ``at`` meet the resolution criteria:
     the latest pH or bicarbonate reaches its limit and the latest ketone (when
     resulted) is below its limit."""
@@ -114,7 +114,7 @@ def ketoacidosis_resolution_time(results: Iterable[OrderResult], before: datetim
     reaches its limit and the latest ketone (when resulted) is below its limit; ``None`` when they never do."""
     results = [r for r in results if r.result_datetime < before]
     for at in sorted({r.result_datetime for r in results}):
-        if ketoacidosis_resolved(results, at + timedelta(microseconds=1)):
+        if is_ketoacidosis_resolved(results, at + timedelta(microseconds=1)):
             return at
     return None
 
@@ -142,7 +142,9 @@ def ketoacidosis_transition_time(
     return max(resolved_at, day_start, began)
 
 
-def ketoacidosis_transition_due(orders: Iterable[Order], results: Iterable[OrderResult], day_start: datetime) -> bool:
+def is_ketoacidosis_transition_due(
+    orders: Iterable[Order], results: Iterable[OrderResult], day_start: datetime
+) -> bool:
     """Whether the stay switches to subcutaneous insulin on the hospital day starting at ``day_start``."""
     return ketoacidosis_transition_time(orders, results, day_start) is not None
 

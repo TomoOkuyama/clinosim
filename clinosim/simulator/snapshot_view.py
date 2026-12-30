@@ -117,7 +117,7 @@ def cut_open_stay_course_at_snapshot(record: CIFPatientRecord, snapshot_dt: date
 
     pid = record.patient.patient_id
 
-    def after_snapshot(entry: Any) -> bool:
+    def is_after_snapshot(entry: Any) -> bool:
         day = _onset_day(entry, admitted)
         if day is None or day <= snapshot_day:
             return False
@@ -128,11 +128,11 @@ def cut_open_stay_course_at_snapshot(record: CIFPatientRecord, snapshot_dt: date
     kept: list[dict[str, Any] | str] = []
     dropped_names: set[str] = set()
     for entry in record.complications_occurred:
-        if after_snapshot(entry):
+        if is_after_snapshot(entry):
             dropped_names.add(str(entry.get("name") or "") if isinstance(entry, dict) else "")
             cut += 1
             continue
-        if admitted is not None and isinstance(entry, dict) and _resolved_after(entry, admitted, snapshot_day):
+        if admitted is not None and isinstance(entry, dict) and _is_resolved_after(entry, admitted, snapshot_day):
             report(pid, admitted + timedelta(days=int(entry["resolution_day"])))
             entry = {k: v for k, v in entry.items() if k not in ("resolution_day", "duration_days")}
             cut += 1
@@ -140,7 +140,7 @@ def cut_open_stay_course_at_snapshot(record: CIFPatientRecord, snapshot_dt: date
     record.complications_occurred = kept
 
     dx = record.clinical_diagnosis
-    working = [w for w in dx.working_diagnoses if not after_snapshot(w)]
+    working = [w for w in dx.working_diagnoses if not is_after_snapshot(w)]
     cut += len(dx.working_diagnoses) - len(working)
     dx.working_diagnoses = working
     kept_names = set(complication_names(kept))
@@ -169,24 +169,24 @@ def _cut_icu_course(record: CIFPatientRecord, snapshot_day: date) -> int:
         return 0
     admitted = record.encounters[0].admission_datetime.date()
 
-    def after(day: int | None) -> bool:
+    def is_after(day: int | None) -> bool:
         if day is None or day < 0 or admitted + timedelta(days=day) <= snapshot_day:
             return False
         report(record.patient.patient_id, admitted + timedelta(days=day))
         return True
 
     cut = 0
-    if after(record.icu_discharge_day):
+    if is_after(record.icu_discharge_day):
         record.icu_discharge_day = None
         cut += 1
-    if after(record.icu_transferred_day):
+    if is_after(record.icu_transferred_day):
         record.icu_transferred, record.icu_transferred_day = False, -1
         cut += 1
     count("simulator.snapshot.icu_course_cut", cut)
     return cut
 
 
-def _resolved_after(entry: dict[str, Any], admitted: date | None, day: date) -> bool:
+def _is_resolved_after(entry: dict[str, Any], admitted: date | None, day: date) -> bool:
     """Whether the recorded resolution day of a complication (``admitted`` plus ``resolution_day``) is after ``day``."""
     resolved = entry.get("resolution_day")
     return admitted is not None and resolved is not None and admitted + timedelta(days=int(resolved)) > day
@@ -216,7 +216,7 @@ def view_records_at(records: list[CIFPatientRecord], cutoff: datetime) -> None:
             _view_record(rec, cutoff)
 
 
-def stay_open_at(rec: CIFPatientRecord, cutoff: datetime) -> bool:
+def is_stay_open_at(rec: CIFPatientRecord, cutoff: datetime) -> bool:
     """Whether ``rec`` is a stay (a visit that runs past midnight of the end day included) whose end, discharge or
     death, is after ``cutoff``."""
     if not rec.encounters:
@@ -240,7 +240,7 @@ def _kept(items: Iterable[Any], when: Callable[[Any], Any], limit: Any, patient_
 
 def _view_record(rec: CIFPatientRecord, cutoff: datetime) -> None:
     """Cut one record at ``cutoff``: the open-stay status and course first, then everything dated after it."""
-    is_open = stay_open_at(rec, cutoff)
+    is_open = is_stay_open_at(rec, cutoff)
     if is_open:
         report(rec.patient.patient_id, rec.encounters[0].discharge_datetime)
         _open_stay_status(rec, cutoff)

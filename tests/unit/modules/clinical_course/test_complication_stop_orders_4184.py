@@ -19,7 +19,7 @@ from typing import Any
 import pytest
 
 from clinosim import fired_counters
-from clinosim.codes.drugs import same_drug
+from clinosim.codes.drugs import is_same_drug
 from clinosim.modules.clinical_course.complication_handlers.context import ComplicationActionContext
 from clinosim.modules.clinical_course.complication_handlers.stop_orders import (
     complication_stop_orders,
@@ -45,20 +45,20 @@ class _FakeContext:
     patient_id: str = "P1"
     country: str = "us"
     attending_id: str = "DR1"
-    dvt_prophylaxis_planned: bool = False
+    is_dvt_prophylaxis_planned: bool = False
     protocol_drugs: dict[str, Any] = field(default_factory=dict)
-    intubated: bool = False
+    is_intubated: bool = False
     skips: list[Any] = field(default_factory=list)
 
-    def still_running(self, drug: str) -> bool:
+    def is_still_running(self, drug: str) -> bool:
         running = False
         for order in self.orders:
             if order.order_type != OrderType.MEDICATION or order.status != OrderStatus.PLACED:
                 continue
             name = order.display_name or ""
             if is_stop_marker(name):
-                running = running and not same_drug(stopped_drug(name), drug)
-            elif same_drug(order.drug_id or name, drug):
+                running = running and not is_same_drug(stopped_drug(name), drug)
+            elif is_same_drug(order.drug_id or name, drug):
                 running = True
         return running
 
@@ -66,7 +66,7 @@ class _FakeContext:
         self.skips.append(entry)
 
     # the rest of the Protocol, unused here
-    def airway_escalation_allowed(self) -> bool:
+    def is_airway_escalation_allowed(self) -> bool:
         return True
 
     def start_oxygen_support(self, kind: str, at: datetime) -> None: ...
@@ -75,7 +75,7 @@ class _FakeContext:
 
     def trigger_icu(self, day: int) -> None: ...
 
-    def running(self, drug: str) -> bool:
+    def is_running(self, drug: str) -> bool:
         return False
 
     def running_medication_names(self) -> list[str]:
@@ -106,15 +106,15 @@ def _delta(before: dict[str, int], path: str) -> int:
 
 def test_the_fake_context_satisfies_the_protocol() -> None:
     ctx: ComplicationActionContext = _FakeContext()
-    assert ctx.still_running("enoxaparin") is False
-    assert ctx.dvt_prophylaxis_planned is False and ctx.protocol_drugs == {}
+    assert ctx.is_still_running("enoxaparin") is False
+    assert ctx.is_dvt_prophylaxis_planned is False and ctx.protocol_drugs == {}
 
 
 def test_a_bleed_writes_one_marker_per_running_anticoagulant_and_the_planned_prophylaxis_once() -> None:
     before = fired_counters.snapshot()
     ctx = _FakeContext(
         orders=[_med("Enoxaparin", "enoxaparin", "ORD-E1-ADM-M01"), _med("Apixaban", "apixaban", "ORD-E1-ADM-M02")],
-        dvt_prophylaxis_planned=True,  # the US regimen is enoxaparin, already held: no second marker
+        is_dvt_prophylaxis_planned=True,  # the US regimen is enoxaparin, already held: no second marker
     )
     markers = complication_stop_orders(ctx, _DAY, "gi_bleeding", "hold_anticoagulation", _ONSET)
     assert [(m.order_id, m.display_name) for m in markers] == [
@@ -139,7 +139,7 @@ def test_a_bleed_writes_one_marker_per_running_anticoagulant_and_the_planned_pro
 
 
 def test_the_planned_prophylaxis_alone_gets_a_marker_in_japan() -> None:
-    ctx = _FakeContext(country="japan", dvt_prophylaxis_planned=True)
+    ctx = _FakeContext(country="japan", is_dvt_prophylaxis_planned=True)
     (marker,) = complication_stop_orders(ctx, _DAY, "gi_bleeding", "hold_anticoagulation", _ONSET)
     assert (marker.order_id, marker.display_name) == ("ORD-E1-STOP-D4-COMPHOLD-0-Heparin", "DISCONTINUE: Heparin")
 

@@ -58,7 +58,7 @@ from clinosim.types.patient import PatientProfile
 TYPE_AND_SCREEN = "Type_and_screen"  # Issue #2587
 
 
-def _collected_in_ed(order: Order, ed_window: tuple[datetime, datetime] | None) -> bool:
+def _is_collected_in_ed(order: Order, ed_window: tuple[datetime, datetime] | None) -> bool:
     """Whether the order's specimen was collected in the ED window ``[start, end)``.
 
     The window is half-open like the one that files a result with the ED bridge
@@ -137,7 +137,7 @@ def _run_lab_result_pipeline(
                 continue
             order.result = OrderResult(
                 result_datetime=calculate_result_time_from_state(
-                    order, hospital_state, hospital_ops or {}, rng, ed_collected=_collected_in_ed(order, ed_window)
+                    order, hospital_state, hospital_ops or {}, rng, ed_collected=_is_collected_in_ed(order, ed_window)
                 ),
                 performed_by=assign_staff("lab_result", "", roster, rng).get("performing_technician", FALLBACK_TECH_ID),
                 lab_name=canon,
@@ -159,7 +159,7 @@ def _run_lab_result_pipeline(
                 # matching real clinical lab behavior of rejecting samples that
                 # would report life-incompatible K).
                 result_time = calculate_result_time_from_state(
-                    order, hospital_state, hospital_ops or {}, rng, ed_collected=_collected_in_ed(order, ed_window)
+                    order, hospital_state, hospital_ops or {}, rng, ed_collected=_is_collected_in_ed(order, ed_window)
                 )
                 hemolyzed_val = true_labs[canon] * float(rng.uniform(*HEMOLYSIS_LIFT_RANGE))
                 hemolyzed_val = clamp_to_physiologic_limits(canon, hemolyzed_val)
@@ -177,7 +177,7 @@ def _run_lab_result_pipeline(
                 continue
 
             result_time = calculate_result_time_from_state(
-                order, hospital_state, hospital_ops or {}, rng, ed_collected=_collected_in_ed(order, ed_window)
+                order, hospital_state, hospital_ops or {}, rng, ed_collected=_is_collected_in_ed(order, ed_window)
             )
             observed = generate_lab_result(canon, true_labs[canon], rng, serial=True)
             flag = determine_flag(
@@ -222,7 +222,7 @@ def _run_lab_result_pipeline(
                 hospital_state,
                 hospital_ops or {},
                 rng,
-                ed_collected=_collected_in_ed(child, ed_window),
+                ed_collected=_is_collected_in_ed(child, ed_window),
             )
             lab_tech = assign_staff(
                 "lab_result",

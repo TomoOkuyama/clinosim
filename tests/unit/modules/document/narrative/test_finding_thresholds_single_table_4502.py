@@ -25,11 +25,11 @@ _DATA = _PKG / "modules" / "document" / "reference_data"
 
 # file -> functions that read a finding threshold
 _READERS = {
-    _NARRATIVE / "_progress_exam.py": ["_limit", "_abnormal", "in_exit_band", "_low_marks", "period_states"],
+    _NARRATIVE / "_progress_exam.py": ["_limit", "_is_abnormal", "is_in_exit_band", "_low_marks", "period_states"],
     _NARRATIVE / "_progress_state.py": ["finding_states"],
     _NARRATIVE / "renderers" / "_composers.py": ["compose_progress_subjective_from_state", "compose_today_vitals_line"],
     _NARRATIVE / "_nursing_shift_items.py": ["_item_fever", "_item_desaturation"],
-    _NARRATIVE / "_ros_contradictions.py": ["fever_present"],
+    _NARRATIVE / "_ros_contradictions.py": ["is_fever_present"],
     _NARRATIVE / "_visit_reason.py": ["vital_findings"],
     _NARRATIVE / "renderers" / "section_builders" / "outpatient_soap.py": ["_is_tachycardic"],
 }

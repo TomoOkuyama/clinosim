@@ -213,20 +213,20 @@ def _render_patient_biometrics(patient: Any, lang: str) -> str:
 
     parts: list[str] = []
 
-    def _pos(v: Any) -> bool:
+    def _is_positive(v: Any) -> bool:
         try:
             return v is not None and float(v) > 0
         except (TypeError, ValueError):
             return False
 
-    if _pos(height_cm) or _pos(weight_kg):
-        h_str = f"{float(height_cm):.0f} cm" if _pos(height_cm) else "-"
-        w_str = f"{float(weight_kg):.1f} kg" if _pos(weight_kg) else "-"
+    if _is_positive(height_cm) or _is_positive(weight_kg):
+        h_str = f"{float(height_cm):.0f} cm" if _is_positive(height_cm) else "-"
+        w_str = f"{float(weight_kg):.1f} kg" if _is_positive(weight_kg) else "-"
         phrase_key = "patient_biometrics.height_weight_neonate" if is_neonate else "patient_biometrics.height_weight"
         parts.append(t(phrase_key, lang, h=h_str, w=w_str))
     # BMI: suppress for neonates / infants (weight-for-length percentile
     # is the pediatric standard; adult BMI cutoffs do not apply < 2 y/o).
-    if _pos(bmi) and not is_neonate:
+    if _is_positive(bmi) and not is_neonate:
         parts.append(f"BMI {float(bmi):.1f}")
     if blood_type:
         bt = str(blood_type).strip().upper()

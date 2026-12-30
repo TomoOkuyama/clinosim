@@ -143,7 +143,7 @@ def test_an_icu_complication_that_day_is_support() -> None:
 
 
 def test_a_running_vasopressor_infusion_is_support_until_it_is_stopped() -> None:
-    from clinosim.simulator.vasoactive_support import vasoactive_infusion_during
+    from clinosim.simulator.vasoactive_support import has_vasoactive_infusion_during
 
     day1 = _ADMIT.replace(hour=0) + timedelta(days=1)
     drip = Order(
@@ -157,11 +157,11 @@ def test_a_running_vasopressor_infusion_is_support_until_it_is_stopped() -> None
         ordered_datetime=day1 + timedelta(hours=2),
         status=OrderStatus.PLACED,
     )
-    assert vasoactive_infusion_during([drip], day1, day1 + timedelta(days=1))
-    assert not vasoactive_infusion_during([drip], day1 - timedelta(days=1), day1)  # not yet ordered
+    assert has_vasoactive_infusion_during([drip], day1, day1 + timedelta(days=1))
+    assert not has_vasoactive_infusion_during([drip], day1 - timedelta(days=1), day1)  # not yet ordered
     drip.status, drip.end_datetime = OrderStatus.STOPPED, day1 + timedelta(days=1)
-    assert vasoactive_infusion_during([drip], day1, day1 + timedelta(days=1))
-    assert not vasoactive_infusion_during([drip], day1 + timedelta(days=1), day1 + timedelta(days=2))
+    assert has_vasoactive_infusion_during([drip], day1, day1 + timedelta(days=1))
+    assert not has_vasoactive_infusion_during([drip], day1 + timedelta(days=1), day1 + timedelta(days=2))
 
 
 def test_oxygen_flow_below_the_non_rebreather_level_is_ward_level() -> None:

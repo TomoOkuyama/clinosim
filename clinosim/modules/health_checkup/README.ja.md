@@ -58,13 +58,13 @@ from clinosim.modules.health_checkup import (
 ```
 
 内部 helper (`engine.py`) — public surface ではないが test 参照に有用:
-`_patient_selected(rng)`, `_select_checkup_type(age)`,
+`_sample_checkup_attendance(rng)`, `_select_checkup_type(age)`,
 `_checkup_date(draw, fiscal_year, country, *, window_start, first_visit, stays)`,
 `_derive_checkup_values(patient, rng, *, charted_bmi, when)`, `_interp_for(lab_name, value)`, `checkup_lab_names()`,
 `_build_checkup_encounter`, `_build_checkup_lab_results`,
-`_build_checkup_document_stub`, `_alive_on_checkup_date` (健診日より
+`_build_checkup_document_stub`, `_is_alive_on_checkup_date` (健診日より
 前に死亡した患者をスキップ — population registry があれば
-`PersonRecord.in_population_at`、無ければ profile の `date_of_death`
+`PersonRecord.is_in_population_at`、無ければ profile の `date_of_death`
 で判定)。最低年齢は `reference_data/checkup_schedule.yaml` の `min_age_years`、年齢
 tier 閾値 (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 `CHECKUP_TYPE_REGIONAL_UNION_AGE_MIN = 75`) は
@@ -168,8 +168,8 @@ clinosim/modules/health_checkup/
 - `name="health_checkup"`, `stage=POST_RECORDS`, `order=70`。
 - `enabled=_health_checkup_enabled` —
   国別プロファイルの `health_checkup` feature
-  (`country_profile(config.country).feature("health_checkup")`) AND
-  `config.module_enabled("health_checkup")` を要求。
+  (`country_profile(config.country).has_feature("health_checkup")`) AND
+  `config.is_module_enabled("health_checkup")` を要求。
   `None`-safe (care_level pattern) により registry-helper
   test の `ctx.config=None` にも耐える。
 - 内容を追加するほかの POST_RECORDS enricher (nursing 20 / immunization 30 /

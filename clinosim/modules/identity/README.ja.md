@@ -22,7 +22,7 @@ AD-54)。
   なし)。`assign_personal` は素の `NationalIdentity(country="US")` を
   返し SSN は生成しない。従来の `insurance_type` 文字列は引き続き
   [`clinosim.modules.patient.activator`](../patient/README.ja.md) で
-  別途 sample される。enricher は `enabled=identity_enabled` (`assign.py`) で、国別プロファイルが
+  別途 sample される。enricher は `enabled=is_identity_enabled` (`assign.py`) で、国別プロファイルが
   付番を任意とし (`features.insurance_numbers_optional`、JP のみ) かつ run が
   無効にした場合を除いて実行する。JP は `--no-jp-insurance` opt-out に従い、
   US は常に実行。
@@ -91,7 +91,7 @@ README は重複するだけになる。
 
 ## 依存
 
-- `clinosim.country_profile` — `country_profile(country).feature(...)`、
+- `clinosim.country_profile` — `country_profile(country).has_feature(...)`、
   `implementation` / `register_implementation` (provider dispatch)。
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`。
 - `clinosim.types` — `IdentityTimeline`, `NationalIdentity`,
@@ -162,7 +162,7 @@ reference data は `clinosim/locale/{jp,us}/identity.yaml`、enricher entry
 `register_builtin_enrichers` で登録:
 
 - `name="identity"`, `stage=POST_POPULATION`, `order=10`,
-  `enabled=identity_enabled` (国別プロファイルが付番を任意とする国 (JP) で `--no-jp-insurance` が指定された場合を除き常に実行)。
+  `enabled=is_identity_enabled` (国別プロファイルが付番を任意とする国 (JP) で `--no-jp-insurance` が指定された場合を除き常に実行)。
 - POST_POPULATION パスの序盤に実行。order 10 は `allergy` と同順で
   name 順により `allergy` が先、以降の POST_POPULATION enricher より前。
 - `run` lambda は `ctx.population`, `ctx.config.country`,

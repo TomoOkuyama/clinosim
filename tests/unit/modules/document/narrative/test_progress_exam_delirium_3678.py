@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.document.narrative._progress_exam import delirium_active
+from clinosim.modules.document.narrative._progress_exam import is_delirium_active
 from clinosim.modules.document.narrative.renderers._composers import apply_cc_pe_consistency
 from tests.unit.modules.document.narrative.test_progress_exam_course_3235_3247 import _ctx, _v
 
@@ -69,7 +69,7 @@ def test_choice_is_deterministic() -> None:
 def test_icu_and_postoperative_names_count() -> None:
     for name in ("icu_delirium", "postoperative_delirium"):
         ctx = _ctx([_v(3, 8, consciousness_level="A")], day=3, events=[_delirium(name=name)])
-        assert delirium_active(ctx)
+        assert is_delirium_active(ctx)
 
 
 def test_note_authored_before_onset_time_is_not_delirious() -> None:
@@ -77,4 +77,4 @@ def test_note_authored_before_onset_time_is_not_delirious() -> None:
 
     ctx = _ctx([_v(2, 8, consciousness_level="A")], day=2, events=[_delirium(onset_day=2)])
     ctx.authored_datetime = datetime(2026, 5, 3, 9, 0)
-    assert not delirium_active(ctx)
+    assert not is_delirium_active(ctx)

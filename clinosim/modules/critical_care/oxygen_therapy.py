@@ -34,7 +34,7 @@ from clinosim.modules.disease.traits import traits_of
 from clinosim.modules.observation.oxygenation import SPO2_HYPOXEMIA_TRIGGER, SPO2_SEVERE_HYPOXEMIA
 
 
-def _hypercapnic_risk(disease_id: str) -> bool:
+def _has_hypercapnic_risk(disease_id: str) -> bool:
     """The disease's protocol sets ``traits.oxygen_target: hypercapnic_risk``
     (a COPD exacerbation; Issue #4500)."""
     return traits_of(disease_id).oxygen_target == "hypercapnic_risk"
@@ -43,7 +43,7 @@ def _hypercapnic_risk(disease_id: str) -> bool:
 def o2_target(disease_id: str) -> float:
     """Room-air SpO2 below which oxygen starts (88% for a disease with the
     hypercapnic-risk oxygen target, a COPD exacerbation)."""
-    if _hypercapnic_risk(disease_id):
+    if _has_hypercapnic_risk(disease_id):
         count("oxygen.target.hypercapnic_risk")
         return SPO2_TARGET_COPD
     return SPO2_HYPOXEMIA_TRIGGER
@@ -60,7 +60,7 @@ def o2_for(spo2, disease_id, rng):
     target = o2_target(disease_id)
     if spo2 >= target:
         return False, None, ""
-    if spo2 < SPO2_SEVERE_HYPOXEMIA and not _hypercapnic_risk(disease_id):
+    if spo2 < SPO2_SEVERE_HYPOXEMIA and not _has_hypercapnic_risk(disease_id):
         flow = float(rng.uniform(O2_SEVERE_FLOW_LPM_MIN, O2_SEVERE_FLOW_LPM_MAX))
         device = "non-rebreather" if flow >= O2_NON_REBREATHER_FLOW_MIN_LPM else "simple_mask"
     else:
@@ -76,5 +76,5 @@ def spo2_on_oxygen(room_air_spo2: float, flow: float, state, disease_id: str) ->
     to the 88-92% band."""
     impairment = getattr(state, "oxygenation_impairment", 0.0)
     gain = flow * O2_SPO2_GAIN_PER_LPM * (1.0 - impairment * O2_REFRACTORY_SHUNT_FACTOR)
-    cap = O2_COPD_SPO2_CAP if _hypercapnic_risk(disease_id) else O2_SPO2_CAP
+    cap = O2_COPD_SPO2_CAP if _has_hypercapnic_risk(disease_id) else O2_SPO2_CAP
     return max(room_air_spo2, min(cap, room_air_spo2 + gain))

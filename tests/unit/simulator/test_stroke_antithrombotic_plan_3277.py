@@ -247,12 +247,12 @@ def test_no_discharge_rng_draw_for_the_plan_blocks(patient_factory):
 def test_a_stroke_patient_without_af_is_not_given_af_by_the_protocol(patient_factory):
     """The protocol's implied chronic codes (a share of patients, Issue #3263) are not
     an anticoagulant indication by themselves: only the patient's own I48 is."""
-    from clinosim.simulator.antithrombotic_plan import anticoagulant_indicated
+    from clinosim.simulator.antithrombotic_plan import is_anticoagulant_indicated
 
     protocol = _protocol()
     plan = protocol.antithrombotic_plan
-    assert not anticoagulant_indicated(_af(patient_factory, False), protocol, plan)
-    assert anticoagulant_indicated(_af(patient_factory, True), protocol, plan)
+    assert not is_anticoagulant_indicated(_af(patient_factory, False), protocol, plan)
+    assert is_anticoagulant_indicated(_af(patient_factory, True), protocol, plan)
 
 
 @pytest.mark.parametrize("country", ["us", "japan"])
