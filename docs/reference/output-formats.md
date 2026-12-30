@@ -312,7 +312,271 @@ output/csv/
 └── care_level.csv
 ```
 
-Every table has a `record_id` column right after `patient_id` (the first column in a table without `patient_id`): the key of the CIF record the row comes from, which is the file name under `cif/structural/patients/`. The first line of each file names its columns; there is no separate column reference. A table with no rows in the cohort is not written (for example `rehab_sessions.csv` without a rehabilitation session, `care_level.csv` in a US cohort).
+Every table has a `record_id` column right after `patient_id` (the first column in a table without `patient_id`): the key of the CIF record the row comes from, which is the file name under `cif/structural/patients/`. The first line of each file names its columns, and the tables below describe them. A table with no rows in the cohort is not written (for example `rehab_sessions.csv` without a rehabilitation session, `care_level.csv` in a US cohort).
+
+#### CSV columns
+
+The columns of each table, in file order. `record_id` (see above) is in every table and is not repeated below. Dates and times are local time in ISO 8601; an empty cell means the value does not exist for that row. Columns named in the notes as hidden truth are the generator's own labels, which a hospital does not record ([using the data](using-the-data.md)).
+
+**`patients.csv`** — One row per CIF record: the patient as of that visit.
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier, the same in every table. |
+| `family_name` | Family name. |
+| `given_name` | Given name. |
+| `display_name` | Full name as displayed in the country's order. |
+| `age` | Age in years at the start of the record. |
+| `sex` | `M` or `F`. |
+| `blood_type` | ABO and Rh blood type. |
+| `height_cm` | Height (cm). |
+| `weight_kg` | Weight (kg). |
+| `bmi` | Body mass index (kg/m²). |
+| `insurance_type` | Insurance category of the country. |
+| `smoking_status` | Smoking status. |
+| `alcohol_use` | Alcohol use. |
+| `chronic_conditions` | Codes of the chronic conditions known at the visit, joined with a vertical bar. |
+
+**`encounters.csv`** — One row per encounter.
+
+| Column | Meaning |
+|---|---|
+| `encounter_id` | Encounter identifier. |
+| `patient_id` | Patient identifier. |
+| `encounter_type` | Kind of encounter, for example `outpatient`, `emergency`, `inpatient`, `icu`, `delivery`. |
+| `status` | `planned`, `in_progress`, `completed` or `cancelled`. A stay still open at the end of the period is `in_progress`. |
+| `department_id` | Department of the encounter. |
+| `admission_datetime` | Start of the encounter (local time, ISO 8601). |
+| `discharge_datetime` | End of the encounter; empty while it is in progress. |
+| `chief_complaint` | Chief complaint. |
+| `ward_id` | Ward of an inpatient stay; empty otherwise. |
+| `bed_number` | Bed of an inpatient stay; empty otherwise. |
+| `is_readmission` | `True` when the record is a readmission. |
+| `prior_encounter_id` | The encounter the readmission follows; empty otherwise. |
+| `readmission_number` | Which readmission it is (0 for a first admission). |
+
+**`diagnoses.csv`** — One row per CIF record: the diagnoses of the visit and the generator's hidden truth.
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier. |
+| `encounter_id` | First encounter of the record. |
+| `admission_diagnosis_code` | Diagnosis at admission, in the country's diagnosis code system. |
+| `admission_diagnosis_system` | URI of that code system; empty without a code. |
+| `admission_diagnosis_name` | Name of the code in the country's language. |
+| `discharge_diagnosis_code` | Diagnosis at discharge. |
+| `discharge_diagnosis_system` | URI of that code system; empty without a code. |
+| `discharge_diagnosis_name` | Name of the code in the country's language. |
+| `diagnosis_correct` | Hidden truth: whether the recorded diagnosis matches the true disease. |
+| `ground_truth_diseases` | Hidden truth: the true disease ids, joined with a vertical bar. Not something a hospital records. |
+| `condition_type` | Hidden truth: kind of the event that caused the visit, for example `known_disease`, `health_checkup`, `vaccination_visit`. |
+| `complications` | Names of the complications that occurred, joined with a vertical bar. |
+| `deceased` | `True` when the patient died in this record. |
+
+**`orders.csv`** — One row per order.
+
+| Column | Meaning |
+|---|---|
+| `order_id` | Order identifier. |
+| `patient_id` | Patient identifier. |
+| `encounter_id` | Encounter of the order. |
+| `order_type` | `lab`, `imaging`, `medication`, `procedure`, `consultation`, `diet`, `therapy` or `infection_control`. |
+| `display_name` | What was ordered, as written on the order. |
+| `order_code` | Code of the ordered item: the drug code of a medication, the test code of a lab test, the order's own code otherwise. |
+| `order_code_system` | URI of the code system of a medication or a lab test; empty for the other order types. |
+| `urgency` | Urgency of the order. |
+| `ordered_datetime` | When the order was placed. |
+| `status` | `placed`, `accepted`, `in_progress`, `resulted`, `reviewed`, `cancelled` or `stopped`. |
+| `clinical_intent` | Why the order was placed (the generator's label of its purpose). |
+
+**`lab_results.csv`** — One row per laboratory result.
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier. |
+| `lab_name` | Name of the test. |
+| `lab_code` | Code of the test: the first coding of the FHIR Observation (LOINC in a US cohort, the Japanese laboratory code in a JP cohort). |
+| `lab_code_system` | URI of that code system. |
+| `result_datetime` | When the result was reported. |
+| `value` | Result value. |
+| `unit` | Unit of the value. |
+| `flag` | `H` (high), `L` (low) or `critical`; empty when the value is in range. |
+
+**`microbiology.csv`** — One row per culture and tested antibiotic; a culture without susceptibility results has one row.
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier. |
+| `encounter_id` | Encounter of the culture. |
+| `specimen` | Kind of specimen. |
+| `specimen_snomed` | SNOMED CT code of the specimen. |
+| `test_code` | Code of the culture test. |
+| `test_code_system` | URI of that code system. |
+| `collected_datetime` | When the specimen was collected. |
+| `reported_datetime` | When the result was reported. |
+| `growth` | `True` when an organism grew. |
+| `organism_snomed` | SNOMED CT code of the organism; empty without growth. |
+| `quantitation` | Amount of growth as reported. |
+| `antibiotic_code` | Code of the tested antibiotic; empty in a row without a susceptibility result. |
+| `antibiotic_code_system` | URI of that code system. |
+| `interpretation` | `S` (susceptible), `I` (intermediate) or `R` (resistant). |
+
+**`vital_signs.csv`** — One row per set of vital signs.
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier. |
+| `timestamp` | When the vital signs were taken. |
+| `temperature` | Body temperature (°C). |
+| `heart_rate` | Heart rate (beats per minute). |
+| `systolic_bp` | Systolic blood pressure (mmHg). |
+| `diastolic_bp` | Diastolic blood pressure (mmHg). |
+| `respiratory_rate` | Respiratory rate (breaths per minute). |
+| `spo2` | Oxygen saturation (%). |
+| `pain_score` | Pain score (0 to 10). |
+| `consciousness_level` | AVPU: `A` alert, `V` responds to voice, `P` responds to pain, `U` unresponsive. |
+| `on_supplemental_oxygen` | `True` when the patient was on supplemental oxygen. |
+| `oxygen_flow_rate_lpm` | Oxygen flow (L/min); empty on room air. |
+| `nursing_note` | Short nursing note of the round; often empty. |
+| `data_source` | How the values were captured, for example `manual`. |
+| `news2_score` | NEWS2 score of the set; empty when it is not scored. |
+| `gcs_score` | Glasgow Coma Scale total; empty when it is not assessed. |
+
+**`medication_administrations.csv`** — One row per scheduled dose of an inpatient or emergency medication order.
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier. |
+| `order_id` | The medication order (`orders.order_id`). |
+| `drug_name` | Name of the drug. |
+| `drug_code` | Drug code: the first coding of the FHIR medication (RxNorm in a US cohort, the Japanese drug code in a JP cohort). |
+| `drug_code_system` | URI of that code system. |
+| `scheduled_datetime` | When the dose was due. |
+| `actual_datetime` | When the dose was given; empty when it was not given. |
+| `status` | `given`, `held`, `refused` or `not_available`. |
+| `dose` | Dose as text. |
+| `route` | Route of administration. |
+| `administered_by` | Identifier of the staff member who gave the dose. |
+| `hold_reason` | Why the dose was held; empty otherwise. |
+
+**`prescriptions.csv`** — One row per item of a take-home prescription.
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier. |
+| `prescription_id` | Prescription identifier, shared by its items. |
+| `prescriber_id` | Identifier of the prescriber. |
+| `drug_name` | Name of the drug. |
+| `drug_code` | Drug code, as in `medication_administrations`. |
+| `drug_code_system` | URI of that code system. |
+| `dose` | Dose and frequency as text. |
+| `route` | Route of administration. |
+| `duration_days` | Days of supply. |
+
+**`procedures.csv`** — One row per procedure.
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier. |
+| `procedure_id` | Procedure identifier. |
+| `procedure_name` | Name of the procedure in the country's language. |
+| `procedure_code` | Procedure code (CPT in a US cohort, the fee-schedule code in a JP cohort, SNOMED CT for some screenings). |
+| `procedure_code_system` | URI of that code system; empty without a code. |
+| `start_datetime` | Start of the procedure. |
+| `end_datetime` | End of the procedure. |
+| `duration_minutes` | Duration (minutes). |
+| `anesthesia_type` | Kind of anesthesia; empty without one. |
+| `asa_class` | ASA physical status class; empty when it is not assessed. |
+| `estimated_blood_loss_ml` | Estimated blood loss (mL). |
+| `primary_surgeon_id` | Identifier of the operator. |
+
+**`rehab_sessions.csv`** — One row per rehabilitation session.
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier. |
+| `session_id` | Session identifier. |
+| `therapy_type` | `PT` (physical), `OT` (occupational) or `ST` (speech) therapy. |
+| `therapist_id` | Identifier of the therapist. |
+| `session_date` | Date of the session. |
+| `duration_minutes` | Duration (minutes). |
+| `day_post_op` | Days since the operation; empty without one. |
+| `activities` | What was done, joined with a vertical bar. |
+| `patient_participation` | How the patient took part, for example `good`. |
+| `pain_score` | Pain score during the session (0 to 10). |
+| `functional_progress` | Change in function, for example `stable`. |
+
+**`intake_output.csv`** — One row per inpatient day.
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier. |
+| `date` | The day. |
+| `intake_iv_ml` | Intravenous intake (mL). |
+| `intake_oral_ml` | Oral intake (mL). |
+| `output_urine_ml` | Urine output (mL). |
+| `output_drain_ml` | Drain output (mL). |
+| `net_balance_ml` | Intake minus output (mL). |
+
+**`adl_assessments.csv`** — One row per assessment of the activities of daily living.
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier. |
+| `date` | Date of the assessment. |
+| `barthel_score` | Barthel Index total (0 to 100). |
+| `feeding` | Barthel item: feeding. |
+| `bathing` | Barthel item: bathing. |
+| `transfers` | Barthel item: transfers. |
+| `mobility` | Barthel item: mobility. |
+| `stairs` | Barthel item: stairs. |
+
+**`nursing_risk.csv`** — One row per nursing risk assessment.
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier. |
+| `date` | Date of the assessment. |
+| `braden_total` | Braden Scale total (pressure injury risk; lower is higher risk). |
+| `morse_total` | Morse Fall Scale total. |
+| `fall_risk_level` | `low`, `moderate` or `high`. |
+
+**`code_status.csv`** — One row per CIF record that states a code status.
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier. |
+| `encounter_id` | First encounter of the record. |
+| `code` | SNOMED CT code of the code status. |
+| `display` | Text of the code in the country's language. |
+
+**`immunizations.csv`** — One row per vaccination.
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier. |
+| `vaccine_cvx` | CVX code of the vaccine. |
+| `occurrence_date` | Date of the vaccination. |
+| `status` | Status of the vaccination, for example `completed`. |
+| `dose_number` | Which dose of the series. |
+
+**`family_history.csv`** — One row per relative and condition, written once per patient.
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier. |
+| `relationship` | Relationship of the relative to the patient. |
+| `sex` | Sex of the relative. |
+| `deceased` | `True` when the relative has died. |
+| `condition_code` | Code of the relative's condition. |
+
+**`care_level.csv`** — One row per CIF record that states a long-term care level (JP cohorts).
+
+| Column | Meaning |
+|---|---|
+| `patient_id` | Patient identifier. |
+| `code` | Code of the certified care level. |
+| `display` | Name of the level in the country's language. |
 
 ### Output of a resumed run
 
