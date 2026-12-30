@@ -4126,7 +4126,7 @@ merge、list と scalar は置換)。<code>clinosim/locale/_template/country.yam
 <li><code>code</code> がディレクトリと異なる: <code>ValueError</code></li>
 <li><code>healthcare_system</code> が無い: ヘルスケア設定のロード時に
   <code>KeyError: country XX names no healthcare_system</code>。指定したファイルが
-  無い場合は <code>FileNotFoundError: Healthcare config not found</code></li>
+  無い場合は <code>FileNotFoundError: healthcare config not found</code></li>
 <li>未知のコードシステム・FHIR プロファイル・feature・実装種別: ロード時の
   検証エラー</li>
 <li>誰も登録していない実装名:
@@ -4280,7 +4280,7 @@ merge、list と scalar は置換)。<code>clinosim/locale/_template/country.yam
 <tr>
 <td><code>clinosim/modules/encounter/reference_data/minor_burn.yaml</code>、<code>minor_laceration.yaml</code></td>
 <td><code>diagnosis_variants</code> の各 <code>codes:</code> mapping に <code>xx:</code> key (対応する全ての国にコードが必要)</td>
-<td><code>ValueError: Invalid encounter condition YAML</code></td>
+<td><code>ValueError: invalid encounter condition YAML</code></td>
 </tr>
 <tr>
 <td><code>clinosim/locale/shared/actuarial_life_table.yaml</code></td>

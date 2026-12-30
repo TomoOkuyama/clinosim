@@ -3944,10 +3944,10 @@
 <td>レビュー</td>
 </tr>
 <tr>
-<td>引数のない関数のキャッシュは <code>@cache</code>、引数のある関数は <code>@lru_cache(maxsize=N)</code> とし、N は呼び出しに使う異なる引数の数以上にする。どちらも名前で import する(<code>from functools import cache, lru_cache</code>)。</td>
+<td>引数のない関数のキャッシュは <code>@cache</code>。引数のある関数は、引数がリポジトリの定める閉じた集合(国、言語、コード体系のキー、YAML の表の名前)から来るなら <code>@cache</code>、データ(患者、コード、値)から来るなら <code>@lru_cache(maxsize=N)</code> とし、N は 1 回の実行で使う異なる引数の数以上にする(N が小さいと毎回キャッシュを外す)。どちらも名前で import する(<code>from functools import cache, lru_cache</code>)。</td>
 <td><code>@cache</code> / <code>@lru_cache(maxsize=N)</code></td>
 <td><code>@functools.cache</code> は不可。引数のない関数に <code>@lru_cache(maxsize=1)</code> は不可</td>
-<td><code>cache_spelling</code></td>
+<td><code>cache_spelling</code>(書き方と、引数のない関数を検査する。引数のある関数の選択はレビューで見る)</td>
 </tr>
 <tr>
 <td>日付は <code>&lt;出来事&gt;_date</code>、日時は <code>&lt;出来事&gt;_datetime</code>。期間の両端は <code>&lt;期間&gt;_start</code> / <code>&lt;期間&gt;_end</code>(期間の型の中では <code>start</code> / <code>end</code>)。<code>date_of_birth</code> と <code>date_of_death</code> は定着した形のままにする。</td>
@@ -3976,13 +3976,13 @@
 <tr>
 <td>定数は何であるかを名前にし、上の規則の単位で終える。閾値は <code>_THRESHOLD</code> で終える。モジュールの定数は <code>_&lt;topic&gt;_thresholds.py</code> か <code>_&lt;topic&gt;_defaults.py</code> に置く。</td>
 <td>—</td>
-<td><code>OLIGURIA_ML_PER_KG_PER_HOUR_THRESHOLD</code></td>
+<td><code>OLIGURIA_ML_PER_KG_PER_HOUR_THRESHOLD</code>、<code>STAT_LAB_BASE_MEAN_MINUTES</code>、<code>MAX_HR_CLAMP</code>。<code>STAT_LAB_BASE_MEAN_MIN</code> / <code>HR_CLAMP_MAX</code> は不可</td>
 <td><code>unit_suffix</code>(接尾辞の部分)、レビュー</td>
 </tr>
 <tr>
-<td><code>Enum</code> のメンバーの文字列値と、<code>Literal</code> が列挙する値は、小文字の snake_case。外部標準のコードは標準の綴りのままにする(HL7 の <code>EM</code>、性別の <code>M</code> / <code>F</code>、国の <code>JP</code>)。</td>
+<td><code>Enum</code> のメンバーの文字列値と、<code>Literal</code> が列挙する値は、小文字の snake_case。外部標準のコードは標準の綴りのままにする(HL7 の <code>EM</code> と <code>other-hcf</code>、性別の <code>M</code> / <code>F</code>、国の <code>JP</code>)。そうしたコードの Enum は <code>tests/unit/naming.py</code> の <code>EXTERNAL_CODE_ENUMS</code> に載せる。検査や所見の判定は大文字で、どのレポートでも同じ綴りにする: <code>PASS</code>、<code>WARN</code>、<code>FAIL</code>、<code>INFO</code>、<code>N/A</code>。</td>
 <td><code>lower_snake</code></td>
-<td><code>"skilled_nursing_facility"</code>。<code>"other-hcf"</code> は不可</td>
+<td><code>"skilled_nursing_facility"</code>。<code>"Skilled-Nursing"</code> は不可</td>
 <td><code>enum_value</code></td>
 </tr>
 <tr>
@@ -3998,7 +3998,7 @@
 <td><code>counter_path</code>(逸脱 0)</td>
 </tr>
 <tr>
-<td>エラーメッセージは小文字で始めるか、対象のファイル・キーの位置・値で始め、末尾にピリオドを付けない。データファイルの誤りは <code>&lt;ファイル&gt;: &lt;キーの位置&gt;: &lt;何が誤りか&gt;</code> と書く。</td>
+<td>エラーメッセージは小文字で始めるか、対象のファイル・キーの位置・値・コード上の名前(<code>EventSpec</code>、<code>RateModifier.when</code>)で始め、末尾にピリオドを付けない。データファイルの誤りは <code>&lt;ファイル&gt;: &lt;キーの位置&gt;: &lt;何が誤りか&gt;</code> と書く。</td>
 <td>—</td>
 <td><code>pneumonia.yaml: severity.modifiers[2].condition: unknown name 'ckd_stage'</code></td>
 <td><code>error_message</code></td>

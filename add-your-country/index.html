@@ -4396,7 +4396,7 @@ or from the <code>us</code> / <code>jp</code> file. The keys are specified in
 <li><code>code</code> different from the directory: <code>ValueError</code>;</li>
 <li><code>healthcare_system</code> missing: <code>KeyError: country XX names no healthcare_system</code>
   when the healthcare config is loaded; the named file missing:
-  <code>FileNotFoundError: Healthcare config not found</code>;</li>
+  <code>FileNotFoundError: healthcare config not found</code>;</li>
 <li>an unknown code system, FHIR profile, feature or implementation kind: a
   validation error at load;</li>
 <li>an implementation name nobody registered:
@@ -4548,7 +4548,7 @@ running the cohort command above with only the files of <code>locale/xx/</code>:
 <tr>
 <td><code>clinosim/modules/encounter/reference_data/minor_burn.yaml</code>, <code>minor_laceration.yaml</code></td>
 <td>An <code>xx:</code> key in each <code>codes:</code> mapping of <code>diagnosis_variants</code> (every supported country needs a code)</td>
-<td><code>ValueError: Invalid encounter condition YAML</code></td>
+<td><code>ValueError: invalid encounter condition YAML</code></td>
 </tr>
 <tr>
 <td><code>clinosim/locale/shared/actuarial_life_table.yaml</code></td>

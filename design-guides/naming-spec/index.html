@@ -4091,10 +4091,10 @@
 <td>review</td>
 </tr>
 <tr>
-<td>A cached function without parameters uses <code>@cache</code>; one with parameters uses <code>@lru_cache(maxsize=N)</code>, with N at least the number of distinct arguments it is called with. Both are imported by name (<code>from functools import cache, lru_cache</code>).</td>
+<td>A cached function without parameters uses <code>@cache</code>. One with parameters uses <code>@cache</code> when its arguments come from a closed set the repository defines (a country, a language, a code system key, a YAML table name), and <code>@lru_cache(maxsize=N)</code> when they come from the data (a patient, a code, a value), with N at least the number of distinct arguments of one run: a smaller N misses on every call. Both are imported by name (<code>from functools import cache, lru_cache</code>).</td>
 <td><code>@cache</code> / <code>@lru_cache(maxsize=N)</code></td>
 <td>not <code>@functools.cache</code>, not <code>@lru_cache(maxsize=1)</code> on a function without parameters</td>
-<td><code>cache_spelling</code></td>
+<td><code>cache_spelling</code> (the spelling and the function without parameters; the choice for a function with parameters is reviewed)</td>
 </tr>
 <tr>
 <td>A date is <code>&lt;event&gt;_date</code>; a date and time is <code>&lt;event&gt;_datetime</code>. The bounds of a period are <code>&lt;period&gt;_start</code> / <code>&lt;period&gt;_end</code> (or <code>start</code> / <code>end</code> inside a period type). <code>date_of_birth</code> and <code>date_of_death</code> keep their established form.</td>
@@ -4123,13 +4123,13 @@
 <tr>
 <td>A constant is named for what it is and ends in its unit by the rules above; a threshold ends in <code>_THRESHOLD</code>. Constants of a module live in <code>_&lt;topic&gt;_thresholds.py</code> or <code>_&lt;topic&gt;_defaults.py</code>.</td>
 <td>—</td>
-<td><code>OLIGURIA_ML_PER_KG_PER_HOUR_THRESHOLD</code></td>
+<td><code>OLIGURIA_ML_PER_KG_PER_HOUR_THRESHOLD</code>, <code>STAT_LAB_BASE_MEAN_MINUTES</code>, <code>MAX_HR_CLAMP</code>, not <code>STAT_LAB_BASE_MEAN_MIN</code> / <code>HR_CLAMP_MAX</code></td>
 <td><code>unit_suffix</code> (suffix part); review</td>
 </tr>
 <tr>
-<td>The string value of an <code>Enum</code> member, and a value a <code>Literal</code> enumerates, is lower-case snake_case. A code of an external standard keeps the standard's spelling (HL7 <code>EM</code>, administrative sex <code>M</code> / <code>F</code>, country <code>JP</code>).</td>
+<td>The string value of an <code>Enum</code> member, and a value a <code>Literal</code> enumerates, is lower-case snake_case. A code of an external standard keeps the standard's spelling (HL7 <code>EM</code> and <code>other-hcf</code>, administrative sex <code>M</code> / <code>F</code>, country <code>JP</code>); an enum of such codes is listed in <code>EXTERNAL_CODE_ENUMS</code> of <code>tests/unit/naming.py</code>. The verdict of a check or a finding is upper case, the same in every report: <code>PASS</code>, <code>WARN</code>, <code>FAIL</code>, <code>INFO</code>, <code>N/A</code>.</td>
 <td><code>lower_snake</code></td>
-<td><code>"skilled_nursing_facility"</code>, not <code>"other-hcf"</code></td>
+<td><code>"skilled_nursing_facility"</code>, not <code>"Skilled-Nursing"</code></td>
 <td><code>enum_value</code></td>
 </tr>
 <tr>
@@ -4145,7 +4145,7 @@
 <td><code>counter_path</code> (0 deviations)</td>
 </tr>
 <tr>
-<td>An error message starts in lower case, or with the file, key path or value it is about, and has no final period. A fault in a data file reads <code>&lt;file&gt;: &lt;key path&gt;: &lt;what is wrong&gt;</code>.</td>
+<td>An error message starts in lower case, or with the file, key path, value or code name (<code>EventSpec</code>, <code>RateModifier.when</code>) it is about, and has no final period. A fault in a data file reads <code>&lt;file&gt;: &lt;key path&gt;: &lt;what is wrong&gt;</code>.</td>
 <td>—</td>
 <td><code>pneumonia.yaml: severity.modifiers[2].condition: unknown name 'ckd_stage'</code></td>
 <td><code>error_message</code></td>
