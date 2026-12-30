@@ -448,7 +448,7 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
                     order_in_rp=str(_order_in_rp_by_oid.get(_oid, 1)),
                     chronic_condition_codes=_chronic_codes,
                     earliest_admin_dt=_earliest_admin_by_oid.get(_oid, ""),
-                    body=_encounter_body(ctx, order.get("encounter_id", "") or ctx.primary_enc_id),
+                    **_dose_body(ctx, order.get("encounter_id", "") or ctx.primary_enc_id),
                     attribution=encounter_attribution(ctx),
                     stop_reason=_stop_reasons.get(_oid, ""),
                 )
@@ -593,7 +593,7 @@ def _bb_discharge_medication_requests(ctx: BundleContext) -> list[dict]:
                 seq,
                 authored_on,
                 prescriber_id=prescriber_id,
-                body=_encounter_body(ctx, str(enc_id)),
+                **_dose_body(ctx, str(enc_id)),
                 attribution=encounter_attribution(ctx),
             )
         )
@@ -615,21 +615,32 @@ def _patient_body(patient_data: dict | None) -> tuple[float, float] | None:
     return (height, weight) if weight > 0 else None
 
 
-def _encounter_body(ctx: BundleContext, encounter_id: str) -> tuple[float, float] | None:
-    """The ``(height_cm, weight_kg)`` a weight-based dose is written for
-    (Issue #3636): a child's body charted on the prescribing encounter (the
-    weight Observation of that encounter), otherwise the profile body."""
+def _dose_body(ctx: BundleContext, encounter_id: str) -> dict[str, Any]:
+    """The ``body`` and ``child_dose`` arguments of a request builder: the body a weight-based
+    dose is written for (:func:`_encounter_body`), and whether it is a child's body charted on
+    the encounter (its dose is then rounded to a dose that can be measured, Issue #5344)."""
+    charted = _charted_child_body(ctx, encounter_id)
+    return {"body": charted or _patient_body(ctx.patient_data), "child_dose": charted is not None}
+
+
+def _charted_child_body(ctx: BundleContext, encounter_id: str) -> tuple[float, float] | None:
+    """A child's ``(height_cm, weight_kg)`` charted on the encounter (the weight
+    Observation of that encounter); ``None`` for an adult or an unknown encounter."""
     from clinosim.modules.population.encounter_anthropometry import child_encounter_body
 
     for enc in ctx.record.get("encounters") or []:
         if str(get_attr_or_key(enc, "encounter_id", "") or "") == str(encounter_id):
-            charted = child_encounter_body(
+            return child_encounter_body(
                 ctx.patient_data, str(encounter_id), get_attr_or_key(enc, "admission_datetime", None), ctx.country
             )
-            if charted is not None:
-                return charted
-            break
-    return _patient_body(ctx.patient_data)
+    return None
+
+
+def _encounter_body(ctx: BundleContext, encounter_id: str) -> tuple[float, float] | None:
+    """The ``(height_cm, weight_kg)`` a weight-based dose is written for
+    (Issue #3636): a child's body charted on the prescribing encounter (the
+    weight Observation of that encounter), otherwise the profile body."""
+    return _charted_child_body(ctx, encounter_id) or _patient_body(ctx.patient_data)
 
 
 def build_order_in_rp_map(orders: list) -> dict[str, int]:

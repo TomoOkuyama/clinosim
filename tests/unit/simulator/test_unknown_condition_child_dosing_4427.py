@@ -52,9 +52,11 @@ def test_a_childs_acetaminophen_is_15_mg_per_kg_of_the_charted_weight(country: s
     record = _unknown_condition_stay(country, 8)
     child = _child(record, country)
     order = _supportive(record, "Acetaminophen")
-    expected = round(min(15 * child.weight_kg, 1000, 500))
-    assert expected < 500  # an 8-year-old's weight-based dose is below the adult tablet
-    assert (order.dose_quantity, order.dose_unit) == (expected, "mg")
+    computed = min(15 * child.weight_kg, 1000, 500)
+    assert computed < 500  # an 8-year-old's weight-based dose is below the adult tablet
+    assert order.dose_unit == "mg"
+    assert order.dose_quantity == pytest.approx(computed, rel=0.05)  # rounded to a measurable dose (Issue #5344)
+    expected = f"{order.dose_quantity:g}"
     assert order.display_name.startswith(f"Acetaminophen {expected}mg")
 
 

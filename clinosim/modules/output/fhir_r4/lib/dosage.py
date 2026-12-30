@@ -610,6 +610,7 @@ def prescribed_absolute_dose(
     written: str,
     body: tuple[float, float] | None,
     cap_quantity: float | None = None,
+    child: bool = False,
 ) -> tuple[float, str] | None:
     """The absolute amount per dose of a per-kg / per-m² prescription
     (Issue #2991): the written dose x the patient's weight (or body surface
@@ -618,8 +619,11 @@ def prescribed_absolute_dose(
     unknown body size. A continuous infusion's per-kg dose is its loading
     dose ("6mg/kg IV loading then 0.5mg/kg/h"), so it is converted too.
     ``body`` is ``(height_cm, weight_kg)``; ``cap_quantity`` is the maximum the
-    order carries (``Order.dose_max_quantity``, Issue #3865)."""
-    from clinosim.modules.order.absolute_dose import absolute_dose, is_per_body_unit
+    order carries (``Order.dose_max_quantity``, Issue #3865). ``child``: the body
+    is a child's, whose mg dose is rounded to a dose that can be measured
+    (``dose_rounding.rounded_mg``, Issue #5344) and never above the maximum."""
+    from clinosim.modules.order.absolute_dose import absolute_dose, is_per_body_unit, written_maximum
+    from clinosim.modules.order.dose_rounding import rounded_mg
 
     if body is None or dose_qty is None or not is_per_body_unit(dose_unit):
         return None
@@ -627,9 +631,13 @@ def prescribed_absolute_dose(
         value = float(dose_qty)
     except (TypeError, ValueError):
         return None
-    return absolute_dose(
+    amount = absolute_dose(
         value, dose_unit, float(body[0] or 0.0), float(body[1] or 0.0), text=written, cap_quantity=cap_quantity
     )
+    if amount is None or not child or amount[1].lower() != "mg":
+        return amount
+    caps = [c for c in (written_maximum(written), cap_quantity) if c is not None]
+    return rounded_mg(amount[0], min(caps) if caps else None), amount[1]
 
 
 # The written per-kg / per-m² dose in an order text ("45mg/kg",
@@ -663,7 +671,7 @@ def _route_frequency_term(route: str, frequency: str, lang: str) -> str:
 
 
 def build_dosage_instruction(
-    order: dict, country: str, body: tuple[float, float] | None = None
+    order: dict, country: str, body: tuple[float, float] | None = None, child_dose: bool = False
 ) -> dict[str, Any] | None:
     """Build FHIR Dosage from structured order fields.
 
@@ -741,6 +749,7 @@ def build_dosage_instruction(
             str(order.get("display_name", "") or ""),
             body,
             cap_quantity=order.get("dose_max_quantity"),
+            child=child_dose,
         )
         if _absolute is not None:
             dosage["doseAndRate"] = [{"doseQuantity": ucum_quantity(_absolute[0], _absolute[1])}]

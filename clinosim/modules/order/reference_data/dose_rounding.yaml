@@ -1,0 +1,48 @@
+# What it is: The steps to which a child's dose computed from the body weight is rounded, so that the dose
+#   written on an order can be measured.
+# Affects: The dose in mg of a child's weight-based orders and prescriptions (emergency department, take-home,
+#   inpatient, discharge, outpatient): the order name, the administrations and the prescription text. An
+#   adult's weight-based dose is not rounded.
+# Read by: clinosim/modules/order/dose_rounding.py (rounded_mg), used by pediatric_dose.py and by
+#   clinosim/modules/output/fhir_r4/lib/dosage.py (a child's prescription written per kg).
+# How to edit: Text edit only. Bands ascend by `below_mg`; the last band has no `below_mg` and covers every
+#   larger dose. Keep half a step within 5 % of the lowest dose of its band (a test checks it from 1 mg up).
+# Units: `below_mg`, `step_mg`: milligrams.
+# Source: metadata.sources for the practice of rounding a calculated dose within a tolerance. The steps
+#   themselves are a modelling choice of this simulator: each keeps the rounded dose within 5 % of the
+#   computed one, inside the 10 % the second source uses as the mark of a rounding that went too far.
+# Terms: General terms: docs/reference/glossary.md.
+
+metadata:
+  kind: reference
+  name: dose_rounding
+  source: clinosim
+  sources:
+    - id: johnson-2011-dose-rounding
+      kind: paper
+      title: >-
+        Johnson KB, Lee CK, Spooner SA, Davison CL, Helmke JS, Weinberg ST. Automated dose-rounding
+        recommendations for pediatric medications. Pediatrics 2011;128(2):e422-8 (abstract read): expert
+        interviews, a literature review and a Delphi process gave a consensus rounding tolerance for each of
+        102 commonly prescribed medications.
+      url: https://pubmed.ncbi.nlm.nih.gov/21788218/
+      read_on: 2026-12-30
+    - id: rashed-2020-dose-rounding
+      kind: paper
+      title: >-
+        Rashed AN, Tomlin S, Arenas-Lopez S, Cavell G, Whittlesea C. Evaluation of the practice of
+        dose-rounding in paediatrics. Int J Pharm Pract 2020;28(1):107-110 (abstract read): of 2031 doses
+        observed in a paediatric hospital 524 required rounding, and 27 rounded doses deviated from the
+        prescribed dose by more than 10 %.
+      url: https://pubmed.ncbi.nlm.nih.gov/31144400/
+      read_on: 2026-12-30
+    - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
+
+# A dose below `below_mg` (the first band that covers it) is rounded to the nearest `step_mg`.
+rounding_steps:
+  - {below_mg: 1, step_mg: 0.01}
+  - {below_mg: 10, step_mg: 0.1}
+  - {below_mg: 50, step_mg: 1}
+  - {below_mg: 100, step_mg: 5}
+  - {below_mg: 500, step_mg: 10}
+  - {step_mg: 50}

@@ -412,7 +412,11 @@ from clinosim.modules.order.stop_marker import (
   体重から用量を再計算し、最低年齢未満なら投与しない。`withheld_below_age_months` (Issue #3829) は
 小児用量のない薬剤 (シクロベンザプリン、ブチルスコポラミン) の投与禁止年齢。
 "875/125mg" のような配合strength は第 1 成分で再計算し、錠剤の比率を保つ
-("280/40mg")。どちらの表にもない薬剤は記載量のままで、小児が到達しうる
+("280/40mg")。計算した用量は [`reference_data/dose_rounding.yaml`](reference_data/dose_rounding.yaml) の
+`rounding_steps` の帯の刻みに丸める (`dose_rounding.py::rounded_mg`。kg あたりで書かれた小児の処方に
+FHIR 出力が示す量も同じ関数が丸める。100〜500 mg は 10 mg、
+それ以上は 50 mg。計算値の 5 % 以内で、最大量と書かれた成人量は超えない。Issue #5344)。
+どちらの表にもない薬剤は記載量のままで、小児が到達しうる
 該当薬剤を列挙するガードテストがあり、増やしてはならない。`fluids` は IV 晶質液の
   `ml_per_kg` (Issue #2977): 成人量で書かれた小児のボーラス
   ("IV normal saline 1000mL") は `ml_per_kg` × 体重とし、記載量を超えない。
@@ -508,6 +512,7 @@ clinosim/modules/order/
   dose_placement.py                  decide_dose_at_placement — オーダーを出す時点で、未成年は体重換算の用量、成人は腎機能による用量を決める (Issue #4340)
   _mar_thresholds.py                 MAR 生成の定数 (Issue #637, #4106, #4109)
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 投与量の絶対量 (Issue #2750)、投与形態の判定 (Issue #3043)。target_auc + calvert_dose — 目標 AUC の用量の mg 量 (Issue #4292)
+  dose_rounding.py                   rounded_mg — 計算した mg の用量を丸める刻み (Issue #5344)
   frequency.py                       is_as_needed_frequency + frequency_in_text + resolve_timing_repeat — 頻度ラベルの頻度と頓用 (PRN) の判定。simulator・narrative・FHIR アダプターが読む (Issue #4508)
   insulin_initiation.py              basal_insulin_start_dose — 体重換算の基礎インスリン開始量 (Issue #3462, #3450)
   entry_dose.py                      resolve_entry_dose — プロトコルの薬剤項目の用量。退院処方とケトアシドーシスの移行が共有 (Issue #4186)
@@ -540,6 +545,7 @@ clinosim/modules/order/
     insulin_initiation.yaml          基礎インスリン開始量 単位/kg (Issue #3462, #3450)
     dose_range_resolution.yaml       プロトコルの用量範囲のどちらの端を示すか (単位別、Issue #3265)
     pediatric_dosing.yaml            pediatric_dose.py が読む薬剤ごとの mg/kg・上限・最低年齢、輸液ごとの mL/kg、国別上書き、Holliday-Segar 帯、新生児の生後日数帯 (Issue #2857, #2977, #3012, #3004, #3082, #3063)
+    dose_rounding.yaml               用量の帯ごとの丸めの刻み。dose_rounding.py が読む (Issue #5344)
     label_dose_limits.yaml           label_dose.py が読む国別の 1 回量・1 日回数・1 日最大量 (Issue #3012)
     anticoagulant_reversal.yaml      anticoagulant_reversal.py が読む中和薬クラス・PCC の INR 区分・アンデキサネットの用法 (Issue #4306)
     admission_order_sets.yaml        入院時オーダーセットのうち病棟ケアにあたる支持療法オーダーの種類 (Issue #3242)

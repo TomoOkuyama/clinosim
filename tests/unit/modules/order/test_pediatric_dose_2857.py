@@ -10,7 +10,8 @@ pytestmark = pytest.mark.unit
 
 
 def test_acetaminophen_is_15_mg_per_kg_for_an_infant() -> None:
-    assert pediatric_order_name("Acetaminophen 500mg", 5, 7.0, country="US") == "Acetaminophen 105mg"
+    # 15 mg/kg x 7 kg = 105 mg, rounded to 10 mg (Issue #5344)
+    assert pediatric_order_name("Acetaminophen 500mg", 5, 7.0, country="US") == "Acetaminophen 110mg"
 
 
 def test_dose_is_capped_at_the_maximum() -> None:

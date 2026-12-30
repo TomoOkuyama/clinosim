@@ -36,6 +36,7 @@ from clinosim.codes.drugs import drug_key
 from clinosim.countries import country_code
 from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
+from clinosim.modules.order.dose_rounding import rounded_mg
 from clinosim.modules.order.dose_text import StrengthVariant, parse_strength, rewrite_dose
 from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.types.encounter import Order, OrderType
@@ -117,12 +118,10 @@ def _table() -> dict[str, Any]:
     return load_validated_yaml(_REF, PediatricDosingFile)
 
 
-def _rounded(mg: float) -> str:
-    if mg < 1:  # e.g. epinephrine 0.01 mg/kg, drawn up to 0.01 mg
-        return f"{round(mg, 2):g}"
-    if mg < 10:
-        return f"{round(mg, 1):g}"
-    return str(int(round(mg)))
+def _rounded(mg: float, cap: float | None = None) -> str:
+    """``mg`` as a dose that can be measured (``dose_rounding.rounded_mg``, Issue #5344), never
+    above ``cap`` (the drug's maximum, the written adult dose)."""
+    return f"{rounded_mg(mg, cap):g}"
 
 
 def _strength_span(text: str, variant: StrengthVariant) -> tuple[int, int, float, float | None, str] | None:
@@ -214,7 +213,7 @@ def pediatric_order_name(
     if span is None or not weight_kg or weight_kg <= 0:
         return name
     start, end, first, second, _ = span
-    mg = float(_rounded(min(float(rule["mg_per_kg"]) * float(weight_kg), float(rule["max_mg"]))))
+    mg = float(_rounded(min(float(rule["mg_per_kg"]) * float(weight_kg), float(rule["max_mg"])), float(rule["max_mg"])))
     return name[:start] + _strength_text(mg, first, second) + name[end:]
 
 
@@ -263,8 +262,8 @@ def _child_mg(
     rule = _drug_rule(key, country, age_days)
     if rule is None or age_months >= pediatric_upper_age_months() or not weight_kg or weight_kg <= 0:
         return None
-    mg = min(float(rule["mg_per_kg"]) * float(weight_kg), float(rule["max_mg"]), written_mg)
-    return float(_rounded(mg))
+    cap = min(float(rule["max_mg"]), written_mg)
+    return float(_rounded(min(float(rule["mg_per_kg"]) * float(weight_kg), cap), cap))
 
 
 def pediatric_dose_text(
