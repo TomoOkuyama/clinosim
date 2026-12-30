@@ -65,7 +65,7 @@ def bundle_dir_to_ndjson_layout(
     input_dir = Path(input_dir)
     output_dir = Path(output_dir)
     if not input_dir.exists() or not input_dir.is_dir():
-        raise FileNotFoundError(f"the Synthea input directory not found: {input_dir}")
+        raise FileNotFoundError(f"the Synthea input directory was not found: {input_dir}")
 
     fhir_dir = output_dir / "fhir_r4"
     if fhir_dir.exists() and overwrite:
