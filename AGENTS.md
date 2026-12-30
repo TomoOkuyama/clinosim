@@ -27,6 +27,7 @@ roadmap, and each `clinosim/modules/<name>/README.md` for module-level reference
 | Looking for | Read |
 |---|---|
 | ★ Coding rules (start here before writing code) | [`docs/design-guides/implementation-rules.md`](docs/design-guides/implementation-rules.md) |
+| ★ How to name a function, field, constant, YAML key, condition, value or id | [`docs/design-guides/naming-spec.md`](docs/design-guides/naming-spec.md) |
 | ★ Which shared helper to use for X | [`docs/design-guides/shared-helpers-catalog.md`](docs/design-guides/shared-helpers-catalog.md) |
 | ★ Binding spec for the area you are changing (codes, determinism, configuration, medications, labs, narratives, encounters) | [`docs/design-guides/README.md`](docs/design-guides/README.md) |
 | ★ Documentation + code-quality policy | [`docs/design-guides/documentation-and-code-quality-policy.md`](docs/design-guides/documentation-and-code-quality-policy.md) |
@@ -128,6 +129,10 @@ Every change to codes, display text or localization follows
 [`code-mapping-and-localization-spec.md`](docs/design-guides/code-mapping-and-localization-spec.md);
 every change that draws a random number or derives a seed follows
 [`determinism-and-rng-spec.md`](docs/design-guides/determinism-and-rng-spec.md).
+Every new name (function, field, constant, YAML file or key, condition name,
+enumerated value, id, counter, test file, error message) follows
+[`naming-spec.md`](docs/design-guides/naming-spec.md); read it before naming,
+and never raise the naming baseline to pass.
 
 ## Architecture rules
 

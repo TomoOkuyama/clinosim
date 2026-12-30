@@ -1070,6 +1070,8 @@ What this module does (1–2 sentences).
 
 ## 9. Naming Conventions
 
+The normative rules for every kind of name (functions, fields, constants, YAML files and keys, condition names, enumerated values, ids, counters, test files, error messages) are in [`naming-spec.md`](../design-guides/naming-spec.md). The table below is the summary for folders, files and classes.
+
 | Target | Convention | Example |
 |---|---|---|
 | Module folder | snake_case | `clinical_course/` |

@@ -90,6 +90,7 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
 
 - Python 3.11+ / ruff (line length 120) / mypy (`mypy clinosim/`。CI は ruff check・ruff format --check・mypy の
   失敗で merge をブロックする) / vulture (未使用コード。フレームワークが読むメンバーは `.vulture-whitelist.py` へ)。
+- **名前は [`naming-spec.ja.md`](naming-spec.ja.md) に従う**: 一つの意味に一つの名前。単位、日付か日時か、関数が乱数を引くかどうかは名前に書く。規則より前からある名前はラチェットが数えており、新しい名前でその数を増やさない。
 - **コード内コメント・docstring は英語**。例外は文書ポリシー §4 の日本の仕様に関するカテゴリのみ。
   ドキュメントは `*.md` が英語、日本語版は `*.ja.md`
   ([`documentation-and-code-quality-policy.ja.md`](documentation-and-code-quality-policy.ja.md) §1)。
@@ -209,7 +210,7 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
   "reference_data"` / `_LOCALE = _HERE.parents[1] / "locale"`。fragile な
   `.parent.parent.parent` 禁止。他 module の reference_data への直接 path 禁止
   (owner module に accessor を作る。例: `observation.microbiology.antibiotic_loinc_lookup`)。
-- `@lru_cache`: no-param → maxsize=1、`(country)` → 2。hand-rolled sentinel cache 禁止。
+- キャッシュ([`naming-spec.ja.md`](naming-spec.ja.md) §2): 引数のない loader は `@cache`、引数のある loader は `@lru_cache(maxsize=N)` とし、N は異なる引数の数以上にする(`(country)` → 2)。引数のない関数に付いた既存の `@lru_cache(maxsize=1)` は名称のラチェットが数えている。hand-rolled sentinel cache 禁止。
 - **import/load 時 fail-loud validation 必須**: モジュール参照 YAML はすべて
   `load_validated_yaml(path, Model)` で読む(または load 時に Pydantic モデルで検証する)。外部 ID(SNOMED/LOINC/ICD/
   drug key)・確率重み・enum 値(`generation_frequency` / `stage2_strategy` 等)を参照する

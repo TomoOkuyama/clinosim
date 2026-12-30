@@ -22,6 +22,7 @@ Each spec states rules, the canonical code that implements them and the guard te
 | move content to, or read content from, the "user fetches it first" mechanism (stop-with-guidance, licence acknowledgement, resolver) | [`fetched-terminology-spec.md`](fetched-terminology-spec.md) |
 | add, update, fetch or pin an external terminology edition or package (JP Core, JP-CLINS, MEDIS, ICD, LOINC, ...) | [`terminology-sources-spec.md`](terminology-sources-spec.md) |
 | draw a random number, derive a seed or read a clock | [`determinism-and-rng-spec.md`](determinism-and-rng-spec.md) |
+| name anything: a function, a field, a constant, a YAML file or key, a condition, an enumerated value, an id, a counter, a test file, an error message | [`naming-spec.md`](naming-spec.md) |
 | add or read a reference-data YAML, an age-banded table or a constant | [`configuration-and-reference-data-spec.md`](configuration-and-reference-data-spec.md) |
 | add a country, change country-specific behaviour, or touch code that branches on country | [`country-profile-spec.md`](country-profile-spec.md) |
 | place, hold, administer, stop, prescribe or code a medication | [`medication-lifecycle-spec.md`](medication-lifecycle-spec.md) |

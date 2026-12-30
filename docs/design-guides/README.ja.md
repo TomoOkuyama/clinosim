@@ -22,6 +22,7 @@
 | 「利用者が先に取得する」仕組み (案内つき停止・ライセンス確認・リゾルバ) へ内容を移す、またはそこから読む | [`fetched-terminology-spec.ja.md`](fetched-terminology-spec.ja.md) |
 | 外部用語体系の版・パッケージを追加・更新・取得・固定する (JP Core、JP-CLINS、MEDIS、ICD、LOINC など) | [`terminology-sources-spec.ja.md`](terminology-sources-spec.ja.md) |
 | 乱数を引く・シードを導く・時計を読む | [`determinism-and-rng-spec.ja.md`](determinism-and-rng-spec.ja.md) |
+| 名前を付ける (関数、フィールド、定数、YAML のファイルとキー、条件名、列挙値、ID、カウンタ、テストファイル、エラーメッセージ) | [`naming-spec.ja.md`](naming-spec.ja.md) |
 | 参照データ YAML・年齢区分の表・定数を足す/読む | [`configuration-and-reference-data-spec.ja.md`](configuration-and-reference-data-spec.ja.md) |
 | 国を追加する/国ごとの挙動を変える/国で分岐するコードに触れる | [`country-profile-spec.ja.md`](country-profile-spec.ja.md) |
 | 薬剤をオーダー・保留・投与・中止・処方・コード化する | [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.ja.md) |

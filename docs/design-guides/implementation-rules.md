@@ -114,6 +114,10 @@ and [configuration-and-reference-data-spec](configuration-and-reference-data-spe
 - Python 3.11+ / ruff (line length 120) / mypy (`mypy clinosim/`;
   CI blocks merge on ruff check, ruff format --check and mypy) / vulture
   (unused code; framework-read members go in `.vulture-whitelist.py`).
+- **Names follow [`naming-spec.md`](naming-spec.md)**: one name per
+  meaning; the unit, the kind of time value and whether a function
+  draws are in the name. A ratchet counts the names that predate a
+  rule, and no new name adds to it.
 - **In-code comments and docstrings are English**, except the
   Japanese-spec categories listed in the documentation policy §4.
   Documentation is English in
@@ -258,7 +262,11 @@ do not redefine.**
   into another module's `reference_data` is forbidden (create an
   accessor on the owner module — e.g.
   `observation.microbiology.antibiotic_loinc_lookup`).
-- `@lru_cache`: no-param → `maxsize=1`; `(country)` → 2. Hand-rolled
+- Caching ([`naming-spec.md`](naming-spec.md) §2): a loader without
+  parameters uses `@cache`; one with parameters uses
+  `@lru_cache(maxsize=N)` with N at least the number of distinct
+  arguments (`(country)` → 2). Existing `@lru_cache(maxsize=1)` on a
+  function without parameters is counted by the naming ratchet. Hand-rolled
   sentinel caches are forbidden.
 - **Fail-loud validation at import / load time is mandatory**:
   every module reference YAML is loaded through
