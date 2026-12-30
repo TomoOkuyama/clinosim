@@ -1329,7 +1329,7 @@ sources:
     required_for: [jp]
     licence_url: https://www.hpdx.or.jp/riyo.html
     licence_acknowledgement_required: false
-    edition: "20261201"
+    edition: "20261228"
     notes: >-
       Not bundled: the Japanese names of the procedure fee codes are the owner's 医科診療行為マスター. `clinosim terminology
       fetch --country jp` downloads the owner's full file (s_ALL<YYYYMMDD>.zip, one member s_ALL<YYYYMMDD>.csv, Shift-JIS, no
@@ -1346,16 +1346,16 @@ sources:
     rolling:
       page_url: https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html
       link_pattern: 's_ALL(\d{8})\.zip'
-      known_edition: "20261201"
+      known_edition: "20261228"
       verifier: clinosim.codes.ssk:check_master
     upstream_files:
-      - file: s_ALL20261201.zip
-        sha256: e08de0274e63c6b22b145bcd09219f6ed0e1924bc930ed6ac5c4edd640aad3d0
-        url: https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.files/s_ALL20261201.zip
-        retrieved: 2026-12-23
+      - file: s_ALL20261228.zip
+        sha256: d1525bc0cdcc1a042ecdbb004832829546470349fc1a6a49b710254dd9dc6c3a
+        url: https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.files/s_ALL20261228.zip
+        retrieved: 2026-12-30
         format: zip-member
         members:
-          - name: s_ALL20261201.csv
+          - name: s_ALL20261228.csv
             format: csv
             key: receipt_code
             encoding: cp932
@@ -1372,7 +1372,8 @@ sources:
               (the name), 84, 91 and 92 the section letter, number and branch of the 区分番号 (``K``, ``002``, ``00``) and 116 the
               点数表区分番号 (``K0021``, empty for most rows). The positions are the 0-based places of the owner's layout.
         note: >-
-          The edition checked on 2026-12-23 (591,702 bytes, Last-Modified 2026-12-01, 11,841 rows). The sha256 is information:
+          The edition checked on 2026-12-30 (591,820 bytes, Last-Modified 2026-12-28, 11,842 rows; against 20261201 one row
+          is added and no name clinosim reads differs). The sha256 is information:
           a later edition has another hash and is accepted when `rolling.verifier` passes.
     update_check:
       kind: url-regex
