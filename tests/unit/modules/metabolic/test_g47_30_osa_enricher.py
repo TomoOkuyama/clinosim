@@ -19,8 +19,8 @@ from clinosim import determinism
 from clinosim.modules.metabolic.engine import (
     _bmi_tier,
     _derive_osa_assignment,
-    _draw_osa,
     _osa_probability,
+    _sample_osa,
     g47_30_osa_enricher,
 )
 from clinosim.types.population import PersonRecord
@@ -110,16 +110,16 @@ def test_prob_unknown_sex_falls_back_to_female() -> None:
 
 
 def test_draw_zero_probability_always_false() -> None:
-    assert _draw_osa(determinism.default_rng(1), 0.0) is False
+    assert _sample_osa(determinism.default_rng(1), 0.0) is False
 
 
 def test_draw_full_probability_always_true() -> None:
-    assert _draw_osa(determinism.default_rng(1), 1.0) is True
+    assert _sample_osa(determinism.default_rng(1), 1.0) is True
 
 
 def test_draw_is_deterministic_per_person() -> None:
-    r1 = _draw_osa(determinism.default_rng(3), 0.5)
-    r2 = _draw_osa(determinism.default_rng(3), 0.5)
+    r1 = _sample_osa(determinism.default_rng(3), 0.5)
+    r2 = _sample_osa(determinism.default_rng(3), 0.5)
     assert r1 == r2
 
 
@@ -127,13 +127,13 @@ def test_draw_osa_vs_nafld_axes_are_independent(monkeypatch: pytest.MonkeyPatch)
     """The OSA and NAFLD axes of one person use distinct generators, so a
     given person's OSA / NAFLD assignments are statistically independent
     (not perfectly correlated)."""
-    from clinosim.modules.metabolic.engine import _draw_nafld, _person_rng
+    from clinosim.modules.metabolic.engine import _person_rng, _sample_nafld
 
     ctx = SimpleNamespace(master_seed=42)
     agree = 0
     for i in range(200):
         pid = f"PT-{i}"
-        if _draw_osa(_person_rng(ctx, pid, "osa"), 0.5) == _draw_nafld(_person_rng(ctx, pid, "nafld"), 0.5):
+        if _sample_osa(_person_rng(ctx, pid, "osa"), 0.5) == _sample_nafld(_person_rng(ctx, pid, "nafld"), 0.5):
             agree += 1
     # If the two draws were identical (same generator), agree would
     # be 200. Independent draws should land near 100 ±~25.

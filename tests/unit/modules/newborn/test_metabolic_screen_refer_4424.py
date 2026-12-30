@@ -62,7 +62,7 @@ def force_verdict(monkeypatch: pytest.MonkeyPatch):
 
     def _force(verdict: float) -> None:
         monkeypatch.setattr(
-            newborn_enricher, "draw_metabolic_screen", lambda rng: MetabolicScreenDraw(verdict, 0.5, 0.5)
+            newborn_enricher, "sample_metabolic_screen", lambda rng: MetabolicScreenDraw(verdict, 0.5, 0.5)
         )
 
     return _force

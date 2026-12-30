@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 
 from clinosim.modules.document.narrative.registry import load_document_type_specs
-from clinosim.modules.document.narrative.renderers._composers import pick_stable_progress_phrase
+from clinosim.modules.document.narrative.renderers._composers import select_stable_progress_phrase
 from clinosim.modules.document.narrative.template_generator import TemplateNarrativeGenerator
 from clinosim.types.document import DocumentType, NarrativeContext
 from clinosim.types.patient import PatientProfile
@@ -118,7 +118,7 @@ def test_living_discharge_keeps_discharge_text(lang: str, phrase: str) -> None:
 @pytest.mark.parametrize("lang", ["en", "ja"])
 @pytest.mark.parametrize("day_index", [4, 5])
 def test_final_day_progress_phrase_of_a_death_has_no_discharge_text(lang: str, day_index: int) -> None:
-    phrase = pick_stable_progress_phrase(_ctx("exp", lang, day_index=day_index), lang=lang)
+    phrase = select_stable_progress_phrase(_ctx("exp", lang, day_index=day_index), lang=lang)
     assert phrase
     for bad in _DISCHARGE_TEXT[lang]:
         assert bad not in phrase, f"{bad!r} in a final-day progress phrase of an in-hospital death"

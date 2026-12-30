@@ -31,7 +31,7 @@ SUPPORTED_LEVEL_SYSTEMS: frozenset[str] = frozenset({"JTAS", "ESI"})
 # Triage scales (Issue #3144): registered under ``triage_scale`` and selected by
 # the country profile (``implementations.triage_scale``). Each returns the
 # level-system name the scale's levels are recorded under; both scales draw
-# their level from the same severity distribution (:func:`pick_triage_level`).
+# their level from the same severity distribution (:func:`sample_triage_level`).
 # JTAS is in ``clinosim/countries/jp/triage.py``.
 @register_implementation("triage_scale", "esi")
 def _esi_scale() -> str:
@@ -173,7 +173,7 @@ def ed_bridge_encounter_id(inpatient_encounter_id: str) -> str:
     return f"{inpatient_encounter_id}-ED"
 
 
-def pick_triage_level(
+def sample_triage_level(
     severity: str, level_system: str, rng: np.random.Generator, bounds: tuple[int, int] = (1, 5)
 ) -> str:
     """Sample triage level given severity + system (JTAS or ESI use same
@@ -261,7 +261,7 @@ def triage_level_cap(vitals: Any) -> int:
     return 5
 
 
-def pick_arrival_mode(severity: str, rng: np.random.Generator) -> str:
+def sample_arrival_mode(severity: str, rng: np.random.Generator) -> str:
     """Sample arrival mode given severity."""
     protocols = load_triage_protocols()
     base = protocols["arrival_mode_base_distribution"]
@@ -495,9 +495,9 @@ def triage_enricher(ctx: Any) -> None:
             if admitted and triage_time is not None:
                 triage_time = ed_arrival(triage_time)
                 _record_ed_arrival_vitals(ctx, record, enc, triage_time, rng)
-            drawn = pick_triage_level(severity, level_system, rng, condition_triage_bounds(record))
+            drawn = sample_triage_level(severity, level_system, rng, condition_triage_bounds(record))
             level = str(triage_level(record, enc, int(drawn)))
-            arrival_mode = pick_arrival_mode(severity, rng)
+            arrival_mode = sample_arrival_mode(severity, rng)
             enc.triage_data = TriageData(
                 level=level,
                 level_system=level_system,

@@ -11,8 +11,8 @@ from clinosim import determinism
 from clinosim.modules.encounter.protocol import EdTriageTemplate, EncounterConditionProtocol
 from clinosim.modules.triage.engine import (
     condition_triage_bounds,
-    pick_triage_level,
     resource_count,
+    sample_triage_level,
     triage_enricher,
 )
 
@@ -66,19 +66,19 @@ def _levels(
 @pytest.mark.parametrize("severity", ["mild", "moderate", "severe"])
 def test_draw_stays_inside_the_bounds(severity: str) -> None:
     rng = determinism.default_rng(1)
-    assert {pick_triage_level(severity, "ESI", rng, (2, 3)) for _ in range(500)} <= {"2", "3"}
+    assert {sample_triage_level(severity, "ESI", rng, (2, 3)) for _ in range(500)} <= {"2", "3"}
 
 
 def test_draw_with_no_weight_inside_the_bounds_is_clamped() -> None:
     rng = determinism.default_rng(1)
-    assert {pick_triage_level("mild", "ESI", rng, (1, 2)) for _ in range(200)} == {"2"}
+    assert {sample_triage_level("mild", "ESI", rng, (1, 2)) for _ in range(200)} == {"2"}
 
 
 def test_bounded_draw_uses_one_draw() -> None:
     """The bounds change the drawn level, not the stream position."""
     a, b = determinism.default_rng(7), determinism.default_rng(7)
-    pick_triage_level("moderate", "ESI", a)
-    pick_triage_level("moderate", "ESI", b, (2, 3))
+    sample_triage_level("moderate", "ESI", a)
+    sample_triage_level("moderate", "ESI", b, (2, 3))
     assert a.random() == b.random()
 
 

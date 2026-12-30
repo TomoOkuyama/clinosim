@@ -135,7 +135,7 @@ class DocumentTypeSpec:
     ``ed_physician`` = the emergency physician of a stay admitted through the
     ED (``Encounter.ed_physician_id``, Issue #3874), falling back to the
     attending (an ED visit's attending is the ED physician). Empty =
-    the default dispatch of ``_pick_document_author``."""
+    the default dispatch of ``_select_document_author``."""
 
     composition_sections_jp: tuple[str, ...] = field(default_factory=tuple)
     """JP-CLINS-compliant section list.

@@ -16,7 +16,7 @@ the next day".
 
 ## Scope
 
-- **In scope**: `select_archetype` (YAML archetype probabilities —
+- **In scope**: `sample_archetype` (YAML archetype probabilities —
   or the built-in fallback table — + severity-tier multipliers +
   per-disease `archetype_modifiers` patient-risk adjustments,
   everything normalised through
@@ -61,7 +61,7 @@ non-underscore submodules named below:
 
 ```python
 from clinosim.modules.clinical_course.engine import (
-    select_archetype,                # (severity, profile, rng, protocol_archetypes=None, protocol_modifiers=None, patient=None) -> archetype_name
+    sample_archetype,                # (severity, profile, rng, protocol_archetypes=None, protocol_modifiers=None, patient=None) -> archetype_name
     get_daily_directive,             # (archetype_name, day, profile, protocol_archetypes=None, age=70, rng=None, time_scale=1.0) -> StateChangeDirective
     course_time_scale,               # (disease_id, severity) -> float — calibrated course speed (Issue #3931)
     evaluate_complications,          # (day, state, patient, complications, active_complications, rng, severity="moderate", context=None) -> list[dict]
@@ -362,7 +362,7 @@ When the kind's actions carry over to the discharge prescription (a drug continu
 ```
 clinosim/modules/clinical_course/
   __init__.py                        empty
-  engine.py                          select_archetype / get_daily_directive / evaluate_complications / diagnosis feedback
+  engine.py                          sample_archetype / get_daily_directive / evaluate_complications / diagnosis feedback
   _archetype_modifiers.py            severity + age multiplier constants (Issue #637)
   _clinical_course_thresholds.py     residual threshold constants (Issue #637)
   complication_risk_conditions.py   complication risk-factor vocabulary + ComplicationContext (Issue #2093)
@@ -466,7 +466,7 @@ has no seed offset in `ENRICHER_SEED_OFFSETS`.
 
 | Consumer | Where | Role |
 |---|---|---|
-| Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | Calls `select_archetype` at admission, writes the result to `encounter.clinical_course_archetype`. |
+| Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | Calls `sample_archetype` at admission, writes the result to `encounter.clinical_course_archetype`. |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | Calls `get_daily_directive` → `compute_diagnosis_effectiveness` / `apply_diagnosis_modifier` → `natural_recovery_directive` per admission day and feeds the summed directive into `physiology.update`; calls `evaluate_complications` with a `ComplicationContext`. |
 | Discharge decision | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_run_daily_loop`) | Builds `DischargeInputs` once per hospital day and evaluates `any(blocks_release)` / `any(keeps_at_ceiling)` over `DISCHARGE_CRITERIA` (Issue #4142). |
 | Complication actions | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_apply_complications`) | Runs `run_complication_handlers` for every triggered complication over `_StayComplicationActions`, its `ComplicationActionContext` (Issue #4183). |
@@ -484,7 +484,7 @@ pytest tests/unit -k "clinical_course or diagnosis_feedback" -q
 Individual files:
 
 - [`tests/unit/modules/clinical_course/test_clinical_course.py`](../../../tests/unit/modules/clinical_course/test_clinical_course.py)
-  — `select_archetype` distribution + `get_daily_directive`
+  — `sample_archetype` distribution + `get_daily_directive`
   determinism.
 - [`tests/unit/modules/clinical_course/test_diagnosis_feedback.py`](../../../tests/unit/modules/clinical_course/test_diagnosis_feedback.py)
   — `compute_diagnosis_effectiveness` +

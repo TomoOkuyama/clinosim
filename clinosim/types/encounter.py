@@ -101,7 +101,7 @@ class Encounter:
     ed_physician_id: str = ""
     triage_data: TriageData | None = None  # Set by triage_enricher (ED visits and via-ED admissions).
     # Severity sampled in emergency.py ("mild"/"moderate"/"severe"),
-    # consumed by triage_enricher.pick_triage_level(). Previously sampled but never
+    # consumed by triage_enricher.sample_triage_level(). Previously sampled but never
     # stored on Encounter -> triage_enricher always defaulted to "moderate" -> no
     # L1/L5 triage levels ever emitted (see clinosim/simulator/emergency.py:82-87).
     # chain 1a (2026-07-03): also written by the inpatient simulator so

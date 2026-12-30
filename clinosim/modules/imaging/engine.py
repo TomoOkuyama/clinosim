@@ -806,7 +806,7 @@ def abnormal_persists_days(disease_id: str) -> int:
     return cfg.by_disease.get(disease_id, cfg.default_days)
 
 
-def _select_report_template(
+def _sample_report_template(
     disease_id: str,
     modality: str,
     body_site_key: str,
@@ -1218,7 +1218,7 @@ def imaging_enricher(ctx: Any) -> None:
             try:
                 _when = _o(order, "ordered_datetime")
                 _prior = last_abnormal.get(body_site_key)
-                _variant, template = _select_report_template(
+                _variant, template = _sample_report_template(
                     disease_id,
                     modality,
                     body_site_key,

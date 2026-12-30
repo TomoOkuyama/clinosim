@@ -108,9 +108,9 @@ def test_unknown_checkup_type_falls_back_to_occupational():
 )
 def test_pick_checkup_type_by_age(age, expected):
     """年齢帯 → 健診種別の決定的マッピング。"""
-    from clinosim.modules.health_checkup.engine import _pick_checkup_type
+    from clinosim.modules.health_checkup.engine import _select_checkup_type
 
-    assert _pick_checkup_type(age) == expected
+    assert _select_checkup_type(age) == expected
 
 
 @pytest.mark.unit

@@ -23,7 +23,7 @@ def _person(pid: str, dob: date) -> PersonRecord:
 
 def test_last_year_exposure_runs_to_december_31(monkeypatch) -> None:
     seen: list[tuple[date, date]] = []
-    monkeypatch.setattr(aging, "draw_community_death", lambda *a, exposure, **k: seen.append(exposure))
+    monkeypatch.setattr(aging, "sample_community_death", lambda *a, exposure, **k: seen.append(exposure))
     reg = PopulationRegistry()
     for i in range(5):
         reg.persons[f"P{i}"] = _person(f"P{i}", date(1965, 3, 1))
@@ -34,7 +34,7 @@ def test_last_year_exposure_runs_to_december_31(monkeypatch) -> None:
 
 def test_window_start_still_bounds_the_start_of_exposure(monkeypatch) -> None:
     seen: list[tuple[date, date]] = []
-    monkeypatch.setattr(aging, "draw_community_death", lambda *a, exposure, **k: seen.append(exposure))
+    monkeypatch.setattr(aging, "sample_community_death", lambda *a, exposure, **k: seen.append(exposure))
     reg = PopulationRegistry()
     reg.persons["P0"] = _person("P0", date(1965, 3, 1))
     reg.initial_person_ids = set(reg.persons)
@@ -44,15 +44,15 @@ def test_window_start_still_bounds_the_start_of_exposure(monkeypatch) -> None:
 
 def test_birth_year_death_exposure_runs_to_december_31(monkeypatch) -> None:
     seen: list[tuple[date, date]] = []
-    monkeypatch.setattr(person_init, "draw_community_death", lambda *a, exposure, **k: seen.append(exposure))
+    monkeypatch.setattr(person_init, "sample_community_death", lambda *a, exposure, **k: seen.append(exposure))
     nb = _person("NB", date(2025, 4, 10))
-    person_init._draw_birth_year_death(nb, "US", date(2025, 1, 1), np.random.default_rng(1))
+    person_init._sample_birth_year_death(nb, "US", date(2025, 1, 1), np.random.default_rng(1))
     assert seen == [(date(2025, 4, 10), date(2025, 12, 31))]
 
 
 def test_initialize_newborn_biology_passes_the_window_start_only(monkeypatch) -> None:
     seen: list[tuple[date, date]] = []
-    monkeypatch.setattr(person_init, "draw_community_death", lambda *a, exposure, **k: seen.append(exposure))
+    monkeypatch.setattr(person_init, "sample_community_death", lambda *a, exposure, **k: seen.append(exposure))
     config = SimpleNamespace(random_seed=11, country="US", time_range=("2024-01-01", "2024-02-29"))
     nb = _person("NB", date(2024, 2, 20))
     person_init.initialize_newborn_biology(nb, config, rng=np.random.default_rng(1))

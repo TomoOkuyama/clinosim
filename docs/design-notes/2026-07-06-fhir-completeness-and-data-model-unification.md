@@ -109,8 +109,8 @@ silent-no-op 防御文化の疾患 YAML への適用。キーごとに 4 軸で�
 
 - **即修正(実害)**: `diagnostic_difficulty` を全疾患でネスト配置に統一(top-level 15 疾患を
   `diagnostic:` 配下へ移動)+ 読み取り側に top-level fallback を一時的に持たせず、移動で解決。
-- **配線候補**: `archetype_modifiers`(→ 3.1 の severity model 決定後、`select_archetype` に
-  患者プロファイル補正として接続 or 削除。現状 `select_archetype` は独自ハードコード modifier を
+- **配線候補**: `archetype_modifiers`(→ 3.1 の severity model 決定後、`sample_archetype` に
+  患者プロファイル補正として接続 or 削除。現状 `sample_archetype` は独自ハードコード modifier を
   持つので二重管理の解消が要る)。`incidence.risk_multipliers`(locale の手作業重複を疾患 YAML
   から導出に切替 or 削除)。
 - **削除候補**: `differential_diagnosis`(live な `diagnostic.differential` の drift 重複)、

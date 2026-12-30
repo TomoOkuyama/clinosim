@@ -169,7 +169,7 @@ CCHD の SpO2 値) は、出生記録ごとの 1 本の生成器から引く。�
 ENRICHER_SEED_OFFSETS["newborn"], <出生 encounter id>)` で作り、各 builder に
 `rng` として渡す。同じオプションなら同じ新生児になり、ラベルをキーにした
 ハッシュ seed は残っていない。代謝スクリーニングは 1 回だけ
-(`draw_metabolic_screen`: 判定・結果日・報告時刻) 引き、同じ
+(`sample_metabolic_screen`: 判定・結果日・報告時刻) 引き、同じ
 `MetabolicScreenDraw` を heel-stick の Procedure とワークフロー payload の
 両方に渡す (どちらも結果時刻を読む)。投与看護師は order id の
 安定関数 (`stable_nurse`) なので、これも RNG を引かない。ビタミン K の

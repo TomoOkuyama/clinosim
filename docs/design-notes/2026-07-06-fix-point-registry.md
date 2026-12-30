@@ -95,7 +95,7 @@ FP の **Status 列を更新**(OPEN → IN-PROGRESS → DONE)し、DONE 時に P
 
 | キー | 出現 | 判定候補 | 備考 |
 |---|---|---|---|
-| `archetype_modifiers` | 23 | **DONE = 配線**(AD-68) | `select_archetype` に配線しハードコード modifier を置換。式条件パーサ + severity 語彙再利用 + 自己整合検証。`plateau` は typo でなく疾患固有 archetype 名と判明(recon 修正)。疾患内在条件 ~22 は RESERVED（scenario-flag 機構待ち、AD-67 と共通 follow-up）|
+| `archetype_modifiers` | 23 | **DONE = 配線**(AD-68) | `sample_archetype` に配線しハードコード modifier を置換。式条件パーサ + severity 語彙再利用 + 自己整合検証。`plateau` は typo でなく疾患固有 archetype 名と判明(recon 修正)。疾患内在条件 ~22 は RESERVED（scenario-flag 機構待ち、AD-67 と共通 follow-up）|
 | `incidence.risk_multipliers` | 複数 | 配線 or 削除 | locale `disease_risk_multipliers` の手作業重複を疾患 YAML から導出に切替 or 削除。`F10` は両 locale で永久 dead(chronic_prevalence に無い) |
 | `differential_diagnosis`(top) | 5 | 削除 | live な `diagnostic.differential` の drift 重複 |
 | `rehabilitation` | 8 | 削除 or 配線 | 未配線。`rehabilitation_plan` 文書とは無関係 |

@@ -30,8 +30,8 @@ from clinosim.modules.document.narrative._narrative_utils import (
     _pe_consciousness_pool_by_avpu_ja,
     _pe_delirium_pool_ja,
     _pe_severe_dyspnea_pool_ja,
-    _pick_from_pool_by_encounter,
     _rewrite_pe_clause,
+    _select_from_pool_by_encounter,
     encounter_died,
     encounter_open,
     is_neonate,
@@ -204,7 +204,7 @@ def compose_progress_subjective_from_state(ctx: NarrativeContext) -> str:
         day = postpartum_day(ctx)
         parts.append(t("progress.postpartum_day", lang, day=day) if day is not None else t("progress.in_labor", lang))
     elif not abnormal_added:
-        phrase = pick_stable_progress_phrase(ctx, lang=lang)
+        phrase = select_stable_progress_phrase(ctx, lang=lang)
         parts.append(phrase)
     return t("list_sep.chunk", lang).join(parts)
 
@@ -414,7 +414,7 @@ def _pain_label(ctx: NarrativeContext, rules: Any, lang: str) -> str:
     return t("progress.pain_generic", lang) if post_procedure_line(ctx, getattr(ctx, "authored_datetime", None)) else ""
 
 
-def pick_stable_progress_phrase(ctx: NarrativeContext, *, lang: str) -> str:
+def select_stable_progress_phrase(ctx: NarrativeContext, *, lang: str) -> str:
     """Return a neutral-observation subjective phrase for a stable day.
 
     Issue #1327: rotates through a small pool keyed on stay-phase so
@@ -905,7 +905,7 @@ def apply_cc_pe_consistency(
     if worst:
         pool = _pe_consciousness_pool_by_avpu_ja(worst)
         if pool:
-            new_text = _rewrite_pe_clause(text, ("意識清明",), _pick_from_pool_by_encounter(pool, enc_id, "pe_avpu"))
+            new_text = _rewrite_pe_clause(text, ("意識清明",), _select_from_pool_by_encounter(pool, enc_id, "pe_avpu"))
             if new_text != text:
                 facts.append("ctx.vitals.consciousness_level:pe_consciousness")
                 text = new_text
@@ -918,7 +918,7 @@ def apply_cc_pe_consistency(
         pool = _pe_delirium_pool_ja()
         if pool and delirium_active(ctx):
             new_text = _rewrite_pe_clause(
-                text, ("意識清明",), _pick_from_pool_by_encounter(pool, enc_id, "pe_delirium")
+                text, ("意識清明",), _select_from_pool_by_encounter(pool, enc_id, "pe_delirium")
             )
             if new_text != text:
                 facts.append("ctx.complications_events:pe_consciousness_delirium")
@@ -930,14 +930,14 @@ def apply_cc_pe_consistency(
         return text, facts
 
     if _cc_keyword_positively_present(cc, _cc_altered_consciousness_keywords()):
-        replacement = _pick_from_pool_by_encounter(_pe_altered_consciousness_pool_ja(), enc_id, "pe_consciousness")
+        replacement = _select_from_pool_by_encounter(_pe_altered_consciousness_pool_ja(), enc_id, "pe_consciousness")
         new_text = _rewrite_pe_clause(text, ("意識清明",), replacement)
         if new_text != text:
             facts.append("encounter.chief_complaint:pe_consciousness")
             text = new_text
 
     if _cc_keyword_positively_present(cc, _cc_severe_dyspnea_keywords()):
-        replacement = _pick_from_pool_by_encounter(_pe_severe_dyspnea_pool_ja(), enc_id, "pe_respiratory")
+        replacement = _select_from_pool_by_encounter(_pe_severe_dyspnea_pool_ja(), enc_id, "pe_respiratory")
         new_text = _rewrite_pe_clause(text, ("呼吸音清明",), replacement)
         if new_text != text:
             facts.append("encounter.chief_complaint:pe_respiratory")

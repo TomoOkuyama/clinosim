@@ -192,7 +192,7 @@ STAGE_SCALE_OBSERVATION_KEY_SYSTEM = structural_key_system("stage-scale-observat
 # Chart-review anchor: production CIF uses ``encounter_type ∈
 # {"outpatient", "inpatient", "emergency"}``. Outpatient is the only
 # realistic venue for an annual rating-scale assessment; the fallback
-# chain in ``_pick_anchor_encounter`` handles patients without one.
+# chain in ``_select_anchor_encounter`` handles patients without one.
 _FOLLOWUP_ENCOUNTER_TYPES: frozenset[str] = frozenset({"outpatient"})
 
 
@@ -220,7 +220,7 @@ def _classify_stage(icd_code: str, stage: str) -> tuple[_ScaleSpec, Any] | None:
     return spec, parsed
 
 
-def _pick_anchor_encounter(encounters: list[dict], snapshot_date: str | None) -> dict | None:
+def _select_anchor_encounter(encounters: list[dict], snapshot_date: str | None) -> dict | None:
     """Pick the encounter to anchor the Observation to.
 
     Preference order:
@@ -330,7 +330,7 @@ def build_stage_scale_observations(
     if not chronics:
         return []
 
-    anchor_enc = _pick_anchor_encounter(encounters, snapshot_date)
+    anchor_enc = _select_anchor_encounter(encounters, snapshot_date)
     encounter_id = str(get_attr_or_key(anchor_enc, "encounter_id", "") or "") if anchor_enc else ""
     enc_admit = str(get_attr_or_key(anchor_enc, "admission_datetime", "") or "") if anchor_enc else ""
     effective_dt = to_fhir_datetime(enc_admit) if enc_admit else ""

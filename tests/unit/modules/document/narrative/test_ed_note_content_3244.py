@@ -111,12 +111,12 @@ def test_abdominal_pain_exam_has_the_abdominal_line() -> None:
 
 
 def test_burn_note_names_one_site_and_one_mechanism_in_hpi_and_exam() -> None:
-    from clinosim.modules.document.narrative._template_helpers import _pick_localized
+    from clinosim.modules.document.narrative._template_helpers import _select_localized
     from clinosim.modules.document.narrative.renderers._ed_helpers import get_ed_note_template
 
     for lang in ("en", "ja"):
         ctx = _ctx("minor_burn", lang)
-        hpi = _pick_localized(get_ed_note_template(ctx), "hpi", lang, ctx)
+        hpi = _select_localized(get_ed_note_template(ctx), "hpi", lang, ctx)
         exam, _ = build_ed_physical_exam(_GEN, ctx)
         assert " or " not in hpi and "{" not in hpi, hpi
         assert "手または腕" not in hpi

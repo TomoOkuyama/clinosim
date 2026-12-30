@@ -173,7 +173,7 @@ drawn from one generator per birth record, seeded by
 `derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS["newborn"], <birth
 encounter id>)` in `enrich_newborn` and passed to every builder as `rng`.
 The same options give the same newborn; no label-keyed hash seeds remain.
-The metabolic screen is drawn once (`draw_metabolic_screen`: verdict,
+The metabolic screen is drawn once (`sample_metabolic_screen`: verdict,
 turnaround day, reporting hour) and the same `MetabolicScreenDraw` goes to
 the heel-stick Procedure and the workflow payload, which both read the
 result time. The giving nurse is a stable function of the order id

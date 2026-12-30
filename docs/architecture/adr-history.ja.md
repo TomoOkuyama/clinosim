@@ -669,7 +669,7 @@ Negative / neutral:
 **Context:**
 
 `archetype_modifiers` (23 疾患 YAML) は load 時に silent drop
-(`extra="ignore"`) され read されなかった; `select_archetype` は
+(`extra="ignore"`) され read されなかった; `sample_archetype` は
 代わりに自身の hardcode `immune_reactivity` / `treatment_sensitivity`
 ヒューリスティックを適用していた。YAML block は superset (年齢、
 併存症、疾患要因を追加) — C1 (silent-drop) instance であり、AD-67
@@ -677,7 +677,7 @@ Negative / neutral:
 
 **Decision:**
 
-`archetype_modifiers` を `select_archetype` (owner:
+`archetype_modifiers` を `sample_archetype` (owner:
 `clinical_course/engine.py`) に配線、hardcode profile modifier を
 置換。`_eval_archetype_condition` は各 modifier の condition を評価
 — expression form (`<var> <op> <number>` for age / immune_reactivity /

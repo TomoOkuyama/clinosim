@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from clinosim.modules.staff.engine import assign_staff, generate_roster, select_surgical_team
+from clinosim.modules.staff.engine import assign_staff, generate_roster, sample_surgical_team
 from clinosim.types.staff import StaffMember, StaffRoster
 
 pytestmark = pytest.mark.unit
@@ -40,14 +40,14 @@ def test_surgical_team_comes_from_owning_department_and_anesthesiology() -> None
     roster = generate_roster("medium", "US", np.random.default_rng(3), hospital_config=_HOSPITAL)
     rng = np.random.default_rng(5)
     for _ in range(30):
-        surgeon, anesthesiologist = select_surgical_team(roster, "orthopedics", rng)
+        surgeon, anesthesiologist = sample_surgical_team(roster, "orthopedics", rng)
         assert _dept_of(roster, surgeon) == "orthopedics"
         assert _dept_of(roster, anesthesiologist) == "anesthesiology"
 
 
 def test_non_surgical_department_falls_back_to_general_surgery() -> None:
     roster = generate_roster("medium", "US", np.random.default_rng(3), hospital_config=_HOSPITAL)
-    surgeon, _ = select_surgical_team(roster, "neurosurgery", np.random.default_rng(5))
+    surgeon, _ = sample_surgical_team(roster, "neurosurgery", np.random.default_rng(5))
     assert _dept_of(roster, surgeon) == "general_surgery"
 
 
@@ -58,7 +58,7 @@ def test_without_anesthesiology_the_anesthetist_is_not_the_surgeon() -> None:
             StaffMember(staff_id="DR-IM-001", name="b", role="physician", department="internal_medicine"),
         ]
     )
-    surgeon, anesthesiologist = select_surgical_team(roster, "general_surgery", np.random.default_rng(1))
+    surgeon, anesthesiologist = sample_surgical_team(roster, "general_surgery", np.random.default_rng(1))
     assert surgeon == "DR-GS-001" and anesthesiologist == "DR-IM-001"
 
 

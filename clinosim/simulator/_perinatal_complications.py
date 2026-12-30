@@ -36,13 +36,13 @@ def bp_override(effects: list[tuple[str, dict[str, Any]]], rng: Any, admission: 
             continue
         sbp, dbp = spec["systolic_bp"], spec["diastolic_bp"]
 
-        def draw(_at: datetime, rng: Any = rng, sbp: Any = sbp, dbp: Any = dbp) -> tuple[int, int]:
+        def sample_pressure(_at: datetime, rng: Any = rng, sbp: Any = sbp, dbp: Any = dbp) -> tuple[int, int]:
             return (
                 int(rng.integers(int(sbp[0]), int(sbp[1]) + 1)),
                 int(rng.integers(int(dbp[0]), int(dbp[1]) + 1)),
             )
 
-        return {"until": admission + timedelta(hours=float(spec["duration_hours"])), "draw": draw}
+        return {"until": admission + timedelta(hours=float(spec["duration_hours"])), "draw": sample_pressure}
     return None
 
 

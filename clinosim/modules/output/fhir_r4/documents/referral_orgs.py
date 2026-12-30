@@ -10,7 +10,7 @@ hospital.
 This module owns the read-side of the new
 ``clinosim/locale/jp/external_organizations.yaml`` catalog:
 
-* ``pick_external_hospital`` (re-exported from
+* ``select_external_hospital`` (re-exported from
   ``modules/document/referral_recipient.py``, which the narrative also reads,
   Issue #3460) returns a deterministic entry for a given
   ``(patient_id, encounter_id)`` pair — pure sha256 → index modulo, no
@@ -32,7 +32,7 @@ from typing import Any
 from clinosim.locale.i18n import t
 from clinosim.modules.document.referral_recipient import (
     format_referral_destination_text,
-    pick_external_hospital,
+    select_external_hospital,
 )
 from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept
 from clinosim.modules.output.fhir_r4.lib.jp_profiles import (
@@ -41,7 +41,7 @@ from clinosim.modules.output.fhir_r4.lib.jp_profiles import (
     JP_ORGANIZATION_PROFILE,
 )
 
-__all__ = ["build_external_org_resource", "format_referral_destination_text", "pick_external_hospital"]
+__all__ = ["build_external_org_resource", "format_referral_destination_text", "select_external_hospital"]
 
 # eCS `identifier:medicalInstitutionCode` slice fixedUri — identical to the
 # system that ``facility.py`` pins on ``hospital-main``. Extracted here so

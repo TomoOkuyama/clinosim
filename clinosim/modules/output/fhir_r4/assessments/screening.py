@@ -77,7 +77,7 @@ def _answered(visit: Visit, form: str, uptake: float) -> bool:
     return sha_bernoulli(f"assessment-uptake|{visit.encounter_id}|{form}", uptake)
 
 
-def _pick(salt: str, weighted: list[list[float]]) -> float:
+def _select_by_hash(salt: str, weighted: list[list[float]]) -> float:
     """One value of a ``[value, weight]`` list, by the hash of ``salt``."""
     values = tuple(str(v) for v, _ in weighted)
     chosen = sha_weighted_choice(salt, values, tuple(float(w) for _, w in weighted))
@@ -238,8 +238,8 @@ def _evs_answers(visit: Visit) -> tuple[int, int]:
     if _limits_mobility(visit):
         chance *= cfg.limited_mobility_factor.value
     meets = sha_bernoulli(f"evs-meets|{pid}", chance)
-    days = int(_pick(f"evs-days|{pid}", cfg.days_meeting if meets else cfg.days_not_meeting))
-    minutes = int(_pick(f"evs-minutes|{pid}", cfg.minutes_meeting if meets else cfg.minutes_not_meeting))
+    days = int(_select_by_hash(f"evs-days|{pid}", cfg.days_meeting if meets else cfg.days_not_meeting))
+    minutes = int(_select_by_hash(f"evs-minutes|{pid}", cfg.minutes_meeting if meets else cfg.minutes_not_meeting))
     if days == 0:
         return 0, 0
     if meets and days * minutes < cfg.guideline_minutes_per_week:  # meeting it takes that many minutes a week

@@ -10,7 +10,7 @@ import pytest
 from clinosim.locale.free_text import localize_drug_name, localize_procedure_name
 from clinosim.locale.i18n import t
 from clinosim.modules.document.narrative.template_generator import TemplateNarrativeGenerator
-from clinosim.modules.output.fhir_r4.labs.service_request import _pick_reason_text
+from clinosim.modules.output.fhir_r4.labs.service_request import _select_reason_text
 from clinosim.modules.output.fhir_r4.lib.localization import display_slugs_in_text
 
 pytestmark = pytest.mark.unit
@@ -47,7 +47,7 @@ def test_the_adl_line_names_the_items_in_the_output_language(lang: str, expected
 )
 def test_an_order_reason_shows_no_slug(intent: str, lang: str) -> None:
     order = {"clinical_intent": intent, "clinical_intent_ja": ""}
-    assert not _SLUG.search(_pick_reason_text(order, lang))
+    assert not _SLUG.search(_select_reason_text(order, lang))
 
 
 def test_slug_display_uses_the_tables() -> None:

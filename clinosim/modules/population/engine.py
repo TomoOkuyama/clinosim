@@ -24,7 +24,7 @@ from clinosim.modules.population._chemo import (
     _chemo_cycle_events as _chemo_cycle_events,
 )
 from clinosim.modules.population._chemo import (
-    pick_active_chemo_regimen as pick_active_chemo_regimen,
+    sample_active_chemo_regimen as sample_active_chemo_regimen,
 )
 from clinosim.modules.population._chronic import (
     ChronicConditionSpec as ChronicConditionSpec,

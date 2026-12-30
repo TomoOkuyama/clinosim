@@ -113,7 +113,7 @@ simulator が使う submodule の入口 (再 export なし、path で import):
 `engine.generate_elective_bookings(registry, year, month, master_seed,
 country, ...)` (1 か月分の予定入院。その月より前に予約する)、`aging.advance_population(registry, year, locale, *, window_start,
 rng)`、
-`mortality.draw_community_death` / `annual_death_probability`、
+`mortality.sample_community_death` / `annual_death_probability`、
 `vital_status.record_hospital_death` / `sync_profile_death_dates` /
 `death_counts_by_place`、`newborn.register_newborn`、
 `encounter_anthropometry.encounter_weight_kg(patient, encounter_id,

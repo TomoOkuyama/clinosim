@@ -140,7 +140,7 @@ def group_draws(rows: list[tuple[datetime, Any]], window: timedelta) -> list[lis
     return draws
 
 
-def _draw_window() -> timedelta:
+def _blood_draw_window() -> timedelta:
     from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
 
     return timedelta(minutes=notable_lab_rules().draw_window_minutes)
@@ -232,7 +232,7 @@ def lab_trend(
         rows_by_analyte.setdefault(canon, []).append((at, lab))
         first_seen.setdefault(canon, idx)
 
-    window = _draw_window()
+    window = _blood_draw_window()
     out: list[dict[str, Any]] = []
     for canon in sorted(rows_by_analyte, key=lambda c: first_seen[c]):
         draws = [

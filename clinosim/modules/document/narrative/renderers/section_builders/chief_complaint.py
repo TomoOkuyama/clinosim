@@ -28,7 +28,7 @@ from clinosim.determinism import sha_index
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.document.narrative._narrative_utils import _age_at
-from clinosim.modules.document.narrative._template_helpers import _pick_localized
+from clinosim.modules.document.narrative._template_helpers import _select_localized
 from clinosim.modules.document.narrative.renderers.section_builders._registry import section
 from clinosim.modules.document.reference_data_loaders import (
     ChiefComplaintVariant,
@@ -118,7 +118,7 @@ def build_chief_complaint(generator: TemplateNarrativeGenerator, ctx: NarrativeC
     if ctx.document_type == DocumentType.ED_NOTE:
         ed_tmpl = generator._get_ed_note_template(ctx)
         if ed_tmpl is not None:
-            text = _pick_localized(ed_tmpl, "chief_complaint", lang, ctx)
+            text = _select_localized(ed_tmpl, "chief_complaint", lang, ctx)
             if text:
                 facts.append(f"encounter_protocol.narrative.ed_note_template.chief_complaint_{lang}")
                 return text, facts

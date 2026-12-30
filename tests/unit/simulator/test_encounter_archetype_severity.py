@@ -101,7 +101,7 @@ def test_run_daily_loop_passes_real_severity_to_evaluate_complications(monkeypat
 
 def test_select_archetype_receives_disease_course_archetypes(monkeypatch):
     """Before this fix, _simulate_patient's natural (non-forced) archetype
-    draw called select_archetype() without protocol_archetypes, so every
+    draw called sample_archetype() without protocol_archetypes, so every
     disease used the generic FALLBACK_PROBABILITIES table regardless of its
     own YAML-authored course_archetypes. A sibling call site 470 lines later
     (get_daily_directive) already passed this correctly."""
@@ -109,13 +109,13 @@ def test_select_archetype_receives_disease_course_archetypes(monkeypatch):
     from clinosim.simulator import inpatient as inpatient_mod
 
     captured: dict = {}
-    original = inpatient_mod.select_archetype
+    original = inpatient_mod.sample_archetype
 
     def spy(*args, **kwargs):
         captured["kwargs"] = kwargs
         return original(*args, **kwargs)
 
-    monkeypatch.setattr(inpatient_mod, "select_archetype", spy)
+    monkeypatch.setattr(inpatient_mod, "sample_archetype", spy)
 
     scenario = ForcedScenario(disease_id="bacterial_pneumonia", count=1, severity="moderate")
     config = SimulatorConfig(random_seed=42, country="US")

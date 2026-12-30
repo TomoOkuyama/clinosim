@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.modules.clinical_course.engine import select_archetype
+from clinosim.modules.clinical_course.engine import sample_archetype
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.types.patient import PatientPhysiologicalProfile
 
@@ -38,7 +38,7 @@ def test_elderly_admissions_realise_the_intended_smooth_recovery(disease_id: str
     for severity, weight in dist.items():
         for age in (68, 78, 86):
             rng = _CaptureRng()
-            select_archetype(
+            sample_archetype(
                 severity,
                 PatientPhysiologicalProfile(),
                 rng,

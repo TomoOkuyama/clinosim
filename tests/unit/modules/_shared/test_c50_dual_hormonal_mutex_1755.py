@@ -14,7 +14,7 @@ premenopausal women without ovarian suppression per NCCN.
 Fix:
 1. ``drug_class: breast_endocrine_therapy`` on both drugs +
    ``exclusive_classes: ["endocrine_therapy.breast"]`` at the block
-   level → ``select_with_exclusive_classes`` picks at most one.
+   level → ``sample_with_exclusive_classes`` picks at most one.
 2. ``min_age: 50`` on anastrozole → premenopausal filter via the
    existing ``_shared.py`` age-gate.
 """
@@ -94,16 +94,16 @@ def test_tamoxifen_has_no_age_gate() -> None:
 
 def test_premenopausal_patient_filters_out_anastrozole() -> None:
     """A 36 y female C50 patient (one of the pre-fix offending ages)
-    must have anastrozole dropped by the ``select_with_exclusive_classes``
+    must have anastrozole dropped by the ``sample_with_exclusive_classes``
     age filter — only tamoxifen remains eligible."""
     import numpy as np
 
-    from clinosim.modules._shared import select_with_exclusive_classes
+    from clinosim.modules._shared import sample_with_exclusive_classes
 
     block = _load_c50_block()
     rng = np.random.default_rng(42)
     picks: list[dict] = list(
-        select_with_exclusive_classes(
+        sample_with_exclusive_classes(
             block["medications"],
             exclusive_classes=set(block.get("exclusive_classes") or []),
             rng=rng,
@@ -124,14 +124,14 @@ def test_postmenopausal_patient_picks_at_most_one_endocrine() -> None:
     regimen (never dual)."""
     import numpy as np
 
-    from clinosim.modules._shared import select_with_exclusive_classes
+    from clinosim.modules._shared import sample_with_exclusive_classes
 
     block = _load_c50_block()
     # Sweep 50 RNG seeds to confirm the mutex invariant holds in all draws.
     for seed in range(50):
         rng = np.random.default_rng(seed)
         picks = list(
-            select_with_exclusive_classes(
+            sample_with_exclusive_classes(
                 block["medications"],
                 exclusive_classes=set(block.get("exclusive_classes") or []),
                 rng=rng,

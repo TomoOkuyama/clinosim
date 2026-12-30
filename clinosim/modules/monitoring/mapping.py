@@ -99,7 +99,7 @@ class _Timing(BaseModel):
     ambulatory: _AmbulatoryTiming
 
     @model_validator(mode="after")
-    def _draw_range_is_whole_minutes(self) -> _Timing:
+    def _validate_draw_range_whole_minutes(self) -> _Timing:
         if int(self.draw_minutes.low) != self.draw_minutes.low or int(self.draw_minutes.high) != self.draw_minutes.high:
             raise ValueError("draw_minutes bounds must be whole minutes")
         return self

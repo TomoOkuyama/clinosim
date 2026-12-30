@@ -45,7 +45,7 @@ ALLERGY_ID_PREFIX = "allergy-"
 CLINICAL_IMPRESSION_ID_PREFIX = "ci-"
 
 # nursing-authored document LOINC codes, used by
-# clinosim.modules.document.engine._pick_document_author to dispatch author
+# clinosim.modules.document.engine._select_document_author to dispatch author
 # to encounter.primary_nurse_id instead of encounter.attending_physician_id.
 # Imported here (after the constants above are defined) rather than at the
 # top of the module to avoid a circular import: engine.py imports the

@@ -11,7 +11,7 @@ Determine the trajectory of a patient's clinical course by selecting a course ar
 
 ## Outputs
 - `StateChangeDirective` (`clinosim/types/clinical.py`): the state-variable changes of one hospital day, applied by the physiology module
-- the name of the selected course archetype (`select_archetype` returns a string)
+- the name of the selected course archetype (`sample_archetype` returns a string)
 - complication events (`evaluate_complications` returns a list of dicts in the schema of `complications.py`)
 
 ## Dependencies
@@ -41,7 +41,7 @@ A rule's indication may also be a chronic diagnosis (Issue #4303): `chronic_cond
 
 ### Clinical course archetypes
 
-The table is the built-in fallback (`reference_data/fallback_archetypes.yaml`, `FALLBACK_PROBABILITIES`), used for a disease whose YAML has no `course_archetypes`. A disease YAML that has them authors its own probabilities and trajectories; `select_archetype` then scales them by severity (`severe`: `gradual_deterioration` x2.0, `sudden_deterioration` x2.0, `smooth_recovery` x0.6; `mild`: `smooth_recovery` x1.3, `gradual_deterioration` x0.3, `sudden_deterioration` x0.3; the constants are in `_archetype_modifiers.py`), applies the disease's `archetype_modifiers`, normalises and draws. The archetype is chosen once at admission and does not change during the stay.
+The table is the built-in fallback (`reference_data/fallback_archetypes.yaml`, `FALLBACK_PROBABILITIES`), used for a disease whose YAML has no `course_archetypes`. A disease YAML that has them authors its own probabilities and trajectories; `sample_archetype` then scales them by severity (`severe`: `gradual_deterioration` x2.0, `sudden_deterioration` x2.0, `smooth_recovery` x0.6; `mild`: `smooth_recovery` x1.3, `gradual_deterioration` x0.3, `sudden_deterioration` x0.3; the constants are in `_archetype_modifiers.py`), applies the disease's `archetype_modifiers`, normalises and draws. The archetype is chosen once at admission and does not change during the stay.
 
 | Archetype | Probability | Description |
 |---|---|---|

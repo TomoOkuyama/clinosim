@@ -30,7 +30,7 @@ FHIR resource ID prefixes every consumer imports.
   with 6-layer validators, plus `load_hpi_pertinent_negatives`,
   `load_chief_complaint_variant_rules`, `load_bedside_procedure_codes`,
   `load_nursing_content`); per-encounter document-type dispatch
-  (`_pick_document_author`, `_plan_discharge_referral`,
+  (`_select_document_author`, `_plan_discharge_referral`,
   `_enc_type_value`, `_enc_status_value`, `compute_los_days`,
   `_PLANNERS` per generation frequency + `_build_documents`).
 - **In scope (audit)**: [`audit.py`](audit.py) — per-module
@@ -96,7 +96,7 @@ from clinosim.modules.document.engine import document_enricher
   (`reference_data/referral_recipients.yaml`, `transfer_dispositions`); a
   discharge home is followed up in the hospital's own clinic. The recipient
   institution is a stable sha256 pick of the country's external-organization
-  catalog (`referral_recipient.pick_external_hospital`), shared by the
+  catalog (`referral_recipient.select_external_hospital`), shared by the
   narrative and the FHIR Composition, so no RNG stream is consumed (AD-16).
 - A sub-seed offset `0x444F` (`"DO"`) is registered as
   `ENRICHER_SEED_OFFSETS["document"]` in
@@ -169,7 +169,7 @@ from clinosim.modules.document.engine import document_enricher
   `clinical_impression.py`) pass them to `derive_opaque_id`.
 - **`NURSING_LOINCS`** (frozenset, loaded via `_load_nursing_loincs`
   from `engine.py`) — LOINC codes for nursing-authored documents.
-  `_pick_document_author` dispatches to
+  `_select_document_author` dispatches to
   `encounter.primary_nurse_id` when the document's LOINC is in the
   set, else to `attending_physician_id`.
   A spec with `author_role: triage_nurse` (the ED triage note,
@@ -211,7 +211,7 @@ clinosim/modules/document/
   engine.py                          document_enricher + doc-stub helpers + NURSING_LOINCS
   reference_data_loaders.py          load_physical_exam_findings + load_discharge_instructions (6-layer) + other cached loaders
   audit.py                           AD-60 audit plug-in — 49-check lift_firing_proof
-  referral_recipient.py              pick_external_hospital — the named recipient of a referral letter (reference_data/referral_recipients.yaml), shared by narrative and FHIR
+  referral_recipient.py              select_external_hospital — the named recipient of a referral letter (reference_data/referral_recipients.yaml), shared by narrative and FHIR
   reference_data/
     document_type_specs.yaml         per-document-type registry (the ed_note and outpatient_soap specs have authored_at: period_end, so the ED physician note and the outpatient visit note are authored at the end of the visit and quote only what existed by then, the visit's own vitals included (Issue #3650); nutrition_care_plan is authored 8 h after admission, after the day-0 diet order, so its diet and supply route follow the active diet order via narrative/_progress_course.py diet_order_at)
     section_catalog.yaml             Composition section slug catalog (narrative/registry.py, composition.py)

@@ -573,14 +573,14 @@ Negative / neutral:
 **Context:**
 
 `archetype_modifiers` (23 disease YAMLs) was silently dropped at load (`extra="ignore"`)
-and never read; `select_archetype` applied its own hardcoded `immune_reactivity` /
+and never read; `sample_archetype` applied its own hardcoded `immune_reactivity` /
 `treatment_sensitivity` heuristics instead. The YAML block is a superset (adds age,
 comorbidities, disease factors) — a C1 (silent-drop) instance and the same
 dead-authored-YAML class AD-67 addressed for severity.
 
 **Decision:**
 
-Wire `archetype_modifiers` into `select_archetype` (owner: `clinical_course/engine.py`),
+Wire `archetype_modifiers` into `sample_archetype` (owner: `clinical_course/engine.py`),
 replacing the hardcoded profile modifiers. `_eval_archetype_condition` evaluates each
 modifier's condition — expression form (`<var> <op> <number>` for age / immune_reactivity /
 treatment_sensitivity via a strict regex, NOT eval()) and named form (reusing

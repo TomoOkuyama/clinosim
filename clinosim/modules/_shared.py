@@ -217,7 +217,7 @@ def drug_spec_in_age_band(spec: dict, patient_age: int | None) -> bool:
     return True
 
 
-def select_with_exclusive_classes(
+def sample_with_exclusive_classes(
     drug_specs: list[dict],
     exclusive_classes: set[str] | frozenset[str],
     rng: np.random.Generator,
@@ -314,7 +314,7 @@ def select_with_exclusive_classes(
         if total > 1.0 + 1e-9:
             label = f" ({context})" if context else ""
             raise ValueError(
-                f"select_with_exclusive_classes: exclusive_class {cls!r} "
+                f"sample_with_exclusive_classes: exclusive_class {cls!r} "
                 f"probability sum={total:.3f} > 1.0{label} — invalid categorical distribution"
             )
         weights = probs + [max(0.0, 1.0 - total)]
@@ -334,7 +334,7 @@ def select_with_exclusive_classes(
             selected.append(spec)
     else:
         raise ValueError(
-            f"select_with_exclusive_classes: independent_mode must be 'bernoulli' or 'always', got {independent_mode!r}"
+            f"sample_with_exclusive_classes: independent_mode must be 'bernoulli' or 'always', got {independent_mode!r}"
         )
 
     return selected
@@ -349,7 +349,7 @@ def practitioner_name(staff_id: str, roster_map: dict[str, dict] | None) -> str:
     return str((staff or {}).get("name", "") or "").strip()
 
 
-def pick_allied_staff_id(pool: list[str], role: str, encounter_id: str) -> str:
+def select_allied_staff_id(pool: list[str], role: str, encounter_id: str) -> str:
     """The allied-health staff id of ``role`` assigned to ``encounter_id``,
     or ``""`` when ``pool`` is empty.
 

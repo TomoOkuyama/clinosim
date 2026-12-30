@@ -344,7 +344,7 @@ def _apply_severity_multiplier(probs: dict[str, float], archetype: str, multipli
     probs[archetype] = probs.get(archetype, FALLBACK_PROBABILITIES[archetype]) * multiplier
 
 
-def select_archetype(
+def sample_archetype(
     severity: str,
     profile: PatientPhysiologicalProfile,
     rng: np.random.Generator,

@@ -26,7 +26,7 @@ staff identity の単一情報源。
   `nutrition` / `medical_social_work` 部門には医師を作らない
   (Issue #915)、国別姓名 (JP は kanji + kana pair) と電話 / メール生成、
   `assign_staff` の event-type → staff-role dispatch、
-  `select_surgical_team` による術者 + 麻酔科医の選出、
+  `sample_surgical_team` による術者 + 麻酔科医の選出、
   `scoped_nurses` による病棟 / 部門単位の看護師 pool。
 - **In scope (fallback ID)**: `FALLBACK_PHYSICIAN_ID = "DR-001"`、
   `FALLBACK_NURSE_ID = "NS-001"`、`FALLBACK_TECH_ID = "TECH-001"`
@@ -57,7 +57,7 @@ from clinosim.modules.staff.engine import (
     FALLBACK_PHYSICIAN_ID,             # "DR-001"
     FALLBACK_NURSE_ID,                 # "NS-001"
     FALLBACK_TECH_ID,                  # "TECH-001"
-    select_surgical_team,              # (roster, department, rng) -> (surgeon_id, anesthesiologist_id)
+    sample_surgical_team,              # (roster, department, rng) -> (surgeon_id, anesthesiologist_id)
     roster_departments,                # (hospital_config) -> list[str] (設定部門 + anesthesiology)
     scoped_nurses,                     # (roster, *, ward="", department="") -> list[StaffMember]
 )
@@ -150,7 +150,7 @@ pool。`__all__` が再 export するのは最初の block の 4 名のみで、
 ```
 clinosim/modules/staff/
   __init__.py                     public API (StaffMember, StaffRoster, generate_roster, assign_staff)
-  engine.py                       roster 生成 + assign_staff / select_surgical_team / scoped_nurses + name / phone / email helper
+  engine.py                       roster 生成 + assign_staff / sample_surgical_team / scoped_nurses + name / phone / email helper
   _staff_thresholds.py            named threshold 定数 (Issue #562)
   SPEC.md / SPEC.ja.md            仕様書 (名簿の規則、割り当て、未実装の項目)
 ```
@@ -169,7 +169,7 @@ simulator が run あたり 1 回構築し、`assign_staff` は下記 encounter
 | Consumer | 場所 | 役割 |
 | --- | --- | --- |
 | Simulator engine | [`clinosim/simulator/engine.py`](../../simulator/engine.py) | `generate_roster(..., hospital_config=hospital_ops)` で run の roster を構築。 |
-| Encounter builder (inpatient) | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | `assign_staff("admission", department, roster, rng)` で attending + primary nurse、`select_surgical_team` で術者 + 麻酔科医を選出。 |
+| Encounter builder (inpatient) | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | `assign_staff("admission", department, roster, rng)` で attending + primary nurse、`sample_surgical_team` で術者 + 麻酔科医を選出。 |
 | Encounter builder (outpatient / ED / perinatal / unknown-condition) | [`outpatient.py`](../../simulator/outpatient.py)、[`emergency.py`](../../simulator/emergency.py)、[`perinatal.py`](../../simulator/perinatal.py)、[`unknown_condition.py`](../../simulator/unknown_condition.py) | 回診 / 入院 / 投薬 / 検査採取の割当 (`FALLBACK_*` 既定値付き)。 |
 | Daily loop + medication pipeline | [`daily_loop.py`](../../simulator/daily_loop.py)、[`medication_pipeline.py`](../../simulator/medication_pipeline.py) | `assign_staff("medication_administration", …)`、fallback は `FALLBACK_NURSE_ID`。 |
 | Lab pipeline | [`clinosim/simulator/lab_pipeline.py`](../../simulator/lab_pipeline.py) | `assign_staff("lab_result", …)` で performing 技師を選出、roster 空時は `FALLBACK_TECH_ID`。 |
@@ -191,7 +191,7 @@ pytest tests/unit -k staff -q      # types + fallback 定数
 - [`tests/unit/modules/test_staff_fallback_constants.py`](../../../tests/unit/modules/test_staff_fallback_constants.py)
   — `FALLBACK_*` 定数 + module-level 命名 (Issue #562)。
 - [`tests/unit/modules/staff/test_surgical_team_assignment.py`](../../../tests/unit/modules/staff/test_surgical_team_assignment.py)
-  — 麻酔科 roster、`select_surgical_team`、麻酔科医を除く attending
+  — 麻酔科 roster、`sample_surgical_team`、麻酔科医を除く attending
   fallback (Issue #2068。`-k staff` には一致しない)。
 
 **coverage gap**: 上記の麻酔科ケース以外、roster 生成と `assign_staff`

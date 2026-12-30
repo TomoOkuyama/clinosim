@@ -38,10 +38,10 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["draw_pattern", "format_hash_pattern"]
+__all__ = ["sample_pattern", "format_hash_pattern"]
 
 
-def _draw_fields(
+def _sample_fields(
     fields: Sequence[Mapping[str, Any]],
     pools: Mapping[str, Any],
     rng: np.random.Generator,
@@ -58,12 +58,12 @@ def _draw_fields(
             raise ValueError(f"pattern field {name!r} needs 'choice' or 'integer': {dict(field)}")
 
 
-def draw_pattern(pattern: Mapping[str, Any], pools: Mapping[str, Any], rng: np.random.Generator) -> str:
+def sample_pattern(pattern: Mapping[str, Any], pools: Mapping[str, Any], rng: np.random.Generator) -> str:
     """Draw ``pattern``'s fields from ``rng`` and format them (module docstring)."""
     values: dict[str, Any] = {}
     current: Mapping[str, Any] = pattern
     while True:
-        _draw_fields(current.get("fields") or (), pools, rng, values)
+        _sample_fields(current.get("fields") or (), pools, rng, values)
         then = current.get("then")
         if not then:
             return str(current["format"]).format(**values)

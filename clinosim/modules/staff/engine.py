@@ -10,8 +10,8 @@ import numpy as np
 
 from clinosim.country_profile import country_profile
 from clinosim.locale.loader import load_addresses, load_names, rehab_discipline_role
-from clinosim.locale.patterns import draw_pattern
-from clinosim.modules._shared import pick_allied_staff_id
+from clinosim.locale.patterns import sample_pattern
+from clinosim.modules._shared import select_allied_staff_id
 from clinosim.modules.staff._staff_thresholds import (
     ALLIED_HEALTH_QUALIFICATION_YEAR_END_EXCLUSIVE,
     ALLIED_HEALTH_QUALIFICATION_YEAR_START,
@@ -78,7 +78,7 @@ FALLBACK_TECH_ID: str = "TECH-001"
 def _gen_phone(country: str, rng: np.random.Generator) -> str:
     """Generate a fake work phone number (addresses.yaml ``phone.staff_work``, Issue #3141)."""
     phone_cfg = load_addresses(country)["phone"]
-    return draw_pattern(phone_cfg["staff_work"], phone_cfg, rng)
+    return sample_pattern(phone_cfg["staff_work"], phone_cfg, rng)
 
 
 def _gen_email(staff_id: str) -> str:
@@ -405,13 +405,13 @@ def assign_rehab_therapist(roster: StaffRoster, therapy_type: str, encounter_id:
     on ``encounter_id``, ``""`` when the roster has none (Issue #3319).
 
     Deterministic per (discipline, encounter) and RNG-free
-    (``pick_allied_staff_id``), so one stay keeps one therapist per discipline
+    (``select_allied_staff_id``), so one stay keeps one therapist per discipline
     and it is the same person the encounter's CareTeam lists.
     """
     role = rehab_discipline_role(therapy_type)
     if not role:
         return ""
-    return pick_allied_staff_id([m.staff_id for m in roster.get_by_role(role)], role, encounter_id)
+    return select_allied_staff_id([m.staff_id for m in roster.get_by_role(role)], role, encounter_id)
 
 
 def assign_staff(
@@ -476,7 +476,7 @@ def roster_departments(hospital_config: dict) -> list[str]:
     return available
 
 
-def select_surgical_team(roster: StaffRoster, department: str, rng: np.random.Generator) -> tuple[str, str]:
+def sample_surgical_team(roster: StaffRoster, department: str, rng: np.random.Generator) -> tuple[str, str]:
     """Return ``(surgeon_id, anesthesiologist_id)`` for an operation (Issue #2068).
 
     The surgeon comes from the owning department when it is a surgical one,

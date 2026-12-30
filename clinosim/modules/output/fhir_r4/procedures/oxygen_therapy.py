@@ -141,7 +141,7 @@ def _oxygen_target_note(display_name: str) -> str:
     return ""
 
 
-def _pick_device_mode(vitals_on_o2: list[Any]) -> str:
+def _select_device_mode(vitals_on_o2: list[Any]) -> str:
     """Return the most common oxygen_delivery_device across on-O2 vitals."""
     devs = [str(_o(v, "oxygen_delivery_device", "") or "") for v in vitals_on_o2]
     devs = [d for d in devs if d]
@@ -235,7 +235,7 @@ def _oxygen_session_period(
     else:
         end = last_on
 
-    device = _pick_device_mode(on_o2)
+    device = _select_device_mode(on_o2)
     return start, end, device
 
 

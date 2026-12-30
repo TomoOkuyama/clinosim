@@ -86,7 +86,7 @@ from clinosim.modules.diagnosis.lab_derived_dx import (
 )
 from clinosim.modules.diagnosis.sex_gating import (
     is_sex_locked_for,               # (code, patient_sex) -> bool — ICD-10 anatomy lock (Issue #947)
-    pick_sex_compatible_dx_code,     # (candidates, patient_sex, *, icd_attr="icd_code") -> candidate | None
+    select_sex_compatible_dx_code,     # (candidates, patient_sex, *, icd_attr="icd_code") -> candidate | None
     SexRestrictionRules,             # Pydantic model of icd10_sex_restrictions.yaml (Issue #2956)
 )
 from clinosim.modules.diagnosis._diagnosis_thresholds import (
@@ -113,7 +113,7 @@ offset).
 - `clinosim.fired_counters` — `count` (`sex_gating.py`; counters for the
   refactoring proof, no output).
 - `clinosim.modules.diagnosis.sex_gating` — `is_sex_locked_for`,
-  `pick_sex_compatible_dx_code` (the engine imports them lazily, only
+  `select_sex_compatible_dx_code` (the engine imports them lazily, only
   when `patient_sex` is passed). Every Condition dispatch site calls
   `is_sex_locked_for`: the simulator's `helpers.py`
   (`chronic_code_from_discharge`) and `implied_chronic.py`
@@ -162,7 +162,7 @@ offset).
   an unknown disease id falls back to the `bacterial_pneumonia`
   differential).
 - **Sex gating** ([`sex_gating.py`](sex_gating.py), Issue #947):
-  `is_sex_locked_for` and `pick_sex_compatible_dx_code` read the lock
+  `is_sex_locked_for` and `select_sex_compatible_dx_code` read the lock
   table [`reference_data/icd10_sex_restrictions.yaml`](reference_data/icd10_sex_restrictions.yaml)
   (`male_only` / `female_only` ICD-10 codes, validated by
   `SexRestrictionRules` with `extra="forbid"`). The candidate walk
@@ -198,7 +198,7 @@ clinosim/modules/diagnosis/
   organism_code.py               `isolate_refined_code`: the organism-specific pneumonia and sepsis codes follow an isolate of the stay's cultures, never the confidence alone (Issues #3645, #3833)
   lab_derived_dx.py              POST_ENCOUNTER enricher: Creatinine peak -> N17.9 working dx (Issue #1326)
   visit_diagnosis_refinement.py  visit_code_refines_problem: reads the table below (Issue #4891)
-  sex_gating.py                  ICD-10 sex gating: is_sex_locked_for, pick_sex_compatible_dx_code, SexRestrictionRules (Issue #947)
+  sex_gating.py                  ICD-10 sex gating: is_sex_locked_for, select_sex_compatible_dx_code, SexRestrictionRules (Issue #947)
   reference_data/
     builtin_differentials.yaml   built-in differential library
     icd10_sex_restrictions.yaml  ICD-10 codes locked to one sex (sex_gating.py)

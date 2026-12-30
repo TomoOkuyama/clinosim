@@ -262,7 +262,7 @@ Note: 健診 IG は JP-CLINS と別に発行 (JP-eCheckup General v1.7.0、
   - **特定健診** (specific、65-74 歳): section 01011 + 01012
   - **広域連合健診** (regional_union、75 歳以上): section 01021 + 01022
 
-  種別選定は `_pick_checkup_type(age)` による age-based 決定的マッピ
+  種別選定は `_select_checkup_type(age)` による age-based 決定的マッピ
   ング。年齢帯のみで dispatch する (実務では 40-64 歳の保険加入者は
   特定健診対象になる場合もあるが、simulation では単純化)。
   `ClinicalDocument.checkup_type` が種別を持ち、Composition builder

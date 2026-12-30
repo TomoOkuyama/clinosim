@@ -4,7 +4,7 @@ Extracted verbatim from ``clinosim/modules/population/engine.py`` as
 step C3e of the full-review Phase C engine split (CRITICAL C3).
 Behavior is byte-identical — ``engine.py`` re-exports these names so
 every call site stays intact (``patient/activator`` and dedicated
-tests import ``pick_active_chemo_regimen`` from the engine façade).
+tests import ``sample_active_chemo_regimen`` from the engine façade).
 
 RNG consumption is composed of ``chemotherapy_regimen_seed(person_id,
 cancer_code)`` sub-seeds; the caller's prng is NOT touched.
@@ -20,7 +20,7 @@ from clinosim import determinism
 from clinosim.types.population import LifeEvent, PersonRecord
 
 
-def pick_active_chemo_regimen(
+def sample_active_chemo_regimen(
     chemo_rng: np.random.Generator,
     regimens: dict,
     by_cancer: dict,
@@ -84,7 +84,7 @@ def _chemo_cycle_events(person: PersonRecord, year: int) -> list[LifeEvent]:
         if not assignments:
             continue
         chemo_rng = determinism.default_rng(chemotherapy_regimen_seed(person.person_id, cancer_code))
-        picked = pick_active_chemo_regimen(chemo_rng, regimens, by_cancer, cancer_code)
+        picked = sample_active_chemo_regimen(chemo_rng, regimens, by_cancer, cancer_code)
         if picked is None:
             continue
         picked_name, regimen = picked

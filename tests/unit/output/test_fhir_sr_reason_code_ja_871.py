@@ -10,7 +10,7 @@ JP `ServiceRequest.reasonCode.text` shipped the English CIF
 
 Fix (this PR): add parallel display-only slot `Order.clinical_intent_ja`
 (default ""). Writers populate BOTH fields; the SR emit reader
-(`_pick_reason_text`) prefers `clinical_intent_ja` on JP output when
+(`_select_reason_text`) prefers `clinical_intent_ja` on JP output when
 populated, else falls back to the EN `clinical_intent`. Empty JA slot
 preserves pre-fix behavior for any writer that has not been migrated.
 
@@ -28,47 +28,47 @@ import pytest
 
 from clinosim.modules.output.fhir_r4.labs.service_request import (
     _bb_service_requests,
-    _pick_reason_text,
+    _select_reason_text,
 )
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
 pytestmark = pytest.mark.unit
 
 
-# === _pick_reason_text predicate ===
+# === _select_reason_text predicate ===
 
 
 def test_pick_reason_text_prefers_ja_when_jp_and_populated() -> None:
     order = Order(clinical_intent="Chronic monitoring", clinical_intent_ja="慢性モニタリング")
-    assert _pick_reason_text(order, "ja") == "慢性モニタリング"
+    assert _select_reason_text(order, "ja") == "慢性モニタリング"
 
 
 def test_pick_reason_text_falls_back_to_en_when_jp_but_ja_empty() -> None:
     """Writer has not migrated yet — silent-no-op fallback preserves pre-#871
     behavior so JP output still shows something rather than an empty field."""
     order = Order(clinical_intent="Chronic monitoring", clinical_intent_ja="")
-    assert _pick_reason_text(order, "ja") == "Chronic monitoring"
+    assert _select_reason_text(order, "ja") == "Chronic monitoring"
 
 
 def test_pick_reason_text_en_locale_ignores_ja_slot() -> None:
     """US locale reads the EN field regardless of `clinical_intent_ja` — the
     JA slot is display-only and must not leak into US output."""
     order = Order(clinical_intent="Chronic monitoring", clinical_intent_ja="慢性モニタリング")
-    assert _pick_reason_text(order, "en") == "Chronic monitoring"
+    assert _select_reason_text(order, "en") == "Chronic monitoring"
 
 
 def test_pick_reason_text_dict_shape_accepted() -> None:
     """Dual-access path — JSON-deserialized dict, not dataclass — is
     supported by the underlying ``_o`` helper."""
     order_dict = {"clinical_intent": "ED workup", "clinical_intent_ja": "救急外来精査"}
-    assert _pick_reason_text(order_dict, "ja") == "救急外来精査"
-    assert _pick_reason_text(order_dict, "en") == "ED workup"
+    assert _select_reason_text(order_dict, "ja") == "救急外来精査"
+    assert _select_reason_text(order_dict, "en") == "ED workup"
 
 
 def test_pick_reason_text_empty_both_fields_returns_empty() -> None:
     order = Order(clinical_intent="", clinical_intent_ja="")
-    assert _pick_reason_text(order, "ja") == ""
-    assert _pick_reason_text(order, "en") == ""
+    assert _select_reason_text(order, "ja") == ""
+    assert _select_reason_text(order, "en") == ""
 
 
 # === End-to-end via _bb_service_requests ===

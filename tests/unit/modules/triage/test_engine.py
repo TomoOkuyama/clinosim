@@ -8,8 +8,8 @@ from clinosim.modules.triage.engine import (
     SUPPORTED_ARRIVAL_MODES,
     SUPPORTED_LEVEL_SYSTEMS,
     load_triage_protocols,
-    pick_arrival_mode,
-    pick_triage_level,
+    sample_arrival_mode,
+    sample_triage_level,
 )
 
 
@@ -29,7 +29,7 @@ def test_pick_triage_level_mild_jtas():
     rng = np.random.default_rng(42)
     counts = {"1": 0, "2": 0, "3": 0, "4": 0, "5": 0}
     for _ in range(1000):
-        level = pick_triage_level("mild", "JTAS", rng)
+        level = sample_triage_level("mild", "JTAS", rng)
         counts[level] += 1
     # mild は 3-5 に集中(distribution 準拠)
     assert counts["1"] == 0
@@ -42,7 +42,7 @@ def test_pick_triage_level_severe_esi():
     rng = np.random.default_rng(42)
     counts = {"1": 0, "2": 0, "3": 0, "4": 0, "5": 0}
     for _ in range(1000):
-        level = pick_triage_level("severe", "ESI", rng)
+        level = sample_triage_level("severe", "ESI", rng)
         counts[level] += 1
     # severe は 1-2 に集中
     assert counts["1"] + counts["2"] >= 700  # 70%+
@@ -51,14 +51,14 @@ def test_pick_triage_level_severe_esi():
 def test_pick_arrival_mode_returns_valid():
     rng = np.random.default_rng(42)
     for _ in range(100):
-        mode = pick_arrival_mode("moderate", rng)
+        mode = sample_arrival_mode("moderate", rng)
         assert mode in SUPPORTED_ARRIVAL_MODES
 
 
 def test_pick_triage_level_deterministic():
     rng1 = np.random.default_rng(42)
     rng2 = np.random.default_rng(42)
-    assert pick_triage_level("mild", "JTAS", rng1) == pick_triage_level("mild", "JTAS", rng2)
+    assert sample_triage_level("mild", "JTAS", rng1) == sample_triage_level("mild", "JTAS", rng2)
 
 
 def test_triage_enricher_populates_ed_encounters():

@@ -46,7 +46,7 @@ section builder を支える 4 本の共有モジュール。
 | ファイル | 内容 |
 |---|---|
 | `_resolvers.py` | `resolve_physical_exam`、`resolve_daily_trajectory`、`resolve_daily_trajectory_with_source`、`generic_trajectory`、`resolve_discharge_instructions` |
-| `_composers.py` | `compose_progress_subjective_from_state`、`compose_progress_assessment_from_state`、`compose_progress_plan_from_state`、`pick_stable_progress_phrase`、`compose_today_vitals_line`、`compose_pe_vitals_line`、`apply_cc_pe_consistency`、`compose_vital_signs_line` |
+| `_composers.py` | `compose_progress_subjective_from_state`、`compose_progress_assessment_from_state`、`compose_progress_plan_from_state`、`select_stable_progress_phrase`、`compose_today_vitals_line`、`compose_pe_vitals_line`、`apply_cc_pe_consistency`、`compose_vital_signs_line` |
 | `_ed_helpers.py` | `get_ed_note_template`、`ed_disposition_reason`、`ed_triage_level` |
 | `_shared_helpers.py` | `pydantic_day_findings_to_dict`、`format_physical_exam`、`primary_surgical_procedure`、`resolve_procedure_display` |
 
@@ -119,7 +119,7 @@ phase はメインループの後に走るものではない。各 phase は
 | `clinosim/modules/population/_demographics.py` | `_load_demographics`、`_parse_age_distribution`、`_disease_monthly_rate_from_locale`、`_sample_age_band`、`_sex_ratio_male_probability`、`_care_seeking_threshold_mean`、`_derive_race`、`_derive_ethnicity`、`_derive_rh_factor`、`_sample_blood_type` |
 | `clinosim/modules/population/person_identity.py` | `load_name_data`、`_sample_surname`、`sample_given_name`、`_sample_occupation`、`_generate_household_address`、`generate_phone` |
 | `clinosim/modules/population/_pregnancy.py` | `_PREGNANCY_ELIGIBLE_MIN_AGE`、`_PREGNANCY_ELIGIBLE_MAX_AGE`、`_PERINATAL_STAGE_COUNTERS`、`_annual_conception_rate`、`_perinatal_stage_incr`、`_pregnancy_lifecycle_events` |
-| `clinosim/modules/population/_chemo.py` | `pick_active_chemo_regimen` (public helper)、`_chemo_cycle_events` |
+| `clinosim/modules/population/_chemo.py` | `sample_active_chemo_regimen` (public helper)、`_chemo_cycle_events` |
 
 ### Lazy local import
 
@@ -132,7 +132,7 @@ façade は抽出モジュールのシンボルを次の形で re-export する:
 ```python
 # engine.py (façade)
 from clinosim.modules.population._chemo import (
-    pick_active_chemo_regimen as pick_active_chemo_regimen,
+    sample_active_chemo_regimen as sample_active_chemo_regimen,
     _chemo_cycle_events as _chemo_cycle_events,
 )
 ```
@@ -145,10 +145,10 @@ re-export を type-checker に可視化し、F401 gate をクリーンに保つ�
 
 ```python
 # 動作する (façade 経由の import)
-from clinosim.modules.population.engine import pick_active_chemo_regimen
+from clinosim.modules.population.engine import sample_active_chemo_regimen
 
 # 権威的 source を直接 import することもできる
-from clinosim.modules.population._chemo import pick_active_chemo_regimen
+from clinosim.modules.population._chemo import sample_active_chemo_regimen
 ```
 
 ## 6. 次に見る場所

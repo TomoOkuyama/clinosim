@@ -67,7 +67,7 @@ cities:
   - {city: "柏市", prefecture: "千葉県", zips: ["277-0001", "277-0002", "277-0003", "277-0011", "277-0012", "277-0013"], weight: 5}
 
 # Japanese address format: 丁目-番地-号 (1-5 丁目, 1-29 番地, 1-14 号).
-# clinosim/locale/patterns.py draw_pattern; fields drawn in order.
+# clinosim/locale/patterns.py sample_pattern; fields drawn in order.
 street_line:
   fields:
     - {name: town, choice: towns}
@@ -116,7 +116,7 @@ apartment_names:
 phone:
   area_codes_landline: ["03", "048", "045", "044", "047", "04"]  # 東京/埼玉/横浜/川崎/千葉
   mobile_prefix: ["090", "080", "070"]
-  # clinosim/locale/patterns.py draw_pattern; `choice` names a list above.
+  # clinosim/locale/patterns.py sample_pattern; `choice` names a list above.
   mobile:  # 090-1234-5678
     fields:
       - {name: prefix, choice: mobile_prefix}

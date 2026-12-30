@@ -8,7 +8,7 @@ import pytest
 import yaml
 
 from clinosim.simulator._setup import _load_hospital_ops
-from clinosim.simulator.hospital_ops import pick_ward, resolve_department, validate_hospital_ops
+from clinosim.simulator.hospital_ops import resolve_department, sample_ward, validate_hospital_ops
 
 pytestmark = pytest.mark.unit
 
@@ -29,7 +29,7 @@ def test_large_hospital_has_its_own_wards_and_specialties() -> None:
     ops = _load_hospital_ops("clinosim/config/hospital_large.yaml")
     for dept in ("pulmonology", "neurology", "nephrology", "neurosurgery", "psychiatry"):
         assert resolve_department(dept, ops) == dept
-    assert pick_ward("neurology", ops, None) not in ("4E", "4W")
+    assert sample_ward("neurology", ops, None) not in ("4E", "4W")
     assert ops["resource_capacity"]["inpatient_beds"] == 200
 
 

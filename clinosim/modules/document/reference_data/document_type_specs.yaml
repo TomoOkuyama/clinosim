@@ -350,7 +350,7 @@ specs:
   # discharge that moves the patient's care to another provider (transfer or facility; see
   # referral_recipients.yaml, transfer_dispositions). A discharge home is followed up in this hospital's own
   # outpatient clinic, so no letter is written. The destination is the same institution in the narrative and
-  # in FHIR (referral_recipient.pick_external_hospital). The text moved from template_only to
+  # in FHIR (referral_recipient.select_external_hospital). The text moved from template_only to
   # template_seed_bundle (issue #990, 2026-08-30): the three free-text sections (purpose, present illness,
   # wishes for treatment) used to be a fixed phrase such as 「継続加療のため」, while real doctor-to-doctor letters
   # have room for natural wording. referral_purpose (950) and present_illness_ref (360) are replaced by the

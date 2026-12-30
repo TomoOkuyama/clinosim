@@ -806,12 +806,12 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
     # Issue #432: `discharge_oral` blocks may declare `exclusive_classes` +
     # per-entry `drug_class` (same schema as chronic_medications.yaml). The
     # partition + categorical draw is shared with the activator via
-    # `select_with_exclusive_classes` — single edit point for the "at most one
+    # `sample_with_exclusive_classes` — single edit point for the "at most one
     # per exclusive class" semantic. `independent_mode="always"` preserves the
     # pre-#432 behavior where every non-exclusive discharge_oral entry was
     # appended unconditionally (byte-compat with disease protocols that predate
     # exclusive_classes).
-    from clinosim.modules._shared import select_with_exclusive_classes
+    from clinosim.modules._shared import sample_with_exclusive_classes
 
     discharge_oral_block = state.protocol.drugs.get("discharge_oral", {})
     if isinstance(discharge_oral_block, dict):
@@ -834,7 +834,7 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
     # passes the same allergy, renal and dedup checks and is re-dosed by weight below.
     discharge_drugs = [e for e in (_substitute_for_minor(state, e) for e in discharge_drugs) if e is not None]
 
-    picks = select_with_exclusive_classes(
+    picks = sample_with_exclusive_classes(
         discharge_drugs,
         exclusive_classes,
         rng,
@@ -1216,7 +1216,7 @@ def _add_continue_at_discharge(state: _DischargeDraft, rng: np.random.Generator)
     # classes is not covered by (a); no current disease has this shape (see
     # PR body). Refs #442.
     from clinosim.locale.loader import load_chronic_medications
-    from clinosim.modules._shared import select_with_exclusive_classes
+    from clinosim.modules._shared import sample_with_exclusive_classes
     from clinosim.modules.clinical_course.complication_actions import classes_held_for_stay
 
     _chronic_data = load_chronic_medications()
@@ -1267,7 +1267,7 @@ def _add_continue_at_discharge(state: _DischargeDraft, rng: np.random.Generator)
         cat_drug_list = block.get(state.country_key, [])
         if isinstance(cat_drug_list, dict):
             cat_drug_list = [cat_drug_list]
-        for picked in select_with_exclusive_classes(
+        for picked in sample_with_exclusive_classes(
             cat_drug_list,
             cat_exclusive,
             rng,

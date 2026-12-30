@@ -98,7 +98,7 @@ clinosim/modules/longitudinal/
 
 ## 関連 module
 
-- `clinosim.modules.population.aging` — 残りの aging pass (`_stroke_sequela_promotion`、`_allergy_drift`) と地域死亡 draw (`population.mortality.draw_community_death`) を保持。旧 `_annual_chronic_onset` / `_disease_progression` は本 engine の event / Markov 属性に移行済み。
+- `clinosim.modules.population.aging` — 残りの aging pass (`_stroke_sequela_promotion`、`_allergy_drift`) と地域死亡 draw (`population.mortality.sample_community_death`) を保持。旧 `_annual_chronic_onset` / `_disease_progression` は本 engine の event / Markov 属性に移行済み。
 - `clinosim.modules.physiology.engine` — HbA1c / glucose emit。
 - `clinosim.modules.patient.activator` — Layer-2 PatientProfile 構築。
 

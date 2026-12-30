@@ -1115,7 +1115,7 @@ _.performer_organization  # newborn _Screen field (validated yaml key, read by k
 _.hour_range  # newborn _Turnaround field (validated yaml key, read by key, Issue #3358)
 _.result_turnaround  # newborn _Screen field (validated yaml key, read by key, Issue #3358)
 _.covers_other_sites  # _BodySite field (validated yaml key, read by key in order.engine.drop_legacy_duplicate_imaging, Issue #3394)
-_.abnormal_by_code  # _ReportVariants field (validated yaml key, read by key in imaging.engine._select_report_template, Issue #3394)
+_.abnormal_by_code  # _ReportVariants field (validated yaml key, read by key in imaging.engine._sample_report_template, Issue #3394)
 _.no_interval_event  # _ChronicSoapTemplate field (validated yaml key, read by key in outpatient_soap, Issue #3407)
 _.labs_measured_on_day  # narrative lab helper kept for callers and tests; lab_trend now groups draws itself (Issue #3457)
 _.drug_course  # DischargeInstructionGate field (validated yaml key, read by key in _resolvers, Issue #3554)
@@ -1126,7 +1126,7 @@ _.not_executed_antibiotic_actions  # ComplicationActionRules field (validated ya
 _.not_executed_airway_actions  # ComplicationActionRules field (validated yaml key, read by the guard test, Issue #3639)
 _.not_executed_treatment_actions  # ComplicationActionRules field (validated yaml key, read by the guard test, Issue #3864)
 _.declines_intubation  # _Tier field (validated yaml key, read by key in assign_tier / airway_declined_probability, Issue #3551)
-_.author_role  # DocumentTypeSpec field (validated yaml key, read by name in _pick_document_author, Issue #3703)
+_.author_role  # DocumentTypeSpec field (validated yaml key, read by name in _select_document_author, Issue #3703)
 generate_immunizations  # public API without a country (Issue #3683); the enricher calls generate_immunizations_for_country, tests call this
 bind_to_vaccination_visits  # public API without a country (Issue #3684); the enricher calls bind_to_vaccination_visits_for_country, tests call this
 _.febrile_celsius  # _VaccinationPrecautions field (validated yaml key, read by key in _febrile_celsius, Issue #3655)
@@ -1138,8 +1138,8 @@ _.consultation  # _VisitTypes / _VisitTypeTable field (validated yaml key, read 
 _.generic_keywords  # _VisitTypes / _VisitTypeTable field (validated yaml key, read by key in _outpatient_type_code, Issue #3657)
 _.generic_reason_prefixes  # _VisitTypes / _VisitTypeTable field (validated yaml key, read by key in _outpatient_type_code, Issue #3657)
 _.check_up_prefixes  # _VisitTypes / _VisitTypeTable field (validated yaml key, read by key in _outpatient_type_code, Issue #3657)
-_.result_at_fraction_of_remaining  # _AmbulatoryTiming field (validated yaml key, read by key in _draw_times, Issue #3867)
-_.admission_result_delay_hours  # _Timing field (validated yaml key, read by key in _draw_times, Issue #3867)
+_.result_at_fraction_of_remaining  # _AmbulatoryTiming field (validated yaml key, read by key in _blood_draw_times, Issue #3867)
+_.admission_result_delay_hours  # _Timing field (validated yaml key, read by key in _blood_draw_times, Issue #3867)
 _.type_text  # _VisitTypeTable field (validated yaml key, read by key in _check_up_type_text, Issue #3875)
 _.non_diagnosis_tokens  # used by the classification guard test (Issue #3872)
 _.pending_tokens  # used by the classification guard test (Issue #3872)

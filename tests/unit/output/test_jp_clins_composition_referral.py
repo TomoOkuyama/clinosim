@@ -87,7 +87,7 @@ def test_jp_clins_referral_composition_structural_children():
 def test_jp_clins_referral_composition_section_content():
     from clinosim.modules.output.fhir_r4.documents.composition import _build_composition
     from clinosim.modules.output.fhir_r4.documents.referral_orgs import (
-        pick_external_hospital,
+        select_external_hospital,
     )
 
     doc = _jp_referral_doc()
@@ -98,7 +98,7 @@ def test_jp_clins_referral_composition_section_content():
     # Issue #924: 910 紹介先 no longer says `他院`; it names the sampled
     # external hospital from the JP external-organization catalog. The
     # sampled entry is deterministic on (patient_id, encounter_id).
-    ext = pick_external_hospital(doc["patient_id"], doc["encounter_id"], country="JP")
+    ext = select_external_hospital(doc["patient_id"], doc["encounter_id"], country="JP")
     assert ext is not None
     assert ext["name"] in top_by_code["910"]["text"]["div"]
     assert "他院" not in top_by_code["910"]["text"]["div"]
@@ -193,14 +193,14 @@ def test_jp_clins_referral_composition_from_to_section_entries():
     """
     from clinosim.modules.output.fhir_r4.documents.composition import _build_composition
     from clinosim.modules.output.fhir_r4.documents.referral_orgs import (
-        pick_external_hospital,
+        select_external_hospital,
     )
 
     doc = _jp_referral_doc()
     comp = _build_composition(doc, doc["narrative"]["sections"], "ja", country="JP")
     top_by_code = {s["code"]["coding"][0]["code"]: s for s in comp["section"]}
     assert top_by_code["920"].get("entry") == [{"reference": "Organization/hospital-main"}]
-    ext = pick_external_hospital(doc["patient_id"], doc["encounter_id"], country="JP")
+    ext = select_external_hospital(doc["patient_id"], doc["encounter_id"], country="JP")
     assert ext is not None
     assert top_by_code["910"].get("entry") == [{"reference": f"Organization/{ext['id']}"}]
     # Anti-regression on the Issue #924 self-loop.
@@ -209,22 +209,22 @@ def test_jp_clins_referral_composition_from_to_section_entries():
 
 @pytest.mark.unit
 def test_referral_external_org_sampling_is_deterministic_and_stable():
-    """Issue #924: pick_external_hospital must be deterministic across
+    """Issue #924: select_external_hospital must be deterministic across
     calls and yield distinct catalog rows for distinct
     (patient_id, encounter_id) pairs — no master-RNG consumption, no
     call-order sensitivity.
     """
     from clinosim.modules.output.fhir_r4.documents.referral_orgs import (
-        pick_external_hospital,
+        select_external_hospital,
     )
 
     # Determinism
-    a1 = pick_external_hospital("POP-000001", "ENC-001", country="JP")
-    a2 = pick_external_hospital("POP-000001", "ENC-001", country="JP")
+    a1 = select_external_hospital("POP-000001", "ENC-001", country="JP")
+    a2 = select_external_hospital("POP-000001", "ENC-001", country="JP")
     assert a1 is not None and a1["id"] == a2["id"]
 
     # Coverage: over a synthetic cohort we hit >1 distinct hospital.
-    picks = {pick_external_hospital(f"POP-{i:06d}", f"ENC-{i:04d}", country="JP")["id"] for i in range(200)}
+    picks = {select_external_hospital(f"POP-{i:06d}", f"ENC-{i:04d}", country="JP")["id"] for i in range(200)}
     assert len(picks) > 1
 
 

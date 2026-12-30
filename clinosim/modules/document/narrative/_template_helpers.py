@@ -115,7 +115,7 @@ def _render_home_med_name(m: Any, lang: str = "en") -> str:
     return localize_drug_name(raw, lang)
 
 
-def _pick_localized(tmpl: Any, key_base: str, lang: str, ctx: NarrativeContext | None = None) -> str:
+def _select_localized(tmpl: Any, key_base: str, lang: str, ctx: NarrativeContext | None = None) -> str:
     """Locale-aware field access fix for multi-language templates. locale-aware field access.
 
     Reads the ``key_base`` language map from tmpl (attribute or dict

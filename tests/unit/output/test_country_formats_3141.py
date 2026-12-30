@@ -11,7 +11,7 @@ import pytest
 
 from clinosim.country_profile import country_profile
 from clinosim.locale.loader import load_addresses
-from clinosim.locale.patterns import draw_pattern, format_hash_pattern
+from clinosim.locale.patterns import format_hash_pattern, sample_pattern
 from clinosim.modules.output.fhir_r4.lib.common import build_address
 from clinosim.modules.output.fhir_r4.lib.fhir_time import tz_suffix_for_country
 
@@ -44,7 +44,7 @@ def test_draw_pattern_reproduces_the_rng_stream() -> None:
         "format": "{n} {a}",
     }
     rng, ref = np.random.default_rng(7), np.random.default_rng(7)
-    out = draw_pattern(pattern, {"pool": ["X", "Y", "Z"]}, rng)
+    out = sample_pattern(pattern, {"pool": ["X", "Y", "Z"]}, rng)
     a = str(ref.choice(["X", "Y", "Z"]))
     n = int(ref.integers(1, 500))
     assert out == f"{n} {a}"
@@ -62,8 +62,8 @@ def test_draw_pattern_case_selected_by_a_drawn_value() -> None:
             },
         },
     }
-    assert draw_pattern(pattern, {"keys": ["a"]}, np.random.default_rng(0)) == "Aa"
-    assert draw_pattern(pattern, {"keys": ["b"]}, np.random.default_rng(0)) == "b5"
+    assert sample_pattern(pattern, {"keys": ["a"]}, np.random.default_rng(0)) == "Aa"
+    assert sample_pattern(pattern, {"keys": ["b"]}, np.random.default_rng(0)) == "b5"
 
 
 PHONE_SHAPES = {
@@ -86,7 +86,7 @@ def test_phone_patterns_have_the_country_shape(country: str) -> None:
     rng = np.random.default_rng(42)
     for kind, shape in PHONE_SHAPES[country].items():
         for _ in range(50):
-            assert re.fullmatch(shape, draw_pattern(phone[kind], phone, rng)), kind
+            assert re.fullmatch(shape, sample_pattern(phone[kind], phone, rng)), kind
 
 
 def test_ward_phone_hash_pattern() -> None:
@@ -99,8 +99,8 @@ def test_ward_phone_hash_pattern() -> None:
 def test_street_and_apartment_lines(country: str) -> None:
     data = load_addresses(country)
     rng = np.random.default_rng(1)
-    street = draw_pattern(data["street_line"], data, rng)
-    apartment = draw_pattern(data["apartment_line"], data, rng)
+    street = sample_pattern(data["street_line"], data, rng)
+    apartment = sample_pattern(data["apartment_line"], data, rng)
     if country == "US":
         assert re.fullmatch(r"\d{1,3} .+", street) and re.fullmatch(r", Apt \d{1,2}", apartment)
     else:

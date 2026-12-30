@@ -250,7 +250,7 @@ class ProcedureBySeverity(BaseModel):
 def _one_draw_weights(options: list[Any]) -> list[Any]:
     """Every option but the last states its ``probability`` and the last takes
     the rest, so one ``rng.random()`` draw picks an option
-    (``procedure.engine.choose_by_probability``)."""
+    (``procedure.engine.sample_by_probability``)."""
     if len(options) < 2:
         raise ValueError("needs at least two options")
     if any(o.probability is None for o in options[:-1]) or options[-1].probability is not None:
@@ -459,7 +459,7 @@ class TreatmentDayStep(BaseModel):
 
 class CourseArchetype(BaseModel):
     """One ``course_archetypes.<name>`` entry. The archetype's weight
-    (``select_archetype`` normalizes the weights, so they need not sum to one,
+    (``sample_archetype`` normalizes the weights, so they need not sum to one,
     and an absent one is its default), its trajectory (state variable -> day ->
     delta; the variable names are checked by
     ``clinical_course.engine.validate_course_archetypes``) and its day steps.
@@ -866,7 +866,7 @@ class DrugBlockSettings(BaseModel):
     indication_tag: str | None = Field(default=None, alias="_indication_tag")
     # The block's entries are continued on the discharge prescription (``simulator.discharge_rx``).
     continue_at_discharge: bool | None = None
-    # At most one entry of each class is given (``modules._shared.select_with_exclusive_classes``).
+    # At most one entry of each class is given (``modules._shared.sample_with_exclusive_classes``).
     exclusive_classes: list[str] = []
     select: FirstLineSelect | None = None
     # Not read (reported for a follow-up).

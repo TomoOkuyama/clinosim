@@ -30,8 +30,8 @@ from clinosim.modules.document.narrative._narrative_utils import _age_at, _cc_ke
 from clinosim.modules.document.narrative._ros_contradictions import contradicted
 from clinosim.modules.document.narrative._template_helpers import (
     _hpi_onset,
-    _pick_localized,
     _render_home_med_name,
+    _select_localized,
 )
 from clinosim.modules.document.narrative.context import newborn_workup_known_at
 from clinosim.modules.document.narrative.renderers.section_builders._registry import section
@@ -222,7 +222,7 @@ def _build_hpi_core(generator: TemplateNarrativeGenerator, ctx: NarrativeContext
     if ctx.document_type == DocumentType.ED_NOTE:
         ed_tmpl = generator._get_ed_note_template(ctx)
         if ed_tmpl is not None:
-            text = _pick_localized(ed_tmpl, "hpi", lang, ctx)
+            text = _select_localized(ed_tmpl, "hpi", lang, ctx)
             if text:
                 facts.append(f"encounter_protocol.narrative.ed_note_template.hpi_{lang}")
                 # Issue #984: CIF-anchored HPI extras (age/sex, chronic list,

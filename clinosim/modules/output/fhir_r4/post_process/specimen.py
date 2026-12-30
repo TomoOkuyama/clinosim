@@ -105,7 +105,7 @@ def _lab_observation_needs_specimen(resource: dict) -> bool:
     return isinstance(rid, str) and rid.startswith("lab-")
 
 
-def _pick_specimen_type_for_lab(observation: dict) -> str:
+def _select_specimen_type_for_lab(observation: dict) -> str:
     """Pick the Specimen.type SNOMED code for a lab Observation. Blood is
     the default; Urinalysis-style tests get urine specimen, and analytes
     coded "in Arterial blood" (the blood gas) get arterial blood.
@@ -148,7 +148,7 @@ def _build_companion_specimen(observation: dict, country: str) -> dict:
     _spec_structural_key = obs_id
     spec_id = _resolve_specimen_id(_spec_structural_key)
     subject = observation.get("subject", {}) or {}
-    specimen_snomed = _pick_specimen_type_for_lab(observation)
+    specimen_snomed = _select_specimen_type_for_lab(observation)
     display = snomed_text(specimen_snomed, lang_for(country))
     specimen: dict[str, Any] = {
         "resourceType": "Specimen",

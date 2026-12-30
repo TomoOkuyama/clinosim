@@ -13,7 +13,7 @@ Mechanism: ``derive_home_medications`` queries the same
 an active regimen, then zeroes the ``probability`` of any chronic med
 whose ``drug_class`` appears in the regimen's ``contains_drug_classes``.
 The zeroed probability is RNG-preserving inside
-``select_with_exclusive_classes`` — the same number of ``rng.random()``
+``sample_with_exclusive_classes`` — the same number of ``rng.random()``
 calls fire regardless.
 """
 
@@ -25,7 +25,7 @@ import numpy as np
 
 from clinosim.locale.loader import load_chemo_regimens
 from clinosim.modules.patient.activator import derive_home_medications
-from clinosim.modules.population.engine import pick_active_chemo_regimen
+from clinosim.modules.population.engine import sample_active_chemo_regimen
 from clinosim.seeding import chemotherapy_regimen_seed
 
 
@@ -44,7 +44,7 @@ def _folfox_positive_patient_ids(cancer_code: str, n_sweep: int) -> list[str]:
     for i in range(n_sweep):
         pid = f"pt-1329-sweep-{i:06d}"
         chemo_rng = np.random.default_rng(chemotherapy_regimen_seed(pid, cancer_code))
-        picked = pick_active_chemo_regimen(chemo_rng, regimens, by_cancer, cancer_code)
+        picked = sample_active_chemo_regimen(chemo_rng, regimens, by_cancer, cancer_code)
         if picked is None:
             continue
         _, regimen = picked
@@ -119,8 +119,8 @@ def test_pick_active_chemo_regimen_returns_shared_regimen_dict():
 
     rng_a = np.random.default_rng(chemotherapy_regimen_seed(pid, "C18"))
     rng_b = np.random.default_rng(chemotherapy_regimen_seed(pid, "C18"))
-    picked_a = pick_active_chemo_regimen(rng_a, regimens, by_cancer, "C18")
-    picked_b = pick_active_chemo_regimen(rng_b, regimens, by_cancer, "C18")
+    picked_a = sample_active_chemo_regimen(rng_a, regimens, by_cancer, "C18")
+    picked_b = sample_active_chemo_regimen(rng_b, regimens, by_cancer, "C18")
     assert picked_a is not None and picked_b is not None
     assert picked_a[0] == picked_b[0] == "FOLFOX"
     assert "antineoplastic.fluoropyrimidine" in (picked_a[1].get("contains_drug_classes") or ())

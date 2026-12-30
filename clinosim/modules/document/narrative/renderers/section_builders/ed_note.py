@@ -43,7 +43,7 @@ from clinosim.modules.document.narrative._narrative_utils import _age_months_at
 from clinosim.modules.document.narrative._prescription_line import prescription_bits
 from clinosim.modules.document.narrative._template_helpers import (
     _fill_template_placeholders,
-    _pick_localized,
+    _select_localized,
 )
 from clinosim.modules.document.narrative._visit_reason import join_sentences
 from clinosim.modules.document.narrative._vitals_line import PHYSICAL_EXAM, format_vitals_line
@@ -313,7 +313,7 @@ def build_ed_physical_exam(generator: TemplateNarrativeGenerator, ctx: Narrative
 
     # physical_exam maps a language to a structured per-body-system object,
     # not a plain string, so it is resolved inline rather than via
-    # _pick_localized (which coerces its result to str); same routing.
+    # _select_localized (which coerces its result to str); same routing.
     field = "physical_exam"
     exams = _o(ed_tmpl, field, None) or {}
     # The findings in exactly the requested language (Issue #2507).
@@ -324,7 +324,7 @@ def build_ed_physical_exam(generator: TemplateNarrativeGenerator, ctx: Narrative
 
     # Collect non-empty body system findings (placeholder-substituted —
     # encounter YAML physical_exam_<lang> strings carry {severity_desc_*}
-    # etc.; β-JP-1 chain 1a, same policy as _pick_localized). adv-1 I-2:
+    # etc.; β-JP-1 chain 1a, same policy as _select_localized). adv-1 I-2:
     # a part whose unknown placeholders collapsed it to the generic phrase
     # carries no information and would repeat per body system — drop it;
     # if every part collapses, the section-level fallback below fires once.
@@ -520,10 +520,10 @@ def build_ed_workup(generator: TemplateNarrativeGenerator, ctx: NarrativeContext
 
     ed_tmpl = generator._get_ed_note_template(ctx)
     if ed_tmpl is not None:
-        text = _pick_localized(ed_tmpl, "ed_workup_summary", lang, ctx)
+        text = _select_localized(ed_tmpl, "ed_workup_summary", lang, ctx)
         # Issue #981: the ed_note_template values typically contain
         # unresolved substitution placeholders (`{lab_summary_ja}` etc.
-        # from the minor-condition ED protocol templates). _pick_localized
+        # from the minor-condition ED protocol templates). _select_localized
         # returns the generic "特記事項なし" phrase in that case, which
         # short-circuited the fall-through to the CIF-driven enumeration
         # below. Treat the generic phrase (and the ED-specific fallback

@@ -414,7 +414,7 @@ def chronic_stage_at_year(person: Any, code_base: str, as_of_year: int | None) -
     return _stage_at_year(person, code_base, as_of_year)
 
 
-def draw_chronic_stage(code: str, severity: str, rng: np.random.Generator) -> str:
+def sample_chronic_stage(code: str, severity: str, rng: np.random.Generator) -> str:
     """Public entry of :func:`_generate_stage` for callers outside the patient
     module (Issue #4686): the stage the activation draws for ``code``."""
     return _generate_stage(code, severity, rng)
@@ -630,7 +630,7 @@ def _emergency_contact_phone(person: PersonRecord, country: str, *, guardian: bo
     return generate_phone(load_addresses(country), "mobile", rng)
 
 
-def _draw_emergency_contact(
+def _sample_emergency_contact(
     relationships: tuple[list[str], list[float]],
     sex: str,
     family_name: str,
@@ -1081,7 +1081,7 @@ def activate_patient(
             from clinosim.seeding import guardian_contact_seed
 
             _guardian_rng = determinism.default_rng(guardian_contact_seed(person.person_id, str(person.date_of_birth)))
-            g_rel, g_name, g_sex, g_family, g_given = _draw_emergency_contact(
+            g_rel, g_name, g_sex, g_family, g_given = _sample_emergency_contact(
                 _minor_rels, person.sex, name.family_name, country, _guardian_rng
             )
             person.guardian_contact_name = guardian_name = g_name
@@ -1118,7 +1118,7 @@ def activate_patient(
             from clinosim.seeding import emergency_contact_seed
 
             _contact_rng = determinism.default_rng(emergency_contact_seed(person.person_id, str(person.date_of_birth)))
-            emergency_rel, emergency_name, emergency_sex, emergency_family, emergency_given = _draw_emergency_contact(
+            emergency_rel, emergency_name, emergency_sex, emergency_family, emergency_given = _sample_emergency_contact(
                 _rels, person.sex, name.family_name, country, _contact_rng
             )
             emergency_role = _marital.contact_role_code(emergency_rel, emergency_sex)
@@ -1459,7 +1459,7 @@ def derive_home_medications(
         # Fluoxetine on JP — not PMDA-approved) are removed from the
         # sampler input before the categorical / Bernoulli split. Kept
         # at the caller side (rather than inside
-        # ``select_with_exclusive_classes``) to avoid threading
+        # ``sample_with_exclusive_classes``) to avoid threading
         # ``country`` through every call site; a locale-exclude gate is
         # a data-availability signal, not a probability-shape choice.
         _country_upper = str(country).strip().upper()
@@ -1502,12 +1502,12 @@ def derive_home_medications(
         # ``drug_class`` overlaps the regimen's
         # ``contains_drug_classes`` (double 5-FU exposure = severe
         # mucositis / cardiotoxicity). For C-chapter cancer codes,
-        # query the shared ``pick_active_chemo_regimen`` helper on a
+        # query the shared ``sample_active_chemo_regimen`` helper on a
         # per-code sub-RNG (``chemotherapy_regimen_seed``) — the same
         # seed ``_chemo_cycle_events`` consumes — and zero the
         # ``probability`` of any conflicting med in a shallow copy of
         # its spec dict. RNG-preserving: setting ``probability=0``
-        # keeps ``select_with_exclusive_classes`` consuming exactly
+        # keeps ``sample_with_exclusive_classes`` consuming exactly
         # the same number of draws (Bernoulli path calls
         # ``rng.random()`` regardless of the value; exclusive-class
         # path still draws ``rng.choice`` once per class, with the
@@ -1516,14 +1516,14 @@ def derive_home_medications(
         # cursor for downstream chronic-med draws stays put.
         if _base_code.startswith("C") and _base_code[1:].isdigit() and patient_id:
             from clinosim.locale.loader import load_chemo_regimens
-            from clinosim.modules.population.engine import pick_active_chemo_regimen
+            from clinosim.modules.population.engine import sample_active_chemo_regimen
             from clinosim.seeding import chemotherapy_regimen_seed
 
             _chemo_data = load_chemo_regimens()
             _chemo_regimens = _chemo_data.get("regimens") or {}
             _by_cancer = _chemo_data.get("by_cancer") or {}
             _chemo_rng = determinism.default_rng(chemotherapy_regimen_seed(patient_id, _base_code))
-            _picked = pick_active_chemo_regimen(_chemo_rng, _chemo_regimens, _by_cancer, _base_code)
+            _picked = sample_active_chemo_regimen(_chemo_rng, _chemo_regimens, _by_cancer, _base_code)
             if _picked is not None:
                 _, _regimen = _picked
                 _conflict_classes = {str(x) for x in (_regimen.get("contains_drug_classes") or [])}
@@ -1541,10 +1541,10 @@ def derive_home_medications(
 
         # Single-mechanism selection: exclusive_classes categorical + non-exclusive
         # independent Bernoulli. Shared with `build_discharge_rx` — see
-        # `select_with_exclusive_classes` in clinosim.modules._shared.
-        from clinosim.modules._shared import select_with_exclusive_classes
+        # `sample_with_exclusive_classes` in clinosim.modules._shared.
+        from clinosim.modules._shared import sample_with_exclusive_classes
 
-        _picks = select_with_exclusive_classes(
+        _picks = sample_with_exclusive_classes(
             medications,
             exclusive_classes,
             rng,

@@ -26,7 +26,7 @@ from clinosim.modules.population.engine import LifeEvent
 from clinosim.modules.population.vital_status import defer_death_past_stay, known_death_date, record_hospital_death
 from clinosim.modules.triage.engine import ed_arrival
 from clinosim.seeding import PHASE_INPATIENT_SIM, derive_phase_rng
-from clinosim.simulator.helpers import _deactivate_to_layer1, _select_secondary_disease, note_prior_stroke
+from clinosim.simulator.helpers import _deactivate_to_layer1, _sample_secondary_disease, note_prior_stroke
 from clinosim.simulator.inpatient import _simulate_patient
 from clinosim.simulator.record_collect import collect_record
 from clinosim.simulator.unknown_condition import _simulate_unknown_condition
@@ -530,7 +530,7 @@ def _dispatch_hospital_events(
 
         secondary_protocol = None
         if event.condition_type == "mixed":
-            secondary_protocol = _select_secondary_disease(
+            secondary_protocol = _sample_secondary_disease(
                 patient,
                 disease_id,
                 protocols,

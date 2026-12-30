@@ -59,12 +59,12 @@ note, while the inpatient Encounter keeps the admitting specialist
 - **In scope**: `triage_enricher` (POST_ENCOUNTER order=93,
   ED visits and via-ED admissions); `admitted_ed_stay()` — the ED phase of
   a via-ED admission, and `ed_phase_window(admission)` / `ed_arrival(admission)` — its two instants, the one place the window is derived, shared with the document engine and the FHIR bridge
-  Encounter; `pick_triage_level(severity, level_system, rng)` —
+  Encounter; `sample_triage_level(severity, level_system, rng)` —
   YAML weight table by severity (shared by JTAS and ESI), restricted
   to the condition bounds; `triage_scale(country)` — the level system of
   the scale the country profile names (`implementations.triage_scale`:
   `esi` / `jtas`, Issue #3144);
-  `pick_arrival_mode(severity, rng)`; `condition_triage_bounds(record)`;
+  `sample_arrival_mode(severity, rng)`; `condition_triage_bounds(record)`;
   `resource_count(orders)` / `resource_level(orders)`;
   `has_high_risk_order(record, orders)`; `triage_level(record, enc, drawn)`;
   `triage_level_cap(vitals)`;
@@ -85,8 +85,8 @@ note, while the inpatient Encounter keeps the admitting specialist
 from clinosim.modules.triage import TriageData
 from clinosim.modules.triage.engine import (
     triage_enricher,             # POST_ENCOUNTER enricher entry
-    pick_triage_level,           # (severity, level_system, rng, bounds=(1, 5)) -> str
-    pick_arrival_mode,           # (severity, rng) -> str
+    sample_triage_level,           # (severity, level_system, rng, bounds=(1, 5)) -> str
+    sample_arrival_mode,           # (severity, rng) -> str
     condition_triage_bounds,     # (record) -> (most, least) urgent level
     resource_count,              # (orders) -> distinct ESI resource types
     resource_level,              # (orders) -> 3 / 4 / 5

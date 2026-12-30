@@ -45,7 +45,8 @@ RULES = {
     "predicate_prefix": "A function annotated to return bool starts with is_, has_, can_, should_ "
     "or a third-person verb (holds_, applies_, matches_, contains_, needs_, uses_)",
     "loader_prefix": "A function that reads a YAML file is named load_<what>",
-    "draw_verb": "sample_<what> draws with a generator, select_<what> chooses without one; "
+    "draw_verb": "sample_<what> draws with a generator (given, or built from a seed of its arguments), "
+    "select_<what> chooses without one; "
     "pick_, draw_, choose_ and roll_ are not used",
     "cache_spelling": "A function without parameters is cached with @cache, one with parameters with "
     "@lru_cache(maxsize=N); the decorator is imported by name",
@@ -127,7 +128,8 @@ def _function_findings(node: ast.FunctionDef | ast.AsyncFunctionDef, qual: str) 
     own_calls = {_callee(c) for c in ast.walk(node) if isinstance(c, ast.Call)}
     if own_calls & YAML_READERS and not name.startswith("load_"):
         yield "loader_prefix", qual, node.name
-    draws = any(p in GENERATOR_PARAMS or p.endswith("_rng") for p in params)
+    # A function draws when it takes the generator or builds its own from a seed of its arguments.
+    draws = any(p in GENERATOR_PARAMS or p.endswith("_rng") for p in params) or "default_rng" in own_calls
     if verb in DRAW_VERBS_UNUSED or (verb == "sample" and not draws) or (verb == "select" and draws):
         yield "draw_verb", qual, node.name
     for decorator in node.decorator_list:

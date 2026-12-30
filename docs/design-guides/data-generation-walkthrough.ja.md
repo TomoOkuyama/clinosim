@@ -146,7 +146,7 @@ Layer 1 → Layer 2 `PatientProfile` に厚くなる:身長/体重、**慢性疾
 入院の 1 日ループがデータの中心。おおまかに:
 
 1. **重症度 → コース選択**: `event.severity`(連続 score)を `category_from_score` で
-   mild/moderate/severe に。`select_archetype(severity, profile, rng, protocol_archetypes=…,
+   mild/moderate/severe に。`sample_archetype(severity, profile, rng, protocol_archetypes=…,
    protocol_modifiers=…, patient=…)`(`clinical_course/engine.py`)が疾患 YAML の
    `course_archetypes`(6 正準アーキタイプの確率 + 患者リスク因子 `archetype_modifiers` 補正、
    AD-68)から **その患者の経過アーキタイプ**を 1 つ引く(smooth_recovery / dip_then_recovery /
@@ -259,7 +259,7 @@ run_beta(config)                                   # simulator/engine.py
      → PatientProfile(stage: "CKD G3a"/"HT Stage 2", baseline BP ↑ by stage)
  └ イベント日に dispatch → _simulate_patient(event)   # _dispatch.py → inpatient.py
      → category_from_score(0.82) = "severe"
-     → select_archetype("severe", …, acute_mi.course_archetypes, .archetype_modifiers)
+     → sample_archetype("severe", …, acute_mi.course_archetypes, .archetype_modifiers)
         = "dip_then_recovery"
      → apply_disease_onset(state, "severe", acute_mi.initial_state_impact)
      └ _run_daily_loop(...)  各日                     # 日次で状態→検査/vitals/orders/MAR

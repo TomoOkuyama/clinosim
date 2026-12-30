@@ -40,7 +40,7 @@ from clinosim.modules.document.narrative._template_helpers import (
 from clinosim.modules.document.narrative._visit_reason import join_sentences
 from clinosim.modules.document.narrative.renderers._shared_helpers import chronic_condition_label, diagnosis_coded
 from clinosim.modules.document.narrative.renderers.section_builders._registry import section, section_builder
-from clinosim.modules.document.referral_recipient import format_referral_destination_text, pick_external_hospital
+from clinosim.modules.document.referral_recipient import format_referral_destination_text, select_external_hospital
 from clinosim.modules.population.condition_mutex import without_redundant_uncomplicated_diabetes
 from clinosim.types.document import NarrativeContext
 
@@ -253,14 +253,14 @@ def build_referring_institution(generator: TemplateNarrativeGenerator, ctx: Narr
 def build_referral_destination(generator: TemplateNarrativeGenerator, ctx: NarrativeContext) -> tuple[str, list[str]]:
     """910 紹介先情報セクション:紹介先医療機関の記載。
 
-    FHIR Composition の 910 と同じ関数 (``pick_external_hospital``) で選んだ
+    FHIR Composition の 910 と同じ関数 (``select_external_hospital``) で選んだ
     医療機関名を書く (Issue #3460)。宛名の医師名は CIF にないため作らず、
     「御担当医 先生 御侍史」とする。外部医療機関カタログのない国では汎用文。
     """
     lang = ctx.target_lang
     patient_id = str(_o(ctx.patient, "patient_id", "") or "")
     encounter_id = str(_o(ctx.encounter, "encounter_id", "") or "")
-    entry = pick_external_hospital(patient_id, encounter_id, country_code(ctx.locale))
+    entry = select_external_hospital(patient_id, encounter_id, country_code(ctx.locale))
     if entry is None:
         return t("referral.referral_destination_line", lang), []
     return format_referral_destination_text(entry, lang), ["ctx.encounter"]

@@ -63,7 +63,7 @@ Each call draws uniformly (`rng.choice`) from the matching pool and returns only
 Other event types return an empty dict. Callers use the `FALLBACK_PHYSICIAN_ID` (`DR-001`), `FALLBACK_NURSE_ID` (`NS-001`) and `FALLBACK_TECH_ID` (`TECH-001`) when the key is missing, which happens for an empty roster (test fixtures) or, for `medication_administration`, a department with no nurses.
 
 Other selectors in the module:
-- `select_surgical_team(roster, department, rng)` returns `(surgeon_id, anesthesiologist_id)`: the surgeon is drawn from the department when it is a surgical one, else from general surgery, else from any non-anesthesiology physician; the anesthesiologist from anesthesiology, else from the remaining physicians.
+- `sample_surgical_team(roster, department, rng)` returns `(surgeon_id, anesthesiologist_id)`: the surgeon is drawn from the department when it is a surgical one, else from general surgery, else from any non-anesthesiology physician; the anesthesiologist from anesthesiology, else from the remaining physicians.
 - `scoped_nurses(roster, ward=, department=)` returns the nurses of the ward, else of the department, else all nurses.
 - `assign_ed_physician(roster, stay_id)` picks the emergency physician of a stay by a stable hash of the stay id, using no random stream, so every record that names the ED physician resolves to the same person.
 - `assign_rehab_therapist(roster, therapy_type, encounter_id)` picks the therapist of a discipline (PT / OT / ST) by a stable hash of the encounter id, so one stay keeps one therapist per discipline.

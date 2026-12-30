@@ -54,7 +54,7 @@ import numpy as np
 
 from clinosim.fired_counters import count
 from clinosim.modules.allergy.engine import load_allergen_config
-from clinosim.modules.population.mortality import age_in_year, band_of, draw_community_death, smr_normalizers
+from clinosim.modules.population.mortality import age_in_year, band_of, sample_community_death, smr_normalizers
 from clinosim.types.population import PersonRecord
 
 __all__ = [
@@ -428,7 +428,7 @@ def advance_population(
     Called by the forward loop at each year boundary, before that
     year's monthly events are generated. For every person alive on
     1 January it runs, in order: one community-mortality draw
-    (:func:`draw_community_death`) over the part of the year from the
+    (:func:`sample_community_death`) over the part of the year from the
     window start to 31 December; the two aging passes
     (:func:`_stroke_sequela_promotion`, :func:`_allergy_drift`); and the longitudinal engine's
     ``advance_one_year`` step (chronic onset and stage progression).
@@ -477,7 +477,7 @@ def advance_population(
         # over the part of the year the person is simulated and alive.
         lo = max(exposure_lo, person.date_of_birth)
         if lo <= exposure_hi and person.is_alive_at(lo):
-            draw_community_death(
+            sample_community_death(
                 person,
                 year,
                 locale,

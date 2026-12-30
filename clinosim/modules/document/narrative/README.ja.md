@@ -248,7 +248,7 @@ clinosim/modules/document/narrative/
   _icu_stay.py                             経過記録・看護シフト記録・退院時サマリー経過の ICU 滞在の記載 (Issue #3555)
   _delivery.py                             the delivery facts (mode, gestational age, blood loss, complications) the notes of a delivery stay state; a fact the record does not hold is left out
   _localization.py                         JA/EN narrative-token localization helpers
-  _template_helpers.py                     Template-rendering primitives (_label / _resolve_staff_name / _render_home_med_name / _pick_localized / _fill_template_placeholders / vital-placeholder resolution / fallback constants)
+  _template_helpers.py                     Template-rendering primitives (_label / _resolve_staff_name / _render_home_med_name / _select_localized / _fill_template_placeholders / vital-placeholder resolution / fallback constants)
   _narrative_utils.py                      Miscellaneous narrative helpers (nursing-content lookup / vitals-for-day / SHA-driven autopsy gate / age-at / ISO-datetime parse / chief-complaint keyword / encounter-salted pool pickers / PE clause rewrite)
   llm_generator.py                         LLMNarrativeGenerator (template base + per-section LLM replacement)
   replacement_strategy.py                  apply_replacement_strategy dispatch (strategy applicators only; helpers extracted to the four files below)

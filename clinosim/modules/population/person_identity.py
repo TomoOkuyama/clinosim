@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from clinosim.locale.patterns import draw_pattern
+from clinosim.locale.patterns import sample_pattern
 from clinosim.modules._shared import normalize_probabilities
 
 
@@ -119,9 +119,9 @@ def _generate_household_address(addr_data: dict, rng: np.random.Generator) -> di
     # Issue #3141: the street-line and apartment shapes are country data
     # (addresses.yaml ``street_line`` / ``apartment_line``), drawn in the
     # same order the per-country code drew them.
-    line = draw_pattern(addr_data["street_line"], addr_data, rng)
+    line = sample_pattern(addr_data["street_line"], addr_data, rng)
     if rng.random() < float(addr_data["apartment_probability"]):
-        line += draw_pattern(addr_data["apartment_line"], addr_data, rng)
+        line += sample_pattern(addr_data["apartment_line"], addr_data, rng)
 
     return {"postal_code": postal_code, "state": state, "city": city, "line": line}
 
@@ -133,4 +133,4 @@ def generate_phone(addr_data: dict, phone_type: str, rng: np.random.Generator) -
     addresses.yaml ``phone`` (Issue #3141; clinosim/locale/patterns.py).
     """
     phone_cfg = addr_data["phone"]
-    return draw_pattern(phone_cfg[phone_type], phone_cfg, rng)
+    return sample_pattern(phone_cfg[phone_type], phone_cfg, rng)

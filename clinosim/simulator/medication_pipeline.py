@@ -1201,7 +1201,7 @@ def apply_drug_safety_gate_to_orders(
     group_chosen: set[int] = set()
     group_ruled_out: dict[int, list[tuple[SafetySkipEntry, Order, str | None]]] = {}
 
-    def _choose(order: Order) -> None:
+    def _mark_chosen(order: Order) -> None:
         """A group member is given: the members ruled out before it name it
         as their substitute."""
         gi = group_of.get(order.order_id)
@@ -1292,7 +1292,7 @@ def apply_drug_safety_gate_to_orders(
             out.append(order)
             accepted_med_names.append(candidate)
             accepted_ids.add(order.order_id)
-            _choose(order)
+            _mark_chosen(order)
             continue
 
         # Issue #4258: the seed drugs this order makes leave are not checked against.
@@ -1425,7 +1425,7 @@ def apply_drug_safety_gate_to_orders(
         out.append(order)
         accepted_med_names.append(candidate)
         accepted_ids.add(order.order_id)
-        _choose(order)
+        _mark_chosen(order)
         if yielding:
             # Issue #4258: the order is accepted, so the seed drugs it yields to leave.
             accepted_med_names[:] = [n for n in accepted_med_names if n not in _yield_names]

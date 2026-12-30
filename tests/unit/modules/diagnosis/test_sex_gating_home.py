@@ -1,6 +1,6 @@
 """The ICD-10 sex gating is owned by the diagnosis module (Issue #3996).
 
-``is_sex_locked_for``, ``pick_sex_compatible_dx_code`` and the table
+``is_sex_locked_for``, ``select_sex_compatible_dx_code`` and the table
 ``icd10_sex_restrictions.yaml`` live in ``clinosim.modules.diagnosis``; a
 domain module must not import ``clinosim.simulator`` (design 3.1).
 """
@@ -18,7 +18,7 @@ import sys
 from clinosim.modules.diagnosis.sex_gating import (
     SexRestrictionRules,
     is_sex_locked_for,
-    pick_sex_compatible_dx_code,
+    select_sex_compatible_dx_code,
 )
 assert is_sex_locked_for("N41.0", "F") and not is_sex_locked_for("N41.0", "M")
 assert not any(m == "clinosim.simulator" or m.startswith("clinosim.simulator.") for m in sys.modules), sorted(

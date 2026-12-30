@@ -380,7 +380,7 @@ outcome_benchmarks:
 # Sepsis has more aggressive trajectories and longer timelines than pneumonia.
 # ============================================================
 # Issue #2243: the probabilities below are base rates BEFORE the severity
-# multipliers (select_archetype: severe x2.0 deterioration, x0.6 smooth
+# multipliers (sample_archetype: severe x2.0 deterioration, x0.6 smooth
 # recovery) and the archetype_modifiers further down. Sepsis admissions are
 # mostly severe and elderly (about two thirds severe), so the modifiers lift
 # the deteriorating courses for most patients. These base rates are fitted so

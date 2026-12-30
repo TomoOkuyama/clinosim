@@ -10,7 +10,7 @@ import pytest
 
 from clinosim import determinism
 from clinosim.locale.loader import load_demographics
-from clinosim.modules.document.engine import _pick_document_author
+from clinosim.modules.document.engine import _select_document_author
 from clinosim.modules.document.narrative.registry import load_document_type_specs
 from clinosim.modules.encounter.protocol import load_encounter_condition
 from clinosim.modules.patient.activator import activate_patient
@@ -42,18 +42,18 @@ def test_triage_note_spec_declares_the_triage_nurse_author() -> None:
 
 def test_triage_note_is_authored_by_the_triage_nurse() -> None:
     enc = SimpleNamespace(attending_physician_id="DR-EM-003", triage_nurse_id="NS-EM-001", primary_nurse_id="")
-    assert _pick_document_author(_spec(_TRIAGE), enc) == "NS-EM-001"
+    assert _select_document_author(_spec(_TRIAGE), enc) == "NS-EM-001"
 
 
 def test_ed_physician_note_keeps_the_physician() -> None:
     enc = SimpleNamespace(attending_physician_id="DR-EM-003", triage_nurse_id="NS-EM-001", primary_nurse_id="")
-    assert _pick_document_author(_spec(_ED_NOTE), enc) == "DR-EM-003"
+    assert _select_document_author(_spec(_ED_NOTE), enc) == "DR-EM-003"
 
 
 def test_no_triage_nurse_falls_back_to_the_attending(caplog: pytest.LogCaptureFixture) -> None:
     enc = SimpleNamespace(attending_physician_id="DR-EM-003", triage_nurse_id="")
     with caplog.at_level(logging.WARNING):
-        assert _pick_document_author(_spec(_TRIAGE), enc) == "DR-EM-003"
+        assert _select_document_author(_spec(_TRIAGE), enc) == "DR-EM-003"
     assert any("triage_nurse_id" in r.message for r in caplog.records)
 
 

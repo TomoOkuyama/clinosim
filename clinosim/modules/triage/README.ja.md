@@ -53,12 +53,12 @@ Encounter は入院を担当する専門医のままである (Issue #3874)。
 - **In scope**: `triage_enricher` (POST_ENCOUNTER order=93、ED
   受診と ED 経由入院)、`admitted_ed_stay()` — ED 経由入院の ED 滞在、
   `ed_phase_window(admission)` / `ed_arrival(admission)` — その 2 つの時刻 (窓の導出はここ 1 か所)
-  (document engine と FHIR bridge Encounter が共用)、`pick_triage_level(severity, level_system, rng)` — YAML
+  (document engine と FHIR bridge Encounter が共用)、`sample_triage_level(severity, level_system, rng)` — YAML
   weight 表 (severity 別、JTAS と ESI で共通、condition の範囲に制限)、
   `triage_scale(country)` — 国プロファイルが指名する尺度
   (`implementations.triage_scale`: `esi` / `jtas`、Issue #3144) の level
   system、
-  `pick_arrival_mode(severity, rng)`、`condition_triage_bounds(record)`、
+  `sample_arrival_mode(severity, rng)`、`condition_triage_bounds(record)`、
   `resource_count(orders)` / `resource_level(orders)`、
   `has_high_risk_order(record, orders)`、`triage_level(record, enc, drawn)`、
   `triage_level_cap(vitals)`、
@@ -80,8 +80,8 @@ Encounter は入院を担当する専門医のままである (Issue #3874)。
 from clinosim.modules.triage import TriageData
 from clinosim.modules.triage.engine import (
     triage_enricher,             # POST_ENCOUNTER enricher entry
-    pick_triage_level,           # (severity, level_system, rng, bounds=(1, 5)) -> str
-    pick_arrival_mode,           # (severity, rng) -> str
+    sample_triage_level,           # (severity, level_system, rng, bounds=(1, 5)) -> str
+    sample_arrival_mode,           # (severity, rng) -> str
     condition_triage_bounds,     # (record) -> (最緊急, 最非緊急) level
     resource_count,              # (orders) -> ESI resource 種別数
     resource_level,              # (orders) -> 3 / 4 / 5

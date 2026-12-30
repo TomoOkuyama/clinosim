@@ -30,7 +30,7 @@ FHIR resource ID prefix も所有する。
   6-layer validator、他に `load_hpi_pertinent_negatives`,
   `load_chief_complaint_variant_rules`, `load_bedside_procedure_codes`,
   `load_nursing_content`)、per-encounter document-type dispatch
-  (`_pick_document_author`, `_plan_discharge_referral`,
+  (`_select_document_author`, `_plan_discharge_referral`,
   `_enc_type_value`, `_enc_status_value`, `compute_los_days`,
   `_PLANNERS` per generation frequency + `_build_documents`)。
 - **In scope (audit)**: [`audit.py`](audit.py) — per-module
@@ -94,7 +94,7 @@ from clinosim.modules.document.engine import document_enricher
   生存退院のみ (`reference_data/referral_recipients.yaml` の
   `transfer_dispositions`)。自宅退院は当院外来で経過観察するため出さない。
   紹介先医療機関は国の外部医療機関カタログから sha256 で安定に選び
-  (`referral_recipient.pick_external_hospital`)、narrative と FHIR
+  (`referral_recipient.select_external_hospital`)、narrative と FHIR
   Composition で同一になる。RNG stream は消費しない (AD-16)。
 - サブ seed オフセット `0x444F` (`"DO"`) が
   [`clinosim/seeding.py`](../../seeding.py) の
@@ -167,7 +167,7 @@ from clinosim.modules.document.engine import document_enricher
   `derive_opaque_id` に渡す。
 - **`NURSING_LOINCS`** (frozenset、`engine.py` の
   `_load_nursing_loincs` 経由で load) — 看護師 author 文書の LOINC
-  code。`_pick_document_author` は文書 LOINC が本集合に含まれるとき
+  code。`_select_document_author` は文書 LOINC が本集合に含まれるとき
   `encounter.primary_nurse_id` に dispatch、含まれない場合は
   `attending_physician_id`。
   `author_role: triage_nurse` を持つ spec (ED triage note、Issue #3703) は
@@ -205,7 +205,7 @@ clinosim/modules/document/
   engine.py                          document_enricher + doc-stub helper + NURSING_LOINCS
   reference_data_loaders.py          load_physical_exam_findings + load_discharge_instructions (6-layer) + 他の cached loader
   audit.py                           AD-60 audit plug-in — 49-check lift_firing_proof
-  referral_recipient.py              pick_external_hospital — 診療情報提供書の宛先 (reference_data/referral_recipients.yaml)、narrative と FHIR で共有
+  referral_recipient.py              select_external_hospital — 診療情報提供書の宛先 (reference_data/referral_recipients.yaml)、narrative と FHIR で共有
   reference_data/
     document_type_specs.yaml         文書種別 registry (ed_note と outpatient_soap は authored_at: period_end で受診の終了時点に記載し、その時点で存在したもの (その受診のバイタルを含む、#3650) だけを書く。nutrition_care_plan は入院8時間後、初日の食事オーダー後に作成し、食事内容と補給方法は有効な食事オーダーに従う: narrative/_progress_course.py diet_order_at)
     section_catalog.yaml             Composition section slug catalog (narrative/registry.py, composition.py)

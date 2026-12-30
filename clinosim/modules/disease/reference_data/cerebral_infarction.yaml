@@ -229,7 +229,7 @@ drugs:
   # Issue #437), so cerebral_infarction patients silently received an
   # empty discharge prescription. Each block below opts in via
   # `continue_at_discharge: true`; the reader is `build_discharge_rx`
-  # (single edit point, `select_with_exclusive_classes` shared with
+  # (single edit point, `sample_with_exclusive_classes` shared with
   # `chronic_medications.yaml` and `discharge_oral`). Sources for each
   # category are cited inline (JCS 2019 / AHA-ASA 2021 / JCS 2015 etc.).
   # Issue #3277: the antiplatelet entries hold the MAINTENANCE regimen (the
@@ -442,7 +442,7 @@ outcome_benchmarks:
 # are primary axes. Inflammation is mild. Rehabilitation milestones matter.
 # ============================================================
 # Issue #2249: the probabilities below are base rates BEFORE the severity
-# multipliers and archetype_modifiers in clinical_course.select_archetype.
+# multipliers and archetype_modifiers in clinical_course.sample_archetype.
 # They are fitted so that the realised mix over admitted patients (US + JP
 # cohorts, 139 selections) lands on the intended split: smooth_recovery 40,
 # dip_then_recovery 20, plateau 20, treatment_resistant 5,

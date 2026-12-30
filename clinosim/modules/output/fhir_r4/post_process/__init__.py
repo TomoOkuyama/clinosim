@@ -76,7 +76,7 @@ __all__ = [
     "_SPECIMEN_SNOMED_URINE",
     "_build_companion_specimen",
     "_lab_observation_needs_specimen",
-    "_pick_specimen_type_for_lab",
+    "_select_specimen_type_for_lab",
     # strip
     "_ENGLISH_ONLY_CODING_SYSTEM_PREFIXES",
     "_contains_japanese_char",
@@ -139,7 +139,7 @@ from clinosim.modules.output.fhir_r4.post_process.specimen import (  # noqa: E40
     _SPECIMEN_SNOMED_URINE,
     _build_companion_specimen,
     _lab_observation_needs_specimen,
-    _pick_specimen_type_for_lab,
+    _select_specimen_type_for_lab,
 )
 from clinosim.modules.output.fhir_r4.post_process.strip import (  # noqa: E402, F401
     _ENGLISH_ONLY_CODING_SYSTEM_PREFIXES,

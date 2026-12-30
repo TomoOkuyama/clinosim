@@ -29,7 +29,7 @@ from clinosim.locale.loader import narrative_label as _label
 from clinosim.locale.loader import vocab_display
 from clinosim.locale.loaders.medical_display import load_diet_supply_route
 from clinosim.modules._shared import get_attr_or_key as _o
-from clinosim.modules._shared import pick_allied_staff_id
+from clinosim.modules._shared import select_allied_staff_id
 from clinosim.modules.document.narrative._as_of import in_force_at
 from clinosim.modules.document.narrative._localization import _localize_proc_type
 from clinosim.modules.document.narrative._narrative_interpretation_thresholds import (
@@ -640,11 +640,11 @@ def build_acp_special_nutrition_management(
 @section("dietitian")
 def build_ncp_dietitian(generator: TemplateNarrativeGenerator, ctx: NarrativeContext) -> tuple[str, list[str]]:
     """担当管理栄養士名 — the roster dietitian assigned to the stay (the one the
-    encounter's CareTeam lists, ``pick_allied_staff_id``), else not yet
+    encounter's CareTeam lists, ``select_allied_staff_id``), else not yet
     assigned; no name is invented (Issue #3553)."""
     lang = ctx.target_lang
     pool = [sid for sid, staff in (ctx.roster_map or {}).items() if (staff or {}).get("role") == "dietitian"]
-    staff_id = pick_allied_staff_id(pool, "dietitian", str(_o(ctx.encounter, "encounter_id", "") or ""))
+    staff_id = select_allied_staff_id(pool, "dietitian", str(_o(ctx.encounter, "encounter_id", "") or ""))
     name = _resolve_staff_name(staff_id, ctx.roster_map) if staff_id else ""
     if not name:
         return t("ncp.dietitian_unassigned", lang), []

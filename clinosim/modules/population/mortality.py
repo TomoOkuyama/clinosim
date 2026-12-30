@@ -52,7 +52,7 @@ __all__ = [
     "combined_smr",
     "person_smr",
     "community_death_share",
-    "draw_community_death",
+    "sample_community_death",
     "qx_for",
     "sim_start",
     "smr_normalizers",
@@ -177,11 +177,11 @@ def annual_death_probability(person: PersonRecord, year: int, country: str, norm
     return min(_MAX_ANNUAL_Q, qx * relative * community_death_share(country))
 
 
-def draw_community_death(
+def sample_community_death(
     person: PersonRecord,
     year: int,
     country: str,
-    prng: np.random.Generator,
+    rng: np.random.Generator,
     *,
     exposure: tuple[date, date],
     normalizer: float = 1.0,
@@ -199,9 +199,9 @@ def draw_community_death(
     year_days = (date(year, 12, 31) - date(year, 1, 1)).days + 1
     span = (hi - lo).days + 1
     p = 1.0 - (1.0 - q) ** (span / year_days)
-    if float(prng.random()) >= p:
+    if float(rng.random()) >= p:
         return None
-    when = lo + timedelta(days=int(prng.integers(0, span)))
+    when = lo + timedelta(days=int(rng.integers(0, span)))
     person.record_death(when, "community")
     return when
 

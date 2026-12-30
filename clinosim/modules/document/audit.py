@@ -355,17 +355,17 @@ def _proof_nursing_author_ratio() -> float:
 
 
 def _proof_nursing_author_fallback_fires_on_missing_nurse() -> bool:
-    """F-6b adv-1: verify _pick_document_author falls back to attending when nurse missing.
+    """F-6b adv-1: verify _select_document_author falls back to attending when nurse missing.
 
     Bug B fix relies on a fallback: nursing doc with empty
     `primary_nurse_id` on the encounter should log a warning and use
     `attending_physician_id` — not blank. This proof exercises the
-    fallback branch directly (importing `_pick_document_author`) rather
+    fallback branch directly (importing `_select_document_author`) rather
     than round-tripping through fixture files, since the ratio helper
     counts an empty-nurse case as a mismatch (denominator counts, author
     != nurse). Returns True iff fallback picks the attending id.
     """
-    from clinosim.modules.document.engine import _pick_document_author
+    from clinosim.modules.document.engine import _select_document_author
 
     spec = {"loinc_code": document_loinc("admission_nursing_assessment")}  # nursing spec
     enc = {
@@ -373,7 +373,7 @@ def _proof_nursing_author_fallback_fires_on_missing_nurse() -> bool:
         "attending_physician_id": "DR-IM-002",
         "primary_nurse_id": "",  # 欠損 nurse → 落ちるはず
     }
-    author = _pick_document_author(spec, enc)
+    author = _select_document_author(spec, enc)
     return author == "DR-IM-002"
 
 

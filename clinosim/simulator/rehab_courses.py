@@ -122,7 +122,7 @@ def course_protocol(disease_id: str) -> str | None:
     return course.protocol if course else None
 
 
-def _pick_band(bands: list[Any], rng: np.random.Generator) -> Any:
+def _sample_band(bands: list[Any], rng: np.random.Generator) -> Any:
     quantile = float(rng.random())
     cumulative = 0.0
     for band in bands:
@@ -151,9 +151,9 @@ def course_days(
     if rng.random() >= share:
         return []
     spec = rules.protocols[course.protocol]
-    delay_band = _pick_band(spec.start_delay_bands, rng)
+    delay_band = _sample_band(spec.start_delay_bands, rng)
     delay = int(rng.integers(delay_band.first_day, delay_band.last_day + 1))
-    count_band = _pick_band(spec.session_bands, rng)
+    count_band = _sample_band(spec.session_bands, rng)
     count = int(rng.integers(count_band.min, count_band.max + 1))
     patterns = recurring_schedule(course.protocol).weekday_patterns
     pattern = set(patterns[int(rng.integers(len(patterns)))])

@@ -26,7 +26,7 @@ from typing import Any
 import numpy as np
 
 from clinosim.modules.allergy.engine import load_allergen_config, make_no_known_allergy
-from clinosim.modules.population.mortality import draw_community_death, sim_start
+from clinosim.modules.population.mortality import sample_community_death, sim_start
 
 
 def _init_newborn_care_seeking_threshold(person: Any, config: Any, rng: np.random.Generator) -> None:
@@ -64,7 +64,7 @@ def _init_newborn_care_seeking_threshold(person: Any, config: Any, rng: np.rando
     person.care_seeking_threshold = threshold
 
 
-def _draw_birth_year_death(person: Any, country: str, window_start: date | None, rng: np.random.Generator) -> None:
+def _sample_birth_year_death(person: Any, country: str, window_start: date | None, rng: np.random.Generator) -> None:
     """Issue #2167: community-death draw for the rest of the birth year.
 
     ``advance_population`` draws each later year at its 1 January; a newborn
@@ -76,7 +76,7 @@ def _draw_birth_year_death(person: Any, country: str, window_start: date | None,
         return
     year = person.date_of_birth.year
     hi = date(year, 12, 31)
-    draw_community_death(
+    sample_community_death(
         person,
         year,
         country,
@@ -137,7 +137,7 @@ def initialize_newborn_biology(person: Any, config: Any, registry: Any = None, *
 
     country = getattr(config, "country", "US") or "US"
     start = sim_start(config)
-    _draw_birth_year_death(person, country, start, rng)
+    _sample_birth_year_death(person, country, start, rng)
 
     _init_newborn_care_seeking_threshold(person, config, rng)
     _init_newborn_identity(person, config, registry)

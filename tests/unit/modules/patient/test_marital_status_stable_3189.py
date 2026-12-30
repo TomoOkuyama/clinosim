@@ -100,14 +100,14 @@ def test_married_people_still_name_a_spouse() -> None:
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_draw_matches_the_census_table(country: str) -> None:
     """The marginal over many persons of one sex and age matches the table row."""
-    from clinosim.modules.patient._marital import draw_marital_status
+    from clinosim.modules.patient._marital import sample_marital_status
 
     table = load_marital_status(country)
     n = 4000
     for sex, age in (("M", 32), ("F", 47), ("F", 82)):
         row = table["distribution"][sex][find_age_band(table["distribution"][sex], age)]
         total = sum(row.values())
-        drawn = Counter(draw_marital_status(f"POP-{i:06d}", "1950-01-01", age, sex, country) for i in range(n))
+        drawn = Counter(sample_marital_status(f"POP-{i:06d}", "1950-01-01", age, sex, country) for i in range(n))
         for code, count in row.items():
             assert abs(drawn[code] / n - count / total) < 0.03, (sex, age, code)
 

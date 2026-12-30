@@ -1,12 +1,12 @@
 """Prevents sex-specific ICD-10 diagnoses (for example prostate conditions or pregnancy) from being
 assigned to patients of the other sex. Every site that assigns a diagnosis consults
-is_sex_locked_for, and pick_sex_compatible_dx_code walks a ranked candidate list without drawing a
+is_sex_locked_for, and select_sex_compatible_dx_code walks a ranked candidate list without drawing a
 random number. It affects which diagnoses appear on generated patients.
 
 Every site that assigns an ICD-10 Condition / Encounter.reasonCode to a
 patient MUST consult :func:`is_sex_locked_for` before emitting. When the
 site iterates a *ranked* candidate list (differential diagnosis) it should
-use :func:`pick_sex_compatible_dx_code` — a bounded walk over ranked
+use :func:`select_sex_compatible_dx_code` — a bounded walk over ranked
 candidates that consumes no RNG state (safe for cross-platform
 determinism).
 
@@ -139,7 +139,7 @@ def is_sex_locked_for(code: str, patient_sex: str | None) -> bool:
     return locked
 
 
-def pick_sex_compatible_dx_code(
+def select_sex_compatible_dx_code(
     candidates: Iterable[Any],
     patient_sex: str | None,
     *,
