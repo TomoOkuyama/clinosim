@@ -78,7 +78,8 @@ _STAYS = {
         ),
         {"de_escalation", "oral_intake_resumed"},
     ),
-    # nil by mouth through the maintenance fluid's last day (not every stay is, so eight are run)
+    # nil by mouth through the maintenance fluid's last day: the stay admitted in the evening, whose fluid is
+    # still running when it is intubated on day 1 (Issue #5345; not every stay is, so eight are run)
     "maintenance_fluid_day_limit": (
         "JP",
         dict(

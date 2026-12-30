@@ -1,10 +1,14 @@
-# The maintenance IV fluid of a stay whose diet never becomes oral by the
-# fluid's last day (Issue #4353): an elderly man with a severe asthma
-# exacerbation that does not respond, ventilated for respiratory failure from
-# hospital day 1, nil by mouth through day 7. The order is stopped at the cap
-# and records the reason maintenance_fluid_day_limit (the corpus otherwise only
-# stops the fluid once the patient eats). JP only: with seed 42 the US stay of
-# these settings eats again before the cap.
+# The maintenance IV fluid of a stay whose diet is not oral by the fluid's last
+# day (Issue #4353): elderly men with a severe asthma exacerbation that does
+# not respond, ventilated for respiratory failure from hospital day 1, nil by
+# mouth through day 7. An asthma admission eats from the day of admission
+# (Issue #5345), so the fluid of a man admitted in the daytime is stopped at the
+# start of day 1, before he is intubated. The man admitted in the evening has
+# his first diet ordered after day 1 began, is intubated before the fluid is
+# stopped, and keeps it to the cap: that order records the reason
+# maintenance_fluid_day_limit (the corpus otherwise only stops the fluid once
+# the patient eats). JP only: with seed 42 no US stay of these settings is
+# admitted in the evening.
 id: maintenance_fluid_day_limit
 count: 6
 disease: asthma_exacerbation

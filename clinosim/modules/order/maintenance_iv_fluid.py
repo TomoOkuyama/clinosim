@@ -82,9 +82,19 @@ def stop_maintenance_iv_fluid(
     days (``oral_diet_since_day``: the day the diet first reached an oral diet,
     None while it has not) or ``day`` reached ``max_days``; return the stopped
     orders. Each records why (Issue #4353): ``oral_intake_resumed`` when the
-    diet is oral, else ``maintenance_fluid_day_limit``."""
+    diet is oral, else ``maintenance_fluid_day_limit``.
+
+    The fluid is not stopped for an oral diet that is not in force yet (Issue #5345): a diet
+    order is placed seven hours into its day of the stay, which for an evening admission is
+    after the start of the next hospital day, so the stop waits for the day after. ``orders``
+    without any diet order state the diet through ``oral_diet_since_day`` alone."""
     rules = maintenance_iv_fluid_rules()
-    oral_done = oral_diet_since_day is not None and day - oral_diet_since_day >= rules.grace_days
+    orders = list(orders)
+    oral_done = (
+        oral_diet_since_day is not None
+        and day - oral_diet_since_day >= rules.grace_days
+        and _oral_diet_in_force(orders, day_start, rules)
+    )
     if not (oral_done or day >= rules.max_days):
         return []
     running = [o for o in orders if o.status == OrderStatus.PLACED and is_maintenance_iv_fluid(o)]
@@ -94,6 +104,17 @@ def stop_maintenance_iv_fluid(
         order.end_datetime = max(day_start, order.ordered_datetime)
         count("order.maintenance_iv_fluid.stopped")
     return running
+
+
+def _oral_diet_in_force(orders: list[Order], at: datetime, rules: MaintenanceIVFluidRules) -> bool:
+    """Whether the diet order in force at ``at`` is an oral diet; True when ``orders`` hold no
+    diet order at all."""
+    diets = [o for o in orders if o.order_type == OrderType.DIET and o.status != OrderStatus.CANCELLED]
+    placed = [o for o in diets if o.ordered_datetime <= at]
+    if not placed:
+        count("order.maintenance_iv_fluid.oral_diet_not_in_force", when=bool(diets))
+        return not diets
+    return max(placed, key=lambda o: o.ordered_datetime).display_name in rules.oral_diets
 
 
 def maintenance_iv_fluid_stopped(orders: Iterable[Order], at: datetime) -> bool:

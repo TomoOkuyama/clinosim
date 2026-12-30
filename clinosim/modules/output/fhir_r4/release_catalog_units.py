@@ -183,6 +183,8 @@ def _medications(emit: Emit, country: str, lang: str) -> None:
     emit({"resourceType": "MedicationRequest", "dispenseRequest": {"expectedSupplyDuration": day}})
     emit({"resourceType": "MedicationDispense", "daysSupply": day})
     emit({"resourceType": "MedicationRequest", "dosageInstruction": [{"timing": {"repeat": {"boundsDuration": day}}}]})
+    # A dispense repeats the instruction of its prescription, the length of a phase included (Issue #5345).
+    emit({"resourceType": "MedicationDispense", "dosageInstruction": [{"timing": {"repeat": {"boundsDuration": day}}}]})
 
 
 # ---- other quantities -----------------------------------------------------------------------------------------
