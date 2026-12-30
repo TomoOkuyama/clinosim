@@ -16,10 +16,12 @@ from typing import Any
 from clinosim.codes.snomed import snomed_rows
 
 __all__ = [
+    "CANONICAL_ROUTES",
     "KNOWN_ROUTE_VOCABULARY",
     "ROUTE_ALIASES",
     "ROUTE_SNOMED",
     "ROUTE_TEXT_ONLY_BY_DESIGN",
+    "canonical_route",
     "iter_route_values",
     "validate_yaml_route_value",
 ]
@@ -31,35 +33,24 @@ __all__ = [
 ROUTE_SNOMED: dict[str, dict[str, str]] = snomed_rows("route")
 
 
-# Issue #458: YAML-authored route abbreviations → canonical `ROUTE_SNOMED`
-# key.
+# One token per route (Issue #5367, docs/design-guides/naming-spec.md section 2): upper case, the
+# abbreviation clinicians write where one is in use (PO, IV, SC, IM, SL, PR, OPH, INH, NEB, IT, NG), else
+# the word (TOPICAL, TRANSDERMAL). A YAML `route` is written as the token; the record, the display tables
+# and the SNOMED map are all keyed by it.
 #
-# `ROUTE_SNOMED`'s keys are the token vocabulary `parse_dose_string`
-# (`modules/order/engine.py`) emits — which is why `INHALED` / `NEBULIZED` / `TOPICAL`
-# are spelled out while the rest are abbreviated. Disease and locale YAMLs were authored
-# against a THIRD vocabulary that nobody reconciled with it, so `ROUTE_SNOMED.get(route)`
-# returned None for `INH` / `NEB` / `INHALATION` and the builders fell back to
-# `{"text": route}` with no coding. Measured on JP p=300 seed=42: 172 route elements
-# (166 MedicationAdministration + 6 MedicationRequest) were text-only, all `NEB`.
+# `ROUTE_ALIASES` holds the other spellings a route has been written with: the words the dose-string
+# parser reads out of a dose text ("2 puffs inhaled") and the spellings of records made before the
+# tokens were unified (Issue #458 measured 172 text-only route elements from an unreconciled spelling).
+# The parser and the FHIR builders resolve them to the token; a YAML file may not use them.
 #
-# That these are real abbreviations rather than typos is corroborated by the sibling
-# JP display map `_ROUTE_JA` (`fhir_r4/lib/localization.py`), which already carries
-# `INH: "吸入"` — two maps over the same vocabulary disagreed.
-#
-# INVARIANT: every value here MUST be an existing `ROUTE_SNOMED` key. This table adds
-# NO new SNOMED code, which is why the authoritative-display guard in
-# `tests/unit/output/test_fhir_route_snomed_display.py` is unaffected.
-#
-# Deliberately NOT aliased — these need a NEW canonical code and therefore per-code
-# authoritative verification (fhirserver / tx.fhir.org `$lookup`), never a guess:
-#   NASAL, NG, LOCAL, CATHETER, PROCEDURAL, PROCEDURE, EXTRACORPOREAL,
-#   NON-PHARMACOLOGIC, OTHER, N/A
-# Aliasing any of them onto a nearby existing code would be a silent code substitution
-# (the class fixed for `SL` in #311). They keep the honest text-only form until verified.
+# INVARIANT: every value here is a `ROUTE_SNOMED` key or a member of `ROUTE_TEXT_ONLY_BY_DESIGN`. The
+# table adds no SNOMED code. A route that needs a new code stays text-only until the code is verified
+# against a terminology server, never aliased onto a nearby one (the class fixed for `SL` in #311).
 ROUTE_ALIASES: dict[str, str] = {
-    "INH": "INHALED",
-    "INHALATION": "INHALED",
-    "NEB": "NEBULIZED",
+    "INHALED": "INH",
+    "INHALATION": "INH",
+    "NEBULIZED": "NEB",
+    "INTRATHECAL": "IT",
 }
 
 
@@ -83,18 +74,27 @@ ROUTE_TEXT_ONLY_BY_DESIGN: frozenset[str] = frozenset(
         "NON-PHARMACOLOGIC",
         "OTHER",
         "N/A",
+        # Issue #5367: written in two files no loader checked (spinal anesthesia drugs, BCG instillation).
+        "IT",
+        "INTRAVESICAL",
     }
 )
 
 
-KNOWN_ROUTE_VOCABULARY: frozenset[str] = frozenset(
-    set(ROUTE_SNOMED.keys()) | set(ROUTE_ALIASES.keys()) | ROUTE_TEXT_ONLY_BY_DESIGN
-)
-"""Every YAML-authored `route` value MUST upper-case into this set. Comprises
-the canonical SNOMED-coded set (`ROUTE_SNOMED`), the author-abbreviation
-aliases (`ROUTE_ALIASES`), and the by-design text-only allowlist
-(`ROUTE_TEXT_ONLY_BY_DESIGN`). Consumed by `validate_yaml_route_value` — the
-import-time guard added in Issue #458."""
+CANONICAL_ROUTES: frozenset[str] = frozenset(ROUTE_SNOMED) | ROUTE_TEXT_ONLY_BY_DESIGN
+"""The tokens a YAML ``route`` is written as (Issue #5367): the SNOMED-coded set (`ROUTE_SNOMED`) and
+the text-only set (`ROUTE_TEXT_ONLY_BY_DESIGN`)."""
+
+KNOWN_ROUTE_VOCABULARY: frozenset[str] = CANONICAL_ROUTES | frozenset(ROUTE_ALIASES)
+"""Every spelling that names a route: the tokens and the aliases the parser and older records use.
+`validate_yaml_route_value` accepts only the tokens and names the token for any other member."""
+
+
+def canonical_route(raw_route: str | None) -> str:
+    """The token of a route however it is spelled (upper-cased, alias resolved); ``""`` for none. An
+    unknown spelling comes back upper-cased."""
+    route = str(raw_route or "").strip().upper()
+    return ROUTE_ALIASES.get(route, route)
 
 
 def iter_route_values(data: Any) -> Iterator[str]:
@@ -116,29 +116,28 @@ def iter_route_values(data: Any) -> Iterator[str]:
 
 
 def validate_yaml_route_value(raw_route: str, source: str) -> None:
-    """Raise ValueError if `raw_route` is not a recognized route vocabulary token.
+    """Raise ValueError unless ``raw_route`` is a route token written exactly (`CANONICAL_ROUTES`).
 
-    `source` is a human-readable location string (e.g. disease id, file path)
-    used only in the error message so the offender is trivial to locate.
-
-    Case-insensitive: the raw value is upper-cased before lookup — matches the
-    `.upper()` normalization at every runtime call site
-    (`_fhir_common.build_route_concept` etc.).
-
-    Purpose: closes the silent-no-op class documented in CLAUDE.md §
-    "Import-time canonical-constants validation". A new YAML `route` value
-    not on the canonical / alias / by-design set falls through to text-only
-    silently — the exact drift that motivated Issue #458.
+    ``source`` names the file or entry for the message. Another spelling of a known route (lower case,
+    an alias) is rejected with the token to write, so the record holds one spelling per route
+    (Issue #5367). An unknown value is rejected with where a new route is declared: a value outside the
+    vocabulary would come out text-only without notice (Issue #458).
     """
     if not raw_route:
         return
-    normalized = str(raw_route).upper().strip()
-    if not normalized:
+    written = str(raw_route)
+    if not written.strip():
         return
-    if normalized not in KNOWN_ROUTE_VOCABULARY:
+    if written in CANONICAL_ROUTES:
+        return
+    token = canonical_route(written)
+    if token in CANONICAL_ROUTES:
         raise ValueError(
-            f"{source}: unknown route value {raw_route!r} (normalized {normalized!r}). "
-            f"Add to ROUTE_SNOMED (with a verified SNOMED code), ROUTE_ALIASES "
-            f"(if it aliases an existing canonical), or ROUTE_TEXT_ONLY_BY_DESIGN "
-            f"in clinosim/codes/route.py — do not guess a code."
+            f"{source}: route {written!r} is not written as its token; write {token!r} "
+            f"(docs/design-guides/naming-spec.md section 2)."
         )
+    raise ValueError(
+        f"{source}: unknown route value {written!r}. Add the token to the route map of "
+        f"clinosim/codes/data/snomed-maps.yaml (with a verified SNOMED code) or to "
+        f"ROUTE_TEXT_ONLY_BY_DESIGN in clinosim/codes/route.py; do not guess a code."
+    )

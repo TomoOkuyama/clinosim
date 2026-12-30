@@ -73,7 +73,7 @@ workup:
 
 treatment:
   - {name: "Lorazepam 0.5mg", probability: 0.4, route: "PO", intent: "anxiolytic"}
-  - {name: "Reassurance and breathing exercises", probability: 0.9, route: "non-pharmacologic"}
+  - {name: "Reassurance and breathing exercises", probability: 0.9, route: "NON-PHARMACOLOGIC"}
   - {name: "IV normal saline 500mL", probability: 0.2, route: "IV"}
 
 discharge_instructions:

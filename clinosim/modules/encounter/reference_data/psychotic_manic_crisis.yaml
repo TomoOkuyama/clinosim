@@ -101,8 +101,8 @@ workup:
     - {test: "ECG", probability: 0.5}
 
 treatment:
-  - {name: "Psychiatric evaluation", probability: 1.0, route: "non-pharmacologic"}
-  - {name: "Verbal de-escalation and 1:1 observation", probability: 0.8, route: "non-pharmacologic"}
+  - {name: "Psychiatric evaluation", probability: 1.0, route: "NON-PHARMACOLOGIC"}
+  - {name: "Verbal de-escalation and 1:1 observation", probability: 0.8, route: "NON-PHARMACOLOGIC"}
   - {name: "Haloperidol 5mg", probability: 0.6, route: "IM", intent: "acute agitation"}
   - {name: "Lorazepam 2mg", probability: 0.5, route: "IM", intent: "acute agitation"}
 

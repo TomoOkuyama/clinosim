@@ -66,9 +66,9 @@ workup:
 
 treatment:
   - {name: "Procedural sedation (Propofol/Midazolam)", probability: 0.7, route: "IV", intent: "facilitate closed reduction"}
-  - {name: "Closed reduction", probability: 1.0, route: "other", intent: "relocate glenohumeral joint"}
-  - {name: "Sling immobilization", probability: 1.0, route: "topical", intent: "post-reduction support"}
-  - {name: "Ice pack application", probability: 0.8, route: "topical"}
+  - {name: "Closed reduction", probability: 1.0, route: "OTHER", intent: "relocate glenohumeral joint"}
+  - {name: "Sling immobilization", probability: 1.0, route: "TOPICAL", intent: "post-reduction support"}
+  - {name: "Ice pack application", probability: 0.8, route: "TOPICAL"}
   - {name: "Morphine 4mg IV", probability: 0.5, route: "IV", intent: "pre-reduction analgesia", at_least_one: analgesic}
   - {name: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, probability: 0.5, route: "PO", intent: "post-reduction pain", at_least_one: analgesic}
 

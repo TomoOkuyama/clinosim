@@ -114,8 +114,8 @@ workup:
     - {test: "ECG", probability: 0.4}
 
 treatment:
-  - {name: "Psychiatric evaluation and suicide risk assessment", probability: 1.0, route: "non-pharmacologic"}
-  - {name: "1:1 safety observation", probability: 0.7, route: "non-pharmacologic"}
+  - {name: "Psychiatric evaluation and suicide risk assessment", probability: 1.0, route: "NON-PHARMACOLOGIC"}
+  - {name: "1:1 safety observation", probability: 0.7, route: "NON-PHARMACOLOGIC"}
   - {name: "Lorazepam 0.5mg", probability: 0.25, route: "PO", intent: "anxiolytic"}
 
 discharge_instructions:

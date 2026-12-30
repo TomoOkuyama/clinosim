@@ -57,9 +57,9 @@ workup:
 # Drugs not marketed in Japan carry a Japanese alternative (locale_name) or are not given
 # in Japan (locale_exclude) (Issue #2136).
 treatment:
-  - {name: "Nasal packing (anterior)", probability: 0.5, route: "topical", intent: "hemostasis"}
-  - {name: "Silver nitrate cauterization", probability: 0.3, route: "topical", intent: "hemostasis"}
-  - {name: "Oxymetazoline 0.05% nasal spray 2 sprays", locale_name: {jp: "Naphazoline 0.05% nasal drops 2 drops", us: "Oxymetazoline 0.05% nasal spray 2 sprays"}, probability: 0.4, route: "nasal", intent: "vasoconstriction"}
+  - {name: "Nasal packing (anterior)", probability: 0.5, route: "TOPICAL", intent: "hemostasis"}
+  - {name: "Silver nitrate cauterization", probability: 0.3, route: "TOPICAL", intent: "hemostasis"}
+  - {name: "Oxymetazoline 0.05% nasal spray 2 sprays", locale_name: {jp: "Naphazoline 0.05% nasal drops 2 drops", us: "Oxymetazoline 0.05% nasal spray 2 sprays"}, probability: 0.4, route: "NASAL", intent: "vasoconstriction"}
 
 discharge_instructions:
   # Each of these states a treatment, so it is printed only for a visit that ordered it (Issue #3879).

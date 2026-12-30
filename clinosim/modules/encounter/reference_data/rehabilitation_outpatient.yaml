@@ -44,7 +44,7 @@ treatment:
   - {name: "Supervised therapeutic exercises", probability: 0.9, route: "N/A", intent: "strength and mobility"}
   - {name: "Gait training", probability: 0.6, route: "N/A", intent: "ambulation improvement"}
   - {name: "Range of motion exercises", probability: 0.7, route: "N/A", intent: "joint flexibility"}
-  - {name: "Modalities (heat/cold/TENS)", probability: 0.4, route: "topical", intent: "pain management"}
+  - {name: "Modalities (heat/cold/TENS)", probability: 0.4, route: "TOPICAL", intent: "pain management"}
 
 # Weekly schedule of a course (Issue #4680): two sessions a week, a modelling
 # convention with no source read (the authored note of this protocol says

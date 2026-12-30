@@ -95,7 +95,7 @@ workup:
 treatment:
   - {name: "Acetaminophen 1000mg", probability: 0.6, route: "PO", intent: "pain management", at_least_one: analgesic}
   - {name: "IV normal saline 500mL", probability: 0.3, route: "IV", intent: "hydration"}
-  - {name: "Ice pack to affected area", probability: 0.4, route: "topical", intent: "swelling reduction"}
+  - {name: "Ice pack to affected area", probability: 0.4, route: "TOPICAL", intent: "swelling reduction"}
 
 discharge_instructions:
   - {en: "No fracture identified on imaging; soft tissue injury", ja: "画像検査で骨折なし、軟部組織損傷"}

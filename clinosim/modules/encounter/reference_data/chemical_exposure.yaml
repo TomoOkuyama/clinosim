@@ -56,12 +56,12 @@ workup:
     - {test: "Chest_Xray", probability: 0.35}
 
 treatment:
-  - {name: "Cool water irrigation", probability: 0.85, route: "topical", intent: "dilute / remove chemical"}
-  - {name: "Wound irrigation with normal saline", probability: 0.60, route: "topical", intent: "further decontamination"}
-  - {name: "Oxygen supplementation", probability: 0.20, route: "inhalation", intent: "respiratory support"}
-  - {name: "Nebulized salbutamol 2.5mg", probability: 0.15, route: "inhalation", intent: "bronchospasm"}
+  - {name: "Cool water irrigation", probability: 0.85, route: "TOPICAL", intent: "dilute / remove chemical"}
+  - {name: "Wound irrigation with normal saline", probability: 0.60, route: "TOPICAL", intent: "further decontamination"}
+  - {name: "Oxygen supplementation", probability: 0.20, route: "INH", intent: "respiratory support"}
+  - {name: "Nebulized salbutamol 2.5mg", probability: 0.15, route: "INH", intent: "bronchospasm"}
   - {name: "Acetaminophen 500mg", probability: 0.40, route: "PO", intent: "analgesic", at_least_one: analgesic}
-  - {name: "Silver sulfadiazine 1% cream", locale_name: {us: "Silver sulfadiazine 1% cream 1/16 inch layer", jp: "Silver sulfadiazine 1% cream 2-3mm layer"}, probability: 0.30, route: "topical", intent: "skin burn care"}
+  - {name: "Silver sulfadiazine 1% cream", locale_name: {us: "Silver sulfadiazine 1% cream 1/16 inch layer", jp: "Silver sulfadiazine 1% cream 2-3mm layer"}, probability: 0.30, route: "TOPICAL", intent: "skin burn care"}
 
 discharge_instructions:
   - {en: "Keep the affected area clean", ja: "患部を清潔に保つ"}
@@ -71,7 +71,7 @@ follow_up: {en: "recheck in 3-5 days", ja: "3〜5日後に経過観察"}
 
 discharge_prescriptions:
   - {drug: "Acetaminophen 500mg", route: "PO", frequency: "q6h PRN", duration_days: 5, probability: 0.6}
-  - {drug: "Silver sulfadiazine cream", dose: "apply a thin layer to the affected area", route: "topical", frequency: "bid", duration_days: 7, probability: 0.3}
+  - {drug: "Silver sulfadiazine cream", dose: "apply a thin layer to the affected area", route: "TOPICAL", frequency: "bid", duration_days: 7, probability: 0.3}
 
 probability: 0.025
 age_distribution: all

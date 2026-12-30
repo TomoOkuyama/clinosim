@@ -78,9 +78,9 @@ workup:
   imaging: []
 
 treatment:
-  - {name: "Cool water irrigation", probability: 0.8, route: "topical", intent: "initial burn care"}
-  - {name: "Silver sulfadiazine 1% cream", locale_name: {us: "Silver sulfadiazine 1% cream 1/16 inch layer", jp: "Silver sulfadiazine 1% cream 2-3mm layer"}, probability: 0.6, route: "topical", intent: "antimicrobial wound care"}
-  - {name: "Non-adherent dressing", probability: 0.9, route: "topical", intent: "wound protection"}
+  - {name: "Cool water irrigation", probability: 0.8, route: "TOPICAL", intent: "initial burn care"}
+  - {name: "Silver sulfadiazine 1% cream", locale_name: {us: "Silver sulfadiazine 1% cream 1/16 inch layer", jp: "Silver sulfadiazine 1% cream 2-3mm layer"}, probability: 0.6, route: "TOPICAL", intent: "antimicrobial wound care"}
+  - {name: "Non-adherent dressing", probability: 0.9, route: "TOPICAL", intent: "wound protection"}
   - {name: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, probability: 0.6, route: "PO", intent: "pain management", at_least_one: analgesic}
   - {name: "Acetaminophen/codeine 300mg/30mg", locale_name: {jp: "Acetaminophen 500mg", us: "Acetaminophen/codeine 300mg/30mg"}, probability: 0.2, route: "PO", intent: "pain management for moderate burns", at_least_one: analgesic}
 
@@ -97,7 +97,7 @@ follow_up: {en: "primary care physician or burn clinic in 2-3 days", ja: "2ã€œ3æ
 follow_up_return_days: [2, 3]
 
 discharge_prescriptions:
-  - {drug: "Silver sulfadiazine 1% cream", route: "topical", frequency: "BID", duration_days: 14, probability: 0.6}
+  - {drug: "Silver sulfadiazine 1% cream", route: "TOPICAL", frequency: "BID", duration_days: 14, probability: 0.6}
   - {drug: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, locale_frequency: {jp: "tid PRN"}, route: "PO", frequency: "Q6H PRN", duration_days: 7, probability: 0.5}
 
 probability: 0.03

@@ -102,10 +102,10 @@ workup:
 
 treatment:
   - {name: "Naloxone 0.4mg", probability: 0.75, route: "IV", intent: "opioid reversal (titrated)"}
-  - {name: "Oxygen therapy", probability: 0.6, route: "inhalation", intent: "hypoxemia"}
-  - {name: "Cardiac and pulse oximetry monitoring", probability: 1.0, route: "non-pharmacologic"}
-  - {name: "Overdose education and naloxone counseling", probability: 0.8, route: "non-pharmacologic"}
-  - {name: "Referral for medication for opioid use disorder", probability: 0.6, route: "non-pharmacologic"}
+  - {name: "Oxygen therapy", probability: 0.6, route: "INH", intent: "hypoxemia"}
+  - {name: "Cardiac and pulse oximetry monitoring", probability: 1.0, route: "NON-PHARMACOLOGIC"}
+  - {name: "Overdose education and naloxone counseling", probability: 0.8, route: "NON-PHARMACOLOGIC"}
+  - {name: "Referral for medication for opioid use disorder", probability: 0.6, route: "NON-PHARMACOLOGIC"}
 
 discharge_instructions:
   - {en: "Carry naloxone and tell family or friends how to use it", ja: "ナロキソンを携帯し、家族や友人に使い方を伝える"}
@@ -114,7 +114,7 @@ discharge_instructions:
 follow_up: {en: "addiction medicine for buprenorphine or methadone", ja: "ブプレノルフィンまたはメサドン治療のため依存症専門外来を受診"}
 
 discharge_prescriptions:
-  - {drug: "Naloxone 4mg nasal spray", locale_exclude: [JP], route: "nasal", frequency: "once PRN overdose (may repeat)", duration_days: 30, probability: 0.6}
+  - {drug: "Naloxone 4mg nasal spray", locale_exclude: [JP], route: "NASAL", frequency: "once PRN overdose (may repeat)", duration_days: 30, probability: 0.6}
 
 # The visit's resident is drawn before the condition, so a chronic-gated
 # weight only re-mixes the visits of F11 residents (~0.7% of the population):

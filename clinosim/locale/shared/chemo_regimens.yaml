@@ -339,7 +339,7 @@ regimens:
       #     第4版) 6. 用法及び用量: 「通常、本品1本（80mg）に添付の溶剤（日本薬局方生理
       #     食塩液）2mLを加え40mg/mLの懸濁液とする」「通常80mgのBCGを含有している希釈液を
       #     同カテーテルより膀胱内にできるだけゆっくりと注入し」.
-      - {drug: "BCG", dose: "1 vial", locale_dose: {JP: "80mg"}, route: "intravesical"}
+      - {drug: "BCG", dose: "1 vial", locale_dose: {JP: "80mg"}, route: "INTRAVESICAL"}
   Temozolomide_stupp:                    # glioblastoma adjuvant (Stupp EORTC 22981)
     # Adjuvant Temozolomide 150-200 mg/m2 PO daily × 5 days q28d × 6 cycles
     # after concurrent chemoradiation. Sim emits one Day-1 chemo_visit per

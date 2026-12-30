@@ -61,6 +61,8 @@ from datetime import date, timedelta
 from enum import StrEnum
 from typing import NamedTuple
 
+from clinosim.codes.route import canonical_route
+
 
 class StrengthVariant(StrEnum):
     """A named strength pattern; the members are documented in the module."""
@@ -172,10 +174,10 @@ def rewrite_dose(text: str, replacement: str, *, variant: StrengthVariant) -> st
 
 
 def parse_route(text: str, *, variant: RouteVariant) -> str | None:
-    """The first route of ``variant`` in ``text``, upper-cased ("po" → "PO"),
-    or None (Issue #4509)."""
+    """The token of the first route of ``variant`` in ``text`` ("po" → "PO", "inhaled" → "INH";
+    ``clinosim.codes.route.canonical_route``), or None (Issue #4509)."""
     m = _ROUTES[variant].search(text)
-    return m.group(1).upper() if m else None
+    return canonical_route(m.group(1)) if m else None
 
 
 def split_loading_dose(dose_str: str) -> tuple[str, str] | None:
