@@ -4380,7 +4380,7 @@
 </tr>
 <tr>
 <td><strong>データ生成</strong>(乱数・生理・重症度)</td>
-<td>乱数 = スコープにある生成器、または <code>derive_sub_seed</code> + <code>ENRICHER_SEED_OFFSETS</code> で seed した <code>determinism.default_rng</code>(名前付きシード関数は新設しない)、複数の層が再計算する ID 由来の値 = <code>determinism.sha_*</code>。重症度 = <code>disease.severity.sample_severity</code>。course = <code>clinical_course.select_archetype</code>。生理 = <code>physiology.engine</code>(initialize_state / derive_lab_values)</td>
+<td>乱数 = スコープにある生成器、または <code>derive_sub_seed</code> + <code>ENRICHER_SEED_OFFSETS</code> で seed した <code>determinism.default_rng</code>(名前付きシード関数は新設しない)、複数の層が再計算する ID 由来の値 = <code>determinism.sha_*</code>。重症度 = <code>disease.severity.sample_severity</code>。course = <code>clinical_course.sample_archetype</code>。生理 = <code>physiology.engine</code>(initialize_state / derive_lab_values)</td>
 <td>全乱数 seed 由来で決定的(AD-16)。臨床値は疾患/検査 YAML 駆動、Python にハードコードしない。<code>rng.choice(p=)</code> は <code>normalize_probabilities(p, fallback="raise")</code> 経由</td>
 </tr>
 <tr>

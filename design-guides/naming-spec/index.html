@@ -4079,9 +4079,9 @@
 <td><code>predicate_prefix</code></td>
 </tr>
 <tr>
-<td>The verb says whether a function draws. <code>sample_&lt;what&gt;</code> draws from a distribution and takes the generator; <code>select_&lt;what&gt;</code> chooses by rule and takes none. <code>pick_</code>, <code>draw_</code>, <code>choose_</code> and <code>roll_</code> are not used.</td>
+<td>The verb says whether a function draws. <code>sample_&lt;what&gt;</code> draws from a distribution: it takes the generator, or builds one from a seed of its own arguments (<code>default_rng(seed_of(person_id))</code>). <code>select_&lt;what&gt;</code> chooses by rule and takes none; a choice by a stable hash of an id is a rule. <code>pick_</code>, <code>draw_</code>, <code>choose_</code> and <code>roll_</code> are not used.</td>
 <td><code>sample_</code> / <code>select_</code></td>
-<td><code>sample_length_of_stay(rng, …)</code>, <code>select_ward(…)</code></td>
+<td><code>sample_ward(department, hospital_ops, rng)</code>, <code>sample_marital_status(person_id, …)</code>, <code>select_external_hospital(patient_id, …)</code></td>
 <td><code>draw_verb</code></td>
 </tr>
 <tr>

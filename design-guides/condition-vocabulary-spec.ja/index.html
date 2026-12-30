@@ -3986,7 +3986,7 @@
 <td><code>scripts/refactor-diff.sh</code> (counter のレポート)</td>
 </tr>
 <tr>
-<td>入院時に患者記録で決まるアーキタイプ修飾因子の名前 (<code>modifier_conditions.ARCHETYPE_STAY_KINDS</code>: <code>home_medication</code> は <code>anticoagulant_use</code> = 持参の直接経口抗凝固薬またはビタミン K 拮抗薬、<code>history</code> と <code>stay_count</code> は Issue #4641) は、その割合を中心に補正する。<code>select_archetype</code> は修飾因子が挙げる各アーキタイプから、全患者について <code>share * delta</code> を引き、該当する患者に <code>delta</code> を足す。<code>share</code> は疾患の入院患者での測定割合 (<code>reference_data/archetype_modifier_prevalence.yaml</code>、疾患ごと) で、疾患のアーキタイプ構成は記述どおりに保たれる。乱数は増えない。</td>
+<td>入院時に患者記録で決まるアーキタイプ修飾因子の名前 (<code>modifier_conditions.ARCHETYPE_STAY_KINDS</code>: <code>home_medication</code> は <code>anticoagulant_use</code> = 持参の直接経口抗凝固薬またはビタミン K 拮抗薬、<code>history</code> と <code>stay_count</code> は Issue #4641) は、その割合を中心に補正する。<code>sample_archetype</code> は修飾因子が挙げる各アーキタイプから、全患者について <code>share * delta</code> を引き、該当する患者に <code>delta</code> を足す。<code>share</code> は疾患の入院患者での測定割合 (<code>reference_data/archetype_modifier_prevalence.yaml</code>、疾患ごと) で、疾患のアーキタイプ構成は記述どおりに保たれる。乱数は増えない。</td>
 <td><code>clinosim/modules/clinical_course/engine.py::_apply_archetype_modifiers</code>、<code>modifier_conditions.py::archetype_modifier_prevalence</code></td>
 <td><code>tests/unit/modules/clinical_course/test_archetype_stay_conditions_4554.py</code></td>
 </tr>

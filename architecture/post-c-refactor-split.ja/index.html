@@ -4060,7 +4060,7 @@
 </tr>
 <tr>
 <td><code>_composers.py</code></td>
-<td><code>compose_progress_subjective_from_state</code>、<code>compose_progress_assessment_from_state</code>、<code>compose_progress_plan_from_state</code>、<code>pick_stable_progress_phrase</code>、<code>compose_today_vitals_line</code>、<code>compose_pe_vitals_line</code>、<code>apply_cc_pe_consistency</code>、<code>compose_vital_signs_line</code></td>
+<td><code>compose_progress_subjective_from_state</code>、<code>compose_progress_assessment_from_state</code>、<code>compose_progress_plan_from_state</code>、<code>select_stable_progress_phrase</code>、<code>compose_today_vitals_line</code>、<code>compose_pe_vitals_line</code>、<code>apply_cc_pe_consistency</code>、<code>compose_vital_signs_line</code></td>
 </tr>
 <tr>
 <td><code>_ed_helpers.py</code></td>
@@ -4179,7 +4179,7 @@ context を渡して builder を呼ぶ。未登録の section には汎用 fallb
 </tr>
 <tr>
 <td><code>clinosim/modules/population/_chemo.py</code></td>
-<td><code>pick_active_chemo_regimen</code> (public helper)、<code>_chemo_cycle_events</code></td>
+<td><code>sample_active_chemo_regimen</code> (public helper)、<code>_chemo_cycle_events</code></td>
 </tr>
 </tbody>
 </table>
@@ -4189,7 +4189,7 @@ context を渡して builder を呼ぶ。未登録の section には汎用 fallb
 <p>façade は抽出モジュールのシンボルを次の形で re-export する:</p>
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># engine.py (façade)</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.population._chemo</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">pick_active_chemo_regimen</span> <span class="k">as</span> <span class="n">pick_active_chemo_regimen</span><span class="p">,</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">sample_active_chemo_regimen</span> <span class="k">as</span> <span class="n">sample_active_chemo_regimen</span><span class="p">,</span>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">_chemo_cycle_events</span> <span class="k">as</span> <span class="n">_chemo_cycle_events</span><span class="p">,</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">)</span>
 </span></code></pre></div>
@@ -4198,10 +4198,10 @@ context を渡して builder を呼ぶ。未登録の section には汎用 fallb
 re-export を type-checker に可視化し、F401 gate をクリーンに保つ。</p>
 <p>外部 caller:</p>
 <div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># 動作する (façade 経由の import)</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.population.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">pick_active_chemo_regimen</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.population.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">sample_active_chemo_regimen</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># 権威的 source を直接 import することもできる</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.population._chemo</span><span class="w"> </span><span class="kn">import</span> <span class="n">pick_active_chemo_regimen</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.population._chemo</span><span class="w"> </span><span class="kn">import</span> <span class="n">sample_active_chemo_regimen</span>
 </span></code></pre></div>
 <h2 id="6-次に見る場所">6. 次に見る場所<a class="headerlink" href="#6-次に見る場所" title="Permanent link">&para;</a></h2>
 <ul>

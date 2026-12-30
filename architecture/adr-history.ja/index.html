@@ -4751,13 +4751,13 @@ non-positive multiplier に fail-loud (silent-no-op 防御)。</p>
 <p><strong>Status:</strong> Accepted</p>
 <p><strong>Context:</strong></p>
 <p><code>archetype_modifiers</code> (23 疾患 YAML) は load 時に silent drop
-(<code>extra="ignore"</code>) され read されなかった; <code>select_archetype</code> は
+(<code>extra="ignore"</code>) され read されなかった; <code>sample_archetype</code> は
 代わりに自身の hardcode <code>immune_reactivity</code> / <code>treatment_sensitivity</code>
 ヒューリスティックを適用していた。YAML block は superset (年齢、
 併存症、疾患要因を追加) — C1 (silent-drop) instance であり、AD-67
 が severity に対処したのと同じ dead-authored-YAML class。</p>
 <p><strong>Decision:</strong></p>
-<p><code>archetype_modifiers</code> を <code>select_archetype</code> (owner:
+<p><code>archetype_modifiers</code> を <code>sample_archetype</code> (owner:
 <code>clinical_course/engine.py</code>) に配線、hardcode profile modifier を
 置換。<code>_eval_archetype_condition</code> は各 modifier の condition を評価
 — expression form (<code>&lt;var&gt; &lt;op&gt; &lt;number&gt;</code> for age / immune_reactivity /

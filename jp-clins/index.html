@@ -4471,7 +4471,7 @@ the 3-digit JP-CLINS codes).</p>
   - <strong>事業者健診</strong> (occupational health checkup, ages 40-64): sections 01031 + 01032
   - <strong>特定健診</strong> (specific health checkup, ages 65-74): sections 01011 + 01012
   - <strong>広域連合健診</strong> (regional_union, ages 75+): sections 01021 + 01022</p>
-<p>The type is chosen by <code>_pick_checkup_type(age)</code>, a deterministic
+<p>The type is chosen by <code>_select_checkup_type(age)</code>, a deterministic
   age-based mapping. It dispatches on age band alone (in practice,
   insured people aged 40-64 can also be eligible for 特定健診, but the
   simulation simplifies this). <code>ClinicalDocument.checkup_type</code> carries

@@ -3967,7 +3967,7 @@
 <td>月内の一様な日付 (閏年対応)。</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/_shared.py</code> <code>select_with_exclusive_classes(drug_specs, exclusive_classes, rng)</code></td>
+<td><code>clinosim/modules/_shared.py</code> <code>sample_with_exclusive_classes(drug_specs, exclusive_classes, rng)</code></td>
 <td>排他クラスごとに最大 1 剤を選ぶ薬剤選択。</td>
 </tr>
 <tr>
@@ -3987,7 +3987,7 @@
 <td>患者単位の判断ログ (Issue #4594): ある患者・受診でルールが発火した/しなかった理由。既定は無効 (呼び出しはすぐ戻る)。<code>clinosim simulate --decision-log</code> が <code>&lt;output-dir&gt;/decisions.log</code> に 1 判断 1 行の JSON を書き、ルール名は fired counter と同じ名前空間。乱数を消費せず、シミュレーションのコードは読まず、<code>.log</code> という名前によりコーパス比較と再現性ハッシュの対象外になる。</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/_shared.py</code> <code>pick_allied_staff_id(pool, role, encounter_id)</code></td>
+<td><code>clinosim/modules/_shared.py</code> <code>select_allied_staff_id(pool, role, encounter_id)</code></td>
 <td>入院の職種ごとのコメディカルスタッフ id を、id だけから (文字コード和、乱数を引かず) 選ぶ。FHIR のケアチーム・ケアプランのナラティブ・ロスターが一致する。規約: determinism-and-rng-spec §2。</td>
 </tr>
 </tbody>
@@ -4808,7 +4808,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/longitudinal/engine.py</code> <code>seed_missing_stages</code> (拡張) と <code>clinosim/modules/patient/activator.py</code> <code>chronic_stage_at_year</code></td>
-<td>Markov 階段ではない 2 つのステージ付き問題を同じ呼び出しで、人物と code のために既に作る生成器から (新しいシードなしで) 引く。実行中に加わった糖尿病問題の HbA1c 潜在変数 (<code>hba1c_trajectory.yaml</code> の <code>ar1</code> <code>initial</code>、問題リストに加わった年のスナップショットへ書く) と、暗示された <code>I10</code> のステージ (<code>draw_chronic_stage</code>、活性化が引く分布と同じ、<code>chronic_stages["I10"]</code> へ書く)。<code>chronic_stage_at_year</code> は付与段階が使う唯一の参照で、糖尿病 code はスナップショットから <code>"HbA1c x.x%"</code> を (活性化と共通の <code>_diabetes_stage_at_year</code> で)、他の code は階段のステージを述べる (Issue #4686)。HbA1c 検査は <code>hba1c_latent_at</code> (= <code>longitudinal.latent_at</code>、最初のスナップショットより前の年は最初のスナップショットを取る) で潜在変数を読み、糖尿病を持つ記録にだけ使うので、一人の全記録が 1 つの系列で述べられる。ガード: <code>tests/unit/modules/longitudinal/test_implied_stage_seed_4686.py</code>。</td>
+<td>Markov 階段ではない 2 つのステージ付き問題を同じ呼び出しで、人物と code のために既に作る生成器から (新しいシードなしで) 引く。実行中に加わった糖尿病問題の HbA1c 潜在変数 (<code>hba1c_trajectory.yaml</code> の <code>ar1</code> <code>initial</code>、問題リストに加わった年のスナップショットへ書く) と、暗示された <code>I10</code> のステージ (<code>sample_chronic_stage</code>、活性化が引く分布と同じ、<code>chronic_stages["I10"]</code> へ書く)。<code>chronic_stage_at_year</code> は付与段階が使う唯一の参照で、糖尿病 code はスナップショットから <code>"HbA1c x.x%"</code> を (活性化と共通の <code>_diabetes_stage_at_year</code> で)、他の code は階段のステージを述べる (Issue #4686)。HbA1c 検査は <code>hba1c_latent_at</code> (= <code>longitudinal.latent_at</code>、最初のスナップショットより前の年は最初のスナップショットを取る) で潜在変数を読み、糖尿病を持つ記録にだけ使うので、一人の全記録が 1 つの系列で述べられる。ガード: <code>tests/unit/modules/longitudinal/test_implied_stage_seed_4686.py</code>。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/_shared.py</code> <code>drug_spec_in_age_band(spec, patient_age)</code></td>
@@ -4983,7 +4983,7 @@
 <td>疾患の身体所見を来院時の測定値に照らして同様に落とす (ED ノートと入院時記録)。</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/document/referral_recipient.py</code> <code>is_transfer_disposition</code> / <code>pick_external_hospital</code></td>
+<td><code>clinosim/modules/document/referral_recipient.py</code> <code>is_transfer_disposition</code> / <code>select_external_hospital</code></td>
 <td>紹介状の宛先。転院・転送を伴う退院区分のときだけ、その国の外部病院から決定的に選ぶ。</td>
 </tr>
 <tr>

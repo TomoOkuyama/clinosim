@@ -4695,7 +4695,7 @@ canonical entry point</strong> and is not re-implemented at call sites
 </tr>
 <tr>
 <td><strong>Data generation</strong> (RNG / physiology / severity)</td>
-<td>RNG = <code>determinism.default_rng</code>, drawn from the generator in scope or seeded by <code>derive_sub_seed</code> + <code>ENRICHER_SEED_OFFSETS</code> (no new named seed functions); id-derived values several layers recompute = <code>determinism.sha_*</code>. Severity = <code>disease.severity.sample_severity</code>. Course = <code>clinical_course.select_archetype</code>. Physiology = <code>physiology.engine</code> (<code>initialize_state</code> / <code>derive_lab_values</code>).</td>
+<td>RNG = <code>determinism.default_rng</code>, drawn from the generator in scope or seeded by <code>derive_sub_seed</code> + <code>ENRICHER_SEED_OFFSETS</code> (no new named seed functions); id-derived values several layers recompute = <code>determinism.sha_*</code>. Severity = <code>disease.severity.sample_severity</code>. Course = <code>clinical_course.sample_archetype</code>. Physiology = <code>physiology.engine</code> (<code>initialize_state</code> / <code>derive_lab_values</code>).</td>
 <td>Every RNG is seed-derived and deterministic (AD-16). Clinical values are driven from disease / lab YAML — never hard-coded in Python. <code>rng.choice(p=)</code> goes through <code>normalize_probabilities(p, fallback="raise")</code>.</td>
 </tr>
 <tr>

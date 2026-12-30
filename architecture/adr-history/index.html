@@ -5015,12 +5015,12 @@ which are KNOWN (validation does not raise) but skipped this chain.</p>
 <p><strong>Status:</strong> Accepted</p>
 <p><strong>Context:</strong></p>
 <p><code>archetype_modifiers</code> (23 disease YAMLs) was silently dropped at load (<code>extra="ignore"</code>)
-and never read; <code>select_archetype</code> applied its own hardcoded <code>immune_reactivity</code> /
+and never read; <code>sample_archetype</code> applied its own hardcoded <code>immune_reactivity</code> /
 <code>treatment_sensitivity</code> heuristics instead. The YAML block is a superset (adds age,
 comorbidities, disease factors) — a C1 (silent-drop) instance and the same
 dead-authored-YAML class AD-67 addressed for severity.</p>
 <p><strong>Decision:</strong></p>
-<p>Wire <code>archetype_modifiers</code> into <code>select_archetype</code> (owner: <code>clinical_course/engine.py</code>),
+<p>Wire <code>archetype_modifiers</code> into <code>sample_archetype</code> (owner: <code>clinical_course/engine.py</code>),
 replacing the hardcoded profile modifiers. <code>_eval_archetype_condition</code> evaluates each
 modifier's condition — expression form (<code>&lt;var&gt; &lt;op&gt; &lt;number&gt;</code> for age / immune_reactivity /
 treatment_sensitivity via a strict regex, NOT eval()) and named form (reusing

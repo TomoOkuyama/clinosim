@@ -4125,7 +4125,7 @@
 <td>A uniform calendar day inside a month (leap-year aware).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/_shared.py</code> <code>select_with_exclusive_classes(drug_specs, exclusive_classes, rng)</code></td>
+<td><code>clinosim/modules/_shared.py</code> <code>sample_with_exclusive_classes(drug_specs, exclusive_classes, rng)</code></td>
 <td>Drug selection where at most one drug of each exclusive class may be chosen.</td>
 </tr>
 <tr>
@@ -4145,7 +4145,7 @@
 <td>The per-patient decision log (Issue #4594): why did a rule fire or not for one patient and encounter. Off by default (a call returns at once); <code>clinosim simulate --decision-log</code> writes <code>&lt;output-dir&gt;/decisions.log</code>, one JSON object per decision, named in the namespace of the fired counters. Draws nothing, read by no simulation code, and the <code>.log</code> name keeps it out of the corpus comparison and the reproducibility hash.</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/_shared.py</code> <code>pick_allied_staff_id(pool, role, encounter_id)</code></td>
+<td><code>clinosim/modules/_shared.py</code> <code>select_allied_staff_id(pool, role, encounter_id)</code></td>
 <td>The allied-health staff id of a role for a stay, picked from the id alone (character-code sum, no draw), so the FHIR care team, the care-plan narrative and the roster agree. Governing spec: determinism-and-rng-spec §2.</td>
 </tr>
 </tbody>
@@ -4966,7 +4966,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/longitudinal/engine.py</code> <code>seed_missing_stages</code> (extension) and <code>clinosim/modules/patient/activator.py</code> <code>chronic_stage_at_year</code></td>
-<td>The two staged problems that are not a Markov ladder are seeded by the same call, from the generator it already makes for the person and the code (no new seed): the HbA1c latent of a diabetes problem added during the run (<code>ar1</code> <code>initial</code> of <code>hba1c_trajectory.yaml</code>, written into the snapshot of the year it joins the list) and the stage of an implied <code>I10</code> (<code>draw_chronic_stage</code>, the distribution the activation draws from, written into <code>chronic_stages["I10"]</code>). <code>chronic_stage_at_year</code> is the one lookup the attach step uses: a diabetes code states <code>"HbA1c x.x%"</code> from the snapshot (<code>_diabetes_stage_at_year</code>, shared with the activation), other codes their ladder stage (Issue #4686). The HbA1c lab reads the latent through <code>hba1c_latent_at</code> = <code>longitudinal.latent_at</code> (a year before the first snapshot takes the first snapshot) and only for a record that carries diabetes, so one series states every record of a person. Guard: <code>tests/unit/modules/longitudinal/test_implied_stage_seed_4686.py</code>.</td>
+<td>The two staged problems that are not a Markov ladder are seeded by the same call, from the generator it already makes for the person and the code (no new seed): the HbA1c latent of a diabetes problem added during the run (<code>ar1</code> <code>initial</code> of <code>hba1c_trajectory.yaml</code>, written into the snapshot of the year it joins the list) and the stage of an implied <code>I10</code> (<code>sample_chronic_stage</code>, the distribution the activation draws from, written into <code>chronic_stages["I10"]</code>). <code>chronic_stage_at_year</code> is the one lookup the attach step uses: a diabetes code states <code>"HbA1c x.x%"</code> from the snapshot (<code>_diabetes_stage_at_year</code>, shared with the activation), other codes their ladder stage (Issue #4686). The HbA1c lab reads the latent through <code>hba1c_latent_at</code> = <code>longitudinal.latent_at</code> (a year before the first snapshot takes the first snapshot) and only for a record that carries diabetes, so one series states every record of a person. Guard: <code>tests/unit/modules/longitudinal/test_implied_stage_seed_4686.py</code>.</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/_shared.py</code> <code>drug_spec_in_age_band(spec, patient_age)</code></td>
@@ -5141,7 +5141,7 @@
 <td>The same for a disease exam against the arrival reading (the ED note and the H&amp;P).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/document/referral_recipient.py</code> <code>is_transfer_disposition</code> / <code>pick_external_hospital</code></td>
+<td><code>clinosim/modules/document/referral_recipient.py</code> <code>is_transfer_disposition</code> / <code>select_external_hospital</code></td>
 <td>The recipient of a referral letter: only on a transfer-of-care disposition, a deterministic pick of the country's external hospitals.</td>
 </tr>
 <tr>

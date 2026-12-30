@@ -4267,7 +4267,7 @@ them.</p>
 </tr>
 <tr>
 <td><code>_composers.py</code></td>
-<td><code>compose_progress_subjective_from_state</code>, <code>compose_progress_assessment_from_state</code>, <code>compose_progress_plan_from_state</code>, <code>pick_stable_progress_phrase</code>, <code>compose_today_vitals_line</code>, <code>compose_pe_vitals_line</code>, <code>apply_cc_pe_consistency</code>, <code>compose_vital_signs_line</code></td>
+<td><code>compose_progress_subjective_from_state</code>, <code>compose_progress_assessment_from_state</code>, <code>compose_progress_plan_from_state</code>, <code>select_stable_progress_phrase</code>, <code>compose_today_vitals_line</code>, <code>compose_pe_vitals_line</code>, <code>apply_cc_pe_consistency</code>, <code>compose_vital_signs_line</code></td>
 </tr>
 <tr>
 <td><code>_ed_helpers.py</code></td>
@@ -4388,7 +4388,7 @@ event of that person.</p>
 </tr>
 <tr>
 <td><code>clinosim/modules/population/_chemo.py</code></td>
-<td><code>pick_active_chemo_regimen</code> (public helper), <code>_chemo_cycle_events</code></td>
+<td><code>sample_active_chemo_regimen</code> (public helper), <code>_chemo_cycle_events</code></td>
 </tr>
 </tbody>
 </table>
@@ -4398,7 +4398,7 @@ event of that person.</p>
 <p>A facade re-exports the symbols of its extracted modules in one shape:</p>
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># engine.py (facade)</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.population._chemo</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">pick_active_chemo_regimen</span> <span class="k">as</span> <span class="n">pick_active_chemo_regimen</span><span class="p">,</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">sample_active_chemo_regimen</span> <span class="k">as</span> <span class="n">sample_active_chemo_regimen</span><span class="p">,</span>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">_chemo_cycle_events</span> <span class="k">as</span> <span class="n">_chemo_cycle_events</span><span class="p">,</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">)</span>
 </span></code></pre></div>
@@ -4407,10 +4407,10 @@ otherwise flag these as unused imports. The <code>as</code> export makes the
 re-export visible to type-checkers and keeps the F401 gate clean.</p>
 <p>External callers:</p>
 <div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Works (import through the facade)</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.population.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">pick_active_chemo_regimen</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.population.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">sample_active_chemo_regimen</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Also works (direct import of the authoritative source)</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.population._chemo</span><span class="w"> </span><span class="kn">import</span> <span class="n">pick_active_chemo_regimen</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.population._chemo</span><span class="w"> </span><span class="kn">import</span> <span class="n">sample_active_chemo_regimen</span>
 </span></code></pre></div>
 <h2 id="6-where-to-look-next">6. Where to look next<a class="headerlink" href="#6-where-to-look-next" title="Permanent link">&para;</a></h2>
 <ul>

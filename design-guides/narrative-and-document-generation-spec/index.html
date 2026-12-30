@@ -4279,7 +4279,7 @@
 <td><code>tests/unit/modules/document/narrative/test_prescription_schedule_3389.py</code></td>
 </tr>
 <tr>
-<td>A referral letter names a recipient only on a transfer-of-care disposition (<code>is_transfer_disposition</code>, the <code>transfer_dispositions</code> of <code>referral_recipients.yaml</code>); the external hospital is a SHA pick of the patient id, the encounter id and the country's catalog (<code>pick_external_hospital</code>), so it draws no random number, and a country without a catalog states no recipient.</td>
+<td>A referral letter names a recipient only on a transfer-of-care disposition (<code>is_transfer_disposition</code>, the <code>transfer_dispositions</code> of <code>referral_recipients.yaml</code>); the external hospital is a SHA pick of the patient id, the encounter id and the country's catalog (<code>select_external_hospital</code>), so it draws no random number, and a country without a catalog states no recipient.</td>
 <td><code>clinosim/modules/document/referral_recipient.py</code>, <code>clinosim/modules/document/reference_data/referral_recipients.yaml</code></td>
 <td><code>tests/unit/modules/document/narrative/test_referral_recipient_3460.py</code></td>
 </tr>
@@ -4305,7 +4305,7 @@
 </tr>
 <tr>
 <td>A stay still open at the snapshot has no known length (AD-32, Issue #4343), so no document of it states one. Its clinical impressions state the hospital day without the planned total (<code>clinical_impression.description_open</code>: "Day 5 inpatient clinical assessment ...", "入院第5病日 臨床評価..."); the LLM prompt context of its documents gives the hospital day of an ongoing stay (<code>narrative_text.stay_progress_open</code>), with no phase measured against a length and no <code>length_of_stay_days</code>; the stable-day progress phrase never takes the pre-discharge pools (<code>late</code>, <code>eve</code>). An open stay is an encounter with status <code>in_progress</code> (<code>encounter_open</code>). The narrative pass sizes such a stay from its states, which end at the snapshot, so a length or a phase derived from them would name the snapshot day as the discharge.</td>
-<td><code>modules/document/engine.py::_clinical_impression_records</code>, <code>narrative/_narrative_utils.py::encounter_open</code>, <code>narrative/_extra_context_builder.py::_build_extra_context</code>, <code>narrative/renderers/_composers.py::pick_stable_progress_phrase</code></td>
+<td><code>modules/document/engine.py::_clinical_impression_records</code>, <code>narrative/_narrative_utils.py::encounter_open</code>, <code>narrative/_extra_context_builder.py::_build_extra_context</code>, <code>narrative/renderers/_composers.py::select_stable_progress_phrase</code></td>
 <td><code>tests/unit/modules/document/test_open_stay_no_planned_length_4343.py</code></td>
 </tr>
 <tr>

@@ -4162,7 +4162,7 @@
 </tr>
 <tr>
 <td>Core code does not compare a disease id with a string it writes, nor hold a set of disease ids (adding a disease needs data only). A per-disease choice is a trait (row above), a block of the disease protocol (the operations of <code>procedure.alternatives</code>, drawn with one <code>rng.random()</code> per choice, every option but the last stating its probability; the stroke <code>sequela_code</code>) or a module's reference YAML that lists disease ids (<code>progress_symptoms.yaml</code> <code>withdrawal</code>, <code>cardiac_reports.yaml</code> <code>acute_mi_diseases</code>). What remains is an allow-list in the guard, each entry with its reason.</td>
-<td><code>clinosim/modules/procedure/engine.py::procedure_alternative</code>, <code>choose_by_probability</code>; <code>clinosim/modules/population/aging.py::_stroke_sequela_promotion</code>; <code>document/narrative/_progress_symptoms.py::progress_symptom_rules</code>; <code>imaging/cardiac_report.py::_is_acute_mi</code></td>
+<td><code>clinosim/modules/procedure/engine.py::procedure_alternative</code>, <code>sample_by_probability</code>; <code>clinosim/modules/population/aging.py::_stroke_sequela_promotion</code>; <code>document/narrative/_progress_symptoms.py::progress_symptom_rules</code>; <code>imaging/cardiac_report.py::_is_acute_mi</code></td>
 <td><code>tests/unit/modules/disease/test_no_disease_id_branches.py</code>, <code>tests/unit/modules/disease/test_disease_id_branches_4501.py</code></td>
 </tr>
 <tr>

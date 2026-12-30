@@ -3932,9 +3932,9 @@
 <td><code>predicate_prefix</code></td>
 </tr>
 <tr>
-<td>動詞で、乱数を引くかどうかを示す。<code>sample_&lt;対象&gt;</code> は分布から引き、乱数生成器を受け取る。<code>select_&lt;対象&gt;</code> は規則で選び、生成器を受け取らない。<code>pick_</code>、<code>draw_</code>、<code>choose_</code>、<code>roll_</code> は使わない。</td>
+<td>動詞で、乱数を引くかどうかを示す。<code>sample_&lt;対象&gt;</code> は分布から引く。乱数生成器を受け取るか、自身の引数から作った seed で生成器を作る(<code>default_rng(seed_of(person_id))</code>)。<code>select_&lt;対象&gt;</code> は規則で選び、生成器を受け取らない。id の安定ハッシュによる選択は規則にあたる。<code>pick_</code>、<code>draw_</code>、<code>choose_</code>、<code>roll_</code> は使わない。</td>
 <td><code>sample_</code> / <code>select_</code></td>
-<td><code>sample_length_of_stay(rng, …)</code>、<code>select_ward(…)</code></td>
+<td><code>sample_ward(department, hospital_ops, rng)</code>、<code>sample_marital_status(person_id, …)</code>、<code>select_external_hospital(patient_id, …)</code></td>
 <td><code>draw_verb</code></td>
 </tr>
 <tr>

@@ -4417,7 +4417,7 @@ medications, allergies, baseline vitals.</p>
 <ol>
 <li><strong>Severity → course selection</strong>: <code>event.severity</code> (continuous
    score) becomes mild / moderate / severe via <code>category_from_score</code>.
-   <code>select_archetype(severity, profile, rng, protocol_archetypes=…, protocol_modifiers=…, patient=…)</code>
+   <code>sample_archetype(severity, profile, rng, protocol_archetypes=…, protocol_modifiers=…, patient=…)</code>
    (<code>clinical_course/engine.py</code>) draws <strong>that patient's course
    archetype</strong> (smooth_recovery / dip_then_recovery / … /
    sudden_deterioration) from the disease YAML's <code>course_archetypes</code>
@@ -4555,7 +4555,7 @@ PractitionerRole / Endpoint / …).</p>
 </span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>     → PatientProfile(stage: "CKD G3a" / "HT Stage 2", baseline BP ↑ by stage)
 </span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a> └ dispatch on the event date → _simulate_patient(event)   # _dispatch.py → inpatient.py
 </span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>     → category_from_score(0.82) = "severe"
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>     → select_archetype("severe", …, acute_mi.course_archetypes, .archetype_modifiers)
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>     → sample_archetype("severe", …, acute_mi.course_archetypes, .archetype_modifiers)
 </span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>        = "dip_then_recovery"
 </span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>     → apply_disease_onset(state, "severe", acute_mi.initial_state_impact)
 </span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>     └ _run_daily_loop(...)  per day                 # state → labs / vitals / orders / MAR daily
