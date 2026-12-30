@@ -19,9 +19,9 @@ See Issue #2296, #3233, #3557, #4207, #5323.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -55,7 +55,7 @@ class LowPressureHoldRules(BaseModel):
         return v
 
 
-@functools.cache
+@cache
 def load_low_pressure_hold_rules() -> LowPressureHoldRules:
     """The validated class-wide pressure limit."""
     return LowPressureHoldRules.model_validate(

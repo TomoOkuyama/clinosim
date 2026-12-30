@@ -18,9 +18,9 @@ See Issue #3557.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import NamedTuple
 
@@ -71,7 +71,7 @@ class PermissiveHypertensionRules(BaseModel):
         return v
 
 
-@functools.cache
+@cache
 def load_permissive_hypertension_rules() -> PermissiveHypertensionRules:
     """The validated permissive-hypertension hold rules."""
     return PermissiveHypertensionRules.model_validate(

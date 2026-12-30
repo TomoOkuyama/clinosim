@@ -22,7 +22,7 @@ import sys
 import time
 from collections import Counter
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any, Literal, NoReturn
 
@@ -99,7 +99,7 @@ class FetchedContentMissingError(RuntimeError):
 # Messages
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_messages() -> dict[str, dict[str, str]]:
     return load_data_yaml(MESSAGES_PATH)["messages"]
 

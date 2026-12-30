@@ -7,7 +7,7 @@ cut-points of the model formulas stay in the ``_<topic>_thresholds.py`` modules.
 from __future__ import annotations
 
 import math
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Annotated
 
@@ -431,37 +431,37 @@ class _OutpatientVisit(_ParameterBlock):
     procedure_default_minutes: int = Field(gt=0)
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_vitals_schedule() -> _VitalsSchedule:
     """The checked content of ``vitals_schedule.yaml``."""
     return _VitalsSchedule.model_validate(load_validated_yaml(_VITALS_YAML, _VitalsSchedule))
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_discharge_gate() -> _DischargeGate:
     """The checked content of ``discharge_gate.yaml``."""
     return _DischargeGate.model_validate(load_validated_yaml(_DISCHARGE_YAML, _DischargeGate))
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_daily_loop() -> _DailyLoop:
     """The checked content of ``daily_loop.yaml``."""
     return _DailyLoop.model_validate(load_validated_yaml(_DAILY_LOOP_YAML, _DailyLoop))
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_stay_parameters() -> _StayFile:
     """The checked content of ``stay.yaml``."""
     return _StayFile.model_validate(load_validated_yaml(_STAY_YAML, _StayFile))
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_ed_workflow() -> _EdWorkflow:
     """The checked content of ``ed_workflow.yaml``."""
     return _EdWorkflow.model_validate(load_validated_yaml(_ED_YAML, _EdWorkflow))
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_outpatient_visit() -> _OutpatientVisit:
     """The checked content of ``outpatient_visit.yaml``."""
     return _OutpatientVisit.model_validate(load_validated_yaml(_OUTPATIENT_YAML, _OutpatientVisit))

@@ -9,7 +9,7 @@ the ongoing disease stated more precisely (it stays active after the stay) or an
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -27,7 +27,7 @@ class _RefinementTable(BaseModel):
     refines_problem: list[str] = Field(min_length=1)
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_prefixes() -> tuple[str, ...]:
     return tuple(str(p) for p in load_validated_yaml(_PATH, _RefinementTable)["refines_problem"])
 

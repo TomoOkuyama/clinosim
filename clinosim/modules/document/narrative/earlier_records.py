@@ -9,7 +9,7 @@ of a finished visit instead of the record (``simulator/state/record_extract.py``
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from functools import lru_cache
+from functools import cache
 from typing import Any
 
 from clinosim.modules.document.narrative._interval_events import PROCEDURE_KEYS
@@ -30,7 +30,7 @@ def stated(source: Mapping[str, Any] | None, names: Iterable[str]) -> dict[str, 
     return {n: v for n, v in found.items() if v is not None and v is not False and v != "" and v != []}
 
 
-@lru_cache(maxsize=1)
+@cache
 def _cited_labs() -> frozenset[str]:
     """The canonical names, in lower case, of the results a later note may cite."""
     return frozenset(

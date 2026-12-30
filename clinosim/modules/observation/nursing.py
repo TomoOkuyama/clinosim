@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from datetime import date
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -33,7 +33,7 @@ _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_scores() -> dict:
     return load_validated_yaml(_REF_DIR / "nursing_scores.yaml", NursingScores)
 

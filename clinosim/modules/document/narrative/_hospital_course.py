@@ -45,7 +45,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -140,7 +140,7 @@ class HospitalCourseRules(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_hospital_course_rules() -> HospitalCourseRules:
     """The limits and abnormality treatments of the hospital course."""
     return HospitalCourseRules.model_validate(load_validated_yaml(_RULES_YAML, HospitalCourseRules))

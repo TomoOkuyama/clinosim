@@ -17,7 +17,7 @@ See AD-55.
 from __future__ import annotations
 
 from datetime import date, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -86,7 +86,7 @@ class _DevicesConfig(BaseModel):
     devices: dict[str, _Device] = Field(min_length=1)
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_devices_config() -> dict[str, Any]:
     """Load device reference data from devices.yaml (cached, validated)."""
     data = load_data_yaml(_REF_DIR / "devices.yaml")

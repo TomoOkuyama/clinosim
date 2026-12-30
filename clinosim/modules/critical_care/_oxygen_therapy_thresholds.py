@@ -6,7 +6,7 @@ module loads and checks that file. The two coefficients of the saturation respon
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -70,7 +70,7 @@ class _OxygenTherapyFile(_Block):
     copd_spo2_cap: float = Field(gt=0, le=100)
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_thresholds() -> _OxygenTherapyFile:
     """The checked content of ``oxygen_therapy.yaml``."""
     return _OxygenTherapyFile.model_validate(load_validated_yaml(_OXYGEN_YAML, _OxygenTherapyFile))

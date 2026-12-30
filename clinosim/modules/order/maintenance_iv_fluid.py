@@ -16,9 +16,9 @@ See Issue #3409.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable
 from datetime import datetime
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -56,7 +56,7 @@ class MaintenanceIVFluidRules(BaseModel):
         return self
 
 
-@functools.cache
+@cache
 def load_maintenance_iv_fluid_rules() -> MaintenanceIVFluidRules:
     """The validated maintenance IV-fluid stop rules."""
     return MaintenanceIVFluidRules.model_validate(

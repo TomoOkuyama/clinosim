@@ -50,7 +50,7 @@ import calendar
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
-from functools import lru_cache
+from functools import cache
 from typing import Any
 
 from clinosim.locale.clinic_calendar import is_clinic_day
@@ -118,7 +118,7 @@ class VaccinationVisit:
     catch_up: bool = False
 
 
-@lru_cache(maxsize=1)
+@cache
 def _flu_visit_chief_complaints() -> frozenset[str]:
     """Every language's chief complaint of the flu vaccination visit."""
     from clinosim.modules.encounter.protocol import load_encounter_condition

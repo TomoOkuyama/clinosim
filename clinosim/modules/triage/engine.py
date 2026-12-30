@@ -9,7 +9,7 @@ POST_ENCOUNTER enricher entry:triage_enricher。
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -139,7 +139,7 @@ class TriageProtocols(BaseModel):
         return base
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_triage_protocols() -> dict[str, Any]:
     """Load triage_protocols.yaml + validate."""
     return load_validated_yaml(_REF_DIR / "triage_protocols.yaml", TriageProtocols)

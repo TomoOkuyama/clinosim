@@ -45,7 +45,7 @@ See Issue #757.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -56,7 +56,7 @@ _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_medication_lab_mapping() -> dict[str, dict[str, Any]]:
     """The drug → monitoring-lab table of the chronic follow-up path, read from
     the one monitoring table, ``medication_monitoring.yaml``, that the

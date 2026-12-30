@@ -21,7 +21,7 @@ See Issue #637, #4003.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -49,7 +49,7 @@ class _EdArrivalFile(BaseModel):
     vital_signs_offset_minutes: int = Field(ge=0)
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_thresholds() -> _EdArrivalFile:
     """The checked content of ``ed_arrival.yaml``."""
     return _EdArrivalFile.model_validate(load_validated_yaml(_ED_ARRIVAL_YAML, _EdArrivalFile))

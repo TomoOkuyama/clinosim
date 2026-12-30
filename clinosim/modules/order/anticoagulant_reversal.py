@@ -23,7 +23,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -150,7 +150,7 @@ class AnticoagulantReversalFile(BaseModel):
         return v
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_anticoagulant_reversal_rules() -> AnticoagulantReversalFile:
     """The validated reversal rules (``reference_data/anticoagulant_reversal.yaml``)."""
     return AnticoagulantReversalFile.model_validate(load_validated_yaml(_REF, AnticoagulantReversalFile))

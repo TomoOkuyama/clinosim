@@ -7,7 +7,7 @@ patient / encounter state + the yaml rule set.
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -123,7 +123,7 @@ class _ProphylaxisRules(BaseModel):
     skip_conditions: dict[str, _SkipRule] = Field(min_length=1)
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_rules() -> dict[str, Any]:
     data = load_data_yaml(_YAML_PATH) or {}
     _ProphylaxisRules.model_validate(data)

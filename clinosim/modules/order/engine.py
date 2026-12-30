@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from dataclasses import replace
 from datetime import datetime, time, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -737,7 +737,7 @@ class _AdmissionOrderSets(BaseModel):
     drugs_section_pointer_phrases: list[Annotated[StrictStr, Field(min_length=1)]] = Field(min_length=1)
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_admission_care_supportive_types() -> frozenset[str]:
     """Supportive order types that are ward care written with the admission
     (``Order.order_set`` ``"admission_care"``), not initial ED orders."""

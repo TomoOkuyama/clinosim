@@ -15,7 +15,7 @@ Related Issues:
 from __future__ import annotations
 
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -61,7 +61,7 @@ _ALLOWED = DemographicVerdict(
 )
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_rules() -> list[dict[str, Any]]:
     data = load_validated_yaml(_DEMOGRAPHIC_GATES_YAML, DemographicGatesFile)
     return list(data.get("rules", []) or [])

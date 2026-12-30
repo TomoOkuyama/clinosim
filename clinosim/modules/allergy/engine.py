@@ -6,7 +6,7 @@ Loader + validator (silent-no-op defense) + POST_POPULATION enricher。
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -269,7 +269,7 @@ class AllergenConfig(BaseModel):
         return allergens
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_allergens() -> dict[str, Any]:
     """Load allergens.yaml + validate. Cached singleton.
 
@@ -280,7 +280,7 @@ def load_allergens() -> dict[str, Any]:
     return load_validated_yaml(_REF_DIR / "allergens.yaml", AllergenConfig)["allergens"]
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_allergen_config() -> dict[str, Any]:
     """Load full allergens.yaml (allergens + nka + polyallergy + cross_reactivity).
 

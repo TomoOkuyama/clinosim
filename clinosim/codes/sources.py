@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import datetime
 import re
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Literal
 
@@ -515,7 +515,7 @@ class SourceManifest(_Model):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_sources() -> SourceManifest:
     """The validated manifest (cached). A malformed manifest raises ``ValueError`` naming the file."""
     try:

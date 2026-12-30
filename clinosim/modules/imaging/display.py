@@ -15,7 +15,7 @@ See Issue #2268, #3399.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 
 from clinosim.codes import display
 from clinosim.locale.loader import imaging_exam_table_display
@@ -26,7 +26,7 @@ def _norm_exam_name(name: str) -> str:
     return " ".join(str(name or "").lower().split())
 
 
-@lru_cache(maxsize=1)
+@cache
 def imaging_loinc_by_english_name() -> dict[str, str]:
     """Normalised English LOINC long name -> LOINC code for every imaging
     procedure code of ``body_sites.yaml`` (Issue #3399); the first procedure in

@@ -22,7 +22,7 @@ See Issue #2917.
 
 from __future__ import annotations
 
-import functools
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -111,7 +111,7 @@ class StatinLdlResponse(BaseModel):
         return self
 
 
-@functools.cache
+@cache
 def load_statin_ldl_response() -> StatinLdlResponse:
     """The validated ``statin_ldl_response.yaml`` (shared, read-only)."""
     return StatinLdlResponse.model_validate(load_data_yaml(_YAML))

@@ -16,9 +16,9 @@ See Issues #4717 and #4721.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable, Mapping
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -58,7 +58,7 @@ class ArchetypeAntibioticCourseRules(BaseModel):
     id_marker: str = Field(min_length=1)
 
 
-@functools.cache
+@cache
 def load_archetype_antibiotic_course_rules() -> ArchetypeAntibioticCourseRules:
     """The validated rules; the criteria set must exist in ``antibiotic_step_down.yaml``."""
     rules = ArchetypeAntibioticCourseRules.model_validate(

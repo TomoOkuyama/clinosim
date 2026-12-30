@@ -16,9 +16,9 @@ See Issue #3450.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -57,7 +57,7 @@ class KetoacidosisResolutionRules(BaseModel):
     stop_routes: tuple[str, ...] = Field(min_length=1)
 
 
-@functools.cache
+@cache
 def load_ketoacidosis_resolution_rules() -> KetoacidosisResolutionRules:
     """The validated ketoacidosis-resolution rules."""
     return KetoacidosisResolutionRules.model_validate(

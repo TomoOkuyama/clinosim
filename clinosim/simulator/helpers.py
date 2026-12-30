@@ -19,9 +19,9 @@ selection) are defined here.
 from __future__ import annotations
 
 import dataclasses
-import functools
 from collections.abc import Callable
 from datetime import date
+from functools import cache
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -200,7 +200,7 @@ class ChronicPropagationRules(BaseModel):
     chronic_propagatable: list[Annotated[str, StringConstraints(pattern=r"^[A-Z]\d{2}$")]] = Field(min_length=1)
 
 
-@functools.cache
+@cache
 def _load_chronic_propagatable() -> frozenset[str]:
     from clinosim.datafiles import load_validated_yaml
 

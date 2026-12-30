@@ -7,7 +7,7 @@ without rules keeps the text as written.
 from __future__ import annotations
 
 import re
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +17,7 @@ from clinosim.datafiles import load_data_yaml
 _DATA_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "emitted_text_notation.yaml"
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_table() -> dict[str, Any]:
     return load_data_yaml(_DATA_FILE)
 

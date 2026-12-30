@@ -20,7 +20,7 @@ Contains:
 
 from __future__ import annotations
 
-import functools
+from functools import cache
 from typing import Any
 
 from clinosim.codes.hl7_encounter import ActPriority
@@ -941,7 +941,7 @@ def reset_practitioner_cache() -> None:
     _PRACTITIONER_EMITTED.clear()
 
 
-@functools.cache
+@cache
 def _encounter_diagnosis_variants(condition_id: str) -> tuple[dict, ...]:
     """The ``diagnosis_variants`` of the encounter protocol ``condition_id``
     (empty for a disease id or a protocol without variants)."""

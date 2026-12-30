@@ -40,7 +40,7 @@ Current rules
 from __future__ import annotations
 
 from collections.abc import Sequence
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -85,7 +85,7 @@ class _ConditionMutexTable(BaseModel):
     redundant_at_emit: _RedundantAtEmit
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_table() -> dict[str, Any]:
     """``condition_mutex.yaml``, validated at first use (the one loader of the file)."""
     return load_validated_yaml(_REF_DIR / "condition_mutex.yaml", _ConditionMutexTable)

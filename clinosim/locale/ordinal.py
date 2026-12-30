@@ -11,7 +11,7 @@ instead of a fixed "th" in a template. The rule is
 
 from __future__ import annotations
 
-import functools
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -27,7 +27,7 @@ class _OrdinalRule(BaseModel):
     default_for_last_two_digits: list[str] = []
 
 
-@functools.cache
+@cache
 def _load_rules() -> dict[str, _OrdinalRule]:
     raw = load_data_yaml(Path(__file__).resolve().parent / "shared" / "ordinal_suffixes.yaml")
     return {str(lang): _OrdinalRule.model_validate(rule) for lang, rule in raw.items()}

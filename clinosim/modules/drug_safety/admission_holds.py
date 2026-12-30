@@ -19,8 +19,8 @@ See Issue #2296, #3641, #4207, #4394.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Callable
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -95,7 +95,7 @@ class RenalMedicationRules(BaseModel):
         return self
 
 
-@functools.cache
+@cache
 def load_renal_medication_rules() -> frozenset[str]:
     """The drug keys (catalog drug_id, ``codes.drugs.drug_key``) of the renal
     drug list of ``renal_medication_rules.yaml`` (Issue #2296; keyed by
@@ -107,7 +107,7 @@ def load_renal_medication_rules() -> frozenset[str]:
     return frozenset(drug_key(str(k)) for k in (data.get("renal_drugs") or []))
 
 
-@functools.cache
+@cache
 def renal_admission_hold_reason() -> str:
     """The reason logged when a renal-list drug is held at admission
     (``renal_medication_rules.yaml``, Issue #3641)."""
@@ -122,7 +122,7 @@ RenalMeasure = Literal["egfr", "crcl"]
 Cockcroft-Gault creatinine clearance (mL/min)."""
 
 
-@functools.cache
+@cache
 def _load_renal_hold_rules() -> dict[tuple[str, str], tuple[RenalMeasure, int, str]]:
     """(drug key, country) -> (measure, limit, counter suffix) from
     ``renal_medication_rules.yaml``: the label's eGFR limit, its clearance

@@ -25,7 +25,7 @@ belongs under ``planned:``, not here.
 from __future__ import annotations
 
 from collections.abc import Iterator, Set
-from functools import lru_cache
+from functools import cache
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, TypeAdapter
@@ -87,7 +87,7 @@ def validate_traits(data: dict[str, Any], *, source: str) -> None:
         raise ValueError(f"{source}: invalid protocol blocks: " + "; ".join(problems))
 
 
-@lru_cache(maxsize=1)
+@cache
 def _disease_ids() -> frozenset[str]:
     return frozenset(known_disease_ids())
 

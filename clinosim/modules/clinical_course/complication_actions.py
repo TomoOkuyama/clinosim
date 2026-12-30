@@ -26,11 +26,11 @@ See Issue #3543.
 
 from __future__ import annotations
 
-import functools
 import math
 import re
 from collections.abc import Callable, Iterable
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -341,7 +341,7 @@ class ComplicationActionRules(BaseModel):
         return self
 
 
-@functools.cache
+@cache
 def load_complication_action_rules() -> ComplicationActionRules:
     """The validated complication-action rules."""
     return ComplicationActionRules.model_validate(

@@ -34,7 +34,7 @@ import math
 from collections import defaultdict
 from collections.abc import Iterable
 from datetime import date, datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from typing import Any
 
 import numpy as np
@@ -87,7 +87,7 @@ def age_in_year(person: PersonRecord, year: int) -> int:
     return year - person.date_of_birth.year
 
 
-@lru_cache(maxsize=1)
+@cache
 def _life_table() -> dict:
     return load_actuarial_life_table() or {}
 
@@ -108,7 +108,7 @@ def community_death_share(country: str) -> float:
     return float(shares.get(_locale_key(country, "community_death_share"), 1.0))
 
 
-@lru_cache(maxsize=1)
+@cache
 def _smr_config() -> tuple[dict[str, float], str]:
     data = load_condition_mortality_smr() or {}
     table = {str(k): float(v) for k, v in (data.get("smr_table") or {}).items()}

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any, Literal, get_args
 
@@ -1177,7 +1177,7 @@ def load_disease_protocol(disease_id: str) -> DiseaseProtocol:
     return protocol
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_all_disease_protocols() -> dict[str, DiseaseProtocol]:
     """Auto-discover and load all disease protocol YAMLs in this package. Cached.
 

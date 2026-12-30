@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -68,7 +68,7 @@ class OrderRouting(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_routing() -> dict[str, Any]:
     return load_validated_yaml(_REF_DIR / "order_routing.yaml", OrderRouting)
 

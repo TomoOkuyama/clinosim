@@ -11,7 +11,7 @@ See Issue #3452.
 
 from __future__ import annotations
 
-import functools
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -34,7 +34,7 @@ class HemolysisRedrawRules(BaseModel):
     max_redraws: int = Field(ge=1, le=10)
 
 
-@functools.cache
+@cache
 def load_hemolysis_redraw_rules() -> HemolysisRedrawRules:
     """The validated repeat-draw rules."""
     return HemolysisRedrawRules.model_validate(load_data_yaml(_YAML))

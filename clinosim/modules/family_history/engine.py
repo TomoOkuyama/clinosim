@@ -8,7 +8,7 @@ it a record would be clinically inconsistent (AD-55). Only codes are stored, nev
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -82,7 +82,7 @@ class _FamilyHistoryConfig(BaseModel):
         return weights
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_reference() -> dict:
     """Load the family-history reference data (relatives, conditions, prevalence and heritability per
     country) and validate it against the typed model.

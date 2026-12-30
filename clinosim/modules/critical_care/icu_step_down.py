@@ -13,8 +13,8 @@ See Issue #3555.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable, Sequence
+from functools import cache
 from pathlib import Path
 from typing import Literal
 
@@ -36,7 +36,7 @@ class IcuStepDownRules(BaseModel):
     icu_min_oxygen_flow_lpm: float = Field(gt=0)
 
 
-@functools.cache
+@cache
 def load_icu_step_down_rules() -> IcuStepDownRules:
     """The validated step-down rules."""
     return IcuStepDownRules.model_validate(

@@ -20,8 +20,8 @@ See Issue #3273.
 from __future__ import annotations
 
 import dataclasses
-import functools
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -99,7 +99,7 @@ class StageFromLabs(BaseModel):
     hba1c: _Hba1c
 
 
-@functools.cache
+@cache
 def load_stage_from_labs_rules() -> StageFromLabs:
     """The validated ``stage_from_labs.yaml`` (shared, read-only)."""
     return StageFromLabs.model_validate(load_data_yaml(_YAML))

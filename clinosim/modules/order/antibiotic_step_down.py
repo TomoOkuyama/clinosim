@@ -22,9 +22,9 @@ See Issue #4112.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable, Mapping
 from datetime import datetime, time, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -82,7 +82,7 @@ class AntibioticStepDownRules(BaseModel):
     criteria: dict[str, StepDownCriteria] = Field(min_length=1)
 
 
-@functools.cache
+@cache
 def load_antibiotic_step_down_rules() -> AntibioticStepDownRules:
     """The validated antibiotic step-down rules."""
     return AntibioticStepDownRules.model_validate(

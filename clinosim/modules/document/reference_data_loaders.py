@@ -23,7 +23,7 @@ File ownership:
 from __future__ import annotations
 
 import re
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Annotated, Any, Literal, NamedTuple
 
@@ -256,7 +256,7 @@ class PhysicalExamFindings(BaseModel):
         return baseline
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_physical_exam_findings() -> dict[str, Any]:
     """Load physical_exam_findings.yaml + validate. Cached singleton.
 
@@ -440,7 +440,7 @@ class DischargeInstructions(BaseModel):
         return baseline
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_discharge_instructions() -> dict[str, Any]:
     """Load clinosim_discharge_instruction.yaml + validate. Cached singleton.
 
@@ -504,7 +504,7 @@ class PertinentNegative(NamedTuple):
     contradicted_by: tuple[str, ...] = ()
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_hpi_pertinent_negatives() -> dict[str, list[HpiPertinentNegative]]:
     """Load hpi_pertinent_negatives.yaml. Cached singleton.
 
@@ -599,7 +599,7 @@ class EdNoteAdmitted(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_ed_note_admitted() -> EdNoteAdmitted:
     """Load and validate ed_note_admitted.yaml. Cached singleton."""
     return EdNoteAdmitted.model_validate(load_validated_yaml(_REF_DIR / "ed_note_admitted.yaml", EdNoteAdmitted))
@@ -765,7 +765,7 @@ class DiseaseExam(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_disease_exam() -> DiseaseExam:
     """Load and validate disease_exam.yaml. Cached singleton."""
     return DiseaseExam.model_validate(load_validated_yaml(_REF_DIR / "disease_exam.yaml", DiseaseExam))
@@ -826,7 +826,7 @@ class ChiefComplaintVariants(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_chief_complaint_variant_rules() -> dict[str, list[ChiefComplaintVariant]]:
     """Load chief_complaint_variants.yaml + validate. Cached singleton.
 
@@ -873,7 +873,7 @@ class BedsideProcedureCodes(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_bedside_procedure_codes() -> dict[str, frozenset[str]]:
     """Load bedside_procedure_codes.yaml + validate. Cached singleton.
 
@@ -989,7 +989,7 @@ class NursingContent(BaseModel):
         return entries
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_nursing_content() -> dict[str, Any]:
     """Load clinosim_nursing_content.yaml + validate. Cached singleton.
 
@@ -1163,7 +1163,7 @@ class DeathCauseChain(BaseModel):
         return False
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_death_cause_chain() -> DeathCauseChain:
     """Load and validate death_cause_chain.yaml. Cached singleton."""
     return DeathCauseChain.model_validate(load_validated_yaml(_REF_DIR / "death_cause_chain.yaml", DeathCauseChain))
@@ -1203,7 +1203,7 @@ class NutritionCarePlan(BaseModel):
         return v
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_nutrition_care_plan() -> NutritionCarePlan:
     """Load and validate nutrition_care_plan.yaml. Cached singleton."""
     return NutritionCarePlan.model_validate(
@@ -1294,7 +1294,7 @@ class DeathCourse(BaseModel):
     duration: _Duration
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_death_course() -> DeathCourse:
     """Load and validate death_course.yaml. Cached singleton."""
     return DeathCourse.model_validate(load_validated_yaml(_REF_DIR / "death_course.yaml", DeathCourse))

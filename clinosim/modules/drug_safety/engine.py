@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -71,26 +71,26 @@ _ALLOWED = SafetyVerdict(
 )
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_contraindications() -> dict[str, Any]:
     """``contraindications.yaml``, validated by ``ContraindicationsFile``."""
     return load_validated_yaml(_CONTRAINDICATIONS_YAML, ContraindicationsFile)
 
 
-@lru_cache(maxsize=1)
+@cache
 def discharge_reconciliation_rules() -> frozenset[str]:
     """Rule ids the discharge prescription reconciles (Issue #2713)."""
     return frozenset(str(r) for r in _load_contraindications().get("discharge_reconciliation_rules") or [])
 
 
-@lru_cache(maxsize=1)
+@cache
 def rule_keeps() -> dict[str, str]:
     """``{rule id: class kept}`` of the rules that name the side every path keeps when the pair
     meets (``keeps``, Issue #4249); the drug of the other side is the one that leaves."""
     return {str(r["id"]): str(r["keeps"]) for r in _load_rules() if r.get("keeps")}
 
 
-@lru_cache(maxsize=1)
+@cache
 def discharge_reconciliation_keeps() -> dict[str, str]:
     """``{rule id: class kept}`` of the reconciled rules whose sides differ (Issue #3923): the
     reconciled rules' :func:`rule_keeps` (Issue #4249)."""
@@ -98,7 +98,7 @@ def discharge_reconciliation_keeps() -> dict[str, str]:
     return {rule_id: kept for rule_id, kept in rule_keeps().items() if rule_id in reconciled}
 
 
-@lru_cache(maxsize=1)
+@cache
 def _yield_stops() -> dict[str, dict[str, str]]:
     """``{rule id: {"intent": ..., "reason": ...}}`` of the rules with a ``yield_stop``."""
     return {str(r["id"]): dict(r["yield_stop"]) for r in _load_rules() if r.get("yield_stop")}
@@ -179,7 +179,7 @@ def reconciliation_keeps_candidate(verdict: SafetyVerdict, candidate: str) -> bo
     return kept is not None and kept in resolve_classes(candidate)
 
 
-@lru_cache(maxsize=1)
+@cache
 def discharge_reconciliation_keeps_taken() -> frozenset[str]:
     """Rule ids of the reconciled rules whose discharge reconciliation keeps the agent the patient
     takes over the one only the protocol plans (``discharge_reconciliation_keeps_taken``, Issue
@@ -315,7 +315,7 @@ def aspirin_beside_doac(name: str, taken: list[str], home: list[str] | None = No
     return None
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_rules() -> list[dict[str, Any]]:
     return list(_load_contraindications().get("rules", []))
 
@@ -423,7 +423,7 @@ def check_candidate_against_active(
 # ---------------------------------------------------------------------------
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_disease_rules() -> list[dict[str, Any]]:
     """Load disease-vs-drug-class rules from ``disease_contraindications.yaml``.
 
@@ -551,14 +551,14 @@ def check_candidate_against_disease_state(
 # ---------------------------------------------------------------------------
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_allergy_rules() -> list[dict[str, Any]]:
     """Drug-class × allergen rules of ``allergy_contraindications.yaml``."""
     data = load_validated_yaml(_ALLERGY_CONTRAINDICATIONS_YAML, AllergyContraindicationsFile)
     return list(data.get("rules", []))
 
 
-@lru_cache(maxsize=1)
+@cache
 def _allergy_rule_ids() -> frozenset[str]:
     return frozenset(str(r["id"]) for r in _load_allergy_rules())
 
@@ -583,19 +583,19 @@ def rule_kind(rule_id: str | None) -> str | None:
     return None
 
 
-@lru_cache(maxsize=1)
+@cache
 def _disease_rule_ids() -> frozenset[str]:
     return frozenset(str(r["id"]) for r in _load_disease_rules() if r.get("id"))
 
 
-@lru_cache(maxsize=1)
+@cache
 def _disease_rule_conditions() -> dict[str, tuple[str, str]]:
     """Rule id -> (English, Japanese) name of the condition a drug-condition
     rule is about (``disease_contraindications.yaml`` ``condition``)."""
     return {str(r["id"]): (str(r["condition"]["en"]), str(r["condition"]["ja"])) for r in _load_disease_rules()}
 
 
-@lru_cache(maxsize=1)
+@cache
 def _pair_rule_ids() -> frozenset[str]:
     return frozenset(str(r["id"]) for r in _load_rules() if r.get("id"))
 
@@ -686,14 +686,14 @@ def allergy_skip_verdict(candidate: str, allergies: Sequence[Any]) -> SafetyVerd
     return worst if worst is not None and worst.default_action == "skip" else None
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_pregnancy_rules() -> list[dict[str, Any]]:
     """Drug-class rules of ``pregnancy_contraindications.yaml``."""
     data = load_validated_yaml(_PREGNANCY_CONTRAINDICATIONS_YAML, PregnancyContraindicationsFile)
     return list(data.get("rules", []))
 
 
-@lru_cache(maxsize=1)
+@cache
 def _pregnancy_rule_ids() -> frozenset[str]:
     return frozenset(str(r["id"]) for r in _load_pregnancy_rules())
 
@@ -760,7 +760,7 @@ def pregnancy_skip_verdict(candidate: str, patient: Any, when: date | datetime) 
 # ---------------------------------------------------------------------------
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_shared_substitutions() -> dict[str, dict[str, Any]]:
     data = load_validated_yaml(_SHARED_SUBSTITUTION_YAML, DrugSubstitutionFile)
     return data.get("indications", {}) or {}

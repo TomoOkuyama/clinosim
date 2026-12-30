@@ -20,10 +20,10 @@ See Issue #3469.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -104,7 +104,7 @@ class OxygenCourseRules(BaseModel):
     niv: NivRules
 
 
-@functools.cache
+@cache
 def load_oxygen_course_rules() -> OxygenCourseRules:
     """The validated oxygen weaning rules."""
     return OxygenCourseRules.model_validate(

@@ -44,7 +44,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Protocol
 
@@ -573,7 +573,7 @@ def _find_pkg_files() -> tuple[Path, Path, Path | None, Path | None, Path | None
     )
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_lab_coding_package() -> LabCodingPackage:
     """Return the shared package. Cached — call any number of times.
 

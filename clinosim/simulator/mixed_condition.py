@@ -22,10 +22,10 @@ Background: see Issue #3392 for the discussion behind this module.
 
 from __future__ import annotations
 
-import functools
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -66,7 +66,7 @@ class MixedConditionRules(BaseModel):
     always_skipped_supportive_types: tuple[str, ...]
 
 
-@functools.cache
+@cache
 def load_mixed_condition_rules() -> MixedConditionRules:
     """The validated mixed-condition rules."""
     rules = MixedConditionRules.model_validate(

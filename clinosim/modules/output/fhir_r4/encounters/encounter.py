@@ -9,7 +9,7 @@ adapter facade.
 from __future__ import annotations
 
 import uuid
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -215,7 +215,7 @@ class _VisitTypeTable(BaseModel):
 _VISIT_TYPE_PATH = Path(__file__).resolve().parents[1] / "reference_data" / "encounter_visit_type.yaml"
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_visit_type_table() -> dict[str, Any]:
     return load_validated_yaml(_VISIT_TYPE_PATH, _VisitTypeTable)
 

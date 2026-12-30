@@ -23,8 +23,8 @@ See Issue #4555.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Callable, Iterable
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -99,13 +99,13 @@ class RiskFactorExpectation(BaseModel):
     expected_multiplier: dict[str, dict[str, float]]
 
 
-@functools.cache
+@cache
 def load_stay_risk_factors() -> StayRiskFactors:
     """The validated stay-evaluated risk-factor names."""
     return StayRiskFactors.model_validate(load_data_yaml(_DIR / "stay_risk_factors.yaml"))
 
 
-@functools.cache
+@cache
 def _load_expectation() -> RiskFactorExpectation:
     return RiskFactorExpectation.model_validate(load_data_yaml(_DIR / "risk_factor_expectation.yaml"))
 

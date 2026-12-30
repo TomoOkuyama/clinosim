@@ -27,8 +27,8 @@ See Issues #4677 and #4714.
 
 from __future__ import annotations
 
-import functools
 from datetime import date
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -89,7 +89,7 @@ class PriorHistoryPrevalence(BaseModel):
     prevalence: dict[str, dict[str, PriorHistory]]
 
 
-@functools.cache
+@cache
 def load_prior_history_prevalence() -> PriorHistoryPrevalence:
     return PriorHistoryPrevalence.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "prior_history_prevalence.yaml")

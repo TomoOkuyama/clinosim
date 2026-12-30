@@ -39,7 +39,7 @@ Both spellings are accepted here; other/unknown are treated as "no lock"
 from __future__ import annotations
 
 from collections.abc import Iterable
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -69,7 +69,7 @@ class SexRestrictionRules(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_restrictions() -> tuple[frozenset[str], frozenset[str]]:
     """Load and freeze the sex-restriction table from yaml.
 

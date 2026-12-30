@@ -28,8 +28,8 @@ Background: see Issue #4656 for the discussion behind this module.
 
 from __future__ import annotations
 
-import functools
 from datetime import date, datetime, timedelta
+from functools import lru_cache
 from typing import Any
 
 import numpy as np
@@ -47,7 +47,7 @@ from clinosim.types.encounter import MedicationAdministration, Order
 from clinosim.types.procedure import ProcedureRecord
 
 
-@functools.lru_cache(maxsize=256)
+@lru_cache(maxsize=256)
 def _session_dates(person_id: str, year: int) -> frozenset[date]:
     return frozenset(session_days(person_id, year))
 

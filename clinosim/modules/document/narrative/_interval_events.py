@@ -15,7 +15,7 @@ Background: see Issue #3407 for the discussion behind this module.
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +44,7 @@ class IntervalEventsConfig(BaseModel):
     non_operative_anesthesia: list[str]
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_interval_events_config() -> IntervalEventsConfig:
     """The validated ``interval_events.yaml`` (shared, read-only)."""
     return IntervalEventsConfig.model_validate(load_data_yaml(_REF_FILE))

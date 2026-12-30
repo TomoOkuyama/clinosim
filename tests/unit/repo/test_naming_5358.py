@@ -190,7 +190,7 @@ def test_each_python_rule_counts_its_deviations(tmp_path: Path) -> None:
         "predicate_prefix": ["adult"],
         "loader_prefix": ["rules"],
         "draw_verb": ["pick_ward", "sample_days", "select_bed"],
-        "cache_spelling": ["load_other@cache", "load_table@functools.cache", "rules@lru_cache(maxsize=1)"],
+        "cache_spelling": ["load_table@functools.cache", "rules@lru_cache(maxsize=1)"],
         "time_field": ["admitted_on", "discharge_time"],
         "unit_suffix": ["age_max", "readmission_prob", "wait_min"],
         "enum_value": ["First-Kind"],

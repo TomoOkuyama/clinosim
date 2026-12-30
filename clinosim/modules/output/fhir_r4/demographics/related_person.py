@@ -19,7 +19,7 @@ the label in the output language goes to ``text`` when it differs.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from typing import Any
 
 from clinosim.codes import load_slug_to_code
@@ -49,7 +49,7 @@ _GENDER_BY_SEX = {"M": "male", "F": "female"}
 _EMERGENCY_CONTACT_ROLE = "C"
 
 
-@lru_cache(maxsize=1)
+@cache
 def _role_code_by_slug() -> dict[str, str]:
     """CIF emergency-contact relationship slug → v3-RoleCode code."""
     return {str(k): str(v) for k, v in load_slug_to_code("hl7-v3-rolecode").items()}

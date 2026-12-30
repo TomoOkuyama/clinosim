@@ -18,7 +18,7 @@ See Issue #757.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -129,7 +129,7 @@ def load_medication_monitoring(path: Path | None = None) -> dict[str, Any]:
     return load_validated_yaml(path or _YAML_PATH, _MonitoringFile)["mappings"]
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_monitoring_timing() -> dict[str, Any]:
     """The draw-time block of ``medication_monitoring.yaml`` (Issue #3867)."""
     return load_validated_yaml(_YAML_PATH, _MonitoringFile)["timing"]

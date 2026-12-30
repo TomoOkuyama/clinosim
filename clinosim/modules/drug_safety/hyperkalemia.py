@@ -29,10 +29,10 @@ See Issue #2981.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -54,7 +54,7 @@ POTASSIUM_LAB = "K"
 """Canonical lab name of serum potassium (``observation`` lab catalog)."""
 
 
-@functools.cache
+@cache
 def load_hyperkalemia_rules() -> HyperkalemiaResponseFile:
     """The validated hyperkalemia response rules."""
     return HyperkalemiaResponseFile.model_validate(load_data_yaml(_RULES_YAML))

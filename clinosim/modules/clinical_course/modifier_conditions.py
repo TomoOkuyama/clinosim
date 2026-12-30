@@ -39,10 +39,10 @@ See Issue #4489.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Callable
 from dataclasses import fields
 from datetime import date, datetime
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal, NamedTuple
 
@@ -99,7 +99,7 @@ class ConditionThresholds(_ThresholdBlock):
     home_anticoagulant_classes: list[str] = Field(min_length=1)
 
 
-@functools.cache
+@cache
 def load_condition_thresholds() -> ConditionThresholds:
     """The checked content of ``condition_thresholds.yaml``."""
     return ConditionThresholds.model_validate(load_validated_yaml(_THRESHOLDS_YAML, ConditionThresholds))
@@ -205,7 +205,7 @@ class ArchetypeHistoryConditions(BaseModel):
     counts: dict[str, StayHistorySpec]
 
 
-@functools.cache
+@cache
 def _load_history_conditions() -> ArchetypeHistoryConditions:
     return ArchetypeHistoryConditions.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "archetype_history_conditions.yaml")
@@ -446,7 +446,7 @@ class ArchetypeModifierPrevalence(BaseModel):
     prevalence: dict[str, dict[str, float | dict[str, float]]]
 
 
-@functools.cache
+@cache
 def _load_prevalence() -> ArchetypeModifierPrevalence:
     return ArchetypeModifierPrevalence.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "archetype_modifier_prevalence.yaml")
@@ -468,7 +468,7 @@ class SeverityModifierExpectation(BaseModel):
     expected_multiplier: dict[str, dict[str, float]]
 
 
-@functools.cache
+@cache
 def _load_severity_expectation() -> SeverityModifierExpectation:
     return SeverityModifierExpectation.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "severity_modifier_expectation.yaml")

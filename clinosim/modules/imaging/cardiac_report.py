@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -78,7 +78,7 @@ class CardiacReports(BaseModel):
     echocardiography: _Echocardiography
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_config() -> CardiacReports:
     return CardiacReports.model_validate(load_validated_yaml(_YAML, CardiacReports))
 

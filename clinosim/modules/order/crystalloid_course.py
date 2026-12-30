@@ -18,9 +18,9 @@ RNG-free.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import date, datetime, time, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +44,7 @@ class CrystalloidCourseRules(BaseModel):
     maintenance_rate_cap_ml_per_hour: float = Field(gt=0)
 
 
-@functools.cache
+@cache
 def load_crystalloid_course_rules() -> CrystalloidCourseRules:
     """The validated crystalloid course rules."""
     return CrystalloidCourseRules.model_validate(

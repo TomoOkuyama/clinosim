@@ -33,7 +33,7 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 from collections import defaultdict
-from functools import lru_cache
+from functools import cache
 from typing import Any, NamedTuple
 
 from clinosim.codes import code_exists, get_system_uri, system_key_for, tho
@@ -212,7 +212,7 @@ ELECTROCARDIAC_V2_0074_DISPLAY = tho.display("v2-0074", ELECTROCARDIAC_V2_0074) 
 _V2_0074_DISPLAYS = {"PF": tho.display("v2-0074", "PF")}
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_evaluation_orders() -> dict[str, dict[str, Any]]:
     """Issue #2789: lab-path orders that are evaluation procedures
     (``reference_data/evaluation_orders.yaml``). Imaging-path bedside

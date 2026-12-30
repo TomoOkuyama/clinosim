@@ -12,7 +12,7 @@ See Issue #4776.
 
 from __future__ import annotations
 
-import functools
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -51,7 +51,7 @@ class E66CodingRates(BaseModel):
     countries: dict[str, _CountryRates]
 
 
-@functools.cache
+@cache
 def _load_rates() -> dict[str, _CountryRates]:
     return E66CodingRates.model_validate(load_data_yaml(_YAML)).countries
 

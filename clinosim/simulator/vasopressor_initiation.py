@@ -20,9 +20,9 @@ Background: see Issue #3332 for the discussion behind this module.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -53,7 +53,7 @@ class VasopressorInitiationRules(BaseModel):
     fluid_drug_ids: tuple[str, ...]
 
 
-@functools.cache
+@cache
 def load_vasopressor_initiation_rules() -> VasopressorInitiationRules:
     """The validated vasopressor-initiation rules."""
     return VasopressorInitiationRules.model_validate(

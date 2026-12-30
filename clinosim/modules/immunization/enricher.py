@@ -15,7 +15,7 @@ import hashlib
 from collections.abc import Callable
 from copy import copy
 from datetime import date, datetime, timedelta
-from functools import lru_cache, partial
+from functools import cache, partial
 from pathlib import Path
 from typing import Any
 
@@ -76,7 +76,7 @@ class _VaccinationPrecautions(BaseModel):
     febrile_celsius: float = Field(gt=0)
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_febrile_celsius() -> float:
     """Temperature at or above which a visit is febrile (Issue #3655), from
     ``reference_data/vaccination_precautions.yaml``."""
@@ -100,14 +100,14 @@ _VISIT_PATH = Path(__file__).parent / "reference_data" / "vaccination_visit.yaml
 _FALLBACK_VISIT_MINUTES = 15
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_vaccination_visit_minutes() -> int:
     """Length of a synthesised vaccination visit in minutes (Issue #3656)."""
     data = load_validated_yaml(_VISIT_PATH, _VaccinationVisit)
     return int(data.get("duration_minutes", _FALLBACK_VISIT_MINUTES))
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_vaccination_visit_hours() -> tuple[int, int, int]:
     """``(start_hour, clinic_open_hour, clinic_close_hour)`` of the synthesised visit."""
     data = load_validated_yaml(_VISIT_PATH, _VaccinationVisit)
@@ -165,7 +165,7 @@ class _EdVaccineDoses(BaseModel):
 _ED_DOSES_PATH = Path(__file__).parent / "reference_data" / "ed_vaccine_doses.yaml"
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_ed_vaccine_config() -> dict[str, Any]:
     return load_validated_yaml(_ED_DOSES_PATH, _EdVaccineDoses)
 

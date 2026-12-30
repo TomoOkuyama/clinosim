@@ -10,7 +10,7 @@ import dataclasses
 import hashlib
 import math
 from datetime import date, timedelta
-from functools import lru_cache
+from functools import cache
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -225,7 +225,7 @@ def _generate_stage(code: str, severity: str, rng: np.random.Generator) -> str:
     return ""
 
 
-@lru_cache(maxsize=1)
+@cache
 def _chronic_onset_min_age_table() -> tuple[dict[str, int], int]:
     """Return (codes_dict, default_min_years) from the shared yaml (Issue #968)."""
     from clinosim.locale.loader import load_chronic_age_limits

@@ -9,7 +9,7 @@ Background: see Issues #3235, #3247 for the discussion behind this module."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -98,7 +98,7 @@ class ProgressCourseRules(BaseModel):
     complication_management: _ComplicationManagement
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_progress_course_rules() -> ProgressCourseRules:
     """The post-procedure types, key-lab limit and discharge-planning window
     (``progress_course.yaml``)."""
@@ -177,7 +177,7 @@ def complication_order_exists(ctx: NarrativeContext, onset_day: int, onset_at: A
     return False
 
 
-@lru_cache(maxsize=1)
+@cache
 def lab_change_rule() -> LabMeaningfulChangeRule:
     """The meaningful-change rule of ``progress_course.yaml`` ``lab_course``: a
     move by at least the analyte's absolute change (in its unit), or by the

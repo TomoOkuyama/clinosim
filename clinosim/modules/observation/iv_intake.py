@@ -20,10 +20,10 @@ unchanged. Pure functions; draw nothing.
 
 from __future__ import annotations
 
-import functools
 import re
 from collections.abc import Iterable, Sequence
 from datetime import date, datetime, time, timedelta
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -47,7 +47,7 @@ class IvIntakeRules(BaseModel):
     drug_infusion_ml_per_hour: float = Field(gt=0)
 
 
-@functools.cache
+@cache
 def load_iv_intake_rules() -> IvIntakeRules:
     """The validated IV intake rules."""
     return IvIntakeRules.model_validate(

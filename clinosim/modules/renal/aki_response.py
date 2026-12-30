@@ -21,10 +21,10 @@ See Issue #3281.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -143,7 +143,7 @@ class AkiResponseRules(BaseModel):
         return v
 
 
-@functools.cache
+@cache
 def load_aki_response_rules() -> AkiResponseRules:
     """The validated AKI hold and discharge-gate rules."""
     return AkiResponseRules.model_validate(

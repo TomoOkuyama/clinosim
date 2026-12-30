@@ -16,9 +16,9 @@ Background: see Issue #3270 for the discussion behind this module.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -43,7 +43,7 @@ class VasoactiveWeaningRules(BaseModel):
     max_extension_days: int = Field(ge=0)
 
 
-@functools.cache
+@cache
 def load_vasoactive_weaning_rules() -> VasoactiveWeaningRules:
     """The validated weaning and post-support discharge rules."""
     return VasoactiveWeaningRules.model_validate(

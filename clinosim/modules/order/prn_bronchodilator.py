@@ -14,7 +14,7 @@ See Issue #4048.
 
 from __future__ import annotations
 
-import functools
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -34,7 +34,7 @@ class _Trigger(BaseModel):
     respiratory_rate_at_least: float = Field(gt=0)
 
 
-@functools.cache
+@cache
 def _load_trigger() -> _Trigger:
     path = Path(__file__).resolve().parent / "reference_data" / "prn_bronchodilator_trigger.yaml"
     return _Trigger.model_validate(load_data_yaml(path))

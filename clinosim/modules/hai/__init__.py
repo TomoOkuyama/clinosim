@@ -8,7 +8,7 @@ it a record would be clinically inconsistent (AD-55).
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -136,7 +136,7 @@ class HaiAntibiogram(BaseModel):
         return data
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_hai_antibiogram() -> dict:
     """Load and validate hai_antibiogram.yaml (``HaiAntibiogram``); returns
     the ``hai_antibiogram`` table."""

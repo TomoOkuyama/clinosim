@@ -13,7 +13,7 @@ readers. State unchanged (BNP-pattern surgical principle).
 from __future__ import annotations
 
 from datetime import date, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -306,12 +306,12 @@ class HaiSpecimens(BaseModel):
         return specimens
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_hai_rates() -> dict[str, Any]:
     return load_validated_yaml(_REF_DIR / "hai_rates.yaml", HaiRates)
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_hai_codes() -> dict[str, Any]:
     return load_validated_yaml(_REF_DIR / "hai_codes.yaml", HaiCodes)
 
@@ -322,12 +322,12 @@ def hai_icd10_code(hai_type: str) -> str:
     return str(load_hai_codes()["hai_codes"][hai_type]["icd10_us_billable"])
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_hai_organisms() -> dict[str, Any]:
     return load_validated_yaml(_REF_DIR / "hai_organisms.yaml", HaiOrganisms)
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_hai_specimens() -> dict[str, Any]:
     return load_validated_yaml(_REF_DIR / "hai_specimens.yaml", HaiSpecimens)
 
