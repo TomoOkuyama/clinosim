@@ -3846,6 +3846,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="CSV">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#csv-の列" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CSV の列
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4383,7 +4400,887 @@ Reference integrity を維持。</p>
 </span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>├── rehab_sessions.csv
 </span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>└── care_level.csv
 </span></code></pre></div>
-<p>どの表にも <code>patient_id</code> の直後 (<code>patient_id</code> が無い表では先頭) に <code>record_id</code> 列があります。行の元になった CIF レコードのキーで、<code>cif/structural/patients/</code> のファイル名です。各ファイルの 1 行目が列名です。列の一覧表は別にはありません。コホートに行が 1 つも無い表は書き出しません (リハビリの記録が無いときの <code>rehab_sessions.csv</code>、US コホートの <code>care_level.csv</code> など)。</p>
+<p>どの表にも <code>patient_id</code> の直後 (<code>patient_id</code> が無い表では先頭) に <code>record_id</code> 列があります。行の元になった CIF レコードのキーで、<code>cif/structural/patients/</code> のファイル名です。各ファイルの 1 行目が列名で、下の表がその説明です。コホートに行が 1 つも無い表は書き出しません (リハビリの記録が無いときの <code>rehab_sessions.csv</code>、US コホートの <code>care_level.csv</code> など)。</p>
+<h4 id="csv-の列">CSV の列<a class="headerlink" href="#csv-の列" title="Permanent link">&para;</a></h4>
+<p>各表の列を、ファイルに並ぶ順に示します。<code>record_id</code> (上記) はどの表にもあるので、以下では省きます。日付と日時は現地時刻の ISO 8601 です。空のセルは、その行に値が無いことを表します。「隠れた真値」と書いた列は生成器自身のラベルで、病院が記録する情報ではありません (<a href="../using-the-data.ja/">データの使い方</a>)。</p>
+<p><strong><code>patients.csv</code></strong> — CIF レコードごとに 1 行。その受診時点の患者です。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。どの表でも同じです。</td>
+</tr>
+<tr>
+<td><code>family_name</code></td>
+<td>姓。</td>
+</tr>
+<tr>
+<td><code>given_name</code></td>
+<td>名。</td>
+</tr>
+<tr>
+<td><code>display_name</code></td>
+<td>国の並び順で表示する氏名。</td>
+</tr>
+<tr>
+<td><code>age</code></td>
+<td>レコードの開始時点の年齢 (歳)。</td>
+</tr>
+<tr>
+<td><code>sex</code></td>
+<td><code>M</code> または <code>F</code>。</td>
+</tr>
+<tr>
+<td><code>blood_type</code></td>
+<td>ABO・Rh の血液型。</td>
+</tr>
+<tr>
+<td><code>height_cm</code></td>
+<td>身長 (cm)。</td>
+</tr>
+<tr>
+<td><code>weight_kg</code></td>
+<td>体重 (kg)。</td>
+</tr>
+<tr>
+<td><code>bmi</code></td>
+<td>BMI (kg/m²)。</td>
+</tr>
+<tr>
+<td><code>insurance_type</code></td>
+<td>国ごとの保険の区分。</td>
+</tr>
+<tr>
+<td><code>smoking_status</code></td>
+<td>喫煙の状況。</td>
+</tr>
+<tr>
+<td><code>alcohol_use</code></td>
+<td>飲酒の状況。</td>
+</tr>
+<tr>
+<td><code>chronic_conditions</code></td>
+<td>受診時点で分かっている慢性疾患のコード。縦棒 (|) で区切ります。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>encounters.csv</code></strong> — 受診ごとに 1 行。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>encounter_id</code></td>
+<td>受診の識別子。</td>
+</tr>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>encounter_type</code></td>
+<td>受診の種類。<code>outpatient</code>、<code>emergency</code>、<code>inpatient</code>、<code>icu</code>、<code>delivery</code> など。</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>planned</code>、<code>in_progress</code>、<code>completed</code>、<code>cancelled</code> のいずれか。期間の終わりに続いている入院は <code>in_progress</code>。</td>
+</tr>
+<tr>
+<td><code>department_id</code></td>
+<td>受診の診療科。</td>
+</tr>
+<tr>
+<td><code>admission_datetime</code></td>
+<td>受診の開始日時 (現地時刻、ISO 8601)。</td>
+</tr>
+<tr>
+<td><code>discharge_datetime</code></td>
+<td>受診の終了日時。続いている間は空。</td>
+</tr>
+<tr>
+<td><code>chief_complaint</code></td>
+<td>主訴。</td>
+</tr>
+<tr>
+<td><code>ward_id</code></td>
+<td>入院の病棟。それ以外は空。</td>
+</tr>
+<tr>
+<td><code>bed_number</code></td>
+<td>入院の病床。それ以外は空。</td>
+</tr>
+<tr>
+<td><code>is_readmission</code></td>
+<td>レコードが再入院のとき <code>True</code>。</td>
+</tr>
+<tr>
+<td><code>prior_encounter_id</code></td>
+<td>再入院の元になった受診。それ以外は空。</td>
+</tr>
+<tr>
+<td><code>readmission_number</code></td>
+<td>何回目の再入院か (初回入院は 0)。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>diagnoses.csv</code></strong> — CIF レコードごとに 1 行。受診の診断と、生成器の隠れた真値です。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>encounter_id</code></td>
+<td>レコードの最初の受診。</td>
+</tr>
+<tr>
+<td><code>admission_diagnosis_code</code></td>
+<td>入院時 (受診時) の診断。国の病名コード体系で表します。</td>
+</tr>
+<tr>
+<td><code>admission_diagnosis_system</code></td>
+<td>そのコード体系の URI。コードが無ければ空。</td>
+</tr>
+<tr>
+<td><code>admission_diagnosis_name</code></td>
+<td>コードの名称 (国の言語)。</td>
+</tr>
+<tr>
+<td><code>discharge_diagnosis_code</code></td>
+<td>退院時の診断。</td>
+</tr>
+<tr>
+<td><code>discharge_diagnosis_system</code></td>
+<td>そのコード体系の URI。コードが無ければ空。</td>
+</tr>
+<tr>
+<td><code>discharge_diagnosis_name</code></td>
+<td>コードの名称 (国の言語)。</td>
+</tr>
+<tr>
+<td><code>diagnosis_correct</code></td>
+<td>隠れた真値: 記録された診断が真の疾患と一致するか。</td>
+</tr>
+<tr>
+<td><code>ground_truth_diseases</code></td>
+<td>隠れた真値: 真の疾患 ID。縦棒 (|) で区切ります。病院が記録する情報ではありません。</td>
+</tr>
+<tr>
+<td><code>condition_type</code></td>
+<td>隠れた真値: 受診の原因になった出来事の種類。<code>known_disease</code>、<code>health_checkup</code>、<code>vaccination_visit</code> など。</td>
+</tr>
+<tr>
+<td><code>complications</code></td>
+<td>起きた合併症の名称。縦棒 (|) で区切ります。</td>
+</tr>
+<tr>
+<td><code>deceased</code></td>
+<td>このレコードで患者が死亡したとき <code>True</code>。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>orders.csv</code></strong> — オーダーごとに 1 行。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>order_id</code></td>
+<td>オーダーの識別子。</td>
+</tr>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>encounter_id</code></td>
+<td>オーダーの受診。</td>
+</tr>
+<tr>
+<td><code>order_type</code></td>
+<td><code>lab</code>、<code>imaging</code>、<code>medication</code>、<code>procedure</code>、<code>consultation</code>、<code>diet</code>、<code>therapy</code>、<code>infection_control</code> のいずれか。</td>
+</tr>
+<tr>
+<td><code>display_name</code></td>
+<td>オーダーの内容 (オーダーに書かれた表記)。</td>
+</tr>
+<tr>
+<td><code>order_code</code></td>
+<td>オーダー内容のコード。薬は医薬品コード、検査は検査コード、それ以外はオーダー自身のコード。</td>
+</tr>
+<tr>
+<td><code>order_code_system</code></td>
+<td>薬・検査のコード体系の URI。それ以外の種類では空。</td>
+</tr>
+<tr>
+<td><code>urgency</code></td>
+<td>オーダーの緊急度。</td>
+</tr>
+<tr>
+<td><code>ordered_datetime</code></td>
+<td>オーダーを出した日時。</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>placed</code>、<code>accepted</code>、<code>in_progress</code>、<code>resulted</code>、<code>reviewed</code>、<code>cancelled</code>、<code>stopped</code> のいずれか。</td>
+</tr>
+<tr>
+<td><code>clinical_intent</code></td>
+<td>オーダーの目的 (生成器が付けたラベル)。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>lab_results.csv</code></strong> — 検査結果ごとに 1 行。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>lab_name</code></td>
+<td>検査の名称。</td>
+</tr>
+<tr>
+<td><code>lab_code</code></td>
+<td>検査のコード。FHIR の Observation の最初のコードと同じです (US は LOINC、JP は日本の検査コード)。</td>
+</tr>
+<tr>
+<td><code>lab_code_system</code></td>
+<td>そのコード体系の URI。</td>
+</tr>
+<tr>
+<td><code>result_datetime</code></td>
+<td>結果が報告された日時。</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>結果の値。</td>
+</tr>
+<tr>
+<td><code>unit</code></td>
+<td>値の単位。</td>
+</tr>
+<tr>
+<td><code>flag</code></td>
+<td><code>H</code> (高値)、<code>L</code> (低値)、<code>critical</code> (パニック値)。基準範囲内なら空。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>microbiology.csv</code></strong> — 培養と、調べた抗菌薬ごとに 1 行。感受性の結果が無い培養は 1 行です。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>encounter_id</code></td>
+<td>培養の受診。</td>
+</tr>
+<tr>
+<td><code>specimen</code></td>
+<td>検体の種類。</td>
+</tr>
+<tr>
+<td><code>specimen_snomed</code></td>
+<td>検体の SNOMED CT コード。</td>
+</tr>
+<tr>
+<td><code>test_code</code></td>
+<td>培養検査のコード。</td>
+</tr>
+<tr>
+<td><code>test_code_system</code></td>
+<td>そのコード体系の URI。</td>
+</tr>
+<tr>
+<td><code>collected_datetime</code></td>
+<td>検体を採取した日時。</td>
+</tr>
+<tr>
+<td><code>reported_datetime</code></td>
+<td>結果が報告された日時。</td>
+</tr>
+<tr>
+<td><code>growth</code></td>
+<td>菌が発育したとき <code>True</code>。</td>
+</tr>
+<tr>
+<td><code>organism_snomed</code></td>
+<td>菌の SNOMED CT コード。発育が無ければ空。</td>
+</tr>
+<tr>
+<td><code>quantitation</code></td>
+<td>報告された菌量。</td>
+</tr>
+<tr>
+<td><code>antibiotic_code</code></td>
+<td>調べた抗菌薬のコード。感受性の結果が無い行では空。</td>
+</tr>
+<tr>
+<td><code>antibiotic_code_system</code></td>
+<td>そのコード体系の URI。</td>
+</tr>
+<tr>
+<td><code>interpretation</code></td>
+<td><code>S</code> (感性)、<code>I</code> (中間)、<code>R</code> (耐性)。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>vital_signs.csv</code></strong> — バイタルサインの測定ごとに 1 行。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>timestamp</code></td>
+<td>測定した日時。</td>
+</tr>
+<tr>
+<td><code>temperature</code></td>
+<td>体温 (°C)。</td>
+</tr>
+<tr>
+<td><code>heart_rate</code></td>
+<td>心拍数 (回/分)。</td>
+</tr>
+<tr>
+<td><code>systolic_bp</code></td>
+<td>収縮期血圧 (mmHg)。</td>
+</tr>
+<tr>
+<td><code>diastolic_bp</code></td>
+<td>拡張期血圧 (mmHg)。</td>
+</tr>
+<tr>
+<td><code>respiratory_rate</code></td>
+<td>呼吸数 (回/分)。</td>
+</tr>
+<tr>
+<td><code>spo2</code></td>
+<td>酸素飽和度 (%)。</td>
+</tr>
+<tr>
+<td><code>pain_score</code></td>
+<td>痛みのスコア (0〜10)。</td>
+</tr>
+<tr>
+<td><code>consciousness_level</code></td>
+<td>AVPU。<code>A</code> 清明、<code>V</code> 声に反応、<code>P</code> 痛みに反応、<code>U</code> 反応なし。</td>
+</tr>
+<tr>
+<td><code>on_supplemental_oxygen</code></td>
+<td>酸素投与中なら <code>True</code>。</td>
+</tr>
+<tr>
+<td><code>oxygen_flow_rate_lpm</code></td>
+<td>酸素流量 (L/分)。室内気なら空。</td>
+</tr>
+<tr>
+<td><code>nursing_note</code></td>
+<td>その回の短い看護記録。多くは空。</td>
+</tr>
+<tr>
+<td><code>data_source</code></td>
+<td>値の記録方法。<code>manual</code> など。</td>
+</tr>
+<tr>
+<td><code>news2_score</code></td>
+<td>その測定の NEWS2 スコア。採点しないときは空。</td>
+</tr>
+<tr>
+<td><code>gcs_score</code></td>
+<td>Glasgow Coma Scale の合計。評価しないときは空。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>medication_administrations.csv</code></strong> — 入院・救急の薬のオーダーで予定された投与ごとに 1 行。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>order_id</code></td>
+<td>薬のオーダー (<code>orders.order_id</code>)。</td>
+</tr>
+<tr>
+<td><code>drug_name</code></td>
+<td>薬の名称。</td>
+</tr>
+<tr>
+<td><code>drug_code</code></td>
+<td>医薬品コード。FHIR の薬の最初のコードと同じです (US は RxNorm、JP は日本の医薬品コード)。</td>
+</tr>
+<tr>
+<td><code>drug_code_system</code></td>
+<td>そのコード体系の URI。</td>
+</tr>
+<tr>
+<td><code>scheduled_datetime</code></td>
+<td>投与の予定日時。</td>
+</tr>
+<tr>
+<td><code>actual_datetime</code></td>
+<td>実際に投与した日時。投与しなかったときは空。</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>given</code>、<code>held</code>、<code>refused</code>、<code>not_available</code> のいずれか。</td>
+</tr>
+<tr>
+<td><code>dose</code></td>
+<td>用量 (文字列)。</td>
+</tr>
+<tr>
+<td><code>route</code></td>
+<td>投与経路。</td>
+</tr>
+<tr>
+<td><code>administered_by</code></td>
+<td>投与した職員の識別子。</td>
+</tr>
+<tr>
+<td><code>hold_reason</code></td>
+<td>保留した理由。それ以外は空。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>prescriptions.csv</code></strong> — 持ち帰り処方の品目ごとに 1 行。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>prescription_id</code></td>
+<td>処方の識別子。同じ処方の品目で共通です。</td>
+</tr>
+<tr>
+<td><code>prescriber_id</code></td>
+<td>処方した医師の識別子。</td>
+</tr>
+<tr>
+<td><code>drug_name</code></td>
+<td>薬の名称。</td>
+</tr>
+<tr>
+<td><code>drug_code</code></td>
+<td>医薬品コード (<code>medication_administrations</code> と同じ)。</td>
+</tr>
+<tr>
+<td><code>drug_code_system</code></td>
+<td>そのコード体系の URI。</td>
+</tr>
+<tr>
+<td><code>dose</code></td>
+<td>用量と回数 (文字列)。</td>
+</tr>
+<tr>
+<td><code>route</code></td>
+<td>投与経路。</td>
+</tr>
+<tr>
+<td><code>duration_days</code></td>
+<td>処方日数。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>procedures.csv</code></strong> — 処置・手術ごとに 1 行。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>procedure_id</code></td>
+<td>処置の識別子。</td>
+</tr>
+<tr>
+<td><code>procedure_name</code></td>
+<td>処置の名称 (国の言語)。</td>
+</tr>
+<tr>
+<td><code>procedure_code</code></td>
+<td>処置のコード (US は CPT、JP は診療報酬の区分コード、一部の検診は SNOMED CT)。</td>
+</tr>
+<tr>
+<td><code>procedure_code_system</code></td>
+<td>そのコード体系の URI。コードが無ければ空。</td>
+</tr>
+<tr>
+<td><code>start_datetime</code></td>
+<td>開始日時。</td>
+</tr>
+<tr>
+<td><code>end_datetime</code></td>
+<td>終了日時。</td>
+</tr>
+<tr>
+<td><code>duration_minutes</code></td>
+<td>所要時間 (分)。</td>
+</tr>
+<tr>
+<td><code>anesthesia_type</code></td>
+<td>麻酔の種類。麻酔が無ければ空。</td>
+</tr>
+<tr>
+<td><code>asa_class</code></td>
+<td>ASA 分類。評価しないときは空。</td>
+</tr>
+<tr>
+<td><code>estimated_blood_loss_ml</code></td>
+<td>推定出血量 (mL)。</td>
+</tr>
+<tr>
+<td><code>primary_surgeon_id</code></td>
+<td>術者の識別子。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>rehab_sessions.csv</code></strong> — リハビリテーションの実施ごとに 1 行。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>session_id</code></td>
+<td>実施の識別子。</td>
+</tr>
+<tr>
+<td><code>therapy_type</code></td>
+<td><code>PT</code> (理学療法)、<code>OT</code> (作業療法)、<code>ST</code> (言語聴覚療法)。</td>
+</tr>
+<tr>
+<td><code>therapist_id</code></td>
+<td>療法士の識別子。</td>
+</tr>
+<tr>
+<td><code>session_date</code></td>
+<td>実施日。</td>
+</tr>
+<tr>
+<td><code>duration_minutes</code></td>
+<td>実施時間 (分)。</td>
+</tr>
+<tr>
+<td><code>day_post_op</code></td>
+<td>術後日数。手術が無ければ空。</td>
+</tr>
+<tr>
+<td><code>activities</code></td>
+<td>実施内容。縦棒 (|) で区切ります。</td>
+</tr>
+<tr>
+<td><code>patient_participation</code></td>
+<td>患者の参加の様子。<code>good</code> など。</td>
+</tr>
+<tr>
+<td><code>pain_score</code></td>
+<td>実施中の痛みのスコア (0〜10)。</td>
+</tr>
+<tr>
+<td><code>functional_progress</code></td>
+<td>機能の変化。<code>stable</code> など。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>intake_output.csv</code></strong> — 入院の 1 日ごとに 1 行。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>日付。</td>
+</tr>
+<tr>
+<td><code>intake_iv_ml</code></td>
+<td>点滴による摂取量 (mL)。</td>
+</tr>
+<tr>
+<td><code>intake_oral_ml</code></td>
+<td>経口の摂取量 (mL)。</td>
+</tr>
+<tr>
+<td><code>output_urine_ml</code></td>
+<td>尿量 (mL)。</td>
+</tr>
+<tr>
+<td><code>output_drain_ml</code></td>
+<td>ドレーンの排液量 (mL)。</td>
+</tr>
+<tr>
+<td><code>net_balance_ml</code></td>
+<td>摂取量から排出量を引いた値 (mL)。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>adl_assessments.csv</code></strong> — 日常生活動作の評価ごとに 1 行。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>評価日。</td>
+</tr>
+<tr>
+<td><code>barthel_score</code></td>
+<td>Barthel Index の合計 (0〜100)。</td>
+</tr>
+<tr>
+<td><code>feeding</code></td>
+<td>Barthel の項目: 食事。</td>
+</tr>
+<tr>
+<td><code>bathing</code></td>
+<td>Barthel の項目: 入浴。</td>
+</tr>
+<tr>
+<td><code>transfers</code></td>
+<td>Barthel の項目: 移乗。</td>
+</tr>
+<tr>
+<td><code>mobility</code></td>
+<td>Barthel の項目: 移動。</td>
+</tr>
+<tr>
+<td><code>stairs</code></td>
+<td>Barthel の項目: 階段。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>nursing_risk.csv</code></strong> — 看護のリスク評価ごとに 1 行。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>評価日。</td>
+</tr>
+<tr>
+<td><code>braden_total</code></td>
+<td>Braden Scale の合計 (褥瘡のリスク。低いほど高リスク)。</td>
+</tr>
+<tr>
+<td><code>morse_total</code></td>
+<td>Morse Fall Scale の合計。</td>
+</tr>
+<tr>
+<td><code>fall_risk_level</code></td>
+<td><code>low</code>、<code>moderate</code>、<code>high</code> のいずれか。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>code_status.csv</code></strong> — コードステータスを持つ CIF レコードごとに 1 行。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>encounter_id</code></td>
+<td>レコードの最初の受診。</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>コードステータスの SNOMED CT コード。</td>
+</tr>
+<tr>
+<td><code>display</code></td>
+<td>コードの表記 (国の言語)。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>immunizations.csv</code></strong> — 予防接種ごとに 1 行。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>vaccine_cvx</code></td>
+<td>ワクチンの CVX コード。</td>
+</tr>
+<tr>
+<td><code>occurrence_date</code></td>
+<td>接種日。</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>接種の状態。<code>completed</code> など。</td>
+</tr>
+<tr>
+<td><code>dose_number</code></td>
+<td>何回目の接種か。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>family_history.csv</code></strong> — 家族と病名の組ごとに 1 行。患者ごとに 1 回だけ書き出します。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>relationship</code></td>
+<td>患者から見た続柄。</td>
+</tr>
+<tr>
+<td><code>sex</code></td>
+<td>家族の性別。</td>
+</tr>
+<tr>
+<td><code>deceased</code></td>
+<td>家族が死亡しているとき <code>True</code>。</td>
+</tr>
+<tr>
+<td><code>condition_code</code></td>
+<td>家族の病名のコード。</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>care_level.csv</code></strong> — 要介護度を持つ CIF レコードごとに 1 行 (JP コホート)。</p>
+<table>
+<thead>
+<tr>
+<th>列</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>患者の識別子。</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>認定された要介護度のコード。</td>
+</tr>
+<tr>
+<td><code>display</code></td>
+<td>要介護度の名称 (国の言語)。</td>
+</tr>
+</tbody>
+</table>
 <h3 id="再開した実行の出力">再開した実行の出力<a class="headerlink" href="#再開した実行の出力" title="Permanent link">&para;</a></h3>
 <p><code>clinosim simulate --resume HOME</code> は期間全体を書き直さず、前回の実行との差分を上の形式で <code>HOME/deltas/&lt;終了日&gt;/</code> に書きます。あわせて <code>fhir_r4/_deleted.ndjson</code>、<code>cif/structural/_deleted_records.txt</code>、<code>csv/_replaced_records.csv</code> を書きます。<a href="../incremental-generation.ja/#再開が書き出すもの">増分生成</a>を参照してください。</p>
 <hr />

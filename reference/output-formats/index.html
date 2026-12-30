@@ -1804,6 +1804,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="CSV">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#csv-columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CSV columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4018,6 +4035,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="CSV">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#csv-columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CSV columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4548,7 +4582,887 @@ described in
 </span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>├── rehab_sessions.csv
 </span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>└── care_level.csv
 </span></code></pre></div>
-<p>Every table has a <code>record_id</code> column right after <code>patient_id</code> (the first column in a table without <code>patient_id</code>): the key of the CIF record the row comes from, which is the file name under <code>cif/structural/patients/</code>. The first line of each file names its columns; there is no separate column reference. A table with no rows in the cohort is not written (for example <code>rehab_sessions.csv</code> without a rehabilitation session, <code>care_level.csv</code> in a US cohort).</p>
+<p>Every table has a <code>record_id</code> column right after <code>patient_id</code> (the first column in a table without <code>patient_id</code>): the key of the CIF record the row comes from, which is the file name under <code>cif/structural/patients/</code>. The first line of each file names its columns, and the tables below describe them. A table with no rows in the cohort is not written (for example <code>rehab_sessions.csv</code> without a rehabilitation session, <code>care_level.csv</code> in a US cohort).</p>
+<h4 id="csv-columns">CSV columns<a class="headerlink" href="#csv-columns" title="Permanent link">&para;</a></h4>
+<p>The columns of each table, in file order. <code>record_id</code> (see above) is in every table and is not repeated below. Dates and times are local time in ISO 8601; an empty cell means the value does not exist for that row. Columns named in the notes as hidden truth are the generator's own labels, which a hospital does not record (<a href="../using-the-data/">using the data</a>).</p>
+<p><strong><code>patients.csv</code></strong> — One row per CIF record: the patient as of that visit.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier, the same in every table.</td>
+</tr>
+<tr>
+<td><code>family_name</code></td>
+<td>Family name.</td>
+</tr>
+<tr>
+<td><code>given_name</code></td>
+<td>Given name.</td>
+</tr>
+<tr>
+<td><code>display_name</code></td>
+<td>Full name as displayed in the country's order.</td>
+</tr>
+<tr>
+<td><code>age</code></td>
+<td>Age in years at the start of the record.</td>
+</tr>
+<tr>
+<td><code>sex</code></td>
+<td><code>M</code> or <code>F</code>.</td>
+</tr>
+<tr>
+<td><code>blood_type</code></td>
+<td>ABO and Rh blood type.</td>
+</tr>
+<tr>
+<td><code>height_cm</code></td>
+<td>Height (cm).</td>
+</tr>
+<tr>
+<td><code>weight_kg</code></td>
+<td>Weight (kg).</td>
+</tr>
+<tr>
+<td><code>bmi</code></td>
+<td>Body mass index (kg/m²).</td>
+</tr>
+<tr>
+<td><code>insurance_type</code></td>
+<td>Insurance category of the country.</td>
+</tr>
+<tr>
+<td><code>smoking_status</code></td>
+<td>Smoking status.</td>
+</tr>
+<tr>
+<td><code>alcohol_use</code></td>
+<td>Alcohol use.</td>
+</tr>
+<tr>
+<td><code>chronic_conditions</code></td>
+<td>Codes of the chronic conditions known at the visit, joined with a vertical bar.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>encounters.csv</code></strong> — One row per encounter.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>encounter_id</code></td>
+<td>Encounter identifier.</td>
+</tr>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>encounter_type</code></td>
+<td>Kind of encounter, for example <code>outpatient</code>, <code>emergency</code>, <code>inpatient</code>, <code>icu</code>, <code>delivery</code>.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>planned</code>, <code>in_progress</code>, <code>completed</code> or <code>cancelled</code>. A stay still open at the end of the period is <code>in_progress</code>.</td>
+</tr>
+<tr>
+<td><code>department_id</code></td>
+<td>Department of the encounter.</td>
+</tr>
+<tr>
+<td><code>admission_datetime</code></td>
+<td>Start of the encounter (local time, ISO 8601).</td>
+</tr>
+<tr>
+<td><code>discharge_datetime</code></td>
+<td>End of the encounter; empty while it is in progress.</td>
+</tr>
+<tr>
+<td><code>chief_complaint</code></td>
+<td>Chief complaint.</td>
+</tr>
+<tr>
+<td><code>ward_id</code></td>
+<td>Ward of an inpatient stay; empty otherwise.</td>
+</tr>
+<tr>
+<td><code>bed_number</code></td>
+<td>Bed of an inpatient stay; empty otherwise.</td>
+</tr>
+<tr>
+<td><code>is_readmission</code></td>
+<td><code>True</code> when the record is a readmission.</td>
+</tr>
+<tr>
+<td><code>prior_encounter_id</code></td>
+<td>The encounter the readmission follows; empty otherwise.</td>
+</tr>
+<tr>
+<td><code>readmission_number</code></td>
+<td>Which readmission it is (0 for a first admission).</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>diagnoses.csv</code></strong> — One row per CIF record: the diagnoses of the visit and the generator's hidden truth.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>encounter_id</code></td>
+<td>First encounter of the record.</td>
+</tr>
+<tr>
+<td><code>admission_diagnosis_code</code></td>
+<td>Diagnosis at admission, in the country's diagnosis code system.</td>
+</tr>
+<tr>
+<td><code>admission_diagnosis_system</code></td>
+<td>URI of that code system; empty without a code.</td>
+</tr>
+<tr>
+<td><code>admission_diagnosis_name</code></td>
+<td>Name of the code in the country's language.</td>
+</tr>
+<tr>
+<td><code>discharge_diagnosis_code</code></td>
+<td>Diagnosis at discharge.</td>
+</tr>
+<tr>
+<td><code>discharge_diagnosis_system</code></td>
+<td>URI of that code system; empty without a code.</td>
+</tr>
+<tr>
+<td><code>discharge_diagnosis_name</code></td>
+<td>Name of the code in the country's language.</td>
+</tr>
+<tr>
+<td><code>diagnosis_correct</code></td>
+<td>Hidden truth: whether the recorded diagnosis matches the true disease.</td>
+</tr>
+<tr>
+<td><code>ground_truth_diseases</code></td>
+<td>Hidden truth: the true disease ids, joined with a vertical bar. Not something a hospital records.</td>
+</tr>
+<tr>
+<td><code>condition_type</code></td>
+<td>Hidden truth: kind of the event that caused the visit, for example <code>known_disease</code>, <code>health_checkup</code>, <code>vaccination_visit</code>.</td>
+</tr>
+<tr>
+<td><code>complications</code></td>
+<td>Names of the complications that occurred, joined with a vertical bar.</td>
+</tr>
+<tr>
+<td><code>deceased</code></td>
+<td><code>True</code> when the patient died in this record.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>orders.csv</code></strong> — One row per order.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>order_id</code></td>
+<td>Order identifier.</td>
+</tr>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>encounter_id</code></td>
+<td>Encounter of the order.</td>
+</tr>
+<tr>
+<td><code>order_type</code></td>
+<td><code>lab</code>, <code>imaging</code>, <code>medication</code>, <code>procedure</code>, <code>consultation</code>, <code>diet</code>, <code>therapy</code> or <code>infection_control</code>.</td>
+</tr>
+<tr>
+<td><code>display_name</code></td>
+<td>What was ordered, as written on the order.</td>
+</tr>
+<tr>
+<td><code>order_code</code></td>
+<td>Code of the ordered item: the drug code of a medication, the test code of a lab test, the order's own code otherwise.</td>
+</tr>
+<tr>
+<td><code>order_code_system</code></td>
+<td>URI of the code system of a medication or a lab test; empty for the other order types.</td>
+</tr>
+<tr>
+<td><code>urgency</code></td>
+<td>Urgency of the order.</td>
+</tr>
+<tr>
+<td><code>ordered_datetime</code></td>
+<td>When the order was placed.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>placed</code>, <code>accepted</code>, <code>in_progress</code>, <code>resulted</code>, <code>reviewed</code>, <code>cancelled</code> or <code>stopped</code>.</td>
+</tr>
+<tr>
+<td><code>clinical_intent</code></td>
+<td>Why the order was placed (the generator's label of its purpose).</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>lab_results.csv</code></strong> — One row per laboratory result.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>lab_name</code></td>
+<td>Name of the test.</td>
+</tr>
+<tr>
+<td><code>lab_code</code></td>
+<td>Code of the test: the first coding of the FHIR Observation (LOINC in a US cohort, the Japanese laboratory code in a JP cohort).</td>
+</tr>
+<tr>
+<td><code>lab_code_system</code></td>
+<td>URI of that code system.</td>
+</tr>
+<tr>
+<td><code>result_datetime</code></td>
+<td>When the result was reported.</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>Result value.</td>
+</tr>
+<tr>
+<td><code>unit</code></td>
+<td>Unit of the value.</td>
+</tr>
+<tr>
+<td><code>flag</code></td>
+<td><code>H</code> (high), <code>L</code> (low) or <code>critical</code>; empty when the value is in range.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>microbiology.csv</code></strong> — One row per culture and tested antibiotic; a culture without susceptibility results has one row.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>encounter_id</code></td>
+<td>Encounter of the culture.</td>
+</tr>
+<tr>
+<td><code>specimen</code></td>
+<td>Kind of specimen.</td>
+</tr>
+<tr>
+<td><code>specimen_snomed</code></td>
+<td>SNOMED CT code of the specimen.</td>
+</tr>
+<tr>
+<td><code>test_code</code></td>
+<td>Code of the culture test.</td>
+</tr>
+<tr>
+<td><code>test_code_system</code></td>
+<td>URI of that code system.</td>
+</tr>
+<tr>
+<td><code>collected_datetime</code></td>
+<td>When the specimen was collected.</td>
+</tr>
+<tr>
+<td><code>reported_datetime</code></td>
+<td>When the result was reported.</td>
+</tr>
+<tr>
+<td><code>growth</code></td>
+<td><code>True</code> when an organism grew.</td>
+</tr>
+<tr>
+<td><code>organism_snomed</code></td>
+<td>SNOMED CT code of the organism; empty without growth.</td>
+</tr>
+<tr>
+<td><code>quantitation</code></td>
+<td>Amount of growth as reported.</td>
+</tr>
+<tr>
+<td><code>antibiotic_code</code></td>
+<td>Code of the tested antibiotic; empty in a row without a susceptibility result.</td>
+</tr>
+<tr>
+<td><code>antibiotic_code_system</code></td>
+<td>URI of that code system.</td>
+</tr>
+<tr>
+<td><code>interpretation</code></td>
+<td><code>S</code> (susceptible), <code>I</code> (intermediate) or <code>R</code> (resistant).</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>vital_signs.csv</code></strong> — One row per set of vital signs.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>timestamp</code></td>
+<td>When the vital signs were taken.</td>
+</tr>
+<tr>
+<td><code>temperature</code></td>
+<td>Body temperature (°C).</td>
+</tr>
+<tr>
+<td><code>heart_rate</code></td>
+<td>Heart rate (beats per minute).</td>
+</tr>
+<tr>
+<td><code>systolic_bp</code></td>
+<td>Systolic blood pressure (mmHg).</td>
+</tr>
+<tr>
+<td><code>diastolic_bp</code></td>
+<td>Diastolic blood pressure (mmHg).</td>
+</tr>
+<tr>
+<td><code>respiratory_rate</code></td>
+<td>Respiratory rate (breaths per minute).</td>
+</tr>
+<tr>
+<td><code>spo2</code></td>
+<td>Oxygen saturation (%).</td>
+</tr>
+<tr>
+<td><code>pain_score</code></td>
+<td>Pain score (0 to 10).</td>
+</tr>
+<tr>
+<td><code>consciousness_level</code></td>
+<td>AVPU: <code>A</code> alert, <code>V</code> responds to voice, <code>P</code> responds to pain, <code>U</code> unresponsive.</td>
+</tr>
+<tr>
+<td><code>on_supplemental_oxygen</code></td>
+<td><code>True</code> when the patient was on supplemental oxygen.</td>
+</tr>
+<tr>
+<td><code>oxygen_flow_rate_lpm</code></td>
+<td>Oxygen flow (L/min); empty on room air.</td>
+</tr>
+<tr>
+<td><code>nursing_note</code></td>
+<td>Short nursing note of the round; often empty.</td>
+</tr>
+<tr>
+<td><code>data_source</code></td>
+<td>How the values were captured, for example <code>manual</code>.</td>
+</tr>
+<tr>
+<td><code>news2_score</code></td>
+<td>NEWS2 score of the set; empty when it is not scored.</td>
+</tr>
+<tr>
+<td><code>gcs_score</code></td>
+<td>Glasgow Coma Scale total; empty when it is not assessed.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>medication_administrations.csv</code></strong> — One row per scheduled dose of an inpatient or emergency medication order.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>order_id</code></td>
+<td>The medication order (<code>orders.order_id</code>).</td>
+</tr>
+<tr>
+<td><code>drug_name</code></td>
+<td>Name of the drug.</td>
+</tr>
+<tr>
+<td><code>drug_code</code></td>
+<td>Drug code: the first coding of the FHIR medication (RxNorm in a US cohort, the Japanese drug code in a JP cohort).</td>
+</tr>
+<tr>
+<td><code>drug_code_system</code></td>
+<td>URI of that code system.</td>
+</tr>
+<tr>
+<td><code>scheduled_datetime</code></td>
+<td>When the dose was due.</td>
+</tr>
+<tr>
+<td><code>actual_datetime</code></td>
+<td>When the dose was given; empty when it was not given.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>given</code>, <code>held</code>, <code>refused</code> or <code>not_available</code>.</td>
+</tr>
+<tr>
+<td><code>dose</code></td>
+<td>Dose as text.</td>
+</tr>
+<tr>
+<td><code>route</code></td>
+<td>Route of administration.</td>
+</tr>
+<tr>
+<td><code>administered_by</code></td>
+<td>Identifier of the staff member who gave the dose.</td>
+</tr>
+<tr>
+<td><code>hold_reason</code></td>
+<td>Why the dose was held; empty otherwise.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>prescriptions.csv</code></strong> — One row per item of a take-home prescription.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>prescription_id</code></td>
+<td>Prescription identifier, shared by its items.</td>
+</tr>
+<tr>
+<td><code>prescriber_id</code></td>
+<td>Identifier of the prescriber.</td>
+</tr>
+<tr>
+<td><code>drug_name</code></td>
+<td>Name of the drug.</td>
+</tr>
+<tr>
+<td><code>drug_code</code></td>
+<td>Drug code, as in <code>medication_administrations</code>.</td>
+</tr>
+<tr>
+<td><code>drug_code_system</code></td>
+<td>URI of that code system.</td>
+</tr>
+<tr>
+<td><code>dose</code></td>
+<td>Dose and frequency as text.</td>
+</tr>
+<tr>
+<td><code>route</code></td>
+<td>Route of administration.</td>
+</tr>
+<tr>
+<td><code>duration_days</code></td>
+<td>Days of supply.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>procedures.csv</code></strong> — One row per procedure.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>procedure_id</code></td>
+<td>Procedure identifier.</td>
+</tr>
+<tr>
+<td><code>procedure_name</code></td>
+<td>Name of the procedure in the country's language.</td>
+</tr>
+<tr>
+<td><code>procedure_code</code></td>
+<td>Procedure code (CPT in a US cohort, the fee-schedule code in a JP cohort, SNOMED CT for some screenings).</td>
+</tr>
+<tr>
+<td><code>procedure_code_system</code></td>
+<td>URI of that code system; empty without a code.</td>
+</tr>
+<tr>
+<td><code>start_datetime</code></td>
+<td>Start of the procedure.</td>
+</tr>
+<tr>
+<td><code>end_datetime</code></td>
+<td>End of the procedure.</td>
+</tr>
+<tr>
+<td><code>duration_minutes</code></td>
+<td>Duration (minutes).</td>
+</tr>
+<tr>
+<td><code>anesthesia_type</code></td>
+<td>Kind of anesthesia; empty without one.</td>
+</tr>
+<tr>
+<td><code>asa_class</code></td>
+<td>ASA physical status class; empty when it is not assessed.</td>
+</tr>
+<tr>
+<td><code>estimated_blood_loss_ml</code></td>
+<td>Estimated blood loss (mL).</td>
+</tr>
+<tr>
+<td><code>primary_surgeon_id</code></td>
+<td>Identifier of the operator.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>rehab_sessions.csv</code></strong> — One row per rehabilitation session.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>session_id</code></td>
+<td>Session identifier.</td>
+</tr>
+<tr>
+<td><code>therapy_type</code></td>
+<td><code>PT</code> (physical), <code>OT</code> (occupational) or <code>ST</code> (speech) therapy.</td>
+</tr>
+<tr>
+<td><code>therapist_id</code></td>
+<td>Identifier of the therapist.</td>
+</tr>
+<tr>
+<td><code>session_date</code></td>
+<td>Date of the session.</td>
+</tr>
+<tr>
+<td><code>duration_minutes</code></td>
+<td>Duration (minutes).</td>
+</tr>
+<tr>
+<td><code>day_post_op</code></td>
+<td>Days since the operation; empty without one.</td>
+</tr>
+<tr>
+<td><code>activities</code></td>
+<td>What was done, joined with a vertical bar.</td>
+</tr>
+<tr>
+<td><code>patient_participation</code></td>
+<td>How the patient took part, for example <code>good</code>.</td>
+</tr>
+<tr>
+<td><code>pain_score</code></td>
+<td>Pain score during the session (0 to 10).</td>
+</tr>
+<tr>
+<td><code>functional_progress</code></td>
+<td>Change in function, for example <code>stable</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>intake_output.csv</code></strong> — One row per inpatient day.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>The day.</td>
+</tr>
+<tr>
+<td><code>intake_iv_ml</code></td>
+<td>Intravenous intake (mL).</td>
+</tr>
+<tr>
+<td><code>intake_oral_ml</code></td>
+<td>Oral intake (mL).</td>
+</tr>
+<tr>
+<td><code>output_urine_ml</code></td>
+<td>Urine output (mL).</td>
+</tr>
+<tr>
+<td><code>output_drain_ml</code></td>
+<td>Drain output (mL).</td>
+</tr>
+<tr>
+<td><code>net_balance_ml</code></td>
+<td>Intake minus output (mL).</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>adl_assessments.csv</code></strong> — One row per assessment of the activities of daily living.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>Date of the assessment.</td>
+</tr>
+<tr>
+<td><code>barthel_score</code></td>
+<td>Barthel Index total (0 to 100).</td>
+</tr>
+<tr>
+<td><code>feeding</code></td>
+<td>Barthel item: feeding.</td>
+</tr>
+<tr>
+<td><code>bathing</code></td>
+<td>Barthel item: bathing.</td>
+</tr>
+<tr>
+<td><code>transfers</code></td>
+<td>Barthel item: transfers.</td>
+</tr>
+<tr>
+<td><code>mobility</code></td>
+<td>Barthel item: mobility.</td>
+</tr>
+<tr>
+<td><code>stairs</code></td>
+<td>Barthel item: stairs.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>nursing_risk.csv</code></strong> — One row per nursing risk assessment.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>Date of the assessment.</td>
+</tr>
+<tr>
+<td><code>braden_total</code></td>
+<td>Braden Scale total (pressure injury risk; lower is higher risk).</td>
+</tr>
+<tr>
+<td><code>morse_total</code></td>
+<td>Morse Fall Scale total.</td>
+</tr>
+<tr>
+<td><code>fall_risk_level</code></td>
+<td><code>low</code>, <code>moderate</code> or <code>high</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>code_status.csv</code></strong> — One row per CIF record that states a code status.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>encounter_id</code></td>
+<td>First encounter of the record.</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>SNOMED CT code of the code status.</td>
+</tr>
+<tr>
+<td><code>display</code></td>
+<td>Text of the code in the country's language.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>immunizations.csv</code></strong> — One row per vaccination.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>vaccine_cvx</code></td>
+<td>CVX code of the vaccine.</td>
+</tr>
+<tr>
+<td><code>occurrence_date</code></td>
+<td>Date of the vaccination.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>Status of the vaccination, for example <code>completed</code>.</td>
+</tr>
+<tr>
+<td><code>dose_number</code></td>
+<td>Which dose of the series.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>family_history.csv</code></strong> — One row per relative and condition, written once per patient.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>relationship</code></td>
+<td>Relationship of the relative to the patient.</td>
+</tr>
+<tr>
+<td><code>sex</code></td>
+<td>Sex of the relative.</td>
+</tr>
+<tr>
+<td><code>deceased</code></td>
+<td><code>True</code> when the relative has died.</td>
+</tr>
+<tr>
+<td><code>condition_code</code></td>
+<td>Code of the relative's condition.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>care_level.csv</code></strong> — One row per CIF record that states a long-term care level (JP cohorts).</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code></td>
+<td>Patient identifier.</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>Code of the certified care level.</td>
+</tr>
+<tr>
+<td><code>display</code></td>
+<td>Name of the level in the country's language.</td>
+</tr>
+</tbody>
+</table>
 <h3 id="output-of-a-resumed-run">Output of a resumed run<a class="headerlink" href="#output-of-a-resumed-run" title="Permanent link">&para;</a></h3>
 <p><code>clinosim simulate --resume HOME</code> does not write the whole period again: it writes the difference from the previous run into <code>HOME/deltas/&lt;end date&gt;/</code>, in the formats above, plus <code>fhir_r4/_deleted.ndjson</code>, <code>cif/structural/_deleted_records.txt</code> and <code>csv/_replaced_records.csv</code>. See <a href="../incremental-generation/#what-a-resume-writes">Incremental generation</a>.</p>
 <hr />
