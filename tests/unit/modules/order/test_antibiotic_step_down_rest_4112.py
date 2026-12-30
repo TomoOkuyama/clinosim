@@ -38,7 +38,7 @@ def _vital(**kw) -> VitalSignRecord:
         "on_supplemental_oxygen": False,
         "consciousness_level": "A",
     }
-    return VitalSignRecord(timestamp=_DAY1 - timedelta(hours=3), **{**base, **kw})
+    return VitalSignRecord(recorded_datetime=_DAY1 - timedelta(hours=3), **{**base, **kw})
 
 
 def test_criteria_values_of_the_new_sets() -> None:

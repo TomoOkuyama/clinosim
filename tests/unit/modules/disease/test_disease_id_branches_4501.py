@@ -107,7 +107,7 @@ def test_the_withdrawal_line_is_unchanged(disease_id: str, hr: int, prev_hr: int
     ctx = SimpleNamespace(disease_protocol=SimpleNamespace(disease_id=disease_id), encounter=None)
 
     def reading(rate: int) -> VitalSignRecord:
-        return VitalSignRecord(timestamp=datetime(2025, 1, 2, 8), heart_rate=rate)
+        return VitalSignRecord(recorded_datetime=datetime(2025, 1, 2, 8), heart_rate=rate)
 
     phrases = _progress_symptom_phrases(ctx, [reading(hr)], [reading(prev_hr)], lang, "", None)  # type: ignore[arg-type]
     assert phrases == [t(k, lang, hr=hr) for k in _old_withdrawal_keys(disease_id, hr, prev_hr)]

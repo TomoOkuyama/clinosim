@@ -101,7 +101,7 @@ def test_course_state_window_is_in_yaml() -> None:
 
 def test_subjective_pain_is_the_latest_charted_score() -> None:
     def v(day: int, hour: int, pain: int) -> dict:
-        return {"timestamp": datetime(2026, 5, 1 + day, hour, 0), "pain_score": pain}
+        return {"recorded_datetime": datetime(2026, 5, 1 + day, hour, 0), "pain_score": pain}
 
     ctx = SimpleNamespace(
         target_lang="en",

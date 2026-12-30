@@ -554,7 +554,7 @@ def _maternal_vitals(
         count("avpu.caller.perinatal")
         out.append(
             VitalSignRecord(
-                timestamp=at,
+                recorded_datetime=at,
                 temperature_celsius=round(raw["temperature"], 1),
                 heart_rate=int(round(raw["heart_rate"])),
                 systolic_bp=int(round(raw["systolic_bp"])),

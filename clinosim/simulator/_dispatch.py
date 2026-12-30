@@ -454,11 +454,11 @@ def _dispatch_hospital_events(
     stays = inpatient_stays if inpatient_stays is not None else InpatientStayIndex()
 
     for event in events:
-        event_time = datetime(event.timestamp.year, event.timestamp.month, event.timestamp.day, 12, 0)
+        event_time = datetime(event.event_date.year, event.event_date.month, event.event_date.day, 12, 0)
         hospital_state.update_for_time(event_time, hospital_ops)
         new_active = []
         for dc_date, beds in state.active_discharges:
-            if dc_date <= event.timestamp:
+            if dc_date <= event.event_date:
                 hospital_state.bed_occupancy = max(0, hospital_state.bed_occupancy - beds)
                 state.concurrent_patients = max(0, state.concurrent_patients - 1)
             else:
@@ -490,9 +490,9 @@ def _dispatch_hospital_events(
             state.concurrent_patients = max(0, state.concurrent_patients - 1)
             continue
 
-        event_key = f"{event.person_id}|{event.timestamp.isoformat()}|{disease_id}"
+        event_key = f"{event.person_id}|{event.event_date.isoformat()}|{disease_id}"
         event_rng = derive_phase_rng(master_seed, PHASE_INPATIENT_SIM, event_key)
-        cache_key = (event.person_id, event.timestamp.isoformat(), disease_id)
+        cache_key = (event.person_id, event.event_date.isoformat(), disease_id)
 
         if event.condition_type == "unknown" or disease_id.startswith("unknown_"):
             record: CIFPatientRecord | None
@@ -537,7 +537,7 @@ def _dispatch_hospital_events(
                 event_rng,
             )
 
-        reused = before_stay(event.person_id, event.timestamp, protocol) if before_stay else frozenset()
+        reused = before_stay(event.person_id, event.event_date, protocol) if before_stay else frozenset()
         if cache_key in prev_admission_cache:
             record = prev_admission_cache[cache_key]
             _replay_cached_admission_queue(record, hospital_state, hospital_ops)

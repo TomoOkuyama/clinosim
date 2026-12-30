@@ -152,7 +152,7 @@ def cut_open_stay_course_at_snapshot(record: CIFPatientRecord, snapshot_dt: date
         dx.secondary_diagnosis_codes = [c for c in dx.secondary_diagnosis_codes if c != delirium_code()]
         cut += 1
 
-    states = _kept(record.physiological_states, lambda st: st.timestamp, snapshot_dt, pid)
+    states = _kept(record.physiological_states, lambda st: st.state_datetime, snapshot_dt, pid)
     cut += len(record.physiological_states) - len(states)
     record.physiological_states = states
     cut += _cut_icu_course(record, snapshot_day)
@@ -309,7 +309,7 @@ def _drop_after_cutoff(rec: CIFPatientRecord, cutoff: datetime, is_open: bool) -
     day = cutoff.date()
     pid = rec.patient.patient_id
     rec.orders = _kept(rec.orders, lambda o: o.ordered_datetime, cutoff, pid)
-    rec.vital_signs = _kept(rec.vital_signs, lambda v: v.timestamp, cutoff, pid)
+    rec.vital_signs = _kept(rec.vital_signs, lambda v: v.recorded_datetime, cutoff, pid)
     rec.lab_results = _kept(rec.lab_results, lambda r: r.result_datetime, cutoff, pid)
     rec.medication_administrations = _kept(
         rec.medication_administrations, lambda m: m.actual_datetime or m.scheduled_datetime, cutoff, pid

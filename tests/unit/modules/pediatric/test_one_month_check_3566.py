@@ -35,13 +35,13 @@ def test_every_attending_newborn_has_one_visit_between_day_21_and_45() -> None:
     for dob in _dobs():
         visits = [e for e in _all_events(_baby(dob)) if e.protocol_source == _KEY]
         assert len(visits) == 1, dob
-        assert 21 <= (visits[0].timestamp - dob).days <= 45
+        assert 21 <= (visits[0].event_date - dob).days <= 45
         assert visits[0].disease_id == "well_child_infant"
 
 
 def test_visit_day_spreads_over_the_window() -> None:
     days = {
-        (e.timestamp - _dobs()[0]).days
+        (e.event_date - _dobs()[0]).days
         for i in range(200)
         for e in _all_events(_baby(_dobs()[0], pid=f"p{i}"))
         if e.protocol_source == _KEY
@@ -63,8 +63,8 @@ def test_other_visits_are_unchanged_by_the_entry() -> None:
     without = {k: v for k, v in full.items() if k != "well_child_one_month"}
     for dob in _dobs():
         baby = _baby(dob, threshold=0.2)
-        a = [(e.disease_id, e.timestamp) for e in _all_events(baby, full) if e.protocol_source != _KEY]
-        b = [(e.disease_id, e.timestamp) for e in _all_events(baby, without)]
+        a = [(e.disease_id, e.event_date) for e in _all_events(baby, full) if e.protocol_source != _KEY]
+        b = [(e.disease_id, e.event_date) for e in _all_events(baby, without)]
         assert a == b
 
 

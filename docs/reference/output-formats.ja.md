@@ -433,7 +433,7 @@ output/csv/
 | 列 | 意味 |
 |---|---|
 | `patient_id` | 患者の識別子。 |
-| `timestamp` | 測定した日時。 |
+| `recorded_datetime` | 測定した日時。 |
 | `temperature` | 体温 (°C)。 |
 | `heart_rate` | 心拍数 (回/分)。 |
 | `systolic_bp` | 収縮期血圧 (mmHg)。 |

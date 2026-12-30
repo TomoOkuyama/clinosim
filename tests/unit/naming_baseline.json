@@ -39,15 +39,8 @@
     "test_file_name": {},
     "time_field": {
       "time_field::DataSource::read_on": 1,
-      "time_field::DifferentialDiagnosis::timestamp": 1,
       "time_field::License::read_on": 1,
-      "time_field::LifeEvent::timestamp": 1,
-      "time_field::MedicationCourse::stop": 1,
-      "time_field::PhysiologicalState::timestamp": 1,
-      "time_field::StateChangeDirective::timestamp": 1,
-      "time_field::StayBleedHold::at": 1,
       "time_field::UpstreamFile::retrieved": 1,
-      "time_field::VitalSignRecord::timestamp": 1,
       "time_field::_Unavailable::until": 1
     },
     "unit_suffix": {
@@ -88,7 +81,7 @@
     "loader_prefix": 13,
     "predicate_prefix": 0,
     "test_file_name": 0,
-    "time_field": 11,
+    "time_field": 4,
     "unit_suffix": 21,
     "yaml_file_name": 0,
     "yaml_key_synonym": 0,

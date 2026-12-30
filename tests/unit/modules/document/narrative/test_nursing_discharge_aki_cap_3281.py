@@ -25,7 +25,7 @@ def _cr(hours: int, value: float) -> dict[str, object]:
 
 
 def _temp(hours: int, c: float) -> dict[str, object]:
-    return {"timestamp": _T0 + timedelta(hours=hours), "temperature_celsius": c}
+    return {"recorded_datetime": _T0 + timedelta(hours=hours), "temperature_celsius": c}
 
 
 def _ctx(lang: str, labs: list[dict[str, object]], vitals: list[dict[str, object]]) -> NarrativeContext:

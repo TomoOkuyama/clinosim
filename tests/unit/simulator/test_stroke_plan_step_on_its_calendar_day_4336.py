@@ -106,7 +106,7 @@ def test_a_day_one_bleed_holds_or_forestalls_the_plan_aspirin(country: str, hour
     assert all(o.ordered_datetime < onset for o in aspirin)
     if aspirin:
         (course,) = [c for c in medication_courses_in_time_order(run.orders) if c.drug_id == "aspirin"]
-        assert course.stop is not None and course.stop >= onset
+        assert course.stop_datetime is not None and course.stop_datetime >= onset
         assert any(m.stop_reason == STOP_REASON_COMPLICATION_HOLD for m in run.orders if is_stop_marker(m))
     else:
         assert admitted.hour >= 12, "an admission before noon gets its aspirin before the day-1 bleed"

@@ -168,7 +168,9 @@ def vasopressor_start_time(
         return None
     rules = load_vasopressor_initiation_rules()
     ready = fluids_ready_at(orders)
-    low = sorted(v.timestamp for v in vitals_today if _is_low(v) and (ready is None or v.timestamp >= ready))
+    low = sorted(
+        v.recorded_datetime for v in vitals_today if _is_low(v) and (ready is None or v.recorded_datetime >= ready)
+    )
     if len(low) < rules.min_low_readings:
         return None
     start = low[rules.min_low_readings - 1] + timedelta(minutes=rules.order_delay_minutes)
@@ -186,4 +188,4 @@ def is_add_on_vasopressor_indicated(orders: Iterable[Order], vitals: Iterable[Vi
         max(o.ordered_datetime, o.administration_start) if o.administration_start else o.ordered_datetime
         for o in running
     )
-    return any(_is_low(v) and since <= v.timestamp < at for v in vitals)
+    return any(_is_low(v) and since <= v.recorded_datetime < at for v in vitals)

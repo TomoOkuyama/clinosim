@@ -31,7 +31,7 @@ pytestmark = pytest.mark.unit
 _WHEN = datetime(2025, 11, 20, 18, 35)
 _VITALS = [
     {
-        "timestamp": _WHEN.isoformat(),
+        "recorded_datetime": _WHEN.isoformat(),
         "systolic_bp": 107,
         "diastolic_bp": 70,
         "heart_rate": 77,

@@ -358,7 +358,7 @@ class LifeEvent:
     event_type: str  # "acute_disease_onset" | "chronic_exacerbation" | "trauma" |
     #                   "unknown_condition" | "chronic_visit" | "health_screening" |
     #                   "ed_visit" | "followup"
-    timestamp: date
+    event_date: date
     severity: float = 0.5  # 0.0-1.0
     condition_type: str = "known_disease"  # "known_disease" | "mixed" | "unknown" |
     #                                        "chronic_followup" | "screening" | "ed_visit"

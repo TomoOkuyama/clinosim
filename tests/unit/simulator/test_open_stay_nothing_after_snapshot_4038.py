@@ -100,7 +100,7 @@ def simulate_stay(snapshot: date | None) -> CIFPatientRecord:
     event = LifeEvent(
         person_id=patient.patient_id,
         event_type="forced",
-        timestamp=EVENT_DATE,
+        event_date=EVENT_DATE,
         severity=0.5,
         disease_id=DISEASE,
         requires_hospital=True,

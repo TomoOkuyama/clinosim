@@ -791,7 +791,7 @@ def _admission_state(
             protocol_modifiers=protocol.archetype_modifiers or None,
             patient=patient,
             modifier_prevalence=archetype_modifier_prevalence(protocol.disease_id, country),
-            admission_date=event.timestamp,
+            admission_date=event.event_date,
         )
 
     # Initialize physiological state
@@ -804,7 +804,7 @@ def _admission_state(
     # any later stay) starts from the chronic baseline plus the decayed acute
     # offsets the patient left that stay with (replaces the fixed readmission
     # inflammation floor and renal ceiling).
-    carry_discharge_state(state, patient, event.timestamp)
+    carry_discharge_state(state, patient, event.event_date)
 
     state = apply_disease_onset(state, severity, protocol.initial_state_impact, acid_base_type=protocol.acid_base_type)
 
@@ -861,9 +861,9 @@ def _admission_encounter(
         adm_hour = max(stay_values.urgent_admission_hour.min, min(stay_values.urgent_admission_hour.max, adm_hour))
     adm_minute = int(rng.integers(0, 60))
     admission_datetime = datetime(
-        event.timestamp.year, event.timestamp.month, event.timestamp.day, adm_hour, adm_minute
+        event.event_date.year, event.event_date.month, event.event_date.day, adm_hour, adm_minute
     )
-    state.timestamp = admission_datetime
+    state.state_datetime = admission_datetime
     chief_complaint = disease_chief_complaint(protocol, country=config.country)
     encounter = create_inpatient_encounter(
         patient.patient_id,

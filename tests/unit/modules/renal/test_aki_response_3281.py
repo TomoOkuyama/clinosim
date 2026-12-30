@@ -46,7 +46,7 @@ def _cr(day: int, value: float) -> OrderResult:
 
 
 def _temp(hours: float, c: float) -> VitalSignRecord:
-    return VitalSignRecord(timestamp=_T0 + timedelta(hours=hours), temperature_celsius=c)
+    return VitalSignRecord(recorded_datetime=_T0 + timedelta(hours=hours), temperature_celsius=c)
 
 
 def test_kdigo_definition_ratio_and_absolute_rise() -> None:
@@ -180,7 +180,7 @@ def test_prn_nsaid_is_not_given_while_aki_is_active() -> None:
 
     order = _order("O-PRN", "Diclofenac 25mg PO PRN")
     order.frequency = "PRN"
-    vitals = [VitalSignRecord(timestamp=_T0 + timedelta(days=2), pain_score=7)]
+    vitals = [VitalSignRecord(recorded_datetime=_T0 + timedelta(days=2), pain_score=7)]
     course = aki_course([_cr(0, 0.8), _cr(1, 2.0)])
     assert generate_prn_administrations([order], vitals, PhysiologicalState(), {}, course) == []
     assert generate_prn_administrations([order], vitals, PhysiologicalState(), {}, aki_course([_cr(0, 0.8)]))

@@ -36,7 +36,7 @@ def stay(snapshot_date: str | None, *, view: bool = True) -> CIFPatientRecord:
     event = LifeEvent(
         person_id="pt-unk",
         event_type="unknown_condition",
-        timestamp=ADMITTED,
+        event_date=ADMITTED,
         condition_type="unknown",
         disease_id="unknown_fever_unknown",
     )
@@ -65,10 +65,10 @@ def test_nothing_of_an_open_stay_is_dated_after_the_snapshot_day() -> None:
     rec = stay(SNAPSHOT_DAY)
     assert rec.orders and rec.vital_signs and rec.lab_results and rec.medication_administrations
     assert all(o.ordered_datetime <= SNAPSHOT_END for o in rec.orders)
-    assert all(v.timestamp <= SNAPSHOT_END for v in rec.vital_signs)
+    assert all(v.recorded_datetime <= SNAPSHOT_END for v in rec.vital_signs)
     assert all(r.result_datetime <= SNAPSHOT_END for r in rec.lab_results)
     assert all((m.actual_datetime or m.scheduled_datetime) <= SNAPSHOT_END for m in rec.medication_administrations)
-    assert all(s.timestamp <= SNAPSHOT_END for s in rec.physiological_states)
+    assert all(s.state_datetime <= SNAPSHOT_END for s in rec.physiological_states)
 
 
 def test_the_open_stay_is_the_stay_cut_of_the_same_course() -> None:

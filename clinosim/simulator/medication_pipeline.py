@@ -883,7 +883,7 @@ def generate_prn_administrations(
     ]
     if not prn_orders:
         return out
-    for vs in sorted(vitals_today, key=lambda v: v.timestamp):
+    for vs in sorted(vitals_today, key=lambda v: v.recorded_datetime):
         pain = vs.pain_score
         for order in prn_orders:
             cat = prn_category(order.display_name)
@@ -898,17 +898,17 @@ def generate_prn_administrations(
             if not due:
                 continue
             # Issue #4048: an order of a stated window is given within it only.
-            if order.administration_start is not None and vs.timestamp < order.administration_start:
+            if order.administration_start is not None and vs.recorded_datetime < order.administration_start:
                 continue
-            if order.administration_end is not None and vs.timestamp >= order.administration_end:
+            if order.administration_end is not None and vs.recorded_datetime >= order.administration_end:
                 continue
             if aki is not None and holds_for_aki(order.drug_id or order.display_name):
-                if aki.is_active_at(vs.timestamp):
+                if aki.is_active_at(vs.recorded_datetime):
                     continue
             per_day = int(getattr(order, "frequency_per_day", None) or 4)
             interval = timedelta(hours=24 / max(per_day, 1))
             prev = last_given.get(order.order_id)
-            given_at = vs.timestamp + timedelta(minutes=PRN_ADMIN_DELAY_MINUTES)
+            given_at = vs.recorded_datetime + timedelta(minutes=PRN_ADMIN_DELAY_MINUTES)
             if prev is not None and given_at - prev < interval:
                 continue
             last_given[order.order_id] = given_at

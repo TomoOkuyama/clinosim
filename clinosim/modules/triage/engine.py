@@ -353,7 +353,7 @@ def _ed_orders(record: Any, enc: Any) -> list[Any]:
 def _ed_vitals(record: Any, enc: Any) -> list[Any]:
     """The timestamped vital-sign sets of the ED phase of ``enc``: every set
     of an ED visit, the ED arrival set of a stay admitted through the ED."""
-    vitals = [v for v in (_o(record, "vital_signs", []) or []) if _o(v, "timestamp", None) is not None]
+    vitals = [v for v in (_o(record, "vital_signs", []) or []) if _o(v, "recorded_datetime", None) is not None]
     if is_admitted_via_ed(enc):
         vitals = [v for v in vitals if _o(v, "data_source", "") == ED_TRIAGE_DATA_SOURCE]
     return vitals
@@ -374,7 +374,7 @@ def triage_level(record: Any, enc: Any, drawn: int) -> int:
     level = min(max(level, lo), hi)
     enc_vitals = _ed_vitals(record, enc)
     if enc_vitals:
-        arrival = min(enc_vitals, key=lambda v: _o(v, "timestamp", None))
+        arrival = min(enc_vitals, key=lambda v: _o(v, "recorded_datetime", None))
         level = min(level, triage_level_cap(arrival))
     return level
 

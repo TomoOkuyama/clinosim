@@ -17,7 +17,9 @@ _TEXT = "一般状態: 意識清明、苦痛様。呼吸器: 肺音清明"
 def _ctx(avpus: list[str], cc: str = "発熱") -> SimpleNamespace:
     adm = datetime(2026, 5, 1, 10, 0)
     enc = {"encounter_id": "E1", "chief_complaint_ja": cc, "admission_datetime": adm}
-    vitals = [{"timestamp": datetime(2026, 5, 1, 12 + i, 0), "consciousness_level": a} for i, a in enumerate(avpus)]
+    vitals = [
+        {"recorded_datetime": datetime(2026, 5, 1, 12 + i, 0), "consciousness_level": a} for i, a in enumerate(avpus)
+    ]
     return SimpleNamespace(target_lang="ja", encounter=enc, vitals=vitals, day_index=0)
 
 

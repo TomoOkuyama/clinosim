@@ -29,7 +29,7 @@ def _gain(r: float, f: float) -> float:
 
 def _reading(hour: float, spo2: float = 85.0, **kw) -> VitalSignRecord:
     return VitalSignRecord(
-        timestamp=T0 + timedelta(hours=hour),
+        recorded_datetime=T0 + timedelta(hours=hour),
         heart_rate=100,
         systolic_bp=120,
         spo2=spo2,
@@ -102,7 +102,7 @@ DEATH = datetime(2026, 3, 5, 0, 35)
 def _terminal(stay_oxygen: OxygenCourse | None, last_round_hour: int, **o2) -> list[VitalSignRecord]:
     vitals = [
         VitalSignRecord(
-            timestamp=datetime(2026, 3, 4, h, 2),
+            recorded_datetime=datetime(2026, 3, 4, h, 2),
             temperature_celsius=37.0,
             heart_rate=100,
             systolic_bp=110,
@@ -134,7 +134,7 @@ def test_final_reading_keeps_the_oxygen_device() -> None:
         None, 14, on_supplemental_oxygen=True, oxygen_flow_rate_lpm=6.0, oxygen_delivery_device="simple_mask"
     )
     final = vitals[-1]
-    assert final.timestamp > datetime(2026, 3, 4, 14, 2) and final.timestamp < DEATH
+    assert final.recorded_datetime > datetime(2026, 3, 4, 14, 2) and final.recorded_datetime < DEATH
     assert final.on_supplemental_oxygen is True
     assert final.oxygen_delivery_device
 
@@ -143,7 +143,7 @@ def test_final_readings_stay_on_the_ventilator() -> None:
     oxygen = OxygenCourse()
     oxygen.start_ventilation(datetime(2026, 3, 4, 8, 0))
     vitals = _terminal(oxygen, 14, on_supplemental_oxygen=True, oxygen_delivery_device=VENT.device)
-    window = [v for v in vitals if v.timestamp >= datetime(2026, 3, 4, 8, 0)]
+    window = [v for v in vitals if v.recorded_datetime >= datetime(2026, 3, 4, 8, 0)]
     assert window and all(v.oxygen_delivery_device == VENT.device and v.on_supplemental_oxygen for v in window)
     assert vitals[-1].oxygen_delivery_device == VENT.device
 
@@ -195,7 +195,7 @@ def test_shift_note_states_the_ventilation_not_room_air_or_no_oxygen() -> None:
     adm = "2026-08-31T09:54:00"
     readings = [
         {
-            "timestamp": f"2026-08-31T{h:02d}:10:00",
+            "recorded_datetime": f"2026-08-31T{h:02d}:10:00",
             "heart_rate": 110,
             "systolic_bp": 100,
             "spo2": spo2,
@@ -236,7 +236,7 @@ def test_ventilator_device_record_ends_at_the_extubation() -> None:
     def row(day: int, hour: int, device: str) -> SimpleNamespace:
         return SimpleNamespace(
             encounter_id="E1",
-            timestamp=datetime(2026, 3, day, hour),
+            recorded_datetime=datetime(2026, 3, day, hour),
             spo2=95.0,
             oxygen_delivery_device=device,
         )
@@ -254,7 +254,7 @@ def test_extubation_date_for_readings_without_an_encounter_id() -> None:
     from clinosim.modules.device.device_removal import extubation_date
 
     def row(day: int, device: str) -> SimpleNamespace:
-        return SimpleNamespace(timestamp=datetime(2026, 3, day, 10), spo2=95.0, oxygen_delivery_device=device)
+        return SimpleNamespace(recorded_datetime=datetime(2026, 3, day, 10), spo2=95.0, oxygen_delivery_device=device)
 
     enc = SimpleNamespace(
         encounter_id="E1", admission_datetime=datetime(2026, 3, 1, 9), discharge_datetime=datetime(2026, 3, 9, 9)

@@ -68,13 +68,13 @@ def test_every_cycle_has_a_day_two_visit_the_day_after_day_one() -> None:
     day2 = {e.chemo_cycle: e for e in events if e.chemo_day == 2}
     assert day1 and set(day2) <= set(day1)
     for cycle, ev in day2.items():
-        assert ev.timestamp == day1[cycle].timestamp + timedelta(days=1)
+        assert ev.event_date == day1[cycle].event_date + timedelta(days=1)
         assert ev.event_type == "chemo_visit" and ev.protocol_source == "chemo_regimens:FOLFOX"
     # A day that falls in the next year belongs to that year, so at most the last cycle lacks it.
     assert len(day1) - len(day2) <= 1
-    assert [e.timestamp for e in day1.values()] == sorted(e.timestamp for e in day1.values())
+    assert [e.event_date for e in day1.values()] == sorted(e.event_date for e in day1.values())
     assert all(
-        b.timestamp - a.timestamp == timedelta(days=14) for a, b in zip(list(day1.values()), list(day1.values())[1:])
+        b.event_date - a.event_date == timedelta(days=14) for a, b in zip(list(day1.values()), list(day1.values())[1:])
     )
 
 

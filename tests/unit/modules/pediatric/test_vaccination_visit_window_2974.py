@@ -53,8 +53,8 @@ def test_adolescent_visit_waits_for_the_11_year_window() -> None:
     events = _vaccination_events("US", dob, 2026)
     assert events
     for e in events:
-        assert any(lo <= e.timestamp <= hi for lo, hi in _windows("US", dob))
-        assert e.timestamp >= date(2026, 8, 1)
+        assert any(lo <= e.event_date <= hi for lo, hi in _windows("US", dob))
+        assert e.event_date >= date(2026, 8, 1)
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
@@ -64,8 +64,8 @@ def test_every_vaccination_visit_is_inside_a_dose_window(country: str) -> None:
             if year < dob.year:
                 continue
             for e in _vaccination_events(country, dob, year, seed=dob.toordinal()):
-                assert e.timestamp.year == year
-                assert any(lo <= e.timestamp <= hi for lo, hi in _windows(country, dob)), (country, dob, e)
+                assert e.event_date.year == year
+                assert any(lo <= e.event_date <= hi for lo, hi in _windows(country, dob)), (country, dob, e)
 
 
 def test_no_visit_in_a_year_no_window_opens() -> None:
@@ -78,7 +78,7 @@ def test_no_visit_in_a_year_no_window_opens() -> None:
 def test_without_a_country_the_calendar_is_unchanged() -> None:
     dob = date(2015, 8, 15)
     events = _vaccination_events(None, dob, 2026)
-    assert [e.timestamp.month for e in events] == [6]
+    assert [e.event_date.month for e in events] == [6]
 
 
 def test_placement_draws_nothing() -> None:
@@ -101,7 +101,8 @@ def test_two_visits_in_a_year_use_different_windows(country: str) -> None:
         for seed in range(6):
             events = [e for e in _vaccination_events(country, dob, 2026, seed) if e.disease_id == "immunization_infant"]
             candidates = [
-                {lo for lo, hi in _windows(country, dob) if lo.year == 2026 and lo <= e.timestamp <= hi} for e in events
+                {lo for lo, hi in _windows(country, dob) if lo.year == 2026 and lo <= e.event_date <= hi}
+                for e in events
             ]
             assert all(candidates)
             assert any(

@@ -80,7 +80,9 @@ def test_prescription_draw_leaves_the_rest_of_the_visit_unchanged(monkeypatch: p
     b = _visit(without)
     assert b.discharge_prescription is None
     assert [o.display_name for o in a.orders] == [o.display_name for o in b.orders]
-    assert [(v.timestamp, v.heart_rate) for v in a.vital_signs] == [(v.timestamp, v.heart_rate) for v in b.vital_signs]
+    assert [(v.recorded_datetime, v.heart_rate) for v in a.vital_signs] == [
+        (v.recorded_datetime, v.heart_rate) for v in b.vital_signs
+    ]
 
 
 def test_locale_exclusion_drops_drugs_not_marketed_in_japan(monkeypatch: pytest.MonkeyPatch) -> None:

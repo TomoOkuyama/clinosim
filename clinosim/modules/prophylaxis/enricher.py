@@ -83,7 +83,7 @@ def _name_stopped_prophylaxis(orders: list[Any], placed: list[Any]) -> None:
             continue
         before = [o for o in orders if o.ordered_datetime < marker.ordered_datetime]
         course = next(
-            (c for c in medication_courses_in_time_order(before) if c.stop is None and c.drug_id == key), None
+            (c for c in medication_courses_in_time_order(before) if c.stop_datetime is None and c.drug_id == key), None
         )
         ended = course.orders[-1] if course is not None and id(course.orders[-1]) in placed_ids else None
         count("prophylaxis.hold_marker.named_order", when=ended is not None)

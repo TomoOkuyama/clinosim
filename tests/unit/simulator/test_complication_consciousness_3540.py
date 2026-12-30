@@ -23,7 +23,7 @@ NOON = (ADMIT + timedelta(days=DAY)).replace(hour=12, minute=0)
 
 def _reading(hour: int, loc: str = "A", day: int = DAY) -> VitalSignRecord:
     t = (ADMIT + timedelta(days=day)).replace(hour=hour, minute=0)
-    return VitalSignRecord(timestamp=t, heart_rate=90, consciousness_level=loc)
+    return VitalSignRecord(recorded_datetime=t, heart_rate=90, consciousness_level=loc)
 
 
 def _herniation_state() -> PhysiologicalState:

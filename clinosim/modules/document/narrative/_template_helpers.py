@@ -334,7 +334,7 @@ def _resolve_vital_placeholders(ctx: NarrativeContext, wanted: set[str]) -> dict
     def _day_distance(vital: Any) -> int:
         if target_date is None:
             return 0
-        raw_ts = _o(vital, "timestamp", None)
+        raw_ts = _o(vital, "recorded_datetime", None)
         target_datetime: datetime | None
         if isinstance(raw_ts, datetime):
             target_datetime = raw_ts

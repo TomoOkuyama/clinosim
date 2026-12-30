@@ -59,7 +59,7 @@ def test_hypoxic_ed_patient_is_reassessed_and_observed_until_safe(monkeypatch: p
     record = _simulate_ed_visit(
         patient, condition, datetime(2024, 6, 1, 14, 0), roster, rng, force_severity="moderate", country="US"
     )
-    vitals = sorted(record.vital_signs, key=lambda v: v.timestamp)
+    vitals = sorted(record.vital_signs, key=lambda v: v.recorded_datetime)
     assert len(vitals) >= 2
     assert vitals[0].spo2 < 92 <= vitals[-1].spo2
-    assert vitals[-1].timestamp <= record.encounters[0].discharge_datetime
+    assert vitals[-1].recorded_datetime <= record.encounters[0].discharge_datetime

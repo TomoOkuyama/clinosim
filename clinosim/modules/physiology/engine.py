@@ -695,7 +695,7 @@ def update(
         state.perfusion_acute_offset *= state.inflammation_level / inflammation_before
 
     apply_coupling_rules(state)
-    state.timestamp += time_step
+    state.state_datetime += time_step
     return state
 
 
@@ -719,7 +719,7 @@ def state_at(pre: PhysiologicalState, post: PhysiologicalState, fraction: float)
         before, after = getattr(pre, spec.name), getattr(post, spec.name)
         if isinstance(before, float) and isinstance(after, float):
             setattr(blended, spec.name, before + f * (after - before))
-    blended.timestamp = pre.timestamp + (post.timestamp - pre.timestamp) * f
+    blended.state_datetime = pre.state_datetime + (post.state_datetime - pre.state_datetime) * f
     return blended
 
 

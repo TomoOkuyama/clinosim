@@ -36,7 +36,7 @@ class StayBleedHold:
     """
 
     stop_action: str
-    at: datetime
+    hold_datetime: datetime
     classes: frozenset[str]
     discharge_reason: str
 

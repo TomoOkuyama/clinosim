@@ -426,7 +426,7 @@ The columns of each table, in file order. `record_id` (see above) is in every ta
 | Column | Meaning |
 |---|---|
 | `patient_id` | Patient identifier. |
-| `timestamp` | When the vital signs were taken. |
+| `recorded_datetime` | When the vital signs were taken. |
 | `temperature` | Body temperature (°C). |
 | `heart_rate` | Heart rate (beats per minute). |
 | `systolic_bp` | Systolic blood pressure (mmHg). |

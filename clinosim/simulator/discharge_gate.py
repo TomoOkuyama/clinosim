@@ -115,7 +115,7 @@ def _evaluate_readmission(
     return LifeEvent(
         person_id=person.person_id,
         event_type="readmission",
-        timestamp=readmit_date,
+        event_date=readmit_date,
         severity=readmit_severity,
         disease_id=disease_id,
         requires_hospital=True,
@@ -134,7 +134,7 @@ def is_hypoperfusion_recorded(vitals: Iterable[VitalSignRecord], results: Iterab
     cardiogenic shock definition, ``discharge_gate.yaml``). False without
     a recorded blood pressure. RNG-free."""
     gate_values = load_discharge_gate()
-    readings = [(v.timestamp, v.systolic_bp) for v in vitals if v.systolic_bp is not None]
+    readings = [(v.recorded_datetime, v.systolic_bp) for v in vitals if v.systolic_bp is not None]
     if not readings:
         return False
     latest = max(t for t, _ in readings)

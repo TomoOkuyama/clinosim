@@ -34,7 +34,7 @@ def _course(lang: str, **fields) -> str:
 def _v(hour_before: float, **fields) -> dict:
     from datetime import timedelta
 
-    return {"timestamp": (_DISCHARGE - timedelta(hours=hour_before)).isoformat(), **fields}
+    return {"recorded_datetime": (_DISCHARGE - timedelta(hours=hour_before)).isoformat(), **fields}
 
 
 def test_positive_culture_en() -> None:

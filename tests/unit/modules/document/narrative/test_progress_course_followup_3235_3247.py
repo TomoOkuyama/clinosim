@@ -27,7 +27,7 @@ _ADM = datetime(2026, 5, 1, 10, 0)
 
 
 def _v(day: int, hour: int, **fields) -> dict:
-    return {"timestamp": datetime(2026, 5, 1 + day, hour, 0).isoformat(), **fields}
+    return {"recorded_datetime": datetime(2026, 5, 1 + day, hour, 0).isoformat(), **fields}
 
 
 def _ctx(vitals=None, *, day=2, lang="ja", disease="sepsis", cc_ja="", cc_en="", **extra) -> SimpleNamespace:

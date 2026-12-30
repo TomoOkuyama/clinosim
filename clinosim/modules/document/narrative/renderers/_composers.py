@@ -263,7 +263,7 @@ def _note_period_vitals(ctx: NarrativeContext, *, previous: bool = False) -> lis
         start = previous_note
     timed = []
     for i, v in enumerate(vitals):
-        when = parse_iso_datetime(_o(v, "timestamp", None), lenient=True)
+        when = parse_iso_datetime(_o(v, "recorded_datetime", None), lenient=True)
         if when is not None and start < when <= end:
             timed.append((when, i, v))
     timed.sort(key=lambda x: (x[0], x[1]))
@@ -838,7 +838,7 @@ def pe_vitals_reading(ctx: NarrativeContext) -> Any | None:
     picks = _filter_vitals_for_day(vitals, ctx.day_index, ctx.encounter)
     if not picks:
         picks = [vitals[0]]
-    return {**latest_vitals_set(picks), "timestamp": _o(picks[-1], "timestamp", None)}
+    return {**latest_vitals_set(picks), "recorded_datetime": _o(picks[-1], "recorded_datetime", None)}
 
 
 def compose_pe_vitals_line(ctx: NarrativeContext) -> str:

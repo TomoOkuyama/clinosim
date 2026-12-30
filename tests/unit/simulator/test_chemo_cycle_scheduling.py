@@ -87,7 +87,7 @@ def test_c15_c16_folfox_emits_at_14_day_cadence_1280() -> None:
             assert all(e.event_type == "chemo_visit" for e in events), events
             assert all(e.disease_id == code for e in events), (code, events)
             assert all(e.protocol_source == "chemo_regimens:FOLFOX" for e in events), events
-            dates = sorted(e.timestamp for e in events if e.chemo_day == 1)  # Day 2: Issue #4620
+            dates = sorted(e.event_date for e in events if e.chemo_day == 1)  # Day 2: Issue #4620
             gaps = [(dates[j + 1] - dates[j]).days for j in range(len(dates) - 1)]
             assert all(g == 14 for g in gaps), f"non-14-day FOLFOX gaps for {code} {pid}: {gaps}"
             found = True
@@ -123,7 +123,7 @@ def test_c25_c67_c71_regimens_emit_at_correct_cadence_1280(
         assert all(e.disease_id == code for e in events), (code, events)
         # The cycle interval is that of the Day-1 visits (GemNabP also has Days 8 and 15, Issue #4640).
         events = [e for e in events if e.chemo_day == 1]
-        dates = sorted(e.timestamp for e in events)
+        dates = sorted(e.event_date for e in events)
         gaps = [(dates[j + 1] - dates[j]).days for j in range(len(dates) - 1)]
         assert all(g == expected_interval for g in gaps), (
             f"non-{expected_interval}-day {expected_regimen} gaps for {code} {pid}: {gaps}"
@@ -150,7 +150,7 @@ def test_cancer_code_with_regimen_emits_events_at_cycle_cadence() -> None:
             assert all(e.disease_id == "C61" for e in events), events
             assert all(e.protocol_source == "chemo_regimens:LHRH_q28d" for e in events), events
             # Cycle spacing must be exactly 28 days
-            dates = sorted(e.timestamp for e in events)
+            dates = sorted(e.event_date for e in events)
             gaps = [(dates[i + 1] - dates[i]).days for i in range(len(dates) - 1)]
             assert all(g == 28 for g in gaps), f"non-28-day gaps for {pid}: {gaps}"
             # Course_cycles=24 caps below 365/28=13.04 — annual cap wins
@@ -166,7 +166,7 @@ def test_folfox_c18_cycle_interval_is_14_days() -> None:
         person = _make_person(pid, "F", 65, ["C18"])
         events = _chemo_cycle_events(person, year=2024)
         if events and events[0].protocol_source == "chemo_regimens:FOLFOX":
-            dates = sorted(e.timestamp for e in events if e.chemo_day == 1)  # Day 2: Issue #4620
+            dates = sorted(e.event_date for e in events if e.chemo_day == 1)  # Day 2: Issue #4620
             gaps = [(dates[i + 1] - dates[i]).days for i in range(len(dates) - 1)]
             assert all(g == 14 for g in gaps), f"non-14-day gaps: {gaps}"
             # course_cycles=12 caps the year
@@ -183,7 +183,7 @@ def test_regimen_selection_is_deterministic_per_patient() -> None:
     events_b = _chemo_cycle_events(person, year=2024)
     assert len(events_a) == len(events_b)
     for a, b in zip(events_a, events_b):
-        assert a.timestamp == b.timestamp
+        assert a.event_date == b.event_date
         assert a.protocol_source == b.protocol_source
 
 
@@ -231,7 +231,7 @@ def test_chemo_scheduler_does_not_shift_non_chemo_calendar_stream() -> None:
 
     def by_person(evs: list[LifeEvent], pid_prefix: str) -> list[tuple[str, date, str, str]]:
         return sorted(
-            (e.person_id, e.timestamp, e.event_type, e.disease_id) for e in evs if e.person_id.startswith(pid_prefix)
+            (e.person_id, e.event_date, e.event_type, e.disease_id) for e in evs if e.person_id.startswith(pid_prefix)
         )
 
     non_cancer_a = by_person(events_a, "POP-N")

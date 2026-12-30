@@ -28,7 +28,7 @@ def test_pediatric_visits_can_fall_after_the_27th() -> None:
     for i in range(400):
         person = SimpleNamespace(person_id=f"P{i}", age=0, date_of_birth=date(2025, 1, 1), care_seeking_threshold=0.0)
         for ev in generate_pediatric_events(person, 2025, np.random.default_rng(i), country=None):
-            days[ev.timestamp.day] += 1
+            days[ev.event_date.day] += 1
     assert sum(days[d] for d in (28, 29, 30, 31)) > 0
 
 
@@ -39,6 +39,6 @@ def test_monthly_life_events_stay_in_their_month_and_reach_its_end() -> None:
     days = Counter()
     for month in (1, 3):
         for ev in generate_monthly_events(reg, 2025, month, np.random.default_rng(month), country="US"):
-            assert (ev.timestamp.year, ev.timestamp.month) == (2025, month)
-            days[ev.timestamp.day] += 1
+            assert (ev.event_date.year, ev.event_date.month) == (2025, month)
+            days[ev.event_date.day] += 1
     assert days[29] + days[30] + days[31] > 0

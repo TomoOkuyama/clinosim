@@ -277,7 +277,7 @@ def _unknown_condition_dataset(scenario: dict[str, Any], country: str) -> Any:
         event = LifeEvent(
             person_id=patient.patient_id,
             event_type="unknown_condition",
-            timestamp=admitted,
+            event_date=admitted,
             condition_type="unknown",
             disease_id=f"unknown_{scenario['pattern']}",
             requires_hospital=True,
@@ -575,7 +575,7 @@ def _stay_followup_dataset(scenario: dict[str, Any], country: str) -> Any:
     event = LifeEvent(
         person_id=profile.patient_id,
         event_type="forced",
-        timestamp=FORCED_SCENARIO_EVENT_DATE,
+        event_date=FORCED_SCENARIO_EVENT_DATE,
         severity=FORCED_SCENARIO_SEVERITY_FRACTIONS[scenario.get("severity", "moderate")],
         disease_id=disease_id,
         requires_hospital=True,

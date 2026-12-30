@@ -180,7 +180,7 @@ def _pregnancy_lifecycle_events(
                 LifeEvent(
                     person_id=person.person_id,
                     event_type="abortion",
-                    timestamp=ab_date,
+                    event_date=ab_date,
                     severity=0.0,
                     condition_type="pregnancy_termination",
                     disease_id=discharge_dx,
@@ -230,7 +230,7 @@ def _pregnancy_lifecycle_events(
             LifeEvent(
                 person_id=person.person_id,
                 event_type="chronic_visit",
-                timestamp=visit_date,
+                event_date=visit_date,
                 severity=0.0,
                 condition_type="prenatal_visit",
                 disease_id="Z34",
@@ -245,7 +245,7 @@ def _pregnancy_lifecycle_events(
             LifeEvent(
                 person_id=person.person_id,
                 event_type="delivery",
-                timestamp=planned_delivery_date,
+                event_date=planned_delivery_date,
                 severity=0.0,
                 condition_type="perinatal_delivery",
                 disease_id="Z34",
@@ -261,7 +261,7 @@ def _pregnancy_lifecycle_events(
                 LifeEvent(
                     person_id=person.person_id,
                     event_type="chronic_visit",
-                    timestamp=pp_dt,
+                    event_date=pp_dt,
                     severity=0.0,
                     condition_type="postpartum",
                     disease_id="Z39",

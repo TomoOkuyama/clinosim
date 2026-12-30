@@ -57,7 +57,7 @@ def _stay(population_death_date: date | None) -> CIFPatientRecord:
     event = LifeEvent(
         person_id=patient.patient_id,
         event_type="forced",
-        timestamp=_EVENT_DATE,
+        event_date=_EVENT_DATE,
         severity=0.5,
         disease_id=_DISEASE,
         requires_hospital=True,
@@ -91,7 +91,7 @@ def test_a_death_date_inside_the_stay_makes_it_an_in_hospital_death_on_that_date
     assert enc.discharge_datetime.date() == death_date
     assert record.death_day == (death_date - enc.admission_datetime.date()).days
     died_at = enc.discharge_datetime
-    assert all(v.timestamp <= died_at for v in record.vital_signs)
+    assert all(v.recorded_datetime <= died_at for v in record.vital_signs)
     assert all(m.scheduled_datetime <= died_at for m in record.medication_administrations)
     assert all(r.result_datetime <= died_at for r in record.lab_results)
 

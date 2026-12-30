@@ -65,7 +65,9 @@ def _ctx(
                 "chief_complaint": "",
             }
         ],
-        "vital_signs": [{"timestamp": _WHEN, **(vitals or {"heart_rate": 72, "systolic_bp": 120, "diastolic_bp": 76})}],
+        "vital_signs": [
+            {"recorded_datetime": _WHEN, **(vitals or {"heart_rate": 72, "systolic_bp": 120, "diastolic_bp": 76})}
+        ],
         "lab_results": labs or [],
         "condition_event": {"condition_type": "chronic_followup", "ground_truth_diseases": [], "visit_type": ""},
         "clinical_diagnosis": {},

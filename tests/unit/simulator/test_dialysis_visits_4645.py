@@ -75,7 +75,7 @@ def test_a_g5_person_gets_the_years_sessions_and_is_marked() -> None:
     events = dialysis_visit_events([person], 2024, "US")
     assert person.maintenance_dialysis is True
     assert {e.event_type for e in events} == {DIALYSIS_VISIT_EVENT}
-    assert [e.timestamp for e in events] == session_days("P-1", 2024)
+    assert [e.event_date for e in events] == session_days("P-1", 2024)
     assert {(e.disease_id, e.protocol_source, e.encounter_type) for e in events} == {
         (DIALYSIS_PROTOCOL, DIALYSIS_PROTOCOL, "outpatient")
     }
@@ -130,7 +130,7 @@ def test_dispatch_holds_no_session_during_a_stay() -> None:
         config=SimpleNamespace(country="US"),
     )
     event = LifeEvent(
-        person_id="P1", event_type=DIALYSIS_VISIT_EVENT, timestamp=date(2024, 6, 12), disease_id=DIALYSIS_PROTOCOL
+        person_id="P1", event_type=DIALYSIS_VISIT_EVENT, event_date=date(2024, 6, 12), disease_id=DIALYSIS_PROTOCOL
     )
     assert dispatch_calendar_event(event, ctx) is None
     assert len(records) == 1

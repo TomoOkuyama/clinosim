@@ -161,7 +161,7 @@ def vital_sign_structural_key(vs: Any, scope_id: str, index: int, suffix: str, *
     other sets. Only a set without a timestamp (synthetic fixtures) falls back
     to ``index``.
     """
-    raw = get_attr_or_key(vs, "timestamp", None)
+    raw = get_attr_or_key(vs, "recorded_datetime", None)
     if isinstance(raw, str):
         try:
             raw = datetime.fromisoformat(raw)
@@ -188,7 +188,7 @@ def vital_set_occurrences(vital_signs: Sequence[Any], scope_of: Callable[[Any], 
     for vs in vital_signs:
         twin = (
             scope_of(vs),
-            str(get_attr_or_key(vs, "timestamp", "")),
+            str(get_attr_or_key(vs, "recorded_datetime", "")),
             str(get_attr_or_key(vs, "data_source", "")),
         )
         ranks.append(seen.get(twin, 0))

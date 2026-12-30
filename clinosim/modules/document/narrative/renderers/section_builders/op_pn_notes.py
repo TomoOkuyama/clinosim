@@ -534,7 +534,7 @@ def _consciousness_at(ctx: NarrativeContext, when: Any) -> str:
         return ""
     best: tuple[datetime, str] | None = None
     for v in ctx.vitals or []:
-        ts = parse_iso_datetime(_o(v, "timestamp", None))
+        ts = parse_iso_datetime(_o(v, "recorded_datetime", None))
         level = str(_o(v, "consciousness_level", "") or "")
         if ts is None or ts > start or not level:
             continue

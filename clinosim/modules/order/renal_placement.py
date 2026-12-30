@@ -238,7 +238,11 @@ def renal_dose_changes(
     replaced_by_review = {o.stops_order_id for o in orders if o.stop_reason == STOP_REASON_RENAL_DOSE_CHANGE}
     for course in medication_courses(orders):
         running = course.orders[-1]
-        if course.stop is not None or not has_renal_review_rule(running, context.country) or is_triggered_prn(running):
+        if (
+            course.stop_datetime is not None
+            or not has_renal_review_rule(running, context.country)
+            or is_triggered_prn(running)
+        ):
             continue
         decided_at = earliest_dose_time(running, admission_datetime, dose_floor)
         review = review_renal_dose(

@@ -127,7 +127,7 @@ def test_septic_shock_is_a_secondary_code_after_the_infection() -> None:
         patient=SimpleNamespace(sex="F", age=70, chronic_conditions=[], patient_id="P-1"),  # type: ignore[arg-type]
         config=SimpleNamespace(country="US"),  # type: ignore[arg-type]
         rng=np.random.default_rng(0),
-        vitals=[VitalSignRecord(timestamp=t0, systolic_bp=84, diastolic_bp=52)],
+        vitals=[VitalSignRecord(recorded_datetime=t0, systolic_bp=84, diastolic_bp=52)],
         mars=[
             MedicationAdministration(
                 order_id="O-1", drug_name="Norepinephrine 0.1 ug/kg/min IV drip", scheduled_datetime=t0, status="given"

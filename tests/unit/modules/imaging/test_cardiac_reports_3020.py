@@ -57,7 +57,7 @@ def _reports(
         severity="moderate",
         encounters=[SimpleNamespace(encounter_id="enc1", admission_datetime=_ADMIT)],
         clinical_diagnosis=SimpleNamespace(admission_diagnosis_code=icd, discharge_diagnosis_code=icd),
-        vital_signs=[VitalSignRecord(timestamp=_ADMIT, heart_rate=hr, systolic_bp=150, diastolic_bp=90)],
+        vital_signs=[VitalSignRecord(recorded_datetime=_ADMIT, heart_rate=hr, systolic_bp=150, diastolic_bp=90)],
     )
     imaging_enricher(SimpleNamespace(master_seed=42, records=[record], config=SimpleNamespace()))
     return [s.report for s in record.extensions["imaging"]]

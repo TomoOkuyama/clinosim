@@ -66,7 +66,7 @@ def _patient_dict(**overrides: Any) -> dict[str, Any]:
             "discharge_diagnosis_system": "icd-10-cm",
         },
         "vital_signs": [
-            {"timestamp": "2025-06-01T12:00:00", "heart_rate": 92},
+            {"recorded_datetime": "2025-06-01T12:00:00", "heart_rate": 92},
         ],
         "lab_results": [
             {"lab_name": "CRP", "value": 8.2, "result_datetime": "2025-06-01T13:00:00"},

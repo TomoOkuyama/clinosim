@@ -245,7 +245,7 @@ def _performer_by_encounter(ctx: BundleContext) -> dict[str, str]:
     """
     out: dict[str, str] = {}
     sets = sorted(
-        ctx.record.get("vital_signs", []) or [], key=lambda vs: str(get_attr_or_key(vs, "timestamp", "") or "")
+        ctx.record.get("vital_signs", []) or [], key=lambda vs: str(get_attr_or_key(vs, "recorded_datetime", "") or "")
     )
     for vs in sets:
         nurse = str(get_attr_or_key(vs, "measured_by", "") or "")

@@ -246,7 +246,7 @@ _VITALS_PROTOCOL = {
 
 def _vital(timestamp: str, **values):
     base = {
-        "timestamp": timestamp,
+        "recorded_datetime": timestamp,
         "temperature_celsius": None,
         "heart_rate": None,
         "systolic_bp": None,

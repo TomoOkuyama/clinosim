@@ -157,7 +157,7 @@ def render_nursing_shift_note(ctx: NarrativeContext, spec: DocumentTypeSpec) -> 
                 status_bits.append(t("nursing.supplemental_o2", lang))
         unstable = _unstable_reading(picks, v)
         if unstable is not None:
-            when = parse_iso_datetime(_o(unstable, "timestamp", None), lenient=True)
+            when = parse_iso_datetime(_o(unstable, "recorded_datetime", None), lenient=True)
             unstable_line = format_vitals_line(unstable, NURSING_SHIFT, lang)
             if when is not None and unstable_line:
                 status_bits.append(

@@ -145,7 +145,7 @@ def _ed_time_context(ctx: NarrativeContext) -> NarrativeContext:
     cutoff = _ed_departure(ctx)
     if not cutoff:
         return ctx
-    stamped = [(_iso(_o(v, "timestamp", "")), v) for v in ctx.vitals or []]
+    stamped = [(_iso(_o(v, "recorded_datetime", "")), v) for v in ctx.vitals or []]
     ed_vitals = [v for when, v in sorted(stamped, key=lambda pair: pair[0]) if when and when <= cutoff]
     return replace(ctx, vitals=ed_vitals)
 
@@ -214,7 +214,7 @@ def _admitted_arrival_exam(generator: TemplateNarrativeGenerator, ctx: Narrative
 
 def _arrival_day(arrival: Any, ctx: NarrativeContext) -> int:
     """Calendar-day offset of the arrival reading from the admission date."""
-    when = parse_iso_datetime(_o(arrival, "timestamp", None), lenient=True)
+    when = parse_iso_datetime(_o(arrival, "recorded_datetime", None), lenient=True)
     admitted = parse_iso_datetime(_o(ctx.encounter, "admission_datetime", None), lenient=True)
     if when is None or admitted is None:
         return 0

@@ -21,7 +21,7 @@ RULES = load_oral_intake_rules()
 
 def _reading(hour: float, level: str) -> VitalSignRecord:
     return VitalSignRecord(
-        timestamp=T0 + timedelta(hours=hour), heart_rate=90, systolic_bp=120, consciousness_level=level
+        recorded_datetime=T0 + timedelta(hours=hour), heart_rate=90, systolic_bp=120, consciousness_level=level
     )
 
 

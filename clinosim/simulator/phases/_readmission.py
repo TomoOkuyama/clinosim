@@ -70,12 +70,12 @@ def dispatch_readmission(re_event: LifeEvent, ctx: ForwardContext) -> CIFPatient
     )
 
     person = ctx.population.get_person(re_event.person_id)
-    if not person or not person.is_in_population_at(re_event.timestamp):
+    if not person or not person.is_in_population_at(re_event.event_date):
         return None
     protocol = ctx.protocols.get(re_event.disease_id)
     if not protocol:
         return None
-    re_time = datetime(re_event.timestamp.year, re_event.timestamp.month, re_event.timestamp.day, 12, 0)
+    re_time = datetime(re_event.event_date.year, re_event.event_date.month, re_event.event_date.day, 12, 0)
     overlap = _find_overlapping_inpatient_record(
         ctx.inpatient_stays.records_of(ctx.patient_records, re_event.person_id), re_event.person_id, re_time
     )
@@ -89,7 +89,7 @@ def dispatch_readmission(re_event: LifeEvent, ctx: ForwardContext) -> CIFPatient
         master_seed=ctx.master_seed,
         demo=ctx.demo,
     )
-    re_sim_key = f"{re_event.person_id}|{re_event.timestamp.isoformat()}|readmission"
+    re_sim_key = f"{re_event.person_id}|{re_event.event_date.isoformat()}|readmission"
     re_sim_rng = derive_phase_rng(ctx.master_seed, PHASE_INPATIENT_SIM, re_sim_key)
     record = _simulate_patient(
         patient,

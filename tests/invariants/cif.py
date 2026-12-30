@@ -288,7 +288,7 @@ def _timed_items(view: RecordView) -> Iterator[TimedItem]:
             eid = str(mar.get("encounter_id") or view.orders.get(oid, {}).get("encounter_id") or "")
             yield TimedItem("administration", f"{oid}@{iso(at)}", at, eid)
     for vs in rec.get("vital_signs") or []:
-        if (at := parse_time(vs.get("timestamp"))) is not None:
+        if (at := parse_time(vs.get("recorded_datetime"))) is not None:
             yield TimedItem("vital_sign", iso(at), at, str(vs.get("encounter_id") or ""))
     for obs in rec.get("observations") or []:
         if (at := parse_time(obs.get("effective_datetime"))) is not None:
@@ -355,7 +355,7 @@ def _course_items(view: RecordView) -> Iterator[TimedItem]:
         if (at := parse_time(wd.get("onset_datetime"))) is not None:
             yield TimedItem("working_diagnosis", f"{wd.get('disease_id') or ''}#{i}", at, "")
     for state in rec.get("physiological_states") or []:
-        if (at := parse_time(state.get("timestamp"))) is not None:
+        if (at := parse_time(state.get("state_datetime"))) is not None:
             yield TimedItem("physiological_state", iso(at), at, "")
     yield from _icu_items(view, admitted)
 
@@ -451,7 +451,7 @@ def sample_record(**kw: Any) -> dict[str, Any]:
             sample_medication_order("M1", "2025-08-01T11:30:00"),
         ],
         "medication_administrations": [sample_administration("M1", "2025-08-01T12:00:00")],
-        "vital_signs": [{"timestamp": "2025-08-01T10:30:00"}],
+        "vital_signs": [{"recorded_datetime": "2025-08-01T10:30:00"}],
         "documents": [
             {"document_id": "D1", "task_type": "progress_note", "encounter_id": ENC, "authored_datetime": _ADMIT}
         ],

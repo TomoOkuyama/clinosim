@@ -75,8 +75,8 @@ def test_report_issued_before_the_note_is_quoted():
 
 @pytest.mark.parametrize(("country", "bp_text"), [("US", "BP 126/69"), ("JP", "126/69")])
 def test_vitals_measured_after_the_note_are_not_quoted(country, bp_text):
-    late = {"timestamp": "2026-03-02T10:05:00", "systolic_bp": 126, "diastolic_bp": 69, "heart_rate": 70}
-    early = {"timestamp": "2026-03-02T09:50:00", "systolic_bp": 118, "diastolic_bp": 72, "heart_rate": 68}
+    late = {"recorded_datetime": "2026-03-02T10:05:00", "systolic_bp": 126, "diastolic_bp": 69, "heart_rate": 70}
+    early = {"recorded_datetime": "2026-03-02T09:50:00", "systolic_bp": 118, "diastolic_bp": 72, "heart_rate": 68}
     gen = TemplateNarrativeGenerator()
     only_late = build_outpatient_objective(gen, _ctx(country, studies=[], orders=[], vitals=[late]))[0]
     assert "126/69" not in only_late
@@ -85,9 +85,9 @@ def test_vitals_measured_after_the_note_are_not_quoted(country, bp_text):
 
 
 def test_latest_recorded_by_helper():
-    rows = [{"timestamp": "2026-03-02T09:00:00", "v": 1}, {"timestamp": "2026-03-02T09:40:00", "v": 2}]
-    assert latest_recorded_by(rows + [{"timestamp": "2026-03-02T10:05:00", "v": 3}], _AUTHORED)["v"] == 2
-    assert latest_recorded_by([{"timestamp": "2026-03-02T10:05:00"}], _AUTHORED) is None
+    rows = [{"recorded_datetime": "2026-03-02T09:00:00", "v": 1}, {"recorded_datetime": "2026-03-02T09:40:00", "v": 2}]
+    assert latest_recorded_by(rows + [{"recorded_datetime": "2026-03-02T10:05:00", "v": 3}], _AUTHORED)["v"] == 2
+    assert latest_recorded_by([{"recorded_datetime": "2026-03-02T10:05:00"}], _AUTHORED) is None
     assert latest_recorded_by(rows, None)["v"] == 2
 
 

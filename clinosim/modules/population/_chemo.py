@@ -110,7 +110,7 @@ def _chemo_cycle_events(person: PersonRecord, year: int) -> list[LifeEvent]:
                     LifeEvent(
                         person_id=person.person_id,
                         event_type="chemo_visit",
-                        timestamp=day_date,
+                        event_date=day_date,
                         severity=0.0,
                         condition_type="chemo_infusion",
                         disease_id=cancer_code,

@@ -116,7 +116,7 @@ def _record(run: SimpleNamespace, day: int) -> bool:
 
 
 def _vital(day: int, **kw) -> VitalSignRecord:
-    return VitalSignRecord(timestamp=_ADMIT + timedelta(days=day, hours=3), heart_rate=80, **kw)
+    return VitalSignRecord(recorded_datetime=_ADMIT + timedelta(days=day, hours=3), heart_rate=80, **kw)
 
 
 def test_a_quiet_ward_level_day_is_recorded_without_support() -> None:

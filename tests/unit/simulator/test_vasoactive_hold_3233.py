@@ -138,7 +138,7 @@ def test_the_reason_has_an_english_and_a_japanese_display() -> None:
 
 
 def _vs(at: datetime, sbp: int | None = None, hr: int | None = None) -> VitalSignRecord:
-    return VitalSignRecord(timestamp=at, systolic_bp=sbp, heart_rate=hr)
+    return VitalSignRecord(recorded_datetime=at, systolic_bp=sbp, heart_rate=hr)
 
 
 def _given(order_id: str, drug: str, at: datetime) -> MedicationAdministration:

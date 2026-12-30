@@ -29,7 +29,7 @@ def _vs(hour: int, day: int = 5, **kw) -> VitalSignRecord:
         oxygen_flow_rate_lpm=10.0,
     )
     base.update(kw)
-    return VitalSignRecord(timestamp=datetime(2025, 3, day, hour, 5), **base)
+    return VitalSignRecord(recorded_datetime=datetime(2025, 3, day, hour, 5), **base)
 
 
 def _ctx(lang: str, vitals: list) -> NarrativeContext:
@@ -104,7 +104,9 @@ def test_cif_dict_vitals_with_iso_timestamps(lang: str) -> None:
     """The narrate pass hands the builder CIF dicts with ISO-string times."""
     from dataclasses import asdict
 
-    vitals = [{**asdict(v), "timestamp": v.timestamp.isoformat()} for v in (_vs(18, heart_rate=99), _vs(23))]
+    vitals = [
+        {**asdict(v), "recorded_datetime": v.recorded_datetime.isoformat()} for v in (_vs(18, heart_rate=99), _vs(23))
+    ]
     ctx = _ctx(lang, vitals)
     ctx.encounter.discharge_datetime = _DEATH.isoformat()
     text, _ = build_dds_terminal_course(None, ctx)

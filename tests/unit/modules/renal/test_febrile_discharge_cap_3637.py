@@ -27,7 +27,7 @@ _T0 = datetime(2026, 3, 1, 8, 0)
 
 
 def _temp(hours: float, c: float) -> VitalSignRecord:
-    return VitalSignRecord(timestamp=_T0 + timedelta(hours=hours), temperature_celsius=c)
+    return VitalSignRecord(recorded_datetime=_T0 + timedelta(hours=hours), temperature_celsius=c)
 
 
 def test_fever_cap_is_longer_than_the_kidney_cap() -> None:
@@ -77,7 +77,8 @@ def _ctx(temps: list[float]):
     from types import SimpleNamespace
 
     vitals = [
-        {"timestamp": (_T0 + timedelta(hours=6 * i)).isoformat(), "temperature_celsius": t} for i, t in enumerate(temps)
+        {"recorded_datetime": (_T0 + timedelta(hours=6 * i)).isoformat(), "temperature_celsius": t}
+        for i, t in enumerate(temps)
     ]
     return SimpleNamespace(
         patient=SimpleNamespace(sex="M", smoking_status="never", alcohol_use="none", chronic_conditions=[]),

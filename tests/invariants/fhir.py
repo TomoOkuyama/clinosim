@@ -476,7 +476,7 @@ def records_from_resources(resources: Resources) -> list[dict[str, Any]]:
     for obs in idx.by_type.get("Observation", []):
         eid = idx.encounter(obs)
         if "vital-signs" in category_codes(obs):
-            add("vital_signs", obs, {"timestamp": obs.get("effectiveDateTime"), "encounter_id": eid})
+            add("vital_signs", obs, {"recorded_datetime": obs.get("effectiveDateTime"), "encounter_id": eid})
         elif eid:
             category = sorted(category_codes(obs) or {"unknown"})[0]
             item = {"observation_id": key_of(obs), "category": category, "encounter_id": eid}

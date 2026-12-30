@@ -93,7 +93,7 @@ def responding_courses(
     for course in medication_courses(orders):
         running = course.orders[-1]
         if (
-            course.stop is not None
+            course.stop_datetime is not None
             or running.order_type != OrderType.MEDICATION
             or running.status != OrderStatus.PLACED
             or (running.route or "").upper() != "IV"

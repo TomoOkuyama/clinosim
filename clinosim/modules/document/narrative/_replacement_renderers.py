@@ -219,7 +219,7 @@ def _render_vitals_for_day(vitals: list, day_index: int, encounter: object | Non
     for v in filtered:
         line = format_vitals_line(v, LLM_DAY, lang)
         if line:
-            ts = _get(v, "timestamp", "")
+            ts = _get(v, "recorded_datetime", "")
             picks.append((str(ts)[:19] + " " if ts else "") + line)
         if len(picks) >= max_pick:
             break

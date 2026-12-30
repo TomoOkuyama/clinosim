@@ -29,7 +29,7 @@ pytestmark = pytest.mark.unit
 
 def _build_vitals(country: str, sbp: float | None, dbp: float | None) -> list[dict[str, Any]]:
     vs: dict[str, Any] = {
-        "timestamp": "2026-06-01T10:00:00",
+        "recorded_datetime": "2026-06-01T10:00:00",
     }
     if sbp is not None:
         vs["systolic_bp"] = sbp

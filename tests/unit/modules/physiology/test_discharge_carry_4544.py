@@ -119,7 +119,7 @@ def _admission(patient: object, when: datetime) -> PhysiologicalState:
 
     inputs = stay_inputs()
     inputs["patient"].visit_ledger = patient.visit_ledger  # type: ignore[attr-defined]
-    inputs["event"] = dataclasses.replace(inputs["event"], timestamp=when)
+    inputs["event"] = dataclasses.replace(inputs["event"], event_date=when)
     _sev, _arch, state, _floor, _sec = inpatient._admission_state(
         inputs["patient"],
         inputs["event"],

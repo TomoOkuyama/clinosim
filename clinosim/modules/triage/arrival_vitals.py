@@ -76,7 +76,7 @@ def ed_arrival_vitals(
     count("ed_arrival_vitals.recorded")
     count("avpu.caller.ed_arrival", when=assess_avpu)
     return VitalSignRecord(
-        timestamp=timestamp,
+        recorded_datetime=timestamp,
         temperature_celsius=round(raw["temperature"], 1),
         heart_rate=int(round(raw["heart_rate"])),
         systolic_bp=int(round(raw["systolic_bp"])),

@@ -17,7 +17,7 @@ _FHIR_ID = re.compile(r"^[A-Za-z0-9\-.]{1,64}$")
 
 def _vs(ts: str, **kw: object) -> dict:
     base: dict = {
-        "timestamp": ts,
+        "recorded_datetime": ts,
         "heart_rate": 80,
         "systolic_bp": 120,
         "diastolic_bp": 76,

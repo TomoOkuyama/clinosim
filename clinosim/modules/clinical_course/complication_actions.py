@@ -863,7 +863,7 @@ def _running_order_ids(orders: list[Order]) -> frozenset[str]:
     return frozenset(
         order_id
         for course in medication_courses_in_time_order(orders)
-        if course.stop is None
+        if course.stop_datetime is None
         for order_id in course.order_ids
     )
 
@@ -1030,7 +1030,7 @@ def record_stay_bleed_hold(current: StayBleedHold | None, stop_action: str, at: 
         return None
     count("complication.stay_bleed_hold.recorded")
     return StayBleedHold(
-        stop_action=stop_action, at=at, classes=frozenset(spec.classes), discharge_reason=spec.discharge_hold
+        stop_action=stop_action, hold_datetime=at, classes=frozenset(spec.classes), discharge_reason=spec.discharge_hold
     )
 
 
@@ -1044,7 +1044,7 @@ def classes_held_for_stay(hold: StayBleedHold | None, at: datetime | None = None
     left to the follow-up: a modelling choice (the source read for the hold, the 2022 AHA/ASA
     intracerebral hemorrhage guideline, is limited to spontaneous hemorrhage; see
     ``complication_actions.yaml`` ``hold_antithrombotics``). Draws nothing."""
-    held = hold.classes if hold is not None and (at is None or hold.at <= at) else frozenset()
+    held = hold.classes if hold is not None and (at is None or hold.hold_datetime <= at) else frozenset()
     count("complication.stay_bleed_hold.rules_out", when=bool(held))
     return held
 

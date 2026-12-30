@@ -22,7 +22,7 @@ def _enc(enc_id: str, adm: datetime) -> SimpleNamespace:
 
 
 def _record(enc: SimpleNamespace, visit_type: str, condition: str, temp: float | None = None) -> SimpleNamespace:
-    vitals = [VitalSignRecord(timestamp=enc.admission_datetime.replace(minute=5), temperature_celsius=temp)]
+    vitals = [VitalSignRecord(recorded_datetime=enc.admission_datetime.replace(minute=5), temperature_celsius=temp)]
     return SimpleNamespace(
         encounters=[enc],
         condition_event=SimpleNamespace(visit_type=visit_type, visit_condition_id=condition),

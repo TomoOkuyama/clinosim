@@ -78,7 +78,7 @@ def _last_recorded_vitals(ctx: NarrativeContext) -> object | None:
     death = parse_iso_datetime(_o(ctx.encounter, "discharge_datetime", None))
     best, best_at = None, None
     for v in ctx.vitals or []:
-        at = parse_iso_datetime(_o(v, "timestamp", None))
+        at = parse_iso_datetime(_o(v, "recorded_datetime", None))
         if at is None or any(_o(v, k, None) is None for k in ("heart_rate", "systolic_bp", "spo2")):
             continue
         if death is not None and at > death:
@@ -132,7 +132,7 @@ def _last_vitals_line(last: object, lang: str) -> str:
     avpu = str(_o(last, "consciousness_level", "") or "")
     if avpu in ("A", "V", "P", "U"):
         parts.append(t(f"fhir_obs_text.avpu_{avpu}", lang))
-    ts = str(parse_iso_datetime(_o(last, "timestamp")))[:16]
+    ts = str(parse_iso_datetime(_o(last, "recorded_datetime")))[:16]
     return t("dds_terminal_course.last_vitals", lang, ts=ts, values=t("list_sep.serial", lang).join(parts))
 
 
@@ -923,7 +923,7 @@ def _life_support_at_death(ctx: NarrativeContext) -> tuple[dict[str, list[str]],
 
     ventilated = any(
         str(_o(v, "oxygen_delivery_device", "") or "") in rules.ventilation_devices
-        and is_in_window(_o(v, "timestamp", None))
+        and is_in_window(_o(v, "recorded_datetime", None))
         for v in ctx.vitals or []
     ) or any(
         str(_o(p, "procedure_type", "") or "") in rules.ventilation_procedure_types

@@ -35,7 +35,7 @@ def _ctx(vitals: list[dict], *, day: int = 1, lang: str = "ja", disease: str = "
 
 
 def _v(day: int, hour: int, **fields) -> dict:
-    return {"timestamp": datetime(2026, 5, 1 + day, hour, 0).isoformat(), **fields}
+    return {"recorded_datetime": datetime(2026, 5, 1 + day, hour, 0).isoformat(), **fields}
 
 
 def test_bp_from_a_later_reading_when_the_first_lacks_it() -> None:
@@ -167,7 +167,7 @@ def test_generic_pain_is_stated_after_an_operation() -> None:
             "encounter_id": "E1",
             "procedure_type": "appendectomy",
             "category_code": "387713003",
-            "start_datetime": _v(0, 14)["timestamp"],
+            "start_datetime": _v(0, 14)["recorded_datetime"],
             "procedure_name": "Appendectomy",
             "procedure_name_ja": "虫垂切除術",
         }

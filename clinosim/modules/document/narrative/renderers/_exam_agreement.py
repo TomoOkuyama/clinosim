@@ -30,7 +30,7 @@ def arrival_vital_states(arrival: Any, ctx: NarrativeContext) -> dict[str, str]:
     adult limits of ``ed_note_admitted.yaml``. A vital without a value is
     left out."""
     limits = load_ed_note_admitted().adult_vital_limits
-    age_months = age_in_completed_months(_o(ctx.patient, "date_of_birth", None), _o(arrival, "timestamp", None))
+    age_months = age_in_completed_months(_o(ctx.patient, "date_of_birth", None), _o(arrival, "recorded_datetime", None))
     states: dict[str, str] = {}
     for vital, adult in limits.items():
         value = _o(arrival, vital, None)

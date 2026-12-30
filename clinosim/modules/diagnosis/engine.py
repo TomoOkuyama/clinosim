@@ -358,7 +358,10 @@ def discharge_diagnosis_code(
     if own is not None:
         # Restrict the walk to the ground-truth candidate, keeping the sex gate.
         restricted = DifferentialDiagnosis(
-            candidates=[own], working_diagnosis=own.disease_code, confirmed=diff.confirmed, timestamp=diff.timestamp
+            candidates=[own],
+            working_diagnosis=own.disease_code,
+            confirmed=diff.confirmed,
+            assessment_datetime=diff.assessment_datetime,
         )
         return get_current_diagnosis_code(
             restricted, protocol_progression=protocol_progression, patient_sex=patient_sex

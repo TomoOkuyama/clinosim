@@ -1167,7 +1167,7 @@ def test_build_extra_context_supplemental_oxygen_flag() -> None:
     ctx.encounter = SimpleNamespace(admission_datetime="2026-03-28T00:00:00")
     ctx.vitals = [
         SimpleNamespace(
-            timestamp="2026-03-28T10:00:00",
+            recorded_datetime="2026-03-28T10:00:00",
             on_supplemental_oxygen=True,
             oxygen_delivery_device="nasal cannula",
             oxygen_flow_rate_lpm=2.0,
@@ -1287,10 +1287,20 @@ def test_build_extra_context_discharge_summary_enrichment() -> None:
     ctx.lab_results = [SimpleNamespace(lab_name="WBC", value=18.2, unit="10^9/L", flag="H", day=1)]
     ctx.vitals = [
         SimpleNamespace(
-            temperature_celsius=39.2, systolic_bp=90, spo2=88, heart_rate=120, day=None, timestamp="2026-03-28T00:00:00"
+            temperature_celsius=39.2,
+            systolic_bp=90,
+            spo2=88,
+            heart_rate=120,
+            day=None,
+            recorded_datetime="2026-03-28T00:00:00",
         ),
         SimpleNamespace(
-            temperature_celsius=36.9, systolic_bp=120, spo2=97, heart_rate=76, day=None, timestamp="2026-04-05T00:00:00"
+            temperature_celsius=36.9,
+            systolic_bp=120,
+            spo2=97,
+            heart_rate=76,
+            day=None,
+            recorded_datetime="2026-04-05T00:00:00",
         ),
     ]
     spec = _bundle_spec(

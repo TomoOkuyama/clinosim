@@ -89,8 +89,8 @@ def test_companion_visit_vitals_are_deterministic_and_typed() -> None:
         assert a == b and a is not None
         assert a.temperature_celsius is not None and a.heart_rate is not None
         assert (a.systolic_bp is not None) is bp
-        assert a.timestamp == enc.admission_datetime and a.measured_by == "N1"
-        assert isinstance(a.timestamp, datetime)
+        assert a.recorded_datetime == enc.admission_datetime and a.measured_by == "N1"
+        assert isinstance(a.recorded_datetime, datetime)
 
 
 def test_stub_patient_without_physiology_gets_no_vitals() -> None:
@@ -118,9 +118,13 @@ def test_hosting_encounter_does_not_see_the_companion_visit_vitals() -> None:
     }
     record = {
         "encounters": [own, vax],
-        "vital_signs": [{"timestamp": "2024-01-04T10:05:00"}, {"timestamp": "2024-10-01T10:00:00"}],
+        "vital_signs": [{"recorded_datetime": "2024-01-04T10:05:00"}, {"recorded_datetime": "2024-10-01T10:00:00"}],
     }
-    assert [v["timestamp"] for v in scope_record_to_encounter(record, own)["vital_signs"]] == ["2024-01-04T10:05:00"]
-    assert [v["timestamp"] for v in scope_record_to_encounter(record, vax)["vital_signs"]] == ["2024-10-01T10:00:00"]
+    assert [v["recorded_datetime"] for v in scope_record_to_encounter(record, own)["vital_signs"]] == [
+        "2024-01-04T10:05:00"
+    ]
+    assert [v["recorded_datetime"] for v in scope_record_to_encounter(record, vax)["vital_signs"]] == [
+        "2024-10-01T10:00:00"
+    ]
     only_own = {"encounters": [own], "vital_signs": record["vital_signs"][:1]}
     assert scope_record_to_encounter(only_own, own) is only_own

@@ -96,7 +96,7 @@ def test_a_participating_home_discharge_gets_the_course_after_the_post_discharge
     everyone_takes_part: None,
 ) -> None:
     events = _events(_discharged())
-    days = [e.timestamp for e in events]
+    days = [e.event_date for e in events]
     assert 1 <= len(days) <= 36 and days == sorted(days)
     assert days[0] >= date(2024, 3, 19)  # discharge + 15 days: after the day-14 clinic visit
     patterns = [set(p) for p in recurring_schedule("cardiac_rehabilitation").weekday_patterns]
@@ -205,7 +205,7 @@ def test_dispatch_holds_no_session_during_a_stay() -> None:
     event = LifeEvent(
         person_id="P1",
         event_type=rc.REHAB_VISIT_EVENT,
-        timestamp=date(2024, 6, 12),
+        event_date=date(2024, 6, 12),
         disease_id="rehabilitation_outpatient",
     )
     assert dispatch_calendar_event(event, ctx) is None
@@ -223,7 +223,7 @@ def test_dispatch_drops_a_session_dated_after_the_person_left_the_population() -
     event = LifeEvent(
         person_id="P1",
         event_type=rc.REHAB_VISIT_EVENT,
-        timestamp=date(2024, 6, 12),
+        event_date=date(2024, 6, 12),
         disease_id="cardiac_rehabilitation",
     )
     assert dispatch_calendar_event(event, ctx) is None

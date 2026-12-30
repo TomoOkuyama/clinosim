@@ -118,6 +118,6 @@ def test_calendar_passes_the_routing_code_to_the_specialty_visit(monkeypatch: py
         outpatient, "_specialty_fanout_tick", lambda *_a: [SpecialtyTick("cardiology", "semi_annual", (2025, 2), "I48")]
     )
     monkeypatch.setattr(hospital_ops, "resolve_department", lambda name, _ops: name)
-    event = LifeEvent(person_id="P1", event_type="chronic_visit", timestamp=date(2025, 11, 3), disease_id="E78")
+    event = LifeEvent(person_id="P1", event_type="chronic_visit", event_date=date(2025, 11, 3), disease_id="E78")
     hc.dispatch_calendar_event(event, ctx)
     assert calls == ["E78", "I48"]

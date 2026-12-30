@@ -34,7 +34,7 @@ ARRIVAL = datetime(2026, 3, 1, 14, 0)
 
 
 def _vs(at: datetime, sbp: int | None) -> VitalSignRecord:
-    return VitalSignRecord(timestamp=at, systolic_bp=sbp, heart_rate=80)
+    return VitalSignRecord(recorded_datetime=at, systolic_bp=sbp, heart_rate=80)
 
 
 def _dose(drug: str, at: datetime) -> MedicationAdministration:

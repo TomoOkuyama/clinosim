@@ -72,7 +72,7 @@ docstring for the byte-diff contract).
   clamp, cap, fallback, and shift-boundary constant.
 - `clinosim.datafiles.load_validated_yaml` — reads and validates the default hospital-operations file with `HospitalConfig` (`hospital_config.py`).
 - **`_UNSET_DATETIME = datetime(1970, 1, 1)`** — sentinel default for
-  `HospitalState.timestamp` (see `clinosim/types/clinical.py` for the
+  `HospitalState.state_datetime` (see `clinosim/types/clinical.py` for the
   determinism-chain rationale, 2026-07-04).
 - No dependency on any other `clinosim.modules.*`.
 
@@ -172,7 +172,7 @@ Individual files:
 - [`tests/unit/modules/order/test_order_queue_replay.py`](../../../tests/unit/modules/order/test_order_queue_replay.py)
   — queue add / release invariants.
 - [`tests/unit/types/test_wallclock_sentinel_defaults.py`](../../../tests/unit/types/test_wallclock_sentinel_defaults.py)
-  — sentinel-default behaviour for `HospitalState.timestamp`.
+  — sentinel-default behaviour for `HospitalState.state_datetime`.
 
 Coverage gap: `calculate_delay` and `update_for_time` have no direct
 unit test today; they are exercised transitively via the DES engine

@@ -431,7 +431,7 @@ def put_on_ventilator(vitals: list[VitalSignRecord], since: datetime, state, dis
 
     vent = load_oxygen_course_rules().ventilation
     for i, v in enumerate(vitals):
-        if v.timestamp < since or v.spo2 is None:
+        if v.recorded_datetime < since or v.spo2 is None:
             continue
         spo2 = max(v.spo2, spo2_on_oxygen(v.spo2, vent.equivalent_flow_lpm, state, disease_id))
         vitals[i] = replace(
@@ -451,7 +451,7 @@ def put_on_niv(vitals: list[VitalSignRecord], since: datetime, state, disease_id
     nothing."""
     niv = load_oxygen_course_rules().niv
     for i, v in enumerate(vitals):
-        if v.timestamp < since or v.spo2 is None:
+        if v.recorded_datetime < since or v.spo2 is None:
             continue
         spo2 = max(v.spo2, spo2_on_oxygen(v.spo2, niv.equivalent_flow_lpm, state, disease_id))
         vitals[i] = replace(
@@ -483,7 +483,7 @@ def lower_consciousness_from(
     count("avpu.caller.complication_rewrite")
     new_level = avpu_from_state(state, disease_id, day, rng)
     for i, v in enumerate(vitals):
-        if v.timestamp < since or not v.consciousness_level:
+        if v.recorded_datetime < since or not v.consciousness_level:
             continue
         if _AVPU_SEVERITY.get(new_level, 0) > _AVPU_SEVERITY.get(v.consciousness_level, 0):
             vitals[i] = replace(v, consciousness_level=new_level)
@@ -658,7 +658,7 @@ def _generate_vitals(
             pain = _pain_score(at if at is not None else state, day, rng)
         vitals.append(
             VitalSignRecord(
-                timestamp=time,
+                recorded_datetime=time,
                 temperature_celsius=round(raw["temperature"], 1) if "temp" in fields else None,
                 heart_rate=int(round(raw["heart_rate"])) if "hr" in fields else None,
                 systolic_bp=int(round(raw["systolic_bp"])) if "bp" in fields else None,

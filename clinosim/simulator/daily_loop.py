@@ -835,9 +835,12 @@ def _transfuse_on_shock(stay: _Stay, run: _Run, vitals_today: list[VitalSignReco
     trigger, window_hours = rule
     window_end = stay.admission_datetime + timedelta(hours=window_hours)
     shocked = sorted(
-        v.timestamp
+        v.recorded_datetime
         for v in vitals_today
-        if v.heart_rate and v.systolic_bp and v.heart_rate / v.systolic_bp >= trigger and v.timestamp <= window_end
+        if v.heart_rate
+        and v.systolic_bp
+        and v.heart_rate / v.systolic_bp >= trigger
+        and v.recorded_datetime <= window_end
     )
     if not shocked:
         return
@@ -2299,8 +2302,8 @@ def _give_prn_doses(run: _Run, vitals_today: list[VitalSignRecord]) -> None:
     the day, such as a drug-safety substitute, is not given at an earlier
     round; an order placed before every round is offered at each, as before).
     Draws nothing."""
-    for vs in sorted(vitals_today, key=lambda v: v.timestamp):
-        placed = [o for o in run.orders if o.ordered_datetime <= vs.timestamp]
+    for vs in sorted(vitals_today, key=lambda v: v.recorded_datetime):
+        placed = [o for o in run.orders if o.ordered_datetime <= vs.recorded_datetime]
         run.mars.extend(generate_prn_administrations(placed, [vs], run.state, run.prn_last_given, run.aki))
 
 
@@ -2701,7 +2704,7 @@ def _record_icu_support(stay: _Stay, run: _Run, day: int) -> None:
     ``reference_data/icu_step_down.yaml``), kept for the step-down derivation
     after the loop. Draws nothing."""
     start = hospital_day_start(stay.admission_datetime, day)
-    today = [v for v in run.vitals if start <= v.timestamp < start + timedelta(days=1)]
+    today = [v for v in run.vitals if start <= v.recorded_datetime < start + timedelta(days=1)]
     run.icu_support.append(
         day_has_icu_support(
             physiology_needs_icu=is_icu_escalation_needed(run.state),
@@ -3277,7 +3280,10 @@ def _run_daily_loop(
             # Issue #3332: the terminal hypotension is treated like any other.
             day_start = hospital_day_start(stay.admission_datetime, day)
             _start_vasopressor_for_hypotension(
-                stay, run, day, [v for v in run.vitals if day_start <= v.timestamp < day_start + timedelta(days=1)]
+                stay,
+                run,
+                day,
+                [v for v in run.vitals if day_start <= v.recorded_datetime < day_start + timedelta(days=1)],
             )
             _drop_doses_after_death(stay, run, day)
             _drop_orders_after_death(stay, run, day)

@@ -62,7 +62,7 @@ def _records(country: str, snapshot_date: str | None, *, view: bool = True) -> l
 
 def _stamps(rec: CIFPatientRecord) -> list[datetime]:
     out = [o.ordered_datetime for o in rec.orders]
-    out += [v.timestamp for v in rec.vital_signs]
+    out += [v.recorded_datetime for v in rec.vital_signs]
     out += [r.result_datetime for r in rec.lab_results]
     out += [m.actual_datetime or m.scheduled_datetime for m in rec.medication_administrations]
     out += [p.start_datetime for p in rec.procedures] + [p.end_datetime for p in rec.procedures]
@@ -97,8 +97,8 @@ def test_nothing_of_an_open_delivery_stay_is_dated_after_the_snapshot_day(countr
 def test_the_open_stay_keeps_what_the_full_stay_has_up_to_the_snapshot() -> None:
     open_mother = _records("JP", SNAPSHOT_DAY)[0]
     full_mother = _records("JP", SNAPSHOT_DAY, view=False)[0]
-    assert [v.timestamp for v in open_mother.vital_signs] == [
-        v.timestamp for v in full_mother.vital_signs if v.timestamp <= SNAPSHOT_END
+    assert [v.recorded_datetime for v in open_mother.vital_signs] == [
+        v.recorded_datetime for v in full_mother.vital_signs if v.recorded_datetime <= SNAPSHOT_END
     ]
     assert len(open_mother.vital_signs) < len(full_mother.vital_signs)
 

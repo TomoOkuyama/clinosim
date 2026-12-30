@@ -40,7 +40,7 @@ def _proc(**kw) -> dict:
 
 
 def _vital(ts: str, level: str) -> dict:
-    return {"timestamp": ts, "consciousness_level": level}
+    return {"recorded_datetime": ts, "consciousness_level": level}
 
 
 def _ctx(lang: str, proc: dict, *, priority: str = "", vitals: list | None = None) -> NarrativeContext:

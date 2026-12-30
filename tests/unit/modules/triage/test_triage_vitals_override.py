@@ -54,7 +54,7 @@ def test_enricher_applies_the_cap() -> None:
         admission_datetime=datetime(2026, 5, 1, 9),
         chief_complaint="dyspnea",
     )
-    vitals = [SimpleNamespace(timestamp=datetime(2026, 5, 1, 9, 10), **_vs(spo2=87.0))]
+    vitals = [SimpleNamespace(recorded_datetime=datetime(2026, 5, 1, 9, 10), **_vs(spo2=87.0))]
     record = SimpleNamespace(encounters=[enc], vital_signs=vitals)
     for seed in range(20):
         triage_enricher(SimpleNamespace(config=SimpleNamespace(country="US"), records=[record], master_seed=seed))

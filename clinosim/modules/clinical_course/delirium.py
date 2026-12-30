@@ -86,12 +86,12 @@ def derive_delirium(
         level = getattr(v, "consciousness_level", "") or ""
         if not level:
             continue
-        day = (v.timestamp.date() - adm_date).days
+        day = (v.recorded_datetime.date() - adm_date).days
         if day < 0:
             continue
         levels.setdefault(day, set()).add(level)
-        if level != "A" and (day not in first_reduced or v.timestamp < first_reduced[day]):
-            first_reduced[day] = v.timestamp
+        if level != "A" and (day not in first_reduced or v.recorded_datetime < first_reduced[day]):
+            first_reduced[day] = v.recorded_datetime
     qualifying = set(rules.qualifying_levels)
     reduced_days = sorted(d for d, lv in levels.items() if lv - {"A"})
     run: list[int] = []

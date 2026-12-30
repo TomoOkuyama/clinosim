@@ -278,7 +278,7 @@ def test_ros_fever_present(t: float, present: bool) -> None:
 
 def test_outpatient_tachycardia_adult_and_child() -> None:
     ctx = _patient_ctx(_ADULT)
-    reading = {"timestamp": _ADM.isoformat()}
+    reading = {"recorded_datetime": _ADM.isoformat()}
     adult, child = {"date_of_birth": _ADULT}, {"date_of_birth": _CHILD}
     assert not _is_tachycardic(100, adult, reading, ctx)
     assert _is_tachycardic(101, adult, reading, ctx)

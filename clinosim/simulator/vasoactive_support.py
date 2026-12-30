@@ -85,7 +85,7 @@ def _is_map_target_met(vitals: Iterable[VitalSignRecord], since: datetime, at: d
     maps = [
         mean_arterial_pressure(v.systolic_bp, v.diastolic_bp)
         for v in vitals
-        if since <= v.timestamp < at and v.systolic_bp is not None and v.diastolic_bp is not None
+        if since <= v.recorded_datetime < at and v.systolic_bp is not None and v.diastolic_bp is not None
     ]
     return len(maps) >= rules.min_bp_readings and min(maps) >= rules.map_target_mmhg
 

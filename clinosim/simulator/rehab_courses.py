@@ -193,7 +193,7 @@ def rehab_visit_events(record: Any, country: str, master_seed: int) -> list[Life
         LifeEvent(
             person_id=pid,
             event_type=REHAB_VISIT_EVENT,
-            timestamp=day,
+            event_date=day,
             severity=0.0,
             condition_type="chronic_followup",
             disease_id=protocol,

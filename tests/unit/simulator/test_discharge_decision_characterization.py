@@ -294,7 +294,7 @@ def _install(monkeypatch: pytest.MonkeyPatch, case: Case) -> None:
 
     def evening_vitals(stay, run, day) -> None:  # type: ignore[no-untyped-def]
         temperature = FEVER_C if day < case.fever_until else AFEBRILE_C
-        run.vitals.append(VitalSignRecord(timestamp=_evening(day), temperature_celsius=temperature))
+        run.vitals.append(VitalSignRecord(recorded_datetime=_evening(day), temperature_celsius=temperature))
 
     monkeypatch.setattr(daily_loop, "_escalate_on_arrival", arrive)
     monkeypatch.setattr(daily_loop, "_result_labs", evening_labs)

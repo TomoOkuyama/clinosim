@@ -51,7 +51,7 @@ def _record() -> dict[str, Any]:
         "clinical_diagnosis": None,
         "vital_signs": [
             {
-                "timestamp": "2023-09-08T14:05:00",
+                "recorded_datetime": "2023-09-08T14:05:00",
                 "systolic_bp": 107,
                 "diastolic_bp": 58,
                 "heart_rate": 130,
@@ -102,7 +102,7 @@ def test_appended_visit_sees_none_of_the_host_encounter_data():
 
 def test_appended_visit_keeps_data_recorded_at_its_own_encounter():
     rec = _record()
-    rec["vital_signs"].append({"timestamp": "2022-11-01T10:00:00", "heart_rate": 72})
+    rec["vital_signs"].append({"recorded_datetime": "2022-11-01T10:00:00", "heart_rate": 72})
     rec["orders"].append({"order_id": "ORD-2", "encounter_id": "ENC-VAX-pt-1-abc"})
     scoped = scope_record_to_encounter(rec, rec["encounters"][1])
     assert [v["heart_rate"] for v in scoped["vital_signs"]] == [72]

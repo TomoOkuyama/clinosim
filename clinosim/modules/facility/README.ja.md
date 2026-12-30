@@ -67,7 +67,7 @@ docstring 参照)。
 - `clinosim.modules.facility._hospital_state_thresholds` — 全 clamp /
   cap / fallback / shift 境界の定数。
 - `clinosim.datafiles.load_validated_yaml` — default hospital-operations file を `HospitalConfig` (`hospital_config.py`) で読み込み検証する。
-- **`_UNSET_DATETIME = datetime(1970, 1, 1)`** — `HospitalState.timestamp`
+- **`_UNSET_DATETIME = datetime(1970, 1, 1)`** — `HospitalState.state_datetime`
   の sentinel default (決定論 chain の rationale は
   `clinosim/types/clinical.py` 2026-07-04 を参照)。
 - 他の `clinosim.modules.*` には依存しない。
@@ -165,7 +165,7 @@ pytest tests/unit -k "facility or hospital_state or order_queue_replay" -q
 - [`tests/unit/modules/order/test_order_queue_replay.py`](../../../tests/unit/modules/order/test_order_queue_replay.py)
   — queue add / release 不変量。
 - [`tests/unit/types/test_wallclock_sentinel_defaults.py`](../../../tests/unit/types/test_wallclock_sentinel_defaults.py)
-  — `HospitalState.timestamp` の sentinel default 挙動。
+  — `HospitalState.state_datetime` の sentinel default 挙動。
 
 **coverage gap**: `calculate_delay` / `update_for_time` に直接 unit
 test は無く、DES engine 経由で間接カバー。遅延式 (base × congestion

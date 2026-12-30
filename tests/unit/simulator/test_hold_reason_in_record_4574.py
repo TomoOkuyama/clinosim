@@ -33,7 +33,7 @@ _T0 = datetime(2026, 3, 1, 8, 0)
 
 
 def _bp(hours: float, systolic: int, diastolic: int = 70) -> VitalSignRecord:
-    return VitalSignRecord(timestamp=_T0 + timedelta(hours=hours), systolic_bp=systolic, diastolic_bp=diastolic)
+    return VitalSignRecord(recorded_datetime=_T0 + timedelta(hours=hours), systolic_bp=systolic, diastolic_bp=diastolic)
 
 
 def _lab(hours: float, name: str, value: float) -> OrderResult:

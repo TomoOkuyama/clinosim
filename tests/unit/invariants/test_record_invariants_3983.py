@@ -78,9 +78,9 @@ def test_an_item_without_an_encounter_id_may_lie_in_another_encounter_of_the_rec
             "discharge_datetime": "2025-08-10T09:30:00",
         }
     )
-    rec["vital_signs"].append({"timestamp": "2025-08-10T09:10:00"})
+    rec["vital_signs"].append({"recorded_datetime": "2025-08-10T09:10:00"})
     assert _violations(rec) == []
-    rec["vital_signs"].append({"timestamp": "2025-08-11T09:10:00"})
+    rec["vital_signs"].append({"recorded_datetime": "2025-08-11T09:10:00"})
     assert _rules(rec) == ["window.after_end"]
 
 
@@ -104,9 +104,9 @@ def test_an_allowance_admits_its_class_after_the_end_up_to_its_bound() -> None:
 def test_an_encounter_in_progress_at_the_snapshot_ends_with_the_snapshot_day() -> None:
     rec = sample_record()
     rec["encounters"][0]["discharge_datetime"] = None
-    rec["vital_signs"].append({"timestamp": "2026-06-30T23:00:00"})
+    rec["vital_signs"].append({"recorded_datetime": "2026-06-30T23:00:00"})
     assert _violations(rec) == []
-    rec["vital_signs"].append({"timestamp": "2026-07-01T01:00:00"})
+    rec["vital_signs"].append({"recorded_datetime": "2026-07-01T01:00:00"})
     assert _rules(rec) == ["window.after_snapshot"]
     assert _rules(rec, {"vital_sign": 48.0}) == ["window.after_snapshot"]  # no allowance past the snapshot
 
@@ -260,7 +260,9 @@ def test_a_domain_registers_its_own_invariant() -> None:
 
         def no_vitals(view: RecordView):
             for vs in view.record.get("vital_signs", []):
-                yield registry.Violation("demo.no_vitals", view.primary_id, f"vital_sign {vs['timestamp']}", "", "")
+                yield registry.Violation(
+                    "demo.no_vitals", view.primary_id, f"vital_sign {vs['recorded_datetime']}", "", ""
+                )
 
         registry.register_invariant(registry.Invariant("demo.no_vitals", "no vital signs", no_vitals))
         assert "demo.no_vitals" in registry.rule_ids()

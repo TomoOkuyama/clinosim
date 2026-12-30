@@ -113,7 +113,7 @@ def test_an_uncontrolled_rate_keeps_up_to_max_los() -> None:
 
 
 def _temp(hours: float, celsius: float) -> VitalSignRecord:
-    return VitalSignRecord(timestamp=_T0 + timedelta(hours=hours), temperature_celsius=celsius)
+    return VitalSignRecord(recorded_datetime=_T0 + timedelta(hours=hours), temperature_celsius=celsius)
 
 
 def test_unresolved_findings_keep_up_to_the_fever_or_the_kidney_cap() -> None:

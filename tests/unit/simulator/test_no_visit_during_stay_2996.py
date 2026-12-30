@@ -102,7 +102,7 @@ def _ctx(records: list) -> SimpleNamespace:
 
 def test_dispatch_postpones_a_visit_inside_a_stay_without_simulating_it() -> None:
     records = [_stay("P1", datetime(2026, 6, 10, 9, 0), datetime(2026, 6, 15, 10, 0))]
-    event = LifeEvent(person_id="P1", event_type="chronic_visit", timestamp=date(2026, 6, 12), disease_id="I10")
+    event = LifeEvent(person_id="P1", event_type="chronic_visit", event_date=date(2026, 6, 12), disease_id="I10")
     postponed = dispatch_calendar_event(event, _ctx(records))
     assert postponed is not None and postponed.date() == date(2026, 6, 16)
     assert len(records) == 1
@@ -110,7 +110,7 @@ def test_dispatch_postpones_a_visit_inside_a_stay_without_simulating_it() -> Non
 
 def test_dispatch_drops_a_visit_the_stay_pushes_into_next_year() -> None:
     records = [_stay("P1", datetime(2026, 12, 20, 9, 0), datetime(2026, 12, 31, 10, 0))]
-    event = LifeEvent(person_id="P1", event_type="chronic_visit", timestamp=date(2026, 12, 28), disease_id="I10")
+    event = LifeEvent(person_id="P1", event_type="chronic_visit", event_date=date(2026, 12, 28), disease_id="I10")
     assert dispatch_calendar_event(event, _ctx(records)) is None
     assert len(records) == 1
 

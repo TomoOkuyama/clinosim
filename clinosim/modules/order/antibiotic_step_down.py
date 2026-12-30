@@ -119,7 +119,7 @@ def meets_criteria(
     ``observation_hours`` before ``day_start`` meets the criteria (at least one reading)."""
     rules = load_antibiotic_step_down_rules()
     since = day_start - timedelta(hours=rules.observation_hours)
-    recent = [v for v in vitals if since <= v.timestamp < day_start]
+    recent = [v for v in vitals if since <= v.recorded_datetime < day_start]
     if not oral_intake or not recent:
         return False
     return all(_reading_meets(v, rules.criteria[criteria_key]) for v in recent)

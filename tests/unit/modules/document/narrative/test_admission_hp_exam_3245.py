@@ -44,7 +44,7 @@ _GEN = TemplateNarrativeGenerator()
 
 def _vital(when: datetime, **values: Any) -> dict:
     reading = {
-        "timestamp": when.isoformat(),
+        "recorded_datetime": when.isoformat(),
         "systolic_bp": 128,
         "diastolic_bp": 76,
         "heart_rate": 84,

@@ -80,13 +80,13 @@ def hold_preoperative_visit(event: LifeEvent, ctx: ForwardContext) -> None:
     """Hold, on its own day, the visit before the booked admission ``event`` (queued with the booking)."""
     from clinosim.simulator.phases._healthcare_calendar import dispatch_calendar_event
 
-    day = booked_visit_day(event.person_id, event.timestamp, master_seed=ctx.master_seed, country=ctx.config.country)
+    day = booked_visit_day(event.person_id, event.event_date, master_seed=ctx.master_seed, country=ctx.config.country)
     if day is None:
         return
     visit = LifeEvent(
         person_id=event.person_id,
         event_type="protocol_visit",
-        timestamp=day,
+        event_date=day,
         severity=0.0,
         condition_type="chronic_followup",
         disease_id=PREOPERATIVE_PROTOCOL,

@@ -249,11 +249,11 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
             # Issue #4680: a home discharge after a qualifying stay may start a
             # course of outpatient rehabilitation sessions.
             for session in rehab_visit_events(record, ctx.config.country, ctx.master_seed):
-                if is_after_start(session.timestamp):
-                    queue.push(session.timestamp, "calendar", session)
+                if is_after_start(session.event_date):
+                    queue.push(session.event_date, "calendar", session)
             re_event = schedule_readmission(record, ctx)
-            if re_event is not None and is_after_start(re_event.timestamp):
-                queue.push(re_event.timestamp, "readmission", re_event)
+            if re_event is not None and is_after_start(re_event.event_date):
+                queue.push(re_event.event_date, "readmission", re_event)
 
     def enroll_new_persons(year: int) -> None:
         for pid in _not_yet_enrolled(ctx.population.persons, known_persons):
@@ -273,11 +273,11 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
             inpatient_departments=ctx.inpatient_departments,
         )
         for ev in booked:
-            if not is_after_start(ev.timestamp):
+            if not is_after_start(ev.event_date):
                 continue
             ctx.n_life_events += 1
-            queue.push(ev.timestamp, "life", ev)
-            day = booked_visit_day(ev.person_id, ev.timestamp, master_seed=ctx.master_seed, country=ctx.config.country)
+            queue.push(ev.event_date, "life", ev)
+            day = booked_visit_day(ev.person_id, ev.event_date, master_seed=ctx.master_seed, country=ctx.config.country)
             if day is not None and is_after_start(day):
                 queue.push(day, "preoperative", ev)
 
@@ -302,11 +302,11 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
                 country=ctx.config.country,
                 inpatient_departments=ctx.inpatient_departments,
             )
-            monthly = [e for e in monthly if not e.timestamp or is_after_start(e.timestamp)]
+            monthly = [e for e in monthly if not e.event_date or is_after_start(e.event_date)]
             ctx.n_life_events += len(monthly)
             for ev in monthly:
                 if ev.requires_hospital:
-                    queue.push(ev.timestamp, "life", ev)
+                    queue.push(ev.event_date, "life", ev)
 
             # A fresh run books its first months at once; every later month books one more, so a resumed run,
             # whose saved queue already holds the earlier bookings, books the same months as one long run.
@@ -341,8 +341,8 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]], *, resu
                 outcome = dispatch_calendar_event(event, ctx, visit_day=visit_day)
                 if isinstance(outcome, LifeEvent):
                     # Issue #4689: the re-check of a delayed chemotherapy dose.
-                    if is_after_start(outcome.timestamp):
-                        queue.push(outcome.timestamp, "calendar", outcome)
+                    if is_after_start(outcome.event_date):
+                        queue.push(outcome.event_date, "calendar", outcome)
                 elif outcome is not None and is_after_start(outcome.date()):
                     queue.push(outcome, "calendar", (event, outcome.date()))
             elif item.kind == "ed":

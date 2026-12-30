@@ -111,7 +111,7 @@ def _stay(disease: str):
     event = LifeEvent(
         person_id=patient.patient_id,
         event_type="forced",
-        timestamp=_EVENT_DATE,
+        event_date=_EVENT_DATE,
         severity=0.5,
         disease_id=disease,
         requires_hospital=True,

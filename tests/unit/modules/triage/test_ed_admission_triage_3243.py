@@ -25,7 +25,7 @@ pytestmark = pytest.mark.unit
 
 _ADMISSION = datetime(2026, 3, 1, 18, 0)
 _WARD_VITALS = VitalSignRecord(
-    timestamp=datetime(2026, 3, 1, 20, 0), heart_rate=88, systolic_bp=128, spo2=97.0, consciousness_level="A"
+    recorded_datetime=datetime(2026, 3, 1, 20, 0), heart_rate=88, systolic_bp=128, spo2=97.0, consciousness_level="A"
 )
 
 
@@ -84,8 +84,8 @@ def test_via_ed_admission_gets_one_physiology_derived_arrival_vital_set() -> Non
     arrival = [v for v in record.vital_signs if v.data_source == ED_TRIAGE_DATA_SOURCE]
     assert len(arrival) == 1
     vs = arrival[0]
-    assert vs.timestamp == _ADMISSION - admitted_ed_stay() + timedelta(minutes=ED_VITALS_OFFSET_MINUTES)
-    assert vs.timestamp < _ADMISSION
+    assert vs.recorded_datetime == _ADMISSION - admitted_ed_stay() + timedelta(minutes=ED_VITALS_OFFSET_MINUTES)
+    assert vs.recorded_datetime < _ADMISSION
     for field in ("temperature_celsius", "heart_rate", "systolic_bp", "diastolic_bp", "respiratory_rate", "spo2"):
         assert getattr(vs, field) is not None, field
     assert vs.pain_score is not None
@@ -146,15 +146,15 @@ def test_esi_resources_of_an_admission_come_from_its_initial_order_set() -> None
 def test_vitals_cap_of_an_admission_ignores_ward_readings() -> None:
     record = _record()
     enc = record.encounters[0]
-    record.vital_signs = [VitalSignRecord(timestamp=datetime(2026, 3, 2, 8, 0), systolic_bp=70)]
+    record.vital_signs = [VitalSignRecord(recorded_datetime=datetime(2026, 3, 2, 8, 0), systolic_bp=70)]
     record.orders = []
     assert triage_level(record, enc, 4) == 5
 
 
 def _nursing_record(extra: list[VitalSignRecord]):
     ward = [
-        VitalSignRecord(timestamp=datetime(2026, 3, 1, 20, 0), heart_rate=90, consciousness_level="V"),
-        VitalSignRecord(timestamp=datetime(2026, 3, 2, 8, 0), heart_rate=85, consciousness_level="V"),
+        VitalSignRecord(recorded_datetime=datetime(2026, 3, 1, 20, 0), heart_rate=90, consciousness_level="V"),
+        VitalSignRecord(recorded_datetime=datetime(2026, 3, 2, 8, 0), heart_rate=85, consciousness_level="V"),
     ]
     return SimpleNamespace(
         patient=SimpleNamespace(patient_id="POP-000001", age=70),
@@ -168,7 +168,10 @@ def _nursing_record(extra: list[VitalSignRecord]):
 def test_nursing_enricher_keeps_the_arrival_gcs_and_draws_nothing_for_it() -> None:
     plain = _nursing_record([])
     arrival = VitalSignRecord(
-        timestamp=datetime(2026, 3, 1, 14, 35), consciousness_level="P", gcs_score=9, data_source=ED_TRIAGE_DATA_SOURCE
+        recorded_datetime=datetime(2026, 3, 1, 14, 35),
+        consciousness_level="P",
+        gcs_score=9,
+        data_source=ED_TRIAGE_DATA_SOURCE,
     )
     with_arrival = _nursing_record([arrival])
     enrich_nursing(SimpleNamespace(master_seed=42, records=[plain]))

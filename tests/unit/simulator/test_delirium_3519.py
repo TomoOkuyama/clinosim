@@ -25,7 +25,7 @@ _ADM = datetime(2024, 6, 15, 8, 0)
 def _vitals(levels: list[str]) -> list[VitalSignRecord]:
     """One AVPU assessment per hospital day."""
     return [
-        VitalSignRecord(timestamp=_ADM + timedelta(days=d, hours=1), consciousness_level=lv)
+        VitalSignRecord(recorded_datetime=_ADM + timedelta(days=d, hours=1), consciousness_level=lv)
         for d, lv in enumerate(levels)
     ]
 

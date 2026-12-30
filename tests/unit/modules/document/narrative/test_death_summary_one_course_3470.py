@@ -51,7 +51,7 @@ def _cr(at: datetime, value: float, unit: str = "mg/dL") -> dict:
 def _hypoxic_vitals() -> list[dict]:
     return [
         {
-            "timestamp": (_DEATH - timedelta(hours=2)).isoformat(),
+            "recorded_datetime": (_DEATH - timedelta(hours=2)).isoformat(),
             "heart_rate": 120,
             "systolic_bp": 82,
             "diastolic_bp": 50,

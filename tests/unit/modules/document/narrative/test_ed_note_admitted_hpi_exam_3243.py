@@ -43,7 +43,7 @@ def _encounter(enc_type: str, arrival_mode: str, cc_ja: str, cc_en: str) -> Simp
 
 def _vital(when: datetime, **values: float) -> dict:
     reading = {
-        "timestamp": when.isoformat(),
+        "recorded_datetime": when.isoformat(),
         "systolic_bp": 128,
         "diastolic_bp": 76,
         "heart_rate": 84,

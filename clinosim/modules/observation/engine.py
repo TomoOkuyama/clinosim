@@ -444,8 +444,8 @@ def _effect_course(
             events.append(((min(home_stops).date() - admission_date).days, False))
     for course in courses:
         events.append(((course.start.date() - admission_date).days, True))
-        if course.stop is not None:
-            events.append(((course.stop.date() - admission_date).days, False))
+        if course.stop_datetime is not None:
+            events.append(((course.stop_datetime.date() - admission_date).days, False))
     # Issue #4306: a reversal of the drug ends its effect from the day after the
     # reversal's order day (an order before the admission date is a day-0 order).
     reversing = {drug_key(d) for d in load_medication_effect_reversal_drugs().get(drug_id, ())}

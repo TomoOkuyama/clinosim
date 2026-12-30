@@ -327,7 +327,7 @@ def measurement(record: Mapping[str, Any], source: str, key: str) -> Measurement
             value = vs.get(key)
             if not isinstance(value, (int, float)):
                 continue
-            stamp = str(vs.get("timestamp") or "")
+            stamp = str(vs.get("recorded_datetime") or "")
             if best is None or stamp >= best[0]:
                 best = (stamp, Measurement(float(value), "", stamp[:10]))
     return best[1] if best else None

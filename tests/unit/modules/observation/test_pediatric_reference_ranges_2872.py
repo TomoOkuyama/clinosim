@@ -30,7 +30,7 @@ _TS = "2025-06-01T10:00:00"
 
 def _vitals(hr: int, rr: int, sbp: int, dbp: int) -> dict:
     return {
-        "timestamp": _TS,
+        "recorded_datetime": _TS,
         "heart_rate": hr,
         "respiratory_rate": rr,
         "systolic_bp": sbp,

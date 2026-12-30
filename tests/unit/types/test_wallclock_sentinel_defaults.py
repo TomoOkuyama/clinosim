@@ -22,13 +22,13 @@ _SENTINEL_DATE = date(1970, 1, 1)
 def test_physiological_state_timestamp_sentinel():
     from clinosim.types.clinical import PhysiologicalState
 
-    assert PhysiologicalState().timestamp == _SENTINEL_DATETIME
+    assert PhysiologicalState().state_datetime == _SENTINEL_DATETIME
 
 
 def test_state_change_directive_timestamp_sentinel():
     from clinosim.types.clinical import StateChangeDirective
 
-    assert StateChangeDirective().timestamp == _SENTINEL_DATETIME
+    assert StateChangeDirective().effective_datetime == _SENTINEL_DATETIME
 
 
 def test_clinical_impression_record_date_sentinel():
@@ -70,7 +70,7 @@ def test_order_ordered_datetime_sentinel():
 def test_vital_sign_record_timestamp_sentinel():
     from clinosim.types.encounter import VitalSignRecord
 
-    assert VitalSignRecord().timestamp == _SENTINEL_DATETIME
+    assert VitalSignRecord().recorded_datetime == _SENTINEL_DATETIME
 
 
 def test_adl_assessment_date_sentinel():
@@ -114,7 +114,7 @@ def test_rehab_session_session_date_sentinel():
 def test_differential_diagnosis_timestamp_sentinel():
     from clinosim.modules.diagnosis.engine import DifferentialDiagnosis
 
-    assert DifferentialDiagnosis().timestamp == _SENTINEL_DATETIME
+    assert DifferentialDiagnosis().assessment_datetime == _SENTINEL_DATETIME
 
 
 def test_update_differential_no_longer_touches_wall_clock():
@@ -126,9 +126,9 @@ def test_update_differential_no_longer_touches_wall_clock():
     )
 
     diff = initialize_differential()
-    before = diff.timestamp
+    before = diff.assessment_datetime
     diff = update_differential(diff, [("chest_xray_consolidation", True)])
-    assert diff.timestamp == before == _SENTINEL_DATETIME
+    assert diff.assessment_datetime == before == _SENTINEL_DATETIME
 
 
 def test_hospital_state_timestamp_sentinel():
