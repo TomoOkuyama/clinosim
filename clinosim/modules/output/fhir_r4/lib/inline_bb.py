@@ -616,9 +616,11 @@ def _patient_body(patient_data: dict | None) -> tuple[float, float] | None:
 
 
 def _dose_body(ctx: BundleContext, encounter_id: str) -> dict[str, Any]:
-    """The ``body`` and ``child_dose`` arguments of a request builder: the body a weight-based
-    dose is written for (:func:`_encounter_body`), and whether it is a child's body charted on
-    the encounter (its dose is then rounded to a dose that can be measured, Issue #5344)."""
+    """The ``body`` and ``child_dose`` arguments of a request builder. ``body`` is the
+    ``(height_cm, weight_kg)`` a weight-based dose is written for (Issue #3636): a child's body
+    charted on the prescribing encounter, otherwise the profile body. ``child_dose`` says that it
+    is a child's charted body (the dose is then rounded to a dose that can be measured, Issue
+    #5344)."""
     charted = _charted_child_body(ctx, encounter_id)
     return {"body": charted or _patient_body(ctx.patient_data), "child_dose": charted is not None}
 
@@ -634,13 +636,6 @@ def _charted_child_body(ctx: BundleContext, encounter_id: str) -> tuple[float, f
                 ctx.patient_data, str(encounter_id), get_attr_or_key(enc, "admission_datetime", None), ctx.country
             )
     return None
-
-
-def _encounter_body(ctx: BundleContext, encounter_id: str) -> tuple[float, float] | None:
-    """The ``(height_cm, weight_kg)`` a weight-based dose is written for
-    (Issue #3636): a child's body charted on the prescribing encounter (the
-    weight Observation of that encounter), otherwise the profile body."""
-    return _charted_child_body(ctx, encounter_id) or _patient_body(ctx.patient_data)
 
 
 def build_order_in_rp_map(orders: list) -> dict[str, int]:
