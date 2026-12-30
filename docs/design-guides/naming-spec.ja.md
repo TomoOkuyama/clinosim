@@ -34,7 +34,7 @@
 | 上限・下限は接頭辞 `min_` / `max_` で書き、接尾辞にしない(`_min` を「分」と読ませない)。 | `min_<対象>` / `max_<対象>` | `max_age`、`min_spo2`。`age_max` / `spo2_min` は不可 | `unit_suffix` |
 | 定数は何であるかを名前にし、上の規則の単位で終える。閾値は `_THRESHOLD` で終える。モジュールの定数は `_<topic>_thresholds.py` か `_<topic>_defaults.py` に置く。 | — | `OLIGURIA_ML_PER_KG_PER_HOUR_THRESHOLD`、`STAT_LAB_BASE_MEAN_MINUTES`、`MAX_HR_CLAMP`。`STAT_LAB_BASE_MEAN_MIN` / `HR_CLAMP_MAX` は不可 | `unit_suffix`(接尾辞の部分)、レビュー |
 | `Enum` のメンバーの文字列値と、`Literal` が列挙する値は、小文字の snake_case。外部標準のコードは標準の綴りのままにする(HL7 の `EM` と `other-hcf`、性別の `M` / `F`、国の `JP`)。そうしたコードの Enum は `tests/unit/naming.py` の `EXTERNAL_CODE_ENUMS` に載せる。検査や所見の判定は大文字で、どのレポートでも同じ綴りにする: `PASS`、`WARN`、`FAIL`、`INFO`、`N/A`。 | `lower_snake` | `"skilled_nursing_facility"`。`"Skilled-Nursing"` は不可 | `enum_value` |
-| シミュレーションの記録の ID の接頭語は大文字(`ENC-`、`ORD-`、`PROC-`、`RX-`)、FHIR の `Resource.id` の接頭語は小文字(`obs-`、`enc-`)。一つの記録の種類に接頭語は一つ。 | — | 記録では `ORD-…`、FHIR では `sr-…` | `id_prefix` |
+| 受診シミュレータが書く記録の ID の接頭語は大文字(`ENC-`、`ORD-`、`PROC-`、`RX-`、`COND-`)。FHIR の `Resource.id` の接頭語と、モジュールが足す記録のうち ID がそのまま `Resource.id` になるもの(`hai-`、`dev-`、`doc-`、`abx-`)の接頭語は小文字。FHIR ビルダーの外の小文字の接頭語は、f-string のリテラルでなくモジュールの定数にし、書く側と読む側が同じものを使う。一つの記録の種類に接頭語は一つ。 | `<対象>_ID_PREFIX` | 記録では `ORD-…`、FHIR では `sr-…`。`f"{HAI_EVENT_ID_PREFIX}{…}"`、`f"hai-{…}"` は不可 | `id_prefix` |
 | 発火カウンタのパスは、小文字 snake_case の区切りをドットでつなぎ、モジュールから出来事へ並べる: `<モジュール>.<対象>.<出来事>`。 | — | `order.maintenance_iv_fluid.oral_diet_not_in_force` | `counter_path`(逸脱 0) |
 | エラーメッセージは小文字で始めるか、対象のファイル・キーの位置・値・コード上の名前(`EventSpec`、`RateModifier.when`)で始め、末尾にピリオドを付けない。データファイルの誤りは `<ファイル>: <キーの位置>: <何が誤りか>` と書く。 | — | `pneumonia.yaml: severity.modifiers[2].condition: unknown name 'ckd_stage'` | `error_message` |
 

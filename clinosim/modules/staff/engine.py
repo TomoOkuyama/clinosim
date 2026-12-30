@@ -47,6 +47,7 @@ from clinosim.modules.staff._staff_thresholds import (
     RADIOLOGIST_QUALIFICATION_YEAR_END_EXCLUSIVE,
     RADIOLOGIST_QUALIFICATION_YEAR_START,
     STAFF_ID_FALLBACK_MAX_EXCLUSIVE,
+    STAFF_NAME_FALLBACK_PREFIX,
     SURGICAL_DEPARTMENTS,
     TECH_QUALIFICATION_YEAR_END_EXCLUSIVE,
     TECH_QUALIFICATION_YEAR_START,
@@ -519,7 +520,7 @@ def _generate_name_pair(sex: str, country: str, rng: np.random.Generator) -> tup
     givens = names_data.get(given_key, [])
 
     if not surnames or not givens:
-        return f"Staff-{rng.integers(MIN_STAFF_ID_FALLBACK, STAFF_ID_FALLBACK_MAX_EXCLUSIVE)}", ""
+        return f"{STAFF_NAME_FALLBACK_PREFIX}{rng.integers(MIN_STAFF_ID_FALLBACK, STAFF_ID_FALLBACK_MAX_EXCLUSIVE)}", ""
 
     # Preserve existing RNG stream ordering: rng.choice on the kanji list
     # (as before), then look up the kana column via the same index. Keeping

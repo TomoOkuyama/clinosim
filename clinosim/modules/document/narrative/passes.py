@@ -56,7 +56,7 @@ from clinosim.types.clinical import (
     ClinicalDocumentNarrative,
     NarrativeVersionManifest,
 )
-from clinosim.types.document import NarrativeContext, NarrativeGenerator, NarrativeOutput
+from clinosim.types.document import LLM_GENERATOR_PREFIX, NarrativeContext, NarrativeGenerator, NarrativeOutput
 
 logger = logging.getLogger(__name__)
 
@@ -1355,7 +1355,7 @@ class LLMNarrativePass(NarrativePass):
         return manifest
 
     def _generator_name(self) -> str:
-        return f"llm-{self.llm.provider_name_narrative or 'none'}"
+        return f"{LLM_GENERATOR_PREFIX}{self.llm.provider_name_narrative or 'none'}"
 
     def _generator_config(self) -> dict[str, Any]:
         return {

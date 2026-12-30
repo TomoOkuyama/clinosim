@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from clinosim.simulator.golden_tokens import normalize
+from clinosim.types.document import LLM_GENERATOR_PREFIX
 
 #: Variant directory of the template narrative goldens; LLM variants are ``llm-<tag>``.
 TEMPLATE_VARIANT = "template"
@@ -171,7 +172,7 @@ def _run_regenerate_goldens(args: Any) -> None:
                 # LLM golden: narrate the structural CIF with the requested
                 # provider. Country/seed come from the profile (the pipeline
                 # subprocess above already used them for Stage 1).
-                narr_version = f"llm-{tag}"
+                narr_version = f"{LLM_GENERATOR_PREFIX}{tag}"
                 profile = load_patient_profile(str(profile_path))
                 narrate_cmd = [
                     sys.executable,
@@ -214,7 +215,7 @@ def _run_regenerate_goldens(args: Any) -> None:
     # message ("Regenerated 6 golden(s)") looked complete even when it was
     # only 1 of 2 variants — the llm-mock leg fell out of sync without a
     # visible signal until `pytest -m regression` was run.
-    variant_name = "template" if provider == "template" else f"llm-{tag}"
+    variant_name = "template" if provider == "template" else f"{LLM_GENERATOR_PREFIX}{tag}"
     other_variants_hint = (
         "  Other variants (llm-mock, llm-<provider>) were NOT touched. If your\n"
         "  change alters narrative output, rerun with --provider mock (and any\n"

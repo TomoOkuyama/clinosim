@@ -41,6 +41,7 @@ from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.clinic_calendar import is_clinic_day
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules.document import DOC_REFERENCE_ID_PREFIX
 from clinosim.modules.document.narrative.registry import document_loinc
 from clinosim.modules.health_checkup._checkup_thresholds import (
     DBP_MEASUREMENT_NOISE_SD,
@@ -454,7 +455,7 @@ def _build_checkup_document_stub(
     """
     authored_dt = _at(checkup_date, _load_schedule().visit_times.reported)
     return ClinicalDocument(
-        document_id=f"doc-{encounter_id}-{doc_seq:02d}",
+        document_id=f"{DOC_REFERENCE_ID_PREFIX}{encounter_id}-{doc_seq:02d}",
         task_type="health_checkup_report",
         loinc_code=document_loinc("health_checkup_report"),
         patient_id=patient_id,
@@ -654,7 +655,7 @@ def enrich_health_checkup(ctx: Any) -> None:
         for i, res in enumerate(checkup_labs):
             checkup_orders.append(
                 Order(
-                    order_id=f"ord-{encounter.encounter_id}-CHK-{i:02d}",
+                    order_id=f"ORD-{encounter.encounter_id}-CHK-{i:02d}",
                     encounter_id=encounter.encounter_id,
                     patient_id=patient_id,
                     order_type=OrderType.LAB,

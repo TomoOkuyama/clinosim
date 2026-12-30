@@ -581,6 +581,10 @@ class SemanticCheckReport:
         }
 
 
+#: First part of the name of a narrative version or generator written by an LLM provider (``llm-<provider>``).
+LLM_GENERATOR_PREFIX = "llm-"
+
+
 @runtime_checkable
 class NarrativeGenerator(Protocol):
     """Unified narrative generator contract (N-1, N-chain 2026-07-02).

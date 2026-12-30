@@ -234,10 +234,10 @@ def _lookup_encounter_end(record, encounter_id: str) -> datetime | None:
 
 def _truncate_mar(record, regimen: AntibioticRegimen) -> None:
     """Drop MAR entries for this regimen scheduled after discontinuation_datetime.
-    Identifies regimen's MAR by matching order_id = f'req-{regimen.regimen_id}'."""
+    Identifies regimen's MAR by matching order_id = ABX_ORDER_REQ_PREFIX + regimen_id."""
     if regimen.discontinuation_datetime is None:
         return
-    order_id = f"req-{regimen.regimen_id}"
+    order_id = f"{ABX_ORDER_REQ_PREFIX}{regimen.regimen_id}"
     mars = _get(record, "medication_administrations", [])
     kept = [m for m in mars if not (m.order_id == order_id and m.scheduled_datetime > regimen.discontinuation_datetime)]
     _set(record, "medication_administrations", kept)
@@ -246,7 +246,7 @@ def _truncate_mar(record, regimen: AntibioticRegimen) -> None:
 def _mark_order_stopped(record, regimen: AntibioticRegimen) -> None:
     """Stop the matching Order: the culture narrowed the empirical regimen, so
     its stop reason is ``de_escalation`` (Issue #4353)."""
-    order_id = f"req-{regimen.regimen_id}"
+    order_id = f"{ABX_ORDER_REQ_PREFIX}{regimen.regimen_id}"
     orders = _get(record, "orders", [])
     for o in orders:
         if o.order_id == order_id:
