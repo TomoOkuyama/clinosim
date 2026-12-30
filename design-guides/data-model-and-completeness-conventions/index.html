@@ -4452,7 +4452,7 @@ chronic codes) <strong>may not</strong> add a <code>STAGE_SEVERITY</code> entry 
 across a multi-year simulation, use the <strong>as-of-date function</strong>
 <code>_age_on(dob, on, fallback)</code> (<code>immunization/engine.py</code>; other sites
 compute the as-of age locally). The call site passes the event date
-(<code>event.timestamp</code>).</p>
+(<code>event.event_date</code>).</p>
 <ul>
 <li><strong>Group that does not touch the seed path</strong> (output / narrative /
   LLM / labs): as-of-ifying only produces a display-value diff in

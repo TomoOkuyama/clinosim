@@ -4112,7 +4112,7 @@ complication エントリと encounter YAML のキー許可リストを持つ。
 <h3 id="42-as-of-age-パターンfp-age-の参照実装">4.2 as-of-age パターン(FP-AGE の参照実装)<a class="headerlink" href="#42-as-of-age-パターンfp-age-の参照実装" title="Permanent link">&para;</a></h3>
 <p>時間依存の属性(age など)を複数年シミュレーションで正しく表示・計算するには、<strong>as-of 日付関数</strong>
 <code>_age_on(dob, on, fallback)</code>(<code>immunization/engine.py</code>。他の箇所は as-of age をその場で計算している)を使う。
-call-site は event 日(<code>event.timestamp</code>)を渡す。</p>
+call-site は event 日(<code>event.event_date</code>)を渡す。</p>
 <ul>
 <li><strong>seed 経路を変えない群</strong>(出力/narrative/LLM/labs)= as-of 化しても golden は表示値のみ差分 → 低リスク。</li>
 <li><strong>seed 経路を変える群</strong>(incidence 判定 = rng 分岐が変わる)= golden 全再生成 + AD 追記が必須 → 別フェーズ。</li>
