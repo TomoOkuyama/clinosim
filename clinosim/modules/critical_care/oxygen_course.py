@@ -260,13 +260,13 @@ class OxygenCourse:
         else:
             self.extubation_ready_days = 0
         if force or days_after_intubation >= rules.max_days:
-            count("oxygen.ventilation.is_extubation_due")
+            count("oxygen.ventilation.extubation_due")
             return True
         due = (
             days_after_intubation >= rules.min_days_after_intubation
             and self.extubation_ready_days >= rules.consecutive_days
         )
-        count("oxygen.ventilation.is_extubation_due", when=due)
+        count("oxygen.ventilation.extubation_due", when=due)
         return due
 
     def observe(
