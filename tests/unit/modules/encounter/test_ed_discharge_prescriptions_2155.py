@@ -141,4 +141,4 @@ def test_issue_date_follows_the_visit_kind(monkeypatch: pytest.MonkeyPatch, name
     record = _visit(cond)
     enc = record.encounters[0]
     expected = enc.discharge_datetime if at_departure else enc.admission_datetime
-    assert record.discharge_prescription.issue_date == expected
+    assert record.discharge_prescription.issue_datetime == expected

@@ -685,12 +685,12 @@ def _build_coverage_resources(
             # duplicate records collapse as before.
             _cov_structural_key = f"{pid}-{enr_idx}-{period_key}"
             # Issue #944: derive Coverage.status from period.end vs the
-            # simulation snapshot date. Explicit enrollment valid_to (rare,
+            # simulation snapshot date. Explicit enrollment validity_end (rare,
             # Phase 2) still wins over the FY-derived end below — resolve
             # the effective period.end here so both branches converge.
             _effective_period_end: str
-            if enr.get("valid_to"):
-                _effective_period_end = str(enr["valid_to"])
+            if enr.get("validity_end"):
+                _effective_period_end = str(enr["validity_end"])
             else:
                 _effective_period_end = fy_end.isoformat()
             _coverage_id = _resolve_coverage_id(_cov_structural_key)
@@ -761,15 +761,15 @@ def _build_coverage_resources(
             if label:
                 coverage["type"] = {"text": label}
             # Coverage.period — Issue #923 §Fix 1: one FY per row.
-            # Explicit enrollment valid_from / valid_to still wins (Phase 2
+            # Explicit enrollment validity_start / validity_end still wins (Phase 2
             # will emit period-bounded enrollments; when they do, respect
             # those over the derived FY boundary).
-            if enr.get("valid_from") or enr.get("valid_to"):
+            if enr.get("validity_start") or enr.get("validity_end"):
                 period: dict[str, str] = {}
-                if enr.get("valid_from"):
-                    period["start"] = str(enr["valid_from"])
-                if enr.get("valid_to"):
-                    period["end"] = str(enr["valid_to"])
+                if enr.get("validity_start"):
+                    period["start"] = str(enr["validity_start"])
+                if enr.get("validity_end"):
+                    period["end"] = str(enr["validity_end"])
             else:
                 period = {"start": fy_start.isoformat(), "end": fy_end.isoformat()}
             coverage["period"] = period

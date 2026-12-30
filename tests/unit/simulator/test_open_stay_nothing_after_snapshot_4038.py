@@ -62,8 +62,8 @@ def test_a_procedure_still_running_at_the_snapshot_ends_at_it() -> None:
 
 
 def test_a_rehab_session_after_the_snapshot_is_dropped() -> None:
-    early = RehabSession(session_id="R1", session_date=datetime(2026, 6, 30, 10, 0), duration_minutes=40)
-    late = RehabSession(session_id="R2", session_date=datetime(2026, 7, 1, 10, 0), duration_minutes=40)
+    early = RehabSession(session_id="R1", session_datetime=datetime(2026, 6, 30, 10, 0), duration_minutes=40)
+    late = RehabSession(session_id="R2", session_datetime=datetime(2026, 7, 1, 10, 0), duration_minutes=40)
     _, sessions, _ = cut_open_stay_at_snapshot(SNAPSHOT, [], [early, late], [])
     assert [s.session_id for s in sessions] == ["R1"]
 
@@ -127,7 +127,7 @@ def dated_items(record: CIFPatientRecord) -> list[tuple[str, date]]:
     items += [("io", r.date) for r in record.intake_output_records]
     items += [("procedure.start", p.start_datetime.date()) for p in record.procedures]
     items += [("procedure.end", p.end_datetime.date()) for p in record.procedures]
-    items += [("rehab", s.session_date.date()) for s in record.rehab_sessions]
+    items += [("rehab", s.session_datetime.date()) for s in record.rehab_sessions]
     return items
 
 

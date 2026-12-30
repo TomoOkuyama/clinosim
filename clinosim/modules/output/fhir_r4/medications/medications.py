@@ -387,11 +387,11 @@ _SUPPLY_DURATION_CODE = "d"
 
 def _order_end(order: dict) -> str:
     """When the order stops, as a FHIR dateTime: the earlier of its
-    ``end_datetime`` and ``administer_until`` (a phase replaced by the next one
+    ``end_datetime`` and ``administration_end`` (a phase replaced by the next one
     stops there); "" when it has neither."""
     from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 
-    stamps = [to_fhir_datetime(order.get(key)) for key in ("end_datetime", "administer_until") if order.get(key)]
+    stamps = [to_fhir_datetime(order.get(key)) for key in ("end_datetime", "administration_end") if order.get(key)]
     return min((x for x in stamps if x), key=lambda x: parse_iso_datetime(x) or datetime.max, default="")
 
 
@@ -404,10 +404,10 @@ def _apply_order_end(resource: dict[str, Any], order: dict, authored: str) -> No
     if not end_iso:
         return
     # Issue #3002: the maintenance order written with a loading dose runs
-    # from the day after the load (``administer_from``).
+    # from the day after the load (``administration_start``).
     # Issue #3042: both bounds through the shared helper (``authored`` is the
     # authoredOn as built, before the post-emit offset normalization).
-    start = to_fhir_datetime(order.get("administer_from")) or to_fhir_datetime(authored)
+    start = to_fhir_datetime(order.get("administration_start")) or to_fhir_datetime(authored)
     for dosage in resource.get("dosageInstruction") or []:
         repeat = (dosage.get("timing") or {}).get("repeat")
         if isinstance(repeat, dict) and "boundsPeriod" not in repeat and "boundsDuration" not in repeat:

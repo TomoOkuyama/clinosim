@@ -14,7 +14,7 @@ pytestmark = pytest.mark.unit
 
 def _rec(pid: str, enc_id: str, etype: str, issued: datetime, items: list[dict], dod: date | None = None):
     enc = SimpleNamespace(encounter_id=enc_id, encounter_type=etype, admission_datetime=issued)
-    rx = SimpleNamespace(issue_date=issued, items=items)
+    rx = SimpleNamespace(issue_datetime=issued, items=items)
     patient = SimpleNamespace(patient_id=pid, date_of_death=dod)
     return SimpleNamespace(patient=patient, encounters=[enc], discharge_prescription=rx)
 

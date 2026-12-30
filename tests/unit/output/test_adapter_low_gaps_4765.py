@@ -101,7 +101,7 @@ def test_measured_hold_reasons_are_worded_in_japanese_only() -> None:
 
 
 def test_an_order_ends_at_the_earlier_of_its_end_and_its_administer_until() -> None:
-    order = {"end_datetime": "2026-01-02T12:00:00", "administer_until": "2026-01-02T02:00:00"}
+    order = {"end_datetime": "2026-01-02T12:00:00", "administration_end": "2026-01-02T02:00:00"}
     assert _order_end(order).startswith("2026-01-02T02:00:00")
     assert _order_end({"end_datetime": order["end_datetime"]}).startswith("2026-01-02T12:00:00")
     assert _order_end({}) == ""

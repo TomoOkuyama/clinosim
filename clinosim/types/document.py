@@ -276,7 +276,7 @@ class NarrativeContext:
     prior_procedures: list[Any] = field(default_factory=list)
     # Issue #3250: the drugs held for a safety reason during the patient's earlier
     # encounters (``patient.safety_skip_log`` entries of event type ``hold``
-    # of other encounters), as ``{drug, drug_ja, reason, reason_ja, held_on}``.
+    # of other encounters), as ``{drug, drug_ja, reason, reason_ja, hold_date}``.
     prior_safety_holds: list[dict[str, Any]] = field(default_factory=list)
     # Issue #3407: the patient's other encounters (``_interval_events.other_encounters``),
     # from which an outpatient note states the admissions and emergency visits

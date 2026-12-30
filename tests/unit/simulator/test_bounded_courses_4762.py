@@ -122,7 +122,7 @@ def test_a_bounded_course_is_completed_at_the_end_of_its_supply_and_never_renewe
         return {
             "patient": {"patient_id": "P1"},
             "encounters": [{"encounter_id": enc, "encounter_type": "inpatient", "discharge_datetime": issued}],
-            "discharge_prescription": {"issue_date": issued, "items": items},
+            "discharge_prescription": {"issue_datetime": issued, "items": items},
         }
 
     aspirin = {"drug_name": "Aspirin", "duration_days": 35, "course": "acute"}
@@ -156,7 +156,7 @@ def _carried_after_stay(discharge: date, item: dict):
     record = SimpleNamespace(
         encounters=[enc],
         discharge_prescription=PrescriptionRecord(
-            prescription_id="RX", prescriber_id="md", issue_date=enc.discharge_datetime, items=[item]
+            prescription_id="RX", prescriber_id="md", issue_datetime=enc.discharge_datetime, items=[item]
         ),
         clinical_diagnosis=SimpleNamespace(discharge_diagnosis_code=""),
         physiological_states=[],

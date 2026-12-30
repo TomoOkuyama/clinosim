@@ -108,7 +108,7 @@ def _worsening_offset(state: PhysiologicalState, axis: str) -> float | None:
 
 
 def discharge_state(
-    final: PhysiologicalState, carried_in: dict[str, float], discharge_on: date
+    final: PhysiologicalState, carried_in: dict[str, float], discharge_date: date
 ) -> DischargeState | None:
     """The discharge state of a stay that ended in ``final`` and started with
     the offsets ``carried_in`` (``carried_offsets`` at its admission). ``None``
@@ -126,18 +126,18 @@ def discharge_state(
         added = offset - before if offset * before > 0 else offset
         if abs(added) > _OFFSET_EPSILON and added * offset > 0:
             own[axis] = added
-    return DischargeState(discharge_on=discharge_on, acute_offsets=acute, own_offsets=own)
+    return DischargeState(discharge_date=discharge_date, acute_offsets=acute, own_offsets=own)
 
 
 def carried_offsets(discharges: list[DischargeState], on: date) -> dict[str, float]:
     """The offsets an encounter on ``on`` starts with: those of the last
     discharge on or before ``on``, decayed by the days since it, each capped
     at the largest offset one stay added on its own (discharges up to ``on``)."""
-    past = [d for d in discharges if d.discharge_on <= on]
+    past = [d for d in discharges if d.discharge_date <= on]
     if not past:
         return {}
-    last = max(past, key=lambda d: d.discharge_on)
-    days = (on - last.discharge_on).days
+    last = max(past, key=lambda d: d.discharge_date)
+    days = (on - last.discharge_date).days
     rules = _load_carry_rules()
     out: dict[str, float] = {}
     for axis, offset in last.acute_offsets.items():

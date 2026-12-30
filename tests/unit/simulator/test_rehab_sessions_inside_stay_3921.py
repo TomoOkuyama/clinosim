@@ -18,15 +18,15 @@ _ADMIT = datetime(2026, 3, 10, 9, 0)
 
 
 def _session(start: datetime, minutes: int = 40) -> RehabSession:
-    return RehabSession(session_id=f"S-{start:%d%H}", session_date=start, duration_minutes=minutes)
+    return RehabSession(session_id=f"S-{start:%d%H}", session_datetime=start, duration_minutes=minutes)
 
 
 def test_session_after_discharge_is_dropped_and_the_rest_kept() -> None:
     end = _ADMIT + timedelta(days=5, hours=0, minutes=42)
     sessions = [_session(_ADMIT + timedelta(days=d, hours=1)) for d in range(1, 9)]
     kept = fit_rehab_sessions_in_stay(sessions, _ADMIT, end)
-    assert [s.session_date for s in kept] == [s.session_date for s in sessions if s.session_date <= end]
-    assert all(s.session_date + timedelta(minutes=s.duration_minutes) <= end for s in kept)
+    assert [s.session_datetime for s in kept] == [s.session_datetime for s in sessions if s.session_datetime <= end]
+    assert all(s.session_datetime + timedelta(minutes=s.duration_minutes) <= end for s in kept)
     assert len(kept) < len(sessions)
 
 
@@ -67,7 +67,7 @@ def test_hip_fracture_stays_have_no_rehab_session_after_discharge() -> None:
             if s.encounter_id != stay.encounter_id:
                 continue
             checked += 1
-            assert stay.admission_datetime <= s.session_date
+            assert stay.admission_datetime <= s.session_datetime
             if stay.discharge_datetime is not None:
-                assert s.session_date + timedelta(minutes=s.duration_minutes) <= stay.discharge_datetime
+                assert s.session_datetime + timedelta(minutes=s.duration_minutes) <= stay.discharge_datetime
     assert checked

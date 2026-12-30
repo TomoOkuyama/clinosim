@@ -343,7 +343,7 @@ def _obs(rid: str) -> dict[str, str]:
 
 def test_a_cif_dose_before_the_stated_start_of_its_order_is_a_violation() -> None:
     rec = sample_record()
-    rec["orders"][1]["administer_from"] = "2025-08-02T11:30:00"
+    rec["orders"][1]["administration_start"] = "2025-08-02T11:30:00"
     (v,) = registry.check_record(RecordView.of(rec, SNAPSHOT, {}))
     assert (v.rule, v.item) == (
         "medication.administration_before_period_start",

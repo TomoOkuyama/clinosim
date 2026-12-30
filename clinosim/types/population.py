@@ -122,7 +122,7 @@ class PersonRecord:
     current_medications: list[HomeMedication] = field(default_factory=list)  # active medications (see #452)
     # Issue #4243: the home medications a disease protocol held at a discharge,
     # kept off ``current_medications`` until the drug is a current medication
-    # again (``HeldMedication.ended_on``); copied to every activated profile.
+    # again (``HeldMedication.hold_end_date``); copied to every activated profile.
     held_medications: list[HeldMedication] = field(default_factory=list)
     # Issue #4764: the person id of the mother of a child born during the run;
     # "" for everyone of the initial population.
@@ -151,7 +151,7 @@ class PersonRecord:
     # cohort, who are part of it from the start; for a newborn, the day
     # after the birth-stay discharge, since care during the birth stay
     # belongs to the birth encounter.
-    enrolled_from: date | None = None
+    enrollment_start: date | None = None
     care_seeking_threshold: float = 0.3
     has_visited_hospital: bool = False
     visit_count: int = 0
@@ -296,13 +296,13 @@ class PersonRecord:
         biological question; a newborn is alive during the birth stay but is
         not yet eligible for population events.
         """
-        if self.enrolled_from is not None and when < self.enrolled_from:
+        if self.enrollment_start is not None and when < self.enrollment_start:
             return False
         return self.is_alive_at(when)
 
     def is_in_population_during(self, start: date, end: date) -> bool:
         """True when the person is in the population on any day of ``[start, end]``."""
-        first = max(start, self.enrolled_from or self.date_of_birth, self.date_of_birth)
+        first = max(start, self.enrollment_start or self.date_of_birth, self.date_of_birth)
         return first <= end and self.is_alive_at(first)
 
     def keep_chronic_onsets(self, conditions: Any) -> None:

@@ -236,8 +236,8 @@ def test_pass_reads_the_labs_of_the_patients_other_records(tmp_path):
 # ── #3250: safety holds of an earlier admission ───────────────────────
 
 
-def _hold(drug: str, held_on: str, reason: str = "acute kidney injury") -> dict:
-    return {"drug": drug, "drug_ja": "", "reason": reason, "reason_ja": "", "held_on": held_on}
+def _hold(drug: str, hold_date: str, reason: str = "acute kidney injury") -> dict:
+    return {"drug": drug, "drug_ja": "", "reason": reason, "reason_ja": "", "hold_date": hold_date}
 
 
 def test_drug_held_in_the_last_admission_is_resumed_with_its_reason():

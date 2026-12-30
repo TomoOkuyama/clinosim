@@ -6,7 +6,7 @@
   ``end_datetime`` of its order (spec §5: "no administrations after it").
 * ``medication.administration_before_period_start`` - no dose is charted before
   the stated start of its order's period when that start is later than the order
-  (``administer_from`` in CIF, the maintenance order of a loading dose; the
+  (``administration_start`` in CIF, the maintenance order of a loading dose; the
   ``boundsPeriod.start`` of the dosage timing in FHIR).
 * ``medication.administration_after_discontinue`` - after a stop marker
   (``DISCONTINUE: <drug>``) of a drug in an encounter, no dose of an order of
@@ -76,7 +76,7 @@ def administration_violations(view: RecordView) -> Iterator[Violation]:
         ordered = parse_time(order.get("ordered_datetime"))
         if ordered is not None and at < ordered:
             yield Violation("medication.administration_before_order", eid, item, iso(at), f">= {iso(ordered)}")
-        start = parse_time(order.get("administer_from"))
+        start = parse_time(order.get("administration_start"))
         if start is not None and at < start:
             yield Violation("medication.administration_before_period_start", eid, item, iso(at), f">= {iso(start)}")
         end = parse_time(order.get("end_datetime"))

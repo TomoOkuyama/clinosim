@@ -104,7 +104,7 @@ def test_the_admission_iv_course_has_its_oral_step_down(disease: str, country: s
     ((course, entry),) = [(o, e) for o, e in courses if o.drug_id == iv]
     (po,) = step_down_orders(course, entry, drugs, country, _DAY1, encounter_id="E1", patient_id="P1", ordered_by="DR1")
     assert po.drug_id == oral and po.route == "PO" and po.prior_order_id == course.order_id
-    assert po.first_dose_at_start and po.administer_from is not None
+    assert po.first_dose_at_start and po.administration_start is not None
 
 
 def test_cholecystitis_metronidazole_ends_with_the_ceftriaxone_step_down() -> None:

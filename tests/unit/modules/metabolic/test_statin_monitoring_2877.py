@@ -153,7 +153,7 @@ def test_visits_order_the_full_panel_then_titrate_and_renew_the_new_dose() -> No
     patient = _patient("I10", "E78")
     first = _visit(patient, datetime(2023, 1, 10, 9), code="I10")
     assert {r.lab_name for r in first.lab_results} >= set(_PANEL)
-    assert patient.visit_ledger.lipid_panel_on == date(2023, 1, 10)
+    assert patient.visit_ledger.lipid_panel_date == date(2023, 1, 10)
 
     patient.visit_ledger.lipid_panel_ldl = 201.0  # the panel's LDL, above 190
     second = _visit(patient, datetime(2023, 4, 12, 9))

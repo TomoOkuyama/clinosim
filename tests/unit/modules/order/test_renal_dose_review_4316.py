@@ -78,7 +78,7 @@ def test_a_creatinine_resulted_after_placement_changes_the_regimen() -> None:
     assert replacement.display_name == "Meropenem 1g IV q12h" and replacement.urgency == "routine"
     # From the next dose: the running order's 00:00 dose of the next day (its
     # first, STAT-free dose was at 16:00 on the admission day).
-    assert replacement.first_dose_at_start and replacement.administer_from == _day_start(1)
+    assert replacement.first_dose_at_start and replacement.administration_start == _day_start(1)
     # The running order is not rewritten: its doses before the change stand.
     assert (order.dose_quantity, order.frequency) == (2.0, "Q8H")
 
@@ -160,7 +160,7 @@ def test_a_change_before_the_first_dose_gives_the_first_dose() -> None:
     early = _creatinine(3.0, order.ordered_datetime + timedelta(minutes=10))
     _marker, replacement = _review([order], [early], "US", 0)
     stat_dose = generate_mar(_patient(), [order], 0, _ADM, roster=StaffRoster(), rng=np.random.default_rng(0))[0]
-    assert replacement.administer_from == stat_dose.scheduled_datetime > early.result_datetime
+    assert replacement.administration_start == stat_dose.scheduled_datetime > early.result_datetime
     assert (replacement.dose_quantity, replacement.dose_unit, replacement.frequency) == (1.0, "g", "Q12H")
     # The first dose is given as written, under the written regimen's name;
     # the order names the band regimen (Issues #3961, #4341).

@@ -5,7 +5,7 @@ oral anticoagulant (Japan: heparin for 5 days, then edoxaban) counted the
 lead-in in whole days, so its last dose was charted the evening before the
 oral start, and the once-daily oral drug was first given the next morning
 (about 36 hours without anticoagulation). The lead-in now runs until its
-stated end (``administer_until``: the order time plus the lead-in days), the
+stated end (``administration_end``: the order time plus the lead-in days), the
 oral agent starts the label's interval after the infusion stops (edoxaban:
 4 hours, the Savaysa label 2.4 and the Lixiana package insert 8.5.2), and its
 first dose is charted at that time, the following doses one dosing interval
@@ -69,7 +69,7 @@ def _infusion() -> Order:
         frequency="CONTINUOUS",
         frequency_per_day=24,
         duration_days=5,
-        administer_until=_SWITCH,
+        administration_end=_SWITCH,
     )
 
 
@@ -88,7 +88,7 @@ def test_the_oral_agent_is_first_given_at_its_start_then_on_its_schedule() -> No
         route="PO",
         frequency="DAILY",
         frequency_per_day=1,
-        administer_from=start,
+        administration_start=start,
         first_dose_at_start=True,
     )
     doses = sorted(m.scheduled_datetime for m in _mar(oral, 8))
@@ -105,7 +105,7 @@ def test_a_twice_daily_oral_agent_skips_the_slot_within_the_first_dose_window() 
         route="PO",
         frequency="BID",
         frequency_per_day=2,
-        administer_from=start,
+        administration_start=start,
         first_dose_at_start=True,
     )
     doses = sorted(m.scheduled_datetime for m in _mar(oral, 8))
@@ -147,7 +147,7 @@ def test_a_dvt_in_japan_switches_from_heparin_to_edoxaban_four_hours_after_the_i
     stay, run = _stay("japan"), _run(creatinine=0.9)
     _fire(monkeypatch, stay, run)
     bolus, infusion, oral = _meds(run, "anticoagulant")
-    assert bolus.administer_until is None
-    assert infusion.administer_until == ONSET_ORDER + timedelta(days=5)
-    assert oral.administer_from == ONSET_ORDER + timedelta(days=5, hours=4)
+    assert bolus.administration_end is None
+    assert infusion.administration_end == ONSET_ORDER + timedelta(days=5)
+    assert oral.administration_start == ONSET_ORDER + timedelta(days=5, hours=4)
     assert oral.first_dose_at_start

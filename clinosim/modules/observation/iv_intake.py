@@ -8,7 +8,7 @@ it is given in (``reference_data/iv_intake.yaml``). The state-drawn value stays 
 day with no IV dose.
 
 A continuous infusion is charted as slots (every four hours); a slot covers the time from its
-own start to the next slot of the order, the order's ``administer_until`` or midnight, whichever
+own start to the next slot of the order, the order's ``administration_end`` or midnight, whichever
 is first. The first slot of a day an infusion continued into covers the day from midnight.
 
 Only the finished record's intake and net balance take the derived volume
@@ -103,7 +103,7 @@ def iv_intake_ml(
     """The IV volume (mL, rounded) of the doses given on ``on_date``, or ``None`` when the day has no
     given IV dose (the caller then keeps the patient-state value)."""
     rules = load_iv_intake_rules()
-    ends = {o.order_id: o.administer_until for o in orders if o.administer_until is not None}
+    ends = {o.order_id: o.administration_end for o in orders if o.administration_end is not None}
     day_start = datetime.combine(on_date, time())
     day_end = day_start + timedelta(days=1)
     todays: list[MedicationAdministration] = []

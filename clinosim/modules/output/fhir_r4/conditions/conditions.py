@@ -478,9 +478,9 @@ def _build_conditions(
 
 def _apply_last_known_well(cond: dict, ctx: _ConditionContext) -> None:
     """Issue #3558: an acute stroke admission's Condition begins when the
-    patient was last known well (``Encounter.last_known_well``), before the
+    patient was last known well (``Encounter.last_known_well_datetime``), before the
     arrival; ``recordedDate`` stays the admission time. No-op otherwise."""
-    lkw = ctx.encounter.get("last_known_well") if ctx.encounter else None
+    lkw = ctx.encounter.get("last_known_well_datetime") if ctx.encounter else None
     if lkw:
         cond["onsetDateTime"] = to_fhir_datetime(lkw)
 

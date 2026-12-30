@@ -19,9 +19,9 @@ instead of keeping its first frequency to the day of discharge.
 * Each step is an order of its own, dated its start (so only one step of the
   drug runs at a time), the later ones replacing the one before
   (``prior_order_id``; the id of a step is the entry's order id plus
-  ``-STEP<n>``): a step runs until the next one starts (``administer_until``),
+  ``-STEP<n>``): a step runs until the next one starts (``administration_end``),
   which starts at the first dose slot of its frequency on the first day it runs
-  (``administer_from``). A step without a scheduled clock (an as-needed one) is
+  (``administration_start``). A step without a scheduled clock (an as-needed one) is
   charted on its trigger (``order.prn_bronchodilator``).
 
 Nothing draws a random number.
@@ -84,18 +84,18 @@ def link_dose_steps(
         order.order_id = f"{base_id}{STEP_ORDER_ID_INFIX}{n + 1}"
         if n > 0:
             hours = admin_hours_from_frequency(int(order.frequency_per_day or 1))
-            order.administer_from = day_start(ends[n - 1] or 0) + timedelta(hours=hours[0])
+            order.administration_start = day_start(ends[n - 1] or 0) + timedelta(hours=hours[0])
             # The step is in force from its start: the earlier steps are not running then.
-            order.ordered_datetime = order.administer_from
+            order.ordered_datetime = order.administration_start
             order.prior_order_id = previous.order_id
             order.urgency = "routine"
             later.append(order)
-            previous.administer_until = order.administer_from
+            previous.administration_end = order.administration_start
             count("order.dose_steps.step_linked")
         previous = order
     end = ends[-1]
     if end is not None:
-        previous.administer_until = day_start(end)
+        previous.administration_end = day_start(end)
         count("order.dose_steps.course_ended")
     return later
 
@@ -114,9 +114,9 @@ def end_scheduled_steps(orders: list[Order], day_start: datetime) -> int:
             and order.status == OrderStatus.PLACED
             and _STEP_ORDER_ID.search(order.order_id)
             and not is_triggered_prn(order)
-            and (order.administer_until is None or order.administer_until > day_start)
+            and (order.administration_end is None or order.administration_end > day_start)
         ):
-            order.administer_until = day_start
+            order.administration_end = day_start
             ended += 1
     count("order.dose_steps.ended_at_discharge", ended)
     return ended

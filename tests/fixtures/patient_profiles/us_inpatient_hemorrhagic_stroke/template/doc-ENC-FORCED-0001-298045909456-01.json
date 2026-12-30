@@ -8,7 +8,7 @@
       "ctx.patient.demographics",
       "ctx.encounter.chief_complaint",
       "ctx.patient.chronic_conditions",
-      "ctx.encounter.last_known_well",
+      "ctx.encounter.last_known_well_datetime",
       "ctx.patient.chronic_conditions",
       "ctx.patient.smoking_status",
       "ctx.patient.alcohol_use",

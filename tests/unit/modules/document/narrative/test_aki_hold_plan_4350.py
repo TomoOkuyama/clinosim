@@ -27,13 +27,13 @@ AKI_REASON_JA = "急性腎障害 (腎毒性または腎排泄性の薬剤、KDIG
 def _held(drug: str, reason: str = "acute_kidney_injury", resumed: float | None = None) -> dict:
     return {
         "medication": {"drug_name": drug, "dose": "500mg", "route": "PO", "frequency": "daily"},
-        "held_on": HELD_ON,
-        "admitted_on": "2026-02-08",
+        "hold_date": HELD_ON,
+        "admission_date": "2026-02-08",
         "encounter_id": "ENC-STAY",
         "reason": reason,
         "reason_text": AKI_REASON_EN if reason == AKI_HOLD_REASON else "",
         "reason_text_ja": AKI_REASON_JA if reason == AKI_HOLD_REASON else "",
-        "ended_on": VISIT_DAY.isoformat() if resumed is not None else None,
+        "hold_end_date": VISIT_DAY.isoformat() if resumed is not None else None,
         "outcome": "resumed" if resumed is not None else "",
         "baseline_creatinine": 1.4,
         "resumed_creatinine": resumed,
@@ -114,7 +114,9 @@ def test_an_aki_course_hold_without_a_log_entry_is_stated() -> None:
 
 
 def test_a_timed_restart_states_no_creatinine() -> None:
-    held = [{**_held("Apixaban", reason="hemorrhagic_stroke"), "ended_on": VISIT_DAY.isoformat(), "outcome": "resumed"}]
+    held = [
+        {**_held("Apixaban", reason="hemorrhagic_stroke"), "hold_end_date": VISIT_DAY.isoformat(), "outcome": "resumed"}
+    ]
     plan = _plan("en", held, [_log("Apixaban")], ["Apixaban"], creatinine=1.0)
     assert "Resumed on today's prescription" in plan
     assert "Creatinine today" not in plan and "The restart applies" not in plan

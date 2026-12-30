@@ -63,8 +63,8 @@ def _held_patient(patient_factory, holds: list[HeldMedication]) -> PatientProfil
 def _hold(med: HomeMedication, reason: str, baseline: float | None = None) -> HeldMedication:
     return HeldMedication(
         medication=med,
-        held_on=date(2026, 2, 4),
-        admitted_on=date(2026, 1, 28),
+        hold_date=date(2026, 2, 4),
+        admission_date=date(2026, 1, 28),
         encounter_id="ENC-STAY-4435",
         reason=reason,
         baseline_creatinine=baseline,
@@ -116,7 +116,7 @@ def test_a_decision_before_the_result_restarts_neither_hold(patient_factory) -> 
     enc = _encounter()
     assert _restart_renal_holds(patient, enc, VISIT, _results(), "JP", VISIT) == []
     assert _resume_held_medications(patient, enc, VISIT, _results(), "JP", VISIT) == []
-    assert all(h.ended_on is None for h in patient.held_medications)
+    assert all(h.hold_end_date is None for h in patient.held_medications)
     restarted_renal = _restart_renal_holds(patient, enc, VISIT, _results(), "JP", RESULTED)
     restarted_aki = _resume_held_medications(patient, enc, VISIT, _results(), "JP", RESULTED)
     assert [m.drug_name for m in restarted_renal] == ["Warfarin"]
@@ -144,9 +144,9 @@ def test_the_prescription_that_carries_a_restart_is_issued_after_its_creatinine(
         post_discharge=post_discharge,
     )
     assert rx is not None and len(rx.items) == 2
-    assert patient.held_medications[0].ended_on == VISIT.date()
-    assert rx.issue_date == RESULTED
-    assert rx.issue_date >= max(r.result_datetime for r in _results(0.9))
+    assert patient.held_medications[0].hold_end_date == VISIT.date()
+    assert rx.issue_datetime == RESULTED
+    assert rx.issue_datetime >= max(r.result_datetime for r in _results(0.9))
 
 
 def test_a_renewal_that_restarts_nothing_keeps_the_arrival_time(patient_factory) -> None:
@@ -160,7 +160,7 @@ def test_a_renewal_that_restarts_nothing_keeps_the_arrival_time(patient_factory)
         country="JP",
         post_discharge=False,
     )
-    assert rx is not None and rx.issue_date == VISIT
+    assert rx is not None and rx.issue_datetime == VISIT
 
 
 def test_a_restart_kept_by_a_withholding_creatinine_keeps_the_arrival_time(patient_factory) -> None:
@@ -174,5 +174,5 @@ def test_a_restart_kept_by_a_withholding_creatinine_keeps_the_arrival_time(patie
         country="JP",
         post_discharge=False,
     )
-    assert rx is not None and rx.issue_date == VISIT
-    assert patient.held_medications[0].ended_on is None
+    assert rx is not None and rx.issue_datetime == VISIT
+    assert patient.held_medications[0].hold_end_date is None

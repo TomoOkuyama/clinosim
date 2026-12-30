@@ -101,7 +101,8 @@ def fit_rehab_sessions_in_stay(
     return [
         s
         for s in sessions
-        if s.session_date >= start and (end is None or s.session_date + timedelta(minutes=s.duration_minutes) <= end)
+        if s.session_datetime >= start
+        and (end is None or s.session_datetime + timedelta(minutes=s.duration_minutes) <= end)
     ]
 
 

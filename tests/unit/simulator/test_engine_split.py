@@ -16,7 +16,7 @@ def test_run_beta_equals_finish_of_forward():
     a = run_beta(cfg)
     b = finish_run(simulate_forward(cfg))
     assert [asdict(r) for r in a.patients] == [asdict(r) for r in b.patients]
-    assert {**asdict(a.metadata), "generation_timestamp": None} == {**asdict(b.metadata), "generation_timestamp": None}
+    assert {**asdict(a.metadata), "generation_datetime": None} == {**asdict(b.metadata), "generation_datetime": None}
 
 
 @pytest.mark.unit

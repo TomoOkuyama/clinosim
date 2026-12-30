@@ -128,10 +128,10 @@ def test_iv_course_ends_when_the_oral_drug_is_first_given(
     (po,) = new
     assert po.drug_id == oral and po.route == "PO" and po.prior_order_id == course.order_id
     assert po.order_id == f"{course.order_id}-STEPDOWN" and po.first_dose_at_start
-    assert po.administer_from is not None and po.administer_from.date() == _DAY1.date()
+    assert po.administration_start is not None and po.administration_start.date() == _DAY1.date()
     end_iv_course(course, po)
     for companion in companions:
-        end_companion_course(companion, po.administer_from)
+        end_companion_course(companion, po.administration_start)
     orders.extend(new)
     patient = patient_factory(patient_id="P1", age=60, sex="M")
     given = []
@@ -144,7 +144,7 @@ def test_iv_course_ends_when_the_oral_drug_is_first_given(
     assert pos and ivs
     first_po = min(m.scheduled_datetime for m in pos)
     last_iv = max(m.scheduled_datetime for m in ivs)
-    assert first_po == po.administer_from
+    assert first_po == po.administration_start
     assert last_iv < first_po, "no IV dose of the course after the oral drug starts"
     assert first_po - last_iv <= timedelta(hours=24), "no gap longer than one dosing interval"
 

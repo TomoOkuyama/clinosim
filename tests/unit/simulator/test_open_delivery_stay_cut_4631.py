@@ -151,7 +151,7 @@ def test_the_newborns_registry_entry_holds_the_whole_stay_whatever_the_end_date_
     person = _newborn_person(country, SNAPSHOT_DAY)
     (summary,) = person.hospitalization_history
     assert person.last_discharge_date == summary.discharge_date > summary.admission_date
-    assert person.enrolled_from == summary.discharge_date + timedelta(days=1)
+    assert person.enrollment_start == summary.discharge_date + timedelta(days=1)
     assert _newborn_person(country, None).last_discharge_date == person.last_discharge_date
 
 
@@ -160,4 +160,4 @@ def test_a_completed_delivery_stay_keeps_its_discharge_in_the_registry(country: 
     person = _newborn_person(country, "2024-12-31")
     (summary,) = person.hospitalization_history
     assert person.last_discharge_date == summary.discharge_date > summary.admission_date
-    assert person.enrolled_from == summary.discharge_date + timedelta(days=1)
+    assert person.enrollment_start == summary.discharge_date + timedelta(days=1)

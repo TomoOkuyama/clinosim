@@ -85,13 +85,13 @@ def is_vasoactive_infusion(order: Order) -> bool:
 def vasoactive_infusions(orders: Iterable[Order]) -> tuple[tuple[datetime, datetime | None], ...]:
     """``(start, end)`` of every placed vasopressor / inotrope order that runs
     as a continuous infusion (``trigger_classes``): from its order time, or
-    ``administer_from`` when later, to its end time (``None`` = still
+    ``administration_start`` when later, to its end time (``None`` = still
     running)."""
     out: list[tuple[datetime, datetime | None]] = []
     for o in orders:
         if o.status != OrderStatus.PLACED or not is_vasoactive_infusion(o):
             continue
-        start = max(o.ordered_datetime, o.administer_from) if o.administer_from else o.ordered_datetime
+        start = max(o.ordered_datetime, o.administration_start) if o.administration_start else o.ordered_datetime
         out.append((start, o.end_datetime))
     return tuple(out)
 

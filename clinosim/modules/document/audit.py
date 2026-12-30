@@ -533,7 +533,7 @@ def _proof_structural_cif_zero_narrative_content() -> int:
         dataset = CIFDataset(
             metadata=CIFMetadata(
                 clinosim_version=_clinosim_version,
-                generation_timestamp=datetime.now(),
+                generation_datetime=datetime.now(),
                 random_seed=42,
                 country="US",
                 hospital_scale="medium",
@@ -771,7 +771,7 @@ def _proof_rehabilitation_plan() -> dict[str, Any]:
                     "patient_id": "pt-rp-proof",
                     "encounter_id": encounter_id,
                     "therapy_type": "PT",
-                    "session_date": admission_dt + timedelta(days=1),
+                    "session_datetime": admission_dt + timedelta(days=1),
                     "duration_minutes": 40,
                     "day_post_op": 1,
                     "activities": [],

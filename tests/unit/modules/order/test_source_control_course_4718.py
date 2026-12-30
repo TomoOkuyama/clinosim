@@ -64,7 +64,7 @@ def test_the_uncomplicated_stay_ends_its_course_at_the_operation_and_has_no_step
 ) -> None:
     drugs, orders = _admission(disease, country)
     apply_source_control_courses(orders, drugs, country, "E1", "moderate", _OPERATION_END, _ADMIT)
-    ended = [o for o in orders if o.administer_until == _OPERATION_END]
+    ended = [o for o in orders if o.administration_end == _OPERATION_END]
     assert {o.drug_id for o in ended} == {e["drug_id"] for e in _antibiotic_entries(drugs, country)}
     assert step_down_courses(orders, drugs, country, "E1", datetime(2026, 3, 3)) == ([], [])
 
@@ -76,7 +76,7 @@ def test_the_complicated_appendicitis_stay_states_four_days_after_the_operation(
     for entry in _antibiotic_entries(drugs, country):
         (order,) = [o for o in orders if o.drug_id == entry["drug_id"]]
         # Given from the admission day to the day before the course ends: 2026-03-07 is operation + 4 days.
-        assert order.administer_until is None
+        assert order.administration_end is None
         assert (
             order.duration_days == (_OPERATION_END + timedelta(days=4)).date().toordinal() - _ADMIT.date().toordinal()
         )

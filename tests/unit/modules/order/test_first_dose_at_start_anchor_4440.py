@@ -43,7 +43,7 @@ def _order(*, freq_per_day: int, start: datetime, at_start: bool = True, ordered
         route="PO",
         frequency=_FREQ[freq_per_day],
         frequency_per_day=freq_per_day,
-        administer_from=start,
+        administration_start=start,
         first_dose_at_start=at_start,
     )
 
@@ -85,7 +85,7 @@ def test_every_gap_after_a_first_dose_at_the_start_is_the_interval(freq_per_day:
 
 
 def test_order_without_a_first_dose_at_its_start_keeps_the_regular_slots() -> None:
-    """``administer_from`` alone (a maintenance order after a load) is unchanged:
+    """``administration_start`` alone (a maintenance order after a load) is unchanged:
     the first slot at or after it, then the regular slots."""
     start = datetime(2026, 1, 3, 0, 0)
     doses = _scheduled(_order(freq_per_day=1, start=start, at_start=False), range(0, 5))

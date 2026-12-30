@@ -216,7 +216,7 @@ def _run_test_encounter_generate(args: Any) -> None:
     dataset = CIFDataset(
         metadata=CIFMetadata(
             clinosim_version=_clinosim_version,
-            generation_timestamp=datetime.now(),
+            generation_datetime=datetime.now(),
             random_seed=args.seed,
             country=args.country,
             hospital_scale="medium",

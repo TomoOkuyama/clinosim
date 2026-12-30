@@ -166,7 +166,9 @@ def validate_course_archetypes(
 # The vocabulary is ``modifier_conditions.ARCHETYPE_MODIFIER_PREDICATES``.
 
 
-def _evaluate_archetype_condition(condition: str, profile: Any, patient: Any, admitted_on: date | None = None) -> bool:
+def _evaluate_archetype_condition(
+    condition: str, profile: Any, patient: Any, admission_date: date | None = None
+) -> bool:
     """True iff an archetype_modifier condition is active.
 
     A lookup in ``ARCHETYPE_MODIFIER_PREDICATES``: the expression form
@@ -174,10 +176,10 @@ def _evaluate_archetype_condition(condition: str, profile: Any, patient: Any, ad
     treatment_sensitivity (profile) or the number of the person's earlier stays of a
     disease; a named condition is the patient-level vocabulary shared with the severity
     modifiers, a home medication, or a history name (the problem list and the person's
-    stays discharged on or before ``admitted_on``). An unknown name is False.
+    stays discharged on or before ``admission_date``). An unknown name is False.
     """
     predicate = ARCHETYPE_MODIFIER_PREDICATES.resolve(condition or "")
-    return predicate is not None and bool(predicate.evaluate(ArchetypeFacts(profile, patient, admitted_on)))
+    return predicate is not None and bool(predicate.evaluate(ArchetypeFacts(profile, patient, admission_date)))
 
 
 def _apply_archetype_modifiers(
@@ -186,7 +188,7 @@ def _apply_archetype_modifiers(
     profile: Any,
     patient: Any,
     prevalence: Mapping[str, float] | None = None,
-    admitted_on: date | None = None,
+    admission_date: date | None = None,
 ) -> dict[str, float]:
     """Add each active modifier's effect deltas to the archetype probabilities.
 
@@ -202,7 +204,7 @@ def _apply_archetype_modifiers(
         predicate = ARCHETYPE_MODIFIER_PREDICATES.resolve(mod.get("condition", "") or "")
         if predicate is None:
             continue
-        holds = bool(predicate.evaluate(ArchetypeFacts(profile, patient, admitted_on)))
+        holds = bool(predicate.evaluate(ArchetypeFacts(profile, patient, admission_date)))
         count(f"archetype.modifier.{predicate.kind}")
         count(f"archetype.modifier.{predicate.kind}.holds", when=holds)
         share = (prevalence or {}).get(mod.get("condition", "") or "", 0.0)
@@ -352,7 +354,7 @@ def sample_archetype(
     protocol_modifiers: list[dict[str, Any]] | None = None,
     patient: Any = None,
     modifier_prevalence: Mapping[str, float] | None = None,
-    admitted_on: date | None = None,
+    admission_date: date | None = None,
 ) -> str:
     """Select a clinical course archetype.
 
@@ -364,7 +366,7 @@ def sample_archetype(
         patient: patient object (age + chronic_conditions) for modifier evaluation.
         modifier_prevalence: share of the disease's patients each patient-decided modifier condition
             holds for (``modifier_conditions.archetype_modifier_prevalence``); the modifier is centred on it.
-        admitted_on: the day of the admission; the history names read the person's stays discharged on or
+        admission_date: the day of the admission; the history names read the person's stays discharged on or
             before it (Issue #4641).
     """
     # Get probabilities from YAML or fallback
@@ -392,7 +394,7 @@ def sample_archetype(
     # authored, per-disease archetype_modifiers block.
     if protocol_modifiers:
         probs = _apply_archetype_modifiers(
-            probs, protocol_modifiers, profile, patient, modifier_prevalence, admitted_on
+            probs, protocol_modifiers, profile, patient, modifier_prevalence, admission_date
         )
 
     # Normalize

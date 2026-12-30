@@ -6,7 +6,7 @@ as a ``Procedure``:
 - ``code`` = the discipline's SNOMED CT session procedure (``Physical therapy
   procedure`` 91251008 for PT; the table lives in
   ``codes/data/clinosim-clinician-role.yaml`` ``rehab_session_snomed``).
-- ``performedPeriod`` = ``session_date`` to ``session_date + duration_minutes``.
+- ``performedPeriod`` = ``session_datetime`` to ``session_datetime + duration_minutes``.
 - ``performer`` = the roster therapist (``therapist_id``) with the therapist's
   SNOMED occupation as ``performer.function`` (Physiotherapist / Occupational
   therapist / Speech and language therapist); omitted when no therapist is
@@ -54,7 +54,7 @@ def _bb_rehab_sessions(ctx: BundleContext) -> list[dict[str, Any]]:
     attribution = encounter_attribution(ctx)
     out: list[dict[str, Any]] = []
     for sess in sessions:
-        start = parse_iso_datetime(_o(sess, "session_date", None))
+        start = parse_iso_datetime(_o(sess, "session_datetime", None))
         session_id = str(_o(sess, "session_id", "") or "")
         therapy_type = str(_o(sess, "therapy_type", "") or "")
         code = rehab_session_snomed(therapy_type)

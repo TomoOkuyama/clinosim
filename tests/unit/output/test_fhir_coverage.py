@@ -33,13 +33,13 @@ _PATIENT_JP = {
                 "member_id": "12345678",
                 "group_symbol": "1234",
                 "branch_number": "01",
-                "valid_from": None,
-                "valid_to": None,
+                "validity_start": None,
+                "validity_end": None,
                 "system_uri": "",
             }
         ],
-        "card_acquired_on": None,
-        "insurance_linked_on": None,
+        "card_acquisition_date": None,
+        "insurance_link_date": None,
     },
 }
 
@@ -201,13 +201,13 @@ def _patient_with_encounters(dob: str, category: str, encounters: list[dict]) ->
                     "member_id": "12345678",
                     "group_symbol": "1234" if category == "employee" else None,
                     "branch_number": "01" if category == "employee" else None,
-                    "valid_from": None,
-                    "valid_to": None,
+                    "validity_start": None,
+                    "validity_end": None,
                     "system_uri": "",
                 }
             ],
-            "card_acquired_on": None,
-            "insurance_linked_on": None,
+            "card_acquisition_date": None,
+            "insurance_link_date": None,
         },
     }
 

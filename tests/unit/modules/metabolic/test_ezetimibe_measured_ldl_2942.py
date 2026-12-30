@@ -103,7 +103,7 @@ def test_above_threshold_on_high_intensity_is_given_ezetimibe_once() -> None:
     assert (add_on.drug_name, add_on.dose, add_on.route, add_on.frequency) == ("Ezetimibe", "10mg", "PO", "daily")
     assert add_on.drug_id == "ezetimibe"
     assert _names(patient) == ["Amlodipine", "Atorvastatin", "Ezetimibe"]
-    assert patient.visit_ledger.lipid_add_on_on == date(2023, 4, 10)
+    assert patient.visit_ledger.lipid_add_on_date == date(2023, 4, 10)
     # Already taking it: never added twice.
     _panel(patient, 90.0, on=date(2023, 5, 10))
     assert sm.add_lipid_add_on(patient, date(2023, 7, 10), "US") is None

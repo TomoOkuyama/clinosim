@@ -121,7 +121,7 @@ def test_a_renewal_brings_back_the_record_whose_prescription_it_closes(
 ) -> None:
     def rx(day: str) -> dict[str, Any]:
         items = [{"drug_name": "Lisinopril 10mg", "duration_days": 90, "course": "chronic"}]
-        return {"discharge_prescription": {"issue_date": day, "items": items}}
+        return {"discharge_prescription": {"issue_datetime": day, "items": items}}
 
     old = {**three, "r2": cif_record_dict_factory("P1", "r2", "2025-05-10T09:00:00", **rx("2025-05-10"))}
     state = _state(tmp_path / "s", _inputs(tmp_path / "a", old, date(2025, 6, 30)))

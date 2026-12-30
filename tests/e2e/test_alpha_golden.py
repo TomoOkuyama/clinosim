@@ -75,14 +75,14 @@ class TestAlphaGolden:
     def test_discharge_prescription_issue_date_is_deterministic(self, alpha_result):
         record = alpha_result.patients[0]
         assert record.discharge_prescription is not None
-        assert record.discharge_prescription.issue_date != _SENTINEL_DATETIME
+        assert record.discharge_prescription.issue_datetime != _SENTINEL_DATETIME
         result2 = run_alpha(SimulatorConfig(random_seed=42))
-        assert result2.patients[0].discharge_prescription.issue_date == record.discharge_prescription.issue_date
+        assert result2.patients[0].discharge_prescription.issue_datetime == record.discharge_prescription.issue_datetime
 
     def test_state_and_prescription_timestamps_reproducible_across_runs(self, alpha_result):
         """Two independent run_alpha(seed=42) calls, with real wall-clock time
         elapsed between them, must produce byte-identical
-        physiological_states[].timestamp and discharge_prescription.issue_date.
+        physiological_states[].timestamp and discharge_prescription.issue_datetime.
         This is the end-to-end proof that the determinism chain (2026-07-04)
         closed both byte-diff-measured live fields — if either still read
         datetime.now() under the hood, this test would be flaky (values would
@@ -96,7 +96,7 @@ class TestAlphaGolden:
 
         assert r1.discharge_prescription is not None
         assert r2.discharge_prescription is not None
-        assert r1.discharge_prescription.issue_date == r2.discharge_prescription.issue_date
+        assert r1.discharge_prescription.issue_datetime == r2.discharge_prescription.issue_datetime
 
     def test_cif_output(self, alpha_result, tmp_path):
         import json

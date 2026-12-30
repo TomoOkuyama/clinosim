@@ -106,7 +106,7 @@ class PersonRecord:
     date_of_death: date | None = None      # written only by record_death()
     death_place: str | None = None         # "hospital" | "community"
     death_datetime: datetime | None = None # time of an in-hospital death (expired discharge); None if known by date alone
-    enrolled_from: date | None = None      # newborn: day after birth-stay discharge
+    enrollment_start: date | None = None      # newborn: day after birth-stay discharge
     # Healthcare engagement / hospital history
     care_seeking_threshold: float = 0.3
     has_visited_hospital: bool = False
@@ -177,7 +177,7 @@ forward loop (`clinosim/simulator/phases/_forward_loop.py`) が以下の関数�
 ### 死亡、新生児、登録
 
 - **死亡** は人ごとに一度だけ記録される (`record_death`、場所は `hospital` か `community`)。院内死亡は時刻を保持する。入院の途中や期間の終了後に当たる死亡日の扱いは、README にある。
-- **新生児**: `newborn.register_newborn` が、分娩側の新生児プロファイルを母の世帯の `PersonRecord` に昇格させる。血液型と Rh 因子は親から (`inheritance.py`)、単一遺伝子の状態も親から (`single_gene_inheritance.py`) 受け継ぎ、受診閾値と出生年の死亡の抽選は分娩の乱数生成器から行う (`person_init.py`)。新生児は出生時入院の退院翌日に登録される (`enrolled_from`)。
+- **新生児**: `newborn.register_newborn` が、分娩側の新生児プロファイルを母の世帯の `PersonRecord` に昇格させる。血液型と Rh 因子は親から (`inheritance.py`)、単一遺伝子の状態も親から (`single_gene_inheritance.py`) 受け継ぎ、受診閾値と出生年の死亡の抽選は分娩の乱数生成器から行う (`person_init.py`)。新生児は出生時入院の退院翌日に登録される (`enrollment_start`)。
 - 人口の移動 (転入・転出) はモデル化していない。
 
 ---

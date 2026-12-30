@@ -137,9 +137,9 @@ def end_resolved_overload_courses(
     for order in orders:
         if order.order_id not in ids or order.status != OrderStatus.PLACED:
             continue
-        if order.administer_until is not None and order.administer_until <= at:
+        if order.administration_end is not None and order.administration_end <= at:
             continue
-        order.administer_until = max(at, order.ordered_datetime)
+        order.administration_end = max(at, order.ordered_datetime)
         count("order.volume_gated.course_ended")
         ended.append(order)
     return ended

@@ -39,8 +39,8 @@ class InsuranceEnrollment:
     member_id: str = ""  # 番号 (insured person number) → JP_Coverage_InsuredPersonNumber
     group_symbol: str | None = None  # 記号 → JP_Coverage_InsuredPersonSymbol
     branch_number: str | None = None  # 枝番 → JP_Coverage_InsuredPersonSubNumber / dependent
-    valid_from: date | None = None  # None = unbounded (Phase 1 snapshot single enrollment)
-    valid_to: date | None = None  # None = currently valid
+    validity_start: date | None = None  # None = unbounded (Phase 1 snapshot single enrollment)
+    validity_end: date | None = None  # None = currently valid
     system_uri: str = ""  # FHIR Coverage system (resolved at output time)
 
 
@@ -50,8 +50,8 @@ class IdentityTimeline:
 
     national: NationalIdentity = field(default_factory=NationalIdentity)
     enrollments: list[InsuranceEnrollment] = field(default_factory=list)
-    card_acquired_on: date | None = None  # マイナンバーカード取得日 (Phase 3)
-    insurance_linked_on: date | None = None  # マイナ保険証 登録日 (Phase 3)
+    card_acquisition_date: date | None = None  # マイナンバーカード取得日 (Phase 3)
+    insurance_link_date: date | None = None  # マイナ保険証 登録日 (Phase 3)
 
     def enrollment_on(self, when: date) -> InsuranceEnrollment | None:
         """Return the insurance enrollment valid on a given date.
@@ -60,15 +60,15 @@ class IdentityTimeline:
         Phase 2 adds period-bounded history.
         """
         for e in self.enrollments:
-            after_start = e.valid_from is None or e.valid_from <= when
-            before_end = e.valid_to is None or when <= e.valid_to
+            after_start = e.validity_start is None or e.validity_start <= when
+            before_end = e.validity_end is None or when <= e.validity_end
             if after_start and before_end:
                 return e
         return self.enrollments[-1] if self.enrollments else None
 
     def current_enrollment(self) -> InsuranceEnrollment | None:
         """Return the most recent (currently valid) enrollment."""
-        open_ended = [e for e in self.enrollments if e.valid_to is None]
+        open_ended = [e for e in self.enrollments if e.validity_end is None]
         if open_ended:
             return open_ended[-1]
         return self.enrollments[-1] if self.enrollments else None

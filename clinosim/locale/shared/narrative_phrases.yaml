@@ -999,7 +999,7 @@ adl_detail:
     en: "Barthel Index {score}/100 → {band}{detail}"
 
 # Acute stroke present illness (Issue #3558): the time the patient was last
-# known well (Encounter.last_known_well), appended to the HPI of the admission
+# known well (Encounter.last_known_well_datetime), appended to the HPI of the admission
 # H&P and the ED note of a stroke admission. {when} is "YYYY-MM-DD HH:MM".
 stroke_onset:
   last_known_well:
@@ -4981,11 +4981,11 @@ fhir_emit_text:
   # Issue #4352: the note of the MedicationStatement of a held home medication
   # that is taken again, stating the hold it closed.
   held_medication_resumed_note:
-    ja: "{held_on}から保留({reason})。再び服用。"
-    en: "Held from {held_on} ({reason}); taken again."
+    ja: "{hold_date}から保留({reason})。再び服用。"
+    en: "Held from {hold_date} ({reason}); taken again."
   held_medication_replaced_note:
-    ja: "{held_on}から保留({reason})。併用できない別の薬を服用中のため再開しない。"
-    en: "Held from {held_on} ({reason}); not restarted, as a medicine that must not be combined with it is now taken."
+    ja: "{hold_date}から保留({reason})。併用できない別の薬を服用中のため再開しない。"
+    en: "Held from {hold_date} ({reason}); not restarted, as a medicine that must not be combined with it is now taken."
   usage_uncoded:
     ja: "用法未指定"
     en: "Usage not specified"

@@ -175,8 +175,8 @@ _.has_id_card  # types/identity.py:25 (JP マイナンバーカード保有)
 _.id_card_linked_to_insurance  # types/identity.py:26 (JP マイナ保険証 登録)
 _.member_id  # types/identity.py:36
 _.group_symbol  # types/identity.py:37
-_.card_acquired_on  # types/identity.py:50
-_.insurance_linked_on  # types/identity.py:51
+_.card_acquisition_date  # types/identity.py:50
+_.insurance_link_date  # types/identity.py:51
 # (types/identity.py:53 `enrollment_on` moved to Category F below — no callers)
 
 # types/imaging.py
@@ -195,7 +195,7 @@ _.quantitation  # types/microbiology.py:41
 
 # types/output.py
 _.clinosim_version  # types/output.py:35
-_.generation_timestamp  # types/output.py:36
+_.generation_datetime  # types/output.py:36
 _.simulation_period_start  # types/output.py:40
 _.simulation_period_end  # types/output.py:41
 _.total_patients  # types/output.py

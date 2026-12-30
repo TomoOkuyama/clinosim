@@ -1692,11 +1692,11 @@ def _open_held_medication_keys(ctx: NarrativeContext, when: Any) -> set[str]:
     keys: set[str] = set()
     for hold in _o(getattr(ctx, "patient", None), "held_medications", None) or []:
         try:
-            held_on = _date.fromisoformat(str(_o(hold, "held_on", "") or "")[:10])
+            hold_date = _date.fromisoformat(str(_o(hold, "hold_date", "") or "")[:10])
         except ValueError:
             continue
-        ended = str(_o(hold, "ended_on", None) or "")[:10]
-        if held_on <= day and (not ended or _date.fromisoformat(ended) >= day):
+        ended = str(_o(hold, "hold_end_date", None) or "")[:10]
+        if hold_date <= day and (not ended or _date.fromisoformat(ended) >= day):
             keys.add(drug_key(str(_o(_o(hold, "medication", None), "drug_name", "") or "")))
     return keys
 
@@ -1729,21 +1729,21 @@ def _compose_safety_hold_lines(ctx: NarrativeContext) -> list[str]:
     latest: dict[str, dict[str, Any]] = {}
     for hold in holds:
         try:
-            held_on = _date.fromisoformat(str(hold.get("held_on", "")))
+            hold_date = _date.fromisoformat(str(hold.get("hold_date", "")))
         except ValueError:
             continue
         key = drug_key(str(hold.get("drug", "")))
         if when is not None:
-            days = (when.date() - held_on).days
+            days = (when.date() - hold_date).days
             if days < 0 or (days > window and key not in still_held):
                 continue
-        if key and (key not in latest or hold["held_on"] >= latest[key]["held_on"]):
+        if key and (key not in latest or hold["hold_date"] >= latest[key]["hold_date"]):
             latest[key] = hold
     lines: list[str] = []
     for key, hold in latest.items():
         reason = str(hold.get(f"reason_{lang}") or hold.get("reason", ""))
         drug = str(localize_drug_name(str(hold.get("drug", "")), lang))
-        record = _held_medication_record(ctx, key, str(hold.get("held_on", "")))
+        record = _held_medication_record(ctx, key, str(hold.get("hold_date", "")))
         if key in prescribed and key not in at_start:
             phrase = "outpatient_results.hold_resumed"
         elif key not in prescribed and key not in at_start:
@@ -1754,11 +1754,11 @@ def _compose_safety_hold_lines(ctx: NarrativeContext) -> list[str]:
             continue
         # Issue #3699: the drug was held for the whole admission, so the line
         # cites its span; without one (or a one-day stay) the log date is stated.
-        start, end = str(hold.get("admitted_on") or ""), str(hold.get("discharged_on") or "")
+        start, end = str(hold.get("admission_date") or ""), str(hold.get("discharged_on") or "")
         if start and end and start != end:
             lines.append(t(f"{phrase}_span", lang, drug=drug, start=start, end=end, reason=reason))
         else:
-            lines.append(t(phrase, lang, drug=drug, date=hold["held_on"], reason=reason))
+            lines.append(t(phrase, lang, drug=drug, date=hold["hold_date"], reason=reason))
         if phrase == "outpatient_results.hold_resumed" and record is not None and when is not None:
             basis = _renal_recovery_basis(ctx, record, when.date(), lang)
             if basis:
@@ -1766,13 +1766,13 @@ def _compose_safety_hold_lines(ctx: NarrativeContext) -> list[str]:
     return lines
 
 
-def _held_medication_record(ctx: NarrativeContext, key: str, held_on: str) -> Any:
+def _held_medication_record(ctx: NarrativeContext, key: str, hold_date: str) -> Any:
     """The patient's held medication (``held_medications``, Issue #4243) of
-    the drug ``key`` held on ``held_on`` (ISO date), ``None`` when the record
+    the drug ``key`` held on ``hold_date`` (ISO date), ``None`` when the record
     holds none (Issue #4350)."""
     for hold in _o(getattr(ctx, "patient", None), "held_medications", None) or []:
         drug = str(_o(_o(hold, "medication", None), "drug_name", "") or "")
-        if drug_key(drug) == key and str(_o(hold, "held_on", "") or "")[:10] == held_on[:10]:
+        if drug_key(drug) == key and str(_o(hold, "hold_date", "") or "")[:10] == hold_date[:10]:
             return hold
     return None
 
@@ -1789,7 +1789,7 @@ def _stays_stopped(hold: Any) -> bool:
 
 def _is_replaced_by(hold: Any, when: Any) -> bool:
     """Issue #4764: the hold had ended as ``replaced`` by ``when``: the drug is not restarted."""
-    ended = str(_o(hold, "ended_on", None) or "")[:10]
+    ended = str(_o(hold, "hold_end_date", None) or "")[:10]
     return _o(hold, "outcome", "") == "replaced" and when is not None and ended <= when.date().isoformat()
 
 
@@ -1808,7 +1808,7 @@ def _renal_recovery_basis(ctx: NarrativeContext, hold: Any, day: Any, lang: str)
     from clinosim.types.patient import BASELINE_CREATININE_USUAL
 
     value, baseline = _o(hold, "resumed_creatinine", None), _o(hold, "baseline_creatinine", None)
-    if value is None or baseline is None or str(_o(hold, "ended_on", "") or "")[:10] != day.isoformat():
+    if value is None or baseline is None or str(_o(hold, "hold_end_date", "") or "")[:10] != day.isoformat():
         return ""
     rules = load_aki_response_rules()
     lab = rules.creatinine_lab.lower()

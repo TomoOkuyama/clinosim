@@ -43,8 +43,8 @@ VISIT = DISCHARGE + timedelta(days=14)
 def _hold(drug: str, reason: str = "acute_kidney_injury", baseline: float | None = 1.0, **kw) -> HeldMedication:
     return HeldMedication(
         medication=HomeMedication(drug_name=drug, dose="500mg", route="PO", frequency="bid"),
-        held_on=DISCHARGE,
-        admitted_on=ADMIT,
+        hold_date=DISCHARGE,
+        admission_date=ADMIT,
         encounter_id="E1",
         reason=reason,
         baseline_creatinine=baseline,
@@ -112,7 +112,7 @@ def test_not_due_without_a_baseline_an_nsaid_or_an_ended_hold() -> None:
     assert not is_resumption_due(_hold("Metformin", baseline=None), VISIT, [], creatinine=0.9)
     assert not is_resumption_due(_hold("Ibuprofen"), VISIT, [], creatinine=0.9)
     assert not is_resumption_due(_hold("Ibuprofen", reason=AKI_HOLD_REASON), VISIT, [], creatinine=0.9)
-    assert not is_resumption_due(_hold("Metformin", ended_on=VISIT), VISIT, [], creatinine=0.9)
+    assert not is_resumption_due(_hold("Metformin", hold_end_date=VISIT), VISIT, [], creatinine=0.9)
     assert is_resumption_due(_hold("Hydrochlorothiazide", reason=AKI_HOLD_REASON), VISIT, [], creatinine=0.9)
 
 

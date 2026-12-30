@@ -187,7 +187,7 @@ def _fire(monkeypatch, stay, run, name="dvt", actions=("start_anticoagulation",)
             or [
                 SimpleNamespace(order_id=o.order_id, scheduled_datetime=ONSET_ORDER)
                 for o in orders
-                if not o.administer_from
+                if not o.administration_start
             ]
         ),
     )
@@ -212,7 +212,7 @@ def test_a_dvt_in_the_us_gets_the_protocols_oral_anticoagulant_at_onset(monkeypa
     stay, run = _stay(), _run(creatinine=0.9)
     _fire(monkeypatch, stay, run)
     order, later = _meds(run, "anticoagulant")  # Issue #4899: the 20 mg phase is an order of its own
-    assert later.administer_from == order.administer_until and later.dose_quantity == 20.0
+    assert later.administration_start == order.administration_end and later.dose_quantity == 20.0
     assert order.drug_id == "rivaroxaban" and order.status == OrderStatus.PLACED
     assert (order.dose_quantity, order.dose_unit, order.frequency_per_day) == (15.0, "mg", 2)
     assert order.ordered_datetime == ONSET_ORDER and order.route == "PO"
@@ -229,7 +229,7 @@ def test_a_dvt_in_japan_gets_heparin_for_five_days_then_edoxaban(monkeypatch) ->
     # "60mg PO daily (after 5+ days heparin)": ordered with the heparin, given from the fifth day on,
     # 4 hours after the infusion stops (Issue #4088)
     assert (oral.drug_id, oral.dose_quantity, oral.route) == ("edoxaban", 60.0, "PO")
-    assert oral.administer_from == ONSET_ORDER + timedelta(days=5, hours=4)
+    assert oral.administration_start == ONSET_ORDER + timedelta(days=5, hours=4)
     assert not _given(run, oral)
 
 
@@ -304,7 +304,7 @@ def test_a_gi_bleed_orders_the_iv_ppi_and_a_stop_marker_for_each_running_anticoa
     run = _run([order], creatinine=0.9, prophylaxis=True)
     _fire(monkeypatch, stay, run, "gi_bleeding", ("hold_anticoagulation", "IV_PPI", "GI_consult"))
     bolus, infusion, oral = _meds(run, "ppi")  # the oral step-down (Issue #3896) follows the IV course
-    assert (oral.route, oral.administer_from) == ("PO", ONSET_ORDER + timedelta(days=3))
+    assert (oral.route, oral.administration_start) == ("PO", ONSET_ORDER + timedelta(days=3))
     assert (bolus.drug_id, bolus.single_dose, bolus.route) == ("pantoprazole", True, "IV")
     assert (infusion.frequency, infusion.duration_days) == ("CONTINUOUS", 3)
     stops = [o for o in run.orders if o.display_name.startswith("DISCONTINUE:")]

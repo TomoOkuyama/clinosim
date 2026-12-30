@@ -52,7 +52,7 @@ def _make_encounter() -> Any:
 
 def _rehab_session(
     day_post_op: int = 1,
-    session_date: datetime = datetime(2026, 7, 2, 10, 0),
+    session_datetime: datetime = datetime(2026, 7, 2, 10, 0),
     functional_progress: str = "stable",
     patient_participation: str = "good",
     pain_score: int | None = 3,
@@ -64,7 +64,7 @@ def _rehab_session(
         "patient_id": "pt-rp-test",
         "encounter_id": "enc-rp-test",
         "therapy_type": therapy_type,
-        "session_date": session_date,
+        "session_datetime": session_datetime,
         "duration_minutes": duration_minutes,
         "day_post_op": day_post_op,
         "activities": ["bed exercises"],
@@ -187,20 +187,20 @@ def _stay_sessions() -> list[dict[str, Any]]:
     return [
         _rehab_session(
             day_post_op=1,
-            session_date=datetime(2026, 7, 2, 10, 0),
+            session_datetime=datetime(2026, 7, 2, 10, 0),
             functional_progress="stable",
             patient_participation="fair",
             pain_score=6,
         ),
         _rehab_session(
             day_post_op=8,
-            session_date=datetime(2026, 7, 9, 10, 0),
+            session_datetime=datetime(2026, 7, 9, 10, 0),
             functional_progress="improved",
             pain_score=2,
         ),
         _rehab_session(
             day_post_op=20,
-            session_date=datetime(2026, 7, 21, 10, 0),
+            session_datetime=datetime(2026, 7, 21, 10, 0),
             functional_progress="improved",
             pain_score=1,
             therapy_type="OT",

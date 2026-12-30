@@ -100,7 +100,7 @@ def apply_source_control_courses(
         if order is None:
             continue
         if days == 0:
-            order.administer_until = operation_end
+            order.administration_end = operation_end
             count("order.source_control_course.ended_at_operation")
         else:
             end_date = (operation_end + timedelta(days=days)).date()

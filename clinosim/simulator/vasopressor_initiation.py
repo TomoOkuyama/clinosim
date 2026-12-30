@@ -183,6 +183,7 @@ def is_add_on_vasopressor_indicated(orders: Iterable[Order], vitals: Iterable[Vi
     if not running:
         return False
     since = min(
-        max(o.ordered_datetime, o.administer_from) if o.administer_from else o.ordered_datetime for o in running
+        max(o.ordered_datetime, o.administration_start) if o.administration_start else o.ordered_datetime
+        for o in running
     )
     return any(_is_low(v) and since <= v.timestamp < at for v in vitals)

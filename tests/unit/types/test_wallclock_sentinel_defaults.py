@@ -58,7 +58,7 @@ def test_medication_administration_scheduled_datetime_sentinel():
 def test_prescription_record_issue_date_sentinel():
     from clinosim.types.encounter import PrescriptionRecord
 
-    assert PrescriptionRecord().issue_date == _SENTINEL_DATETIME
+    assert PrescriptionRecord().issue_datetime == _SENTINEL_DATETIME
 
 
 def test_order_ordered_datetime_sentinel():
@@ -108,7 +108,7 @@ def test_procedure_record_start_end_datetime_sentinel():
 def test_rehab_session_session_date_sentinel():
     from clinosim.types.procedure import RehabSession
 
-    assert RehabSession().session_date == _SENTINEL_DATETIME
+    assert RehabSession().session_datetime == _SENTINEL_DATETIME
 
 
 def test_differential_diagnosis_timestamp_sentinel():

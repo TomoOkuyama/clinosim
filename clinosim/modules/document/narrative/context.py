@@ -512,10 +512,10 @@ def build_prior_safety_holds(patient: Any, encounter: Any, encounters: Any = ())
     """The safety holds of ``patient.safety_skip_log`` logged for encounters
     other than ``encounter`` (Issue #3250): a drug held during an earlier
     admission, for the plan of the visit that follows it. Each entry is
-    ``{drug, drug_ja, reason, reason_ja, held_on, admitted_on, discharged_on}``
-    (ISO dates). ``held_on`` is the log time, the discharge, when the hold is
+    ``{drug, drug_ja, reason, reason_ja, hold_date, admission_date, discharged_on}``
+    (ISO dates). ``hold_date`` is the log time, the discharge, when the hold is
     written while the discharge prescription is built; the drug was held for
-    the whole stay, so ``admitted_on`` / ``discharged_on`` give the span of the
+    the whole stay, so ``admission_date`` / ``discharged_on`` give the span of the
     holding encounter among ``encounters`` (Issue #3699), ``""`` when it is not
     among them. An open renal hold of the patient's held medications that the
     log does not state is added (Issue #4331, ``_renal_holds_not_logged``)."""
@@ -534,15 +534,15 @@ def build_prior_safety_holds(patient: Any, encounter: Any, encounters: Any = ())
     for entry in _o(patient, "safety_skip_log", []) or []:
         if _o(entry, "event_type", "avoid") != "hold" or _o(entry, "encounter_id", None) == encounter_id:
             continue
-        admitted_on, discharged_on = spans.get(str(_o(entry, "encounter_id", "") or ""), ("", ""))
+        admission_date, discharged_on = spans.get(str(_o(entry, "encounter_id", "") or ""), ("", ""))
         out.append(
             {
                 "drug": _o(entry, "candidate_drug", None) or "",
                 "drug_ja": _o(entry, "candidate_drug_ja", None) or "",
                 "reason": _o(entry, "active_conflict", None) or "",
                 "reason_ja": _o(entry, "active_conflict_ja", None) or "",
-                "held_on": str(_o(entry, "timestamp", "") or "")[:10],
-                "admitted_on": admitted_on,
+                "hold_date": str(_o(entry, "timestamp", "") or "")[:10],
+                "admission_date": admission_date,
                 "discharged_on": discharged_on,
             }
         )
@@ -568,24 +568,24 @@ def _renal_holds_not_logged(
     from clinosim.codes.drugs import drug_key
     from clinosim.types.patient import LOGGED_REASON_HOLD_REASONS
 
-    stated = {(drug_key(str(h["drug"])), str(h["held_on"])) for h in logged}
+    stated = {(drug_key(str(h["drug"])), str(h["hold_date"])) for h in logged}
     out: list[dict[str, Any]] = []
     for hold in _o(patient, "held_medications", None) or []:
         if _o(hold, "reason", "") not in LOGGED_REASON_HOLD_REASONS:
             continue
         drug = str(_o(_o(hold, "medication", None), "drug_name", "") or "")
-        held_on = str(_o(hold, "held_on", "") or "")[:10]
-        if not drug or (drug_key(drug), held_on) in stated:
+        hold_date = str(_o(hold, "hold_date", "") or "")[:10]
+        if not drug or (drug_key(drug), hold_date) in stated:
             continue
-        admitted_on, discharged_on = spans.get(str(_o(hold, "encounter_id", "") or ""), ("", ""))
+        admission_date, discharged_on = spans.get(str(_o(hold, "encounter_id", "") or ""), ("", ""))
         out.append(
             {
                 "drug": drug,
                 "drug_ja": "",
                 "reason": str(_o(hold, "reason_text", "") or ""),
                 "reason_ja": str(_o(hold, "reason_text_ja", "") or ""),
-                "held_on": held_on,
-                "admitted_on": admitted_on,
+                "hold_date": hold_date,
+                "admission_date": admission_date,
                 "discharged_on": discharged_on,
             }
         )

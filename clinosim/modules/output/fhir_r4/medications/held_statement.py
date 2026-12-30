@@ -16,10 +16,10 @@ but are expected to continue later."
 One statement per hold, built from the hold the record carries; it draws no
 randomness.
 
-* An open hold (no ``ended_on`` as of the snapshot) is ``on-hold`` with
+* An open hold (no ``hold_end_date`` as of the snapshot) is ``on-hold`` with
   ``effectivePeriod.start`` the hold date and ``statusReason.text`` the hold
   reason in the country's language.
-* A hold that ended (``ended_on``: an outpatient visit restarted the drug, or a
+* A hold that ended (``hold_end_date``: an outpatient visit restarted the drug, or a
   later discharge prescription carries it) is ``active`` again, with
   ``effectivePeriod.start`` the day it is taken again and a note that states
   the hold it closed. ``statusReason`` is not used for it (the R4 definition
@@ -105,17 +105,17 @@ def _build_held_medication_statement(
     without a drug or a hold dated after the snapshot."""
     med = get_attr_or_key(hold, "medication", None)
     drug_name = str(get_attr_or_key(med, "drug_name", "") or "")
-    held_on = _day(get_attr_or_key(hold, "held_on", ""))
+    hold_date = _day(get_attr_or_key(hold, "hold_date", ""))
     encounter_id = str(get_attr_or_key(hold, "encounter_id", "") or "")
-    if not drug_name or not held_on or not encounter_id:
+    if not drug_name or not hold_date or not encounter_id:
         return None
-    if snapshot_date and held_on > snapshot_date:
-        report(patient_id, held_on)
+    if snapshot_date and hold_date > snapshot_date:
+        report(patient_id, hold_date)
         return None
-    ended_on = _day(get_attr_or_key(hold, "ended_on", ""))
-    if ended_on and snapshot_date and ended_on > snapshot_date:
-        report(patient_id, ended_on)
-        ended_on = ""  # the drug is not taken again yet as of the snapshot
+    hold_end_date = _day(get_attr_or_key(hold, "hold_end_date", ""))
+    if hold_end_date and snapshot_date and hold_end_date > snapshot_date:
+        report(patient_id, hold_end_date)
+        hold_end_date = ""  # the drug is not taken again yet as of the snapshot
 
     lang = lang_for(_country_code(country))
     route = str(get_attr_or_key(med, "route", "") or "")
@@ -131,29 +131,29 @@ def _build_held_medication_statement(
         "context": encounter_ref(encounter_id),
     }
     reason = held_medication_reason_text(hold, lang)
-    if ended_on and str(get_attr_or_key(hold, "outcome", "") or "") == OUTCOME_REPLACED:
+    if hold_end_date and str(get_attr_or_key(hold, "outcome", "") or "") == OUTCOME_REPLACED:
         # Issue #4764: not restarted; another medicine that must not be combined with it is taken instead.
         resource["status"] = STATUS_STOPPED
-        resource["effectivePeriod"] = {"start": held_on, "end": ended_on}
-        resource["dateAsserted"] = ended_on
+        resource["effectivePeriod"] = {"start": hold_date, "end": hold_end_date}
+        resource["dateAsserted"] = hold_end_date
         if reason:
             resource["statusReason"] = [{"text": reason}]
         resource["note"] = [
-            {"text": t("fhir_emit_text.held_medication_replaced_note", lang, held_on=held_on, reason=reason)}
+            {"text": t("fhir_emit_text.held_medication_replaced_note", lang, hold_date=hold_date, reason=reason)}
         ]
         count("held_medication.statement.stopped")
-    elif ended_on:
+    elif hold_end_date:
         resource["status"] = STATUS_ACTIVE
-        resource["effectivePeriod"] = {"start": ended_on}
-        resource["dateAsserted"] = ended_on
+        resource["effectivePeriod"] = {"start": hold_end_date}
+        resource["dateAsserted"] = hold_end_date
         resource["note"] = [
-            {"text": t("fhir_emit_text.held_medication_resumed_note", lang, held_on=held_on, reason=reason)}
+            {"text": t("fhir_emit_text.held_medication_resumed_note", lang, hold_date=hold_date, reason=reason)}
         ]
         count("held_medication.statement.active")
     else:
         resource["status"] = STATUS_ON_HOLD
-        resource["effectivePeriod"] = {"start": held_on}
-        resource["dateAsserted"] = held_on
+        resource["effectivePeriod"] = {"start": hold_date}
+        resource["dateAsserted"] = hold_date
         if reason:
             resource["statusReason"] = [{"text": reason}]
         count("held_medication.statement.on_hold")

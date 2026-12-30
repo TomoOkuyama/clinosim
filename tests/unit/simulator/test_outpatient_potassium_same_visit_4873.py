@@ -59,7 +59,7 @@ def _drugs(rx) -> list[str]:
 def test_the_visits_own_high_potassium_holds_the_renewal(patient_factory) -> None:
     rx = _renew(_renewing_patient(patient_factory), [_k(6.2, RESULTED)])
     assert _drugs(rx) == ["Amlodipine"]
-    assert rx.issue_date >= RESULTED
+    assert rx.issue_datetime >= RESULTED
 
 
 def test_the_visits_own_potassium_beats_an_older_high_one_on_the_ledger(patient_factory) -> None:
@@ -87,4 +87,4 @@ def test_a_normal_own_potassium_changes_nothing(patient_factory) -> None:
 def test_a_renewal_without_a_potassium_raising_drug_does_not_wait_for_the_potassium(patient_factory) -> None:
     patient = _renewing_patient(patient_factory)
     patient.current_medications = [AMLODIPINE]
-    assert _renew(patient, [_k(6.2, RESULTED)]).issue_date == VISIT
+    assert _renew(patient, [_k(6.2, RESULTED)]).issue_datetime == VISIT

@@ -35,7 +35,7 @@ def test_no_stay_steps_down_to_a_drug_its_culture_rejects(disease_id: str, count
             if not is_step_down_order(order) or not is_judged(drug):
                 continue
             judged += 1
-            at = order.administer_from or order.ordered_datetime
+            at = order.administration_start or order.ordered_datetime
             isolates = reported_isolates(record.microbiology, at)
             if not isolates:
                 continue

@@ -65,7 +65,7 @@ def _meds(run) -> list:
 
 def _shape(orders) -> list[tuple]:
     return [
-        (o.order_id, o.display_name, o.dose_quantity, o.dose_unit, o.route, o.frequency, o.administer_from)
+        (o.order_id, o.display_name, o.dose_quantity, o.dose_unit, o.route, o.frequency, o.administration_start)
         for o in orders
     ]
 
@@ -84,7 +84,7 @@ def test_the_archetype_embolism_gets_heparin_then_the_oral_agent_in_japan() -> N
     assert infusion.order_id == f"{bolus.order_id}-INFUSION"
     assert (oral.drug_id, oral.route, oral.dose_quantity, oral.dose_unit) == ("edoxaban", "PO", 60.0, "mg")
     # The oral agent starts after the five-day lead-in (the infusion stops then).
-    assert oral.administer_from is not None and oral.administer_from >= ADMIT + timedelta(days=_DAY + 5)
+    assert oral.administration_start is not None and oral.administration_start >= ADMIT + timedelta(days=_DAY + 5)
     assert not any("protocol" in o.display_name.lower() for o in _meds(run))
     (spec,) = complication_discharge_specs(run.orders, "japan")
     assert spec["drug_id"] == "edoxaban"

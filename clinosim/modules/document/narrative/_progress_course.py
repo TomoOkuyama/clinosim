@@ -302,7 +302,7 @@ def rehab_line(ctx: NarrativeContext, as_of: Any) -> str:
     window = timedelta(hours=load_notable_lab_rules().window_hours)
     kinds: list[str] = []
     for session in getattr(ctx, "rehab_sessions", None) or []:
-        when = parse_iso_datetime(_o(session, "session_date", None), lenient=True)
+        when = parse_iso_datetime(_o(session, "session_datetime", None), lenient=True)
         if when is None:
             continue
         if as_of is not None:

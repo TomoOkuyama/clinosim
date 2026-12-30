@@ -67,12 +67,18 @@ HL7 v2・SQL などのアダプタは設計されたが実装されていない�
 
 #### CIF スキーマの版
 
-`cif/metadata.json` は整数の `cif_schema_version` を持つ (現在 `1`。定数 `clinosim.types.output.CIF_SCHEMA_VERSION`、`CIFMetadata.cif_schema_version` の既定値)。CIF ファイルがどの形のレコードを持つかを示し、読み手が理解できるデータセットとそうでないものを見分けられるようにする。
+`cif/metadata.json` は整数の `cif_schema_version` を持つ (現在 `2`。定数 `clinosim.types.output.CIF_SCHEMA_VERSION`、`CIFMetadata.cif_schema_version` の既定値)。CIF ファイルがどの形のレコードを持つかを示し、読み手が理解できるデータセットとそうでないものを見分けられるようにする。
 
 - `clinosim_version` や、ナラティブの `manifest.json` とは独立している。形が変わらない限りリリースでは変えず、形は 2 つのリリースの間で変わりうる。
 - 前の版向けに書かれた読み手がファイルを読み違えるようになる変更 (フィールドの削除・改名・意味の変更) を入れるプルリクエストで、1 上げる。読み手が無視する、任意の追加フィールドでは上げない。キー集合の変更は CIF のドリフト (MINOR 級。`CHANGELOG.md` のバージョン方針を参照) であり、版の番号はその機械可読な部分である。
 - キーのないデータセット (キーができる前に書かれたもの) は従来どおり読む。`cif/metadata.json` を読むものはすべて `dict.get` を使い、ファイルやキーがなければ不明として扱う。
 - `CIFMetadata` と `CIFPatientRecord` のトップレベルのフィールド集合は、版ごとに `tests/unit/output/cif_shape_table_4596.yaml` に記録している。ガード `test_cif_schema_shape_4596.py` は、フィールドを追加・削除・改名するプルリクエストを、その表を更新する (上の規則が求めるなら版も上げる) まで失敗させる。
+
+
+版の履歴:
+
+- `1`: 最初に記録した形。
+- `2`: 時間のフィールドを命名仕様に合わせた (日付は `_date`、日時は `_datetime`、期間の両端は `_start` / `_end`)。`CIFMetadata.generation_timestamp` → `generation_datetime`、`Encounter.last_known_well` → `last_known_well_datetime`、`PrescriptionRecord.issue_date` → `issue_datetime`、`RehabSession.session_date` → `session_datetime`、`TriageData.triage_time` → `triage_datetime`、`Order.administer_from` / `administer_until` → `administration_start` / `administration_end`、`InsuranceEnrollment.valid_from` / `valid_to` → `validity_start` / `validity_end`、`IdentityTimeline.card_acquired_on` / `insurance_linked_on` → `card_acquisition_date` / `insurance_link_date`、`HeldMedication.held_on` / `ended_on` / `admitted_on` → `hold_date` / `hold_end_date` / `admission_date`、`DischargeState.discharge_on` → `discharge_date`、`OutpatientVisitLedger.lipid_panel_on` / `statin_changed_on` / `lipid_add_on_on` → `lipid_panel_date` / `statin_change_date` / `lipid_add_on_date`、`PersonRecord.enrolled_from` → `enrollment_start`。リハビリテーション実施の CSV 列 `session_date` は `session_datetime` になる。
 
 ## 設計メモ
 - CIF はシミュレーションの成果物で、形式のファイルは変換の成果物である。この分離は根本的なもので、アダプタはシミュレーションのモジュールを import しない。

@@ -69,8 +69,8 @@ def test_folfox_charts_the_bolus_and_the_22_hour_infusion(country: str) -> None:
     start = infusion_mar.actual_datetime
     assert start is not None and start >= bolus_mar.actual_datetime
     assert infusion.single_dose
-    assert infusion.administer_from == start
-    assert infusion.administer_until == start + timedelta(hours=22)
+    assert infusion.administration_start == start
+    assert infusion.administration_end == start + timedelta(hours=22)
     assert infusion.end_datetime == start + timedelta(hours=22)
     # The pump is connected during the visit.
     [enc] = rec.encounters

@@ -772,12 +772,12 @@ def oral_switch_start(
 def stop_parenteral_course_at(parenteral: Iterable[Order], course_end: datetime) -> None:
     """The parenteral course before an oral switch runs until its stated end
     (Issues #4088 and #4104): every order of it but a one-time dose carries
-    ``administer_until``, so the MAR gives its slots until that time on its last
+    ``administration_end``, so the MAR gives its slots until that time on its last
     day too and the order ends then (``close_orders_at_discharge``). Draws
     nothing."""
     for order in parenteral:
         if not order.single_dose:
-            order.administer_until = course_end
+            order.administration_end = course_end
 
 
 def complication_discharge_specs(
@@ -808,7 +808,7 @@ def complication_discharge_specs(
                 and o.route.upper() == "PO"
                 and {"antibiotic", "ppi"} & set(drug_classes(o.drug_id or o.display_name or ""))
             ):
-                started = max(o.ordered_datetime, o.administer_from or o.ordered_datetime)
+                started = max(o.ordered_datetime, o.administration_start or o.ordered_datetime)
                 remaining = math.ceil(
                     (started + timedelta(days=o.duration_days) - discharge_datetime).total_seconds() / 86400
                 )

@@ -44,7 +44,7 @@ def ketoacidosis_subcutaneous_orders(
     weight_kg: Callable[[], float],
 ) -> list[Order] | None:
     """The subcutaneous basal-insulin order(s) started at ``day_start`` of
-    hospital day ``day``, first given at ``day_start`` (``administer_from`` with
+    hospital day ``day``, first given at ``day_start`` (``administration_start`` with
     ``first_dose_at_start``, Issue #4402); ``None`` when the protocol lists no
     basal entry for ``country_key``. ``weight_kg`` is called only when the weight-based start
     dose is resolved (no home dose to resume). Draws nothing."""
@@ -72,7 +72,7 @@ def ketoacidosis_subcutaneous_orders(
         order.clinical_intent_ja = t("order_intent.ketoacidosis_sc_transition", "ja", day=day)
         # Issue #4402: the first dose at the transition, before the infusions
         # end, whatever the daily slot of the order's frequency.
-        order.administer_from = day_start
+        order.administration_start = day_start
         order.first_dose_at_start = True
     count("ketoacidosis.basal_first_dose.at_transition", len(basal))
     return basal

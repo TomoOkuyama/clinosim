@@ -575,7 +575,7 @@ def _ed_discharge_prescription(
         prescription_id=f"RX-{patient.patient_id}-{encounter.encounter_id}",
         patient_id=patient.patient_id,
         prescriber_id=encounter.attending_physician_id,
-        issue_date=issued,
+        issue_datetime=issued,
         items=items,
     )
 

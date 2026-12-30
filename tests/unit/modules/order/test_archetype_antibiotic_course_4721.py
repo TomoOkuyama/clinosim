@@ -66,7 +66,7 @@ def test_an_improved_patient_ends_the_archetype_antibiotic_after_the_minimum_day
     assert responding_courses([meropenem], _stable(_day(4)), "E1", _day(4)) == []  # 3 days: too early
     assert responding_courses([meropenem], _stable(_day(5)), "E1", _day(5)) == [meropenem]
     end_course(meropenem, _day(5))
-    assert meropenem.administer_until == _day(5)
+    assert meropenem.administration_end == _day(5)
     assert responding_courses([meropenem], _stable(_day(6)), "E1", _day(6)) == []  # already ended
 
 

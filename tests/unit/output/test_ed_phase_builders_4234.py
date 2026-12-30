@@ -68,7 +68,7 @@ def _ctx(at: str, admit_source: str = "emd") -> BundleContext:
                 "session_id": "RS-1",
                 "patient_id": "POP-000001",
                 "encounter_id": _IMP,
-                "session_date": at,
+                "session_datetime": at,
                 "therapy_type": "PT",
                 "duration_minutes": 30,
             }

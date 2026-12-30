@@ -51,7 +51,7 @@ ServiceRequest.
   Y" dose string parses as the maintenance regimen Y; in
   `place_admission_orders` it becomes a one-time loading order X plus the
   maintenance order Y, which replaces it via `prior_order_id` and is given
-  from the next day via `administer_from`, #3002; `split_loading_dose`);
+  from the next day via `administration_start`, #3002; `split_loading_dose`);
   a "X bolus, then Y at a stated rate" dose string ("60U/kg bolus (max
   4000U), then 12U/kg/h IV (max 1000U/h)") becomes a one-time bolus order
   and a continuous order at the stated rate, given from the bolus; a

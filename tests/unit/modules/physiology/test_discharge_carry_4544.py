@@ -195,7 +195,7 @@ def test_the_write_back_records_the_discharge_state_on_summary_and_ledger() -> N
     _write_back(person, final)
     summary = person.hospitalization_history[-1]  # type: ignore[attr-defined]
     assert summary.discharge_state is not None
-    assert summary.discharge_state.discharge_on == DISCHARGE
+    assert summary.discharge_state.discharge_date == DISCHARGE
     assert summary.discharge_state.acute_offsets["renal_function"] == pytest.approx(-0.25)
     assert person.visit_ledger.discharge_states == [summary.discharge_state]  # type: ignore[attr-defined]
 

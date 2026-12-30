@@ -28,17 +28,17 @@ pytestmark = pytest.mark.unit
 VISIT_DAY = date(2026, 3, 2)  # the visit date of ``_visit_ctx``
 
 
-def _held(ended_on: date | None = None, reason: str = RENAL_HOLD_REASON) -> dict:
+def _held(hold_end_date: date | None = None, reason: str = RENAL_HOLD_REASON) -> dict:
     return {
         "medication": {"drug_name": "Warfarin", "dose": "3mg", "route": "PO", "frequency": "daily"},
-        "held_on": "2026-01-23",
-        "admitted_on": "2025-12-31",
+        "hold_date": "2026-01-23",
+        "admission_date": "2025-12-31",
         "encounter_id": "ENC-STAY",
         "reason": reason,
         "reason_text": "renal function impairment (CrCl 8 mL/min, outside the label's use)",
         "reason_text_ja": "腎機能低下 (CCr 8 mL/分、添付文書上の投与対象外)",
-        "ended_on": ended_on.isoformat() if ended_on else None,
-        "outcome": "resumed" if ended_on else "",
+        "hold_end_date": hold_end_date.isoformat() if hold_end_date else None,
+        "outcome": "resumed" if hold_end_date else "",
     }
 
 
@@ -60,8 +60,8 @@ def test_a_renal_hold_without_a_log_entry_is_an_earlier_hold() -> None:
         "drug_ja": "",
         "reason": "renal function impairment (CrCl 8 mL/min, outside the label's use)",
         "reason_ja": "腎機能低下 (CCr 8 mL/分、添付文書上の投与対象外)",
-        "held_on": "2026-01-23",
-        "admitted_on": "",
+        "hold_date": "2026-01-23",
+        "admission_date": "",
         "discharged_on": "",
     }
 
@@ -94,11 +94,11 @@ def test_ja_plan_states_the_renal_hold_continues() -> None:
 
 
 def test_the_visit_that_restarts_the_drug_states_the_restart() -> None:
-    plan = _plan("en", [_held(ended_on=VISIT_DAY)], prescribed=True)
+    plan = _plan("en", [_held(hold_end_date=VISIT_DAY)], prescribed=True)
     assert "Warfarin: held on 2026-01-23. Reason: renal function impairment" in plan
     assert "Resumed on today's prescription" in plan
 
 
 def test_a_visit_after_the_restart_no_longer_mentions_the_hold() -> None:
-    plan = _plan("en", [_held(ended_on=date(2026, 2, 18))], at_start=True, prescribed=True)
+    plan = _plan("en", [_held(hold_end_date=date(2026, 2, 18))], at_start=True, prescribed=True)
     assert "Warfarin: held" not in plan

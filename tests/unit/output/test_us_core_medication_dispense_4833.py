@@ -296,7 +296,7 @@ def _record_with_discharge_prescription() -> dict:
 
     record = _bundle_record()
     record["discharge_prescription"] = {
-        "issue_date": "2026-01-20T10:00:00",
+        "issue_datetime": "2026-01-20T10:00:00",
         "prescriber_id": "DR-IM-001",
         "items": [
             {"drug_name": "Amlodipine", "dose": "5mg", "route": "PO", "frequency": "daily", "duration_days": 30},

@@ -20,7 +20,7 @@ states, never what the CIF says:
   ``status``, on JP output the status its note states, the eCS profile fixing
   ``status`` to ``completed``; end = the stated
   ``boundsPeriod.end``, else ``dispenseRequest.validityPeriod.end``; a
-  ``boundsPeriod.start`` later than ``authoredOn`` is ``administer_from``; a
+  ``boundsPeriod.start`` later than ``authoredOn`` is ``administration_start``; a
   ``-STOP-`` key is a stop marker; ``timing.repeat.count == 1`` is a one-time
   dose; ``priorPrescription`` is the order it replaces).
 * ``medication_administrations`` - the time is ``effectiveDateTime`` or the start
@@ -320,7 +320,7 @@ def _medication_order(idx: _Index, mr: Mapping[str, Any]) -> dict[str, Any]:
         "display_name": f"{STOP_MARKER_PREFIX} {drug}" if MED_STOP_ORDER_ID_MARKER in key else drug,
         "drug_id": drug.lower(),
         "ordered_datetime": mr.get("authoredOn"),
-        "administer_from": bounds.get("start") if start and authored and start > authored else None,
+        "administration_start": bounds.get("start") if start and authored and start > authored else None,
         "end_datetime": bounds.get("end") or validity.get("end"),
         "status": medication_request_status(mr),
         "single_dose": repeat.get("count") == 1,

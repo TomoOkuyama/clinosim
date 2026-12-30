@@ -245,16 +245,16 @@ def drop_doses_after_stop(orders: list[Any], administrations: list[Any]) -> list
 
 def _stated_period(order: Any) -> tuple[datetime, datetime | None]:
     """The administration period an order states when it is written: from its
-    time, or ``administer_from`` when later, until ``administer_until`` (a
+    time, or ``administration_start`` when later, until ``administration_end`` (a
     lead-in's stated stop, Issue #4088) or else for its stated course
     (``duration_days`` calendar days from the day it starts, the course
     ``generate_mar`` gives); ``None`` as the end when neither is stated
     (open-ended)."""
     start = order.ordered_datetime
-    first = getattr(order, "administer_from", None)
+    first = getattr(order, "administration_start", None)
     if first is not None and first > start:
         start = first
-    until = getattr(order, "administer_until", None)
+    until = getattr(order, "administration_end", None)
     if until is not None:
         return start, until
     days = getattr(order, "duration_days", None)
@@ -493,11 +493,11 @@ def close_orders_at_discharge(encounters: list[Any], orders: list[Any], administ
     Nothing of a finished stay runs past its discharge (Issue #4764):
 
     - an order never given whose first dose is due at or after the discharge
-      (``administer_from``, else an order written after it) is not an order of
+      (``administration_start``, else an order written after it) is not an order of
       the stay and is removed from ``orders``: the later phase of a phased
       regimen and an oral step-down planned after a stay that ended first
       (Issue #4095) are on the discharge prescription;
-    - a stated end (``administer_until``) after the discharge is cut to it, and that of a stopped order to
+    - a stated end (``administration_end``) after the discharge is cut to it, and that of a stopped order to
       the time it stopped.
     """
     discharge = _finished_stays(encounters)
@@ -513,15 +513,15 @@ def close_orders_at_discharge(encounters: list[Any], orders: list[Any], administ
             continue
         end = discharge.get(str(getattr(order, "encounter_id", "") or ""))
         if end is not None and str(order.order_id) not in last_given:
-            start = getattr(order, "administer_from", None)
+            start = getattr(order, "administration_start", None)
             ordered = getattr(order, "ordered_datetime", None)
             if (start is not None and start >= end) or (ordered is not None and ordered > end):
                 never_begun.add(str(order.order_id))
                 count("supersede.discharge.planned_start_after_discharge")
                 continue
-        until = getattr(order, "administer_until", None)
+        until = getattr(order, "administration_end", None)
         if end is not None and until is not None and until > end:
-            order.administer_until = end
+            order.administration_end = end
             count("supersede.discharge.stated_end_cut_to_discharge")
         if getattr(order, "end_datetime", None) is not None:
             continue
@@ -529,7 +529,7 @@ def close_orders_at_discharge(encounters: list[Any], orders: list[Any], administ
             # An ongoing stay keeps its running orders open, but one a newer order replaced has
             # stopped: it ends with its last dose (the lead-in's stated end when that is given).
             last = last_given.get(str(order.order_id))
-            until = getattr(order, "administer_until", None)
+            until = getattr(order, "administration_end", None)
             if last is not None:
                 order.end_datetime = until if until is not None and last <= until else last
             continue
@@ -538,16 +538,16 @@ def close_orders_at_discharge(encounters: list[Any], orders: list[Any], administ
         last = last_given.get(str(order.order_id))
         # Issue #4088: a lead-in order given until its stated end (the heparin
         # infusion stopped at the switch) ends then, when the stay lasts.
-        until = getattr(order, "administer_until", None)
+        until = getattr(order, "administration_end", None)
         if last is not None and until is not None and last <= until <= end:
             order.end_datetime = until
         else:
             order.end_datetime = last if last is not None else end
     # Issue #4764: a stopped order states no end later than the time it stopped.
     for order in orders:
-        until, stopped_at = getattr(order, "administer_until", None), getattr(order, "end_datetime", None)
+        until, stopped_at = getattr(order, "administration_end", None), getattr(order, "end_datetime", None)
         if getattr(order, "status", None) == OrderStatus.STOPPED and until and stopped_at and until > stopped_at:
-            order.administer_until = stopped_at
+            order.administration_end = stopped_at
             count("supersede.stopped.stated_end_cut")
     if never_begun:
         orders[:] = [o for o in orders if str(getattr(o, "order_id", "")) not in never_begun]

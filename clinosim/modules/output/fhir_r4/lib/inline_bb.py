@@ -432,10 +432,10 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
                     order = dict(order)
                     order["ordered_by"] = _att
             _oid = order.get("order_id", "") or ""
-            # A dose charted after ``administer_until`` shows the order did not
+            # A dose charted after ``administration_end`` shows the order did not
             # stop there, so the request keeps the order's own end.
-            if _is_dosed_after(order.get("administer_until"), _latest_admin_by_oid.get(_oid, "")):
-                order = {**order, "administer_until": None}
+            if _is_dosed_after(order.get("administration_end"), _latest_admin_by_oid.get(_oid, "")):
+                order = {**order, "administration_end": None}
             out.append(
                 _build_medication_request(
                     order,
@@ -561,16 +561,16 @@ def _bb_discharge_medication_requests(ctx: BundleContext) -> list[dict]:
     enc_id = get_attr_or_key(enc, "encounter_id", "") or ctx.primary_enc_id
     enc_type = str(get_attr_or_key(enc, "encounter_type", "") or "")
 
-    issue_date = str(get_attr_or_key(rx, "issue_date", "") or "")
+    issue_datetime = str(get_attr_or_key(rx, "issue_datetime", "") or "")
     discharge_dt = str(get_attr_or_key(enc, "discharge_datetime", "") or "")
     # `authoredOn` is min=1 in JP_MedicationRequest (JP Core 1.2.0). Before the
-    # Issue #466 fix in `_simulate_patient`, the inpatient CIF `issue_date`
+    # Issue #466 fix in `_simulate_patient`, the inpatient CIF `issue_datetime`
     # held the admission timestamp (7-15 days early) and needed to be replaced
     # here with `discharge_datetime`. That defect is fixed at the source, so
-    # `issue_date` is now correct for both inpatient (= planned_discharge) and
+    # `issue_datetime` is now correct for both inpatient (= planned_discharge) and
     # outpatient (= visit start). `discharge_dt` remains as a fallback so a
     # future snapshot-truncation change cannot produce an empty cardinality.
-    authored_on = issue_date or discharge_dt
+    authored_on = issue_datetime or discharge_dt
 
     prescriber_id = str(get_attr_or_key(rx, "prescriber_id", "") or "")
 

@@ -35,12 +35,14 @@ def _fluids(disease: str, country: str) -> list:
 
 @pytest.mark.parametrize("country", ["japan", "us"])
 def test_dka_saline_is_two_steps_the_first_ending_at_four_hours(country: str) -> None:
-    fluids = sorted(_fluids("diabetic_ketoacidosis", country), key=lambda o: o.administer_from or o.ordered_datetime)
+    fluids = sorted(
+        _fluids("diabetic_ketoacidosis", country), key=lambda o: o.administration_start or o.ordered_datetime
+    )
     assert [o.dose_quantity for o in fluids] == [500.0, 250.0]
     first, second = fluids
-    assert first.administer_until == first.ordered_datetime + timedelta(hours=4)
-    assert second.administer_from == first.administer_until
-    assert second.administer_until == second.administer_from + timedelta(hours=16)  # Issue #4905
+    assert first.administration_end == first.ordered_datetime + timedelta(hours=4)
+    assert second.administration_start == first.administration_end
+    assert second.administration_end == second.administration_start + timedelta(hours=16)  # Issue #4905
 
 
 @pytest.mark.parametrize("country", ["japan", "us"])
@@ -54,8 +56,8 @@ def test_ileus_fluid_is_a_capped_maintenance_order(country: str) -> None:
 def test_pancreatitis_resuscitation_ends_within_a_day(country: str) -> None:
     (order,) = _fluids("acute_pancreatitis", country)
     assert order.fluid_regimen == "resuscitation"
-    assert order.administer_until is not None
-    assert order.administer_until - (order.administer_from or order.ordered_datetime) <= timedelta(hours=24)
+    assert order.administration_end is not None
+    assert order.administration_end - (order.administration_start or order.ordered_datetime) <= timedelta(hours=24)
 
 
 def test_no_continuous_protocol_fluid_runs_without_an_end_or_a_stop_rule() -> None:
@@ -63,7 +65,7 @@ def test_no_continuous_protocol_fluid_runs_without_an_end_or_a_stop_rule() -> No
     for path in sorted(_DIR.glob("*.yaml")):
         for country in ("japan", "us"):
             for order in _fluids(path.stem, country):
-                bounded = order.administer_until is not None or order.fluid_regimen in stop_rule
+                bounded = order.administration_end is not None or order.fluid_regimen in stop_rule
                 if order.fluid_regimen == "challenge":
                     continue
                 assert bounded, (path.stem, country, order.display_name, order.fluid_regimen)
@@ -73,8 +75,12 @@ def test_no_continuous_protocol_fluid_runs_without_an_end_or_a_stop_rule() -> No
 def test_the_dka_saline_steps_do_not_overlap(country: str) -> None:
     """Issue #4905: each later step starts exactly when the one before ends and supersedes it, so no two
     steps of the regimen are running at once (the invariant ``medication.ingredient_running_twice``)."""
-    steps = sorted(_fluids("diabetic_ketoacidosis", country), key=lambda o: o.administer_from or o.ordered_datetime)
+    steps = sorted(
+        _fluids("diabetic_ketoacidosis", country), key=lambda o: o.administration_start or o.ordered_datetime
+    )
     assert len(steps) >= 2
     for earlier, later in zip(steps, steps[1:], strict=False):
         assert later.prior_order_id == earlier.order_id
-        assert later.ordered_datetime == later.administer_from == earlier.administer_until == earlier.end_datetime
+        assert (
+            later.ordered_datetime == later.administration_start == earlier.administration_end == earlier.end_datetime
+        )

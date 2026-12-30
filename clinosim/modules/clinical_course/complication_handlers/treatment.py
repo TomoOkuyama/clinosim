@@ -379,7 +379,7 @@ def _add_oral_after_lead_in(
             raise ValueError(f"no oral_switch rule for {later.get('drug_id')!r} after a lead-in")
         oral_start = oral_switch_start(gated, lead_in_end, after_stop_hours=switch.after_infusion_stop_hours)
         oral = [
-            replace(o, administer_from=oral_start, first_dose_at_start=True)
+            replace(o, administration_start=oral_start, first_dose_at_start=True)
             for o in protocol_medication_orders(
                 {**later, "dose": decided} if decided else later,
                 order_id=_treatment_order_id(ctx, day, comp_name, chosen + 1),
@@ -455,7 +455,7 @@ def _add_oral_step_down(
         oral = [
             replace(
                 o,
-                administer_from=oral_start,
+                administration_start=oral_start,
                 duration_days=spec.step_down.total_days - spec.course_days,
                 first_dose_at_start=True,
             )

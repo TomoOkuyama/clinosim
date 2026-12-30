@@ -101,7 +101,7 @@ steps in order:
    admission, booked two months ahead, has its preoperative visit queued on its
    own day, and a **delivery registers a
    newborn**, who joins the population the day after the birth-stay
-   discharge (`PersonRecord.enrolled_from`) and gets a rest-of-year
+   discharge (`PersonRecord.enrollment_start`) and gets a rest-of-year
    calendar.
 
 **Lifecycle.** Every death — in-hospital (recorded when the stay is

@@ -341,10 +341,10 @@ def _drop_after_cutoff(rec: CIFPatientRecord, cutoff: datetime, is_open: bool) -
         kept_sessions = {id(s) for s in rec.rehab_sessions}
         for session in sessions:
             if id(session) not in kept_sessions:
-                report(pid, session.session_date)
+                report(pid, session.session_datetime)
     else:
         rec.procedures = _kept(rec.procedures, lambda p: p.start_datetime, cutoff, pid)
-        rec.rehab_sessions = _kept(rec.rehab_sessions, lambda s: s.session_date, cutoff, pid)
+        rec.rehab_sessions = _kept(rec.rehab_sessions, lambda s: s.session_datetime, cutoff, pid)
         rec.intake_output_records = _kept(rec.intake_output_records, lambda r: r.date, day, pid)
 
 
@@ -445,11 +445,11 @@ def _view_devices_and_imaging(rec: CIFPatientRecord, cutoff: datetime) -> None:
                 order.stop_reason = ""
     patient = rec.patient
     _view_profile_dates(patient, cutoff.date())
-    held = _kept(patient.held_medications, lambda h: h.held_on, cutoff.date(), pid)
+    held = _kept(patient.held_medications, lambda h: h.hold_date, cutoff.date(), pid)
     for hold in held:
-        if hold.ended_on is not None and hold.ended_on > cutoff.date():
-            report(pid, hold.ended_on)
-            hold.ended_on, hold.outcome = None, ""
+        if hold.hold_end_date is not None and hold.hold_end_date > cutoff.date():
+            report(pid, hold.hold_end_date)
+            hold.hold_end_date, hold.outcome = None, ""
     patient.held_medications = held
     patient.safety_skip_log = _kept(
         patient.safety_skip_log, lambda e: parse_iso_datetime(e.timestamp, lenient=True), cutoff, pid

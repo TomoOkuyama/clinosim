@@ -165,7 +165,7 @@ def _remaining_days(
     from clinosim.modules.order.mar import earliest_dose_time
     from clinosim.modules.order.mar_schedule import start_day
 
-    if order.administer_until is not None and order.administer_until <= change_at:
+    if order.administration_end is not None and order.administration_end <= change_at:
         return 0
     if not order.duration_days:
         return -1  # open-ended
@@ -204,7 +204,7 @@ def renal_dose_changes(
     replacement keeps the running order's encounter and patient, so its
     clearance reads the same charted weight). The change applies from the
     next dose: the replacement's first dose is given when the running order's
-    next dose was due (``administer_from``, ``first_dose_at_start``) and its
+    next dose was due (``administration_start``, ``first_dose_at_start``) and its
     own schedule follows. It repeats a label-fixed first dose only when no
     dose of the running order was due before the change (the result came
     before the first dose). A stated course keeps its remaining days, and an
@@ -319,7 +319,7 @@ def renal_dose_changes(
         new.end_datetime = None
         # The new regimen's first dose is the running order's next dose, its
         # own schedule after it.
-        new.administer_from = next_dose
+        new.administration_start = next_dose
         new.first_dose_at_start = True
         new.duration_days = remaining if remaining > 0 else running.duration_days
         new.urgency = "routine"

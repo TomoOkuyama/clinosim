@@ -54,7 +54,7 @@ def test_a_cancelled_oral_step_down_beside_its_iv_course_is_its_own_request() ->
         "route": "PO",
         "frequency": "DAILY",
         "status": "cancelled",
-        "administer_from": "2024-06-20T13:00:00",
+        "administration_start": "2024-06-20T13:00:00",
     }
     oral.pop("end_datetime")
     requests = _bb_medication_requests(_ctx([iv, oral], [_mar("ORD-COMPTX-0", "2024-06-17T13:58:00")]))
@@ -87,7 +87,7 @@ def test_every_take_home_prescription_item_is_its_own_request() -> None:
         {"drug_name": "Omeprazole", "dose": "20mg", "route": "PO", "frequency": "daily", "duration_days": 14},
     ]
     ctx.record["discharge_prescription"] = {
-        "issue_date": "2024-06-25T10:00:00",
+        "issue_datetime": "2024-06-25T10:00:00",
         "prescriber_id": "DR-001",
         "items": items,
     }

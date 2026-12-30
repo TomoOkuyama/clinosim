@@ -19,13 +19,13 @@ from typing import Any
 from clinosim.modules.document.engine import document_enricher
 
 
-def _rehab_session(encounter_id: str, session_date: datetime) -> dict[str, Any]:
+def _rehab_session(encounter_id: str, session_datetime: datetime) -> dict[str, Any]:
     return {
         "session_id": f"REHAB-{encounter_id}-001",
         "patient_id": "pt-rp-engine-test",
         "encounter_id": encounter_id,
         "therapy_type": "PT",
-        "session_date": session_date,
+        "session_datetime": session_datetime,
         "duration_minutes": 40,
         "day_post_op": 1,
         "activities": ["bed exercises"],

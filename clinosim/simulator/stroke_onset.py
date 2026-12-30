@@ -4,7 +4,7 @@ symptoms): the arrival time minus an onset-to-arrival interval drawn from the pe
 
 The interval is drawn from a hash of the encounter id, so no simulation random stream is used.
 
-``last_known_well`` is the arrival at the hospital minus an onset-to-arrival
+``last_known_well_datetime`` is the arrival at the hospital minus an onset-to-arrival
 interval drawn from a hash of the encounter id (:func:`sha_lognormal`), so no
 simulation RNG stream is consumed. The distribution (per country) is
 ``reference_data/stroke_onset_to_arrival.yaml``. The simulator does not model
@@ -59,7 +59,7 @@ def load_stroke_onset_rules() -> StrokeOnsetRules:
     return StrokeOnsetRules.model_validate(load_validated_yaml(path, StrokeOnsetRules))
 
 
-def last_known_well(encounter_id: str, disease_id: str, arrival: datetime, country: str) -> datetime | None:
+def last_known_well_datetime(encounter_id: str, disease_id: str, arrival: datetime, country: str) -> datetime | None:
     """The last-known-well time of an acute stroke admission arriving at
     ``arrival``; ``None`` for a disease that is not an acute stroke. ``country`` is the
     disease-YAML country key (``"us"`` / ``"japan"``)."""

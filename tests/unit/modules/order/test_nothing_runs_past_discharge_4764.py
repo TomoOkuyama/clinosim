@@ -44,8 +44,10 @@ def _order(order_id: str, **fields: object) -> Order:
 
 def _phases() -> tuple[Order, Order]:
     """15 mg twice daily until the switch day, then 20 mg daily."""
-    first = _order("O1", administer_until=_SWITCH)
-    later = _order("O1-PHASE2", administer_from=_SWITCH, prior_order_id="O1", dose_quantity=20.0, frequency="DAILY")
+    first = _order("O1", administration_end=_SWITCH)
+    later = _order(
+        "O1-PHASE2", administration_start=_SWITCH, prior_order_id="O1", dose_quantity=20.0, frequency="DAILY"
+    )
     return first, later
 
 
@@ -55,7 +57,7 @@ def test_the_later_phase_is_removed_and_the_running_one_ends_at_discharge() -> N
     given = SimpleNamespace(order_id="O1", actual_datetime=_DISCHARGE - timedelta(hours=1), scheduled_datetime=None)
     close_orders_at_discharge([_COMPLETED], orders, [given])
     assert orders == [first]
-    assert first.administer_until == _DISCHARGE and first.end_datetime == _DISCHARGE
+    assert first.administration_end == _DISCHARGE and first.end_datetime == _DISCHARGE
 
 
 def test_an_order_written_after_the_discharge_is_removed() -> None:
@@ -77,6 +79,6 @@ def test_a_phase_already_reached_adds_nothing() -> None:
 
 def test_a_stopped_order_states_no_end_after_it_stopped() -> None:
     stopped_at = _ADM + timedelta(days=1)
-    order = _order("O3", status=OrderStatus.STOPPED, administer_until=_SWITCH, end_datetime=stopped_at)
+    order = _order("O3", status=OrderStatus.STOPPED, administration_end=_SWITCH, end_datetime=stopped_at)
     close_orders_at_discharge([_COMPLETED], [order], [])
-    assert order.administer_until == stopped_at
+    assert order.administration_end == stopped_at

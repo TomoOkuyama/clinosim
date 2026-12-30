@@ -37,7 +37,7 @@ def test_six_hour_infusion_of_500_ml_per_hour_is_3000_ml():
         _dose("O1", start, "500.0mL/h CONTINUOUS", "normal_saline"),
         _dose("O1", start + timedelta(hours=4), "500.0mL/h CONTINUOUS", "normal_saline"),
     ]
-    orders = [_order("O1", administer_until=until)]
+    orders = [_order("O1", administration_end=until)]
     assert iv_intake_ml(mars, orders, DAY, weight_kg=70.0) == 3000
 
 

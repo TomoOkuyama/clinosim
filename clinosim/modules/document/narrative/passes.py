@@ -123,7 +123,7 @@ def scope_record_to_encounter(patient_dict: dict[str, Any], encounter_dict: Any)
     scoped["procedures"] = _own("procedures")
     scoped["rehab_sessions"] = _own("rehab_sessions")
     rx = patient_dict.get("discharge_prescription") or None
-    scoped["discharge_prescription"] = rx if rx is not None and _is_within(_o(rx, "issue_date", None)) else None
+    scoped["discharge_prescription"] = rx if rx is not None and _is_within(_o(rx, "issue_datetime", None)) else None
     return scoped
 
 
@@ -911,11 +911,11 @@ class NarrativePass(ABC):
 
     @staticmethod
     def _parse_rehab_sessions(raw: list[Any]) -> list[Any]:
-        """Coerce ``RehabSession.session_date`` back to ``datetime`` after the
+        """Coerce ``RehabSession.session_datetime`` back to ``datetime`` after the
         structural-CIF JSON round trip.
 
         ``write_cif`` serializes ``RehabSession`` dataclasses (whose
-        ``session_date`` field is a ``datetime``) to JSON, turning the value
+        ``session_datetime`` field is a ``datetime``) to JSON, turning the value
         into an ISO string — same lossy round trip that ``parse_iso_datetime``
         already handles for ``admission_datetime``/``discharge_datetime``.
         The rehabilitation_plan section builders
@@ -928,10 +928,10 @@ class NarrativePass(ABC):
         """
         parsed_sessions = []
         for session in raw:
-            session_date = _o(session, "session_date", None)
-            parsed_date = parse_iso_datetime(session_date)
+            session_datetime = _o(session, "session_datetime", None)
+            parsed_date = parse_iso_datetime(session_datetime)
             if parsed_date is not None and isinstance(session, dict):
-                session = {**session, "session_date": parsed_date}
+                session = {**session, "session_datetime": parsed_date}
             parsed_sessions.append(session)
         return parsed_sessions
 

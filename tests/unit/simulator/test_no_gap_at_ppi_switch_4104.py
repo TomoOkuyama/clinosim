@@ -7,7 +7,7 @@ end of the course (the order time plus ``course_days``). The infusion was
 counted in whole days, so its last dose was charted the evening before the
 oral start, and the once-daily oral drug was first given the next morning
 (about 36 hours with no PPI). The infusion now runs until the stated end of
-its course (``administer_until``), and the oral drug, due when the infusion
+its course (``administration_end``), and the oral drug, due when the infusion
 stops, is first given at that time (``first_dose_at_start``), the following
 doses one dosing interval apart (Issue #4440). The switch is one helper for the two
 "parenteral course, then oral" writers of the complication actions (the
@@ -64,11 +64,11 @@ def test_the_iv_course_runs_until_the_oral_start_and_the_oral_ppi_is_first_given
     stay, run = _stay(country), _run(creatinine=0.9)
     _fire(monkeypatch, stay, run, "gi_bleeding", _GI)
     bolus, infusion, oral = _meds(run, "ppi")
-    assert bolus.single_dose and bolus.administer_until is None
-    assert infusion.administer_until == _COURSE_END
-    assert oral.administer_from == _COURSE_END and oral.first_dose_at_start
+    assert bolus.single_dose and bolus.administration_end is None
+    assert infusion.administration_end == _COURSE_END
+    assert oral.administration_start == _COURSE_END and oral.first_dose_at_start
     # the oral course still ends two weeks after the onset
-    assert oral.administer_from + timedelta(days=oral.duration_days) == ONSET_ORDER + timedelta(days=14)
+    assert oral.administration_start + timedelta(days=oral.duration_days) == ONSET_ORDER + timedelta(days=14)
     mars = _mar(stay.patient, [infusion, oral], 12)
     iv, po = _times(mars, infusion), _times(mars, oral)
     assert iv[-1] == datetime(2026, 6, 25, 12, 0)  # the last infusion slot before the 13:00 stop
@@ -108,7 +108,7 @@ def test_the_course_stops_at_its_end_and_a_one_time_dose_keeps_none() -> None:
     bolus = Order(order_id="B", order_type=OrderType.MEDICATION, display_name="Omeprazole", single_dose=True)
     infusion = Order(order_id="I", order_type=OrderType.MEDICATION, display_name="Omeprazole", frequency="CONTINUOUS")
     stop_parenteral_course_at([bolus, infusion], _COURSE_END)
-    assert bolus.administer_until is None and infusion.administer_until == _COURSE_END
+    assert bolus.administration_end is None and infusion.administration_end == _COURSE_END
 
 
 def test_every_parenteral_course_with_a_step_down_is_a_continuous_infusion() -> None:

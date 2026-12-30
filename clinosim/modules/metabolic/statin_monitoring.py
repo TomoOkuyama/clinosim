@@ -252,9 +252,9 @@ def _last_panel_on_current_statin(patient: Any, today: date) -> float | None:
     patient still takes, else ``None``."""
     ledger = patient.visit_ledger
     statin = current_statin(patient)
-    if statin is None or ledger.lipid_panel_ldl is None or ledger.lipid_panel_on is None:
+    if statin is None or ledger.lipid_panel_ldl is None or ledger.lipid_panel_date is None:
         return None
-    if ledger.lipid_panel_on >= today or ledger.lipid_panel_statin != _signature(statin):
+    if ledger.lipid_panel_date >= today or ledger.lipid_panel_statin != _signature(statin):
         return None
     return float(ledger.lipid_panel_ldl)
 
@@ -271,7 +271,7 @@ def titrate_statin(patient: Any, visit_date: datetime | date, country: str) -> S
     statin = current_statin(patient)
     today = _day(visit_date)
     ldl = _last_panel_on_current_statin(patient, today)
-    if statin is None or ldl is None or ledger.lipid_panel_on is None:
+    if statin is None or ldl is None or ledger.lipid_panel_date is None:
         return None
     threshold = step_up_ldl(patient, country)
     if threshold is None or ldl < threshold:
@@ -288,14 +288,14 @@ def titrate_statin(patient: Any, visit_date: datetime | date, country: str) -> S
     )
     _replace_statin(patient, statin, new)
     ledger.titrated_statin = new
-    ledger.statin_changed_on = today
+    ledger.statin_change_date = today
     count("statin.titrated")
     return StatinTitration(
         drug_name=statin.drug_name,
         from_dose=statin.dose,
         to_dose=new.dose,
         ldl=ledger.lipid_panel_ldl,
-        panel_date=ledger.lipid_panel_on,
+        panel_date=ledger.lipid_panel_date,
     )
 
 
@@ -325,7 +325,7 @@ def add_lipid_add_on(patient: Any, visit_date: datetime | date, country: str) ->
     patient.current_medications = [*patient.current_medications, add_on]
     ledger = patient.visit_ledger
     ledger.lipid_add_on = add_on
-    ledger.lipid_add_on_on = today
+    ledger.lipid_add_on_date = today
     count("statin.add_on_started")
     return add_on
 
@@ -344,20 +344,20 @@ def is_lipid_panel_due(patient: Any, visit_date: datetime | date) -> bool:
     rules = load_statin_monitoring_rules()
     ledger = patient.visit_ledger
     today = _day(visit_date)
-    if ledger.lipid_panel_on is None:
+    if ledger.lipid_panel_date is None:
         return True
-    if ledger.lipid_add_on_on is not None and ledger.lipid_add_on_on >= ledger.lipid_panel_on:
+    if ledger.lipid_add_on_date is not None and ledger.lipid_add_on_date >= ledger.lipid_panel_date:
         # An add-on started since the last panel: recheck 4+ weeks after it.
-        return (today - ledger.lipid_add_on_on).days >= rules.recheck_min_days_after_change
+        return (today - ledger.lipid_add_on_date).days >= rules.recheck_min_days_after_change
     current = _signature(current_statin(patient))
     if current != ledger.lipid_panel_statin:
         # Changed since the last panel: recheck 4+ weeks after a titration
         # made here; a change made elsewhere (discharge, a switch) has no
         # date on record, so it is checked now.
-        if ledger.statin_changed_on is not None and current == _signature(ledger.titrated_statin):
-            return (today - ledger.statin_changed_on).days >= rules.recheck_min_days_after_change
+        if ledger.statin_change_date is not None and current == _signature(ledger.titrated_statin):
+            return (today - ledger.statin_change_date).days >= rules.recheck_min_days_after_change
         return True
-    return (today - ledger.lipid_panel_on).days >= rules.maintenance_min_days
+    return (today - ledger.lipid_panel_date).days >= rules.maintenance_min_days
 
 
 def lipid_panel_labs(spec_labs: list[str]) -> list[str]:
@@ -373,7 +373,7 @@ def note_lipid_panel(patient: Any, visit_date: datetime | date, lab_results: lis
     if not isinstance(ldl, (int, float)):
         return
     ledger = patient.visit_ledger
-    ledger.lipid_panel_on = _day(visit_date)
+    ledger.lipid_panel_date = _day(visit_date)
     ledger.lipid_panel_ldl = float(ldl)
     ledger.lipid_panel_statin = _signature(current_statin(patient))
 

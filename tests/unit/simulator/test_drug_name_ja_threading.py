@@ -42,7 +42,7 @@ def _make_record_with_rx(person_id: str, items: list[dict]) -> CIFPatientRecord:
         prescription_id=f"RX-{person_id}",
         patient_id=person_id,
         prescriber_id="STAFF-1",
-        issue_date=datetime(2025, 6, 1),
+        issue_datetime=datetime(2025, 6, 1),
         items=items,
     )
     return CIFPatientRecord(

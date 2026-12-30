@@ -28,10 +28,10 @@ _JP_CORE = "http://jpfhir.jp/fhir/core/StructureDefinition/JP_MedicationStatemen
 def _hold(**kw: object) -> dict:
     hold: dict = {
         "medication": {"drug_name": "Apixaban", "route": "PO", "dose": "5mg PO BID", "frequency": "bid"},
-        "held_on": "2025-03-10",
+        "hold_date": "2025-03-10",
         "encounter_id": "ENC-1",
         "reason": "hemorrhagic_stroke",
-        "ended_on": None,
+        "hold_end_date": None,
         "outcome": "",
         "reason_text": "",
         "reason_text_ja": "",
@@ -73,7 +73,7 @@ def test_logged_reason_text_is_used_in_the_output_language() -> None:
 
 
 def test_resumed_hold_is_active_again_and_states_the_hold() -> None:
-    res = _build_held_medication_statement(_hold(ended_on="2025-04-28", outcome="resumed"), "POP-1", "US")
+    res = _build_held_medication_statement(_hold(hold_end_date="2025-04-28", outcome="resumed"), "POP-1", "US")
     assert res is not None
     assert res["status"] == "active"
     assert res["effectivePeriod"] == {"start": "2025-04-28"}
@@ -83,13 +83,13 @@ def test_resumed_hold_is_active_again_and_states_the_hold() -> None:
 
 def test_snapshot_gates() -> None:
     assert _build_held_medication_statement(_hold(), "POP-1", "US", "2025-03-09") is None
-    res = _build_held_medication_statement(_hold(ended_on="2025-04-28"), "POP-1", "US", "2025-04-01")
+    res = _build_held_medication_statement(_hold(hold_end_date="2025-04-28"), "POP-1", "US", "2025-04-01")
     assert res is not None and res["status"] == "on-hold"
 
 
 def test_id_is_deterministic_per_encounter_and_drug() -> None:
     a = _build_held_medication_statement(_hold(), "POP-1", "US")
-    b = _build_held_medication_statement(_hold(ended_on="2025-04-28"), "POP-1", "US")
+    b = _build_held_medication_statement(_hold(hold_end_date="2025-04-28"), "POP-1", "US")
     c = _build_held_medication_statement(_hold(encounter_id="ENC-2"), "POP-1", "US")
     assert a and b and c
     assert a["id"] == b["id"] != c["id"]

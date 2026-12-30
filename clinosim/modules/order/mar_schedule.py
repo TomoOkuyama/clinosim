@@ -160,8 +160,8 @@ def no_amount_dose_text(order: Order) -> str:
 
 def start_day(order: Order, admission_datetime: datetime) -> int:
     """Hospital day a scheduled order is first given: the day after a loading
-    dose for a maintenance order (``administer_from``, Issue #3002), else 0."""
-    first = getattr(order, "administer_from", None)
+    dose for a maintenance order (``administration_start``, Issue #3002), else 0."""
+    first = getattr(order, "administration_start", None)
     return max(0, (first.date() - admission_datetime.date()).days) if first is not None else 0
 
 
@@ -194,7 +194,7 @@ def first_dose_time(
     duplicate-avoidance window of it are not given, on its day and on the next
     (Issue #4106: a late-evening first dose falls next to the next day's 00:00
     slot). A hash of the order only; draws nothing."""
-    start = getattr(order, "administer_from", None)
+    start = getattr(order, "administration_start", None)
     on = (admission_datetime + timedelta(days=day)).date()
     if start is not None and on < start.date():
         return None
@@ -226,12 +226,12 @@ def anchored_dose_times(
     the spacing of the order's slots) after the first dose and every interval
     after it, so the following doses keep the first dose's clock time and every
     gap is the interval. ``first_dose_at`` is the time that first dose is given
-    (``administer_from`` when ``None``). The first dose itself is
+    (``administration_start`` when ``None``). The first dose itself is
     ``first_dose_time``'s. The same holds for the written first dose of a renally
     adjusted antibiotic (``renal_first_dose``, Issue #4115), whose first dose is
     given at ``first_dose_at`` and followed by the band's interval. Draws
     nothing."""
-    start = getattr(order, "administer_from", None)
+    start = getattr(order, "administration_start", None)
     renal = bool(order.renal_first_dose) and first_dose_at is not None
     if not (renal or (order.first_dose_at_start and start is not None)) or interval_hours <= 0:
         return None

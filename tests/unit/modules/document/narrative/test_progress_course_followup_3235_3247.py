@@ -204,7 +204,7 @@ def test_plan_names_the_diet_and_its_change() -> None:
 
 
 def test_plan_names_the_rehab_of_the_day() -> None:
-    sessions = [SimpleNamespace(therapy_type="PT", session_date=datetime(2026, 5, 3, 10, 0))]
+    sessions = [SimpleNamespace(therapy_type="PT", session_datetime=datetime(2026, 5, 3, 10, 0))]
     assert "リハビリテーション継続 (PT)" in compose_progress_plan_from_state(_ctx(day=2, rehab_sessions=sessions))
     assert "Rehabilitation" not in compose_progress_plan_from_state(_ctx(day=3, lang="en", rehab_sessions=sessions))
 

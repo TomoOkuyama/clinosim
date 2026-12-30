@@ -13,7 +13,7 @@ own). At the start of each hospital day the patient is judged on the readings of
 before (:func:`criteria_met`); when they meet the criteria, the oral drug is ordered
 (:func:`step_down_orders`) and, once the drug-safety gate has accepted it, the IV course ends
 and the oral drug is first given at its first dose slot of the day (:func:`end_iv_course`),
-the switch of #4113 (``-STEPDOWN`` order, ``administer_from``, ``first_dose_at_start``). The
+the switch of #4113 (``-STEPDOWN`` order, ``administration_start``, ``first_dose_at_start``). The
 discharge prescription continues the days of the oral course left (``step_down_days_left``).
 Nothing draws a random number.
 
@@ -166,7 +166,7 @@ def _is_admission_order_of(order: Order, by_id: Mapping[str, Order], prefix: str
 
 def _running_iv_of(orders: list[Order], drug_id: str, prefix: str, at: datetime) -> Order | None:
     """The IV order that still gives ``drug_id`` (the latest of its course, no stop marker after
-    it) when it is a course with the id ``prefix``: not ended (``administer_until``), not single-dose, and not
+    it) when it is a course with the id ``prefix``: not ended (``administration_end``), not single-dose, and not
     replaced by a class switch before ``at`` (an escalation: the supersede pass ends it after the stay)."""
     running = running_order(orders, drug_id)
     if (
@@ -175,7 +175,7 @@ def _running_iv_of(orders: list[Order], drug_id: str, prefix: str, at: datetime)
         or running.status != OrderStatus.PLACED
         or (running.route or "").upper() != "IV"
         or running.single_dose
-        or running.administer_until is not None
+        or running.administration_end is not None
         or is_step_down_order(running)
         or class_switch_replacement(running, orders, until=at) is not None
     ):
@@ -224,7 +224,7 @@ def step_down_orders(
     ordered_by: str,
 ) -> list[Order]:
     """The oral step-down order(s) of ``course`` for the decision at ``day_start``, not yet placed:
-    the oral drug's first dose is its first slot of that day (``administer_from``,
+    the oral drug's first dose is its first slot of that day (``administration_start``,
     ``first_dose_at_start``); it replaces the course (``prior_order_id``) and takes its id plus
     ``-STEPDOWN``. Draws nothing."""
     from clinosim.modules.order.engine import protocol_medication_orders
@@ -245,7 +245,7 @@ def step_down_orders(
     )
     for o in oral:
         hours = admin_hours_from_frequency(int(o.frequency_per_day or 1))
-        o.administer_from = datetime.combine(day_start.date(), time()) + timedelta(hours=hours[0])
+        o.administration_start = datetime.combine(day_start.date(), time()) + timedelta(hours=hours[0])
         o.first_dose_at_start = True
         o.prior_order_id = course.order_id
         count("order.antibiotic_step_down.oral_ordered")
@@ -253,13 +253,13 @@ def step_down_orders(
 
 
 def end_iv_course(course: Order, oral: Order) -> None:
-    """The IV course runs until the oral drug's first dose (``administer_until``)."""
-    assert oral.administer_from is not None
-    course.administer_until = oral.administer_from
+    """The IV course runs until the oral drug's first dose (``administration_end``)."""
+    assert oral.administration_start is not None
+    course.administration_end = oral.administration_start
     count("order.antibiotic_step_down.switched")
 
 
 def end_companion_course(companion: Order, switch: datetime) -> None:
     """A companion IV antibiotic ends with the course, without an oral drug of its own."""
-    companion.administer_until = switch
+    companion.administration_end = switch
     count("order.antibiotic_step_down.companion_ended")

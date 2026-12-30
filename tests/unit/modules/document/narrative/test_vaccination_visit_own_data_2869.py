@@ -67,7 +67,7 @@ def _record() -> dict[str, Any]:
         "rehab_sessions": [],
         "discharge_prescription": {
             "prescription_id": "RX-1",
-            "issue_date": "2023-09-08T18:00:00",
+            "issue_datetime": "2023-09-08T18:00:00",
             "items": [{"drug_name": "Hydroxyzine 25mg"}],
         },
         "documents": [],

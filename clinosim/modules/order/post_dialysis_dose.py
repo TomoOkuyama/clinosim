@@ -48,8 +48,8 @@ def _is_running_at(
         return False
     if earliest_dose_time(order, admission_datetime, dose_floor) > session_end:
         return False
-    if order.administer_until is not None:
-        return session_end < order.administer_until
+    if order.administration_end is not None:
+        return session_end < order.administration_end
     if order.duration_days:
         order_day = max(
             0, (earliest_dose_time(order, admission_datetime, dose_floor).date() - admission_datetime.date()).days

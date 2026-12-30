@@ -44,10 +44,10 @@ def _person_with(chronic: list[ChronicCondition] | None = None, stays: list[Hosp
     return SimpleNamespace(chronic_conditions=chronic or [], visit_ledger=ledger, current_medications=[])
 
 
-def _holds(name: str, patient: object, admitted_on: date | None = ADMITTED) -> bool:
+def _holds(name: str, patient: object, admission_date: date | None = ADMITTED) -> bool:
     predicate = ARCHETYPE_MODIFIER_PREDICATES.resolve(name)
     assert predicate is not None, name
-    return bool(predicate.evaluate(ArchetypeFacts(None, patient, admitted_on)))
+    return bool(predicate.evaluate(ArchetypeFacts(None, patient, admission_date)))
 
 
 def test_prior_stroke_reads_the_problem_list() -> None:
@@ -71,7 +71,7 @@ def test_earlier_stays_are_those_discharged_on_or_before_the_admission() -> None
     assert _holds("prior_vte", _person_with(stays=[_prior_stay("pulmonary_embolism", ADMITTED)]))
     # a stay after the admission is not history, and nor is any stay when the day is not given
     assert not _holds("prior_vte", _person_with(stays=[_prior_stay("deep_vein_thrombosis", date(2024, 6, 2))]))
-    assert not _holds("prior_vte", before, admitted_on=None)
+    assert not _holds("prior_vte", before, admission_date=None)
     assert not _holds("prior_vte", _person_with(stays=[_prior_stay("cellulitis", date(2024, 1, 5))]))
     assert not _holds("prior_vte", SimpleNamespace(chronic_conditions=[]))  # no ledger
 

@@ -8,7 +8,7 @@ and 230 h (Japan) on the forced corpus. The IV entry now names its oral
 step-down (``step_down``: the drug of a ``discharge_oral`` entry), which is
 ordered with the IV course and given in hospital from the oral drug's first
 scheduled dose at or after the end of the IV course; the IV course runs until
-then (``administer_until``). The discharge prescription continues the days of
+then (``administration_end``). The discharge prescription continues the days of
 the oral course that remain at discharge, none once it ended in hospital.
 """
 
@@ -74,8 +74,8 @@ def test_the_oral_steroid_is_ordered_with_the_iv_course_and_starts_at_its_first_
     # 08:00) is on the day after
     first_day = max(iv.ordered_datetime.date(), _ADMIT.date())
     switch = datetime.combine(first_day + timedelta(days=3), datetime.min.time()) + timedelta(hours=8)
-    assert iv.administer_until == switch
-    assert oral.administer_from == switch
+    assert iv.administration_end == switch
+    assert oral.administration_start == switch
     assert oral.route == "PO" and oral.duration_days == 5  # the discharge_oral entry's course
     assert oral.prior_order_id == iv.order_id  # the oral order replaces the IV course
     assert oral.ordered_datetime == iv.ordered_datetime
@@ -90,12 +90,12 @@ def test_no_gap_in_the_systemic_steroid_at_the_switch(country: str, patient: Pat
     assert iv_times and oral_times
     assert iv_times[-1] < oral_times[0]
     # the first oral dose is due at the switch, where the IV course stops
-    assert min(s for _, s, oid in given if oid == oral.order_id) == iv.administer_until
+    assert min(s for _, s, oid in given if oid == oral.order_id) == iv.administration_end
     # the switch leaves no longer pause than the IV course's own dosing
     # interval (doses as scheduled, before the charting jitter)
     iv_due = sorted(s for _, s, oid in given if oid == iv.order_id)
     longest_iv_interval = max(b - a for a, b in zip(iv_due, iv_due[1:]))
-    assert iv.administer_until - iv_due[-1] <= longest_iv_interval
+    assert iv.administration_end - iv_due[-1] <= longest_iv_interval
     # one oral dose a day for the five days of the course
     assert len(oral_times) == 5
     oral_due = sorted(s for _, s, oid in given if oid == oral.order_id)
@@ -107,7 +107,7 @@ def test_the_iv_course_keeps_its_doses(country: str, patient: PatientProfile) ->
     """The IV course gives the doses of its three days as before; only the oral
     course follows it."""
     iv, oral = _orders(country)
-    alone = replace(iv, administer_until=None)
+    alone = replace(iv, administration_end=None)
     with_switch = [s for _, s, oid in _given(patient, [iv, oral], 12) if oid == iv.order_id]
     assert with_switch == [s for _, s, _ in _given(patient, [alone], 12)]
 
@@ -120,7 +120,7 @@ def test_an_iv_course_written_in_the_ed_the_evening_before_counts_from_the_admis
     iv, oral = _orders("japan")
     iv.ordered_datetime = oral.ordered_datetime = _ADMIT - timedelta(hours=11)  # 22:30 the day before
     link_step_down([iv], [oral], _ADMIT)
-    assert oral.administer_from == datetime(2026, 3, 5, 8, 0)  # admission day + 3 days, 08:00
+    assert oral.administration_start == datetime(2026, 3, 5, 8, 0)  # admission day + 3 days, 08:00
     given = _given(patient, [iv, oral], 8)
     # the MAR gives the course from the admission day (Issue #3640): three days
     assert {s.date() for _, s, oid in given if oid == iv.order_id} == {datetime(2026, 3, d).date() for d in (2, 3, 4)}
@@ -140,7 +140,7 @@ def test_the_days_of_the_oral_course_left_at_discharge(patient: PatientProfile) 
     def charted_until(end: datetime) -> list:
         return [m for m in mars if m.scheduled_datetime < end]
 
-    start = oral.administer_from
+    start = oral.administration_start
     # discharged before the switch: the whole course is left
     assert step_down_days_left([iv, oral], charted_until(start)) == {"prednisone": 5}
     # three doses charted (days 1-3 of 5): two days left

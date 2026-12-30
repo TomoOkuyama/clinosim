@@ -2207,7 +2207,7 @@ def _step_down_antibiotics(stay: _Stay, run: _Run, day: int) -> None:
         count("order.antibiotic_step_down.oral_rejected_by_gate", when=not placed)
         if placed:
             end_iv_course(course, placed[0])
-            switch_datetime = placed[0].administer_from
+            switch_datetime = placed[0].administration_start
     if switch_datetime is not None:
         for companion in companions:
             end_companion_course(companion, switch_datetime)
