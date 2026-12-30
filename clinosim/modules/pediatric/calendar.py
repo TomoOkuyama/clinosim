@@ -447,7 +447,7 @@ def generate_pediatric_events(
                     LifeEvent(
                         person_id=person.person_id,
                         event_type="pediatric_visit",
-                        timestamp=fixed_day,
+                        event_date=fixed_day,
                         severity=0.0,
                         condition_type="pediatric",
                         disease_id=entry["disease_id"],
@@ -508,7 +508,7 @@ def generate_pediatric_events(
                 LifeEvent(
                     person_id=person.person_id,
                     event_type="pediatric_visit",
-                    timestamp=visit_day,
+                    event_date=visit_day,
                     severity=0.0,
                     condition_type="pediatric",
                     disease_id=entry["disease_id"],

@@ -276,7 +276,7 @@ def test_every_item_has_a_function_and_phrases_in_ja_and_en() -> None:
 # Issue #3536: the self-report and independence items follow the shift's consciousness.
 def _vit(hour: int, avpu: str, pain: int | None = 2, day: int = 0) -> dict:
     return {
-        "timestamp": (datetime(2026, 8, 31) + timedelta(days=day, hours=hour)).isoformat(),
+        "recorded_datetime": (datetime(2026, 8, 31) + timedelta(days=day, hours=hour)).isoformat(),
         "consciousness_level": avpu,
         "pain_score": pain,
     }

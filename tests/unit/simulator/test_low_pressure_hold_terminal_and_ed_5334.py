@@ -37,7 +37,9 @@ def _dose(at: datetime) -> MedicationAdministration:
 
 def test_a_dose_is_held_once_the_reading_before_it_is_rewritten_low() -> None:
     baseline = BaselineVitals(systolic_bp=130, diastolic_bp=80, heart_rate=70)
-    reading = VitalSignRecord(timestamp=datetime(2026, 3, 2, 19, 53), systolic_bp=118, diastolic_bp=70, heart_rate=80)
+    reading = VitalSignRecord(
+        recorded_datetime=datetime(2026, 3, 2, 19, 53), systolic_bp=118, diastolic_bp=70, heart_rate=80
+    )
     dose = _dose(datetime(2026, 3, 2, 20, 0))
     apply_vital_holds([dose], [reading], baseline)
     assert dose.status == "given"
@@ -75,7 +77,7 @@ def _chest_pain_visits(systolic: int) -> list[str]:
             force_severity="moderate",
         )
         before = {
-            m.order_id: [v.systolic_bp for v in record.vital_signs if v.timestamp <= m.scheduled_datetime]
+            m.order_id: [v.systolic_bp for v in record.vital_signs if v.recorded_datetime <= m.scheduled_datetime]
             for m in record.medication_administrations
         }
         statuses += [

@@ -91,7 +91,7 @@ def _courses(orders: list[Order], marker_counter: str) -> list[MedicationCourse]
             drug_id=key,
             orders=tuple(course),
             start=course[0].ordered_datetime,
-            stop=None if stop is None else stop.ordered_datetime,
+            stop_datetime=None if stop is None else stop.ordered_datetime,
         )
         for (key, course), stop in zip(built, stops, strict=True)
     ]
@@ -102,7 +102,7 @@ def running_order(orders: list[Order], drug: str) -> Order | None:
     there is none: the last order of the drug's course that no stop marker ended."""
     key = drug_key(drug)
     for course in medication_courses(orders):
-        if course.stop is None and course.drug_id == key:
+        if course.stop_datetime is None and course.drug_id == key:
             return course.orders[-1]
     return None
 

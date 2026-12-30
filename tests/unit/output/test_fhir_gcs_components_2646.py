@@ -26,7 +26,7 @@ def test_motor_response_is_the_last_to_fall() -> None:
 
 def test_the_observation_carries_the_components() -> None:
     ctx = SimpleNamespace(
-        record={"encounters": [], "vital_signs": [{"timestamp": "2026-05-12T10:00:00", "gcs_score": 11}]},
+        record={"encounters": [], "vital_signs": [{"recorded_datetime": "2026-05-12T10:00:00", "gcs_score": 11}]},
         country="US",
         patient_id="POP-000001",
         primary_enc_id="ENC-001",

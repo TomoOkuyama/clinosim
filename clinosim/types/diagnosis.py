@@ -28,7 +28,7 @@ class DifferentialDiagnosis:
     candidates: list[DiagnosisCandidate] = field(default_factory=list)
     working_diagnosis: str | None = None
     confirmed: bool = False
-    timestamp: datetime = field(default_factory=lambda: _UNSET_DATETIME)
+    assessment_datetime: datetime = field(default_factory=lambda: _UNSET_DATETIME)
     # Findings whose likelihood ratio has been applied; each counts once
     # (Issue #3820, ``update_differential``).
     applied_findings: set[str] = field(default_factory=set)

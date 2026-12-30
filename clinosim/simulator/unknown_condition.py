@@ -132,19 +132,19 @@ def _simulate_unknown_condition(
 
     state = initialize_state(patient.physiological_profile, patient.chronic_conditions, patient.patient_id)
     # The acute offsets left from the patient's last discharge, decayed (Issue #4544).
-    carry_discharge_state(state, patient, event.timestamp)
+    carry_discharge_state(state, patient, event.event_date)
     state.inflammation_level += float(
         rng.uniform(MIN_UNK_ADMISSION_INFLAMMATION_LIFT, MAX_UNK_ADMISSION_INFLAMMATION_LIFT)
     )
 
     admission_datetime = datetime(
-        event.timestamp.year,
-        event.timestamp.month,
-        event.timestamp.day,
+        event.event_date.year,
+        event.event_date.month,
+        event.event_date.day,
         int(rng.integers(MIN_UNK_ADMISSION_HOUR, UNK_ADMISSION_HOUR_MAX_EXCLUSIVE)),
         0,
     )
-    state.timestamp = admission_datetime
+    state.state_datetime = admission_datetime
     # Look up the sampled pattern slug (`unknown_<pattern>`) in the
     # `unknown_condition_pattern` label catalog so both EN and JA
     # display slots on the encounter are populated. Prevents the JP
@@ -294,7 +294,7 @@ def _simulate_unknown_condition(
         # Issue #4419: the state of hospital day ``day + 1`` is timed a day after the previous one (the clock step
         # of ``physiology.engine.update_state``, without its physiology), so the snapshot cut of the course and the
         # document engine's length proxy read the stay's real days. No draw is added.
-        state.timestamp += timedelta(days=1)
+        state.state_datetime += timedelta(days=1)
         state_history.append(deepcopy(state))
 
         # Daily labs (more frequent than known-disease: still investigating)

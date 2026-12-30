@@ -33,5 +33,5 @@ class TestPopulationTypeLocation:
         assert p.blood_type == "A"  # default preserved
         assert p.hospitalization_history == []
         assert (
-            LifeEvent(person_id="P1", event_type="ed_visit", timestamp=date(2025, 1, 1)).encounter_type == "inpatient"
+            LifeEvent(person_id="P1", event_type="ed_visit", event_date=date(2025, 1, 1)).encounter_type == "inpatient"
         )

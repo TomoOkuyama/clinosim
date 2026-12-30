@@ -74,7 +74,7 @@ def dialysis_visit_events(persons: Any, year: int, country: str) -> list[LifeEve
             LifeEvent(
                 person_id=person.person_id,
                 event_type=DIALYSIS_VISIT_EVENT,
-                timestamp=day,
+                event_date=day,
                 severity=0.0,
                 condition_type="chronic_followup",
                 disease_id=DIALYSIS_PROTOCOL,

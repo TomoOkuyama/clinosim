@@ -74,7 +74,7 @@ def test_a_working_diagnosis_after_the_snapshot_day_is_a_violation() -> None:
 
 
 def test_a_physiological_state_after_the_snapshot_day_is_a_violation() -> None:
-    states = [{"timestamp": f"2025-08-0{d}T10:00:00"} for d in range(1, 6)]
+    states = [{"state_datetime": f"2025-08-0{d}T10:00:00"} for d in range(1, 6)]
     rec = _open_record(physiological_states=states)
     assert _violations(rec) == [
         ("window.after_snapshot", "physiological_state 2025-08-04T10:00:00"),
@@ -84,7 +84,7 @@ def test_a_physiological_state_after_the_snapshot_day_is_a_violation() -> None:
 
 def test_the_state_of_the_discharge_day_after_the_discharge_hour_is_not_a_violation() -> None:
     # Discharge 2025-08-05T11:00; the day's state is stamped at the admission clock time.
-    states = [{"timestamp": f"2025-08-0{d}T20:00:00"} for d in range(1, 6)]
+    states = [{"state_datetime": f"2025-08-0{d}T20:00:00"} for d in range(1, 6)]
     rec = sample_record(physiological_states=states, patient={"patient_id": "P-1", "death_datetime": None})
     # A snapshot after the discharge (a stay discharged after the snapshot day is its own violation, Issue #4418).
     view = RecordView.of(rec, date(2025, 8, 10), {})

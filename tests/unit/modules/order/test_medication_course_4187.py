@@ -149,7 +149,7 @@ def test_has_placed_order_ignores_stop_markers_unlike_running_order() -> None:
 
 def test_a_stopped_then_restarted_drug_has_two_courses() -> None:
     courses = [c for c in medication_courses(ORDER_LISTS["restarted and stopped again"]) if c.drug_id]
-    assert [(c.drug_id, c.order_ids, c.start, c.stop) for c in courses] == [
+    assert [(c.drug_id, c.order_ids, c.start, c.stop_datetime) for c in courses] == [
         (drug_key("Ceftriaxone"), ("A",), T0, T0 + timedelta(hours=24)),
         (drug_key("Ceftriaxone"), ("B",), T0 + timedelta(hours=48), T0 + timedelta(hours=72)),
     ]
@@ -157,7 +157,7 @@ def test_a_stopped_then_restarted_drug_has_two_courses() -> None:
 
 def test_courses_are_in_order_placed_and_a_later_order_joins_the_running_course() -> None:
     courses = medication_courses(ORDER_LISTS["several drugs interleaved"])
-    assert [(c.drug_id, c.order_ids, c.stop is None) for c in courses] == [
+    assert [(c.drug_id, c.order_ids, c.stop_datetime is None) for c in courses] == [
         (drug_key("Heparin"), ("A",), False),
         (drug_key("Aspirin"), ("B",), False),
         (drug_key("Apixaban"), ("C",), True),
@@ -171,4 +171,4 @@ def test_courses_are_in_order_placed_and_a_later_order_joins_the_running_course(
 def test_a_course_is_built_only_from_placed_medication_orders() -> None:
     for case in ("not placed", "not a medication"):
         courses = medication_courses(ORDER_LISTS[case])
-        assert [(c.order_ids, c.stop) for c in courses] == [(("B",), None)]
+        assert [(c.order_ids, c.stop_datetime) for c in courses] == [(("B",), None)]

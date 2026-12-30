@@ -51,11 +51,11 @@ def test_start_clamp_filter_predicate_drops_pre_start_events() -> None:
 
     start_dt = datetime(2025, 8, 31)
     events = [
-        SimpleNamespace(timestamp=date(2025, 1, 15)),  # pre-start → drop
-        SimpleNamespace(timestamp=date(2025, 8, 30)),  # pre-start (1d) → drop
-        SimpleNamespace(timestamp=date(2025, 8, 31)),  # on start → keep
-        SimpleNamespace(timestamp=date(2025, 12, 31)),  # post-start → keep
-        SimpleNamespace(timestamp=None),  # no timestamp → keep (harmless)
+        SimpleNamespace(event_date=date(2025, 1, 15)),  # pre-start → drop
+        SimpleNamespace(event_date=date(2025, 8, 30)),  # pre-start (1d) → drop
+        SimpleNamespace(event_date=date(2025, 8, 31)),  # on start → keep
+        SimpleNamespace(event_date=date(2025, 12, 31)),  # post-start → keep
+        SimpleNamespace(event_date=None),  # no timestamp → keep (harmless)
     ]
-    kept = [e for e in events if not e.timestamp or datetime.combine(e.timestamp, datetime.min.time()) >= start_dt]
-    assert [e.timestamp for e in kept] == [date(2025, 8, 31), date(2025, 12, 31), None]
+    kept = [e for e in events if not e.event_date or datetime.combine(e.event_date, datetime.min.time()) >= start_dt]
+    assert [e.event_date for e in kept] == [date(2025, 8, 31), date(2025, 12, 31), None]

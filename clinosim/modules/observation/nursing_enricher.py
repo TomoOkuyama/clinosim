@@ -101,7 +101,7 @@ def enrich_nursing(ctx) -> None:
         # reflects peak acuity (e.g. an obtunded patient isn't scored as Alert).
         consciousness_by_date: dict[str, str] = {}
         for vs in _get(rec, "vital_signs", []) or []:
-            ts = _get(vs, "timestamp")
+            ts = _get(vs, "recorded_datetime")
             if ts is None:
                 continue
             # timestamp may be a datetime object or an ISO string — normalise to date string

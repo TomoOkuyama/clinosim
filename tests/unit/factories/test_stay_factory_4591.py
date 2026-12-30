@@ -69,7 +69,7 @@ def test_force_death_day_ends_the_stay_in_death_on_that_day(stay_factory, countr
     enc = record.encounters[0]
     died_at = enc.discharge_datetime
     assert died_at.date() == date(2024, 6, 15 + day)
-    assert all(v.timestamp <= died_at for v in record.vital_signs)
+    assert all(v.recorded_datetime <= died_at for v in record.vital_signs)
     assert all(m.scheduled_datetime <= died_at for m in record.medication_administrations)
     assert all(r.result_datetime <= died_at for r in record.lab_results)
     assert all(o.ordered_datetime <= died_at for o in record.orders)
@@ -83,7 +83,11 @@ def test_force_death_day_consumes_the_same_random_stream_as_a_stay_without_it(st
 
     def first_day_bp(record: CIFPatientRecord) -> list:
         day_end = record.encounters[0].admission_datetime.replace(hour=23, minute=59)
-        return [(v.timestamp, v.systolic_bp) for v in record.vital_signs if v.systolic_bp and v.timestamp <= day_end]
+        return [
+            (v.recorded_datetime, v.systolic_bp)
+            for v in record.vital_signs
+            if v.systolic_bp and v.recorded_datetime <= day_end
+        ]
 
     assert first_day_bp(forced) == first_day_bp(free) != []
 

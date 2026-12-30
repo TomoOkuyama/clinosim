@@ -102,7 +102,7 @@ def _run(args: argparse.Namespace) -> None:
             if predicate is not None and predicate.kind in ARCHETYPE_STAY_KINDS:
                 cell = arch[protocol.disease_id][cond]
                 cell[1] += 1
-                facts = ArchetypeFacts(patient.physiological_profile, patient, event.timestamp)
+                facts = ArchetypeFacts(patient.physiological_profile, patient, event.event_date)
                 cell[0] += bool(predicate.evaluate(facts))
         return result
 

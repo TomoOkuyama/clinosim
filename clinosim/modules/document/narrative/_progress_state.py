@@ -90,7 +90,7 @@ def finding_states(ctx: NarrativeContext, readings: list, previous: list) -> dic
         sustained = [
             i
             for i, r in enumerate(readings)
-            if (ts := parse_iso_datetime(_o(r, "timestamp", None), lenient=True)) is not None and ts > start
+            if (ts := parse_iso_datetime(_o(r, "recorded_datetime", None), lenient=True)) is not None and ts > start
         ]
     when = as_of or _o(getattr(ctx, "encounter", None), "admission_datetime", None)
     rule = FindingCourseRule(resolved_min_readings=window.resolved_min_readings)

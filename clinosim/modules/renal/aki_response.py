@@ -351,7 +351,7 @@ def fever_persists(vitals: Iterable[VitalSignRecord]) -> bool:
     """True when a temperature of at least ``fever_celsius`` was recorded in
     the ``fever_window_hours`` up to the latest recorded vital signs."""
     rules = load_aki_response_rules()
-    temps = [(v.timestamp, v.temperature_celsius) for v in vitals if v.temperature_celsius is not None]
+    temps = [(v.recorded_datetime, v.temperature_celsius) for v in vitals if v.temperature_celsius is not None]
     if not temps:
         return False
     since = max(t for t, _ in temps) - timedelta(hours=rules.fever_window_hours)
@@ -469,9 +469,9 @@ def is_aki_active_from_records(records: Iterable[object]) -> bool:
 def _vitals_from_records(records: Iterable[object]) -> list[VitalSignRecord]:
     vitals: list[VitalSignRecord] = []
     for rec in records:
-        when, temp = _when(get_attr_or_key(rec, "timestamp")), get_attr_or_key(rec, "temperature_celsius")
+        when, temp = _when(get_attr_or_key(rec, "recorded_datetime")), get_attr_or_key(rec, "temperature_celsius")
         if when is not None and isinstance(temp, (int, float)):
-            vitals.append(VitalSignRecord(timestamp=when, temperature_celsius=float(temp)))
+            vitals.append(VitalSignRecord(recorded_datetime=when, temperature_celsius=float(temp)))
     return vitals
 
 

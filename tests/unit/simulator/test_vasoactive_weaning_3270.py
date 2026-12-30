@@ -71,7 +71,7 @@ def _given(order: Order, at: datetime) -> MedicationAdministration:
 def _bp_readings(start: datetime, end: datetime, sbp: int, dbp: int) -> list[VitalSignRecord]:
     out, t = [], start
     while t < end:
-        out.append(VitalSignRecord(timestamp=t, systolic_bp=sbp, diastolic_bp=dbp, heart_rate=80))
+        out.append(VitalSignRecord(recorded_datetime=t, systolic_bp=sbp, diastolic_bp=dbp, heart_rate=80))
         t += timedelta(hours=4)
     return out
 
@@ -123,7 +123,7 @@ def test_infusion_continues_while_map_is_below_target() -> None:
     ne = _norepinephrine()
     at = hospital_day_start(_ADMIT, 3)
     vitals = _bp_readings(at - timedelta(hours=24), at, 128, 74)
-    vitals.append(VitalSignRecord(timestamp=at - timedelta(hours=2), systolic_bp=84, diastolic_bp=50))  # MAP 61
+    vitals.append(VitalSignRecord(recorded_datetime=at - timedelta(hours=2), systolic_bp=84, diastolic_bp=50))  # MAP 61
     assert stop_weaned_vasoactive_infusions([ne], [_given(ne, _NE_START)], vitals, False, at) == []
     assert ne.status == OrderStatus.PLACED
 

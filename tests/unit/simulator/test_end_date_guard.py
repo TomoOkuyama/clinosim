@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[3]
 ALLOWED = {
     "clinosim/modules/output/": "FHIR/CSV/CIF writers and summaries render the view as of the end date",
     "clinosim/simulator/snapshot_view.py": "the output view: cuts the finished records at the end date",
-    "clinosim/simulator/engine.py": "loop bounds, stop_day and finish_run, which applies the view",
+    "clinosim/simulator/engine.py": "loop bounds, stop_date and finish_run, which applies the view",
     "clinosim/simulator/state/engine_state.py": "restore to a new end date: sets the configuration's end, a setup step",
     "clinosim/simulator/_setup.py": "derives the loop bounds from the time range",
     "clinosim/simulator/cli_": "command-line parsing of the end date",

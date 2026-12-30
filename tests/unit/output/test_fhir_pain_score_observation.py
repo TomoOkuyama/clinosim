@@ -10,7 +10,7 @@ from clinosim.modules.output.fhir_r4.labs.observations import _build_vital_obser
 
 pytestmark = pytest.mark.unit
 
-_VS = {"timestamp": datetime(2026, 5, 1, 9, 0), "heart_rate": 88, "pain_score": 7, "measured_by": "NS-001"}
+_VS = {"recorded_datetime": datetime(2026, 5, 1, 9, 0), "heart_rate": 88, "pain_score": 7, "measured_by": "NS-001"}
 
 
 def _pain(entries: list[dict]) -> list[dict]:
@@ -43,7 +43,7 @@ def test_pain_score_zero_is_emitted_and_missing_is_not() -> None:
 
 
 def test_pain_observation_ids_are_unique_per_record() -> None:
-    later = {**_VS, "timestamp": datetime(2026, 5, 1, 13, 0)}
+    later = {**_VS, "recorded_datetime": datetime(2026, 5, 1, 13, 0)}
     a = _pain(_build_vital_observations(dict(_VS), "P1", 1, encounter_id="E1", country="US"))[0]["id"]
     b = _pain(_build_vital_observations(later, "P1", 1, encounter_id="E1", country="US"))[0]["id"]
     assert a != b

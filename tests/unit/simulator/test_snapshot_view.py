@@ -40,7 +40,7 @@ def test_open_stay_is_shown_in_progress() -> None:
     assert enc.discharge_disposition == "" and enc.discharging_physician_id == ""
     assert rec.discharge_prescription is None
     assert not rec.deceased and rec.death_day is None
-    assert rec.vital_signs and all(v.timestamp <= CUTOFF for v in rec.vital_signs)
+    assert rec.vital_signs and all(v.recorded_datetime <= CUTOFF for v in rec.vital_signs)
     assert all(m.scheduled_datetime <= CUTOFF for m in rec.medication_administrations)
     assert all(a.date <= CUTOFF.date() for a in rec.adl_assessments)
     assert all(p.start_datetime <= CUTOFF for p in rec.procedures)

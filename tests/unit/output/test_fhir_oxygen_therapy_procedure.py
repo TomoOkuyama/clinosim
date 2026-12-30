@@ -79,7 +79,7 @@ def _record_with_o2_session(
         "vital_signs": [
             {
                 "encounter_id": encounter_id,
-                "timestamp": ts,
+                "recorded_datetime": ts,
                 "on_supplemental_oxygen": True,
                 "oxygen_delivery_device": device,
             }
@@ -303,20 +303,20 @@ def test_session_end_uses_last_on_o2_when_patient_weaned_before_discharge():
         "vital_signs": [
             {
                 "encounter_id": "ENC-1",
-                "timestamp": "2025-06-21T18:00:00",
+                "recorded_datetime": "2025-06-21T18:00:00",
                 "on_supplemental_oxygen": True,
                 "oxygen_delivery_device": "nasal_cannula",
             },
             {
                 "encounter_id": "ENC-1",
-                "timestamp": "2025-06-25T12:00:00",
+                "recorded_datetime": "2025-06-25T12:00:00",
                 "on_supplemental_oxygen": True,
                 "oxygen_delivery_device": "nasal_cannula",
             },
             # patient weaned — later vital shows off O2
             {
                 "encounter_id": "ENC-1",
-                "timestamp": "2025-06-30T20:00:00",
+                "recorded_datetime": "2025-06-30T20:00:00",
                 "on_supplemental_oxygen": False,
                 "oxygen_delivery_device": "",
             },
@@ -343,7 +343,7 @@ def _single_on_o2_vital_record(
         "vital_signs": [
             {
                 "encounter_id": encounter_id,
-                "timestamp": ts,
+                "recorded_datetime": ts,
                 "on_supplemental_oxygen": True,
                 "oxygen_delivery_device": "nasal_cannula",
             }
@@ -446,13 +446,13 @@ def test_multi_encounter_second_encounter_without_on_o2_vitals_is_skipped_1352(c
             # on-O2 vitals attributed to ENC-WITH only
             {
                 "encounter_id": "ENC-WITH",
-                "timestamp": "2025-06-21T18:22:00",
+                "recorded_datetime": "2025-06-21T18:22:00",
                 "on_supplemental_oxygen": True,
                 "oxygen_delivery_device": "nasal_cannula",
             },
             {
                 "encounter_id": "ENC-WITH",
-                "timestamp": "2025-06-25T12:00:00",
+                "recorded_datetime": "2025-06-25T12:00:00",
                 "on_supplemental_oxygen": True,
                 "oxygen_delivery_device": "nasal_cannula",
             },
@@ -495,12 +495,12 @@ def test_single_encounter_untagged_vitals_still_emit_1352_backcompat():
         "vital_signs": [
             # No encounter_id on vitals — the historical single-encounter shape.
             {
-                "timestamp": "2025-06-21T18:22:00",
+                "recorded_datetime": "2025-06-21T18:22:00",
                 "on_supplemental_oxygen": True,
                 "oxygen_delivery_device": "nasal_cannula",
             },
             {
-                "timestamp": "2025-06-25T12:00:00",
+                "recorded_datetime": "2025-06-25T12:00:00",
                 "on_supplemental_oxygen": True,
                 "oxygen_delivery_device": "nasal_cannula",
             },
@@ -543,7 +543,7 @@ def test_clamp_compares_instants_not_strings_2973():
     """An offset-qualified admission is compared as an instant."""
     record = _record_with_o2_session(on_o2_vital_count=3)
     for v in record["vital_signs"]:
-        v["timestamp"] = v["timestamp"] + "+09:00"
+        v["recorded_datetime"] = v["recorded_datetime"] + "+09:00"
     record["orders"][0]["ordered_datetime"] = "2025-06-21T18:26:00+09:00"
     record["encounters"][0]["discharge_datetime"] = "2025-06-30T20:00:00+09:00"
     record["encounters"][0]["admission_datetime"] = "2025-06-21T09:30:00Z"  # 18:30+09:00

@@ -65,7 +65,7 @@ def stay_inputs() -> dict:
     event = LifeEvent(
         person_id=patient.patient_id,
         event_type="forced",
-        timestamp=EVENT_DATE,
+        event_date=EVENT_DATE,
         severity=0.6,
         disease_id=DISEASE,
         requires_hospital=True,

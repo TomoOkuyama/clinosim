@@ -81,9 +81,9 @@ def test_the_limits_are_the_strict_ones_of_the_review(kw: dict) -> None:
         "consciousness_level": "A",
     }
     at = _DAY3 - timedelta(hours=3)
-    assert meets_criteria("copd_oral_switch", [VitalSignRecord(timestamp=at, **base)], _DAY3, oral_intake=True)
+    assert meets_criteria("copd_oral_switch", [VitalSignRecord(recorded_datetime=at, **base)], _DAY3, oral_intake=True)
     assert not meets_criteria(
-        "copd_oral_switch", [VitalSignRecord(timestamp=at, **{**base, **kw})], _DAY3, oral_intake=True
+        "copd_oral_switch", [VitalSignRecord(recorded_datetime=at, **{**base, **kw})], _DAY3, oral_intake=True
     )
     assert not load_antibiotic_step_down_rules().criteria["copd_oral_switch"].room_air
 

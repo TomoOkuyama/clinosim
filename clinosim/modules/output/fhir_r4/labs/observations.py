@@ -647,7 +647,7 @@ def _build_vital_observations(
     # Issue #2872: the patient's age in completed months when the set was
     # measured (from the birth date, else the record's age in years) picks
     # a child's age-band range; ``None`` keeps the adult range.
-    age_months = age_in_completed_months(birth_date, vs.get("timestamp"))
+    age_months = age_in_completed_months(birth_date, vs.get("recorded_datetime"))
     if age_months is None and age_years is not None:
         age_months = int(age_years) * 12
 
@@ -700,7 +700,7 @@ def _build_vital_observations(
         if loinc == _SPO2_LOINC and country_profile(country).uses("us_core"):
             _add_us_core_pulse_oximetry(obs, vs)
         # Add timestamp with per-field offset (BP/HR same, Temp +30s, RR +60s, SpO2 +5s)
-        timestamp = vs.get("timestamp")
+        timestamp = vs.get("recorded_datetime")
         if timestamp:
             try:
                 from datetime import datetime as _dt
@@ -768,7 +768,7 @@ def _build_vital_observations(
             ],
         }
         # Timestamp — BP + HR share the same measurement cycle (offset 0)
-        timestamp = vs.get("timestamp")
+        timestamp = vs.get("recorded_datetime")
         if timestamp:
             try:
                 from datetime import datetime as _dt
@@ -833,7 +833,7 @@ def _build_vital_observations(
             "subject": patient_ref(patient_id),
             "valueCodeableConcept": dual_slot_concept("snomed-ct", str(loc_snomed), lang_for(country), text=loc_label),
         }
-        timestamp = vs.get("timestamp")
+        timestamp = vs.get("recorded_datetime")
         if timestamp:
             loc_obs["effectiveDateTime"] = to_fhir_datetime(timestamp)
         if encounter_id:
@@ -873,7 +873,7 @@ def _build_vital_observations(
             "subject": patient_ref(patient_id),
             "valueInteger": int(pain),
         }
-        timestamp = vs.get("timestamp")
+        timestamp = vs.get("recorded_datetime")
         if timestamp:
             pain_obs["effectiveDateTime"] = to_fhir_datetime(timestamp)
         if encounter_id:
@@ -942,7 +942,7 @@ def _build_vital_observations(
                     ),
                 }
             ]
-        timestamp = vs.get("timestamp")
+        timestamp = vs.get("recorded_datetime")
         if timestamp:
             o2_obs["effectiveDateTime"] = to_fhir_datetime(timestamp)
         if encounter_id:

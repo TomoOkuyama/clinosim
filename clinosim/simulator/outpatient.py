@@ -456,7 +456,7 @@ def _record_visit_vitals(
     _state = initialize_state(patient.physiological_profile, patient.chronic_conditions, patient.patient_id)
     # The acute offsets left from the patient's last discharge, decayed (Issue #4544).
     carry_discharge_state(_state, patient, visit_date)
-    _state.timestamp = visit_date
+    _state.state_datetime = visit_date
     if presentation is not None:
         # The fever is a stateless function of the encounter id (re-derived by the visit's note).
         _state = apply_disease_onset(_state, presentation.visit_state(encounter_id), presentation.state_impact)
@@ -472,7 +472,7 @@ def _record_visit_vitals(
     )
     opd_nurse_id = assign_staff("medication_administration", "primary_care", roster, rng).get("administering_nurse", "")
     vital = VitalSignRecord(
-        timestamp=vit_time,
+        recorded_datetime=vit_time,
         temperature_celsius=round(raw["temperature"], 1) if "temp" in fields else None,
         heart_rate=int(round(raw["heart_rate"])) if "hr" in fields else None,
         systolic_bp=int(round(raw["systolic_bp"])) if "bp" in fields else None,

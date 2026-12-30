@@ -65,7 +65,7 @@ def inpatient_record(
     )
     for d in range(days):
         at = admitted + timedelta(days=d, hours=2)
-        record.vital_signs.append(VitalSignRecord(timestamp=at))
+        record.vital_signs.append(VitalSignRecord(recorded_datetime=at))
         record.medication_administrations.append(
             MedicationAdministration(order_id="MED-1", scheduled_datetime=at, actual_datetime=at)
         )

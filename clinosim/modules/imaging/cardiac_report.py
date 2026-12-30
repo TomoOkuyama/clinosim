@@ -97,7 +97,7 @@ def _study_time(order: Any) -> datetime | None:
 def _heart_rate(record: Any, when: datetime | None) -> int | None:
     """Heart rate of the vital-sign set recorded nearest the study."""
     rows = [
-        (v, _o(v, "timestamp", None))
+        (v, _o(v, "recorded_datetime", None))
         for v in (_o(record, "vital_signs", []) or [])
         if _o(v, "heart_rate", None) is not None
     ]

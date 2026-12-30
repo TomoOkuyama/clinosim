@@ -217,7 +217,7 @@ def _oxygen_session_period(
         return None
 
     def _ts(v: Any) -> str:
-        return str(_o(v, "timestamp", "") or "")
+        return str(_o(v, "recorded_datetime", "") or "")
 
     ts_sorted = sorted(_ts(v) for v in on_o2 if _ts(v))
     first_on = ts_sorted[0] if ts_sorted else ""

@@ -582,7 +582,7 @@ def test_initialize_state_timestamp_is_sentinel_not_wall_clock():
     right after this call returns (determinism chain, 2026-07-04)."""
     prof = PatientPhysiologicalProfile()
     st = initialize_state(prof, [], "p1")
-    assert st.timestamp == datetime(1970, 1, 1)
+    assert st.state_datetime == datetime(1970, 1, 1)
 
 
 @pytest.mark.unit

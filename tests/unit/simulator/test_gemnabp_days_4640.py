@@ -66,7 +66,7 @@ def test_calendar_emits_days_1_8_15_seven_days_apart_within_the_year() -> None:
     events = _gemnabp_events(2024)
     by_cycle: dict[int, dict[int, date]] = {}
     for e in events:
-        by_cycle.setdefault(e.chemo_cycle, {})[e.chemo_day] = e.timestamp
+        by_cycle.setdefault(e.chemo_cycle, {})[e.chemo_day] = e.event_date
     assert by_cycle and {d for c in by_cycle.values() for d in c} == {1, 8, 15}
     for days in by_cycle.values():
         assert days[1].year == 2024 and all(d.year == 2024 for d in days.values())
@@ -82,4 +82,4 @@ def test_calendar_emits_days_1_8_15_seven_days_apart_within_the_year() -> None:
 def test_a_day_past_the_end_of_the_year_is_not_emitted() -> None:
     # A Day 1 on 2024-12-25 would have its Day 8 on 2025-01-01: left to the next year's calendar.
     events = _gemnabp_events(2024)
-    assert all(e.timestamp.year == 2024 for e in events)
+    assert all(e.event_date.year == 2024 for e in events)

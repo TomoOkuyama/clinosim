@@ -22,7 +22,7 @@ _VISIT_END = "2025-10-14T10:15:00"
 
 def _vitals(ts: str, **extra) -> dict:
     return {
-        "timestamp": ts,
+        "recorded_datetime": ts,
         "heart_rate": 72,
         "respiratory_rate": 16,
         "systolic_bp": 120,

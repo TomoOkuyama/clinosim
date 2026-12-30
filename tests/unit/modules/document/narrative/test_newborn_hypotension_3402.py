@@ -21,7 +21,7 @@ _ADM = datetime(2026, 5, 1, 10, 0)
 
 
 def _ctx(dob: str, sbp: float, lang: str = "ja") -> SimpleNamespace:
-    reading = {"timestamp": datetime(2026, 5, 2, 8, 0).isoformat(), "systolic_bp": sbp, "heart_rate": 130}
+    reading = {"recorded_datetime": datetime(2026, 5, 2, 8, 0).isoformat(), "systolic_bp": sbp, "heart_rate": 130}
     return SimpleNamespace(
         target_lang=lang,
         vitals=[reading],
@@ -33,7 +33,7 @@ def _ctx(dob: str, sbp: float, lang: str = "ja") -> SimpleNamespace:
 
 
 def _reading(sbp: float) -> dict:
-    return {"timestamp": datetime(2026, 5, 2, 8, 0).isoformat(), "systolic_bp": sbp}
+    return {"recorded_datetime": datetime(2026, 5, 2, 8, 0).isoformat(), "systolic_bp": sbp}
 
 
 @pytest.mark.parametrize("sbp, expected", [(63, {"normal"}), (60, {"normal"}), (59, {"low"}), (55, {"low"})])
@@ -60,8 +60,8 @@ def test_newborn_extreme_limit_is_hypotension_bound() -> None:
 def test_newborn_vitals_line_has_no_low_bp_extreme_at_63(lang: str, word: str) -> None:
     ctx = _ctx("2026-05-01", 70, lang)
     ctx.vitals = [
-        {"timestamp": datetime(2026, 5, 2, 2, 0).isoformat(), "systolic_bp": 63, "heart_rate": 130},
-        {"timestamp": datetime(2026, 5, 2, 8, 0).isoformat(), "systolic_bp": 70, "heart_rate": 130},
+        {"recorded_datetime": datetime(2026, 5, 2, 2, 0).isoformat(), "systolic_bp": 63, "heart_rate": 130},
+        {"recorded_datetime": datetime(2026, 5, 2, 8, 0).isoformat(), "systolic_bp": 70, "heart_rate": 130},
     ]
     line = compose_today_vitals_line(ctx)
     assert "63" not in line.split("最低")[-1] if lang == "ja" else "63" not in line.lower().split("min")[-1]

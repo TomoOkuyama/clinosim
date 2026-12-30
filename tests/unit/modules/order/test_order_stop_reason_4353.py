@@ -125,7 +125,7 @@ def test_a_weaned_vasopressor_states_stable_hemodynamics() -> None:
         order_id=ne.order_id, drug_name=ne.display_name, scheduled_datetime=start, actual_datetime=start, status="given"
     )
     vitals = [
-        VitalSignRecord(timestamp=at - timedelta(hours=h), systolic_bp=128, diastolic_bp=74, heart_rate=80)
+        VitalSignRecord(recorded_datetime=at - timedelta(hours=h), systolic_bp=128, diastolic_bp=74, heart_rate=80)
         for h in range(24, 0, -4)
     ]
     assert stop_weaned_vasoactive_infusions([ne], [given], vitals, False, at) == [ne]

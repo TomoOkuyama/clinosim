@@ -25,7 +25,7 @@ _T0 = datetime(2026, 3, 1, 10, 0)
 
 def _vitals(*bp: tuple[int, int]) -> list[VitalSignRecord]:
     return [
-        VitalSignRecord(timestamp=_T0 + timedelta(hours=4 * i), systolic_bp=s, diastolic_bp=d)
+        VitalSignRecord(recorded_datetime=_T0 + timedelta(hours=4 * i), systolic_bp=s, diastolic_bp=d)
         for i, (s, d) in enumerate(bp)
     ]
 

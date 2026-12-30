@@ -180,7 +180,7 @@ class TestGeneratePediatricEvents:
         assert all(e.event_type == "pediatric_visit" for e in events)
         assert all(e.disease_id == "well_child_infant" for e in events)
         # Events span the year (spread across months, not clustered on one day).
-        months = {e.timestamp.month for e in events}
+        months = {e.event_date.month for e in events}
         assert len(months) >= 4
 
     def test_age_out_of_band_returns_empty(self):
@@ -230,7 +230,7 @@ class TestGeneratePediatricEvents:
         }
         ev_a = generate_pediatric_events(self._person(0), 2025, np.random.default_rng(42), schedule, country=None)
         ev_b = generate_pediatric_events(self._person(0), 2025, np.random.default_rng(42), schedule, country=None)
-        assert [e.timestamp for e in ev_a] == [e.timestamp for e in ev_b]
+        assert [e.event_date for e in ev_a] == [e.event_date for e in ev_b]
         assert [e.disease_id for e in ev_a] == [e.disease_id for e in ev_b]
 
     def test_yaml_shipped_file_produces_pediatric_events_across_bands(self):

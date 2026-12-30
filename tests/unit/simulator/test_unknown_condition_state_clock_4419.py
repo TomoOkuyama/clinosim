@@ -36,7 +36,7 @@ def stay(snapshot_date: str | None) -> CIFPatientRecord:
     event = LifeEvent(
         person_id="pt-unk",
         event_type="unknown_condition",
-        timestamp=ADMITTED,
+        event_date=ADMITTED,
         condition_type="unknown",
         disease_id="unknown_fever_unknown",
     )
@@ -58,7 +58,7 @@ def stay(snapshot_date: str | None) -> CIFPatientRecord:
 def test_the_states_of_a_stay_are_one_day_apart_from_the_admission_time() -> None:
     rec = stay(None)
     admitted = rec.encounters[0].admission_datetime
-    times = [s.timestamp for s in rec.physiological_states]
+    times = [s.state_datetime for s in rec.physiological_states]
     assert len(times) > 2
     assert times == [admitted + timedelta(days=i) for i in range(len(times))]
 
@@ -68,5 +68,5 @@ def test_an_open_stay_keeps_no_state_after_the_snapshot_day() -> None:
     cut = stay("2026-05-04")
     assert len(rec.physiological_states) > 5
     # The stay is cut at the snapshot day: its states are those of days 0..3 (admission day to the snapshot day).
-    assert all(s.timestamp <= SNAPSHOT_END for s in cut.physiological_states)
+    assert all(s.state_datetime <= SNAPSHOT_END for s in cut.physiological_states)
     assert 1 < len(cut.physiological_states) < len(rec.physiological_states)

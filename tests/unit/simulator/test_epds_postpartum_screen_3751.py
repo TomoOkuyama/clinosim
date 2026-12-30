@@ -144,7 +144,7 @@ def _soap(country: str, value: float, flag: str | None) -> dict[str, str]:
                 "chief_complaint": "",
             }
         ],
-        "vital_signs": [{"timestamp": when, "heart_rate": 76, "systolic_bp": 112, "diastolic_bp": 70}],
+        "vital_signs": [{"recorded_datetime": when, "heart_rate": 76, "systolic_bp": 112, "diastolic_bp": 70}],
         "lab_results": [
             {
                 "lab_name": "EPDS",

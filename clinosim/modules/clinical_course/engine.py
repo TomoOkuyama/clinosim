@@ -860,7 +860,7 @@ def apply_diagnosis_modifier(
             modified_changes[var] = delta
 
     return StateChangeDirective(
-        timestamp=directive.timestamp,
+        effective_datetime=directive.effective_datetime,
         patient_id=directive.patient_id,
         source=directive.source,
         changes=modified_changes,
@@ -906,7 +906,7 @@ def clamp_course_resolution(
         elif start < 0.0 and delta > 0.0:
             changes[var] = min(delta, -min(0.0, value))
     return StateChangeDirective(
-        timestamp=directive.timestamp,
+        effective_datetime=directive.effective_datetime,
         patient_id=directive.patient_id,
         source=directive.source,
         changes=changes,

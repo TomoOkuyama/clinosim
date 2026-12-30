@@ -124,7 +124,7 @@ def _vs_record(**overrides) -> dict:
         "temperature_celsius": 37.0,
         "respiratory_rate": 16,
         "spo2_pct": 97,
-        "timestamp": "2026-05-12T14:28:38",
+        "recorded_datetime": "2026-05-12T14:28:38",
     }
     base.update(overrides)
     return base
@@ -237,7 +237,9 @@ def _make_nursing_ctx(vital_signs: list, *, encounter_id: str = "ENC-001", count
 
 
 def test_bb_nursing_gcs_id_is_opaque_and_carries_identifier() -> None:
-    ctx = _make_nursing_ctx([{"timestamp": "2026-05-12T14:28:38", "gcs_score": 15, "measured_by": "STAFF-N-001"}])
+    ctx = _make_nursing_ctx(
+        [{"recorded_datetime": "2026-05-12T14:28:38", "gcs_score": 15, "measured_by": "STAFF-N-001"}]
+    )
     resources = _bb_nursing_observations(ctx)
     gcs_obs = [r for r in resources if r["id"].startswith("gcs-")]
     assert len(gcs_obs) == 1
@@ -250,7 +252,9 @@ def test_bb_nursing_gcs_id_is_opaque_and_carries_identifier() -> None:
 
 
 def test_bb_nursing_news2_id_is_opaque_and_carries_identifier() -> None:
-    ctx = _make_nursing_ctx([{"timestamp": "2026-05-12T14:28:38", "news2_score": 2, "measured_by": "STAFF-N-001"}])
+    ctx = _make_nursing_ctx(
+        [{"recorded_datetime": "2026-05-12T14:28:38", "news2_score": 2, "measured_by": "STAFF-N-001"}]
+    )
     resources = _bb_nursing_observations(ctx)
     news2_obs = [r for r in resources if r["id"].startswith("news2-")]
     assert len(news2_obs) == 1
@@ -266,8 +270,8 @@ def test_bb_nursing_multiple_vital_signs_produce_distinct_opaque_ids() -> None:
     """Two vital-signs entries → two distinct opaque scoring ids per family."""
     ctx = _make_nursing_ctx(
         [
-            {"timestamp": "2026-05-12T14:28:38", "gcs_score": 15, "news2_score": 2, "measured_by": "S1"},
-            {"timestamp": "2026-05-12T20:00:00", "gcs_score": 14, "news2_score": 3, "measured_by": "S1"},
+            {"recorded_datetime": "2026-05-12T14:28:38", "gcs_score": 15, "news2_score": 2, "measured_by": "S1"},
+            {"recorded_datetime": "2026-05-12T20:00:00", "gcs_score": 14, "news2_score": 3, "measured_by": "S1"},
         ]
     )
     resources = _bb_nursing_observations(ctx)
@@ -279,7 +283,7 @@ def test_bb_nursing_multiple_vital_signs_produce_distinct_opaque_ids() -> None:
 
 def test_bb_nursing_falls_back_to_patient_id_when_encounter_missing() -> None:
     ctx = _make_nursing_ctx(
-        [{"timestamp": "2026-05-12T14:28:38", "gcs_score": 15, "news2_score": 2, "measured_by": "S1"}],
+        [{"recorded_datetime": "2026-05-12T14:28:38", "gcs_score": 15, "news2_score": 2, "measured_by": "S1"}],
         encounter_id="",
     )
     resources = _bb_nursing_observations(ctx)

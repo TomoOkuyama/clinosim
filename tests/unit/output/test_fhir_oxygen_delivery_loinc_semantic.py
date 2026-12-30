@@ -35,7 +35,7 @@ def _o2_obs_with_device(country: str) -> dict:
             "on_supplemental_oxygen": True,
             "oxygen_flow_rate_lpm": 2.5,
             "oxygen_delivery_device": "nasal_cannula",
-            "timestamp": "2026-01-01T08:00:00",
+            "recorded_datetime": "2026-01-01T08:00:00",
         },
         patient_id="p1",
         index=0,

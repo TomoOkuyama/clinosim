@@ -25,6 +25,6 @@ def test_a_home_medication_cannot_be_changed() -> None:
 
 def test_a_life_event_cannot_be_changed() -> None:
     """The queue may hold one event twice (a stay and the visit before it)."""
-    event = LifeEvent(person_id="P1", event_type="trauma", timestamp=date(2025, 1, 1))
+    event = LifeEvent(person_id="P1", event_type="trauma", event_date=date(2025, 1, 1))
     with pytest.raises(dataclasses.FrozenInstanceError):
         event.severity = 1.0  # type: ignore[misc]

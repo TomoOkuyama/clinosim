@@ -50,7 +50,7 @@ def in_force_at(records: list[Any], as_of: datetime | None, key: str = "date") -
     return best if best is not None else rows[0]
 
 
-def recorded_by(records: list[Any], as_of: datetime | None, key: str = "timestamp") -> list[Any]:
+def recorded_by(records: list[Any], as_of: datetime | None, key: str = "recorded_datetime") -> list[Any]:
     """The records whose ``key`` time is at or before ``as_of`` (Issue #3241):
     what existed when a document was written. A record without a parseable
     time is kept (it cannot be placed after the document); ``as_of`` None (no
@@ -66,7 +66,7 @@ def recorded_by(records: list[Any], as_of: datetime | None, key: str = "timestam
     return kept
 
 
-def latest_recorded_by(records: list[Any], as_of: datetime | None, key: str = "timestamp") -> Any | None:
+def latest_recorded_by(records: list[Any], as_of: datetime | None, key: str = "recorded_datetime") -> Any | None:
     """The latest record whose ``key`` time is at or before ``as_of`` (Issue
     #3548): the reading a note written at ``as_of`` can quote. A record without
     a parseable time counts as known (the first such one is used when no timed

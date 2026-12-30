@@ -20,7 +20,7 @@ pytestmark = pytest.mark.unit
 
 _US = "http://hl7.org/fhir/us/core/StructureDefinition/"
 _VS = {
-    "timestamp": "2026-02-03T10:00:00",
+    "recorded_datetime": "2026-02-03T10:00:00",
     "heart_rate": 80,
     "respiratory_rate": 16,
     "systolic_bp": 120,
@@ -142,7 +142,7 @@ def _ctx(country: str) -> SimpleNamespace:
                     "attending_physician_id": "DR-2",
                 },
             ],
-            "vital_signs": [{**_VS, "timestamp": "2026-02-03T10:00:00"}],
+            "vital_signs": [{**_VS, "recorded_datetime": "2026-02-03T10:00:00"}],
         },
         patient_data={"patient_id": "P1", "date_of_birth": "1980-01-01", "sex": "M", "age": 46},
         patient_id="P1",

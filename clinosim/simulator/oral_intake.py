@@ -79,7 +79,7 @@ def _latest_level_at(vitals: Iterable[VitalSignRecord], at: datetime) -> str | N
     """AVPU level of the latest reading at or before ``at`` (None: no reading)."""
     best: VitalSignRecord | None = None
     for v in vitals:
-        if v.timestamp <= at and (best is None or v.timestamp >= best.timestamp):
+        if v.recorded_datetime <= at and (best is None or v.recorded_datetime >= best.recorded_datetime):
             best = v
     return best.consciousness_level if best is not None else None
 
@@ -108,7 +108,7 @@ def first_npo_readings(vitals: Iterable[VitalSignRecord], since: datetime) -> li
     """Times of the readings at or after ``since`` whose AVPU level makes the
     patient nil by mouth."""
     levels = load_oral_intake_rules().npo_consciousness_levels
-    return [v.timestamp for v in vitals if v.timestamp >= since and v.consciousness_level in levels]
+    return [v.recorded_datetime for v in vitals if v.recorded_datetime >= since and v.consciousness_level in levels]
 
 
 def apply_oral_intake_holds(

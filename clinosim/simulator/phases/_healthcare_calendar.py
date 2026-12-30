@@ -144,12 +144,12 @@ def clinic_visit_events(events: list[LifeEvent], country: str) -> list[tuple[dat
     RNG key); other events keep their date (``visit day`` ``None``)."""
     out: list[tuple[date, LifeEvent, date | None]] = []
     for ev in events:
-        if ev.timestamp and ev.event_type in _CLINIC_VISIT_EVENTS:
-            held = clinic_visit_day(ev.timestamp, country)
-            if held != ev.timestamp:
+        if ev.event_date and ev.event_type in _CLINIC_VISIT_EVENTS:
+            held = clinic_visit_day(ev.event_date, country)
+            if held != ev.event_date:
                 out.append((held, ev, held))
                 continue
-        out.append((ev.timestamp, ev, None))
+        out.append((ev.event_date, ev, None))
     return out
 
 
@@ -196,7 +196,7 @@ def newborn_calendar_events(person: Any, year: int, ctx: ForwardContext) -> list
     key = f"{ctx.config.country}|{year:04d}|calendar|{person.person_id}"
     rng = derive_phase_rng(ctx.master_seed, PHASE_OUTPATIENT_CAL, key)
     events = generate_healthcare_calendar(solo, year, ctx.config.country, rng)
-    return [e for e in events if e.timestamp and person.is_in_population_at(e.timestamp)]
+    return [e for e in events if e.event_date and person.is_in_population_at(e.event_date)]
 
 
 def chemo_visit_spec(protocol_source: str, cycle: int, day: int = 1, recheck: int = 0) -> dict:
@@ -235,7 +235,7 @@ def chemo_visit_spec(protocol_source: str, cycle: int, day: int = 1, recheck: in
 
 
 def _chemo_course_key(event: LifeEvent) -> tuple[str, str, int]:
-    return (event.protocol_source, event.disease_id, event.timestamp.year)
+    return (event.protocol_source, event.disease_id, event.event_date.year)
 
 
 def chemo_cycle_move(patient: Any, event: LifeEvent) -> date | None:
@@ -246,7 +246,7 @@ def chemo_cycle_move(patient: Any, event: LifeEvent) -> date | None:
     if event.chemo_recheck:
         return None
     shift = patient.visit_ledger.chemo_cycle_shift_days.get(_chemo_course_key(event), 0)
-    return event.timestamp + timedelta(days=shift) if shift else None
+    return event.event_date + timedelta(days=shift) if shift else None
 
 
 def chemo_recheck_event(patient: Any, event: LifeEvent, visit_time: datetime) -> LifeEvent | None:
@@ -266,12 +266,12 @@ def chemo_recheck_event(patient: Any, event: LifeEvent, visit_time: datetime) ->
     if days <= 0:
         return None
     due = visit_time.date() + timedelta(days=days)
-    if due.year != event.timestamp.year:
+    if due.year != event.event_date.year:
         return None
     shifts = patient.visit_ledger.chemo_cycle_shift_days
     shifts[_chemo_course_key(event)] = shifts.get(_chemo_course_key(event), 0) + days
     count("calendar.chemo_visit.recheck_queued")
-    return replace(event, timestamp=due, chemo_recheck=event.chemo_recheck + 1)
+    return replace(event, event_date=due, chemo_recheck=event.chemo_recheck + 1)
 
 
 def dispatch_calendar_event(
@@ -291,12 +291,12 @@ def dispatch_calendar_event(
     protocol with a return visit (smoking cessation) returns that visit's event the same way."""
     from clinosim.simulator.engine import _handle_overlap_via_merge
 
-    day = visit_day or event.timestamp
+    day = visit_day or event.event_date
     person = ctx.population.get_person(event.person_id)
     if not person or not person.is_in_population_at(day):
         return None
 
-    ev_key = f"{event.person_id}|{event.timestamp.isoformat()}|{event.event_type}|{event.disease_id}"
+    ev_key = f"{event.person_id}|{event.event_date.isoformat()}|{event.event_type}|{event.disease_id}"
     if event.chemo_recheck:
         # a re-check shares its day with the calendar's next visit of the course
         ev_key += f"|recheck{event.chemo_recheck}"
@@ -325,13 +325,13 @@ def dispatch_calendar_event(
             ctx.inpatient_stays, ctx.patient_records, event.person_id, visit_time, ctx.config.country
         )
         if free_time != visit_time:
-            if free_time is None or free_time.year != event.timestamp.year:
+            if free_time is None or free_time.year != event.event_date.year:
                 return None
             return free_time
 
     patient = _activate_cached_person(
         person,
-        as_of_year=event.timestamp.year,
+        as_of_year=event.event_date.year,
         patient_cache=ctx.patient_cache,
         master_seed=ctx.master_seed,
         demo=ctx.demo,
@@ -339,7 +339,7 @@ def dispatch_calendar_event(
     if event.event_type == "chemo_visit":
         moved = chemo_cycle_move(patient, event)
         if moved is not None and day < moved:
-            if moved.year != event.timestamp.year:
+            if moved.year != event.event_date.year:
                 return None
             count("calendar.chemo_visit.moved_with_cycle")
             return datetime.combine(moved, visit_time.time())

@@ -58,9 +58,9 @@ def _full_sets_by_day(rec) -> dict[int, int]:
     enc = rec.encounters[0]
     out: dict[int, int] = {}
     for v in rec.vital_signs:
-        assert enc.admission_datetime <= v.timestamp < enc.discharge_datetime
+        assert enc.admission_datetime <= v.recorded_datetime < enc.discharge_datetime
         if v.systolic_bp and v.heart_rate and v.temperature_celsius:
-            day = (v.timestamp.date() - enc.admission_datetime.date()).days
+            day = (v.recorded_datetime.date() - enc.admission_datetime.date()).days
             out[day] = out.get(day, 0) + 1
     return out
 
@@ -72,7 +72,7 @@ def test_a_cesarean_admission_produces_daily_vitals(country: str) -> None:
     by_day = _full_sets_by_day(rec)
     stay_days = (enc.discharge_datetime.date() - enc.admission_datetime.date()).days
     assert set(range(stay_days)) <= set(by_day), by_day
-    first_24h = [v for v in rec.vital_signs if (v.timestamp - enc.admission_datetime).total_seconds() < 86400]
+    first_24h = [v for v in rec.vital_signs if (v.recorded_datetime - enc.admission_datetime).total_seconds() < 86400]
     assert len(first_24h) == len(load_perinatal_config()["maternal_vitals"]["first_day_offsets_hours"]["cesarean"])
 
 
@@ -89,8 +89,8 @@ def test_a_vaginal_delivery_has_vitals_every_day_and_fewer_on_the_first(country:
 def test_maternal_vitals_are_plausible_and_deterministic() -> None:
     a = _mother_record("POP-000042", "JP")
     b = _mother_record("POP-000042", "JP")
-    assert [(v.timestamp, v.systolic_bp, v.heart_rate) for v in a.vital_signs] == [
-        (v.timestamp, v.systolic_bp, v.heart_rate) for v in b.vital_signs
+    assert [(v.recorded_datetime, v.systolic_bp, v.heart_rate) for v in a.vital_signs] == [
+        (v.recorded_datetime, v.systolic_bp, v.heart_rate) for v in b.vital_signs
     ]
     for v in a.vital_signs:
         assert 85 <= v.systolic_bp <= 160 and 50 <= v.heart_rate <= 130

@@ -28,7 +28,9 @@ def _gain(r: float, f: float) -> float:
 
 
 def _reading(hour: float, spo2: float = 85.0, **kw) -> VitalSignRecord:
-    return VitalSignRecord(timestamp=T0 + timedelta(hours=hour), heart_rate=100, systolic_bp=120, spo2=spo2, **kw)
+    return VitalSignRecord(
+        recorded_datetime=T0 + timedelta(hours=hour), heart_rate=100, systolic_bp=120, spo2=spo2, **kw
+    )
 
 
 def test_rules_come_from_yaml() -> None:
@@ -161,7 +163,7 @@ def test_final_readings_stay_on_niv_before_a_death() -> None:
     oxygen.start_niv(datetime(2026, 3, 4, 8, 0))
     vitals = [
         VitalSignRecord(
-            timestamp=datetime(2026, 3, 4, h, 2),
+            recorded_datetime=datetime(2026, 3, 4, h, 2),
             temperature_celsius=37.0,
             heart_rate=100,
             systolic_bp=110,
@@ -183,7 +185,7 @@ def test_final_readings_stay_on_niv_before_a_death() -> None:
         death_time=DEATH,
         stay_oxygen=oxygen,
     )
-    window = [v for v in vitals if v.timestamp >= datetime(2026, 3, 4, 8, 0) and v.spo2 is not None]
+    window = [v for v in vitals if v.recorded_datetime >= datetime(2026, 3, 4, 8, 0) and v.spo2 is not None]
     assert window and all(v.oxygen_delivery_device == NIV.device for v in window)
 
 
@@ -212,7 +214,7 @@ def test_niv_device_record_spans_the_niv_readings() -> None:
 
     def row(day: int, hour: int, device: str) -> VitalSignRecord:
         return VitalSignRecord(
-            timestamp=datetime(2026, 6, day, hour),
+            recorded_datetime=datetime(2026, 6, day, hour),
             spo2=93.0,
             on_supplemental_oxygen=True,
             oxygen_delivery_device=device,

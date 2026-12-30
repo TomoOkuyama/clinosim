@@ -23,7 +23,7 @@ _DAY = datetime(2025, 3, 1)
 
 
 def _bp(hour: float, sbp: int, dbp: int) -> VitalSignRecord:
-    return VitalSignRecord(timestamp=_DAY + timedelta(hours=hour), systolic_bp=sbp, diastolic_bp=dbp)
+    return VitalSignRecord(recorded_datetime=_DAY + timedelta(hours=hour), systolic_bp=sbp, diastolic_bp=dbp)
 
 
 def _order(name: str, drug_id: str, hour: float, status: OrderStatus = OrderStatus.PLACED) -> Order:
@@ -126,7 +126,7 @@ def test_forced_sepsis_stays_start_a_vasopressor_only_after_a_low_pressure(count
     for record in ds.patients:
         starts = [o for o in record.orders if o.drug_id == "norepinephrine"]
         low = [
-            v.timestamp
+            v.recorded_datetime
             for v in record.vital_signs
             if v.systolic_bp is not None and mean_arterial_pressure(v.systolic_bp, v.diastolic_bp) < 65
         ]

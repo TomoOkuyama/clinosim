@@ -75,7 +75,7 @@ def condition_visit_events(person: Any, year: int, age: int, country: str) -> li
             LifeEvent(
                 person_id=person.person_id,
                 event_type="protocol_visit",
-                timestamp=day,
+                event_date=day,
                 severity=0.0,
                 condition_type="chronic_followup",
                 disease_id=protocol_id,

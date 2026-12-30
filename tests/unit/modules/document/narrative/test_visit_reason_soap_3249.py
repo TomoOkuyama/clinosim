@@ -80,7 +80,9 @@ def _record(
                 "chief_complaint": "",
             }
         ],
-        "vital_signs": [{"timestamp": when, **(vitals or {"heart_rate": 80, "systolic_bp": 128, "diastolic_bp": 76})}],
+        "vital_signs": [
+            {"recorded_datetime": when, **(vitals or {"heart_rate": 80, "systolic_bp": 128, "diastolic_bp": 76})}
+        ],
         "lab_results": labs or [],
         "medication_administrations": mars or [],
         "immunizations": immunizations or [],

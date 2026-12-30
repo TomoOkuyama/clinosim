@@ -24,7 +24,7 @@ def test_admission_and_discharge_diagnoses_use_the_country_system(country: str, 
     event = LifeEvent(
         person_id="pt-unk",
         event_type="unknown_condition",
-        timestamp=date(2026, 5, 1),
+        event_date=date(2026, 5, 1),
         condition_type="unknown",
         disease_id="fever_unknown",
     )

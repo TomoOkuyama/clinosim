@@ -137,7 +137,7 @@ To render or compute time-dependent attributes (like age) correctly
 across a multi-year simulation, use the **as-of-date function**
 `_age_on(dob, on, fallback)` (`immunization/engine.py`; other sites
 compute the as-of age locally). The call site passes the event date
-(`event.timestamp`).
+(`event.event_date`).
 
 - **Group that does not touch the seed path** (output / narrative /
   LLM / labs): as-of-ifying only produces a display-value diff in

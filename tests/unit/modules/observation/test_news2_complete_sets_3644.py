@@ -54,7 +54,7 @@ def _enrich(vitals: list[VitalSignRecord]) -> list[VitalSignRecord]:
 def test_enricher_skips_temperature_only_and_monitor_rows() -> None:
     t = datetime(2026, 5, 11, 13, 46)
     full = VitalSignRecord(
-        timestamp=t,
+        recorded_datetime=t,
         temperature_celsius=39.0,
         heart_rate=110,
         systolic_bp=118,
@@ -64,13 +64,17 @@ def test_enricher_skips_temperature_only_and_monitor_rows() -> None:
         on_supplemental_oxygen=True,
     )
     temp_only = VitalSignRecord(
-        timestamp=t + timedelta(minutes=35),
+        recorded_datetime=t + timedelta(minutes=35),
         temperature_celsius=39.0,
         consciousness_level="",
         on_supplemental_oxygen=None,
     )
     monitor = VitalSignRecord(
-        timestamp=t + timedelta(hours=2), heart_rate=100, spo2=94.0, consciousness_level="", on_supplemental_oxygen=True
+        recorded_datetime=t + timedelta(hours=2),
+        heart_rate=100,
+        spo2=94.0,
+        consciousness_level="",
+        on_supplemental_oxygen=True,
     )
     out = _enrich([full, temp_only, monitor])
     assert out[0].news2_score is not None

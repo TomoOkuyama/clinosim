@@ -37,11 +37,11 @@ def test_no_acute_visit_for_an_infant_aged_28_days_or_less() -> None:
     for dob in _dobs():
         for e in _events(dob):
             if e.disease_id in _ACUTE:
-                assert (e.timestamp - dob).days >= 29, (dob, e.disease_id, e.timestamp)
+                assert (e.event_date - dob).days >= 29, (dob, e.disease_id, e.event_date)
 
 
 def test_the_outpatient_uri_presentation_is_not_selected_for_a_17_day_old() -> None:
-    seen = [(e.timestamp - dob).days for dob in _dobs() for e in _events(dob) if e.disease_id == "pediatric_uri"]
+    seen = [(e.event_date - dob).days for dob in _dobs() for e in _events(dob) if e.disease_id == "pediatric_uri"]
     assert seen, "the schedule still holds URI visits in the first year"
     assert 17 not in seen and min(seen) >= 29
 
@@ -56,8 +56,8 @@ def test_the_gate_only_drops_visits_and_draws_the_same() -> None:
     gated = load_pediatric_schedule()
     ungated = {k: {kk: vv for kk, vv in v.items() if kk != "min_age_days"} for k, v in gated.items()}
     for dob in _dobs():
-        kept = [(e.disease_id, e.timestamp) for e in _events(dob, gated)]
-        all_ = [(e.disease_id, e.timestamp) for e in _events(dob, ungated)]
+        kept = [(e.disease_id, e.event_date) for e in _events(dob, gated)]
+        all_ = [(e.disease_id, e.event_date) for e in _events(dob, ungated)]
         dropped = [x for x in all_ if x not in kept]
         assert [x for x in all_ if x in kept] == kept
         assert all(d in _ACUTE and (t - dob).days < 29 for d, t in dropped)

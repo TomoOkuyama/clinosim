@@ -248,10 +248,10 @@ def acute_visit_encounter_ids(records: list) -> set[str]:
         ):
             out.update(str(_get(e, "encounter_id", "")) for e in encs)
         febrile_days = {
-            vs.timestamp.date()
+            vs.recorded_datetime.date()
             for vs in (_get(rec, "vital_signs", []) or [])
             if (_get(vs, "temperature_celsius", None) or 0) >= febrile
-            and isinstance(_get(vs, "timestamp", None), datetime)
+            and isinstance(_get(vs, "recorded_datetime", None), datetime)
         }
         for e in encs:
             adm = _get(e, "admission_datetime", None)
@@ -844,13 +844,13 @@ def _synthesize_vaccination_vitals(
     state = initialize_state(profile, _get(patient, "chronic_conditions", []) or [], pid)
     # The acute offsets left from the patient's last discharge, decayed (Issue #4544).
     carry_discharge_state(state, patient, when)
-    state.timestamp = when
+    state.state_datetime = when
     rng = determinism.default_rng(
         derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS["immunization"], f"{encounter.encounter_id}|vitals")
     )
     raw = derive_observed_vitals(state, baseline, when, rng, age_months=months)
     return VitalSignRecord(
-        timestamp=when,
+        recorded_datetime=when,
         temperature_celsius=round(raw["temperature"], 1) if "temp" in fields else None,
         heart_rate=int(round(raw["heart_rate"])) if "hr" in fields else None,
         systolic_bp=int(round(raw["systolic_bp"])) if "bp" in fields else None,

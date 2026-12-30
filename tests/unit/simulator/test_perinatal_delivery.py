@@ -111,8 +111,8 @@ def test_delivery_event_closes_pregnancy_state_with_delivered_outcome() -> None:
     delivery = next(e for e in events if e.event_type == "delivery")
     period = person.state_history("pregnancy")[0]
     assert period.outcome == "delivered"
-    assert period.end_date == delivery.timestamp
-    assert period.metadata.get("delivered_on") == delivery.timestamp
+    assert period.end_date == delivery.event_date
+    assert period.metadata.get("delivered_on") == delivery.event_date
 
 
 def test_delivery_year_emits_postpartum_z39_events() -> None:
@@ -124,7 +124,7 @@ def test_delivery_year_emits_postpartum_z39_events() -> None:
         assert pp.disease_id == "Z39"
         assert pp.encounter_type == "outpatient"
         assert pp.protocol_source == "perinatal:postpartum"
-        assert pp.timestamp > delivery.timestamp
+        assert pp.event_date > delivery.event_date
 
 
 def test_prenatal_visits_fire_at_scheduled_gestational_weeks() -> None:
@@ -136,7 +136,7 @@ def test_prenatal_visits_fire_at_scheduled_gestational_weeks() -> None:
         assert e.encounter_type == "outpatient"
         assert e.protocol_source == "perinatal:prenatal"
         # Visit should be one of the scheduled gestational-week offsets
-        ga_days = (e.timestamp - lmp).days
+        ga_days = (e.event_date - lmp).days
         assert ga_days in (12 * 7, 24 * 7, 36 * 7), ga_days
 
 
@@ -157,7 +157,7 @@ def test_abortion_outcome_emits_single_abortion_event_and_closes_period() -> Non
         assert ab.protocol_source == "perinatal:abortion"
         period = p.state_history("pregnancy")[0]
         assert period.outcome == "aborted"
-        assert period.end_date == ab.timestamp
+        assert period.end_date == ab.event_date
         return
     pytest.fail("no abortion outcome across 2000 age-20 US patients — calibration drift")
 
@@ -205,7 +205,7 @@ def test_cross_year_pregnancy_carries_state_and_completes_next_year() -> None:
         # Closed correctly
         period = p.state_history("pregnancy")[-1]
         assert period.outcome == "delivered"
-        assert period.end_date == delivery.timestamp
+        assert period.end_date == delivery.event_date
         return
     pytest.fail("no cross-year pregnancy found across 500 patients — calibration drift")
 

@@ -29,7 +29,7 @@ def _visit(condition: dict, seed: int = 3) -> list[str]:
         patient, condition, datetime(2024, 6, 1, 14, 0), roster, rng, force_severity="moderate", country="US"
     )
     # arrival vitals first; later records are post-treatment reassessments (#2090)
-    return [v.consciousness_level for v in sorted(record.vital_signs, key=lambda v: v.timestamp)][:1]
+    return [v.consciousness_level for v in sorted(record.vital_signs, key=lambda v: v.recorded_datetime)][:1]
 
 
 def test_ed_avpu_reflects_consciousness_impairment(monkeypatch: pytest.MonkeyPatch) -> None:

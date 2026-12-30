@@ -41,6 +41,6 @@ def condition_follow_up_event(visit: LifeEvent, visit_day: date, country: str) -
     count(f"population.condition_visit.{visit.disease_id}.follow_up")
     return replace(
         visit,
-        timestamp=clinic_visit_day(due, country, keep_year=False),
+        event_date=clinic_visit_day(due, country, keep_year=False),
         condition_type=FOLLOW_UP_CONDITION_TYPE,
     )

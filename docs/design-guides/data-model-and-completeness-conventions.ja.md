@@ -94,7 +94,7 @@ graded-stage 疾患(`modules/patient/reference_data/stage_severity.yaml` にキ�
 
 時間依存の属性(age など)を複数年シミュレーションで正しく表示・計算するには、**as-of 日付関数**
 `_age_on(dob, on, fallback)`(`immunization/engine.py`。他の箇所は as-of age をその場で計算している)を使う。
-call-site は event 日(`event.timestamp`)を渡す。
+call-site は event 日(`event.event_date`)を渡す。
 
 - **seed 経路を変えない群**(出力/narrative/LLM/labs)= as-of 化しても golden は表示値のみ差分 → 低リスク。
 - **seed 経路を変える群**(incidence 判定 = rng 分岐が変わる)= golden 全再生成 + AD 追記が必須 → 別フェーズ。

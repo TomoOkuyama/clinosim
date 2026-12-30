@@ -196,7 +196,7 @@ def _off_device_date(record: Any, encounter: Any, device: str) -> date | None:
     discharged = parse_iso_datetime(_get(encounter, "discharge_datetime", None), lenient=True)
     timed: list[tuple[datetime, bool]] = []
     for v in _get(record, "vital_signs", []) or []:
-        ts = _get(v, "timestamp", None)
+        ts = _get(v, "recorded_datetime", None)
         when = ts if isinstance(ts, datetime) else parse_iso_datetime(ts, lenient=True)
         # A stored reading carries no encounter id: it belongs to the
         # encounter whose stay it falls in.
@@ -245,7 +245,7 @@ def noninvasive_ventilation_dates(record: Any, encounter: Any) -> tuple[date, da
             continue
         if str(_get(v, "encounter_id", "") or "") not in ("", enc_id):
             continue
-        ts = _get(v, "timestamp", None)
+        ts = _get(v, "recorded_datetime", None)
         when = ts if isinstance(ts, datetime) else parse_iso_datetime(ts, lenient=True)
         if when is not None and (first_datetime is None or when < first_datetime):
             first_datetime = when

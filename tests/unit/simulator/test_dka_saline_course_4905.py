@@ -43,7 +43,7 @@ def _forced_dka_record(country: str, i: int):
     event = LifeEvent(
         person_id=patient.patient_id,
         event_type="forced",
-        timestamp=datetime(2026, 3, 2),
+        event_date=datetime(2026, 3, 2),
         severity=0.2 + 0.6 * ((i % 7) / 6),
         disease_id="diabetic_ketoacidosis",
         requires_hospital=True,

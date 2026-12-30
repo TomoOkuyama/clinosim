@@ -791,7 +791,7 @@ def discharge_vitals_sentence(ctx: NarrativeContext) -> tuple[str, str]:
     start = as_of - timedelta(hours=load_notable_lab_rules().window_hours)
     readings = []
     for v in recorded_by(list(getattr(ctx, "vitals", None) or []), as_of):
-        when = parse_iso_datetime(_o(v, "timestamp", None), lenient=True)
+        when = parse_iso_datetime(_o(v, "recorded_datetime", None), lenient=True)
         if when is not None and when > start:
             readings.append((when, v))
     readings.sort(key=lambda x: x[0])

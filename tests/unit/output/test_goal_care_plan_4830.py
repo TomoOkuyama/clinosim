@@ -58,7 +58,7 @@ def _visit_record(chronic: list[str], *, enc: dict[str, Any] | None = None, **ov
             {"lab_name": "HbA1c", "value": 8.0, "unit": "%", "result_datetime": "2026-03-02T11:00:00"},
             {"lab_name": "LDL", "value": 92.0, "unit": "mg/dL", "result_datetime": "2026-03-02T11:00:00"},
         ],
-        "vital_signs": [{"timestamp": "2026-03-02T09:05:00", "systolic_bp": 118, "diastolic_bp": 84}],
+        "vital_signs": [{"recorded_datetime": "2026-03-02T09:05:00", "systolic_bp": 118, "diastolic_bp": 84}],
     }
     rec.update(over)
     return rec
@@ -124,9 +124,9 @@ def test_target_is_met_only_strictly_below_the_limit() -> None:
 def test_measurement_takes_the_latest_value() -> None:
     rec = {
         "vital_signs": [
-            {"timestamp": "2026-01-01T08:00", "systolic_bp": 150},
-            {"timestamp": "2026-01-01T09:00", "systolic_bp": 128},
-            {"timestamp": "2026-01-01T10:00", "systolic_bp": None},
+            {"recorded_datetime": "2026-01-01T08:00", "systolic_bp": 150},
+            {"recorded_datetime": "2026-01-01T09:00", "systolic_bp": 128},
+            {"recorded_datetime": "2026-01-01T10:00", "systolic_bp": None},
         ]
     }
     found = measurement(rec, "vital", "systolic_bp")

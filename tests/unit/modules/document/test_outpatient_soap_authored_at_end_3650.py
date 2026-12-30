@@ -48,7 +48,9 @@ def test_objective_states_the_visit_vitals_when_authored_at_the_end(country: str
     start = datetime(2026, 3, 2, 10, 0)
     vitals = [
         {
-            "timestamp": (start + timedelta(minutes=load_outpatient_visit().vital_signs_offset_minutes)).isoformat(),
+            "recorded_datetime": (
+                start + timedelta(minutes=load_outpatient_visit().vital_signs_offset_minutes)
+            ).isoformat(),
             "systolic_bp": 126,
             "diastolic_bp": 69,
             "heart_rate": 70,

@@ -58,7 +58,7 @@ def _ctx(others: list[dict], lang: str = "ja", country: str = "JP", when: str = 
                 "chief_complaint": "",
             }
         ],
-        "vital_signs": [{"timestamp": when, "heart_rate": 80, "systolic_bp": 128, "diastolic_bp": 76}],
+        "vital_signs": [{"recorded_datetime": when, "heart_rate": 80, "systolic_bp": 128, "diastolic_bp": 76}],
         "condition_event": {
             "condition_type": "chronic_followup",
             "ground_truth_diseases": ["J44"],

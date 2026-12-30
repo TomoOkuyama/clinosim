@@ -73,7 +73,7 @@ def test_bedside_dispatch_never_draws_transfusion() -> None:
 
 
 def _vitals(hr: int, sbp: int) -> list[VitalSignRecord]:
-    return [VitalSignRecord(timestamp=T0, heart_rate=hr, systolic_bp=sbp)]
+    return [VitalSignRecord(recorded_datetime=T0, heart_rate=hr, systolic_bp=sbp)]
 
 
 def test_shock_index_transfuses_a_bleeding_stay_whatever_the_hemoglobin() -> None:

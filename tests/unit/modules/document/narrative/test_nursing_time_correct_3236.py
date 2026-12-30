@@ -133,7 +133,7 @@ def test_shift_note_before_reassessment_prints_the_earlier_risk() -> None:
 
 
 def _vs(ts: str, hr: int, **kw) -> dict:
-    row = {"timestamp": ts, "heart_rate": hr, "systolic_bp": 120, "diastolic_bp": 70, "spo2": 98.0}
+    row = {"recorded_datetime": ts, "heart_rate": hr, "systolic_bp": 120, "diastolic_bp": 70, "spo2": 98.0}
     row.update(kw)
     return row
 
@@ -164,8 +164,8 @@ def test_a_shift_without_readings_does_not_reuse_another_shift() -> None:
 def test_the_latest_value_of_each_vital_in_the_shift_is_reported() -> None:
     rows = [
         _vs("2026-09-01T09:00:00", 80, temperature_celsius=37.0),
-        {"timestamp": "2026-09-01T12:00:00", "heart_rate": 101},
-        {"timestamp": "2026-09-01T14:00:00", "temperature_celsius": 38.4},
+        {"recorded_datetime": "2026-09-01T12:00:00", "heart_rate": 101},
+        {"recorded_datetime": "2026-09-01T14:00:00", "temperature_celsius": 38.4},
     ]
     merged = latest_vitals_set(rows)
     assert merged["heart_rate"] == 101
@@ -188,7 +188,7 @@ def test_an_earlier_reading_no_worse_than_the_current_values_is_not_repeated() -
     with the NEWS2 of the values the status line shows."""
     rows = [
         _vs("2026-09-01T17:10:00", 120, systolic_bp=95, diastolic_bp=60, temperature_celsius=39.2, news2_score=6),
-        {"timestamp": "2026-09-01T22:00:00", "heart_rate": 121, "news2_score": 2},
+        {"recorded_datetime": "2026-09-01T22:00:00", "heart_rate": 121, "news2_score": 2},
     ]
     text = _shift_note(1, "evening", datetime(2026, 9, 1, 16, 0), lang="en", vitals=rows)
     assert "HR 121" in text

@@ -43,7 +43,7 @@ def _vital(at: datetime, **kw) -> VitalSignRecord:
         "on_supplemental_oxygen": False,
         "consciousness_level": "A",
     }
-    return VitalSignRecord(timestamp=at, **{**base, **kw})
+    return VitalSignRecord(recorded_datetime=at, **{**base, **kw})
 
 
 def _stable(at: datetime = _DAY1 - timedelta(hours=6)) -> list[VitalSignRecord]:

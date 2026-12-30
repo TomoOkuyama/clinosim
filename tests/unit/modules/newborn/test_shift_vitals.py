@@ -95,9 +95,9 @@ def test_newborn_shift_vitals_span_the_birth_admission_los() -> None:
     assert vitals, "expected shift-cadence vital sets for a 5-day newborn admission"
     # Every timestamp lies inside [admit, discharge].
     for v in vitals:
-        assert admit <= v.timestamp <= dischg
+        assert admit <= v.recorded_datetime <= dischg
     # First entry lands exactly at admission (arrival vital set).
-    assert vitals[0].timestamp == admit
+    assert vitals[0].recorded_datetime == admit
     # Issue #2989: each measurement varies within the newborn normal ranges.
     assert all(110 <= v.heart_rate <= 160 for v in vitals)
     assert all(30 <= v.respiratory_rate <= 60 for v in vitals)
@@ -127,7 +127,7 @@ def test_newborn_vitals_of_two_birth_stays_of_one_baby_id_differ() -> None:
 def test_newborn_shift_vitals_same_rng_same_vitals() -> None:
     a = build_newborn_shift_vitals(_newborn_record(los_days=5), determinism.default_rng(3))
     b = build_newborn_shift_vitals(_newborn_record(los_days=5), determinism.default_rng(3))
-    assert [v.timestamp for v in a] == [v.timestamp for v in b]
+    assert [v.recorded_datetime for v in a] == [v.recorded_datetime for v in b]
     assert all(av.heart_rate == bv.heart_rate for av, bv in zip(a, b))
 
 

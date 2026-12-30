@@ -31,7 +31,7 @@ def _assessment(dob: date, hr: float, lang: str = "en") -> str:
         temperature_celsius=None,
         spo2=None,
         respiratory_rate=None,
-        timestamp=_VISIT,
+        recorded_datetime=_VISIT,
     )
     ctx = NarrativeContext(
         patient=patient,

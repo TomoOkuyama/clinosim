@@ -53,7 +53,7 @@ def _mar(drug_id: str, name: str, at: datetime, status: str = "given") -> dict:
 
 def _vitals(at: datetime, device: str = "") -> dict:
     return {
-        "timestamp": at.isoformat(),
+        "recorded_datetime": at.isoformat(),
         "heart_rate": 120,
         "systolic_bp": 82,
         "diastolic_bp": 50,

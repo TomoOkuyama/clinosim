@@ -102,7 +102,7 @@ def vital_sign_encounter_id(vs: Any, ctx: Any) -> str:
         if imp_id is not None:
             return ed_bridge_encounter_id(imp_id)
     primary = str(getattr(ctx, "primary_enc_id", "") or "")
-    at = _naive_datetime(get_attr_or_key(vs, "timestamp", None))
+    at = _naive_datetime(get_attr_or_key(vs, "recorded_datetime", None))
     record = getattr(ctx, "record", None)
     encounters = record.get("encounters", []) if isinstance(record, dict) else []
     if at is None or not encounters:

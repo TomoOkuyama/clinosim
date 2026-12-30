@@ -149,14 +149,14 @@ def _vitals_ctx(admit_source: str = "emd"):
         "encounters": [{"encounter_id": _IMP_CIF, "admit_source": admit_source}],
         "vital_signs": [
             {
-                "timestamp": "2026-03-01T14:35:00",
+                "recorded_datetime": "2026-03-01T14:35:00",
                 "heart_rate": 118,
                 "consciousness_level": "V",
                 "news2_score": 7,
                 "gcs_score": 13,
                 "data_source": ED_TRIAGE_DATA_SOURCE,
             },
-            {"timestamp": "2026-03-01T20:00:00", "heart_rate": 96, "data_source": "manual"},
+            {"recorded_datetime": "2026-03-01T20:00:00", "heart_rate": 96, "data_source": "manual"},
         ],
         "orders": [],
     }

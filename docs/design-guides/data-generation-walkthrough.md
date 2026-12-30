@@ -130,7 +130,7 @@ onset via `rng.random() < rate` on the month's life-event stream. On onset:
   (`severity > care_seeking_threshold`, scaled by the incidence
   entry's `hospitalization_threshold_modifier[_by_age]`; entries
   with `always_hospitalize` always admit).
-- Emits a `LifeEvent` (`person_id` / `disease_id` / `timestamp` /
+- Emits a `LifeEvent` (`person_id` / `disease_id` / `event_date` /
   `severity` / `requires_hospital`).
 
 "Patients are born from the population" — every patient starts as a

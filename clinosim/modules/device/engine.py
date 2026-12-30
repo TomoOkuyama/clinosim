@@ -166,9 +166,9 @@ def _peak_state_for_encounter(record: CIFPatientRecord, encounter: Encounter) ->
     has none."""
     states = record.physiological_states or []
     if not states:
-        return PhysiologicalState(timestamp=encounter.admission_datetime)
+        return PhysiologicalState(state_datetime=encounter.admission_datetime)
     return PhysiologicalState(
-        timestamp=states[0].timestamp,
+        state_datetime=states[0].state_datetime,
         perfusion_status=min(s.perfusion_status for s in states),
         perfusion_baseline=states[0].perfusion_baseline,
         perfusion_healthy_reference=states[0].perfusion_healthy_reference,

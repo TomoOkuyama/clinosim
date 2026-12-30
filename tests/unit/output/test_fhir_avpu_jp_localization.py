@@ -17,7 +17,7 @@ pytestmark = pytest.mark.unit
 
 def test_avpu_coding_display_localized_for_jp():
     entries = _build_vital_observations(
-        {"consciousness_level": "U", "timestamp": "2026-01-01T08:00:00"},
+        {"consciousness_level": "U", "recorded_datetime": "2026-01-01T08:00:00"},
         patient_id="p1",
         index=0,
         country="JP",
@@ -38,7 +38,7 @@ def test_avpu_coding_display_localized_for_jp():
 
 def test_avpu_coding_display_stays_english_for_us():
     entries = _build_vital_observations(
-        {"consciousness_level": "U", "timestamp": "2026-01-01T08:00:00"},
+        {"consciousness_level": "U", "recorded_datetime": "2026-01-01T08:00:00"},
         patient_id="p1",
         index=0,
         country="US",
@@ -71,7 +71,7 @@ def test_avpu_observation_code_display_is_fhirserver_canonical():
     changes, update BOTH here AND clinosim/codes/data/loinc.yaml."""
     for country in ("JP", "US"):
         entries = _build_vital_observations(
-            {"consciousness_level": "U", "timestamp": "2026-01-01T08:00:00"},
+            {"consciousness_level": "U", "recorded_datetime": "2026-01-01T08:00:00"},
             patient_id="p1",
             index=0,
             country=country,

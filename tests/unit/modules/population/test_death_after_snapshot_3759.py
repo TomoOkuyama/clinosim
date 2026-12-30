@@ -59,7 +59,7 @@ def _stay(snapshot: date, *, view: bool = True) -> CIFPatientRecord:
     event = LifeEvent(
         person_id=patient.patient_id,
         event_type="forced",
-        timestamp=_EVENT_DATE,
+        event_date=_EVENT_DATE,
         severity=0.5,
         disease_id=_DISEASE,
         requires_hospital=True,
@@ -96,7 +96,7 @@ def test_a_death_after_the_snapshot_leaves_the_patient_alive_and_the_stay_in_pro
     assert enc.discharge_datetime is None
     assert enc.discharge_disposition == ""
     cutoff = datetime.combine(snapshot, datetime.max.time())
-    assert all(v.timestamp <= cutoff for v in record.vital_signs)
+    assert all(v.recorded_datetime <= cutoff for v in record.vital_signs)
     assert all(r.result_datetime <= cutoff for r in record.lab_results)
 
 

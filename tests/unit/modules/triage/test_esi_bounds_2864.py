@@ -25,7 +25,7 @@ def _order(order_type: str, name: str = "", route: str = "") -> SimpleNamespace:
 
 def _vs(**kw) -> SimpleNamespace:
     base = {
-        "timestamp": datetime(2026, 5, 1, 9, 10),
+        "recorded_datetime": datetime(2026, 5, 1, 9, 10),
         "heart_rate": 80,
         "respiratory_rate": 16,
         "spo2": 98.0,

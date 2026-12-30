@@ -759,9 +759,9 @@ def test_filter_vitals_for_day_uses_timestamp_when_day_field_missing() -> None:
 
     encounter = SimpleNamespace(admission_datetime=datetime(2026, 3, 28, 0, 0))
     vitals = [
-        SimpleNamespace(timestamp="2026-03-28T02:01:00", temperature_celsius=38.0, day=None),
-        SimpleNamespace(timestamp="2026-03-29T02:01:00", temperature_celsius=37.5, day=None),
-        SimpleNamespace(timestamp="2026-03-30T02:01:00", temperature_celsius=37.0, day=None),
+        SimpleNamespace(recorded_datetime="2026-03-28T02:01:00", temperature_celsius=38.0, day=None),
+        SimpleNamespace(recorded_datetime="2026-03-29T02:01:00", temperature_celsius=37.5, day=None),
+        SimpleNamespace(recorded_datetime="2026-03-30T02:01:00", temperature_celsius=37.0, day=None),
     ]
     day0 = _filter_vitals_for_day(vitals, 0, encounter)
     day1 = _filter_vitals_for_day(vitals, 1, encounter)
@@ -777,8 +777,8 @@ def test_filter_vitals_for_day_honours_explicit_day_field() -> None:
     from clinosim.modules.document.narrative.template_generator import _filter_vitals_for_day
 
     vitals = [
-        SimpleNamespace(day=0, timestamp=None, temperature_celsius=38.0),
-        SimpleNamespace(day=1, timestamp=None, temperature_celsius=37.5),
+        SimpleNamespace(day=0, recorded_datetime=None, temperature_celsius=38.0),
+        SimpleNamespace(day=1, recorded_datetime=None, temperature_celsius=37.5),
     ]
     assert _filter_vitals_for_day(vitals, 0, None)[0].temperature_celsius == 38.0
     assert _filter_vitals_for_day(vitals, 1, None)[0].temperature_celsius == 37.5
@@ -813,11 +813,11 @@ def test_filter_vitals_for_day_calendar_day_bucket_with_evening_admission() -> N
 
     encounter = SimpleNamespace(admission_datetime="2026-03-19T20:23:00")
     vitals = [
-        SimpleNamespace(timestamp="2026-03-19T23:39:48", temperature_celsius=37.3, day=None),
-        SimpleNamespace(timestamp="2026-03-20T06:02:28", temperature_celsius=37.2, day=None),
-        SimpleNamespace(timestamp="2026-03-20T23:55:42", temperature_celsius=36.8, day=None),
-        SimpleNamespace(timestamp="2026-03-21T05:48:01", temperature_celsius=37.1, day=None),
-        SimpleNamespace(timestamp="2026-03-21T12:05:45", temperature_celsius=38.5, day=None),  # the "spike"
+        SimpleNamespace(recorded_datetime="2026-03-19T23:39:48", temperature_celsius=37.3, day=None),
+        SimpleNamespace(recorded_datetime="2026-03-20T06:02:28", temperature_celsius=37.2, day=None),
+        SimpleNamespace(recorded_datetime="2026-03-20T23:55:42", temperature_celsius=36.8, day=None),
+        SimpleNamespace(recorded_datetime="2026-03-21T05:48:01", temperature_celsius=37.1, day=None),
+        SimpleNamespace(recorded_datetime="2026-03-21T12:05:45", temperature_celsius=38.5, day=None),  # the "spike"
     ]
 
     day0 = _filter_vitals_for_day(vitals, 0, encounter)
@@ -946,8 +946,8 @@ def test_inpatient_progress_subjective_trend_detection_1327() -> None:
 
     gen = TemplateNarrativeGenerator()
     vitals = [
-        SimpleNamespace(timestamp="2026-07-01T09:00:00", temperature_celsius=38.6, spo2=96.0, day=None),
-        SimpleNamespace(timestamp="2026-07-02T09:00:00", temperature_celsius=37.0, spo2=96.0, day=None),
+        SimpleNamespace(recorded_datetime="2026-07-01T09:00:00", temperature_celsius=38.6, spo2=96.0, day=None),
+        SimpleNamespace(recorded_datetime="2026-07-02T09:00:00", temperature_celsius=37.0, spo2=96.0, day=None),
     ]
     ctx_day2 = _make_ctx(target_lang="ja", locale="jp", day_index=1, los_days=5)
     ctx_day2.vitals = vitals
@@ -957,9 +957,9 @@ def test_inpatient_progress_subjective_trend_detection_1327() -> None:
 
     # SpO2 recovery trend
     vitals2 = [
-        SimpleNamespace(timestamp="2026-07-01T09:00:00", temperature_celsius=36.8, spo2=89.0, day=None),
+        SimpleNamespace(recorded_datetime="2026-07-01T09:00:00", temperature_celsius=36.8, spo2=89.0, day=None),
         # Issue #4559: recovered above the low_spo2 exit threshold (95 %).
-        SimpleNamespace(timestamp="2026-07-02T09:00:00", temperature_celsius=36.8, spo2=96.0, day=None),
+        SimpleNamespace(recorded_datetime="2026-07-02T09:00:00", temperature_celsius=36.8, spo2=96.0, day=None),
     ]
     ctx_day2b = _make_ctx(target_lang="ja", locale="jp", day_index=1, los_days=5)
     ctx_day2b.vitals = vitals2

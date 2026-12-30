@@ -36,7 +36,7 @@ _EXAM = {
 
 
 def _v(day: int, hour: int, **fields) -> dict:
-    return {"timestamp": datetime(2026, 5, 1 + day, hour, 0).isoformat(), **fields}
+    return {"recorded_datetime": datetime(2026, 5, 1 + day, hour, 0).isoformat(), **fields}
 
 
 def _ctx(vitals: list[dict], *, day: int = 1, lang: str = "ja", procedures=None, events=None) -> SimpleNamespace:

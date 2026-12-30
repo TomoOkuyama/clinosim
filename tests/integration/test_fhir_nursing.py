@@ -23,7 +23,7 @@ def _record() -> dict:
                 "consciousness_level": "A",
                 "news2_score": 13,
                 "gcs_score": 15,
-                "timestamp": "2026-01-01T08:00:00",
+                "recorded_datetime": "2026-01-01T08:00:00",
             }
         ],
         "nursing_risk_assessments": [

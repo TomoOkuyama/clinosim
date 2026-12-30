@@ -461,7 +461,7 @@ def build_newborn_shift_vitals(record: Any, rng: np.random.Generator) -> list[Vi
         v = {vital: measure(vital) for vital in baseline}
         out.append(
             VitalSignRecord(
-                timestamp=ts,
+                recorded_datetime=ts,
                 temperature_celsius=round(v["temperature"], 1),
                 heart_rate=int(round(v["heart_rate"])),
                 systolic_bp=int(round(v["systolic_bp"])),

@@ -100,7 +100,7 @@ def _ctx(enc_type: str, lang: str, orders: list, vitals: list | None = None) -> 
 
 def _vital(when: datetime, hr: int) -> dict:
     return {
-        "timestamp": when.isoformat(),
+        "recorded_datetime": when.isoformat(),
         "systolic_bp": 115,
         "diastolic_bp": 78,
         "heart_rate": hr,

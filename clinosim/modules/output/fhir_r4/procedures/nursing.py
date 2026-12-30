@@ -343,7 +343,7 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
     _vital_sets = ctx.record.get("vital_signs") or []
     _vital_ranks = vital_set_occurrences(_vital_sets, lambda _vs: enc or ctx.patient_id)
     for i, vs in enumerate(_vital_sets):
-        ts = vs.get("timestamp")
+        ts = vs.get("recorded_datetime")
         effective = to_fhir_datetime(ts) or None
 
         performer_id = vs.get("measured_by", "") or ""

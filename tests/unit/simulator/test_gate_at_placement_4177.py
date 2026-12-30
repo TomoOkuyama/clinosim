@@ -154,6 +154,8 @@ def test_a_prn_order_placed_during_the_day_is_not_given_at_an_earlier_round() ->
     prn.frequency, prn.frequency_per_day, prn.dose_quantity, prn.dose_unit = "Q6H PRN", 4, 500.0, "mg"
     run = _run([prn])
     run.state, run.prn_last_given, run.aki = PhysiologicalState(), {}, None
-    vitals = [VitalSignRecord(timestamp=day.replace(hour=h), pain_score=8, measured_by="NS-1") for h in (6, 14, 22)]
+    vitals = [
+        VitalSignRecord(recorded_datetime=day.replace(hour=h), pain_score=8, measured_by="NS-1") for h in (6, 14, 22)
+    ]
     dl._give_prn_doses(run, vitals)
     assert [m.actual_datetime.hour for m in run.mars] == [22]

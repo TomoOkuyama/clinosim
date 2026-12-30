@@ -113,7 +113,7 @@ def test_central_line_and_oxygen_device() -> None:
     dev = [{"kind": "central_line", "start": "2026-08-31T10:00:00", "end_date": None, "source": "procedure"}]
     vitals = [
         {
-            "timestamp": "2026-09-01T10:00:00",
+            "recorded_datetime": "2026-09-01T10:00:00",
             "on_supplemental_oxygen": True,
             "oxygen_delivery_device": "nasal_cannula",
             "oxygen_flow_rate_lpm": 2,

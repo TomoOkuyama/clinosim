@@ -19,7 +19,7 @@ _ADM = datetime(2026, 5, 1, 10, 0)
 
 
 def _v(day: int, level: str) -> dict:
-    return {"timestamp": datetime(2026, 5, 1 + day, 8, 0).isoformat(), "consciousness_level": level}
+    return {"recorded_datetime": datetime(2026, 5, 1 + day, 8, 0).isoformat(), "consciousness_level": level}
 
 
 def _ctx(levels: list[str], *, lang: str = "ja", events=None) -> SimpleNamespace:

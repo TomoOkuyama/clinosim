@@ -51,7 +51,7 @@ def _ctx(at: str, admit_source: str = "emd") -> BundleContext:
         ],
         "vital_signs": [
             {
-                "timestamp": at,
+                "recorded_datetime": at,
                 "heart_rate": 92,
                 "systolic_bp": 128,
                 "diastolic_bp": 76,

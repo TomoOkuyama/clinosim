@@ -107,9 +107,9 @@ def test_a_delirium_before_the_snapshot_keeps_its_code() -> None:
 
 def test_a_physiological_state_after_the_snapshot_is_dropped() -> None:
     rec = open_stay([])
-    rec.physiological_states = [PhysiologicalState(timestamp=ADMITTED + timedelta(days=d)) for d in range(8)]
+    rec.physiological_states = [PhysiologicalState(state_datetime=ADMITTED + timedelta(days=d)) for d in range(8)]
     cut_open_stay_course_at_snapshot(rec, SNAPSHOT)
-    assert [s.timestamp.date() for s in rec.physiological_states] == [
+    assert [s.state_datetime.date() for s in rec.physiological_states] == [
         date(2026, 6, 26) + timedelta(days=d) for d in range(5)
     ]
 
@@ -121,11 +121,11 @@ def test_an_open_stay_keeps_no_state_after_the_snapshot_day() -> None:
     complete = simulate_stay(None)
     snapshot = EVENT_DATE.date() + timedelta(days=2)
     # Teeth: the course runs past the snapshot day when it is not cut.
-    assert any(s.timestamp.date() > snapshot for s in complete.physiological_states)
+    assert any(s.state_datetime.date() > snapshot for s in complete.physiological_states)
 
     cut = simulate_stay(snapshot)
     assert cut.physiological_states, "the states up to the snapshot day stay"
-    assert all(s.timestamp.date() <= snapshot for s in cut.physiological_states)
-    assert [s.timestamp for s in cut.physiological_states] == [
-        s.timestamp for s in complete.physiological_states if s.timestamp.date() <= snapshot
+    assert all(s.state_datetime.date() <= snapshot for s in cut.physiological_states)
+    assert [s.state_datetime for s in cut.physiological_states] == [
+        s.state_datetime for s in complete.physiological_states if s.state_datetime.date() <= snapshot
     ]

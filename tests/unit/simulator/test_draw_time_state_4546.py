@@ -49,8 +49,8 @@ def test_each_reading_reads_the_state_at_its_time() -> None:
         state_at_time=state_at_time,
     )
     full = [v for v in vitals if v.systolic_bp is not None]
-    morning = [v.temperature_celsius for v in full if v.timestamp.hour < 11]
-    evening = [v.temperature_celsius for v in full if v.timestamp.hour >= 13]
+    morning = [v.temperature_celsius for v in full if v.recorded_datetime.hour < 11]
+    evening = [v.temperature_celsius for v in full if v.recorded_datetime.hour >= 13]
     assert morning and evening
     assert min(morning) > max(evening) + 1.0
 

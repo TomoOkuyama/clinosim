@@ -35,7 +35,7 @@ from clinosim.types.procedure import ProcedureRecord, RehabSession
 # misread a file: a field removed, renamed or changed in meaning. An additive optional
 # field that readers ignore does not bump it. Spec: ``clinosim/modules/output/SPEC.md``
 # ("CIF schema version").
-CIF_SCHEMA_VERSION = 2
+CIF_SCHEMA_VERSION = 3
 
 
 @dataclass

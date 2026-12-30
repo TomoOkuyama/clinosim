@@ -21,7 +21,7 @@ pytestmark = pytest.mark.unit
 def _exam(condition: str, lang: str, hr: float | None) -> str:
     ctx = _ctx(condition, lang)
     if hr is not None:
-        ctx.vitals = [SimpleNamespace(timestamp=datetime(2026, 1, 1, 10), heart_rate=hr)]
+        ctx.vitals = [SimpleNamespace(recorded_datetime=datetime(2026, 1, 1, 10), heart_rate=hr)]
     text, _ = build_ed_physical_exam(_GEN, ctx)
     return text
 

@@ -49,7 +49,7 @@ def _mar(drug: str, at: datetime) -> MedicationAdministration:
 
 
 def _vs(at: datetime, sbp: int) -> VitalSignRecord:
-    return VitalSignRecord(timestamp=at, systolic_bp=sbp)
+    return VitalSignRecord(recorded_datetime=at, systolic_bp=sbp)
 
 
 _BASE = BaselineVitals()

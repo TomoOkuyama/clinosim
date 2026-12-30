@@ -105,7 +105,7 @@ def _news2(country: str) -> dict:
     ctx = SimpleNamespace(
         record={
             "encounters": [{"encounter_id": "ENC-1", "encounter_type": "inpatient"}],
-            "vital_signs": [{"timestamp": "2026-05-12T10:00:00", "news2_score": 3}],
+            "vital_signs": [{"recorded_datetime": "2026-05-12T10:00:00", "news2_score": 3}],
         },
         country=country,
         patient_id="P1",

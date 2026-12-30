@@ -71,7 +71,7 @@ def test_a_complicated_delivery_keeps_the_schedule_of_vital_sign_sets() -> None:
     plain = _deliver(_VAGINAL, [])
     pre = _deliver(_VAGINAL, ["O14.9"])
     assert len(plain.vital_signs) == len(pre.vital_signs)
-    assert [v.timestamp for v in plain.vital_signs] == [v.timestamp for v in pre.vital_signs]
+    assert [v.recorded_datetime for v in plain.vital_signs] == [v.recorded_datetime for v in pre.vital_signs]
     # A delivery without a complication draws nothing for it: the same generator gives the same vitals.
     again = _deliver(_VAGINAL, [])
     assert plain.vital_signs == again.vital_signs

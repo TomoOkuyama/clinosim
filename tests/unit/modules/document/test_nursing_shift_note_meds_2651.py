@@ -80,8 +80,8 @@ def _note_at(authored: str | None, lang: str = "en") -> str:
         encounter={"admission_datetime": "2025-03-01T10:00:00"},
         roster_map={},
         vitals=[
-            {"timestamp": "2025-03-23T09:00:00", "heart_rate": 80},
-            {"timestamp": "2025-03-23T15:00:00", "heart_rate": 133},
+            {"recorded_datetime": "2025-03-23T09:00:00", "heart_rate": 80},
+            {"recorded_datetime": "2025-03-23T15:00:00", "heart_rate": 133},
         ],
         medications=_MARS,
         nursing_risk_assessments=[],

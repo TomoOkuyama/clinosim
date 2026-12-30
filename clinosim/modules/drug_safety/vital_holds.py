@@ -104,12 +104,12 @@ def latest_vitals_at(vitals: Iterable[VitalSignRecord], at: datetime, baseline: 
     (Issue #3233)."""
     latest: dict[str, tuple[datetime, float]] = {}
     for vs in vitals:
-        if vs.timestamp > at:
+        if vs.recorded_datetime > at:
             continue
         for field in _VITAL_HOLD_LABELS:
             value = getattr(vs, field, None)
-            if value is not None and (field not in latest or vs.timestamp >= latest[field][0]):
-                latest[field] = (vs.timestamp, value)
+            if value is not None and (field not in latest or vs.recorded_datetime >= latest[field][0]):
+                latest[field] = (vs.recorded_datetime, value)
     return _LatestVitals(**{f: latest[f][1] if f in latest else getattr(baseline, f, None) for f in _VITAL_HOLD_LABELS})
 
 
@@ -167,13 +167,17 @@ def apply_arrival_vital_holds(
     after the inpatient loop, which judged these doses on the usual pressure
     from before the illness. Draws nothing."""
     records = list(vitals)
-    later = [v.timestamp for v in records if v.timestamp > arrival.timestamp and v.systolic_bp is not None]
+    later = [
+        v.recorded_datetime
+        for v in records
+        if v.recorded_datetime > arrival.recorded_datetime and v.systolic_bp is not None
+    ]
     until = min(later, default=None)
     apply_vital_holds(
         [
             m
             for m in mars
-            if m.scheduled_datetime >= arrival.timestamp and (until is None or m.scheduled_datetime < until)
+            if m.scheduled_datetime >= arrival.recorded_datetime and (until is None or m.scheduled_datetime < until)
         ],
         records,
         baseline,

@@ -682,7 +682,7 @@ def extract_vitals_snapshot(
     for vs in vitals:
         if not isinstance(vs, dict):
             continue
-        vs_dt = parse_iso_datetime(vs.get("timestamp") or vs.get("measured_datetime") or vs.get("datetime"))
+        vs_dt = parse_iso_datetime(vs.get("recorded_datetime") or vs.get("measured_datetime") or vs.get("datetime"))
         if vs_dt is None:
             continue
         day = _day_offset(admission_dt, vs_dt)

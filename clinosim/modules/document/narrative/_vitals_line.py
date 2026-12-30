@@ -231,7 +231,7 @@ def vitals_in_window(vitals: list[Any], start: datetime, end: datetime) -> list[
     """The readings timed in ``[start, end)``, oldest first (Issue #3239)."""
     timed: list[tuple[datetime, int, Any]] = []
     for i, v in enumerate(vitals or []):
-        ts = parse_iso_datetime(get_attr_or_key(v, "timestamp", None), lenient=True)
+        ts = parse_iso_datetime(get_attr_or_key(v, "recorded_datetime", None), lenient=True)
         if ts is not None and start <= ts < end:
             timed.append((ts, i, v))
     timed.sort(key=lambda x: (x[0], x[1]))

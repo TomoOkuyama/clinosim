@@ -109,7 +109,9 @@ def scope_record_to_encounter(patient_dict: dict[str, Any], encounter_dict: Any)
         return [x for x in (patient_dict.get(key) or []) if str(_o(x, "encounter_id", "") or "") == enc_id]
 
     scoped = dict(patient_dict)
-    scoped["vital_signs"] = [v for v in (patient_dict.get("vital_signs") or []) if _is_within(_o(v, "timestamp", None))]
+    scoped["vital_signs"] = [
+        v for v in (patient_dict.get("vital_signs") or []) if _is_within(_o(v, "recorded_datetime", None))
+    ]
     scoped["lab_results"] = [
         r for r in (patient_dict.get("lab_results") or []) if _is_within(_o(r, "result_datetime", None))
     ]
@@ -147,7 +149,9 @@ def _without_companion_vitals(patient_dict: dict[str, Any], encounters: list[Any
     kept = [
         v
         for v in vitals
-        if (ts := _naive(_o(v, "timestamp", None))) is None or _is_in(own, ts) or not any(_is_in(p, ts) for p in others)
+        if (ts := _naive(_o(v, "recorded_datetime", None))) is None
+        or _is_in(own, ts)
+        or not any(_is_in(p, ts) for p in others)
     ]
     if len(kept) == len(vitals):
         return patient_dict

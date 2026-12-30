@@ -254,7 +254,9 @@ def _filter_vitals_for_day(vitals: list, day_index: int, encounter: Any) -> list
     if adm_dt is None:
         # Use earliest timestamp as day-0 anchor
         candidates: list[datetime] = [
-            c for c in (parse_iso_datetime(_o(v, "timestamp", None), lenient=True) for v in vitals) if c is not None
+            c
+            for c in (parse_iso_datetime(_o(v, "recorded_datetime", None), lenient=True) for v in vitals)
+            if c is not None
         ]
         if candidates:
             adm_dt = min(candidates)
@@ -263,7 +265,7 @@ def _filter_vitals_for_day(vitals: list, day_index: int, encounter: Any) -> list
     adm_date = adm_dt.date()
     picks: list = []
     for v in vitals:
-        ts = parse_iso_datetime(_o(v, "timestamp", None), lenient=True)
+        ts = parse_iso_datetime(_o(v, "recorded_datetime", None), lenient=True)
         if ts is None:
             continue
         # Session-104 v7: calendar-day bucket, not 24h-window bucket.

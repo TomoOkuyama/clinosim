@@ -13,7 +13,7 @@ pytestmark = pytest.mark.unit
 
 def _news2_obs(country: str) -> dict:
     ctx = SimpleNamespace(
-        record={"encounters": [], "vital_signs": [{"timestamp": "2026-05-12T10:00:00", "news2_score": 5}]},
+        record={"encounters": [], "vital_signs": [{"recorded_datetime": "2026-05-12T10:00:00", "news2_score": 5}]},
         country=country,
         patient_id="POP-000001",
         primary_enc_id="ENC-001",

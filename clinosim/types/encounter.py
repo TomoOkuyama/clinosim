@@ -436,7 +436,7 @@ class VitalSignRecord:
     blood pressure in mmHg, oxygen saturation (SpO2) in percent, pain score, consciousness level (AVPU), oxygen therapy
     and the NEWS2 and Glasgow Coma Scale scores derived from them."""
 
-    timestamp: datetime = field(default_factory=lambda: _UNSET_DATETIME)
+    recorded_datetime: datetime = field(default_factory=lambda: _UNSET_DATETIME)
     temperature_celsius: float | None = None
     heart_rate: int | None = None
     systolic_bp: int | None = None

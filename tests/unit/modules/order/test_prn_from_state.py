@@ -45,7 +45,7 @@ def _order(name: str, freq: str, per_day: int, dose: float = 1000.0) -> Order:
 
 def _vitals(*pains: int) -> list[VitalSignRecord]:
     return [
-        VitalSignRecord(timestamp=datetime(2026, 5, 1, 2 + 4 * i, 0), pain_score=p, measured_by="NS-1")
+        VitalSignRecord(recorded_datetime=datetime(2026, 5, 1, 2 + 4 * i, 0), pain_score=p, measured_by="NS-1")
         for i, p in enumerate(pains)
     ]
 

@@ -42,7 +42,7 @@ def _stable_vitals() -> list[VitalSignRecord]:
     for day, hour in [(2, 10), (3, 6), (3, 14), (3, 18), (3, 22)]:
         out.append(
             VitalSignRecord(
-                timestamp=_ADMIT.replace(hour=hour, minute=2) + timedelta(days=day),
+                recorded_datetime=_ADMIT.replace(hour=hour, minute=2) + timedelta(days=day),
                 temperature_celsius=36.8,
                 heart_rate=88,
                 systolic_bp=124,
@@ -108,25 +108,25 @@ def test_a_death_encounters_state_history_worsens_before_death() -> None:
 
 def test_the_last_12_hours_are_not_calm_and_end_in_an_emergency_news2() -> None:
     vitals, _ = _run()
-    window = [v for v in vitals if _DEATH - timedelta(hours=12) <= v.timestamp < _DEATH]
+    window = [v for v in vitals if _DEATH - timedelta(hours=12) <= v.recorded_datetime < _DEATH]
     assert window and not all(_calm(v) for v in window)
-    assert _news2(max(window, key=lambda v: v.timestamp)) >= 7
-    assert vitals == sorted(vitals, key=lambda v: v.timestamp)
+    assert _news2(max(window, key=lambda v: v.recorded_datetime)) >= 7
+    assert vitals == sorted(vitals, key=lambda v: v.recorded_datetime)
     assert not any("improving" in v.nursing_note for v in window)
 
 
 def test_vitals_before_the_terminal_window_are_unchanged() -> None:
     vitals, _ = _run()
-    early = [v for v in vitals if v.timestamp < _DEATH - timedelta(hours=12)]
-    assert early == [v for v in _stable_vitals() if v.timestamp < _DEATH - timedelta(hours=12)]
+    early = [v for v in vitals if v.recorded_datetime < _DEATH - timedelta(hours=12)]
+    assert early == [v for v in _stable_vitals() if v.recorded_datetime < _DEATH - timedelta(hours=12)]
 
 
 def test_a_terminal_observation_is_charted_when_the_last_round_is_hours_earlier() -> None:
-    vitals = [v for v in _stable_vitals() if v.timestamp.hour != 22]  # last round 18:02
+    vitals = [v for v in _stable_vitals() if v.recorded_datetime.hour != 22]  # last round 18:02
     history = [PhysiologicalState(), PhysiologicalState()]
     apply_terminal_course(vitals, history, _patient(), disease_id="", rng=np.random.default_rng(1), death_time=_DEATH)
     last = vitals[-1]
-    assert _DEATH - timedelta(hours=1) <= last.timestamp < _DEATH
+    assert _DEATH - timedelta(hours=1) <= last.recorded_datetime < _DEATH
     assert last.heart_rate is not None and last.spo2 is not None and last.consciousness_level
     assert last.measured_by == "NS-1"
 

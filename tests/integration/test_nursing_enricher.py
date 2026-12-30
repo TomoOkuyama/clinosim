@@ -61,7 +61,7 @@ def test_enricher_impaired_consciousness_affects_scores():
             patient=PatientProfile(patient_id="p_impaired", age=75),
             vital_signs=[
                 VitalSignRecord(
-                    timestamp=datetime(2026, 3, 15, 8, 0),
+                    recorded_datetime=datetime(2026, 3, 15, 8, 0),
                     consciousness_level=clvl,
                 )
             ],

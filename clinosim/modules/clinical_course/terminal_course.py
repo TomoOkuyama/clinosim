@@ -96,16 +96,18 @@ def apply_terminal_course(
     start = death_time - window
 
     def observe(record: VitalSignRecord) -> VitalSignRecord:
-        f = min(1.0, max(0.0, (record.timestamp - start) / window))
+        f = min(1.0, max(0.0, (record.recorded_datetime - start) / window))
         state = _blend(day_state, final, f)
-        age_months = age_in_completed_months(patient.date_of_birth, record.timestamp)
-        raw = derive_observed_vitals(state, patient.baseline_vitals, record.timestamp, rng, age_months=age_months)
+        age_months = age_in_completed_months(patient.date_of_birth, record.recorded_datetime)
+        raw = derive_observed_vitals(
+            state, patient.baseline_vitals, record.recorded_datetime, rng, age_months=age_months
+        )
         on_o2, flow, device = record.on_supplemental_oxygen, record.oxygen_flow_rate_lpm, record.oxygen_delivery_device
         spo2 = record.spo2
         if spo2 is not None:
             # The draw is consumed here; the oxygen state it feeds is resolved
             # in time order after the loop (Issue #3469).
-            draws.append((len(rewritten), record.timestamp, raw["spo2"], o2_for(raw["spo2"], disease_id, rng)))
+            draws.append((len(rewritten), record.recorded_datetime, raw["spo2"], o2_for(raw["spo2"], disease_id, rng)))
             states[len(rewritten)] = state
             spo2 = round(raw["spo2"], 1)
             on_o2, flow, device = False, None, ""
@@ -130,16 +132,18 @@ def apply_terminal_course(
     states: dict[int, PhysiologicalState] = {}
     rewritten: list[int] = []
     for i, record in enumerate(vitals):
-        if start <= record.timestamp < death_time:
+        if start <= record.recorded_datetime < death_time:
             vitals[i] = observe(record)
             rewritten.append(i)
-    full_sets = [v for v in vitals if v.timestamp < death_time and None not in (v.heart_rate, v.systolic_bp, v.spo2)]
-    last_full = max(full_sets, key=lambda v: v.timestamp) if full_sets else None
-    if last_full is None or death_time - last_full.timestamp > timedelta(hours=TERMINAL_OBSERVATION_GAP_HOURS):
+    full_sets = [
+        v for v in vitals if v.recorded_datetime < death_time and None not in (v.heart_rate, v.systolic_bp, v.spo2)
+    ]
+    last_full = max(full_sets, key=lambda v: v.recorded_datetime) if full_sets else None
+    if last_full is None or death_time - last_full.recorded_datetime > timedelta(hours=TERMINAL_OBSERVATION_GAP_HOURS):
         at = death_time - timedelta(minutes=TERMINAL_OBSERVATION_MINUTES_BEFORE_DEATH)
         nurse = vitals[-1].measured_by if vitals else ""
         template = VitalSignRecord(
-            timestamp=at,
+            recorded_datetime=at,
             temperature_celsius=0.0,
             heart_rate=0,
             systolic_bp=0,
@@ -163,9 +167,9 @@ def apply_terminal_course(
         course.niv_start, course.niv_end = stay_oxygen.niv_start, stay_oxygen.niv_end
     vent_device = load_oxygen_course_rules().ventilation.device
     niv_device = load_oxygen_course_rules().niv.device
-    before = [v for v in vitals if v.timestamp < start and v.spo2 is not None]
+    before = [v for v in vitals if v.recorded_datetime < start and v.spo2 is not None]
     if before:
-        last = max(before, key=lambda v: v.timestamp)
+        last = max(before, key=lambda v: v.recorded_datetime)
         if last.on_supplemental_oxygen and last.oxygen_delivery_device not in (vent_device, niv_device):
             course.on, course.flow, course.device = True, last.oxygen_flow_rate_lpm, last.oxygen_delivery_device
     target = o2_target(disease_id)
@@ -185,7 +189,7 @@ def apply_terminal_course(
             oxygen_flow_rate_lpm=round_oxygen_flow(flow),
             oxygen_delivery_device=device,
         )
-    vitals.sort(key=lambda v: v.timestamp)
+    vitals.sort(key=lambda v: v.recorded_datetime)
 
 
 def drop_results_after_death(orders: list[Order], lab_results: list[OrderResult], death_time: datetime) -> None:

@@ -99,17 +99,17 @@ def test_a_held_cessation_visit_has_a_return_visit_two_to_four_weeks_later() -> 
         if follow is None:
             continue
         # 14 to 28 days, then moved on to a clinic day.
-        assert 14 <= (follow.timestamp - held).days <= 31
+        assert 14 <= (follow.event_date - held).days <= 31
         assert follow.condition_type == FOLLOW_UP_CONDITION_TYPE
         assert follow.disease_id == "smoking_cessation"
-        assert condition_follow_up_event(follow, follow.timestamp, "US") is None
+        assert condition_follow_up_event(follow, follow.event_date, "US") is None
     assert abs(sum(returns) / len(returns) - 0.7) < 0.1
 
 
 def test_the_injection_visit_has_no_return_visit() -> None:
     events = [e for i in range(500) for e in condition_visit_events(_person(i, conditions=("M17",)), 2024, 60, "US")]
     assert events
-    assert all(condition_follow_up_event(e, e.timestamp, "US") is None for e in events)
+    assert all(condition_follow_up_event(e, e.event_date, "US") is None for e in events)
 
 
 @pytest.mark.parametrize(

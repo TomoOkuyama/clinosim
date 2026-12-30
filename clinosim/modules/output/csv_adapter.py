@@ -210,7 +210,7 @@ def convert_cif_to_csv(
             vitals_rows.append(
                 {
                     "patient_id": patient_id,
-                    "timestamp": vs.get("timestamp"),
+                    "recorded_datetime": vs.get("recorded_datetime"),
                     "temperature": vs.get("temperature_celsius"),
                     "heart_rate": vs.get("heart_rate"),
                     "systolic_bp": vs.get("systolic_bp"),

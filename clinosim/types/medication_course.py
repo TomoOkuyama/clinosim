@@ -45,7 +45,7 @@ class MedicationCourse:
     drug_id: str
     orders: tuple[Order, ...]
     start: datetime
-    stop: datetime | None = None
+    stop_datetime: datetime | None = None
 
     @property
     def order_ids(self) -> tuple[str, ...]:

@@ -766,7 +766,7 @@ def _simulate_ed_visit(
             count("ed.reassessment.recorded")
             vitals.append(
                 VitalSignRecord(
-                    timestamp=_t,
+                    recorded_datetime=_t,
                     temperature_celsius=round(_raw["temperature"], 1),
                     heart_rate=int(round(_raw["heart_rate"])),
                     systolic_bp=int(round(_raw["systolic_bp"])),
@@ -952,7 +952,7 @@ def _ed_presenting_state(
     _state = initialize_state(patient.physiological_profile, patient.chronic_conditions, patient.patient_id)
     # The acute offsets left from the patient's last discharge, decayed (Issue #4544).
     carry_discharge_state(_state, patient, visit_time)
-    _state.timestamp = visit_time
+    _state.state_datetime = visit_time
     # Acute-presentation injection (AD-57): fold the ED scenario's physiological impact (by
     # the sampled severity) into the state so BOTH labs and vitals reflect the acute illness
     # (e.g. UTI → WBC/CRP/temp up, gastroenteritis → dehydration), not just the comorbidity

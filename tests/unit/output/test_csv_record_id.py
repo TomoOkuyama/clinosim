@@ -18,7 +18,7 @@ def _cif_file(enc_id: str, with_family: bool = False) -> dict:
         "encounters": [{"encounter_id": enc_id, "encounter_type": "outpatient", "admission_datetime": "2026-01-01"}],
         "clinical_diagnosis": {},
         "lab_results": [{"lab_name": "CRP", "value": 1.0, "unit": "mg/dL"}],
-        "vital_signs": [{"timestamp": "2026-01-01T00:00", "heart_rate": 70}],
+        "vital_signs": [{"recorded_datetime": "2026-01-01T00:00", "heart_rate": 70}],
         "orders": [{"order_id": "O-" + enc_id, "order_type": "other", "encounter_id": enc_id}],
         "immunizations": [{"vaccine_cvx": "140", "occurrence_date": "2026-01-01"}],
         "code_status": "304251008",

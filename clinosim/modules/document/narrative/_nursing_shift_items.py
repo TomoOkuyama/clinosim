@@ -199,7 +199,7 @@ def _is_impaired_at(d: ShiftData, when: datetime) -> bool:
 
 
 def _when(v: Any) -> datetime | None:
-    return parse_iso_datetime(_o(v, "timestamp", None), lenient=True)
+    return parse_iso_datetime(_o(v, "recorded_datetime", None), lenient=True)
 
 
 def _hhmm(v: Any) -> str:

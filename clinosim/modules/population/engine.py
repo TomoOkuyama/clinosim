@@ -851,7 +851,7 @@ def _disease_event(
     return LifeEvent(
         person_id=person.person_id,
         event_type=event_type,
-        timestamp=date(year, month, random_day_of_month(rng, year, month)),
+        event_date=date(year, month, random_day_of_month(rng, year, month)),
         severity=severity,
         disease_id=disease_id,
         requires_hospital=requires_hospital,
@@ -935,7 +935,7 @@ def generate_monthly_events(
                     LifeEvent(
                         person_id=person.person_id,
                         event_type="unknown_condition",
-                        timestamp=date(year, month, random_day_of_month(rng, year, month)),
+                        event_date=date(year, month, random_day_of_month(rng, year, month)),
                         severity=unk_severity,
                         disease_id=f"unknown_{pattern}",
                         requires_hospital=unk_severity > person.care_seeking_threshold,
@@ -1173,7 +1173,7 @@ def generate_healthcare_calendar(
                     LifeEvent(
                         person_id=person.person_id,
                         event_type="chronic_visit",
-                        timestamp=visit_date,
+                        event_date=visit_date,
                         severity=0.0,
                         condition_type="chronic_followup",
                         disease_id=primary_code,
@@ -1197,7 +1197,7 @@ def generate_healthcare_calendar(
                     LifeEvent(
                         person_id=person.person_id,
                         event_type="health_screening",
-                        timestamp=screening_date,
+                        event_date=screening_date,
                         severity=0.0,
                         condition_type="screening",
                         disease_id="annual_health_screening",
@@ -1224,7 +1224,7 @@ def generate_healthcare_calendar(
                         LifeEvent(
                             person_id=person.person_id,
                             event_type="chronic_visit",
-                            timestamp=vax_day,
+                            event_date=vax_day,
                             severity=0.0,
                             condition_type="screening",
                             disease_id="flu_vaccination",
@@ -1243,7 +1243,7 @@ def generate_healthcare_calendar(
                     LifeEvent(
                         person_id=person.person_id,
                         event_type="health_screening",
-                        timestamp=_random_date_in_year(prng, year),
+                        event_date=_random_date_in_year(prng, year),
                         severity=0.0,
                         condition_type="screening",
                         disease_id=_screening_id,
@@ -1261,7 +1261,7 @@ def generate_healthcare_calendar(
                 LifeEvent(
                     person_id=person.person_id,
                     event_type="chronic_visit",
-                    timestamp=_random_date_in_year(prng, year),
+                    event_date=_random_date_in_year(prng, year),
                     severity=0.0,
                     condition_type="screening",
                     disease_id="diabetic_retinopathy_screening",

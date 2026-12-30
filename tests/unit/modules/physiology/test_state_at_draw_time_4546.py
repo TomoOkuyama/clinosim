@@ -24,12 +24,12 @@ T0 = datetime(2025, 3, 1, 10, 0)
 
 
 def _pre() -> PhysiologicalState:
-    return PhysiologicalState(timestamp=T0, inflammation_level=0.8, ph_status=-0.6, glycemic_control=0.4)
+    return PhysiologicalState(state_datetime=T0, inflammation_level=0.8, ph_status=-0.6, glycemic_control=0.4)
 
 
 def _post() -> PhysiologicalState:
     return PhysiologicalState(
-        timestamp=T0 + timedelta(days=1), inflammation_level=0.4, ph_status=-0.2, glycemic_control=0.4
+        state_datetime=T0 + timedelta(days=1), inflammation_level=0.4, ph_status=-0.2, glycemic_control=0.4
     )
 
 
@@ -47,7 +47,7 @@ def test_a_fraction_inside_the_step_moves_every_variable_linearly() -> None:
     mid = state_at(pre, post, 0.25)
     assert mid.inflammation_level == pytest.approx(0.7)
     assert mid.ph_status == pytest.approx(-0.5)
-    assert mid.timestamp == T0 + timedelta(hours=6)
+    assert mid.state_datetime == T0 + timedelta(hours=6)
     # The inputs are not changed and the result is a new object.
     assert pre.inflammation_level == 0.8 and post.inflammation_level == 0.4
     assert mid is not pre and mid is not post

@@ -72,7 +72,7 @@ def simulate_death_on_day_three(rng_seed: int) -> CIFPatientRecord:
     event = LifeEvent(
         person_id=patient.patient_id,
         event_type="forced",
-        timestamp=EVENT,
+        event_date=EVENT,
         severity=0.8,
         disease_id=DISEASE,
         requires_hospital=True,

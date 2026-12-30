@@ -111,6 +111,6 @@ def test_time_ordered_courses_differ_from_list_order_only_in_the_reading_order()
     orders = [hold, prophylaxis]
     by_list = medication_course.medication_courses(orders)
     by_time = medication_course.medication_courses_in_time_order(orders)
-    assert [(c.order_ids, c.stop) for c in by_list] == [(("ORD-ENC-4195-DVT-01",), None)]
-    assert [(c.order_ids, c.stop) for c in by_time] == [(("ORD-ENC-4195-DVT-01",), hold.ordered_datetime)]
+    assert [(c.order_ids, c.stop_datetime) for c in by_list] == [(("ORD-ENC-4195-DVT-01",), None)]
+    assert [(c.order_ids, c.stop_datetime) for c in by_time] == [(("ORD-ENC-4195-DVT-01",), hold.ordered_datetime)]
     assert orders == [hold, prophylaxis], "the view does not reorder the record's list"

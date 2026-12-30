@@ -33,7 +33,7 @@ def _ctx(vital_ts: list) -> SimpleNamespace:
                 "discharge_datetime": datetime(2026, 11, 2, 10, 15),
             },
         ],
-        "vital_signs": [{"timestamp": ts, "data_source": "manual"} for ts in vital_ts],
+        "vital_signs": [{"recorded_datetime": ts, "data_source": "manual"} for ts in vital_ts],
     }
     return SimpleNamespace(record=record, primary_enc_id=_PRIMARY)
 

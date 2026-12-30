@@ -175,8 +175,8 @@ def test_af_admissions_record_rvr_then_rate_control() -> None:
             enc = r.encounters[0]
             first_dose = first_rate_control_dose(spec, r.medication_administrations)
             assert first_dose is not None, (country, enc.encounter_id)
-            hrs = sorted((v for v in r.vital_signs if v.heart_rate is not None), key=lambda v: v.timestamp)
-            before = [v for v in hrs if v.timestamp <= first_dose]
+            hrs = sorted((v for v in r.vital_signs if v.heart_rate is not None), key=lambda v: v.recorded_datetime)
+            before = [v for v in hrs if v.recorded_datetime <= first_dose]
             assert before, (country, enc.encounter_id)  # at least the ED arrival set
             assert all(v.heart_rate > _RVR_ABOVE for v in before), (country, enc.encounter_id)
             assert hrs[-1].heart_rate < _RVR_ABOVE, (country, enc.encounter_id)

@@ -147,7 +147,7 @@ def test_a_result_before_the_order_is_read(patient_factory, home_cr) -> None:
     marker = orders[1]
     assert marker.stop_reason == "renal_withhold" and marker.ordered_datetime > order.ordered_datetime
     # The marker ends the order's course (a marker at the order's own time would not).
-    assert [c.stop for c in medication_courses_in_time_order(orders)] == [marker.ordered_datetime]
+    assert [c.stop_datetime for c in medication_courses_in_time_order(orders)] == [marker.ordered_datetime]
     mars: list[MedicationAdministration] = []
     for day in range(3):
         mars += generate_mar(patient, orders, day, ADMIT, roster=StaffRoster(), rng=np.random.default_rng(day))

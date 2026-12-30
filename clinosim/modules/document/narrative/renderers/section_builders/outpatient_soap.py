@@ -1381,7 +1381,7 @@ def _is_tachycardic(hr: float, patient: Any, vital: Any, ctx: NarrativeContext) 
     ``observation/reference_data/clinical_findings.yaml`` for the age on the
     measurement day (above the pediatric heart-rate range of a child, else the
     adult limit; Issues #2986, #4502)."""
-    when = _o(vital, "timestamp", None) if vital is not None else None
+    when = _o(vital, "recorded_datetime", None) if vital is not None else None
     if when is None:
         when = _o(ctx.encounter, "admission_datetime", None) if ctx.encounter is not None else None
     return has_finding("tachycardia", hr, age_months=age_in_completed_months(_o(patient, "date_of_birth", None), when))

@@ -47,7 +47,7 @@ def test_everything_of_the_delivery_stay_is_inside_the_admission(pid: str, mode:
     for mar in mother.medication_administrations:
         assert enc.admission_datetime <= mar.scheduled_datetime
     for vital in mother.vital_signs:
-        assert vital.timestamp >= enc.admission_datetime
+        assert vital.recorded_datetime >= enc.admission_datetime
     proc = mother.procedures[0]
     assert proc.start_datetime == _DELIVERY and proc.start_datetime >= enc.admission_datetime
     # the newborn is admitted at the birth, and the mother's stay is the labor plus the length of stay

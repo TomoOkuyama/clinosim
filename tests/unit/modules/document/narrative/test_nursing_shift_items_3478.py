@@ -40,7 +40,7 @@ def _ctx(lang: str, vitals: list[dict], meds: list[dict] | None = None, **kw) ->
 
 
 def _v(hhmm: str, **kw) -> dict:
-    return {"timestamp": f"{_DAY}T{hhmm}:00", **kw}
+    return {"recorded_datetime": f"{_DAY}T{hhmm}:00", **kw}
 
 
 def _note(lang: str, vitals: list[dict], meds: list[dict] | None = None, **kw):
@@ -163,7 +163,7 @@ def test_consciousness_new_persistent_transient() -> None:
     new, _ = _note("ja", [_v("10:00", consciousness_level="V")])
     assert "意識レベル低下あり (AVPU V)" in new
     prior = [_v("07:00", consciousness_level="V"), _v("10:00", consciousness_level="V")]
-    prior[0]["timestamp"] = "2026-08-31T05:00:00"
+    prior[0]["recorded_datetime"] = "2026-08-31T05:00:00"
     persistent, _ = _note("en", prior)
     assert "remains decreased (AVPU V)" in persistent
     transient, _ = _note("ja", [_v("10:00", consciousness_level="P"), _v("14:00", consciousness_level="A")])

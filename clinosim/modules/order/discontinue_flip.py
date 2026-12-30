@@ -162,13 +162,13 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
         if not stop_drug_info:
             continue
         courses = medication_courses_in_time_order(orders)
-        ended = {id(o) for course in courses if course.stop is not None for o in course.orders}
+        ended = {id(o) for course in courses if course.stop_datetime is not None for o in course.orders}
         # Issue #4353: the reason of the marker that ends each course.
         reason_of = _marker_reasons_by_course_end(orders)
         stop_reason = {
-            id(o): reason_of.get((course.drug_id, course.stop), "")
+            id(o): reason_of.get((course.drug_id, course.stop_datetime), "")
             for course in courses
-            if course.stop is not None
+            if course.stop_datetime is not None
             for o in course.orders
         }
         # Flip original matching orders to STOPPED and log the

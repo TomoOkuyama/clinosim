@@ -34,7 +34,7 @@ def _ctx() -> SimpleNamespace:
 
 
 def _event(kind: str) -> LifeEvent:
-    return LifeEvent(person_id="P1", event_type=kind, timestamp=date(2025, 5, 2), disease_id="O03.9")
+    return LifeEvent(person_id="P1", event_type=kind, event_date=date(2025, 5, 2), disease_id="O03.9")
 
 
 @pytest.fixture(autouse=True)

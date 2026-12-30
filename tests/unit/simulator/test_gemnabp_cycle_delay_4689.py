@@ -142,7 +142,7 @@ def _event(day: int, cycle: int, when: date, recheck: int = 0) -> LifeEvent:
     return LifeEvent(
         person_id="P1",
         event_type="chemo_visit",
-        timestamp=when,
+        event_date=when,
         disease_id="C25",
         protocol_source="chemo_regimens:GemNabP",
         chemo_cycle=cycle,
@@ -158,7 +158,7 @@ def test_a_delayed_day_1_queues_a_recheck_and_moves_the_cycle(monkeypatch) -> No
     _visit(monkeypatch, "US", 1, 1, 70, prof, visit_time)
     recheck = chemo_recheck_event(prof, day1, visit_time)
     assert recheck is not None
-    assert (recheck.timestamp, recheck.chemo_cycle, recheck.chemo_day, recheck.chemo_recheck) == (
+    assert (recheck.event_date, recheck.chemo_cycle, recheck.chemo_day, recheck.chemo_recheck) == (
         date(2024, 3, 11),
         1,
         1,
@@ -181,7 +181,7 @@ def test_a_second_delay_moves_the_cycle_a_second_week(monkeypatch) -> None:
     assert first is not None
     _visit(monkeypatch, "US", 1, 1, 80, prof, datetime(2024, 3, 11, 10))
     second = chemo_recheck_event(prof, first, datetime(2024, 3, 11, 10))
-    assert second is not None and second.timestamp == date(2024, 3, 18) and second.chemo_recheck == 2
+    assert second is not None and second.event_date == date(2024, 3, 18) and second.chemo_recheck == 2
     assert chemo_cycle_move(prof, _event(8, 1, date(2024, 3, 11))) == date(2024, 3, 25)
     # the recovered re-check gives the dose and queues nothing
     _visit(monkeypatch, "US", 1, 1, 250, prof, datetime(2024, 3, 18, 10))
@@ -194,7 +194,7 @@ def test_a_recheck_in_the_next_year_is_not_queued_and_the_cycle_does_not_move(mo
     visit_time = datetime(2024, 12, 28, 10)
     _visit(monkeypatch, "US", 1, 1, 70, prof, visit_time)
     assert chemo_recheck_event(prof, _event(1, 1, date(2024, 12, 28)), visit_time) is None
-    assert replace(_event(8, 1, date(2024, 12, 28)), timestamp=date(2024, 12, 28)).chemo_recheck == 0
+    assert replace(_event(8, 1, date(2024, 12, 28)), event_date=date(2024, 12, 28)).chemo_recheck == 0
 
 
 def test_no_delay_before_a_visit_moves_nothing() -> None:

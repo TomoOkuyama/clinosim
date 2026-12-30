@@ -22,7 +22,7 @@ _O2 = ("spo2", "low")
 
 
 def _r(when: datetime, **fields) -> dict:
-    return {"timestamp": when.isoformat(), **fields}
+    return {"recorded_datetime": when.isoformat(), **fields}
 
 
 def _stay(authored_prev: datetime | None, authored: datetime):
@@ -66,14 +66,14 @@ _PREV = _NOTE - timedelta(hours=20)
 def test_previous_period_ends_at_the_previous_note() -> None:
     ctx = _stay(_PREV, _NOTE)
     prev = _note_period_vitals(ctx, previous=True)
-    assert prev and max(r["timestamp"] for r in prev) == (_NOTE - timedelta(hours=22)).isoformat()
-    assert all(datetime.fromisoformat(r["timestamp"]) <= _PREV for r in prev)
+    assert prev and max(r["recorded_datetime"] for r in prev) == (_NOTE - timedelta(hours=22)).isoformat()
+    assert all(datetime.fromisoformat(r["recorded_datetime"]) <= _PREV for r in prev)
 
 
 def test_first_note_keeps_the_legacy_window() -> None:
     ctx = _stay(None, _NOTE)
     prev = _note_period_vitals(ctx, previous=True)
-    assert [r["timestamp"] for r in prev] == [(_NOTE - timedelta(hours=40)).isoformat()]
+    assert [r["recorded_datetime"] for r in prev] == [(_NOTE - timedelta(hours=40)).isoformat()]
 
 
 def test_oxygen_already_on_in_previous_note_is_persisting() -> None:
@@ -94,7 +94,7 @@ def test_notes_more_than_a_window_apart_leave_no_gap() -> None:
     ctx = _stay(note - timedelta(hours=40), note)
     ctx.vitals.append(_r(note - timedelta(hours=30), spo2=95.0))
     cur = _note_period_vitals(ctx)
-    assert any(r["timestamp"] == (note - timedelta(hours=30)).isoformat() for r in cur)
+    assert any(r["recorded_datetime"] == (note - timedelta(hours=30)).isoformat() for r in cur)
 
 
 def test_previous_value_in_breathing_sentence_is_the_previous_notes_reading() -> None:

@@ -16,7 +16,7 @@ _ADM = datetime(2026, 5, 1, 10, 0)
 
 def _ctx(day0: dict, day1: dict, lang: str = "ja", disease: str = "hip_fracture") -> SimpleNamespace:
     def v(day: int, extra: dict) -> dict:
-        base = {"timestamp": datetime(2026, 5, 1 + day, 14, 0), "temperature_celsius": 36.8, "spo2": 97.0}
+        base = {"recorded_datetime": datetime(2026, 5, 1 + day, 14, 0), "temperature_celsius": 36.8, "spo2": 97.0}
         return {**base, **extra}
 
     return SimpleNamespace(

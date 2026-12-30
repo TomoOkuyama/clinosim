@@ -194,7 +194,7 @@ def test_the_stroke_plan_starts_no_antithrombotic_after_the_decline(country: str
     later = [
         o.order_id
         for o in run.orders
-        if o.ordered_datetime >= hold.at and o.order_id in set(_antithrombotic_orders(run))
+        if o.ordered_datetime >= hold.hold_datetime and o.order_id in set(_antithrombotic_orders(run))
     ]
     assert later == []
 
@@ -228,7 +228,7 @@ def test_the_archetype_hold_is_timed_on_the_loop_day_clock() -> None:
     stay, run = _stay_run("us")
     dl._stop_archetype_medications(stay, run, 2, _DECLINE)
     assert run.bleed_hold is not None
-    assert run.bleed_hold.at == dl.loop_day_order_time(ADMIT, 2)
+    assert run.bleed_hold.hold_datetime == dl.loop_day_order_time(ADMIT, 2)
 
 
 @pytest.mark.parametrize("drug", ["aspirin", "warfarin"])
