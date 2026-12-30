@@ -161,7 +161,7 @@ class HospitalState:
         self._pattern_delta = {}
         level_delta: dict[str, float] = {}
         for pattern in hospital_ops.get("daily_patterns", {}).values():
-            if not isinstance(pattern, dict) or not self._pattern_active(pattern, hour, weekday):
+            if not isinstance(pattern, dict) or not self._is_pattern_active(pattern, hour, weekday):
                 continue
             for res, attr in _QUEUE_ATTRS.items():
                 delta = pattern.get(f"{attr}_delta")
@@ -178,7 +178,7 @@ class HospitalState:
             self._refresh_queue(res)
 
     @staticmethod
-    def _pattern_active(pattern: dict, hour: int, weekday: int) -> bool:
+    def _is_pattern_active(pattern: dict, hour: int, weekday: int) -> bool:
         pattern_hours = pattern.get("hours")
         if pattern_hours:
             start_h, end_h = pattern_hours

@@ -125,7 +125,7 @@ def pending_lab_names(ctx: Any) -> list[str]:
     return names
 
 
-def stage_from_pending_lab(ctx: Any, code: str, stored: str) -> bool:
+def is_stage_from_pending_lab(ctx: Any, code: str, stored: str) -> bool:
     """Whether the stage stored on a problem (``stored``) was restated from a
     result the note cannot know yet (Issue #3396): the CKD G category of an
     N18 problem or the HbA1c of a diabetes problem, restated by

@@ -30,11 +30,11 @@
     適用 (`aki_course`)、検査による AKI 発症日の確定
     (`date_aki_complications`)、AKI 中 (`holds_for_aki`) と乳酸高値中
     (`holds_for_lactate`, `lactate_course`) の保留薬、退院判定とその延長
-    (`discharge_findings_unresolved`, `discharge_extension_days`)、
+    (`has_unresolved_discharge_findings`, `discharge_extension_days`)、
     narrative 用に記録 (CIF) へ同じ判定をかける `*_from_records`。規則は
     `reference_data/aki_response.yaml`。
   - `renal_replacement.py` — 内科的対応の後もカリウムまたは総 CO2 が続く
-    AKI への間欠的血液透析 (`renal_replacement_due`, `start_session`,
+    AKI への間欠的血液透析 (`is_renal_replacement_due`, `start_session`,
     `decay_dialysis_clearance`)。規則は `reference_data/renal_replacement.yaml`。
 - **Out of scope**: 腎臓の状態とその結合
   ([`physiology`](../physiology/README.ja.md))、オーダーの用量算術
@@ -79,30 +79,30 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
 from clinosim.modules.renal.aki_response import (
     AkiResponseRules, LactateHoldRules,   # reference_data/aki_response.yaml のモデル
     load_aki_response_rules,            # () -> AkiResponseRules (キャッシュ)
-    AkiCourse,                     # 結果ごとの AKI 経過: .active, .active_at(at), .worsening
+    AkiCourse,                     # 結果ごとの AKI 経過: .is_active, .is_active_at(at), .is_worsening
     aki_course,                    # (results) -> AkiCourse — クレアチニン結果への KDIGO 2012
     date_aki_complications,        # (complications, results, admission_time) -> AKI の発症日を検査で確定した合併症
     holds_for_aki,                 # (drug) -> bool
     AkiHoldResume, aki_hold_resume_when,  # AKI 経過が退院時に保留した薬の再開規則 (Issue #4350)
     stay_baseline_creatinine,      # (results) -> float | None — 入院中のクレアチニンの最低値
-    renal_recovered,               # (creatinine, baseline) -> bool — baseline の ratio 倍未満: AKI の定義を満たさない
+    is_renal_recovered,               # (creatinine, baseline) -> bool — baseline の ratio 倍未満: AKI の定義を満たさない
     LactateCourse, lactate_course, holds_for_lactate,
     fever_persists,                # (vitals) -> bool
-    metabolic_findings_unresolved, # (results) -> bool — 腎不全のカリウム・総 CO2
-    discharge_findings_unresolved, # (course, vitals, results=(), dialysis_recent=False) -> bool
+    has_unresolved_metabolic_findings, # (results) -> bool — 腎不全のカリウム・総 CO2
+    has_unresolved_discharge_findings, # (course, vitals, results=(), dialysis_recent=False) -> bool
     discharge_extension_days,      # (course, vitals, results=(), dialysis_recent=False) -> int
     findings_unresolved_blocks_release,   # (unresolved) -> bool — 退院基準 (Issue #4142)
     findings_unresolved_keeps_at_ceiling, # (unresolved, los_ceiling, target_los, course, vitals, results=(), dialysis_recent=False) -> bool — target_los + discharge_extension_days まで引き留める
-    aki_active_from_records,       # (records) -> bool — OrderResult または JSON dict に対して
+    is_aki_active_from_records,       # (records) -> bool — OrderResult または JSON dict に対して
     fever_persists_from_records,
-    discharge_findings_unresolved_from_records,
-    metabolic_findings_unresolved_from_records,
+    has_unresolved_discharge_findings_from_records,
+    has_unresolved_metabolic_findings_from_records,
 )
 from clinosim.modules.renal.renal_replacement import (
     RenalReplacementRules,         # reference_data/renal_replacement.yaml のモデル
     load_renal_replacement_rules,       # () -> RenalReplacementRules (キャッシュ)
-    indication_present,            # (results) -> bool
-    renal_replacement_due,         # (day_results, state, *, day, first_indication_day) -> bool
+    is_indication_present,            # (results) -> bool
+    is_renal_replacement_due,         # (day_results, state, *, day, first_indication_day) -> bool
     start_session,                 # (state) -> None — state.dialysis_clearance を設定
     decay_dialysis_clearance,      # (state) -> None — 直近の透析の効果が薄れる
     RenalReplacementStep,          # (first_indication_day, last_session_day, procedure) — その日の対応で変わったもの

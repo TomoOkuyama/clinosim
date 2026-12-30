@@ -16,7 +16,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from clinosim.determinism import sha_bernoulli
+from clinosim.determinism import select_sha_bernoulli
 from clinosim.fired_counters import count
 
 
@@ -86,7 +86,9 @@ def implied_chronic_codes_to_add(
         if min_age is not None and age < min_age:
             continue
         share = shares.get(base)
-        if share is not None and not sha_bernoulli(f"{patient_id}|{disease_id}|{base}|implied_prevalence", share):
+        if share is not None and not select_sha_bernoulli(
+            f"{patient_id}|{disease_id}|{base}|implied_prevalence", share
+        ):
             continue
         taken.add(base)
         out.append(code)

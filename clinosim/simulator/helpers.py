@@ -36,7 +36,7 @@ from clinosim.modules.disease.protocol import (
 )
 from clinosim.modules.physiology.discharge_carry import carried_offsets, discharge_state
 from clinosim.modules.population.engine import HospitalizationSummary, LifeEvent
-from clinosim.simulator.held_replacement import end_as_replaced, held_for_the_kidneys, replacing_verdict
+from clinosim.simulator.held_replacement import end_as_replaced, is_held_for_the_kidneys, replacing_verdict
 from clinosim.simulator.prescription_supply import note_supply
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.output import CIFPatientRecord
@@ -355,7 +355,7 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
     # Issue #4764: a discharge that starts the other drug of an exclusive pair ends a hold that waits for the
     # kidneys; the discharge prescription started it only once they had recovered (``waiting_hold``).
     for hold in person.held_medications:
-        if hold.ended_on is not None or not held_for_the_kidneys(hold):
+        if hold.ended_on is not None or not is_held_for_the_kidneys(hold):
             continue
         if (other := replacing_verdict(hold.medication.drug_name, person.current_medications)) is not None:
             end_as_replaced(hold, other, record.patient, enc.encounter_id, enc.discharge_datetime)

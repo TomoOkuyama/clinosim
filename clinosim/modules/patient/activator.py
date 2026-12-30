@@ -957,7 +957,7 @@ def activate_patient(
     # (`lifecycle.prenatal_supplement_postpartum_days`); outside it the
     # supplements are dropped from the carried list.
     _meds_input = conditions
-    _prenatal_active = _prenatal_supplement_window_active(person, as_of_year)
+    _prenatal_active = _is_prenatal_supplement_window_active(person, as_of_year)
     if _prenatal_active:
         _meds_input = list(conditions) + [ChronicCondition(code="Z34", system="icd-10-cm")]
     elif _pregnancy_periods(person):
@@ -1326,7 +1326,7 @@ def _required_coverage_fills(
     age band is applied here), chosen by :func:`determinism.sha_weighted_choice`
     with the members' ``probability`` as weights. No RNG stream is advanced.
     """
-    from clinosim.modules._shared import drug_spec_in_age_band
+    from clinosim.modules._shared import is_drug_spec_in_age_band
 
     fills: list[dict] = []
     for rule in rules:
@@ -1341,7 +1341,7 @@ def _required_coverage_fills(
             for m in medications
             if str(m.get("drug_class") or "") == fill_class
             and float(m.get("probability", 1.0)) > 0.0
-            and drug_spec_in_age_band(m, patient_age)
+            and is_drug_spec_in_age_band(m, patient_age)
         ]
         if not pool:
             continue
@@ -1363,7 +1363,7 @@ def _pregnancy_periods(person: Any) -> list[Any]:
     return [p for p in getattr(person, "state_periods", []) or [] if getattr(p, "state_type", "") == "pregnancy"]
 
 
-def _prenatal_supplement_window_active(person: Any, as_of_year: int | None) -> bool:
+def _is_prenatal_supplement_window_active(person: Any, as_of_year: int | None) -> bool:
     """True iff a pregnancy is open, or ended within the YAML postpartum
     window, at any time in ``as_of_year`` (Issue #3503).
 

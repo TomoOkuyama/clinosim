@@ -48,7 +48,7 @@ from clinosim.modules.device.device_removal import (
 ```
 
 内部 helper (`engine.py`): `_evaluate_indications`,
-`_indications_met`, `_altered_consciousness_for_encounter`,
+`_meets_indications`, `_has_altered_consciousness`,
 `_peak_state_for_encounter`。
 
 ## 決定論
@@ -69,7 +69,7 @@ from clinosim.modules.device.device_removal import (
   登録済みであることを検証)。
 - `clinosim.datafiles` — `load_data_yaml`。
 - `clinosim.fired_counters` — `count` (リファクタリング証明用のカウンタ)。
-- `clinosim.modules.critical_care` — `escalation.icu_escalation_needed` (抜去規則は ICU 水準のケアが要らなくなるのを待つ)、`oxygen_course.load_oxygen_course_rules` (人工呼吸器と NIV のデバイス)。どちらも `device_removal.py` の遅延 import。
+- `clinosim.modules.critical_care` — `escalation.is_icu_escalation_needed` (抜去規則は ICU 水準のケアが要らなくなるのを待つ)、`oxygen_course.load_oxygen_course_rules` (人工呼吸器と NIV のデバイス)。どちらも `device_removal.py` の遅延 import。
 - `clinosim.codes.snomed_concepts` — `SURGICAL_PROCEDURE`、`clinosim.timeutil` — `parse_iso_datetime`。
 - `clinosim.types.device` — `DeviceRecord`。
 - `clinosim.types.encounter` — `Encounter`, `EncounterType`。

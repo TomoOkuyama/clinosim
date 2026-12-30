@@ -42,7 +42,7 @@ __all__ = [
     "AntibioticStepDownRules",
     "StepDownCriteria",
     "load_antibiotic_step_down_rules",
-    "criteria_met",
+    "meets_criteria",
     "end_iv_course",
     "step_down_courses",
     "step_down_orders",
@@ -107,7 +107,7 @@ def _reading_meets(v: VitalSignRecord, c: StepDownCriteria) -> bool:
     return not (c.alert_required and v.consciousness_level in _REDUCED_LEVELS)
 
 
-def criteria_met(
+def meets_criteria(
     criteria_key: str,
     vitals: Iterable[VitalSignRecord],
     day_start: datetime,
@@ -149,7 +149,7 @@ def _course_prefix(block_name: str, encounter_id: str) -> str:
     return f"ORD-{encounter_id}{load_archetype_antibiotic_course_rules().id_marker}"
 
 
-def _admission_order_of(order: Order, by_id: Mapping[str, Order], prefix: str) -> bool:
+def _is_admission_order_of(order: Order, by_id: Mapping[str, Order], prefix: str) -> bool:
     """Whether ``order`` is an order with the id ``prefix`` (an admission order) or follows one through
     ``prior_order_id`` (a renal dose change replaces a running order and keeps the link)."""
     seen: set[str] = set()
@@ -180,7 +180,7 @@ def _running_iv_of(orders: list[Order], drug_id: str, prefix: str, at: datetime)
         or class_switch_replacement(running, orders, until=at) is not None
     ):
         return None
-    return running if _admission_order_of(running, {o.order_id: o for o in orders}, prefix) else None
+    return running if _is_admission_order_of(running, {o.order_id: o for o in orders}, prefix) else None
 
 
 def step_down_courses(

@@ -38,7 +38,7 @@ def test_rules_come_from_yaml() -> None:
 def test_readings_on_niv_carry_the_device_and_a_raised_spo2() -> None:
     c = OxygenCourse()
     c.start_niv(T0 + timedelta(hours=2))
-    assert c.niv_at(T0 + timedelta(hours=1)) is False
+    assert c.is_on_niv_at(T0 + timedelta(hours=1)) is False
     on, flow, device, spo2 = c.resolve(T0 + timedelta(hours=3), 84.0, 92.0, (False, None, ""), _gain)
     assert (on, flow, device) == (True, None, NIV.device)
     assert spo2 == _gain(84.0, NIV.equivalent_flow_lpm)
@@ -54,30 +54,30 @@ def test_weaning_rule_does_not_remove_niv() -> None:
 def test_niv_is_weaned_by_the_rule_and_oxygen_continues() -> None:
     c = OxygenCourse()
     c.start_niv(T0)
-    assert c.niv_wean_due(NIV.oxygenation_impairment_below + 0.1, 0.0, 1, force=False) is False
-    assert c.niv_wean_due(0.1, 0.1, 0, force=False) is False  # before the minimum days
-    assert c.niv_wean_due(0.1, 0.1, NIV.min_days_after_start, force=False) is True
+    assert c.is_niv_wean_due(NIV.oxygenation_impairment_below + 0.1, 0.0, 1, force=False) is False
+    assert c.is_niv_wean_due(0.1, 0.1, 0, force=False) is False  # before the minimum days
+    assert c.is_niv_wean_due(0.1, 0.1, NIV.min_days_after_start, force=False) is True
     c.end_niv(T0 + timedelta(days=2))
-    assert c.niv_at(T0 + timedelta(days=2, hours=1)) is False
+    assert c.is_on_niv_at(T0 + timedelta(days=2, hours=1)) is False
     assert (c.on, c.device, c.flow) == (True, NIV.post_niv_device, NIV.post_niv_flow_lpm)
-    assert c.niv_during(T0 + timedelta(days=1)) is True and c.niv_during(T0 + timedelta(days=2)) is False
+    assert c.is_on_niv_during(T0 + timedelta(days=1)) is True and c.is_on_niv_during(T0 + timedelta(days=2)) is False
 
 
 def test_niv_is_forced_off_after_max_days_and_at_the_end_of_the_stay() -> None:
     c = OxygenCourse()
     c.start_niv(T0)
-    assert c.niv_wean_due(0.9, 0.9, NIV.max_days, force=False) is True
-    assert OxygenCourse().niv_wean_due(0.9, 0.9, 1, force=True) is True
+    assert c.is_niv_wean_due(0.9, 0.9, NIV.max_days, force=False) is True
+    assert OxygenCourse().is_niv_wean_due(0.9, 0.9, 1, force=True) is True
 
 
 def test_intubation_during_niv_ends_niv_and_ventilates() -> None:
     c = OxygenCourse()
     c.start_niv(T0)
     c.start_ventilation(T0 + timedelta(hours=5))
-    assert c.niv_at(T0 + timedelta(hours=6)) is False
+    assert c.is_on_niv_at(T0 + timedelta(hours=6)) is False
     assert c.resolve(T0 + timedelta(hours=6), 80.0, 92.0, (False, None, ""), _gain)[2] == VENT.device
     c.start_niv(T0 + timedelta(hours=7))  # already ventilated: no effect
-    assert c.niv_at(T0 + timedelta(hours=8)) is False
+    assert c.is_on_niv_at(T0 + timedelta(hours=8)) is False
 
 
 def test_put_on_niv_rewrites_only_later_readings() -> None:
@@ -93,8 +93,8 @@ def test_npo_reason_while_on_niv() -> None:
     c = OxygenCourse()
     c.start_niv(T0)
     at = T0 + timedelta(hours=3)
-    assert npo_reason_at([], at, c.ventilated_at) is None
-    reason = npo_reason_at([], at, c.ventilated_at, niv_at=c.niv_at)
+    assert npo_reason_at([], at, c.is_ventilated_at) is None
+    reason = npo_reason_at([], at, c.is_ventilated_at, niv_at=c.is_on_niv_at)
     assert reason and "non-invasive" in reason
 
 

@@ -136,7 +136,7 @@ def _start_complication_treatment(
         "stop_marker.complication_treatment.running_filter",
         when=any(is_stop_marker(o) for o in ctx.orders),
     )
-    anticoagulant_running = _therapeutic_anticoagulant_running(ctx, spec)
+    anticoagulant_running = _is_therapeutic_anticoagulant_running(ctx, spec)
     if blocked and spec.drug_class == "anticoagulant" and not anticoagulant_running:
         # Issue #3960: the anticoagulant withheld for an active bleed is stated in the notes.
         log_anticoagulation_withhold(
@@ -172,7 +172,7 @@ def _start_complication_treatment(
     gated: list[Order] = []
     chosen = 0
     for idx, entry in enumerate(candidates_of):
-        if ctx.still_running(protocol_drug_name(entry)):
+        if ctx.is_still_running(protocol_drug_name(entry)):
             return
         decision = renal_decision(entry.get("renal_adjustment"), crcl) or reduced_dose(
             str(entry.get("drug_id")), weight_kg, active_names
@@ -263,13 +263,13 @@ def _treatment_order_id(ctx: ComplicationActionContext, day: int, comp_name: str
     )
 
 
-def _therapeutic_anticoagulant_running(ctx: ComplicationActionContext, spec: TreatmentAction) -> bool:
+def _is_therapeutic_anticoagulant_running(ctx: ComplicationActionContext, spec: TreatmentAction) -> bool:
     """Whether an anticoagulation action finds a therapeutic anticoagulant already running (placed,
     not a stop marker, and not stopped by a later one)."""
     return spec.drug_class == "anticoagulant" and any(
         is_therapeutic_anticoagulant_order(o)
         and o.status == OrderStatus.PLACED
-        and ctx.still_running(o.drug_id or o.display_name)
+        and ctx.is_still_running(o.drug_id or o.display_name)
         for o in ctx.orders
         if o.order_type == OrderType.MEDICATION and not is_stop_marker(o)
     )

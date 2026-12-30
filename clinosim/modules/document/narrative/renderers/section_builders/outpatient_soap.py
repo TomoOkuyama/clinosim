@@ -47,8 +47,8 @@ from clinosim.locale.i18n import t
 from clinosim.locale.loader import chronic_followup_interval_months, load_chronic_followup
 from clinosim.locale.loader import narrative_label as _label
 from clinosim.locale.localized import language_slot
-from clinosim.modules._shared import drug_spec_in_age_band
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules._shared import is_drug_spec_in_age_band
 from clinosim.modules.clinical_course.complication_labels import complication_label
 from clinosim.modules.document.narrative._as_of import latest_recorded_by
 from clinosim.modules.document.narrative._drug_names import administered_drug_key, administered_drug_label
@@ -63,12 +63,12 @@ from clinosim.modules.document.narrative._narrative_interpretation_thresholds im
 from clinosim.modules.document.narrative._narrative_utils import _age_at
 from clinosim.modules.document.narrative._outpatient_results import (
     ckd_g_stage,
+    is_stage_from_pending_lab,
     known_labs,
     load_outpatient_results,
     pending_lab_names,
     prior_lab_values,
     screening_scores,
-    stage_from_pending_lab,
 )
 from clinosim.modules.document.narrative._prescription_line import prescription_bits
 from clinosim.modules.document.narrative._template_helpers import (
@@ -97,9 +97,9 @@ from clinosim.modules.document.narrative.renderers.section_builders.patient_hist
     home_medications_at_admission,
 )
 from clinosim.modules.document.reference_data_loaders import AsthmaControlInstruments, ChronicMedClassHints
+from clinosim.modules.metabolic.statin_monitoring import is_on_maximal_statin, load_statin_monitoring_rules
 from clinosim.modules.metabolic.statin_monitoring import ldl_risk_threshold as statin_ldl_risk_threshold
 from clinosim.modules.metabolic.statin_monitoring import ldl_target as statin_ldl_target
-from clinosim.modules.metabolic.statin_monitoring import load_statin_monitoring_rules, on_maximal_statin
 from clinosim.modules.observation.findings import has_finding
 from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
 from clinosim.reference_data import load_reference_yaml
@@ -166,7 +166,7 @@ def _asthma_control_phrase_key(age: int | None) -> str:
     if age is None:
         return str(bands[0]["phrase"])
     for b in bands:
-        if drug_spec_in_age_band(b, age):
+        if is_drug_spec_in_age_band(b, age):
             return str(b["phrase"])
     return str(bands[0]["phrase"])
 
@@ -1168,7 +1168,7 @@ def _chronic_assessment(ctx: NarrativeContext, skip_code: str = "") -> _ChronicA
             condition_stage = str(_o(c, "stage", "") or "").strip()
             # Issue #3396: a stage restated from a result reported after the
             # note was authored is not known to it.
-            if condition_stage and stage_from_pending_lab(ctx, str(code), condition_stage):
+            if condition_stage and is_stage_from_pending_lab(ctx, str(code), condition_stage):
                 condition_stage = ""
             # Issue #3259 / #3273: a diabetic complication's stored stage is an
             # HbA1c, the diabetes' own staging, not the complication's: omitted.
@@ -1192,7 +1192,7 @@ def _chronic_assessment(ctx: NarrativeContext, skip_code: str = "") -> _ChronicA
                     if _untreated
                     else (
                         "chronic_assessment.chronic_stage_above_target"
-                        if _stage_hba1c_above_target(condition_stage, country_code(ctx.locale))
+                        if _is_stage_hba1c_above_target(condition_stage, country_code(ctx.locale))
                         else "chronic_assessment.chronic_stage_stable"
                     ),
                     lang,
@@ -1224,7 +1224,7 @@ _CPAP_THERAPY_SNOMED = "47545007"
 _HBA1C_IN_STAGE = re.compile(r"HbA1c\s*([0-9]+(?:\.[0-9]+)?)")
 
 
-def _stage_hba1c_above_target(stage: str, country: str) -> bool:
+def _is_stage_hba1c_above_target(stage: str, country: str) -> bool:
     """Whether a stored stage text is an HbA1c at or above the target of the
     diabetes control judgement (Issue #3273): such a stage is not "no acute
     change"."""
@@ -1336,18 +1336,18 @@ def _visit_vital_findings(ctx: NarrativeContext) -> list[tuple[str, str]]:
         _float("spo2"),
         tachycardic,
         medications=meds,
-        rx_unchanged=_prescription_unchanged(ctx),
+        rx_unchanged=_is_prescription_unchanged(ctx),
     )
 
 
-def _prescription_unchanged(ctx: NarrativeContext) -> bool:
+def _is_prescription_unchanged(ctx: NarrativeContext) -> bool:
     """Whether the visit leaves the medications as they were at its start (no
     prescription issued, or one without a difference)."""
     line = _compose_medication_changes_line(ctx)
     return not line or line == t("outpatient_results.med_unchanged", ctx.target_lang)
 
 
-def _statin_action_recorded(ctx: NarrativeContext) -> bool:
+def _is_statin_action_recorded(ctx: NarrativeContext) -> bool:
     """Whether the visit records a lipid-lowering step: the statin stepped up
     (Issue #2877) or the non-statin add-on started (Issue #2942)."""
     if _compose_statin_titration_line(ctx):
@@ -1368,8 +1368,8 @@ def _ldl_threshold_variant(ctx: NarrativeContext, cur_meds: list[Any]) -> str:
     patient = SimpleNamespace(
         current_medications=[SimpleNamespace(**m) if isinstance(m, dict) else m for m in cur_meds]
     )
-    acted = _statin_action_recorded(ctx)
-    if on_maximal_statin(patient, ctx.locale):
+    acted = _is_statin_action_recorded(ctx)
+    if is_on_maximal_statin(patient, ctx.locale):
         if any(medication_matches(m, drugs=(load_statin_monitoring_rules().add_on,)) for m in cur_meds):
             return "_maximal_on_add_on"
         return "_maximal" if acted else "_maximal_review"
@@ -1748,7 +1748,7 @@ def _compose_safety_hold_lines(ctx: NarrativeContext) -> list[str]:
             phrase = "outpatient_results.hold_resumed"
         elif key not in prescribed and key not in at_start:
             phrase = "outpatient_results.hold_continued"
-            if record is not None and (_stays_stopped(record) or _replaced_by(record, when)):
+            if record is not None and (_stays_stopped(record) or _is_replaced_by(record, when)):
                 phrase = "outpatient_results.hold_stopped"
         else:
             continue
@@ -1787,7 +1787,7 @@ def _stays_stopped(hold: Any) -> bool:
     return rule is not None and rule.when == RESUME_WHEN_NEVER
 
 
-def _replaced_by(hold: Any, when: Any) -> bool:
+def _is_replaced_by(hold: Any, when: Any) -> bool:
     """Issue #4764: the hold had ended as ``replaced`` by ``when``: the drug is not restarted."""
     ended = str(_o(hold, "ended_on", None) or "")[:10]
     return _o(hold, "outcome", "") == "replaced" and when is not None and ended <= when.date().isoformat()

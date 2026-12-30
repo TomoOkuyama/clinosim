@@ -152,6 +152,6 @@ def test_the_checks_are_module_functions_over_one_draft() -> None:
     assert nested == []
     fields = set(discharge_rx._DischargeDraft.__dataclass_fields__)
     assert {"items", "seen_dedup_keys", "pending_holds", "taken", "protocol_held"} <= fields
-    for name in ("_record_hold", "_aki_hold", "_reconcile_conflict", "_allergy_conflict", "_append_item"):
+    for name in ("_record_hold", "_has_aki_hold", "_has_reconcile_conflict", "_has_allergy_conflict", "_append_item"):
         first = next(iter(inspect.signature(getattr(discharge_rx, name)).parameters))
         assert first == "state", name

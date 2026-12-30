@@ -86,16 +86,18 @@ def gender_identity_answer(patient: dict, country: str) -> str:
     age = _age(patient)
     if age < int(gi["min_age"]):
         return ""
-    if not determinism.sha_bernoulli(_salt("gi-recorded", patient), float(gi["recorded_share"])):
+    if not determinism.select_sha_bernoulli(_salt("gi-recorded", patient), float(gi["recorded_share"])):
         return ""
-    if determinism.sha_bernoulli(_salt("gi-declined", patient), float(gi["declined_share"])):
+    if determinism.select_sha_bernoulli(_salt("gi-declined", patient), float(gi["declined_share"])):
         return "declined"
     scale = _by_age(cfg["sexual_orientation"]["non_straight_share_by_age"], age) / float(
         gi["overall_non_straight_share"]
     )
     male = str(patient.get("sex") or "").upper() == "M"
-    if determinism.sha_bernoulli(_salt("gi-transgender", patient), float(gi["transgender_share"]) * scale):
-        if determinism.sha_bernoulli(_salt("gi-nonbinary", patient), float(gi["nonbinary_share_of_transgender"])):
+    if determinism.select_sha_bernoulli(_salt("gi-transgender", patient), float(gi["transgender_share"]) * scale):
+        if determinism.select_sha_bernoulli(
+            _salt("gi-nonbinary", patient), float(gi["nonbinary_share_of_transgender"])
+        ):
             return "nonbinary"
         return "transgender_to_female" if male else "transgender_to_male"
     return "male" if male else "female"
@@ -118,7 +120,7 @@ def interpreter_language(patient: dict, country: str) -> str:
     """
     lang = load_us_core_demographics(country)["language"]
     share = _by_age(lang["interpreter_needed_share_by_age"], _age(patient))
-    if not determinism.sha_bernoulli(_salt("interpreter", patient), share):
+    if not determinism.select_sha_bernoulli(_salt("interpreter", patient), share):
         return ""
     weights = lang["home_language_weights"]
     return determinism.sha_weighted_choice(
@@ -146,13 +148,13 @@ def tribal_affiliation_extension(patient: dict, country: str) -> dict[str, Any] 
     cfg = load_us_core_demographics(country)["tribal_affiliation"]
     if str(patient.get("race") or "") != cfg["race_slug"]:
         return None
-    if not determinism.sha_bernoulli(_salt("tribe-recorded", patient), float(cfg["recorded_share"])):
+    if not determinism.select_sha_bernoulli(_salt("tribe-recorded", patient), float(cfg["recorded_share"])):
         return None
     entities = cfg["entities"]
     code = determinism.sha_weighted_choice(
         _salt("tribe", patient), tuple(str(e["code"]) for e in entities), tuple(float(e["weight"]) for e in entities)
     )
-    enrolled = determinism.sha_bernoulli(_salt("tribe-enrolled", patient), float(cfg["enrolled_share"]))
+    enrolled = determinism.select_sha_bernoulli(_salt("tribe-enrolled", patient), float(cfg["enrolled_share"]))
     return {
         "url": _TRIBAL_AFFILIATION_URL,
         "extension": [
@@ -174,7 +176,7 @@ def middle_name(patient: dict, country: str) -> str:
     """
     cfg = load_us_core_demographics(country)["middle_name"]
     given = str((patient.get("name") or {}).get("given_name") or "")
-    if not given or not determinism.sha_bernoulli(_salt("middle-name-has", patient), float(cfg["share"])):
+    if not given or not determinism.select_sha_bernoulli(_salt("middle-name-has", patient), float(cfg["share"])):
         return ""
     given_key = "given_names_male" if str(patient.get("sex") or "").upper() == "M" else "given_names_female"
     table = load_names(country).get(given_key) or []
@@ -204,7 +206,7 @@ def email_address(patient: dict, country: str) -> str:
     given, family = _ascii_slug(str(name.get("given_name") or "")), _ascii_slug(str(name.get("family_name") or ""))
     if age < int(cfg["min_age"]) or not (given and family):
         return ""
-    if not determinism.sha_bernoulli(_salt("email-on-file", patient), _by_age(cfg["on_file_share_by_age"], age)):
+    if not determinism.select_sha_bernoulli(_salt("email-on-file", patient), _by_age(cfg["on_file_share_by_age"], age)):
         return ""
     domains = list(cfg["domains"])
     suffix = determinism.sha_index(_salt("email-suffix", patient), 100)
@@ -224,11 +226,13 @@ def sexual_orientation_answer(patient: dict, country: str) -> str:
     age = _age(patient)
     if age < int(so["min_age"]):
         return ""
-    if not determinism.sha_bernoulli(_salt("so-recorded", patient), float(so["recorded_share"])):
+    if not determinism.select_sha_bernoulli(_salt("so-recorded", patient), float(so["recorded_share"])):
         return ""
-    if determinism.sha_bernoulli(_salt("so-declined", patient), float(so["declined_share"])):
+    if determinism.select_sha_bernoulli(_salt("so-declined", patient), float(so["declined_share"])):
         return "declined"
-    if not determinism.sha_bernoulli(_salt("so-non-straight", patient), _by_age(so["non_straight_share_by_age"], age)):
+    if not determinism.select_sha_bernoulli(
+        _salt("so-non-straight", patient), _by_age(so["non_straight_share_by_age"], age)
+    ):
         return "heterosexual"
     split = so["non_straight_split"]
     return determinism.sha_weighted_choice(

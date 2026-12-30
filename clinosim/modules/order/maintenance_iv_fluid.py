@@ -93,7 +93,7 @@ def stop_maintenance_iv_fluid(
     oral_done = (
         oral_diet_since_day is not None
         and day - oral_diet_since_day >= rules.grace_days
-        and _oral_diet_in_force(orders, day_start, rules)
+        and _is_oral_diet_in_force(orders, day_start, rules)
     )
     if not (oral_done or day >= rules.max_days):
         return []
@@ -106,7 +106,7 @@ def stop_maintenance_iv_fluid(
     return running
 
 
-def _oral_diet_in_force(orders: list[Order], at: datetime, rules: MaintenanceIVFluidRules) -> bool:
+def _is_oral_diet_in_force(orders: list[Order], at: datetime, rules: MaintenanceIVFluidRules) -> bool:
     """Whether the diet order in force at ``at`` is an oral diet; True when ``orders`` hold no
     diet order at all."""
     diets = [o for o in orders if o.order_type == OrderType.DIET and o.status != OrderStatus.CANCELLED]
@@ -117,7 +117,7 @@ def _oral_diet_in_force(orders: list[Order], at: datetime, rules: MaintenanceIVF
     return max(placed, key=lambda o: o.ordered_datetime).display_name in rules.oral_diets
 
 
-def maintenance_iv_fluid_stopped(orders: Iterable[Order], at: datetime) -> bool:
+def is_maintenance_iv_fluid_stopped(orders: Iterable[Order], at: datetime) -> bool:
     """Whether a maintenance IV-fluid order was stopped at or before ``at``."""
     stopped = any(
         o.status == OrderStatus.STOPPED

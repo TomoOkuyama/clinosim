@@ -20,10 +20,10 @@ from datetime import date, timedelta
 import pytest
 from pydantic import ValidationError
 
-from clinosim.modules.disease.discharge_holds import hold_resume_rule, resume_rule, resumption_due
+from clinosim.modules.disease.discharge_holds import hold_resume_rule, is_resumption_due, resume_rule
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.disease.protocol_blocks import MedicationHoldSpec
-from clinosim.modules.renal.aki_response import aki_hold_resume_when, renal_recovered, stay_baseline_creatinine
+from clinosim.modules.renal.aki_response import aki_hold_resume_when, is_renal_recovered, stay_baseline_creatinine
 from clinosim.types.encounter import OrderResult
 from clinosim.types.patient import (
     AKI_HOLD_REASON,
@@ -86,9 +86,9 @@ def test_the_rule_of_a_protocol_hold_is_the_protocol_entry() -> None:
 
 def test_recovered_when_the_creatinine_is_below_the_ratio_of_the_baseline() -> None:
     # KDIGO 2.1.1: AKI is a creatinine of at least 1.5 times baseline.
-    assert renal_recovered(1.49, 1.0)
-    assert not renal_recovered(1.5, 1.0)
-    assert not renal_recovered(2.4, 1.0)
+    assert is_renal_recovered(1.49, 1.0)
+    assert not is_renal_recovered(1.5, 1.0)
+    assert not is_renal_recovered(2.4, 1.0)
 
 
 def test_the_baseline_is_the_lowest_creatinine_of_the_stay() -> None:
@@ -103,24 +103,24 @@ def test_the_baseline_is_the_lowest_creatinine_of_the_stay() -> None:
 
 def test_due_at_a_visit_whose_creatinine_no_longer_meets_the_aki_definition() -> None:
     hold = _hold("Metformin")
-    assert resumption_due(hold, VISIT, [], creatinine=1.2)
-    assert not resumption_due(hold, VISIT, [], creatinine=1.6)
-    assert not resumption_due(hold, VISIT, [], creatinine=None)
+    assert is_resumption_due(hold, VISIT, [], creatinine=1.2)
+    assert not is_resumption_due(hold, VISIT, [], creatinine=1.6)
+    assert not is_resumption_due(hold, VISIT, [], creatinine=None)
 
 
 def test_not_due_without_a_baseline_an_nsaid_or_an_ended_hold() -> None:
-    assert not resumption_due(_hold("Metformin", baseline=None), VISIT, [], creatinine=0.9)
-    assert not resumption_due(_hold("Ibuprofen"), VISIT, [], creatinine=0.9)
-    assert not resumption_due(_hold("Ibuprofen", reason=AKI_HOLD_REASON), VISIT, [], creatinine=0.9)
-    assert not resumption_due(_hold("Metformin", ended_on=VISIT), VISIT, [], creatinine=0.9)
-    assert resumption_due(_hold("Hydrochlorothiazide", reason=AKI_HOLD_REASON), VISIT, [], creatinine=0.9)
+    assert not is_resumption_due(_hold("Metformin", baseline=None), VISIT, [], creatinine=0.9)
+    assert not is_resumption_due(_hold("Ibuprofen"), VISIT, [], creatinine=0.9)
+    assert not is_resumption_due(_hold("Ibuprofen", reason=AKI_HOLD_REASON), VISIT, [], creatinine=0.9)
+    assert not is_resumption_due(_hold("Metformin", ended_on=VISIT), VISIT, [], creatinine=0.9)
+    assert is_resumption_due(_hold("Hydrochlorothiazide", reason=AKI_HOLD_REASON), VISIT, [], creatinine=0.9)
 
 
 def test_the_ich_rule_ignores_the_creatinine() -> None:
     hold = _hold("Apixaban", reason="hemorrhagic_stroke", baseline=None)
     af = ["I48.0"]
-    assert not resumption_due(hold, ADMIT + timedelta(days=48), af, creatinine=0.9)
-    assert resumption_due(hold, ADMIT + timedelta(days=49), af, creatinine=None)
+    assert not is_resumption_due(hold, ADMIT + timedelta(days=48), af, creatinine=0.9)
+    assert is_resumption_due(hold, ADMIT + timedelta(days=49), af, creatinine=None)
 
 
 def test_the_when_rule_is_validated() -> None:

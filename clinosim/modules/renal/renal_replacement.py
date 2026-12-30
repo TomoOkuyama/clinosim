@@ -65,7 +65,7 @@ def load_renal_replacement_rules() -> RenalReplacementRules:
     )
 
 
-def indication_present(results: Iterable[OrderResult]) -> bool:
+def is_indication_present(results: Iterable[OrderResult]) -> bool:
     """True when the results (a day's) show a potassium at or above the
     hyperkalemia treatment threshold or a total CO2 at or below the unresolved
     limit of the AKI gate."""
@@ -85,7 +85,7 @@ def indication_present(results: Iterable[OrderResult]) -> bool:
     return False
 
 
-def renal_replacement_due(
+def is_renal_replacement_due(
     day_results: Iterable[OrderResult],
     state: PhysiologicalState,
     *,
@@ -100,7 +100,7 @@ def renal_replacement_due(
         return False
     if state.renal_function >= rules.renal_function_below:
         return False
-    due = indication_present(day_results)
+    due = is_indication_present(day_results)
     count("renal_replacement.due", when=due)
     return due
 
@@ -160,11 +160,11 @@ def renal_replacement_step(
     unchanged = RenalReplacementStep(first_indication_day, last_session_day)
     if not aki.points or not any(p[2] for p in aki.points):
         return unchanged
-    if not indication_present(day_results):
+    if not is_indication_present(day_results):
         return unchanged
     if first_indication_day is None:
         first_indication_day = day
-    if not renal_replacement_due(day_results, state, day=day, first_indication_day=first_indication_day):
+    if not is_renal_replacement_due(day_results, state, day=day, first_indication_day=first_indication_day):
         return RenalReplacementStep(first_indication_day, last_session_day)
     rules = load_renal_replacement_rules()
     count("response.renal_replacement.session")

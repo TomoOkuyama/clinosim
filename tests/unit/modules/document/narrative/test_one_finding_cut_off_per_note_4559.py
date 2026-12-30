@@ -13,8 +13,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.modules.document.narrative._progress_exam import in_exit_band, period_states
-from clinosim.modules.document.narrative._ros_contradictions import fever_present
+from clinosim.modules.document.narrative._progress_exam import is_in_exit_band, period_states
+from clinosim.modules.document.narrative._ros_contradictions import is_fever_present
 from clinosim.modules.document.narrative._visit_reason import vital_findings
 from clinosim.modules.observation.findings import _load_table, exit_threshold, finding_threshold
 from tests.unit.modules.document.narrative.test_finding_thresholds_characterization_4502 import (
@@ -44,12 +44,12 @@ def test_subjective_and_course_leave_a_fever_at_one_value(t: float, left: bool) 
     ctx = _patient_ctx(_ADULT)
     # Not yet clear of the fever (the course's borderline band) exactly when
     # the Subjective does not call it trending down.
-    assert in_exit_band(ctx, {"temperature_celsius": t}, "temperature_celsius", "high", _ADM) is not left
+    assert is_in_exit_band(ctx, {"temperature_celsius": t}, "temperature_celsius", "high", _ADM) is not left
 
 
 @pytest.mark.parametrize("t, present", [(37.4, False), (37.5, True)])
 def test_pertinent_negative_uses_the_same_value(t: float, present: bool) -> None:
-    assert fever_present(SimpleNamespace(vitals=[{"temperature_celsius": t}])) is present
+    assert is_fever_present(SimpleNamespace(vitals=[{"temperature_celsius": t}])) is present
 
 
 @pytest.mark.parametrize("s, low", [(93.9, True), (94, False)])
@@ -65,7 +65,7 @@ def test_subjective_recovers_spo2_where_the_course_leaves_it(s: float, recovered
     text = _subjective([_v(1, 8, spo2=91), _v(2, 8, spo2=s)])
     assert ("SpO2 recovering" in text) is recovered
     ctx = _patient_ctx(_ADULT)
-    assert in_exit_band(ctx, {"spo2": s}, "spo2", "low", _ADM) is not recovered
+    assert is_in_exit_band(ctx, {"spo2": s}, "spo2", "low", _ADM) is not recovered
 
 
 @pytest.mark.parametrize("s, hypoxemia", [(93.9, True), (94.0, False), (94.6, False)])

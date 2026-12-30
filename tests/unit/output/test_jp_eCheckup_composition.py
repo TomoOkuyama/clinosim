@@ -101,7 +101,7 @@ def test_health_checkup_report_optin_gate():
     from clinosim.types.config import SimulatorConfig
 
     cfg = SimulatorConfig()
-    assert cfg.module_enabled("health_checkup") is False
+    assert cfg.is_module_enabled("health_checkup") is False
 
 
 @pytest.mark.unit
@@ -110,4 +110,4 @@ def test_health_checkup_report_optin_enabled():
     from clinosim.types.config import SimulatorConfig
 
     cfg = SimulatorConfig(modules={"health_checkup": True})
-    assert cfg.module_enabled("health_checkup") is True
+    assert cfg.is_module_enabled("health_checkup") is True

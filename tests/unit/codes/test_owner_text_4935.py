@@ -185,7 +185,7 @@ def owner_text_in(text: str) -> set[str]:
     for start in _CANDIDATE.finditer(text):
         at = start.start()
         for name in index.get(text[at : at + 2], ()):
-            if text.startswith(name, at) and not golden_tokens.inside_bundled_text(text, at, name):
+            if text.startswith(name, at) and not golden_tokens.is_inside_bundled_text(text, at, name):
                 found.add(name)
         if ord(text[at]) > 127 and zlib.crc32(text[at : at + 3].encode()) in crcs:
             for (length, wanted), digests in by_key.items():

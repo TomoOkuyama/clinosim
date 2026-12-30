@@ -44,7 +44,7 @@ def dispatch_post_discharge(record: CIFPatientRecord, followup_date: datetime, c
     """Simulate the follow-up visit for ``record`` on ``followup_date``."""
     pid = record.patient.patient_id
     person = ctx.population.get_person(pid)
-    if not person or not person.in_population_at(followup_date.date()):
+    if not person or not person.is_in_population_at(followup_date.date()):
         return
     # Issue #2996: a patient readmitted by then is not seen in clinic; the
     # new stay queues its own follow-up after its discharge.

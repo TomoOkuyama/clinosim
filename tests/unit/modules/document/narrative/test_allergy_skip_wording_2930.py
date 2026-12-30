@@ -16,7 +16,7 @@ import pytest
 from clinosim.modules import drug_safety
 from clinosim.modules.document.narrative._safety_skips import safety_skip_line
 from clinosim.modules.document.narrative.context import _build_safety_skips
-from clinosim.simulator.medication_pipeline import allergy_blocked
+from clinosim.simulator.medication_pipeline import is_allergy_blocked
 from clinosim.types.allergy import Allergy
 from clinosim.types.patient import PatientProfile
 
@@ -93,7 +93,7 @@ def test_interaction_and_disease_skips_keep_their_wording(kind: str | None, lang
 def test_logged_allergy_skip_reaches_the_narrative_as_an_allergy() -> None:
     patient = PatientProfile(patient_id="PT-1", age=40, sex="F")
     patient.allergies = [Allergy(allergy_id="1", allergen_code=_PENICILLIN, category="medication")]
-    assert allergy_blocked(patient, "Amoxicillin", encounter_id="ENC-1", timestamp=_WHEN)
+    assert is_allergy_blocked(patient, "Amoxicillin", encounter_id="ENC-1", timestamp=_WHEN)
     [skip] = _build_safety_skips(patient, _ENC)
     assert skip["conflict_kind"] == "allergy"
     en = safety_skip_line(skip, "en", prefix="safety_skips")

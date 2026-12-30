@@ -217,7 +217,7 @@ def pediatric_order_name(
     return name[:start] + _strength_text(mg, first, second) + name[end:]
 
 
-def withheld_from_child(drug: str, age_months: int) -> bool:
+def is_withheld_from_child(drug: str, age_months: int) -> bool:
     """True when ``drug`` is not given below ``age_months`` months of age
     (``withheld_below_age_months``; Issue #3829, #5259)."""
     withheld = (_load_table().get("withheld_below_age_months") or {}).get(drug_key(drug))

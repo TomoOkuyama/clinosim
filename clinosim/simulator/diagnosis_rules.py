@@ -200,7 +200,7 @@ def _sepsis_severity(entry: dict[str, Any]) -> SepsisSeverityRules:
     )
 
 
-def _registered_in_both_locales(code: str) -> bool:
+def _is_registered_in_both_locales(code: str) -> bool:
     """Whether ``code``, mapped for each country, is registered in that
     country's diagnosis code system (US ICD-10-CM, JP WHO ICD-10), for every
     supported country (country profile, Issue #3143)."""
@@ -234,7 +234,7 @@ def _check(rules: _DiagnosisRules) -> None:
         *rules.visit_codes.values(),
         *(c for u in unknown_codes for c in (u.admission, u.unresolved, u.partially_resolved)),
     }
-    problems = [f"unregistered ICD-10 code {c}" for c in sorted(codes) if not _registered_in_both_locales(c)]
+    problems = [f"unregistered ICD-10 code {c}" for c in sorted(codes) if not _is_registered_in_both_locales(c)]
     pediatric_ids = {str(e.get("disease_id", "")) for e in load_pediatric_schedule().values()}
     problems += [
         f"unknown pediatric visit {visit}"

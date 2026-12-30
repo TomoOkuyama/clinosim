@@ -52,7 +52,7 @@ def replacing_verdict(drug_name: str, current_medications: Iterable[Any]) -> Any
     )
 
 
-def held_for_the_kidneys(hold: Any) -> bool:
+def is_held_for_the_kidneys(hold: Any) -> bool:
     """True when the hold waits for renal function: a renal hold, or a restart rule that reads renal recovery."""
     from clinosim.modules.disease.discharge_holds import resume_rule
 
@@ -91,7 +91,7 @@ def waiting_hold(
     """
     from clinosim.modules import drug_safety
     from clinosim.modules.disease.discharge_holds import held_drug_keys, resume_rule
-    from clinosim.modules.renal.aki_response import holds_for_aki, renal_recovered
+    from clinosim.modules.renal.aki_response import holds_for_aki, is_renal_recovered
 
     key = drug_key(drug_name)
     if key in {drug_key(m.drug_name) for m in current_medications if m.drug_name}:
@@ -103,7 +103,7 @@ def waiting_hold(
         if rule is None or rule.when != RESUME_WHEN_RENAL_RECOVERED:
             continue
         baseline = hold.baseline_creatinine
-        if creatinine is not None and baseline is not None and renal_recovered(creatinine, float(baseline)):
+        if creatinine is not None and baseline is not None and is_renal_recovered(creatinine, float(baseline)):
             continue
         if key in held_drug_keys(hold):
             return hold, None

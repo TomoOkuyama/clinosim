@@ -152,7 +152,9 @@ def shift_note_author(
         )
     )
     if primary and shift_key == rotation.primary_nurse_shift:
-        if determinism.sha_bernoulli(f"{enc_id}:{shift_date}:{shift_key}:primary", rotation.day_shift_primary_share):
+        if determinism.select_sha_bernoulli(
+            f"{enc_id}:{shift_date}:{shift_key}:primary", rotation.day_shift_primary_share
+        ):
             nurses_on_duty_today.add(primary)
             return primary
     candidates = [n for n in pool if n != primary and n not in nurses_on_duty_today]

@@ -110,13 +110,13 @@
 |---|---|---|---|
 | `clinosim/modules/observation/avpu.py::avpu_from_state` | acute | acute | 灌流による意識レベル (Issue #4539) |
 | `clinosim/simulator/vitals_pipeline.py::monitoring_tier` | acute | acute | バイタルの巡回頻度 (Issue #4539) |
-| `clinosim/simulator/discharge_gate.py::unsafe_for_home` | acute | acute | 低灌流は自宅退院が不安全。SNF への退院と在院の延長 (Issue #4539) |
+| `clinosim/simulator/discharge_gate.py::is_unsafe_for_home` | acute | acute | 低灌流は自宅退院が不安全。SNF への退院と在院の延長 (Issue #4539) |
 | `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | acute | acute | 国別の退院基準 `min_perfusion` (Issue #4539) |
 | `clinosim/modules/device/engine.py::_evaluate_indications` | acute | acute | 機器の適応 `hypoxia` (Issue #4539) |
 | `clinosim/modules/physiology/engine.py::derive_vital_signs` | acute | acute | HR、SBP、DBP: 慢性の level は `BaselineVitals` に入っているので、不足を二重に数えない (Issue #4539) |
 | `clinosim/simulator/vitals_pipeline.py::_barthel_expected` | acute | acute | 病日 0 以降の急性疾患による ADL 低下の急性度。酸素化は入院の慢性の下限を超えた分 (Issue #4541) |
 | `clinosim/simulator/vitals_pipeline.py::_barthel_expected` | level | chronic | Barthel の灌流による減点 (Issue #4541) |
-| `clinosim/modules/critical_care/escalation.py::in_shock` | own_baseline | acute | ショックと ICU への escalation (Issue #3962) |
+| `clinosim/modules/critical_care/escalation.py::is_in_shock` | own_baseline | acute | ショックと ICU への escalation (Issue #3962) |
 | `clinosim/modules/physiology/engine.py::_add_perfusion_labs` | lactate_deficit | acute | 乳酸 (Issue #3962) |
 | `clinosim/modules/physiology/engine.py::apply_coupling_rules` | lactate_deficit | coupling | `ph_status` の乳酸の項。乳酸が読む不足と同じ。乳酸アシドーシスは乳酸の上昇と低い pH または重炭酸 (Issue #4540) |
 | `clinosim/modules/physiology/engine.py::apply_coupling_rules` | level | coupling | 0.5 未満での腎前性の腎機能低下。level のまま、needs source (Issue #4540) |
@@ -162,7 +162,7 @@ pH の結合 (Issue #4540) は 2 つの規則である。乳酸の項は、一�
 | `clinosim/modules/physiology/engine.py::initialize_state` | renal_function | level | state | 慢性の値と `renal_baseline` を設定する |
 | `clinosim/modules/observation/fluid_balance_model.py::intake_is_restricted` | renal_function | level | chronic | 腎の閾値未満での水分制限。慢性腎臓病の患者も制限される |
 | `clinosim/modules/observation/fluid_balance_model.py::urine_mean_ml` | renal_function | level | coupling | 排泄能による尿量。level のまま、needs source |
-| `clinosim/modules/renal/renal_replacement.py::renal_replacement_due` | renal_function | level | chronic | 透析は、適応があり機能が `renal_function_below` 未満のときに必要 |
+| `clinosim/modules/renal/renal_replacement.py::is_renal_replacement_due` | renal_function | level | chronic | 透析は、適応があり機能が `renal_function_below` 未満のときに必要 |
 | `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | renal_function | level | acute_pending | 国別の基準 `min_renal` (米国 0.5、日本 0.6) は「急性の臓器障害なし」の確認だが、慢性の値がそれ以下の患者は決して満たさない。後続の作業 (Issue #4542 が入院を測定した。pull request 参照) |
 | `clinosim/simulator/inpatient.py::_finalize_discharge` | renal_function | level | chronic | 退院処方の腎による保留は、退院時の機能を読む |
 | `clinosim/simulator/vitals_pipeline.py::_barthel_expected` | renal_function | level | chronic | Barthel の腎による減点 |

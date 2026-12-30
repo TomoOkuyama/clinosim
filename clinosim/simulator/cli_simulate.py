@@ -286,7 +286,7 @@ def _announce_country(args: Any, country: str, jp_insurance: bool) -> None:
     profile = country_profile(country)
     if profile.uses("jp_clins"):
         _enforce_jp_clins_pkg_gate(allow_legacy=getattr(args, "allow_legacy", False))
-    if profile.feature("insurance_numbers_optional"):
+    if profile.has_feature("insurance_numbers_optional"):
         print(f"  JP insurance numbers (被保険者番号): {'on' if jp_insurance else 'off'}")
 
 
@@ -605,7 +605,7 @@ def _require_free_output(output: Path, home: DatasetHome) -> None:
 def _run_resume(args: Any, parser: argparse.ArgumentParser, home: DatasetHome) -> None:
     """Continue the run saved in ``home`` to a later end date."""
     settings = _resolve_resume_settings(args, parser, home)
-    if settings.nothing_to_do:  # decided before the log is configured: nothing is written
+    if settings.has_nothing_to_do:  # decided before the log is configured: nothing is written
         print(f"Nothing to do: the saved state already ends on {settings.saved_end.isoformat()}")
         return
     enforce_fetched_content(settings.country)  # stop with guidance when a fetch-required source is missing

@@ -469,8 +469,8 @@ _.ed_triage_template  # encounter/protocol.py:68
 _.model_config  # encounter/protocol.py:85 (Pydantic ConfigDict)
 _.icd10_code  # encounter/protocol.py:88
 _.requires_chronic_prefix  # encounter/protocol.py:95 (YAML schema field; read from the spec dict in simulator/phases/_ed_slot.py)
-_.without_conditions  # encounter/protocol.py (_ImagingRedFlag; read from the spec dict by imaging_red_flag, Issue #3238)
-_.required_if  # encounter/protocol.py (_WorkupImaging; read from the spec dict by imaging_red_flag, Issue #3238)
+_.without_conditions  # encounter/protocol.py (_ImagingRedFlag; read from the spec dict by has_imaging_red_flag, Issue #3238)
+_.required_if  # encounter/protocol.py (_WorkupImaging; read from the spec dict by has_imaging_red_flag, Issue #3238)
 
 # ----- clinosim/modules/facility/hospital_state.py (dataclass) -----
 # Hospital-operational-state fields — read by scheduler / enricher /
@@ -505,12 +505,12 @@ _.release_from_queue  # facility/hospital_state.py:221
 # break the interface contract.
 
 # LLM service provider interface: base class + 3 concrete implementations.
-_.health_check  # llm_service/providers/base.py:42 (ABC method)
-_.health_check  # llm_service/providers/bedrock.py:130 (concrete)
+_.check_health  # llm_service/providers/base.py:42 (ABC method)
+_.check_health  # llm_service/providers/bedrock.py:130 (concrete)
 _.list_models  # llm_service/providers/bedrock.py:147 (concrete)
-_.health_check  # llm_service/providers/mock.py:49 (concrete)
+_.check_health  # llm_service/providers/mock.py:49 (concrete)
 _.list_models  # llm_service/providers/mock.py:52 (concrete)
-_.health_check  # llm_service/providers/ollama.py:76 (concrete)
+_.check_health  # llm_service/providers/ollama.py:76 (concrete)
 _.list_models  # llm_service/providers/ollama.py:85 (concrete)
 
 # LLM service: mock provider observability attributes for test assertions.
@@ -573,7 +573,7 @@ _.time_format  # country_profile.py _Formats
 _.datetime_format  # country_profile.py _Formats
 _.timezone  # country_profile.py CountryProfile
 _.uses  # country_profile.py CountryProfile.uses
-_.feature  # country_profile.py CountryProfile.feature
+_.feature  # country_profile.py CountryProfile.has_feature
 
 
 # =============================================================================
@@ -587,7 +587,7 @@ _.RADIOLOGY_DR_ID_PREFIX  # fhir_r4/labs/diagnostic_report.py:54 (tests/unit/out
 _.ABX_NARROW_SUFFIX  # modules/antibiotic/engine.py:52 (tests/unit/modules/antibiotic/test_antibiotic_id_length.py imports)
 _.ICD_COUGH  # modules/diagnosis/nonspecific_codes.py:33 (tests/unit/simulator/test_r05_cough_not_wrong_diagnosis.py)
 _.ARCHETYPE_EXPRESSION_VARS  # modules/clinical_course/modifier_conditions.py (tests/unit/modules/clinical_course/test_archetype_modifiers.py)
-_._eval_archetype_condition  # modules/clinical_course/engine.py: one archetype condition through the registry (tests/unit/modules/clinical_course/test_archetype_modifiers.py, Issue #4489)
+_._evaluate_archetype_condition  # modules/clinical_course/engine.py: one archetype condition through the registry (tests/unit/modules/clinical_course/test_archetype_modifiers.py, Issue #4489)
 _.evaluate_condition  # modules/disease/severity.py public API: one severity-modifier condition (tests/unit/modules/disease/test_severity_modifiers.py, Issue #4489)
 _.KNOWN_MODIFIER_CONDITIONS  # modules/disease/severity.py: every accepted severity-modifier name, derived from the registry (tests/unit/modules/disease/test_severity_modifiers.py, Issue #4489)
 
@@ -1240,7 +1240,7 @@ _.age_factor_basis
 _.status_basis
 later_editions  # unused variable (read by tests/unit/codes/test_terminology_refresh_4817.py)
 _.plan_medications  # _ChronicSoapTemplate field: validated at load, read from the entry dict by outpatient_soap._plan_continued_line (Issue #4875)
-_.ketoacidosis_transition_due  # bool wrapper of ketoacidosis_transition_time, read by tests (#4913)
+_.is_ketoacidosis_transition_due  # bool wrapper of ketoacidosis_transition_time, read by tests (#4913)
 loinc_external_copyright  # read by tests/unit/codes/test_loinc_licence_4932.py (the notices are carried in NOTICE, Issue #4932)
 
 # EncounterType members that no code path creates but that are still keys of

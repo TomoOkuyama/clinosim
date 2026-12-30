@@ -179,9 +179,9 @@ def test_add_on_is_rechecked_and_carried_into_the_next_year_profile() -> None:
     patient = _patient("E78", "I25.10", dose="80mg")
     _panel(patient, 95.0)
     assert sm.add_lipid_add_on(patient, date(2023, 4, 10), "US") is not None
-    assert not sm.lipid_panel_due(patient, date(2023, 4, 10))
-    assert not sm.lipid_panel_due(patient, date(2023, 5, 1))  # < 4 weeks
-    assert sm.lipid_panel_due(patient, date(2023, 5, 8))  # 4 weeks after the add-on
+    assert not sm.is_lipid_panel_due(patient, date(2023, 4, 10))
+    assert not sm.is_lipid_panel_due(patient, date(2023, 5, 1))  # < 4 weeks
+    assert sm.is_lipid_panel_due(patient, date(2023, 5, 8))  # 4 weeks after the add-on
     next_year = _patient("E78", "I25.10", dose="80mg")
     next_year.visit_ledger = patient.visit_ledger
     sm.restore_lipid_add_on(next_year)

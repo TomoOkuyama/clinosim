@@ -36,18 +36,18 @@ from clinosim.modules.metabolic.statin_monitoring import (
     add_lipid_add_on,            # start ezetimibe on maximal statin therapy
     restore_titrated_statin,     # carry the titrated dose into a later profile
     restore_lipid_add_on,        # carry the add-on into a later profile
-    lipid_panel_due,             # cadence of the full lipid panel
+    is_lipid_panel_due,             # cadence of the full lipid panel
     lipid_panel_labs,            # the panel analytes a visit adds
     note_lipid_panel,            # record the visit's LDL on the ledger
     annotate_titration,          # mark the renewed statin item
     ldl_target,                  # LDL target of the note (target-based countries)
     ldl_risk_threshold,          # risk-based LDL threshold of the note (US)
-    on_maximal_statin,           # whether the statin is at the country's maximal dose
+    is_on_maximal_statin,           # whether the statin is at the country's maximal dose
 )
 from clinosim.modules.metabolic.ketoacidosis_resolution import (
     load_ketoacidosis_resolution_rules,   # validated reference_data/ketoacidosis_resolution.yaml
-    ketoacidosis_resolved,           # the labs meet the resolution criteria
-    ketoacidosis_transition_due,     # an insulin infusion runs and DKA resolved or hit the day cap
+    is_ketoacidosis_resolved,           # the labs meet the resolution criteria
+    is_ketoacidosis_transition_due,     # an insulin infusion runs and DKA resolved or hit the day cap
     ketoacidosis_transition_time,    # when that switch happens: the resolving lab's result time within the day (Issue #4913)
     ketoacidosis_resolution_time,    # the first lab result at which the resolution criteria are met
     basal_regimen_entry,             # the protocol's basal subcutaneous insulin entry

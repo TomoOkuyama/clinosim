@@ -29,9 +29,9 @@ from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 from clinosim.modules.disease.localization import archetype_start_entries
 from clinosim.modules.order.antibiotic_step_down import (
-    _admission_order_of,
-    criteria_met,
+    _is_admission_order_of,
     load_antibiotic_step_down_rules,
+    meets_criteria,
 )
 from clinosim.modules.order.medication_course import medication_courses
 from clinosim.modules.order.step_down import is_step_down_order
@@ -104,10 +104,10 @@ def responding_courses(
             or not _is_antibiotic(course.drug_id)
             or day_start - course.start < timedelta(days=rules.min_course_days)
             or class_switch_replacement(running, orders, until=day_start) is not None
-            or not _admission_order_of(running, by_id, prefix)
+            or not _is_admission_order_of(running, by_id, prefix)
         ):
             continue
-        if criteria_met(rules.criteria, vitals, day_start, oral_intake=True):
+        if meets_criteria(rules.criteria, vitals, day_start, oral_intake=True):
             ended.append(running)
     return ended
 

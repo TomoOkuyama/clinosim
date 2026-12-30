@@ -30,7 +30,7 @@ from clinosim.types.encounter import Order, OrderStatus
 __all__ = [
     "VolumeGatedOrderRules",
     "end_resolved_overload_courses",
-    "fluid_overloaded",
+    "is_fluid_overloaded",
     "rounds_time",
     "load_volume_gate_rules",
     "volume_gated_order_ids",
@@ -58,7 +58,7 @@ def load_volume_gate_rules() -> VolumeGatedOrderRules:
     )
 
 
-def fluid_overloaded(state: Any) -> bool:
+def is_fluid_overloaded(state: Any) -> bool:
     """Whether the patient is fluid overloaded: the volume status is at or above the level from which
     the fluid model restricts intake (``fluid_balance.yaml``)."""
     return bool(state.volume_status >= load_fluid_params().intake.restrict_if_volume_status_at_or_above)
@@ -104,7 +104,7 @@ def volume_gated_orders(
         order_id = _first_line_order_id(encounter_id, idx)
         if order_id in placed_ids:
             continue
-        if not fluid_overloaded(state):
+        if not is_fluid_overloaded(state):
             count("order.volume_gated.not_overloaded")
             continue
         out.extend(

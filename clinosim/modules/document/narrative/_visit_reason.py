@@ -288,10 +288,10 @@ def _lab_entry(lab: Any, lang: str) -> str:
         unit_disp = ""
     text = f"{name} {lab_value_text(raw, _o(lab, 'value', None), unit, lang)}" + (f" {unit_disp}" if unit_disp else "")
     flag = str(_o(lab, "flag", "") or "")
-    return f"{text} [{_localize_lab_flag(flag, lang)}]" if _abnormal(lab) else text
+    return f"{text} [{_localize_lab_flag(flag, lang)}]" if _is_abnormal(lab) else text
 
 
-def _abnormal(lab: Any) -> bool:
+def _is_abnormal(lab: Any) -> bool:
     return str(_o(lab, "flag", "") or "").upper() not in ("", "N", "NORMAL")
 
 
@@ -314,7 +314,7 @@ def _lab_values(ctx: Any, values: dict[str, Any]) -> None:
         values["labs_pending" if _labs(ctx, known_only=False) else "no_labs"] = ""
         return
     values["labs"] = sep.join(_lab_entry(lab, lang) for lab in labs)
-    abnormal = [_lab_entry(lab, lang) for lab in labs if _abnormal(lab)]
+    abnormal = [_lab_entry(lab, lang) for lab in labs if _is_abnormal(lab)]
     if abnormal:
         values["abnormal"] = sep.join(abnormal)
         values["lab_status"] = _phrase("lab_tail_abnormal", lang, list=values["abnormal"])
@@ -519,7 +519,7 @@ def _therapy_values(ctx: Any, values: dict[str, Any]) -> None:
             values["after_first_cycle"] = ""
 
 
-def _dose_timed_by_authored(imm: Any, ctx: Any) -> bool:
+def _is_dose_timed_by_authored(imm: Any, ctx: Any) -> bool:
     """Whether the dose of ``imm`` is timed at or before the note's authored
     time, so that the observation after it can be written (Issue #3548). The
     record holds a date only: a date-only dose has no time to place before the
@@ -575,7 +575,7 @@ def _vaccine_values(ctx: Any, values: dict[str, Any]) -> None:
             if site:
                 parts.append(localized(data.vaccine_detail["site"], lang).format(site=site))
         details.append("".join(parts))
-        if _dose_timed_by_authored(imm, ctx):
+        if _is_dose_timed_by_authored(imm, ctx):
             observed = True
     if observed:
         values["vaccine_observed"] = ""

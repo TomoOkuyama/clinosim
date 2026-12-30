@@ -10,7 +10,7 @@ import pytest
 
 import clinosim
 from clinosim.modules.clinical_course import modifier_conditions as mc
-from clinosim.modules.clinical_course.engine import _eval_archetype_condition, validate_archetype_modifiers
+from clinosim.modules.clinical_course.engine import _evaluate_archetype_condition, validate_archetype_modifiers
 from clinosim.modules.clinical_course.predicates import PLANNED
 from clinosim.modules.disease import severity
 
@@ -78,7 +78,7 @@ def test_planned_names_evaluate_false() -> None:
     # the archetype vocabulary has no planned name since Issue #4641: the names the record does not decide
     # at admission are rejected at load, and a history name without a history is False
     for name in mc.ARCHETYPE_HISTORY_NAMES | {"prior_dka_episodes >= 1"}:
-        assert _eval_archetype_condition(name, profile, rich) is False
+        assert _evaluate_archetype_condition(name, profile, rich) is False
 
 
 def test_unknown_severity_condition_names_the_file_and_key_path() -> None:

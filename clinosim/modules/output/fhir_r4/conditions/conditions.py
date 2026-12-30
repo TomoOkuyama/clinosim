@@ -21,7 +21,7 @@ from clinosim.country_profile import country_profile
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import condition_stage_display, map_diagnosis_code
 from clinosim.locale.snomed_policy import snomed_text
-from clinosim.modules._shared import admitted_via_ed, get_attr_or_key
+from clinosim.modules._shared import get_attr_or_key, is_admitted_via_ed
 from clinosim.modules.diagnosis.nonspecific_codes import is_visit_reason_zcode
 from clinosim.modules.diagnosis.visit_diagnosis_refinement import visit_code_refines_problem
 from clinosim.modules.disease.protocol import working_diagnosis_code
@@ -238,7 +238,7 @@ class _ConditionContext:
         ED (the patient presented, and the ED orders were written, before the admission time), else the
         admission time (Issue #4909)."""
         admission = self.admission_dt
-        if not admission or not admitted_via_ed(self.encounter):
+        if not admission or not is_admitted_via_ed(self.encounter):
             return admission
         parsed = _parse_naive(admission)
         return ed_arrival(parsed).isoformat() if parsed is not None else admission
@@ -265,7 +265,7 @@ class _ConditionContext:
         return self.encounter.get("discharge_datetime", "")
 
     @property
-    def resolved_at_discharge(self) -> bool:
+    def is_resolved_at_discharge(self) -> bool:
         """An inpatient stay that ended with the patient alive."""
         return bool(self.is_inpatient and self.discharge_dt and not self.deceased)
 
@@ -322,7 +322,7 @@ def record_first_start(record: dict) -> str:
         parsed = _parse_naive(raw) if raw else None
         if parsed is None:
             continue
-        if admitted_via_ed(enc):
+        if is_admitted_via_ed(enc):
             parsed = ed_arrival(parsed)
             raw = parsed.isoformat()
         if best is None or parsed < best[0]:
@@ -635,7 +635,7 @@ def _admission_condition(ctx: _ConditionContext, dx: dict, chronic_list: list) -
         diagnosis_type="admitting",
         # The working diagnosis at admission: resolved at a live discharge
         # (same rule as the primary path), active otherwise.
-        clinical_status="resolved" if ctx.resolved_at_discharge else "active",
+        clinical_status="resolved" if ctx.is_resolved_at_discharge else "active",
         category="encounter-diagnosis",
         mapped_code=admit_mapped,
     )
@@ -655,7 +655,7 @@ def _admission_condition(ctx: _ConditionContext, dx: dict, chronic_list: list) -
         cond["onsetDateTime"] = to_fhir_datetime(ctx.onset_dt)
         cond["recordedDate"] = to_fhir_datetime(ctx.admission_dt)
         _apply_last_known_well(cond, ctx)
-    if ctx.resolved_at_discharge:
+    if ctx.is_resolved_at_discharge:
         cond["abatementDateTime"] = to_fhir_datetime(ctx.discharge_dt)
     _set_bodysite(cond, admit_raw, ctx.country)
     cond["evidence"] = _evidence(ctx, "condition_evidence.admission_assessment")
@@ -699,7 +699,7 @@ def _secondary_conditions(
             # "differential" is the closest ``ex-diagnosistype`` code for an
             # entry under active consideration; "secondary" is not in that value set.
             diagnosis_type="clinical" if source in ("external_cause", "secondary_code") else "differential",
-            clinical_status="resolved" if ctx.resolved_at_discharge else "active",
+            clinical_status="resolved" if ctx.is_resolved_at_discharge else "active",
             category="encounter-diagnosis",
             mapped_code=mapped,
         )
@@ -714,7 +714,7 @@ def _secondary_conditions(
         elif ctx.admission_dt:
             cond["onsetDateTime"] = to_fhir_datetime(ctx.admission_dt)
             cond["recordedDate"] = cond["onsetDateTime"]
-        if ctx.resolved_at_discharge:
+        if ctx.is_resolved_at_discharge:
             cond["abatementDateTime"] = to_fhir_datetime(ctx.discharge_dt)
         # Tell an in-hospital complication from a carried-over pregnancy
         # complication without parsing ICD chapters.

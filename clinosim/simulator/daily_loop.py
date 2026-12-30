@@ -26,7 +26,7 @@ from typing import Any
 import numpy as np
 
 from clinosim import decision_log
-from clinosim.codes.drugs import drug_classes, protocol_drug_name, same_drug
+from clinosim.codes.drugs import drug_classes, is_same_drug, protocol_drug_name
 from clinosim.countries import country_code
 from clinosim.fired_counters import count, count_each
 from clinosim.locale.free_text import localize_drug_name
@@ -42,7 +42,7 @@ from clinosim.modules.clinical_course.complication_handlers.context import (
     ComplicationActionContext,
     ComplicationActionEvent,
 )
-from clinosim.modules.clinical_course.complication_risk_conditions import ComplicationContext, in_drug_class
+from clinosim.modules.clinical_course.complication_risk_conditions import ComplicationContext, is_in_drug_class
 from clinosim.modules.clinical_course.complications import build_complication, complication_names
 from clinosim.modules.clinical_course.discharge_criteria import (
     DISCHARGE_CRITERIA,
@@ -67,9 +67,9 @@ from clinosim.modules.clinical_course.sustained_complication import (
     inflammation_push_hold,
     start_holds,
 )
-from clinosim.modules.code_status.engine import airway_declined
-from clinosim.modules.critical_care.discharge_holds import on_ventilator_or_niv
-from clinosim.modules.critical_care.escalation import airway_escalation_needed, icu_escalation_needed, in_shock
+from clinosim.modules.code_status.engine import sample_airway_declined
+from clinosim.modules.critical_care.discharge_holds import is_on_ventilator_or_niv
+from clinosim.modules.critical_care.escalation import is_airway_escalation_needed, is_icu_escalation_needed, is_in_shock
 from clinosim.modules.critical_care.icu_step_down import day_has_icu_support, step_down_day
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse, load_oxygen_course_rules
 from clinosim.modules.diagnosis.engine import update_differential
@@ -102,14 +102,14 @@ from clinosim.modules.observation.order_routing import lab_analytes, lab_order_t
 from clinosim.modules.observation.true_labs import patient_true_labs
 from clinosim.modules.observation.ventricular_rate import (
     VentricularRateCourse,
+    is_ventricular_rate_uncontrolled,
     ventricular_rate_course,
-    ventricular_rate_uncontrolled,
 )
 from clinosim.modules.order.antibiotic_step_down import (
-    criteria_met,
     end_companion_course,
     end_iv_course,
     load_antibiotic_step_down_rules,
+    meets_criteria,
     step_down_courses,
     step_down_orders,
 )
@@ -134,8 +134,8 @@ from clinosim.modules.order.engine import (
     repeats_order,
 )
 from clinosim.modules.order.maintenance_iv_fluid import (
+    is_maintenance_iv_fluid_stopped,
     load_maintenance_iv_fluid_rules,
-    maintenance_iv_fluid_stopped,
     stop_maintenance_iv_fluid,
 )
 from clinosim.modules.order.mar import generate_mar
@@ -179,7 +179,7 @@ from clinosim.modules.renal.aki_response import (
     LactateCourse,
     aki_course,
     date_aki_complications,
-    discharge_findings_unresolved,
+    has_unresolved_discharge_findings,
     lactate_course,
 )
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
@@ -209,7 +209,7 @@ from clinosim.simulator.discharge_gate import (
     _evaluate_mortality,
     expected_state_multiplier,
     extend_stay_for_symptoms,
-    hypoperfusion_recorded,
+    is_hypoperfusion_recorded,
     mortality_state_multiplier,
 )
 from clinosim.simulator.inpatient_dialysis import maintenance_session, post_dialysis_doses
@@ -226,15 +226,15 @@ from clinosim.simulator.oral_intake import (
     npo_reason_at,
 )
 from clinosim.simulator.vasoactive_support import (
+    has_vasoactive_infusion_during,
+    has_vasoactive_support_after,
     hospital_day_start,
     load_vasoactive_weaning_rules,
     stop_weaned_vasoactive_infusions,
-    vasoactive_infusion_during,
-    vasoactive_support_after,
 )
 from clinosim.simulator.vasopressor_initiation import (
-    add_on_vasopressor_indicated,
     first_line_vasopressor,
+    is_add_on_vasopressor_indicated,
     is_vasopressor_start,
     vasopressor_start_time,
 )
@@ -262,7 +262,7 @@ from clinosim.types.encounter import (
 from clinosim.types.patient import PatientProfile
 
 
-def _planned_dvt_prophylaxis(
+def _is_dvt_prophylaxis_planned(
     patient: Any,
     protocol: Any,
     admission_time: datetime,
@@ -307,7 +307,7 @@ def _complication_context(
     antibiotic_days = [
         (o.ordered_datetime.date() - admission_time.date()).days
         for o in meds
-        if in_drug_class(o.display_name or "", "antibiotic")
+        if is_in_drug_class(o.display_name or "", "antibiotic")
     ]
     return ComplicationContext(
         icu_day=icu_day,
@@ -507,7 +507,7 @@ class _Run:
     bleed_hold: StayBleedHold | None = None  # Issue #4457: the stay's intracranial-bleed hold, recorded once
 
 
-def _airway_escalation_allowed(stay: _Stay, run: _Run) -> bool:
+def _is_airway_escalation_allowed(stay: _Stay, run: _Run) -> bool:
     """Issue #3551: the airway is secured only when the patient has not decided
     against intubation (a not-for-intubation or comfort-care status), decided
     once, at the first escalation, from the stay's RNG. The decision is kept on
@@ -515,14 +515,14 @@ def _airway_escalation_allowed(stay: _Stay, run: _Run) -> bool:
     enricher."""
     if not run.airway_decided:
         run.airway_decided = True
-        run.airway_declined = airway_declined(stay.patient.age, stay.country, stay.rng)
+        run.airway_declined = sample_airway_declined(stay.patient.age, stay.country, stay.rng)
     return not run.airway_declined
 
 
 def _escalate_on_arrival(stay: _Stay, run: _Run) -> None:
     """Presentation already beyond the airway / ICU thresholds (e.g. GCS <= 8 on
     arrival): intubate and transfer on the admission day."""
-    if airway_escalation_needed(run.state) and _airway_escalation_allowed(stay, run):
+    if is_airway_escalation_needed(run.state) and _is_airway_escalation_allowed(stay, run):
         run.intubated = True
         run.intubated_day = 0
         run.oxygen.start_ventilation(stay.admission_time + timedelta(hours=1))
@@ -536,7 +536,7 @@ def _escalate_on_arrival(stay: _Stay, run: _Run) -> None:
                 performer_id=stay.attending_id,
             )
         )
-    if icu_escalation_needed(run.state):
+    if is_icu_escalation_needed(run.state):
         run.icu_transferred = True
         run.icu_transferred_day = 0
 
@@ -1010,7 +1010,7 @@ def _redraw_hemolyzed(
             at = produced[0].result_datetime if produced else redraw.ordered_datetime
 
 
-def _renal_replacement_recent(run: _Run, day: int) -> bool:
+def _is_renal_replacement_recent(run: _Run, day: int) -> bool:
     """Issue #3830: a session within the last ``discharge_defer_days`` days."""
     return run.rrt_last_session_day is not None and day - run.rrt_last_session_day < (
         load_renal_replacement_rules().discharge_defer_days
@@ -1207,7 +1207,7 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
         # one only while a vasopressor runs and the pressure stays low.
         if is_vasopressor_start(med) and (
             has_placed_order(run.orders, str(med.get("drug_id") or protocol_drug_name(med)))
-            or not add_on_vasopressor_indicated(run.orders, run.vitals, day_time)
+            or not is_add_on_vasopressor_indicated(run.orders, run.vitals, day_time)
         ):
             continue
         drug = protocol_drug_name(med).strip()
@@ -1410,7 +1410,7 @@ def _stop_yielding_drugs(
         if running is None:
             count("drug_safety_gate.yield.not_running")
             continue
-        if any(same_drug(name, done) for done in stopped):
+        if any(is_same_drug(name, done) for done in stopped):
             continue
         drug = drug_safety.canonical_name(name) or name
         kept_en = drug_safety.canonical_name(keeper.display_name) or keeper.display_name
@@ -1494,7 +1494,7 @@ def _reverse_held_anticoagulants(stay: _Stay, run: _Run) -> None:
     (``_place_medication_orders``) before the day's doses are charted. A
     protocol without an ``anticoagulant_reversal`` block, or a stay with no
     held anticoagulant, places nothing. Draws nothing."""
-    from clinosim.codes.drugs import same_drug
+    from clinosim.codes.drugs import is_same_drug
     from clinosim.modules.order.anticoagulant_reversal import anticoagulant_reversal_orders
     from clinosim.modules.order.stop_marker import STOP_REASON_ADMISSION_HOLD, is_stop_marker, stopped_drug
     from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
@@ -1510,7 +1510,7 @@ def _reverse_held_anticoagulants(stay: _Stay, run: _Run) -> None:
     home = [
         m
         for m in getattr(stay.patient, "current_medications", None) or []
-        if m.drug_name and any(same_drug(stopped_drug(o), m.drug_id or m.drug_name) for o in held)
+        if m.drug_name and any(is_same_drug(stopped_drug(o), m.drug_id or m.drug_name) for o in held)
     ]
     if not home:
         return
@@ -1613,7 +1613,7 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
     (``_decide_dose_at_placement``, Issues #4179, #4340). Returns the
     placed orders; draws nothing."""
     from clinosim.modules import drug_safety
-    from clinosim.modules.clinical_course.complication_actions import complication_hold_on
+    from clinosim.modules.clinical_course.complication_actions import has_complication_hold_on
     from clinosim.simulator.medication_pipeline import scheduled_order_covering
 
     placed: list[Order] = []
@@ -1631,7 +1631,7 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
         # Issue #4385: a drug class a complication held or stopped earlier in the stay
         # (a bleed's anticoagulant, a C. difficile colitis's antibiotic) is not started again.
         # Issue #4457: and nothing of a class the stay's intracranial-bleed hold rules out.
-        if complication_hold_on(run.orders, order, run.bleed_hold):
+        if has_complication_hold_on(run.orders, order, run.bleed_hold):
             rejected.add(order.order_id)
             count(f"drug_safety_gate.placement.held_by_complication.{source}")
             continue
@@ -2084,11 +2084,11 @@ def _order_diet(stay: _Stay, run: _Run, day: int) -> None:
     loop_values = load_daily_loop()
     order_time = stay.admission_time + timedelta(days=day, hours=7)
     starts_npo = starts_nil_by_mouth(stay.disease_id, getattr(stay, "surgery", None))
-    if run.oxygen.ventilated_at(order_time):
+    if run.oxygen.is_ventilated_at(order_time):
         diet = load_oxygen_course_rules().ventilation.diet
-    elif run.oxygen.niv_at(order_time):
+    elif run.oxygen.is_on_niv_at(order_time):
         diet = load_oxygen_course_rules().niv.diet
-    elif npo_reason_at(run.vitals, order_time, run.oxygen.ventilated_at, niv_at=run.oxygen.niv_at):
+    elif npo_reason_at(run.vitals, order_time, run.oxygen.is_ventilated_at, niv_at=run.oxygen.is_on_niv_at):
         # Issue #3552: the latest reading is P / U, the patient cannot swallow.
         diet = load_oral_intake_rules().npo_diet
     elif day == 0 and starts_npo:
@@ -2164,7 +2164,7 @@ def _step_down_antibiotics(stay: _Stay, run: _Run, day: int) -> None:
     if not courses:
         return
     oral_intake = run.oral_diet_since_day is not None and (
-        npo_reason_at(run.vitals, day_start, run.oxygen.ventilated_at, niv_at=run.oxygen.niv_at) is None
+        npo_reason_at(run.vitals, day_start, run.oxygen.is_ventilated_at, niv_at=run.oxygen.is_on_niv_at) is None
     )
     switch: datetime | None = None
     archetype_data = (stay.protocol.course_archetypes or {}).get(stay.archetype, {})
@@ -2182,7 +2182,7 @@ def _step_down_antibiotics(stay: _Stay, run: _Run, day: int) -> None:
         ):
             count("order.antibiotic_step_down.deferred_for_archetype_change")
             continue
-        if not criteria_met(str(entry["step_down_criteria"]), run.vitals, day_start, oral_intake=oral_intake):
+        if not meets_criteria(str(entry["step_down_criteria"]), run.vitals, day_start, oral_intake=oral_intake):
             continue
         if not _culture_supports_step_down(stay, run, str(entry["step_down"]), day_start):
             count("order.antibiotic_step_down.culture_not_supported")
@@ -2228,7 +2228,9 @@ def _continue_parenteral_step_down(stay: _Stay, run: _Run, day: int) -> None:
     added = continue_parenteral_while_nil_by_mouth(
         run.orders,
         hospital_day_start(stay.admission_time, day).date(),
-        lambda at: npo_reason_at(run.vitals, at, run.oxygen.ventilated_at, niv_at=run.oxygen.niv_at) is not None,
+        lambda at: (
+            npo_reason_at(run.vitals, at, run.oxygen.is_ventilated_at, niv_at=run.oxygen.is_on_niv_at) is not None
+        ),
     )
     run.orders.extend(added)
 
@@ -2256,7 +2258,7 @@ def _hold_oral_intake(stay: _Stay, run: _Run, day: int) -> None:
         run.prev_diet = max(diets, key=lambda o: o.ordered_datetime).display_name
     day_end = day_start + timedelta(days=1)
     todays = [m for m in run.mars if day_start <= m.scheduled_datetime < day_end]
-    apply_oral_intake_holds(todays, run.vitals, run.oxygen.ventilated_at, niv_at=run.oxygen.niv_at)
+    apply_oral_intake_holds(todays, run.vitals, run.oxygen.is_ventilated_at, niv_at=run.oxygen.is_on_niv_at)
 
 
 def _ventricular_rate_course(stay: _Stay, run: _Run) -> VentricularRateCourse | None:
@@ -2267,15 +2269,15 @@ def _ventricular_rate_course(stay: _Stay, run: _Run) -> VentricularRateCourse | 
     return ventricular_rate_course(spec, stay.severity, stay.archetype, stay.encounter_id, run.mars)
 
 
-def _ventricular_rate_uncontrolled(stay: _Stay, run: _Run, day: int) -> bool:
+def _is_ventricular_rate_uncontrolled(stay: _Stay, run: _Run, day: int) -> bool:
     """Whether the stay's ventricular rate at the end of ``day`` is uncontrolled (Issue #3274)."""
     end_of_day = stay.admission_time + timedelta(days=day + 1)
-    return ventricular_rate_uncontrolled(
+    return is_ventricular_rate_uncontrolled(
         stay.protocol.ventricular_rate, _ventricular_rate_course(stay, run), end_of_day
     )
 
 
-def _loop_diuretic_given(mars: list[MedicationAdministration], day_date: Any) -> bool:
+def _is_loop_diuretic_given(mars: list[MedicationAdministration], day_date: Any) -> bool:
     """True when a loop diuretic dose was given on ``day_date``."""
     classes = set(load_fluid_params().loop_diuretic.drug_classes)
     for m in mars:
@@ -2335,8 +2337,10 @@ def _record_bedside_observations(stay: _Stay, run: _Run, day: int) -> None:
         stay.admission_time,
         rng,
         disease_id=stay.disease_id,
-        on_loop_diuretic=_loop_diuretic_given(run.mars, io_date),
-        maintenance_iv_stopped=maintenance_iv_fluid_stopped(run.orders, hospital_day_start(stay.admission_time, day)),
+        on_loop_diuretic=_is_loop_diuretic_given(run.mars, io_date),
+        maintenance_iv_stopped=is_maintenance_iv_fluid_stopped(
+            run.orders, hospital_day_start(stay.admission_time, day)
+        ),
     )
     run.io_records.append(io)
     apply_state_delta(run.state, "volume_status", volume_status_shift(io.net_balance_ml, patient.weight_kg))
@@ -2384,11 +2388,11 @@ class _StayComplicationActions:
         return self._run.orders
 
     @property
-    def intubated(self) -> bool:
+    def is_intubated(self) -> bool:
         return self._run.intubated
 
-    def airway_escalation_allowed(self) -> bool:
-        return _airway_escalation_allowed(self._stay, self._run)
+    def is_airway_escalation_allowed(self) -> bool:
+        return _is_airway_escalation_allowed(self._stay, self._run)
 
     def start_oxygen_support(self, kind: str, at: datetime) -> None:
         if kind != OXYGEN_SUPPORT_NIV:
@@ -2424,7 +2428,7 @@ class _StayComplicationActions:
     def attending_id(self) -> str:
         return self._stay.attending_id
 
-    def running(self, drug: str) -> bool:
+    def is_running(self, drug: str) -> bool:
         return has_placed_order(self._run.orders, drug)
 
     def running_medication_names(self) -> list[str]:
@@ -2443,11 +2447,11 @@ class _StayComplicationActions:
     def chart(self, orders: list[Order]) -> None:
         chart_new_orders(self._stay, self._run, orders, self._day)
 
-    def still_running(self, drug: str) -> bool:
+    def is_still_running(self, drug: str) -> bool:
         return running_order(self._run.orders, drug) is not None
 
     @property
-    def dvt_prophylaxis_planned(self) -> bool:
+    def is_dvt_prophylaxis_planned(self) -> bool:
         return self._run.dvt_prophylaxis_planned
 
     @property
@@ -2609,7 +2613,7 @@ def _start_niv(stay: _Stay, run: _Run, day: int, started_at: datetime) -> None:
     its onset the readings carry the NIV device, a NIV order is placed (it also
     gives the FHIR Procedure) and the diet is NPO while on NIV. Nothing happens
     when the patient is already ventilated or on NIV. Draws nothing."""
-    if run.oxygen.ventilated_at(started_at) or run.oxygen.niv_at(started_at):
+    if run.oxygen.is_ventilated_at(started_at) or run.oxygen.is_on_niv_at(started_at):
         return
     count("complication.niv.started")
     run.oxygen.start_niv(started_at)
@@ -2658,7 +2662,7 @@ def _update_niv(stay: _Stay, run: _Run, day: int, *, last_day: bool) -> None:
     if oxygen.niv_since is None or oxygen.niv_until is not None:
         return
     started_day = (oxygen.niv_since.date() - stay.admission_time.date()).days
-    if oxygen.niv_wean_due(
+    if oxygen.is_niv_wean_due(
         run.state.oxygenation_impairment,
         run.state.consciousness_impairment,
         day - started_day,
@@ -2674,7 +2678,7 @@ def _update_ventilation(stay: _Stay, run: _Run, day: int, *, last_day: bool) -> 
     oxygen = run.oxygen
     if oxygen.ventilated_since is None or oxygen.ventilated_until is not None or run.intubated_day is None:
         return
-    if oxygen.extubation_due(
+    if oxygen.is_extubation_due(
         run.state.oxygenation_impairment,
         run.state.consciousness_impairment,
         day - run.intubated_day,
@@ -2691,9 +2695,9 @@ def _record_icu_support(stay: _Stay, run: _Run, day: int) -> None:
     today = [v for v in run.vitals if start <= v.timestamp < start + timedelta(days=1)]
     run.icu_support.append(
         day_has_icu_support(
-            physiology_needs_icu=icu_escalation_needed(run.state),
-            ventilated=run.oxygen.ventilated_during(start),
-            vasoactive_infusion=vasoactive_infusion_during(run.orders, start, start + timedelta(days=1)),
+            physiology_needs_icu=is_icu_escalation_needed(run.state),
+            ventilated=run.oxygen.is_ventilated_during(start),
+            vasoactive_infusion=has_vasoactive_infusion_during(run.orders, start, start + timedelta(days=1)),
             consciousness_levels=[v.consciousness_level for v in today],
             oxygen_flows_lpm=[v.oxygen_flow_rate_lpm for v in today if v.oxygen_flow_rate_lpm],
             icu_complication=day in run.icu_trigger_days,
@@ -2724,11 +2728,11 @@ def _secure_airway(stay: _Stay, run: _Run, day: int, intubated_at: datetime) -> 
 def _escalate_airway_and_icu(stay: _Stay, run: _Run, day: int) -> None:
     """State-driven airway / ICU escalation (Issue #2091): intubation on the
     day the airway threshold is crossed, ICU transfer for airway or shock."""
-    if not run.intubated and airway_escalation_needed(run.state) and _airway_escalation_allowed(stay, run):
+    if not run.intubated and is_airway_escalation_needed(run.state) and _is_airway_escalation_allowed(stay, run):
         _secure_airway(
             stay, run, day, stay.admission_time + timedelta(days=day, hours=load_daily_loop().airway_escalation_hour)
         )
-    if not run.icu_transferred and icu_escalation_needed(run.state):
+    if not run.icu_transferred and is_icu_escalation_needed(run.state):
         run.icu_transferred_day = day
         run.icu_transferred = True
 
@@ -2759,10 +2763,10 @@ def _dies_today(stay: _Stay, run: _Run, day: int, expected_mortality_multiplier:
     # Issue #3633: the draw above is made either way (the stay's RNG stream is
     # unchanged); a person whose population death date is reached by the end of
     # today dies today, so the stay ends in that death, not in a discharge.
-    return drawn or _population_death_due(stay, day)
+    return drawn or _is_population_death_due(stay, day)
 
 
-def _population_death_due(stay: _Stay, day: int) -> bool:
+def _is_population_death_due(stay: _Stay, day: int) -> bool:
     """True when the person's population death date is on or before the date
     the death would be recorded for a death today (Issue #3633). Draws nothing."""
     from clinosim.simulator.inpatient import _planned_discharge_datetime
@@ -2822,7 +2826,7 @@ def _wean_vasoactive_support(stay: _Stay, run: _Run, day: int) -> None:
     if day == 0:
         return
     stop_weaned_vasoactive_infusions(
-        run.orders, run.mars, run.vitals, in_shock(run.state), hospital_day_start(stay.admission_time, day)
+        run.orders, run.mars, run.vitals, is_in_shock(run.state), hospital_day_start(stay.admission_time, day)
     )
 
 
@@ -2873,12 +2877,12 @@ def _transition_ketoacidosis_to_subcutaneous(stay: _Stay, run: _Run, day: int, *
     stop_ketoacidosis_infusions(run.orders, transition_at, placed[0] if placed else None)
 
 
-def _on_vasoactive_support(stay: _Stay, run: _Run, day: int) -> bool:
+def _is_on_vasoactive_support(stay: _Stay, run: _Run, day: int) -> bool:
     """Whether a vasopressor / inotrope infusion ran on any of the last
     ``off_support_days_before_discharge`` hospital days up to ``day``
     (Issue #3270)."""
     off_days = load_vasoactive_weaning_rules().off_support_days_before_discharge
-    return vasoactive_support_after(run.orders, hospital_day_start(stay.admission_time, day + 1 - off_days))
+    return has_vasoactive_support_after(run.orders, hospital_day_start(stay.admission_time, day + 1 - off_days))
 
 
 def _manage_volume_gated_orders(stay: _Stay, run: _Run, day: int) -> None:
@@ -2911,7 +2915,7 @@ def _manage_volume_gated_orders(stay: _Stay, run: _Run, day: int) -> None:
         ordered_at=rounds_time(day_start, stay.admission_time),
         existing=run.orders,
     )
-    if pending and decision_log.enabled():
+    if pending and decision_log.is_enabled():
         decision_log.decision(
             "order.volume_gated.fluid_overload",
             patient_id=stay.patient.patient_id,
@@ -3066,7 +3070,7 @@ def _run_daily_loop(
         dvt_prophylaxis_planned=False,
     )
     expected_mortality_multiplier = expected_state_multiplier(protocol)
-    run.dvt_prophylaxis_planned = _planned_dvt_prophylaxis(
+    run.dvt_prophylaxis_planned = _is_dvt_prophylaxis_planned(
         patient, protocol, admission_time, target_los, orders=admission_orders, country=country_key
     )
     _escalate_on_arrival(stay, run)
@@ -3269,18 +3273,18 @@ def _run_daily_loop(
         _record_icu_support(stay, run, day)
         _update_ventilation(stay, run, day, last_day=day + 1 >= loop_days)
         _update_niv(stay, run, day, last_day=day + 1 >= loop_days)
-        ventilated = on_ventilator_or_niv(run.oxygen, hospital_day_start(stay.admission_time, day))
+        ventilated = is_on_ventilator_or_niv(run.oxygen, hospital_day_start(stay.admission_time, day))
         count("discharge.held.ventilation", when=ventilated)
         # Issue #3270: no discharge on or within the observation day after
         # vasopressor / inotrope support.
-        on_support = _on_vasoactive_support(stay, run, day)
+        on_support = _is_on_vasoactive_support(stay, run, day)
         count("discharge.held.vasoactive_support", when=on_support)
         # Issue #3274: an arrhythmia stay stays until its rate is controlled.
-        rate_uncontrolled = _ventricular_rate_uncontrolled(stay, run, day)
+        rate_uncontrolled = _is_ventricular_rate_uncontrolled(stay, run, day)
         count("discharge.held.ventricular_rate", when=rate_uncontrolled)
         # Issue #3281: nor while AKI is still worsening (Issue #4574) or a fever persists.
-        dialysis_recent = _renal_replacement_recent(run, day)
-        unresolved = discharge_findings_unresolved(
+        dialysis_recent = _is_renal_replacement_recent(run, day)
+        unresolved = has_unresolved_discharge_findings(
             run.aki, run.vitals, run.lab_results, dialysis_recent=dialysis_recent
         )
         count("discharge.held.findings_unresolved", when=unresolved)
@@ -3311,7 +3315,7 @@ def _run_daily_loop(
             and _check_discharge_ready(run.state, day, country_key, symptom_floor)
         ):
             break  # actual_los = day + 1
-        if blocker is not None and decision_log.enabled():
+        if blocker is not None and decision_log.is_enabled():
             decision_log.decision(
                 f"discharge.criterion.{blocker.name}",
                 patient_id=patient.patient_id,
@@ -3332,12 +3336,12 @@ def _run_daily_loop(
                     los_ceiling,
                     max_los,
                     symptom_floor,
-                    hypoperfusion_in_record=hypoperfusion_recorded(run.vitals, run.lab_results),
+                    hypoperfusion_in_record=is_hypoperfusion_recorded(run.vitals, run.lab_results),
                 )
                 and (keeper := first_keeping_criterion(criteria_inputs, los_ceiling, DISCHARGE_CRITERIA)) is None
             ):
                 break
-            if keeper is not None and decision_log.enabled():
+            if keeper is not None and decision_log.is_enabled():
                 decision_log.decision(
                     f"discharge.criterion.{keeper.name}",
                     patient_id=patient.patient_id,
@@ -3381,16 +3385,16 @@ def _run_daily_loop(
         differential=run.differential,
         actual_los=actual_los,
         on_vasoactive_support=on_support and not run.death_occurred,
-        aki_at_discharge=run.aki.active and not run.death_occurred,
-        findings_unresolved_at_discharge=discharge_findings_unresolved(
-            run.aki, run.vitals, run.lab_results, dialysis_recent=_renal_replacement_recent(run, day)
+        aki_at_discharge=run.aki.is_active and not run.death_occurred,
+        findings_unresolved_at_discharge=has_unresolved_discharge_findings(
+            run.aki, run.vitals, run.lab_results, dialysis_recent=_is_renal_replacement_recent(run, day)
         )
         and not run.death_occurred,
         airway_declined=run.airway_declined,
         bleed_hold=run.bleed_hold,
-        hypoperfusion_in_record_at_discharge=hypoperfusion_recorded(run.vitals, run.lab_results),
+        hypoperfusion_in_record_at_discharge=is_hypoperfusion_recorded(run.vitals, run.lab_results),
         lactate_high_at_discharge=bool(run.lactate.points)
-        and run.lactate.active_at(run.lactate.points[-1][0])
+        and run.lactate.is_active_at(run.lactate.points[-1][0])
         and not run.death_occurred,
     )
 

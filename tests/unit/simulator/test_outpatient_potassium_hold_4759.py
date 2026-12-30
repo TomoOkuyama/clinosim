@@ -13,9 +13,9 @@ import pytest
 
 from clinosim.modules.drug_safety.hyperkalemia import (
     holds_outpatient_renewal,
+    is_potassium_recheck_due,
     load_hyperkalemia_rules,
     note_potassium,
-    potassium_recheck_due,
 )
 from clinosim.simulator.outpatient import _renewal_prescription
 from clinosim.types.encounter import Encounter, EncounterType, OrderResult
@@ -105,8 +105,8 @@ def test_the_latest_potassium_wins_and_a_hemolyzed_one_is_not_read(patient_facto
 
 def test_a_recheck_is_due_only_while_a_class_is_held(patient_factory) -> None:
     patient = _renewing_patient(patient_factory)
-    assert not potassium_recheck_due(patient)
+    assert not is_potassium_recheck_due(patient)
     note_potassium(patient, [_k(6.1, VISIT - timedelta(days=20))])
-    assert potassium_recheck_due(patient)
+    assert is_potassium_recheck_due(patient)
     patient.current_medications = [AMLODIPINE]
-    assert not potassium_recheck_due(patient)
+    assert not is_potassium_recheck_due(patient)

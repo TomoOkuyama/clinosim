@@ -254,7 +254,7 @@ def _record_hold(state: _DischargeDraft, **kwargs: Any) -> None:
 # separate line items.
 
 
-def _aki_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
+def _has_aki_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
     """Issue #3281: True (and logged) when the final creatinine still
     meets the AKI definition and ``drug_name`` is nephrotoxic or renally
     cleared (``aki_response.yaml``); it continues once AKI has resolved.
@@ -302,7 +302,7 @@ def _aki_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool
     return True
 
 
-def _potassium_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
+def _has_potassium_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
     """Issue #4873: True (and logged) when the stay's last potassium (the latest
     non-hemolyzed result at or before the discharge) is at or above the
     hyperkalemia treatment threshold and ``drug_name`` is one of its
@@ -338,7 +338,7 @@ def _potassium_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -
     return True
 
 
-def _protocol_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
+def _has_protocol_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
     """True (and logged) when the protocol holds ``drug_name`` at discharge: a
     ``medication_holds`` entry with ``applies_at_discharge`` names it, matched by
     drug identity (Issues #1335, #2377). Every source of a discharge item calls
@@ -417,7 +417,7 @@ def _keep_taken_agent(state: _DischargeDraft, verdict: Any, drug_name: str, drug
     return "candidate" if candidate_taken else "on_rx"
 
 
-def _reconcile_conflict(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
+def _has_reconcile_conflict(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
     """Issue #2713: True (and logged) when ``drug_name`` duplicates the
     class of an item already on this prescription (ACE inhibitor + ARB,
     two P2Y12 inhibitors, DOAC + warfarin); the earlier item is kept.
@@ -466,7 +466,7 @@ def _reconcile_conflict(state: _DischargeDraft, drug_name: str, drug_name_ja: st
     return False
 
 
-def _allergy_conflict(state: _DischargeDraft, drug_name: str, chronic_continuation: bool) -> bool:
+def _has_allergy_conflict(state: _DischargeDraft, drug_name: str, chronic_continuation: bool) -> bool:
     """Issue #2924: True when the patient's active allergies (Issue #5083: or
     pregnancy at discharge) rule out ``drug_name``; the skip is logged and the alternative
     ``suggest_alternative`` finds for the rule's indication, if any, is
@@ -519,7 +519,7 @@ def _admission_weight_kg(state: _DischargeDraft) -> float:
     return float(encounter_weight_kg(state.patient, state.encounter_id, state.admission_time, state.country_key))
 
 
-def _renal_list_hold(state: _DischargeDraft, drug_name: str) -> bool:
+def _has_renal_list_hold(state: _DischargeDraft, drug_name: str) -> bool:
     """Whether the discharge holds ``drug_name`` for renal function (Issues
     #4394, #4548): a drug of the renal list, decided by
     ``drug_safety.renal_list_hold`` with the patient's value at discharge in
@@ -528,7 +528,7 @@ def _renal_list_hold(state: _DischargeDraft, drug_name: str) -> bool:
     discharge, the creatinine the oral discharge bands read). Without the
     stay's results or a creatinine the drug is not held for renal function.
     Draws nothing."""
-    from clinosim.modules.drug_safety.admission_holds import RenalMeasure, renal_list_hold
+    from clinosim.modules.drug_safety.admission_holds import RenalMeasure, has_renal_list_hold
 
     key = drug_key(drug_name)
     if key not in renal_hold_drugs():
@@ -549,7 +549,7 @@ def _renal_list_hold(state: _DischargeDraft, drug_name: str) -> bool:
             state.discharge_renal_values[measure] = value
         return state.discharge_renal_values[measure]
 
-    return renal_list_hold(key, state.country_key, _value)
+    return has_renal_list_hold(key, state.country_key, _value)
 
 
 def _waits_for_recovery(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
@@ -600,7 +600,7 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
         drug_name_ja = drug_display(drug_name, "ja") or drug_name
     if not drug_name:
         return
-    if _allergy_conflict(state, drug_name, chronic_continuation):
+    if _has_allergy_conflict(state, drug_name, chronic_continuation):
         return
     _classes = set(drug_classes(drug_name))
     if (
@@ -618,7 +618,7 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
             taken=state.taken,
         )
         return
-    if _renal_list_hold(state, drug_name):
+    if _has_renal_list_hold(state, drug_name):
         # Issue #1403: log renal-driven hold for narrative surface
         # (matches inpatient medication_pipeline._log_disease_medication_hold
         # semantic — discharge Rx side).
@@ -641,11 +641,11 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
             taken=state.taken,
         )
         return
-    if _aki_hold(state, drug_name, drug_name_ja or drug_name):
+    if _has_aki_hold(state, drug_name, drug_name_ja or drug_name):
         return
-    if _potassium_hold(state, drug_name, drug_name_ja or drug_name):
+    if _has_potassium_hold(state, drug_name, drug_name_ja or drug_name):
         return
-    if _protocol_hold(state, drug_name, drug_name_ja or drug_name):
+    if _has_protocol_hold(state, drug_name, drug_name_ja or drug_name):
         return
     if _waits_for_recovery(state, drug_name, drug_name_ja or drug_name):
         return
@@ -681,7 +681,7 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
             v = drug_safety.check_pair(drug_name, active)
             if v.rule_id == "doac-plus-p2y12" and not v.is_allowed:
                 return  # drop the P2Y12 candidate that would form the triple
-    if _reconcile_conflict(state, drug_name, drug_name_ja or drug_name):
+    if _has_reconcile_conflict(state, drug_name, drug_name_ja or drug_name):
         return
     state.seen_dedup_keys.add(key)
     default_duration = 28 if chronic_continuation else 7
@@ -778,13 +778,13 @@ def _substitute_for_minor(state: _DischargeDraft, entry: Any) -> Any | None:
     #5259). A fluoroquinolone is licensed in a child only for anthrax and plague, so the protocol's
     adult drug would otherwise be written, at the adult dose, for a six-year-old."""
     from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
-    from clinosim.modules.order.pediatric_dose import substitute_for_child, withheld_from_child
+    from clinosim.modules.order.pediatric_dose import is_withheld_from_child, substitute_for_child
 
     if not isinstance(entry, dict):
         return entry
     drug = str(entry.get("drug_id") or entry.get("drug") or "")
     months = age_in_completed_months(getattr(state.patient, "date_of_birth", None), state.admission_time)
-    if not drug or months is None or not withheld_from_child(drug, months):
+    if not drug or months is None or not is_withheld_from_child(drug, months):
         return entry
     replacement = substitute_for_child(drug)
     count("discharge.pediatric_substitute", when=replacement is not None)
@@ -854,7 +854,7 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
     if begun:
         count("discharge.step_down.exclusive_class_kept", when=any(p.get("drug_class") in begun for p in picks))
         picks = [p for p in picks if p.get("drug_class") not in begun] + list(begun.values())
-    picks = [p for p in picks if not _home_drug_of_class_taken(state, p)]
+    picks = [p for p in picks if not _is_home_drug_of_class_taken(state, p)]
     for picked in picks:
         # Issue #4113: an oral course begun in hospital (the step-down of a
         # parenteral course) continues for the days it has left; it is not
@@ -908,7 +908,7 @@ def _append_culture_supported(state: _DischargeDraft, refused: dict, protocol_en
     for entry in oral:
         candidate = str(entry.get("drug_id") or entry.get("drug") or "")
         if is_judged(candidate) and is_supported(candidate, state.culture.isolates, oral=True):
-            if _appended(state, {**entry, "duration_days": entry.get("duration_days", course)}):
+            if _is_appended(state, {**entry, "duration_days": entry.get("duration_days", course)}):
                 return
     parenteral = {e.drug_id: e.dose for e in rules.parenteral.get(state.country_key, [])}
     for candidate in [*parenteral, *(k for k in state.culture.intravenous_doses if k not in parenteral)]:
@@ -924,12 +924,12 @@ def _append_culture_supported(state: _DischargeDraft, refused: dict, protocol_en
             state.renal,
         )
         entry = {"drug_id": candidate, "dose": dose, "route": "IV", "duration_days": days or course}
-        if _appended(state, entry):
+        if _is_appended(state, entry):
             return
     count("discharge.culture.no_supported_drug")
 
 
-def _appended(state: _DischargeDraft, entry: dict) -> bool:
+def _is_appended(state: _DischargeDraft, entry: dict) -> bool:
     """Whether ``_append_item`` put ``entry`` on the prescription."""
     before = len(state.items)
     _append_item(state, entry)
@@ -940,7 +940,7 @@ def _appended(state: _DischargeDraft, entry: dict) -> bool:
 _KEEP_HOME_AGENT_RULES = frozenset({"acei-plus-arb", "beta-blocker-plus-beta-blocker"})
 
 
-def _home_drug_of_class_taken(state: _DischargeDraft, entry: dict) -> bool:
+def _is_home_drug_of_class_taken(state: _DischargeDraft, entry: dict) -> bool:
     """Whether the stay gave a home drug in the role of this protocol discharge drug (an ACE inhibitor or
     ARB, a beta blocker): the patient stays on their own drug, so a second one is not started beside the
     supply they hold at home (Issue #4764). A drug the stay itself gave, and a home drug the protocol holds
@@ -1039,7 +1039,7 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
             for v in _ds.check_candidate_against_active(drug_name, _current_names)
         ):
             continue
-        if _renal_list_hold(state, drug_name):
+        if _has_renal_list_hold(state, drug_name):
             # Issue #4241: the drop is a hold like every other reason, logged
             # with the renal reason (as ``_append_item`` words it).
             count("discharge.hold.renal")
@@ -1053,24 +1053,24 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
                 taken=state.taken,
             )
             continue  # do not restart nephrotoxic drug at discharge
-        if _dedup_key(drug_name) not in state.seen_dedup_keys and _aki_hold(
+        if _dedup_key(drug_name) not in state.seen_dedup_keys and _has_aki_hold(
             state, drug_name, med.drug_name_ja or drug_name
         ):
             continue  # Issue #3281: held while AKI persists
-        if _dedup_key(drug_name) not in state.seen_dedup_keys and _potassium_hold(
+        if _dedup_key(drug_name) not in state.seen_dedup_keys and _has_potassium_hold(
             state, drug_name, med.drug_name_ja or drug_name
         ):
             continue  # Issue #4873: held while the last potassium is high
-        if _dedup_key(drug_name) not in state.seen_dedup_keys and _protocol_hold(
+        if _dedup_key(drug_name) not in state.seen_dedup_keys and _has_protocol_hold(
             state, drug_name, med.drug_name_ja or drug_name
         ):
             continue  # Issue #4221: the protocol holds it at discharge
-        if _dedup_key(drug_name) not in state.seen_dedup_keys and _allergy_conflict(state, drug_name, True):
+        if _dedup_key(drug_name) not in state.seen_dedup_keys and _has_allergy_conflict(state, drug_name, True):
             continue  # Issue #2924: not continued against a recorded allergy
         key = _dedup_key(drug_name)
         if key in state.seen_dedup_keys:
             continue
-        if _reconcile_conflict(state, drug_name, med.drug_name_ja or drug_name):
+        if _has_reconcile_conflict(state, drug_name, med.drug_name_ja or drug_name):
             continue
         state.seen_dedup_keys.add(key)
         # Issue #4303: the dose of the label's patient criteria
@@ -1389,7 +1389,7 @@ def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
     from clinosim.modules.renal.renal_antibiotic_dose import (
         creatinine_clearance,
         has_oral_band,
-        on_maintenance_dialysis,
+        is_on_maintenance_dialysis,
         oral_band_decision,
         treats_venous_thromboembolism,
     )
@@ -1406,7 +1406,7 @@ def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
     if crcl is None:
         return
     vte = treats_venous_thromboembolism(state.patient, state.disease_id)
-    dialysis = on_maintenance_dialysis(state.patient)  # Issue #4646
+    dialysis = is_on_maintenance_dialysis(state.patient)  # Issue #4646
     for item in banded:
         drug_id = str(item.get("drug_id") or _dedup_key(item["drug_name"]))
         dose = str(item.get("dose") or "")

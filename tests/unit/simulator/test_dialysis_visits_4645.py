@@ -35,13 +35,13 @@ class _Person:
         self.maintenance_dialysis = marked
         self.longitudinal_history = [SimpleNamespace(year=y, chronic_stages={"N18": stage}) for y in (2023, 2024)]
 
-    def in_population_during(self, start: date, end: date) -> bool:
+    def is_in_population_during(self, start: date, end: date) -> bool:
         return True
 
 
 @pytest.fixture(autouse=True)
 def _everyone_drawn(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("clinosim.modules.patient.dialysis_marker.drawn_for_dialysis", lambda pid, country: True)
+    monkeypatch.setattr("clinosim.modules.patient.dialysis_marker.is_drawn_for_dialysis", lambda pid, country: True)
 
 
 def test_the_protocol_states_three_visits_a_week() -> None:
@@ -89,7 +89,7 @@ def test_a_person_not_on_dialysis_has_no_sessions() -> None:
 
 
 def test_an_unselected_g5_person_has_no_sessions(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("clinosim.modules.patient.dialysis_marker.drawn_for_dialysis", lambda pid, country: False)
+    monkeypatch.setattr("clinosim.modules.patient.dialysis_marker.is_drawn_for_dialysis", lambda pid, country: False)
     assert dialysis_visit_events([_Person("P-4")], 2024, "US") == []
 
 
@@ -115,7 +115,7 @@ def test_a_stay_covering_the_session_start_or_end_replaces_it() -> None:
 class _CtxPerson:
     person_id = "P1"
 
-    def in_population_at(self, when) -> bool:
+    def is_in_population_at(self, when) -> bool:
         return True
 
 

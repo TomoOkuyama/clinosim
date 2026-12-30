@@ -60,7 +60,7 @@ def _person(pid: str, chronic: list[str]) -> SimpleNamespace:
         age=35,
         sex="M",
         is_alive_at=lambda _d: True,
-        in_population_at=lambda _d: True,
+        is_in_population_at=lambda _d: True,
         chronic_conditions=chronic,
         hospitalization_history=[],
         occupation="other",

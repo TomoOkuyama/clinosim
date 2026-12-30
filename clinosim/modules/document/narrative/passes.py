@@ -101,7 +101,7 @@ def scope_record_to_encounter(patient_dict: dict[str, Any], encounter_dict: Any)
     start = _naive(_o(encounter_dict, "admission_datetime", None))
     end = _naive(_o(encounter_dict, "discharge_datetime", None)) or start
 
-    def _within(value: Any) -> bool:
+    def _is_within(value: Any) -> bool:
         ts = _naive(value)
         return ts is not None and start is not None and end is not None and start <= ts <= end
 
@@ -109,9 +109,9 @@ def scope_record_to_encounter(patient_dict: dict[str, Any], encounter_dict: Any)
         return [x for x in (patient_dict.get(key) or []) if str(_o(x, "encounter_id", "") or "") == enc_id]
 
     scoped = dict(patient_dict)
-    scoped["vital_signs"] = [v for v in (patient_dict.get("vital_signs") or []) if _within(_o(v, "timestamp", None))]
+    scoped["vital_signs"] = [v for v in (patient_dict.get("vital_signs") or []) if _is_within(_o(v, "timestamp", None))]
     scoped["lab_results"] = [
-        r for r in (patient_dict.get("lab_results") or []) if _within(_o(r, "result_datetime", None))
+        r for r in (patient_dict.get("lab_results") or []) if _is_within(_o(r, "result_datetime", None))
     ]
     scoped["orders"] = _own("orders")
     order_ids = {str(_o(o, "order_id", "") or "") for o in scoped["orders"]}
@@ -123,7 +123,7 @@ def scope_record_to_encounter(patient_dict: dict[str, Any], encounter_dict: Any)
     scoped["procedures"] = _own("procedures")
     scoped["rehab_sessions"] = _own("rehab_sessions")
     rx = patient_dict.get("discharge_prescription") or None
-    scoped["discharge_prescription"] = rx if rx is not None and _within(_o(rx, "issue_date", None)) else None
+    scoped["discharge_prescription"] = rx if rx is not None and _is_within(_o(rx, "issue_date", None)) else None
     return scoped
 
 
@@ -138,7 +138,7 @@ def _without_companion_vitals(patient_dict: dict[str, Any], encounters: list[Any
         start = _naive(_o(enc, "admission_datetime", None))
         return start, _naive(_o(enc, "discharge_datetime", None)) or start
 
-    def _in(period: tuple[Any, Any], ts: Any) -> bool:
+    def _is_in(period: tuple[Any, Any], ts: Any) -> bool:
         return ts is not None and period[0] is not None and period[0] <= ts <= period[1]
 
     own = _period(encounters[0])
@@ -147,7 +147,7 @@ def _without_companion_vitals(patient_dict: dict[str, Any], encounters: list[Any
     kept = [
         v
         for v in vitals
-        if (ts := _naive(_o(v, "timestamp", None))) is None or _in(own, ts) or not any(_in(p, ts) for p in others)
+        if (ts := _naive(_o(v, "timestamp", None))) is None or _is_in(own, ts) or not any(_is_in(p, ts) for p in others)
     ]
     if len(kept) == len(vitals):
         return patient_dict

@@ -169,7 +169,7 @@ def _avpu_of(v: Any) -> str:
     return level if level in _AVPU_ORDER else ""
 
 
-def _cannot_self_report(level: str) -> bool:
+def _is_unable_to_self_report(level: str) -> bool:
     """True when ``level`` is a charted AVPU level at which the patient cannot
     give a report of their own or act for themselves: any level outside the
     progress note's ``self_report_avpu`` (``progress_vitals.yaml``, one gate for
@@ -177,16 +177,16 @@ def _cannot_self_report(level: str) -> bool:
     return bool(level) and level not in load_progress_vitals_rules().self_report_avpu
 
 
-def _impaired(d: ShiftData) -> bool:
+def _is_impaired(d: ShiftData) -> bool:
     """The shift's latest charted consciousness (else the latest before the
     window) is below the self-report gate."""
     for v in reversed(d.readings):
         if _avpu_of(v):
-            return _cannot_self_report(_avpu_of(v))
-    return d.prior is not None and _cannot_self_report(_avpu_of(d.prior))
+            return _is_unable_to_self_report(_avpu_of(v))
+    return d.prior is not None and _is_unable_to_self_report(_avpu_of(d.prior))
 
 
-def _impaired_at(d: ShiftData, when: datetime) -> bool:
+def _is_impaired_at(d: ShiftData, when: datetime) -> bool:
     """The same at a time: the latest charted level at or before ``when``."""
     level = ""
     for v in d.readings:
@@ -195,7 +195,7 @@ def _impaired_at(d: ShiftData, when: datetime) -> bool:
             level = _avpu_of(v)
     if not level and d.prior is not None:
         level = _avpu_of(d.prior)
-    return _cannot_self_report(level)
+    return _is_unable_to_self_report(level)
 
 
 def _when(v: Any) -> datetime | None:
@@ -235,7 +235,7 @@ def _item_pain(d: ShiftData) -> str | None:
     scores = [(i, int(s)) for i, v in enumerate(d.readings) if (s := _o(v, "pain_score", None)) is not None]
     if not scores:
         return None
-    if _impaired(d):
+    if _is_impaired(d):
         # No self-reported NRS from a patient who cannot give one (#3536); the
         # observed equivalent is stated, without inventing findings.
         return t("nursing_shift_items.pain.observed", d.lang)
@@ -357,7 +357,7 @@ def _item_doses_not_given(d: ShiftData) -> str | None:
     for m in d.not_given:
         status = str(_o(m, "status", "") or "")
         sched = parse_iso_datetime(_o(m, "scheduled_datetime", None) or _o(m, "actual_datetime", None), lenient=True)
-        if status == "refused" and sched is not None and _impaired_at(d, sched):
+        if status == "refused" and sched is not None and _is_impaired_at(d, sched):
             status = "unable"  # a patient who cannot respond does not refuse (#3536)
         key = administered_drug_key(m)
         if (key, status) in seen:
@@ -428,7 +428,7 @@ def _item_devices(d: ShiftData) -> str | None:
     start, end = d.window
     lines: list[str] = []
     in_place = {
-        str(_o(x, "kind", "")) for x in getattr(d.ctx, "devices", None) or [] if _device_in_place(x, start, end)
+        str(_o(x, "kind", "")) for x in getattr(d.ctx, "devices", None) or [] if _is_device_in_place(x, start, end)
     }
     for dk in load_nursing_shift_items_config().device_kinds:
         if dk.kind in in_place:
@@ -444,7 +444,7 @@ def _item_devices(d: ShiftData) -> str | None:
     return "\n".join(lines) or None
 
 
-def _device_in_place(device: Any, start: datetime, end: datetime) -> bool:
+def _is_device_in_place(device: Any, start: datetime, end: datetime) -> bool:
     inserted = parse_iso_datetime(_o(device, "start", None), lenient=True)
     if inserted is None or inserted >= end:
         return False
@@ -491,13 +491,13 @@ def _item_meal(d: ShiftData) -> str | None:
             lang,
         )
         # Issue #3552: an oral dose given under the nil-by-mouth order is taken with sips.
-        if _oral_dose_given_in(d.ctx, d.window):
+        if _is_oral_dose_given_in(d.ctx, d.window):
             npo += t("nursing_shift_items.meal.npo_sips", lang)
         return npo
     pieces = [t("nursing_shift_items.meal.diet", lang, diet=diet_display(slug, lang))]
     adl = in_force_at(list(getattr(d.ctx, "adl_assessments", None) or []), d.window[1])
     level = _level("feeding", _o(adl, "feeding", None), lang) if adl is not None else None
-    if level and _impaired(d):
+    if level and _is_impaired(d):
         # The weekly ADL score can predate the impairment; feeding is stated as
         # full assistance (#3536).
         level = t("nursing_shift_items.adl_level.dependent", lang)
@@ -514,7 +514,7 @@ def _item_meal(d: ShiftData) -> str | None:
     return t("list_sep.serial", lang).join(pieces) + t("list_sep.period", lang)
 
 
-def _oral_dose_given_in(ctx: NarrativeContext, window: tuple[datetime, datetime]) -> bool:
+def _is_oral_dose_given_in(ctx: NarrativeContext, window: tuple[datetime, datetime]) -> bool:
     """True when an oral (``PO``) dose was given in ``window``."""
     for m in ctx.medications or []:
         if str(_o(m, "status", "given") or "given") != "given" or str(_o(m, "route", "") or "") != "PO":
@@ -543,7 +543,7 @@ def _item_mobility(d: ShiftData) -> str | None:
     if barthel is None:
         return None
     lang = d.lang
-    if _impaired(d):
+    if _is_impaired(d):
         # The stored score can predate the impairment; neither it nor its band
         # is quoted for a patient who cannot act for themselves (#3536).
         return t("nursing_shift_items.mobility.impaired", lang)

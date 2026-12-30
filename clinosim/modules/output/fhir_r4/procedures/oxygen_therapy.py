@@ -261,7 +261,7 @@ def _encounter_start_index(ctx: BundleContext) -> dict[str, str]:
     return idx
 
 
-def _before(a: str, b: str) -> bool:
+def _is_before(a: str, b: str) -> bool:
     """Whether instant ``a`` precedes ``b`` (ISO strings; a naive value is
     read in the other's zone)."""
     da, db = parse_iso_datetime(a), parse_iso_datetime(b)
@@ -279,9 +279,9 @@ def clamp_to_stay(start: str, end: str, admission: str, discharge: str) -> tuple
     on-O2 vital in the ED window) is charted on the inpatient encounter
     from its admission on; a session never runs past the discharge.
     """
-    if admission and _before(start, admission):
+    if admission and _is_before(start, admission):
         start = admission
-    if discharge and _before(discharge, end):
+    if discharge and _is_before(discharge, end):
         end = discharge
     return start, end
 

@@ -9,7 +9,7 @@ from datetime import datetime
 
 import pytest
 
-from clinosim.simulator.emergency import _ed_medication_skipped
+from clinosim.simulator.emergency import _is_ed_medication_skipped
 from clinosim.types.patient import PatientProfile
 
 pytestmark = pytest.mark.unit
@@ -20,7 +20,7 @@ _WHEN = datetime(2026, 1, 18, 14)
 def _skipped(drug: str, active: list[str], hint: str = "ed_treatment") -> tuple[bool, PatientProfile]:
     patient = PatientProfile(patient_id="P1", age=64, sex="M")
     return (
-        _ed_medication_skipped(
+        _is_ed_medication_skipped(
             drug,
             patient,
             ["R07.9"],

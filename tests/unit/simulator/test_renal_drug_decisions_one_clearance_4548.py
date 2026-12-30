@@ -24,7 +24,7 @@ from clinosim import fired_counters
 from clinosim.codes.drugs import drug_key
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.drug_safety import admission_holds
-from clinosim.modules.drug_safety.admission_holds import renal_hold_limit, renal_list_hold
+from clinosim.modules.drug_safety.admission_holds import has_renal_list_hold, renal_hold_limit
 from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.modules.physiology.egfr import estimated_gfr
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, estimated_gfr_of_creatinine
@@ -186,9 +186,9 @@ def test_rule_table_names_the_measure_of_each_label() -> None:
     assert renal_hold_limit("alendronate", "US") == ("crcl", 34)
     assert renal_hold_limit("loxoprofen", "JP") == ("crcl", 29)
     assert renal_hold_limit("candesartan", "US") is None
-    assert renal_list_hold("metformin", "US", {"egfr": 29.4, "crcl": 80.0}.__getitem__)
-    assert not renal_list_hold("metformin", "US", {"egfr": 29.5, "crcl": 5.0}.__getitem__)
-    assert not renal_list_hold("metformin", "US", {"egfr": None, "crcl": 5.0}.__getitem__)
+    assert has_renal_list_hold("metformin", "US", {"egfr": 29.4, "crcl": 80.0}.__getitem__)
+    assert not has_renal_list_hold("metformin", "US", {"egfr": 29.5, "crcl": 5.0}.__getitem__)
+    assert not has_renal_list_hold("metformin", "US", {"egfr": None, "crcl": 5.0}.__getitem__)
 
 
 def test_the_egfr_provider_is_the_country_equation(patient_factory) -> None:
@@ -202,9 +202,9 @@ def test_the_egfr_provider_is_the_country_equation(patient_factory) -> None:
 
 _DECISIONS = (
     medication_pipeline._generate_home_medication_orders,
-    discharge_rx._renal_list_hold,
+    discharge_rx._has_renal_list_hold,
     outpatient._renal_rule_at_visit,
-    admission_holds.renal_list_hold,
+    admission_holds.has_renal_list_hold,
 )
 
 

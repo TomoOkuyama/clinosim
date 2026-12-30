@@ -161,7 +161,7 @@ from clinosim.modules.disease.discharge_holds import (
     held_home_medications,        # (protocol, home_medications, prescribed) -> home medications the hold kept off
     held_drug_keys,               # (hold) -> drug keys the hold covers (its protocol entry's class, Issue #4288)
     hold_resume_rule,             # (protocol, drug_name) -> HoldResumeSpec | None (Issue #4288)
-    resumption_due,               # (hold, visit_day, chronic_conditions, *, creatinine) -> bool: restart due at this visit (Issue #4288; renal recovery, Issue #4350)
+    is_resumption_due,               # (hold, visit_day, chronic_conditions, *, creatinine) -> bool: restart due at this visit (Issue #4288; renal recovery, Issue #4350)
     resume_rule,                  # (hold) -> HoldResumeSpec | None: the restart rule of a held medication (protocol entry or AKI course, Issue #4350)
 )
 ```
@@ -205,7 +205,7 @@ any schema or validation failure.
 - `clinosim.modules.order` — `START_DOSE_RULES`, `resolve_protocol_dose_ranges` (lazy, in-function import).
 - `clinosim.codes.drugs` — `drug_key` (`discharge_holds.py`).
 - `clinosim.codes.valuesets` — `concept_group`, `iter_chronic_codes` (`discharge_holds.py`), `patient_condition_names` (`protocol.py`, lazy; Issue #4288).
-- `clinosim.modules.renal` — `aki_hold_resume_when`, `renal_recovered` (`discharge_holds.py`, lazy, in-function import; Issue #4350).
+- `clinosim.modules.renal` — `aki_hold_resume_when`, `is_renal_recovered` (`discharge_holds.py`, lazy, in-function import; Issue #4350).
 - `clinosim.modules.clinical_course.modifier_conditions` — `SEVERITY_MODIFIER_PREDICATES`, `PERSON_CONDITIONS`, `evaluate_person_condition` and `clinosim.modules.clinical_course.predicates` (`PLANNED`) (`severity.py`, module-level import: the severity-modifier vocabulary is a named-predicate registry of the clinical-course module, Issue #4489); `clinosim.modules.disease.reference_ids` (`disease_yaml_path`, to name the file of a rejected modifier).
 - `clinosim.modules.order.permissive_hypertension` — `PermissiveHypertension` (`protocol_blocks.py`, module-level import: the model of a supportive item's `permissive_hypertension` block, Issue #4494); `clinosim.modules.clinical_course.modifier_conditions` — `SEVERITY_MODIFIER_PREDICATES` (`protocol_blocks.py`, the condition check of a severity modifier, Issue #4492).
 - `clinosim.modules.order` — also `load_antibiotic_step_down_rules`, `step_down_entry`, `supportive_detail_raw`, `load_maintenance_iv_fluid_rules`, `classify_inpatient_supportive`, `load_volume_gate_rules` (`protocol.py`, `protocol_blocks.py`, lazy, in-function imports: the rule loaders of the protocol blocks they check). `clinosim.modules.clinical_course.modifier_conditions` — also `ARCHETYPE_HISTORY_NAMES`, `expected_severity_multiplier` (`severity.py`). `clinosim.modules.renal.aki_response` — also `lactate_hold_resume_when`. `clinosim.modules._shared` — also `get_attr_or_key` (`discharge_holds.py`).

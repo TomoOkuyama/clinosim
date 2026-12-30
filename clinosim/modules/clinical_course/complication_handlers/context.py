@@ -57,11 +57,11 @@ class ComplicationActionContext(Protocol):
         ...
 
     @property
-    def intubated(self) -> bool:
+    def is_intubated(self) -> bool:
         """Whether the patient is intubated now (also by a handler run earlier for this complication)."""
         ...
 
-    def airway_escalation_allowed(self) -> bool:
+    def is_airway_escalation_allowed(self) -> bool:
         """Whether the airway may be secured (the patient has not decided against intubation)."""
         ...
 
@@ -97,7 +97,7 @@ class ComplicationActionContext(Protocol):
         """The attending physician's id (the ``ordered_by`` of a new order)."""
         ...
 
-    def running(self, drug: str) -> bool:
+    def is_running(self, drug: str) -> bool:
         """Whether a placed order of ``drug`` (a drug id or name) exists among the stay's orders."""
         ...
 
@@ -121,13 +121,13 @@ class ComplicationActionContext(Protocol):
         stay's stream."""
         ...
 
-    def still_running(self, drug: str) -> bool:
+    def is_still_running(self, drug: str) -> bool:
         """Whether the latest medication order of ``drug`` (a drug id or name) still runs: no later
         ``DISCONTINUE: <drug>`` marker stops it (unlike ``running``, which ignores the markers)."""
         ...
 
     @property
-    def dvt_prophylaxis_planned(self) -> bool:
+    def is_dvt_prophylaxis_planned(self) -> bool:
         """Whether the stay plans pharmacological VTE prophylaxis."""
         ...
 

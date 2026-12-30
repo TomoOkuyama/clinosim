@@ -612,7 +612,7 @@ def _check_condition_lab_coherence(cohort: Cohort, country: str) -> EvalCheck:
             if not related:
                 continue  # no eligible lab — skip (not a violation)
             eligible += 1
-            if not any(_value_in_band(v, pairing.expected_band, pairing.direction) for _, v in related):
+            if not any(_is_value_in_band(v, pairing.expected_band, pairing.direction) for _, v in related):
                 violations += 1
         rate = violations / eligible if eligible else 0.0
         per_pairing[pairing.name] = {
@@ -879,7 +879,7 @@ def _within_window(
     return [(d, v) for d, v in obs_list if d is None or lo <= d <= hi]
 
 
-def _value_in_band(value: float, band: tuple[float, float], direction: str) -> bool:
+def _is_value_in_band(value: float, band: tuple[float, float], direction: str) -> bool:
     lo, hi = band
     if direction == "high":
         return value >= lo

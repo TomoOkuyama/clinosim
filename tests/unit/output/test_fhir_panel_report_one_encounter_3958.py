@@ -17,7 +17,7 @@ from clinosim.modules.output.fhir_r4.labs.service_request import _bb_service_req
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
     ed_window_of_record,
-    time_in_ed_window,
+    is_time_in_ed_window,
 )
 
 _IMP = "ENC-IMP-1"
@@ -103,7 +103,7 @@ def test_a_panel_split_across_the_boundary_is_not_one_report() -> None:
     groups = group_lab_orders(orders, _IMP, window)
     # Neither side reaches the 3-component CBC minimum; no report spans both.
     for g in groups:
-        phases = {time_in_ed_window(window, orders[i]["ordered_datetime"]) for i in g.obs_idxs}
+        phases = {is_time_in_ed_window(window, orders[i]["ordered_datetime"]) for i in g.obs_idxs}
         assert len(phases) == 1
 
 
@@ -137,7 +137,7 @@ def test_a_stay_not_admitted_through_the_ed_keeps_its_one_group() -> None:
 
 def test_time_in_ed_window_is_half_open() -> None:
     window = (datetime(2026, 6, 27, 9, 27), datetime(2026, 6, 27, 12, 57))
-    assert time_in_ed_window(window, "2026-06-27T09:27:00")
-    assert time_in_ed_window(window, datetime(2026, 6, 27, 12, 56, 59))
-    assert not time_in_ed_window(window, "2026-06-27T12:57:00")
-    assert not time_in_ed_window(None, "2026-06-27T10:00:00")
+    assert is_time_in_ed_window(window, "2026-06-27T09:27:00")
+    assert is_time_in_ed_window(window, datetime(2026, 6, 27, 12, 56, 59))
+    assert not is_time_in_ed_window(window, "2026-06-27T12:57:00")
+    assert not is_time_in_ed_window(None, "2026-06-27T10:00:00")

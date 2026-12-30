@@ -495,7 +495,7 @@ def oxygen_saturation_for_lab(course: OxygenCourse, when: datetime, state, disea
     reference room-air saturation of ``state`` raised by the prevailing flow
     exactly as the charted SpO2 is. ``None`` off oxygen (the room-air value
     applies). Draws nothing."""
-    if course.ventilated_at(when):
+    if course.is_ventilated_at(when):
         flow = load_oxygen_course_rules().ventilation.equivalent_flow_lpm
     elif course.on and course.flow:
         flow = course.flow

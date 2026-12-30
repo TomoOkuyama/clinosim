@@ -265,7 +265,7 @@ def infer_imaging_metadata(display_name: str) -> dict | None:
                 "body_site_snomed": snomed,
                 "body_site_key": body_key,
                 "views": list(views),
-                "contrast": _ordered_with_contrast(txt),
+                "contrast": _is_ordered_with_contrast(txt),
             }
     return None
 
@@ -276,6 +276,6 @@ _NO_CONTRAST = re.compile(rf"non{_SEP}contrast|without{_SEP}contrast|\bwo{_SEP}c
 _CONTRAST = re.compile(r"contrast")
 
 
-def _ordered_with_contrast(txt: str) -> bool:
+def _is_ordered_with_contrast(txt: str) -> bool:
     """True when the order name asks for a contrast study."""
     return bool(_CONTRAST.search(txt)) and not _NO_CONTRAST.search(txt)

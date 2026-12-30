@@ -211,7 +211,7 @@ def test_a_complication_hold_names_each_running_anticoagulant() -> None:
 
 def test_the_planned_prophylaxis_not_yet_ordered_has_no_stopped_order() -> None:
     """The planned VTE prophylaxis is ordered after the stay's loop, so no order of it runs yet."""
-    ctx = _FakeContext(country="japan", dvt_prophylaxis_planned=True)
+    ctx = _FakeContext(country="japan", is_dvt_prophylaxis_planned=True)
     (marker,) = complication_stop_orders(ctx, 4, "gi_bleeding", "hold_anticoagulation", _ONSET)
     assert (marker.stops_order_id, marker.stop_reason) == ("", "complication_hold")
 

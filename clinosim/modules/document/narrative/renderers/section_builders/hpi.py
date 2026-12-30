@@ -26,8 +26,8 @@ from clinosim.countries import country_code, has_authored_narrative
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import localized_field
 from clinosim.modules._shared import get_attr_or_key as _o
-from clinosim.modules.document.narrative._narrative_utils import _age_at, _cc_keyword_positively_present
-from clinosim.modules.document.narrative._ros_contradictions import contradicted
+from clinosim.modules.document.narrative._narrative_utils import _age_at, _is_cc_keyword_present
+from clinosim.modules.document.narrative._ros_contradictions import is_contradicted
 from clinosim.modules.document.narrative._template_helpers import (
     _hpi_onset,
     _render_home_med_name,
@@ -487,8 +487,8 @@ def _ros_line(ctx: NarrativeContext, presented_text: str) -> str:
         neg.text
         for neg in hpi_pertinent_negatives(disease_id, lang)
         if neg.text.lower() not in haystack
-        and not contradicted(neg.contradicted_by, ctx)
-        and not _cc_keyword_positively_present(haystack, tuple(s.lower() for s in neg.symptoms))
+        and not is_contradicted(neg.contradicted_by, ctx)
+        and not _is_cc_keyword_present(haystack, tuple(s.lower() for s in neg.symptoms))
     ]
     if not kept:
         return ""

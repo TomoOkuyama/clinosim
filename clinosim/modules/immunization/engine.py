@@ -100,7 +100,7 @@ def redate(imm: Any, day: date, lot_cvx: str) -> None:
         _set(imm, "lot_number", synthetic_lot_number(lot_cvx, day))
 
 
-def _declined(rng: np.random.Generator, coverage: float) -> bool:
+def _sample_declined(rng: np.random.Generator, coverage: float) -> bool:
     """Whether a dose the coverage draw skipped is charted as declined.
 
     A vaccine the patient is not eligible for at this age (coverage 0) is never
@@ -599,7 +599,7 @@ def licensed_from(vaccine: dict, dob: date | None) -> date | None:
     return date.fromordinal(dob.toordinal() + int(days))
 
 
-def licensed_on(vaccine: dict, dob: date | None, on: date) -> bool:
+def is_licensed_on(vaccine: dict, dob: date | None, on: date) -> bool:
     """Whether a dose of ``vaccine`` may be given on ``on`` (``licensed_from``)."""
     floor = licensed_from(vaccine, dob)
     return floor is None or on >= floor
@@ -713,25 +713,25 @@ def series_allows(imm: Any, day: date, imm_recs: list, intervals: dict[int, Dose
     if number is None or not intervals:
         return True
     own = intervals.get(int(number))
-    if own is not None and own.after_dose in dates and not _within(day, dates[own.after_dose], own):
+    if own is not None and own.after_dose in dates and not _is_within(day, dates[own.after_dose], own):
         return False
     for later, rule in intervals.items():
-        if rule.after_dose == number and later in dates and not _within(dates[later], day, rule):
+        if rule.after_dose == number and later in dates and not _is_within(dates[later], day, rule):
             return False
     return True
 
 
-def _within(day: date, ref: date, rule: DoseInterval) -> bool:
+def _is_within(day: date, ref: date, rule: DoseInterval) -> bool:
     gap = (day - ref).days
     return gap >= rule.min_days and (rule.max_days is None or gap <= rule.max_days)
 
 
-def flu_vaccine_licensed_on(country: str, dob: date | None, on: date) -> bool:
+def is_flu_vaccine_licensed_on(country: str, dob: date | None, on: date) -> bool:
     """Whether some annual (flu) vaccine of ``country``'s schedule may be
     given on ``on`` to a patient born on ``dob`` (Issue #2979). ``True``
     for a schedule that models no annual vaccine."""
     annual = [v for v in load_schedule(country).values() if v.get("frequency") == "annual"]
-    return not annual or any(licensed_on(v, dob, on) for v in annual)
+    return not annual or any(is_licensed_on(v, dob, on) for v in annual)
 
 
 def _first_licensed_season_day(
@@ -990,7 +990,7 @@ def generate_immunizations_for_country(
                                 lot_number=synthetic_lot_number(cvx, given),
                             )
                         )
-                elif _declined(slot, _coverage(cov, age_at, sex)) and given is not None:
+                elif _sample_declined(slot, _coverage(cov, age_at, sex)) and given is not None:
                     out.append(
                         ImmunizationRecord(
                             vaccine_cvx=product_cvx(v, given),
@@ -1014,7 +1014,7 @@ def generate_immunizations_for_country(
                             lot_number=synthetic_lot_number(cvx, occ),
                         )
                     )
-                elif _declined(slot, _coverage(cov, age_at, sex)):
+                elif _sample_declined(slot, _coverage(cov, age_at, sex)):
                     out.append(
                         ImmunizationRecord(
                             vaccine_cvx=product_cvx(v, occ),
@@ -1233,7 +1233,7 @@ def generate_pregnancy_tdap(
     """
     from clinosim.types.encounter import ImmunizationRecord
 
-    if not country_profile(country).feature("maternal_tdap"):
+    if not country_profile(country).has_feature("maternal_tdap"):
         return []
     state_periods = getattr(patient, "state_periods", None) or []
     if not state_periods:

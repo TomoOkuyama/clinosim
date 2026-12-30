@@ -22,7 +22,7 @@ from clinosim.countries import country_code
 from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _get
-from clinosim.modules.document.narrative._narrative_utils import encounter_open
+from clinosim.modules.document.narrative._narrative_utils import is_encounter_open
 from clinosim.modules.document.narrative._patient_info_renderers import (
     _WRITING_DAY_SCOPE,
     _health_literacy_tag,
@@ -195,7 +195,7 @@ def _build_extra_context(
         scenario_bits.append(f"severity={sev_label}")
     if scenario_bits:
         extra["clinical_scenario"] = " / ".join(scenario_bits)
-    stay_open = encounter_open(getattr(ctx, "encounter", None))
+    stay_open = is_encounter_open(getattr(ctx, "encounter", None))
     if ctx.los_days and ctx.los_days > 0 and stay_open:
         # Issue #4343 (AD-32): a stay still open at the snapshot has no known
         # length; its states end at the snapshot, so a length and a phase

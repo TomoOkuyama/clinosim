@@ -11,7 +11,7 @@ from datetime import date, datetime
 
 import pytest
 
-from clinosim.modules.document.narrative.renderers.section_builders.outpatient_soap import _replaced_by
+from clinosim.modules.document.narrative.renderers.section_builders.outpatient_soap import _is_replaced_by
 from clinosim.modules.output.fhir_r4.medications.held_statement import _build_held_medication_statement
 from clinosim.simulator.held_replacement import replacing_verdict, waiting_hold
 from clinosim.simulator.helpers import _note_held_medications
@@ -75,7 +75,7 @@ def test_a_visit_does_not_restart_the_other_drug_of_an_exclusive_pair(patient_fa
         # still states the hold as open.
         earlier = _build_held_medication_statement(hold, patient.patient_id, "US", snapshot_date="2025-02-01")
         assert earlier["status"] == "on-hold" and "end" not in earlier["effectivePeriod"]
-        assert not _replaced_by(hold, datetime(2025, 2, 1))
+        assert not _is_replaced_by(hold, datetime(2025, 2, 1))
     else:
         assert names == ["Amlodipine", "Candesartan"] and hold.outcome == "resumed"
 

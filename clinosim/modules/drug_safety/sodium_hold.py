@@ -84,7 +84,7 @@ class SodiumCourse:
         return f"Na {latest:.0f} mmol/L"
 
     @property
-    def ever_low(self) -> bool:
+    def has_been_low(self) -> bool:
         """True when a sodium of the stay is below the level."""
         level = load_low_sodium_rules().hold_below_mmol_l
         return any(value < level for _, value in self.points)
@@ -109,7 +109,7 @@ def hold_doses_after_late_sodium(mars: Iterable[Any], course: SodiumCourse | Non
     late in a hospital day is resulted with the next day's results, after that day's doses were
     charted; once it is in ``course``, a dose scheduled after it is judged again. A refused dose
     or one held for another reason is left as it is. Returns the number of doses held."""
-    if course is None or not course.ever_low:
+    if course is None or not course.has_been_low:
         return 0
     held = 0
     for mar in mars:

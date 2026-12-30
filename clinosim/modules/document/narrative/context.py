@@ -483,7 +483,7 @@ def newborn_workup_known_at(workup: dict[str, Any], as_of: Any) -> dict[str, Any
         return workup
     from clinosim.timeutil import parse_iso_datetime
 
-    def after(text: Any) -> bool:
+    def is_after(text: Any) -> bool:
         at = parse_iso_datetime(text, lenient=True)
         return at is not None and at > as_of
 
@@ -498,11 +498,11 @@ def newborn_workup_known_at(workup: dict[str, Any], as_of: Any) -> dict[str, Any
         ("has_vitamin_k", "vitamin_k"),
         ("has_ophthalmic", "ophthalmic"),
     ):
-        if out.get(key) and after(times.get(event)):
+        if out.get(key) and is_after(times.get(event)):
             out[key] = False
-    if after(workup.get("cchd_at")):
+    if is_after(workup.get("cchd_at")):
         out["cchd_ru_spo2"] = out["cchd_le_spo2"] = None
-    series = [e for e in workup.get("bilirubin_series") or [] if not after(e.get("timestamp"))]
+    series = [e for e in workup.get("bilirubin_series") or [] if not is_after(e.get("timestamp"))]
     out["bilirubin_series"] = series
     out["bilirubin_peak"] = max((e["value_mg_dl"] for e in series), default=None)
     return out

@@ -22,7 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinosim.datafiles import load_data_yaml
 from clinosim.types.encounter import VitalSignRecord
 
-__all__ = ["bronchodilator_due"]
+__all__ = ["is_bronchodilator_due"]
 
 
 class _Trigger(BaseModel):
@@ -40,7 +40,7 @@ def _load_trigger() -> _Trigger:
     return _Trigger.model_validate(load_data_yaml(path))
 
 
-def bronchodilator_due(vs: VitalSignRecord) -> bool:
+def is_bronchodilator_due(vs: VitalSignRecord) -> bool:
     """True when the round shows respiratory distress: a saturation below the
     limit or a respiratory rate at or above it (a value not measured does not
     call for a dose)."""

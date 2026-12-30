@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 from clinosim.modules.order.pediatric_dose import (
+    is_withheld_from_child,
     pediatric_dose_text,
     substitute_for_child,
-    withheld_from_child,
 )
 
 
 def test_a_fluoroquinolone_is_withheld_from_a_child_and_kept_for_an_adult() -> None:
-    assert withheld_from_child("levofloxacin", 72) is True
-    assert withheld_from_child("moxifloxacin", 215) is True
-    assert withheld_from_child("levofloxacin", 216) is False
-    assert withheld_from_child("amoxicillin_clavulanate", 72) is False
+    assert is_withheld_from_child("levofloxacin", 72) is True
+    assert is_withheld_from_child("moxifloxacin", 215) is True
+    assert is_withheld_from_child("levofloxacin", 216) is False
+    assert is_withheld_from_child("amoxicillin_clavulanate", 72) is False
 
 
 def test_the_replacement_of_a_fluoroquinolone_has_a_pediatric_dose() -> None:

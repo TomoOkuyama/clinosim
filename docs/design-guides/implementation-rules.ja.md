@@ -166,7 +166,7 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
   乱数列) から引く。機能ごとの名前付きシード関数は足さない (残っているものは 1 人・1 入院に 1 つの値を
   与えるもので、決定性 spec に一覧がある)。call site でシードをハッシュしない。
 - 複数の層が ID だけから再計算する値 (FHIR 出力・ナラティブ) は `clinosim.determinism` のストリーム非消費の
-  `sha_quantile` / `sha_bernoulli` / `sha_normal` / `sha_weighted_choice` を使い、`hashlib.sha256` の式を
+  `sha_quantile` / `select_sha_bernoulli` / `sha_normal` / `sha_weighted_choice` を使い、`hashlib.sha256` の式を
   inline で書かない。他の出力を動かさないための手段ではない。
 - **`datetime.now()` / `date.today()` を生成経路に書かない**。時計を読んでよいファイルは
   `tests/unit/docs/test_determinism_spec_guards.py` に固定されており、増やすのは禁止。narrative の `generated_at` は

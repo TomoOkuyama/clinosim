@@ -31,7 +31,7 @@ def _applies(entry: dict[str, Any]) -> bool:
 def _run(event: ComplicationActionEvent, ctx: ComplicationActionContext) -> None:
     # An airway complication transfers only an intubated patient: intubated before, or by the
     # airway handler of the same complication, which runs first.
-    if _declares_icu_transfer(event.entry) or ctx.intubated:
+    if _declares_icu_transfer(event.entry) or ctx.is_intubated:
         count("complication.icu_transfer")
         ctx.trigger_icu(event.day)
 

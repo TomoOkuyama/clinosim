@@ -151,7 +151,7 @@ def potassium_resulted_at(results: Iterable[OrderResult]) -> datetime | None:
     return history[-1][0] if history else None
 
 
-def potassium_recheck_due(patient: PatientProfile) -> bool:
+def is_potassium_recheck_due(patient: PatientProfile) -> bool:
     """True when the next outpatient visit leaves a current medication out for
     the patient's last potassium (Issue #4759), so that visit rechecks the
     potassium: the renewal resumes once a result falls below the threshold."""
@@ -203,7 +203,7 @@ class PotassiumHold:
         the latest potassium (a ``hold_classes`` dose states :attr:`reason`)."""
         return _reason(self.latest_at(at))
 
-    def high_at(self, at: datetime) -> bool:
+    def is_high_at(self, at: datetime) -> bool:
         """True when the latest potassium at ``at`` is at or above the
         threshold (a ``hold_while_high_classes`` drug is held)."""
         return self.holds_from(at) and self.latest_at(at) >= load_hyperkalemia_rules().treat_threshold_mmol_l

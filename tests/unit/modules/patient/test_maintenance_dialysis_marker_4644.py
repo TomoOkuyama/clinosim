@@ -14,8 +14,8 @@ from clinosim.locale.loaders.clinical import load_maintenance_dialysis_share
 from clinosim.modules.patient import dialysis_marker as dm
 from clinosim.modules.patient.dialysis_marker import (
     dialysis_status_conditions,
-    drawn_for_dialysis,
     has_ckd_g5,
+    is_drawn_for_dialysis,
     mark_maintenance_dialysis,
 )
 from clinosim.types.patient import ChronicCondition
@@ -44,7 +44,7 @@ def test_only_g5_ckd_is_candidate() -> None:
 @pytest.mark.parametrize(("country", "share"), [("US", 0.62), ("JP", 0.81)])
 def test_share_of_g5_persons_marked(country: str, share: float) -> None:
     n = 4000
-    marked = sum(drawn_for_dialysis(f"POP-{i:05d}", country) for i in range(n))
+    marked = sum(is_drawn_for_dialysis(f"POP-{i:05d}", country) for i in range(n))
     assert abs(marked / n - share) < 0.03
 
 
@@ -52,7 +52,7 @@ def test_deterministic_sticky_and_draws_no_random_stream() -> None:
     state = np.random.get_state()
     person = SimpleNamespace(person_id="POP-00042", maintenance_dialysis=False)
     first = mark_maintenance_dialysis(person, _g5(), "US")
-    assert first == drawn_for_dialysis("POP-00042", "US")
+    assert first == is_drawn_for_dialysis("POP-00042", "US")
     assert mark_maintenance_dialysis(person, _g5(), "US") == first
     assert all(np.array_equal(a, b) for a, b in zip(state, np.random.get_state(), strict=True))
     marked = SimpleNamespace(person_id="POP-00042", maintenance_dialysis=True)

@@ -35,7 +35,7 @@ from typing import Any
 import numpy as np
 
 from clinosim import decision_log
-from clinosim.codes.drugs import drug_key, same_drug
+from clinosim.codes.drugs import drug_key, is_same_drug
 from clinosim.countries import country_slot, lang_for
 from clinosim.fired_counters import count
 from clinosim.locale.free_text import localize_drug_name
@@ -44,9 +44,9 @@ from clinosim.locale.loader import hold_reason_display, load_medication_hold_rea
 from clinosim.locale.localized import localized_field
 from clinosim.modules.drug_safety.admission_holds import (
     RenalMeasure,
+    has_renal_list_hold,
     load_renal_medication_rules,
     renal_admission_hold_reason,
-    renal_list_hold,
 )
 from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets, placed_lab_analytes
 from clinosim.modules.order.mar_schedule import (
@@ -56,7 +56,7 @@ from clinosim.modules.order.mar_schedule import (
     no_amount_dose_text,
     prn_category,
 )
-from clinosim.modules.order.prn_bronchodilator import bronchodilator_due
+from clinosim.modules.order.prn_bronchodilator import is_bronchodilator_due
 from clinosim.modules.order.route import determine_route
 from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.modules.renal.aki_response import (
@@ -364,7 +364,7 @@ def _generate_home_medication_orders(
         # is logged and its home course ends (Issue #4270). A listed drug the
         # label does not hold is ordered at the home dose, or at its band's
         # dose (steps 3 and 4).
-        if med_key in load_renal_medication_rules() and renal_list_hold(med_key, country_key, _usual_renal_value):
+        if med_key in load_renal_medication_rules() and has_renal_list_hold(med_key, country_key, _usual_renal_value):
             count("drug_safety.admission_hold.renal")
             _log_disease_medication_hold(
                 patient,
@@ -623,7 +623,7 @@ def reconcile_home_and_admission_orders(
                 a
                 for a in admission
                 if a.order_id not in dropped
-                and same_drug(a.drug_id or a.display_name, home.drug_id or home.display_name)
+                and is_same_drug(a.drug_id or a.display_name, home.drug_id or home.display_name)
                 and route_class(a.route or "") == route_class(home.route or "")
             ),
             None,
@@ -635,7 +635,7 @@ def reconcile_home_and_admission_orders(
                     a
                     for a in admission
                     if a.order_id not in dropped
-                    and same_drug(a.drug_id or a.display_name, home.drug_id or home.display_name)
+                    and is_same_drug(a.drug_id or a.display_name, home.drug_id or home.display_name)
                 ),
                 None,
             )
@@ -655,7 +655,7 @@ def reconcile_home_and_admission_orders(
                     for a in admission
                     if a.order_id not in dropped
                     and a is not match
-                    and same_drug(a.drug_id or a.display_name, home.drug_id or home.display_name)
+                    and is_same_drug(a.drug_id or a.display_name, home.drug_id or home.display_name)
                 ),
                 None,
             )
@@ -888,7 +888,7 @@ def generate_prn_administrations(
             elif cat == "opioid":
                 due = pain is not None and pain >= PRN_PAIN_OPIOID_MIN
             elif cat == "bronchodilator":
-                due = bronchodilator_due(vs)
+                due = is_bronchodilator_due(vs)
             else:
                 due = state.sympathetic_activation >= PRN_SYMPATHETIC_MIN
             if not due:
@@ -899,7 +899,7 @@ def generate_prn_administrations(
             if order.administer_until is not None and vs.timestamp >= order.administer_until:
                 continue
             if aki is not None and holds_for_aki(order.drug_id or order.display_name):
-                if aki.active_at(vs.timestamp):
+                if aki.is_active_at(vs.timestamp):
                     continue
             per_day = int(getattr(order, "frequency_per_day", None) or 4)
             interval = timedelta(hours=24 / max(per_day, 1))
@@ -1443,7 +1443,7 @@ def _leaving_entry(leaving: dict[str, tuple[Order, Any]], name: str) -> tuple[st
     """``(seed name, kept order, verdict)`` of the drug ``name`` names among ``leaving``
     (catalog identity, ``same_drug``), or None."""
     for seed_name, (keeper, verdict) in leaving.items():
-        if seed_name == name or same_drug(seed_name, name):
+        if seed_name == name or is_same_drug(seed_name, name):
             return seed_name, keeper, verdict
     return None
 
@@ -1510,7 +1510,7 @@ def log_allergy_skip(
     )
 
 
-def allergy_blocked(
+def is_allergy_blocked(
     patient: PatientProfile,
     drug_name: str,
     *,

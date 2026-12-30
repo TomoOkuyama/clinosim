@@ -10,8 +10,8 @@ import pytest
 
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.simulator.vasopressor_initiation import (
-    add_on_vasopressor_indicated,
     first_line_vasopressor,
+    is_add_on_vasopressor_indicated,
     is_vasopressor_start,
     vasopressor_start_time,
 )
@@ -83,9 +83,9 @@ def test_the_order_stays_within_the_day() -> None:
 
 def test_a_second_vasopressor_needs_a_running_one_and_a_low_pressure_after_its_start() -> None:
     at = _DAY + timedelta(days=1, hours=10)
-    assert not add_on_vasopressor_indicated([], [_bp(14, *_LOW)], at)
-    assert not add_on_vasopressor_indicated([_NE], [_bp(8, *_LOW), _bp(14, *_OK)], at)
-    assert add_on_vasopressor_indicated([_NE], [_bp(14, *_LOW)], at)
+    assert not is_add_on_vasopressor_indicated([], [_bp(14, *_LOW)], at)
+    assert not is_add_on_vasopressor_indicated([_NE], [_bp(8, *_LOW), _bp(14, *_OK)], at)
+    assert is_add_on_vasopressor_indicated([_NE], [_bp(14, *_LOW)], at)
 
 
 def test_vasopressor_start_entries_are_infusions_of_vasopressor_class_only() -> None:

@@ -218,7 +218,7 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
                     patient is not None
                     and not changed
                     and key not in logged_keys
-                    and not _stop_already_stated(patient, encounter_id, key)
+                    and not _is_stop_already_stated(patient, encounter_id, key)
                 ):
                     _marker_drug, stop_day = stop_drug_info[key]
                     replacement = _find_replacement_agent(orders, key, stop_day)
@@ -292,7 +292,7 @@ def _marker_reasons_by_course_end(orders) -> dict[tuple[str, datetime], str]:
     return reasons
 
 
-def _stop_already_stated(patient, encounter_id: str, stopped_key: str) -> bool:
+def _is_stop_already_stated(patient, encounter_id: str, stopped_key: str) -> bool:
     """True when the stay's safety log already states the stop of this drug with
     its own reason (Issue #3960: the NSAID a therapeutic anticoagulant stopped),
     so the generic "treatment plan change" line is not added beside it."""

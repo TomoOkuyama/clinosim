@@ -410,7 +410,7 @@ def test_without_the_who_package_an_english_request_for_a_japanese_code_gets_no_
     for f in src.iterdir():
         (target / f.name).write_bytes(f.read_bytes())
     monkeypatch.setenv("CLINOSIM_TERMINOLOGY_DIR", str(cache))
-    assert not icd10_text.who_installed()
+    assert not icd10_text.is_who_installed()
     assert display("icd-10-mhlw", "I50.9", "ja")
     english = display("icd-10-mhlw", "I50.9", "en")
     assert english is None or english.isascii()
@@ -425,14 +425,14 @@ def test_the_icd10_text_module_reads_titles_through_the_package_only(
     package there are none."""
     cache = tmp_path / "cache"
     monkeypatch.setenv("CLINOSIM_TERMINOLOGY_DIR", str(cache))
-    assert not icd10_text.who_installed() and icd10_text.english_titles(["X00"]) == {}
+    assert not icd10_text.is_who_installed() and icd10_text.english_titles(["X00"]) == {}
     package = cache / "fhir.tx.support.r4#0.37.0" / "package"
     package.mkdir(parents=True)
     (package / "package.json").write_text(json.dumps({"name": "fhir.tx.support.r4", "version": "0.37.0"}))
     (package / "CodeSystem-icd-10.json").write_text(
         json.dumps({"concept": [{"code": "X00", "display": "Stub title"}, {"code": "X01"}]})
     )
-    assert icd10_text.who_installed()
+    assert icd10_text.is_who_installed()
     assert icd10_text.english_titles(["X00", "X01", "X02"]) == {"X00": {"en": "Stub title"}}
 
 

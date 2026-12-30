@@ -15,7 +15,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from clinosim import decision_log
-from clinosim.codes.drugs import drug_classes, protocol_drug_name, same_drug
+from clinosim.codes.drugs import drug_classes, is_same_drug, protocol_drug_name
 from clinosim.countries import country_code
 from clinosim.fired_counters import count
 from clinosim.locale.free_text import localize_drug_name
@@ -79,7 +79,7 @@ def complication_stop_orders(
     (``supersede.drop_doses_after_stop``), so the stay's MAR draws do not
     move. The markers are returned, not added to the stay. Draws nothing."""
     from clinosim.codes.drugs import get_drug
-    from clinosim.modules.prophylaxis import prophylaxis_ended_by_anticoagulation
+    from clinosim.modules.prophylaxis import is_prophylaxis_ended_by_anticoagulation
     from clinosim.modules.prophylaxis.engine import dvt_regimen
 
     rules = load_complication_action_rules()
@@ -98,18 +98,18 @@ def complication_stop_orders(
         started = max(order.ordered_datetime, order.administer_from or order.ordered_datetime)
         if order.duration_days and (when - started).days >= order.duration_days:
             continue  # its stated course is over: nothing to stop
-        if not set(spec.classes) & classes or set(spec.spared_classes) & classes or not ctx.still_running(ref):
+        if not set(spec.classes) & classes or set(spec.spared_classes) & classes or not ctx.is_still_running(ref):
             continue
         record = get_drug(order.drug_id) if order.drug_id else None
         held.setdefault(order.drug_id or ref, record.names.get("en", "") if record is not None else order.display_name)
     # Issue #4384: a prophylaxis a complication's anticoagulant already ended is not held.
     if (
         spec.planned_prophylaxis
-        and ctx.dvt_prophylaxis_planned
-        and not prophylaxis_ended_by_anticoagulation(ctx.orders, when)
+        and ctx.is_dvt_prophylaxis_planned
+        and not is_prophylaxis_ended_by_anticoagulation(ctx.orders, when)
     ):
         prophylaxis = str(dvt_regimen(country_code(ctx.country))["drug"])
-        if not any(same_drug(prophylaxis, key) for key in held):
+        if not any(is_same_drug(prophylaxis, key) for key in held):
             held.setdefault(prophylaxis, prophylaxis)
     complication = {lang: localize_complication_name(complication_name, lang) for lang in ("en", "ja")}
     # Issue #3896: no protocol authors a replacement for the stopped drug (the

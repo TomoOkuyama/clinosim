@@ -30,7 +30,7 @@ __all__ = [
     "SOURCE",
     "MasterNameError",
     "check_master",
-    "installed",
+    "is_installed",
     "japanese_names",
     "row_codes",
     "strip_groups",
@@ -84,7 +84,7 @@ def _load_selectors() -> dict[str, tuple[str, int]]:
     return {str(code): (str(spec["row"]), int(spec.get("strip", 0))) for code, spec in raw.items()}
 
 
-def installed(*, cache: str | os.PathLike[str] | None = None) -> bool:
+def is_installed(*, cache: str | os.PathLike[str] | None = None) -> bool:
     """True when an edition of the master is in the terminology cache."""
     return fetched.is_installed(_sources.source(SOURCE), cache=cache)
 

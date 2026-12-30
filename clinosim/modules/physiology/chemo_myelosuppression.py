@@ -26,7 +26,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
 
-__all__ = ["MarrowSuppression", "marrow_profile_known", "marrow_suppression"]
+__all__ = ["MarrowSuppression", "is_marrow_profile_known", "marrow_suppression"]
 
 _DAYS_PER_WEEK = 7
 
@@ -73,7 +73,7 @@ def _load_profiles() -> dict[str, _Profile]:
     return _Myelosuppression.model_validate(load_data_yaml(path) or {}).profiles
 
 
-def marrow_profile_known(profile: str) -> bool:
+def is_marrow_profile_known(profile: str) -> bool:
     """Whether ``profile`` is a profile of ``chemo_myelosuppression.yaml``."""
     return profile in _load_profiles()
 

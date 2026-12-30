@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.modules.identity.assign import identity_enabled
+from clinosim.modules.identity.assign import is_identity_enabled
 from clinosim.modules.population.person_init import _init_newborn_identity
 from clinosim.types.population import PersonRecord
 
@@ -29,7 +29,7 @@ def _registry() -> SimpleNamespace:
     [("JP", True, True), ("JP", False, False), ("US", False, True), ("US", True, True)],
 )
 def test_identity_switch(country: str, switch: bool, enabled: bool) -> None:
-    assert identity_enabled(SimpleNamespace(country=country, jp_insurance_numbers=switch)) is enabled
+    assert is_identity_enabled(SimpleNamespace(country=country, jp_insurance_numbers=switch)) is enabled
 
 
 def test_no_jp_insurance_newborn_gets_no_identity() -> None:

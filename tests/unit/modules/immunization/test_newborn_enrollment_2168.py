@@ -28,27 +28,27 @@ def _newborn(dob: date, enrolled: date | None) -> PersonRecord:
 
 def test_in_population_starts_at_enrollment_and_ends_at_death() -> None:
     nb = _newborn(date(2025, 3, 10), date(2025, 3, 13))
-    assert not nb.in_population_at(date(2025, 3, 9))  # before birth
-    assert not nb.in_population_at(date(2025, 3, 12))  # still in the birth stay
-    assert nb.in_population_at(date(2025, 3, 13))
+    assert not nb.is_in_population_at(date(2025, 3, 9))  # before birth
+    assert not nb.is_in_population_at(date(2025, 3, 12))  # still in the birth stay
+    assert nb.is_in_population_at(date(2025, 3, 13))
     nb.record_death(date(2025, 9, 1), "community")
-    assert nb.in_population_at(date(2025, 8, 31))
-    assert not nb.in_population_at(date(2025, 9, 1))
+    assert nb.is_in_population_at(date(2025, 8, 31))
+    assert not nb.is_in_population_at(date(2025, 9, 1))
 
 
 def test_initial_cohort_person_is_in_population_from_birth() -> None:
     p = PersonRecord(person_id="P1", household_id="H", age=40, sex="M", date_of_birth=date(1985, 1, 1))
     assert p.enrolled_from is None
-    assert p.in_population_at(date(2025, 1, 1))
+    assert p.is_in_population_at(date(2025, 1, 1))
 
 
 def test_in_population_during_covers_partial_years() -> None:
     nb = _newborn(date(2025, 10, 20), date(2025, 10, 23))
-    assert nb.in_population_during(date(2025, 1, 1), date(2025, 12, 31))
-    assert not nb.in_population_during(date(2024, 1, 1), date(2024, 12, 31))
+    assert nb.is_in_population_during(date(2025, 1, 1), date(2025, 12, 31))
+    assert not nb.is_in_population_during(date(2024, 1, 1), date(2024, 12, 31))
     nb.record_death(date(2026, 2, 1), "community")
-    assert nb.in_population_during(date(2026, 1, 1), date(2026, 12, 31))
-    assert not nb.in_population_during(date(2027, 1, 1), date(2027, 12, 31))
+    assert nb.is_in_population_during(date(2026, 1, 1), date(2026, 12, 31))
+    assert not nb.is_in_population_during(date(2027, 1, 1), date(2027, 12, 31))
 
 
 def test_birth_year_calendar_includes_a_mid_year_newborn_after_enrollment() -> None:

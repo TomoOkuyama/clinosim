@@ -115,7 +115,7 @@ class JPIdentityProvider:
         card_rate = _rate_for_age(config.get("card_holding_rate", {}), member.age)
         ins_rate = _rate_for_age(config.get("mynumber_insurance_rate", {}), member.age)
 
-        has_card = self._copula_decision(card_rate, household_latent, icc, rng)
+        has_card = self._sample_copula_decision(card_rate, household_latent, icc, rng)
         # マイナ保険証 registration requires holding the card. Registration among card
         # holders is an independent draw at the conditional rate ins_rate/card_rate, so the
         # population linked marginal = P(card)·P(reg|card) = ins_rate exactly (in expectation).
@@ -196,7 +196,7 @@ class JPIdentityProvider:
         choice = options[int(rng.integers(0, len(options)))]
         return str(choice["number"])
 
-    def _copula_decision(self, p: float, household_latent: float, icc: float, rng: np.random.Generator) -> bool:
+    def _sample_copula_decision(self, p: float, household_latent: float, icc: float, rng: np.random.Generator) -> bool:
         p = min(max(p, 1e-6), 1 - 1e-6)
         threshold = _NORM.inv_cdf(p)
         e = float(rng.standard_normal())

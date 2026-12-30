@@ -25,7 +25,7 @@ See Issue #4187.
 
 from __future__ import annotations
 
-from clinosim.codes.drugs import drug_key, same_drug
+from clinosim.codes.drugs import drug_key, is_same_drug
 from clinosim.fired_counters import count
 from clinosim.modules.order.stop_marker import is_stop_marker, stopped_drug
 from clinosim.types.encounter import Order, OrderStatus, OrderType
@@ -110,4 +110,4 @@ def running_order(orders: list[Order], drug: str) -> Order | None:
 def has_placed_order(orders: list[Order], drug: str) -> bool:
     """Whether a placed order of ``drug`` (a drug id or name) exists, of any
     order type; stop markers are not considered, so a stopped drug still has one."""
-    return any(o.status == OrderStatus.PLACED and same_drug(o.drug_id or o.display_name, drug) for o in orders)
+    return any(o.status == OrderStatus.PLACED and is_same_drug(o.drug_id or o.display_name, drug) for o in orders)

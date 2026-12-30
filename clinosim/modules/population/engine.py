@@ -19,7 +19,7 @@ from clinosim.fired_counters import count
 from clinosim.modules._shared import normalize_probabilities, random_day_of_month
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.disease.severity import sample_severity
-from clinosim.modules.immunization.engine import flu_vaccine_licensed_on, seasonal_flu_coverage
+from clinosim.modules.immunization.engine import is_flu_vaccine_licensed_on, seasonal_flu_coverage
 from clinosim.modules.population._chemo import (
     _chemo_cycle_events as _chemo_cycle_events,
 )
@@ -895,7 +895,7 @@ def generate_monthly_events(
         # Only persons in the population on this month's event date
         # (born and enrolled, not yet dead) fire events (Issues #2166 /
         # #2168). A death later in the month does not suppress the event.
-        if not person.in_population_at(event_date):
+        if not person.is_in_population_at(event_date):
             continue
 
         lifestyle = _lifestyle_multipliers(person, demo)
@@ -992,7 +992,7 @@ def generate_elective_bookings(
     event_date = date(year, month, EVENT_MID_OF_MONTH_DAY)
     events: list[LifeEvent] = []
     for person in registry.persons.values():
-        if not person.in_population_at(event_date):
+        if not person.is_in_population_at(event_date):
             continue
         lifestyle = _lifestyle_multipliers(person, demo)
         for disease_id, spec in incidence.items():
@@ -1019,7 +1019,7 @@ _CALENDAR_SCREENINGS: tuple[str, ...] = ("colonoscopy_screening", "mammography_s
 """Cancer screenings the healthcare calendar schedules, in draw order."""
 
 
-def _calendar_screening_offered(
+def _is_calendar_screening_offered(
     condition_id: str, person: PersonRecord, age: int, year: int, prng: np.random.Generator
 ) -> bool:
     """Whether ``person`` attends the screening ``condition_id`` in ``year``
@@ -1118,7 +1118,7 @@ def generate_healthcare_calendar(
     for person, prng in zip(persons, person_rngs):
         # Issue #2168: anyone in the population at some point of the year;
         # each event is gated on its own date by the calendar phase.
-        if not person.in_population_during(date(year, 1, 1), date(year, 12, 31)):
+        if not person.is_in_population_during(date(year, 1, 1), date(year, 12, 31)):
             continue
 
         # Issue #1189 F3 follow-up (S104 verify): age caps use age-at-year,
@@ -1219,7 +1219,7 @@ def generate_healthcare_calendar(
                 vax_day = date(year, vax_month, random_day_of_month(prng, year, vax_month))
                 # Issue #2979: no flu vaccination visit before the person may
                 # have a flu vaccine (6 months); the draws are already made.
-                if flu_vaccine_licensed_on(country, _dob if isinstance(_dob, date) else None, vax_day):
+                if is_flu_vaccine_licensed_on(country, _dob if isinstance(_dob, date) else None, vax_day):
                     events.append(
                         LifeEvent(
                             person_id=person.person_id,
@@ -1238,7 +1238,7 @@ def generate_healthcare_calendar(
         # protocol's ``screening_schedule``; ``_CALENDAR_SCREENINGS`` fixes the
         # order of their draws on the person's stream.
         for _screening_id in _CALENDAR_SCREENINGS:
-            if _calendar_screening_offered(_screening_id, person, _age_at_year, year, prng):
+            if _is_calendar_screening_offered(_screening_id, person, _age_at_year, year, prng):
                 events.append(
                     LifeEvent(
                         person_id=person.person_id,

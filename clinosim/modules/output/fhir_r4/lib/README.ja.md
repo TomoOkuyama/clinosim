@@ -94,7 +94,7 @@ module から直接 import する (Issue #545 rename)。
     walker `reattribute_encounter_to_ed_bridge` は Issue #4193 で削除し、
     ED 記録とトリアージ記録は文書の builder が自ら振り分ける。時刻の walker `reattribute_ed_phase_by_time` は Issue #4234 で削除し、振り分け対象のリソースはすべて builder が encounter を設定する。Issue #3672: ED 窓 `[入院 - admitted_ed_stay(), 入院)` に時刻が入るオーダー・結果・投与・処置は
     bridge に載せる。Issue #3866: MedicationAdministration は `context` に持ち、ImagingStudy は `started`、画像検査報告書 Composition は記述対象 ImagingStudy の開始時刻で判定する。Issue #3888: bridge に載る MedicationRequest / ServiceRequest の requester はその入院の `ed_physician_id` とし、requester を写す recorder / performer も同じにする。ED 医師が無い入院は requester を変えない) と、
-    ED 窓の判定 `ed_window_of_record(record)` / `time_in_ed_window(window, value)` (検査パネル報告を Encounter ごとに束ねる際にも使う、Issue #3958)、
+    ED 窓の判定 `ed_window_of_record(record)` / `is_time_in_ed_window(window, value)` (検査パネル報告を Encounter ごとに束ねる際にも使う、Issue #3958)、
     ED 来院時バイタルセット (`data_source == "ed_triage"`) とその
     NEWS2 / GCS を bridge に載せる `vital_sign_encounter_id(vs, ctx)`
     (Issue #3243)。主 encounter の期間外のセットは、その時刻を期間に含む

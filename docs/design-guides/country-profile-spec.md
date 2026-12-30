@@ -95,7 +95,7 @@ All of it lives in `clinosim/country_profile.py`.
 - `profile.code`, `profile.language`, `profile.language_tag` (BCP 47
   `<language>-<code>`, e.g. `ja-JP`), `profile.timezone` (`"Z"` or a
   `+HH:MM` / `-HH:MM` UTC offset), `profile.formats`.
-- `profile.uses(profile_name) -> bool`, `profile.profile_family(profile_name) -> ProfileFamily`, `profile.feature(name) -> bool`,
+- `profile.uses(profile_name) -> bool`, `profile.profile_family(profile_name) -> ProfileFamily`, `profile.has_feature(name) -> bool`,
   `profile.code_system(kind) -> str`, `profile.implementation(kind) -> str`.
   Each raises `KeyError` on an unknown name (a FHIR profile outside the
   known set, or a feature or kind the profile does not carry), so a typo

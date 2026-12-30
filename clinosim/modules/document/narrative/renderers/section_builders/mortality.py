@@ -34,7 +34,7 @@ from clinosim.locale.snomed_policy import snomed_text
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.clinical_course.complication_labels import complication_label
 from clinosim.modules.disease.protocol import working_diagnosis_code
-from clinosim.modules.document.narrative._narrative_utils import _autopsy_performed_sha256
+from clinosim.modules.document.narrative._narrative_utils import _is_autopsy_performed
 from clinosim.modules.document.narrative.renderers._shared_helpers import (
     diagnosis_coded,
     patient_problem_codes,
@@ -816,7 +816,7 @@ def build_dc_autopsy_status(generator: TemplateNarrativeGenerator, ctx: Narrativ
     """
     lang = ctx.target_lang
     facts: list[str] = ["encounter.id::autopsy_sample"]
-    performed = _autopsy_performed_sha256(ctx)
+    performed = _is_autopsy_performed(ctx)
     if performed:
         return t("autopsy.status_yes", lang), facts
     return t("autopsy.status_no", lang), facts
@@ -917,17 +917,17 @@ def _life_support_at_death(ctx: NarrativeContext) -> tuple[dict[str, list[str]],
         if cls is not None and ref not in drugs.setdefault(cls, []):
             drugs[cls].append(ref)
 
-    def in_window(value: object) -> bool:
+    def is_in_window(value: object) -> bool:
         at = parse_iso_datetime(value)
         return at is not None and start <= at <= death
 
     ventilated = any(
         str(_o(v, "oxygen_delivery_device", "") or "") in rules.ventilation_devices
-        and in_window(_o(v, "timestamp", None))
+        and is_in_window(_o(v, "timestamp", None))
         for v in ctx.vitals or []
     ) or any(
         str(_o(p, "procedure_type", "") or "") in rules.ventilation_procedure_types
-        and in_window(_o(p, "start_datetime", None))
+        and is_in_window(_o(p, "start_datetime", None))
         for p in ctx.procedures or []
     )
     return {cls: refs for cls, refs in drugs.items() if refs}, ventilated
@@ -947,7 +947,7 @@ def _life_support_phrases(ctx: NarrativeContext, lang: str) -> list[str]:
     return phrases
 
 
-def _recorded_cpr(ctx: NarrativeContext) -> bool:
+def _has_recorded_cpr(ctx: NarrativeContext) -> bool:
     """Whether a cardiopulmonary resuscitation is recorded: CIF procedures
     carry ``procedure_type`` and codes only (AD-30; Issue #3246), matched
     against ``death_course.yaml``."""
@@ -960,21 +960,21 @@ def _recorded_cpr(ctx: NarrativeContext) -> bool:
     return False
 
 
-def _in_icu(ctx: NarrativeContext) -> bool:
+def _has_icu_stay(ctx: NarrativeContext) -> bool:
     """Whether the record shows an ICU stay: an ICU transfer with its day, the
     same fields the FHIR Encounter ``classHistory`` ICU segment is written from
     (``encounter.py::_set_inpatient_histories``)."""
     return bool(ctx.icu_transferred) and ctx.icu_transferred_day >= 0
 
 
-def _not_for_resuscitation(ctx: NarrativeContext) -> bool:
+def _is_not_for_resuscitation(ctx: NarrativeContext) -> bool:
     return ctx.code_status in load_death_course().not_for_resuscitation_codes
 
 
-def _palliative_death(ctx: NarrativeContext) -> bool:
+def _is_palliative_death(ctx: NarrativeContext) -> bool:
     """A not-for-resuscitation death with no CPR and no life support in the
     final hours — the only death described as palliative bedside care."""
-    if not _not_for_resuscitation(ctx) or _recorded_cpr(ctx):
+    if not _is_not_for_resuscitation(ctx) or _has_recorded_cpr(ctx):
         return False
     drugs, ventilated = _life_support_at_death(ctx)
     return not drugs and not ventilated
@@ -1077,7 +1077,7 @@ def build_dds_treatment_course(generator: TemplateNarrativeGenerator, ctx: Narra
         parts.append(
             t("dds_treatment_course.proc_part", lang, list=_capped_list(procedures, caps.max_named_procedures, lang))
         )
-    if _in_icu(ctx):
+    if _has_icu_stay(ctx):
         facts.append("ctx.icu_transferred_day")
         parts.append(t("dds_treatment_course.icu_part", lang, day=ctx.icu_transferred_day + 1))
     new_dx = _new_diagnoses(ctx, lang)
@@ -1091,7 +1091,7 @@ def build_dds_treatment_course(generator: TemplateNarrativeGenerator, ctx: Narra
     if withheld:
         facts.append(withheld_fact)
         parts.append(t("dds_treatment_course.withheld_part", lang, sentence=withheld))
-    tail = "dds_treatment_course.tail_palliative" if _palliative_death(ctx) else "dds_treatment_course.tail"
+    tail = "dds_treatment_course.tail_palliative" if _is_palliative_death(ctx) else "dds_treatment_course.tail"
     parts.append(t(tail, lang))
     return "".join(parts), facts
 
@@ -1167,7 +1167,7 @@ def build_dds_circumstances_of_death(
     if ctx.procedures:
         facts.append("ctx.procedures")
     place = t(
-        "dds_circumstances_of_death.place_icu" if _in_icu(ctx) else "dds_circumstances_of_death.place_ward",
+        "dds_circumstances_of_death.place_icu" if _has_icu_stay(ctx) else "dds_circumstances_of_death.place_ward",
         lang,
     )
     facts.append("ctx.icu_transferred_day")
@@ -1175,9 +1175,9 @@ def build_dds_circumstances_of_death(
     if support:
         facts.append("ctx.medications")
     support_text = t("dds_circumstances_of_death.support_and", lang).join(support)
-    if _recorded_cpr(ctx):
+    if _has_recorded_cpr(ctx):
         key = "dds_circumstances_of_death.resuscitation"
-    elif _not_for_resuscitation(ctx):
+    elif _is_not_for_resuscitation(ctx):
         key = "dds_circumstances_of_death.support_cpr_withheld" if support else "dds_circumstances_of_death.palliative"
     elif ctx.code_status:
         # Full code with no CPR record: the record holds no code event, so no
@@ -1327,7 +1327,7 @@ def build_dds_autopsy_status_and_findings(
     """
     lang = ctx.target_lang
     facts: list[str] = ["encounter.id::autopsy_sample"]
-    performed = _autopsy_performed_sha256(ctx)
+    performed = _is_autopsy_performed(ctx)
     if performed:
         return t("autopsy.findings_yes", lang), facts
     return t("autopsy.findings_no", lang), facts

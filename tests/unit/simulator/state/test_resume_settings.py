@@ -68,7 +68,7 @@ def test_not_given_takes_saved_values() -> None:
         jp_insurance=True,
         end_chain=["2024-12-31", "2025-03-31"],
     )
-    assert not settings.nothing_to_do
+    assert not settings.has_nothing_to_do
 
 
 def test_same_value_is_not_a_conflict() -> None:
@@ -118,7 +118,7 @@ def test_end_before_saved_end_is_refused() -> None:
 
 def test_end_equal_to_saved_end_is_nothing_to_do() -> None:
     """An end equal to the saved end is reported as nothing to do."""
-    assert _resolve(end=_SAVED_END).nothing_to_do
+    assert _resolve(end=_SAVED_END).has_nothing_to_do
 
 
 def test_end_chain_appends_saved_end() -> None:

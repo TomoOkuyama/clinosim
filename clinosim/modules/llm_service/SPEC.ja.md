@@ -84,7 +84,7 @@ modules/llm_service/
 
 ### 6. プロバイダ
 
-すべてのプロバイダは `LLMProvider` プロトコルを実装する。`complete(prompt, model=None, max_tokens=1000, system_prompt="", temperature=0.4, stop_sequences=None) -> ProviderResponse` (`text`、`input_tokens`、`output_tokens`、`model`、`latency_ms`、`metadata`) と `health_check()`。レジストリ (`providers.build_provider`。`register_provider` で拡張する) のキーは次のとおり。
+すべてのプロバイダは `LLMProvider` プロトコルを実装する。`complete(prompt, model=None, max_tokens=1000, system_prompt="", temperature=0.4, stop_sequences=None) -> ProviderResponse` (`text`、`input_tokens`、`output_tokens`、`model`、`latency_ms`、`metadata`) と `check_health()`。レジストリ (`providers.build_provider`。`register_provider` で拡張する) のキーは次のとおり。
 
 | キー | クラス | サブブロックから読む設定 |
 |---|---|---|

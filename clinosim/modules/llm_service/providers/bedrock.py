@@ -136,7 +136,7 @@ class BedrockProvider:
             },
         )
 
-    def health_check(self) -> bool:
+    def check_health(self) -> bool:
         """Lightweight check: verify credentials can list foundation models.
 
         Does not invoke the model (no token cost).

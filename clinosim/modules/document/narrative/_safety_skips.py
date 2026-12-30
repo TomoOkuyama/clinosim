@@ -82,7 +82,7 @@ def _identity(name: object) -> str:
     return drug_key(text) or text.lower()
 
 
-def _stop_not_for_this_note(skip: dict, stops: Mapping[str, str]) -> bool:
+def _is_stop_not_for_this_note(skip: dict, stops: Mapping[str, str]) -> bool:
     """True for a stop event (one with a ``stopped_on_day``) the note's stop
     status does not put in its period (Issue #3963). A hold is not a stop: no
     stop order exists for a drug that was never ordered (Issue #3972), so only
@@ -197,7 +197,7 @@ def progress_note_safety_skips(
     """
     skips = known_by_hospital_day(skips, hospital_day, as_of=as_of)
     if stops is not None:
-        skips = [s for s in skips if not _stop_not_for_this_note(s, stops)]
+        skips = [s for s in skips if not _is_stop_not_for_this_note(s, stops)]
     out: list[dict] = []
     held = set(held_refs)
     seen: set[tuple] = set()

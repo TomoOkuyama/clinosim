@@ -17,7 +17,7 @@ import pytest
 from clinosim.codes import code_exists
 from clinosim.codes.fetched import FetchedContentMissingError
 from clinosim.locale.snomed_policy import load_snomed_policy, snomed_concept_label, snomed_text
-from clinosim.modules.output.fhir_r4.post_process.snomed_policy import apply_country_snomed_policy, snomed_free_for
+from clinosim.modules.output.fhir_r4.post_process.snomed_policy import apply_country_snomed_policy, is_snomed_free_for
 
 pytestmark = pytest.mark.unit
 
@@ -25,8 +25,8 @@ SNOMED = "http://snomed.info/sct"
 
 
 def test_country_feature() -> None:
-    assert snomed_free_for("JP")
-    assert not snomed_free_for("US")
+    assert is_snomed_free_for("JP")
+    assert not is_snomed_free_for("US")
 
 
 def test_every_japanese_code_exists() -> None:

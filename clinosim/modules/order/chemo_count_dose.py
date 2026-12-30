@@ -26,7 +26,7 @@ __all__ = [
     "WITHHOLD",
     "carried_level",
     "decide_count_dose",
-    "any_delay",
+    "has_any_delay",
     "recheck_days",
     "rulesets_for",
     "visit_counts",
@@ -121,7 +121,7 @@ def with_carried_level(decision: CountDose, carried: int, ruleset: Mapping[str, 
     return CountDose(decision.band, min(decision.level + carried, lowest), decision.reason)
 
 
-def any_delay(decisions: Mapping[str, CountDose]) -> bool:
+def has_any_delay(decisions: Mapping[str, CountDose]) -> bool:
     """Whether any ruleset delays a Day-1 dose (a combination regimen is delayed as a whole)."""
     return any(d.reason == "delay" for d in decisions.values())
 

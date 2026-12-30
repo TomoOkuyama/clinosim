@@ -10,8 +10,8 @@ import pytest
 from clinosim import determinism
 from clinosim.modules.order.maintenance_iv_fluid import (
     is_maintenance_iv_fluid,
+    is_maintenance_iv_fluid_stopped,
     load_maintenance_iv_fluid_rules,
-    maintenance_iv_fluid_stopped,
     stop_maintenance_iv_fluid,
 )
 from clinosim.simulator.vitals_pipeline import _generate_daily_io
@@ -120,10 +120,10 @@ def test_other_orders_are_untouched() -> None:
 
 def test_stopped_query_follows_end_time() -> None:
     o = _order()
-    assert not maintenance_iv_fluid_stopped([o], _day_start(5))
+    assert not is_maintenance_iv_fluid_stopped([o], _day_start(5))
     stop_maintenance_iv_fluid([o], 3, 1, _day_start(3))
-    assert not maintenance_iv_fluid_stopped([o], _day_start(2))
-    assert maintenance_iv_fluid_stopped([o], _day_start(3))
+    assert not is_maintenance_iv_fluid_stopped([o], _day_start(2))
+    assert is_maintenance_iv_fluid_stopped([o], _day_start(3))
 
 
 def _state():

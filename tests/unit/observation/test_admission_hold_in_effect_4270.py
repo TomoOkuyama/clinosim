@@ -16,7 +16,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.codes.drugs import same_drug
+from clinosim.codes.drugs import is_same_drug
 from clinosim.modules.observation.engine import (
     load_medication_effect_washout_days,
     medication_effect_share,
@@ -64,7 +64,7 @@ def _order(order_id: str, name: str, day: int, drug_id: str) -> Order:
 def _on_warfarin(meds: list) -> bool:
     # In effect (the drug acts on the INR value); since Issue #4280 a drug in its
     # washout no longer sets the therapeutic range, so the range is no proxy.
-    return any(same_drug(medication_name(m), "warfarin") for m in meds)
+    return any(is_same_drug(medication_name(m), "warfarin") for m in meds)
 
 
 HOME = [HomeMedication(drug_name="Warfarin", dose="3mg"), HomeMedication(drug_name="Amlodipine", dose="5mg")]

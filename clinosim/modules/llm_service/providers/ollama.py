@@ -93,7 +93,7 @@ class OllamaProvider:
                 ) from e
             raise
 
-    def health_check(self) -> bool:
+    def check_health(self) -> bool:
         import httpx
 
         try:

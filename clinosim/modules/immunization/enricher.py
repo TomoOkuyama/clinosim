@@ -217,13 +217,13 @@ def drop_wound_covered_doses(recs: list, ed_doses: list) -> list:
     window = timedelta(days=int(cfg["after_wound_dose_days"]))
     given = [d.occurrence_date for d in ed_doses if str(d.vaccine_cvx) in tetanus]
 
-    def covered(imm: object) -> bool:
+    def is_covered(imm: object) -> bool:
         occ = _get(imm, "occurrence_date", None)
         if str(_get(imm, "vaccine_cvx", "") or "") not in tetanus or not isinstance(occ, date):
             return False
         return any(day < occ <= day + window for day in given)
 
-    return [i for i in recs if not covered(i)]
+    return [i for i in recs if not is_covered(i)]
 
 
 def acute_visit_encounter_ids(records: list) -> set[str]:
@@ -664,7 +664,7 @@ def _first_allowed_visit(
         if not 0 <= (occ - day).days <= _VISIT_LOOKBACK_DAYS:
             continue
         if all(
-            _may_snap(g, day, occ, imm_recs, season_months, earliest_by_cvx, min_interval_by_cvx, dob, dose_windows)
+            _can_snap(g, day, occ, imm_recs, season_months, earliest_by_cvx, min_interval_by_cvx, dob, dose_windows)
             for g in group
         ):
             return day, eid
@@ -681,7 +681,7 @@ def _taken_before(
 ) -> Callable[[Any, date, list], bool]:
     """Whether the alignment gives a dose at a visit before a given day."""
 
-    def taken(imm: Any, day: date, imm_recs: list) -> bool:
+    def is_taken(imm: Any, day: date, imm_recs: list) -> bool:
         found = _first_allowed_visit(
             _co_due(imm, imm_recs),
             visit_days,
@@ -694,10 +694,10 @@ def _taken_before(
         )
         return found is not None and found[0] < day
 
-    return taken
+    return is_taken
 
 
-def _may_snap(
+def _can_snap(
     imm: object,
     day: date,
     occ: date,

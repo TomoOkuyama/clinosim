@@ -9,10 +9,10 @@ import numpy as np
 import pytest
 
 from clinosim.modules.code_status.engine import (
-    airway_declined,
     airway_declined_probability,
     assign_tier,
     load_reference,
+    sample_airway_declined,
 )
 from clinosim.modules.code_status.enricher import enrich_code_status
 from clinosim.modules.document.narrative.renderers.section_builders.op_pn_notes import build_pn_consent
@@ -46,15 +46,17 @@ def test_unrestricted_draw_is_unchanged() -> None:
 
 
 def test_airway_declined_is_one_draw_and_its_rate_matches_the_weights() -> None:
-    assert airway_declined(85, "US", np.random.default_rng(1)) == airway_declined(85, "US", np.random.default_rng(1))
+    assert sample_airway_declined(85, "US", np.random.default_rng(1)) == sample_airway_declined(
+        85, "US", np.random.default_rng(1)
+    )
     p = airway_declined_probability(85, "US")
     assert p == pytest.approx(0.30)
     rng = np.random.default_rng(2)
-    n = sum(airway_declined(85, "US", rng) for _ in range(2000))
+    n = sum(sample_airway_declined(85, "US", rng) for _ in range(2000))
     assert abs(n / 2000 - p) < 0.04
     assert airway_declined_probability(85, "XX") == 0.0
     untouched = np.random.default_rng(3)
-    assert airway_declined(85, "XX", untouched) is False  # a country without rates draws nothing
+    assert sample_airway_declined(85, "XX", untouched) is False  # a country without rates draws nothing
     assert untouched.bit_generator.state == np.random.default_rng(3).bit_generator.state
 
 
@@ -84,9 +86,9 @@ def _run(**kw):
 
 @pytest.mark.parametrize("declines", [True, False])
 def test_airway_threshold_never_intubates_a_patient_who_declined(monkeypatch, declines: bool) -> None:
-    monkeypatch.setattr(dl, "airway_escalation_needed", lambda state: True)
-    monkeypatch.setattr(dl, "icu_escalation_needed", lambda state: False)
-    monkeypatch.setattr(dl, "airway_declined", lambda age, country, rng: declines)
+    monkeypatch.setattr(dl, "is_airway_escalation_needed", lambda state: True)
+    monkeypatch.setattr(dl, "is_icu_escalation_needed", lambda state: False)
+    monkeypatch.setattr(dl, "sample_airway_declined", lambda age, country, rng: declines)
     stay, run = _stay(np.random.default_rng(1)), _run()
     dl._escalate_on_arrival(stay, run)
     if declines:
@@ -97,11 +99,11 @@ def test_airway_threshold_never_intubates_a_patient_who_declined(monkeypatch, de
 
 def test_the_airway_decision_is_drawn_once_per_stay_and_kept() -> None:
     stay, run = _stay(np.random.default_rng(4)), _run()
-    answers = {dl._airway_escalation_allowed(stay, run) for _ in range(30)}
+    answers = {dl._is_airway_escalation_allowed(stay, run) for _ in range(30)}
     assert len(answers) == 1  # asked again, the answer is the same
     assert run.airway_decided
     once = np.random.default_rng(4)
-    airway_declined(85, "US", once)
+    sample_airway_declined(85, "US", once)
     assert stay.rng.bit_generator.state == once.bit_generator.state  # one draw in total
 
 

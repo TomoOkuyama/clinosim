@@ -136,7 +136,7 @@ def running_vasopressors(orders: Iterable[Order]) -> list[Order]:
     return [o for o in orders if o.status == OrderStatus.PLACED and _is_vasopressor_infusion(o)]
 
 
-def _low(v: VitalSignRecord) -> bool:
+def _is_low(v: VitalSignRecord) -> bool:
     return (
         v.systolic_bp is not None
         and v.diastolic_bp is not None
@@ -168,14 +168,14 @@ def vasopressor_start_time(
         return None
     rules = load_vasopressor_initiation_rules()
     ready = fluids_ready_at(orders)
-    low = sorted(v.timestamp for v in vitals_today if _low(v) and (ready is None or v.timestamp >= ready))
+    low = sorted(v.timestamp for v in vitals_today if _is_low(v) and (ready is None or v.timestamp >= ready))
     if len(low) < rules.min_low_readings:
         return None
     start = low[rules.min_low_readings - 1] + timedelta(minutes=rules.order_delay_minutes)
     return min(start, day_start + _DAY_END)
 
 
-def add_on_vasopressor_indicated(orders: Iterable[Order], vitals: Iterable[VitalSignRecord], at: datetime) -> bool:
+def is_add_on_vasopressor_indicated(orders: Iterable[Order], vitals: Iterable[VitalSignRecord], at: datetime) -> bool:
     """Whether a second vasopressor may start at ``at``: a vasopressor infusion
     runs and a mean arterial pressure recorded after it started, before ``at``,
     was below the target (hypotension persisting on support)."""
@@ -185,4 +185,4 @@ def add_on_vasopressor_indicated(orders: Iterable[Order], vitals: Iterable[Vital
     since = min(
         max(o.ordered_datetime, o.administer_from) if o.administer_from else o.ordered_datetime for o in running
     )
-    return any(_low(v) and since <= v.timestamp < at for v in vitals)
+    return any(_is_low(v) and since <= v.timestamp < at for v in vitals)

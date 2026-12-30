@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from clinosim.modules.longitudinal.engine import (
-    _attribute_in_scope,
+    _is_attribute_in_scope,
     advance_one_year,
     initial_snapshot,
 )
@@ -52,7 +52,7 @@ def test_pediatric_person_cannot_acquire_i10_via_engine_dispatch():
         chronic_conditions=[],
     )
     # Engine-level scope gate rejects before dispatch.
-    assert _attribute_in_scope(i10, child, 2024) is False
+    assert _is_attribute_in_scope(i10, child, 2024) is False
     # Step-level verification: even if the engine somehow dispatched,
     # `_resolve_base_rate` picks no matching band for age 10 → rate 0.
     fires = 0

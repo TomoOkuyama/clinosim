@@ -21,9 +21,9 @@ from clinosim.locale.i18n import t
 from clinosim.locale.loader import chemo_premedication, load_chronic_followup
 from clinosim.modules.order.chemo_count_dose import (
     CountDose,
-    any_delay,
     carried_level,
     decide_count_dose,
+    has_any_delay,
     rulesets_for,
     visit_counts,
     with_carried_level,
@@ -118,7 +118,7 @@ def _count_decisions(
         )
         ledger.chemo_count_bands[(regimen, year, name, cycle, day)] = decision.band
         decisions[name] = (ruleset, decision)
-    delayed = day == 1 and any_delay({n: d for n, (_, d) in decisions.items()})
+    delayed = day == 1 and has_any_delay({n: d for n, (_, d) in decisions.items()})
     ledger.chemo_day1_delayed = delayed
     for name, (ruleset, decision) in list(decisions.items()):
         if delayed:

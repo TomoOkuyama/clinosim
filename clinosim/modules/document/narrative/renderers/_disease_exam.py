@@ -247,7 +247,7 @@ def _gestational_age_days(ctx: NarrativeContext) -> int | None:
     return None
 
 
-def _after_delivery(ctx: NarrativeContext) -> bool:
+def _is_after_delivery(ctx: NarrativeContext) -> bool:
     """Whether the note was written after the birth (Issue #3403): the
     stay's delivery procedure has ended by the note's authored time. A note
     with no authored time is the day's record of a stay whose admission is the
@@ -293,7 +293,7 @@ def _delivery_exam(ctx: NarrativeContext, reading: Any | None) -> dict[str, str]
     exam = rule.modes[mode]
     level = str(_o(reading, "consciousness_level", "") or "") if reading is not None else ""
     alertness = localized(data.consciousness.get(level, {}), lang)
-    if _after_delivery(ctx):
+    if _is_after_delivery(ctx):
         return {
             "general": t("list_sep.serial", lang).join(
                 x for x in (alertness, localized(exam.general_postpartum, lang)) if x

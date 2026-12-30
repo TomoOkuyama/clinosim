@@ -72,7 +72,7 @@ def _start_complication_antibiotic(
     gated: list[Order] = []
     for block in ("first_line", "alternative_penicillin_allergy"):
         entries = first_line_antibiotics(drugs.get(block), ctx.country)
-        if any(ctx.running(protocol_drug_name(e)) for e in entries):
+        if any(ctx.is_running(protocol_drug_name(e)) for e in entries):
             return
         candidates: list[Order] = []
         for idx, entry in enumerate(entries):

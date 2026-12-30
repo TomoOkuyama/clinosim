@@ -35,9 +35,9 @@ def test_secondary_diagnosis_and_ambulatory_aid_are_scored() -> None:
 
 
 def test_fall_history_follows_the_age_banded_share() -> None:
-    from clinosim.modules.observation.nursing import morse_fall_history
+    from clinosim.modules.observation.nursing import has_morse_fall_history
     from clinosim.seeding import morse_fall_history_unit
 
-    share = sum(morse_fall_history(80, morse_fall_history_unit(f"P{i}", "E")) for i in range(4000)) / 4000
+    share = sum(has_morse_fall_history(80, morse_fall_history_unit(f"P{i}", "E")) for i in range(4000)) / 4000
     assert 0.27 < share < 0.33
     assert morse_fall_history_unit("P1", "E1") == morse_fall_history_unit("P1", "E1")

@@ -66,7 +66,7 @@ modules/encounter/
 
 `planned:` ブロックは、まだモデル化していない挙動のために書かれたデータを持つ。ローダーはファイルを検証してこのブロックを除いて返すので、どの生成器も読まない。
 
-`load_encounter_condition(condition_id)` (64 件までキャッシュ) は 1 ファイルを検証し、`route:` の値をすべて共通の投与経路の語彙 (`clinosim/codes/route.py`) と照合する。`load_all_encounter_conditions()` (キャッシュ) は全ファイルに同じことを行い、失敗したときは問題のファイル名を示す。`known_condition_ids()` は何も読み込まずにファイル名から ID を一覧する。プロトコルの一部を読むヘルパーは `screening_schedule`、`recurring_schedule`、`condition_schedule`、`preadmission_schedule`、`scheduled_after`、`protocol_min_age`、`discharge_instructions_for_age`、`visit_follow_up`、`ordered_treatment_names`、`study_in_country`、`study_in_site`、`imaging_red_flag`。
+`load_encounter_condition(condition_id)` (64 件までキャッシュ) は 1 ファイルを検証し、`route:` の値をすべて共通の投与経路の語彙 (`clinosim/codes/route.py`) と照合する。`load_all_encounter_conditions()` (キャッシュ) は全ファイルに同じことを行い、失敗したときは問題のファイル名を示す。`known_condition_ids()` は何も読み込まずにファイル名から ID を一覧する。プロトコルの一部を読むヘルパーは `screening_schedule`、`recurring_schedule`、`condition_schedule`、`preadmission_schedule`、`scheduled_after`、`protocol_min_age`、`discharge_instructions_for_age`、`visit_follow_up`、`ordered_treatment_names`、`is_study_in_country`、`is_study_in_site`、`has_imaging_red_flag`。
 
 ### 4. 退院時転帰 (`discharge_outcome`)
 

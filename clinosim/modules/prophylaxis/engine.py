@@ -300,7 +300,7 @@ def _started_for_complication(orders: list[Any]) -> list[Any]:
     ]
 
 
-def prophylaxis_ended_by_anticoagulation(orders: list[Any], at: datetime) -> bool:
+def is_prophylaxis_ended_by_anticoagulation(orders: list[Any], at: datetime) -> bool:
     """Whether the stay's planned prophylaxis no longer runs at ``at`` because a
     complication's therapeutic anticoagulant (:func:`_started_for_complication`)
     was ordered at or before ``at``: :func:`build_dvt_prophylaxis_orders` ends the
@@ -324,7 +324,7 @@ def bleed_hold_time(orders: list[Any], drug: str) -> datetime | None:
     after it: the bleed holds the prophylaxis for the rest of the stay (Issue
     #4384; a modelling choice, no restart time is sourced). Counts
     ``prophylaxis.bleed_hold.found``; draws nothing."""
-    from clinosim.codes.drugs import same_drug
+    from clinosim.codes.drugs import is_same_drug
     from clinosim.modules.order.stop_marker import STOP_REASON_COMPLICATION_HOLD, is_stop_marker, stopped_drug
 
     held = min(
@@ -334,7 +334,7 @@ def bleed_hold_time(orders: list[Any], drug: str) -> datetime | None:
             if is_stop_marker(o)
             and getattr(o, "stop_reason", None) == STOP_REASON_COMPLICATION_HOLD
             and getattr(o, "ordered_datetime", None) is not None
-            and same_drug(stopped_drug(o), drug)
+            and is_same_drug(stopped_drug(o), drug)
         ),
         default=None,
     )

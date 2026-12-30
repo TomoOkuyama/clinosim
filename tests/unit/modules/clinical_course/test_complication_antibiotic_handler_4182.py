@@ -18,7 +18,7 @@ from typing import Any
 import pytest
 
 from clinosim import fired_counters
-from clinosim.codes.drugs import same_drug
+from clinosim.codes.drugs import is_same_drug
 from clinosim.modules.clinical_course.complication_handlers import (
     COMPLICATION_ACTION_HANDLERS,
     run_complication_handlers,
@@ -42,7 +42,7 @@ class _FakeContext:
     """A stay seen through the context; ``reject`` names drugs the fake drug-safety gate rules out."""
 
     orders: list[Order] = field(default_factory=list)
-    intubated: bool = False
+    is_intubated: bool = False
     encounter_id: str = "E1"
     patient_id: str = "P1"
     country: str = "us"
@@ -51,7 +51,7 @@ class _FakeContext:
     running_names: list[str] = field(default_factory=list)
     calls: list[tuple[Any, ...]] = field(default_factory=list)
 
-    def airway_escalation_allowed(self) -> bool:
+    def is_airway_escalation_allowed(self) -> bool:
         return True
 
     def start_oxygen_support(self, kind: str, at: datetime) -> None:
@@ -63,8 +63,10 @@ class _FakeContext:
     def trigger_icu(self, day: int) -> None:
         self.calls.append(("trigger_icu", day))
 
-    def running(self, drug: str) -> bool:
-        return any(o.status == OrderStatus.PLACED and same_drug(o.drug_id or o.display_name, drug) for o in self.orders)
+    def is_running(self, drug: str) -> bool:
+        return any(
+            o.status == OrderStatus.PLACED and is_same_drug(o.drug_id or o.display_name, drug) for o in self.orders
+        )
 
     def running_medication_names(self) -> list[str]:
         self.calls.append(("running_medication_names",))
@@ -105,7 +107,7 @@ def test_the_antibiotic_is_handler_10_before_the_treatment_step() -> None:
 
 def test_the_fake_context_satisfies_the_protocol() -> None:
     ctx: ComplicationActionContext = _FakeContext()
-    assert ctx.running("ceftriaxone") is False
+    assert ctx.is_running("ceftriaxone") is False
 
 
 def test_the_first_line_regimen_is_gated_ordered_and_charted() -> None:

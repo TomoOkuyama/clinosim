@@ -660,7 +660,7 @@ def _mr_intent_from_order(order: dict, encounter_type: str = "") -> str:
     return "order"
 
 
-def _drug_codes_by_route(country_code: str) -> bool:
+def _has_drug_codes_by_route(country_code: str) -> bool:
     """Whether the country's drug code system codes a product form (YJ): its
     codes come from the drug catalog by drug and route, and an order's own
     code is not used (Issue #2347). Decided by the country profile's drug code
@@ -672,7 +672,7 @@ def _drug_code_table(country_code: str, route: str) -> dict[str, str]:
     """Drug name → code table the builders match order names against: the
     country's code mapping (RxNorm for the US), or the catalog's YJ product for
     ``route`` when the drug code system codes product forms (Issue #2347)."""
-    if _drug_codes_by_route(country_code):
+    if _has_drug_codes_by_route(country_code):
         return jp_drug_code_table(route)
     return load_code_mapping("drug", country_code)
 
@@ -738,7 +738,7 @@ def _resolve_medication_concept(
     # missed the code_mapping match. Simultaneously honor Order.order_code
     # when the disease YAML already supplies an authoritative `code_yj` /
     # `code_rxnorm` (Order.order_code is set at place_admission_orders time).
-    code_value = "" if _drug_codes_by_route(country_code) else (order_code or "")
+    code_value = "" if _has_drug_codes_by_route(country_code) else (order_code or "")
     # Hoisted (Issue #852 follow-up): tokens are needed by BOTH the
     # code_mapping lookup (when order_code is empty) AND the JA multi-
     # word extension below (which must run regardless of order_code).
@@ -1808,7 +1808,7 @@ def _dose_statement_key(qty: float, unit: str) -> tuple[float, str]:
     return float(qty), unit.strip().lower().replace("mcg", "ug").replace("\u00b5g", "ug")
 
 
-def _dose_already_stated(qty: float, unit: str, text: str) -> bool:
+def _is_dose_already_stated(qty: float, unit: str, text: str) -> bool:
     """True when ``text`` already states the dose ``qty`` ``unit`` (Issue #3927).
 
     Compared by numeric value and unit, not by substring: ``"2ug/kg/min"`` is
@@ -1875,7 +1875,7 @@ def _build_ma_dosage_block(
             parsed["dose_unit"] = _po_unit
             _q_txt = f"{int(_po_qty)}" if isinstance(_po_qty, float) and _po_qty.is_integer() else str(_po_qty)
             _dose_summary = f"{_q_txt}{_po_unit}"
-            if _dose_summary not in dose_text and not _dose_already_stated(float(_po_qty), _po_unit, dose_text):
+            if _dose_summary not in dose_text and not _is_dose_already_stated(float(_po_qty), _po_unit, dose_text):
                 dose_text = f"{_dose_summary} {dose_text}".strip() if dose_text.strip() else _dose_summary
     # Attach rate-adjustment note peeled off drug_name to dose_text so
     # continuous-infusion titration intent surfaces in the dosage record.

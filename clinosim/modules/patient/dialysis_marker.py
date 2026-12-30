@@ -22,7 +22,7 @@ from datetime import date
 from types import SimpleNamespace
 from typing import Any
 
-from clinosim.determinism import sha_bernoulli
+from clinosim.determinism import select_sha_bernoulli
 from clinosim.locale.loaders.clinical import load_maintenance_dialysis_share
 from clinosim.types.patient import ChronicCondition
 
@@ -42,9 +42,9 @@ def has_ckd_g5(conditions: Iterable[Any]) -> bool:
     return False
 
 
-def drawn_for_dialysis(person_id: str, country: str) -> bool:
+def is_drawn_for_dialysis(person_id: str, country: str) -> bool:
     """The person's own draw against the country's share (no RNG stream)."""
-    return sha_bernoulli(f"{_SALT}|{person_id}", load_maintenance_dialysis_share(country))
+    return select_sha_bernoulli(f"{_SALT}|{person_id}", load_maintenance_dialysis_share(country))
 
 
 def mark_maintenance_dialysis(person: Any, conditions: Iterable[Any], country: str) -> bool:
@@ -52,7 +52,7 @@ def mark_maintenance_dialysis(person: Any, conditions: Iterable[Any], country: s
     stage G5 and the person's draw selects it; return whether the person is
     marked (also true for an earlier mark)."""
     if not getattr(person, "maintenance_dialysis", False) and has_ckd_g5(conditions):
-        person.maintenance_dialysis = drawn_for_dialysis(person.person_id, country)
+        person.maintenance_dialysis = is_drawn_for_dialysis(person.person_id, country)
     return bool(getattr(person, "maintenance_dialysis", False))
 
 

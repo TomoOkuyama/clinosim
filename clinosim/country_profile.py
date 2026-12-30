@@ -227,7 +227,7 @@ class CountryProfile(BaseModel):
             raise KeyError(f"country {self.code} does not use FHIR profile {profile_name!r}")
         return load_fhir_profile_families()[profile_name]
 
-    def feature(self, name: str) -> bool:
+    def has_feature(self, name: str) -> bool:
         """Whether the country feature ``name`` is on."""
         if name not in self.features:
             raise KeyError(f"unknown country feature {name!r}; known: {sorted(self.features)}")

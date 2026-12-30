@@ -17,8 +17,8 @@ from types import SimpleNamespace
 import pytest
 
 from clinosim.modules.document.narrative._nursing_shift_items import ShiftData, _item_desaturation, _item_fever
-from clinosim.modules.document.narrative._progress_exam import in_exit_band, period_states
-from clinosim.modules.document.narrative._ros_contradictions import fever_present
+from clinosim.modules.document.narrative._progress_exam import is_in_exit_band, period_states
+from clinosim.modules.document.narrative._ros_contradictions import is_fever_present
 from clinosim.modules.document.narrative._visit_reason import vital_findings
 from clinosim.modules.document.narrative.renderers._composers import (
     compose_progress_subjective_from_state,
@@ -130,13 +130,13 @@ def test_progress_exit_band_adult(vital: str, state: str, values: list[float], l
     ctx = _patient_ctx(_ADULT)
     inclusive = vital == "temperature_celsius"
     for value in values:
-        got = in_exit_band(ctx, _v(1, 8, **{vital: value}), vital, state, _ADM)
+        got = is_in_exit_band(ctx, _v(1, 8, **{vital: value}), vital, state, _ADM)
         assert got is _expect_exit(value, state, low, high, margin, inclusive), (vital, state, value)
 
 
 def test_progress_exit_band_copd_and_child() -> None:
     copd = _patient_ctx(_ADULT, disease_id="copd_exacerbation")
-    assert [in_exit_band(copd, _v(1, 8, spo2=x), "spo2", "low", _ADM) for x in (87, 88, 89, 90)] == [
+    assert [is_in_exit_band(copd, _v(1, 8, spo2=x), "spo2", "low", _ADM) for x in (87, 88, 89, 90)] == [
         False,
         True,
         True,
@@ -144,7 +144,9 @@ def test_progress_exit_band_copd_and_child() -> None:
     ]
     child = _patient_ctx(_CHILD)
     band = _child_band("heart_rate")
-    got = [in_exit_band(child, _v(1, 8, heart_rate=x), "heart_rate", "high", _ADM) for x in (band.high - 6, band.high)]
+    got = [
+        is_in_exit_band(child, _v(1, 8, heart_rate=x), "heart_rate", "high", _ADM) for x in (band.high - 6, band.high)
+    ]
     assert got == [False, True]
 
 
@@ -268,7 +270,7 @@ def test_nursing_desaturation_item(s: float, low: bool, disease: str) -> None:
 
 @pytest.mark.parametrize("t, present", [(37.4, False), (37.5, True), (38.0, True)])
 def test_ros_fever_present(t: float, present: bool) -> None:
-    assert fever_present(SimpleNamespace(vitals=[{"temperature_celsius": t}])) is present
+    assert is_fever_present(SimpleNamespace(vitals=[{"temperature_celsius": t}])) is present
 
 
 # --- outpatient SOAP: tachycardia, fever, hypoxemia ---

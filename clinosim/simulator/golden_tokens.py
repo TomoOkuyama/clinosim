@@ -30,7 +30,7 @@ from clinosim.datafiles import load_validated_yaml
 __all__ = [
     "SOURCES",
     "bundled_texts",
-    "inside_bundled_text",
+    "is_inside_bundled_text",
     "is_long_enough",
     "normalize",
     "ordinary_terms",
@@ -153,7 +153,7 @@ def _containing(name: str) -> tuple[str, ...]:
     return tuple(t for t in bundled_texts() if name in t)
 
 
-def inside_bundled_text(text: str, at: int, name: str) -> bool:
+def is_inside_bundled_text(text: str, at: int, name: str) -> bool:
     """True when the ``name`` found in ``text`` at ``at`` lies inside a longer bundled text that ``text`` holds there:
     the match is that bundled text, not an owner's text."""
     for bundled in _containing(name):
@@ -174,7 +174,7 @@ def _tokenise(text: str) -> str:
     start = at = 0
     while at < len(text):
         for name in index.get(text[at : at + 2], ()):
-            if text.startswith(name, at) and not inside_bundled_text(text, at, name):
+            if text.startswith(name, at) and not is_inside_bundled_text(text, at, name):
                 out += (text[start:at], tokens[name])
                 at += len(name)
                 start = at

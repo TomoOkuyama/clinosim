@@ -142,7 +142,7 @@ from clinosim.modules.document.engine import document_enricher
 - `clinosim.modules.immunization` — `vaccine_administration`（関数内の遅延 import）。
 - `clinosim.modules.llm_service` — `LLMService`, `LLMTaskType`。
 - `clinosim.modules.longitudinal` — `ckd_g_category`, `creatinine_egfr`, `load_stage_from_labs_rules`（関数内の遅延 import）。
-- `clinosim.modules.metabolic` — `ldl_risk_threshold`, `ldl_target`, `on_maximal_statin`, `load_statin_monitoring_rules`。
+- `clinosim.modules.metabolic` — `ldl_risk_threshold`, `ldl_target`, `is_on_maximal_statin`, `load_statin_monitoring_rules`。
 - `clinosim.modules.newborn` — `load_newborn_config`（関数内の遅延 import）。
 - `clinosim.modules.nursing` — `shift_note_author`（関数内の遅延 import）。
 - `clinosim.modules.observation` — `HEMOLYZED_FLAGS`, `age_in_completed_months`, `compute_news2`, `news2_urgent_response_threshold`, `pediatric_vital_range`, `reported_lab_results`、`PRECISION`, `canonical_lab_name`, `format_lab_value`, `panic_side`, `reported_lab_value`（関数内の遅延 import）。
@@ -150,7 +150,7 @@ from clinosim.modules.document.engine import document_enricher
 - `clinosim.modules.output` — 追加で `BundleContext`, `write_cif`（関数内の遅延 import）。
 - `clinosim.modules.pediatric` — `load_pediatric_schedule`（関数内の遅延 import）。
 - `clinosim.modules.population` — `without_redundant_uncomplicated_diabetes`、`encounter_anthropometrics`, `growth_percentiles`（関数内の遅延 import）。
-- `clinosim.modules.renal` — `aki_active_from_records`, `discharge_findings_unresolved_from_records`, `fever_persists_from_records`, `metabolic_findings_unresolved_from_records`（関数内の遅延 import）。
+- `clinosim.modules.renal` — `is_aki_active_from_records`, `has_unresolved_discharge_findings_from_records`, `fever_persists_from_records`, `has_unresolved_metabolic_findings_from_records`（関数内の遅延 import）。
 - `clinosim.modules.triage` — 追加で `ed_arrival`。
 - `clinosim.modules.disease` — 追加で `known_disease_ids`。
 - `clinosim.modules.disease` — 追加で `held_home_medications`（関数内の遅延 import、Issue #4243）。

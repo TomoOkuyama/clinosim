@@ -15,9 +15,9 @@ from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.renal.aki_response import (
     aki_course,
-    discharge_findings_unresolved,
     fever_persists,
     findings_unresolved_blocks_release,
+    has_unresolved_discharge_findings,
     holds_for_aki,
     holds_for_lactate,
     lactate_course,
@@ -50,27 +50,27 @@ def _temp(hours: float, c: float) -> VitalSignRecord:
 
 
 def test_kdigo_definition_ratio_and_absolute_rise() -> None:
-    assert not aki_course([_cr(0, 0.8), _cr(1, 0.9)]).active
-    assert aki_course([_cr(0, 0.8), _cr(1, 1.2)]).active  # 1.5 x baseline
-    assert aki_course([_cr(0, 1.8), _cr(1, 2.1)]).active  # +0.3 mg/dL within 48 h
-    assert not aki_course([_cr(0, 1.8), _cr(1, 1.95)]).active
+    assert not aki_course([_cr(0, 0.8), _cr(1, 0.9)]).is_active
+    assert aki_course([_cr(0, 0.8), _cr(1, 1.2)]).is_active  # 1.5 x baseline
+    assert aki_course([_cr(0, 1.8), _cr(1, 2.1)]).is_active  # +0.3 mg/dL within 48 h
+    assert not aki_course([_cr(0, 1.8), _cr(1, 1.95)]).is_active
 
 
 def test_aki_resolves_when_creatinine_returns_below_the_definition() -> None:
     course = aki_course([_cr(0, 0.8), _cr(1, 2.0), _cr(3, 1.0)])
-    assert course.active_at(_T0 + timedelta(days=2))
-    assert not course.active
+    assert course.is_active_at(_T0 + timedelta(days=2))
+    assert not course.is_active
 
 
 def test_worsening_means_active_and_still_rising() -> None:
-    assert aki_course([_cr(0, 0.8), _cr(1, 1.5), _cr(2, 2.0)]).worsening
-    assert not aki_course([_cr(0, 0.8), _cr(1, 2.0), _cr(2, 1.7)]).worsening
-    assert not aki_course([_cr(0, 0.8), _cr(1, 0.9)]).worsening
+    assert aki_course([_cr(0, 0.8), _cr(1, 1.5), _cr(2, 2.0)]).is_worsening
+    assert not aki_course([_cr(0, 0.8), _cr(1, 2.0), _cr(2, 1.7)]).is_worsening
+    assert not aki_course([_cr(0, 0.8), _cr(1, 0.9)]).is_worsening
     # Issue #4574: a creatinine that has begun to fall is no longer worsening, though still within 10% of
     # its peak (the injury stays active and its drugs held; it no longer keeps the patient in hospital)
     plateau = aki_course([_cr(0, 1.35), _cr(5, 2.9), _cr(9, 3.55), _cr(10, 3.4)])
-    assert plateau.active
-    assert not plateau.worsening
+    assert plateau.is_active
+    assert not plateau.is_worsening
 
 
 def test_fever_window() -> None:
@@ -87,9 +87,9 @@ def test_gate_defers_discharge_for_findings() -> None:
     assert not findings_unresolved_blocks_release(False)
     assert discharge_disposition_for(state, {}, died=False) == DischargeDisposition.HOME
     bad = aki_course([_cr(0, 0.8), _cr(1, 1.5), _cr(2, 2.0)])
-    assert discharge_findings_unresolved(bad, [])
-    assert discharge_findings_unresolved(aki_course([]), [_temp(0, 38.5)])
-    assert not discharge_findings_unresolved(aki_course([_cr(0, 0.8)]), [_temp(0, 37.0)])
+    assert has_unresolved_discharge_findings(bad, [])
+    assert has_unresolved_discharge_findings(aki_course([]), [_temp(0, 38.5)])
+    assert not has_unresolved_discharge_findings(aki_course([_cr(0, 0.8)]), [_temp(0, 37.0)])
 
 
 def test_hold_scope() -> None:
@@ -217,17 +217,17 @@ def test_discharge_instructions_add_a_creatinine_recheck_after_aki_only() -> Non
 # Issue #3538: a creatinine plateau does not end the injury.
 def test_aki_is_sticky_on_a_plateau_after_the_peak() -> None:
     course = aki_course([_cr(0, 1.57), _cr(2, 2.46), _cr(5, 2.3), _cr(6, 2.34)])
-    assert course.active  # 2.3 and 2.34 are within 10% of the 2.46 peak
-    assert course.active_at(_T0 + timedelta(days=5))
+    assert course.is_active  # 2.3 and 2.34 are within 10% of the 2.46 peak
+    assert course.is_active_at(_T0 + timedelta(days=5))
     # the plateau is also active when the stay minimum keeps it above 1.5 x
-    assert aki_course([_cr(0, 1.0), _cr(1, 1.6), _cr(5, 1.6), _cr(9, 1.6)]).active
+    assert aki_course([_cr(0, 1.0), _cr(1, 1.6), _cr(5, 1.6), _cr(9, 1.6)]).is_active
     # a real recovery (10% fall from the peak) ends it
-    assert not aki_course([_cr(0, 1.57), _cr(2, 2.46), _cr(5, 2.1)]).active
+    assert not aki_course([_cr(0, 1.57), _cr(2, 2.46), _cr(5, 2.1)]).is_active
 
 
 def test_discharge_keeps_a_held_arb_off_on_a_plateau(patient_factory) -> None:
     course = aki_course([_cr(0, 1.57), _cr(2, 2.46), _cr(5, 2.3)])
-    on_rx, held = _discharge(patient_factory(current_meds=["Candesartan", "Amlodipine"]), course.active)
+    on_rx, held = _discharge(patient_factory(current_meds=["Candesartan", "Amlodipine"]), course.is_active)
     assert "candesartan" not in on_rx and "candesartan" in held
     assert "amlodipine" in on_rx
 
@@ -239,10 +239,10 @@ def _lac(hours: float, value: float) -> OrderResult:
 
 def test_lactate_hold_is_sticky_until_a_lower_lactate() -> None:
     course = lactate_course([_lac(10, 6.0), _lac(60, 2.0)])
-    assert not course.active_at(_T0 + timedelta(hours=5))
-    assert course.active_at(_T0 + timedelta(hours=40))  # no later lactate yet
-    assert not course.active_at(_T0 + timedelta(hours=70))
-    assert lactate_course([_lac(1, 3.9)]).points and not lactate_course([_lac(1, 3.9)]).active_at(
+    assert not course.is_active_at(_T0 + timedelta(hours=5))
+    assert course.is_active_at(_T0 + timedelta(hours=40))  # no later lactate yet
+    assert not course.is_active_at(_T0 + timedelta(hours=70))
+    assert lactate_course([_lac(1, 3.9)]).points and not lactate_course([_lac(1, 3.9)]).is_active_at(
         _T0 + timedelta(days=1)
     )
     assert holds_for_lactate("Metformin 500mg") and not holds_for_lactate("Candesartan")

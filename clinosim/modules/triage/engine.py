@@ -280,8 +280,8 @@ def sample_arrival_mode(severity: str, rng: np.random.Generator) -> str:
 from clinosim.modules._shared import (  # noqa: E402
     ED_TRIAGE_DATA_SOURCE,
     ORDER_SET_ADMISSION_INITIAL,
-    admitted_via_ed,
     get_or_create_container,
+    is_admitted_via_ed,
 )
 from clinosim.modules._shared import get_attr_or_key as _o  # noqa: E402
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed  # noqa: E402
@@ -345,7 +345,7 @@ def _ed_orders(record: Any, enc: Any) -> list[Any]:
     physician writes (Issue #3242)."""
     enc_id = _o(enc, "encounter_id", "")
     orders = [o for o in (_o(record, "orders", []) or []) if _o(o, "encounter_id", "") in ("", enc_id)]
-    if admitted_via_ed(enc):
+    if is_admitted_via_ed(enc):
         orders = [o for o in orders if _o(o, "order_set", "") == ORDER_SET_ADMISSION_INITIAL]
     return orders
 
@@ -354,7 +354,7 @@ def _ed_vitals(record: Any, enc: Any) -> list[Any]:
     """The timestamped vital-sign sets of the ED phase of ``enc``: every set
     of an ED visit, the ED arrival set of a stay admitted through the ED."""
     vitals = [v for v in (_o(record, "vital_signs", []) or []) if _o(v, "timestamp", None) is not None]
-    if admitted_via_ed(enc):
+    if is_admitted_via_ed(enc):
         vitals = [v for v in vitals if _o(v, "data_source", "") == ED_TRIAGE_DATA_SOURCE]
     return vitals
 
@@ -477,7 +477,7 @@ def triage_enricher(ctx: Any) -> None:
             # enum vs str dual-access
             enc_type_str = enc_type.value if hasattr(enc_type, "value") else str(enc_type)
             # Issue #3243: a stay admitted through the ED was triaged in the ED.
-            admitted = enc_type_str.lower() not in ED_ENCOUNTER_TYPES and admitted_via_ed(enc)
+            admitted = enc_type_str.lower() not in ED_ENCOUNTER_TYPES and is_admitted_via_ed(enc)
             if enc_type_str.lower() not in ED_ENCOUNTER_TYPES and not admitted:
                 continue
             severity = _o(enc, "severity", "moderate") or "moderate"

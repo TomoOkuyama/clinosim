@@ -16,7 +16,7 @@ from datetime import datetime
 import pytest
 
 from clinosim import determinism
-from clinosim.codes.drugs import same_drug
+from clinosim.codes.drugs import is_same_drug
 from clinosim.locale.loader import load_chemo_regimens
 from clinosim.modules.staff.engine import StaffRoster
 from clinosim.simulator.outpatient import _simulate_outpatient_visit
@@ -77,13 +77,15 @@ def test_a_visit_has_the_premedication_of_its_risk_class(regimen: str, country: 
         return
     assert names, (regimen, country)
     if risk in ("moderate", "moderate_nk1"):
-        assert any(same_drug(n, "palonosetron") for n in names) and any(same_drug(n, "dexamethasone") for n in names)
+        assert any(is_same_drug(n, "palonosetron") for n in names) and any(
+            is_same_drug(n, "dexamethasone") for n in names
+        )
     if risk == "moderate_nk1":
-        assert any(same_drug(n, "aprepitant" if country == "US" else "fosaprepitant") for n in names)
+        assert any(is_same_drug(n, "aprepitant" if country == "US" else "fosaprepitant") for n in names)
     if risk == "low":
         assert [n.lower() for n in names] == ["dexamethasone"]
     if risk == "oral_moderate":
-        assert any(same_drug(n, "ondansetron") for n in names)
+        assert any(is_same_drug(n, "ondansetron") for n in names)
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])

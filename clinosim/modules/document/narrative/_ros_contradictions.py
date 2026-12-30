@@ -22,7 +22,7 @@ from typing import Any
 from clinosim.fired_counters import count
 from clinosim.modules._shared import get_attr_or_key as _o
 
-__all__ = ["RULES", "contradicted"]
+__all__ = ["RULES", "is_contradicted"]
 
 #: Modalities of a head study that reads brain injury (DICOM codes).
 #: A GCS total below this is impaired consciousness (a fully alert patient scores the scale's maximum).
@@ -36,7 +36,7 @@ def _disease_id(ctx: Any) -> str:
     return str(_o(protocol, "disease_id", "") or "") or str(getattr(ctx, "principal_disease_id", "") or "")
 
 
-def head_imaging_abnormal(ctx: Any) -> bool:
+def is_head_imaging_abnormal(ctx: Any) -> bool:
     """A head CT/MRI of the encounter whose impression is an abnormal read
     (a study of an unknown read does not count)."""
     from clinosim.modules.imaging.engine import imaging_report_is_abnormal, load_body_sites
@@ -56,7 +56,7 @@ def head_imaging_abnormal(ctx: Any) -> bool:
     return False
 
 
-def consciousness_impaired(ctx: Any) -> bool:
+def is_consciousness_impaired(ctx: Any) -> bool:
     """The arrival reading (``ctx.vitals[0]``) is below Alert on AVPU or has a
     GCS below 15."""
     vitals = getattr(ctx, "vitals", None) or []
@@ -68,7 +68,7 @@ def consciousness_impaired(ctx: Any) -> bool:
     return (avpu not in ("", "A")) or (isinstance(gcs, int) and gcs < _GCS_ALERT)
 
 
-def fever_present(ctx: Any) -> bool:
+def is_fever_present(ctx: Any) -> bool:
     """The first recorded temperature of the encounter (the arrival or
     admission reading) is not clear of a fever: at or above the ``fever``
     finding's exit threshold of
@@ -85,13 +85,13 @@ def fever_present(ctx: Any) -> bool:
 
 
 RULES: dict[str, Callable[[Any], bool]] = {
-    "head_imaging_abnormal": head_imaging_abnormal,
-    "consciousness_impaired": consciousness_impaired,
-    "fever_present": fever_present,
+    "head_imaging_abnormal": is_head_imaging_abnormal,
+    "consciousness_impaired": is_consciousness_impaired,
+    "fever_present": is_fever_present,
 }
 
 
-def contradicted(rules: tuple[str, ...], ctx: Any) -> bool:
+def is_contradicted(rules: tuple[str, ...], ctx: Any) -> bool:
     """Whether any of ``rules`` holds for the encounter of ``ctx`` (in order, stopping at the
     first that holds). Fired counters ``ros.contradicted_by.<rule>`` (evaluated) and
     ``.<rule>.holds`` (True)."""

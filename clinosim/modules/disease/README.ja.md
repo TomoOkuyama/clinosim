@@ -155,7 +155,7 @@ from clinosim.modules.disease.discharge_holds import (
     held_home_medications,        # (protocol, home_medications, prescribed) -> 保留で処方から外れた在宅薬
     held_drug_keys,               # (hold) -> 保留が覆う薬のキー (プロトコル項目のクラス、Issue #4288)
     hold_resume_rule,             # (protocol, drug_name) -> HoldResumeSpec | None (Issue #4288)
-    resumption_due,               # (hold, visit_day, chronic_conditions, *, creatinine) -> bool: この受診で再開するか (Issue #4288、腎機能の回復は Issue #4350)
+    is_resumption_due,               # (hold, visit_day, chronic_conditions, *, creatinine) -> bool: この受診で再開するか (Issue #4288、腎機能の回復は Issue #4350)
     resume_rule,                  # (hold) -> HoldResumeSpec | None: 保留中の薬の再開規則 (プロトコル項目または AKI 経過、Issue #4350)
 )
 ```
@@ -198,7 +198,7 @@ schema / validation 失敗時に `ValueError` / Pydantic
 - `clinosim.modules.order` — `START_DOSE_RULES`, `resolve_protocol_dose_ranges`（関数内の遅延 import）。
 - `clinosim.codes.drugs` — `drug_key`(`discharge_holds.py`)。
 - `clinosim.codes.valuesets` — `concept_group`、`iter_chronic_codes`(`discharge_holds.py`)、`patient_condition_names`(`protocol.py`、遅延 import。Issue #4288)。
-- `clinosim.modules.renal` — `aki_hold_resume_when`、`renal_recovered`(`discharge_holds.py`、関数内の遅延 import。Issue #4350)。
+- `clinosim.modules.renal` — `aki_hold_resume_when`、`is_renal_recovered`(`discharge_holds.py`、関数内の遅延 import。Issue #4350)。
 - `clinosim.modules.clinical_course.modifier_conditions` — `SEVERITY_MODIFIER_PREDICATES`、`PERSON_CONDITIONS`、`evaluate_person_condition` と `clinosim.modules.clinical_course.predicates` (`PLANNED`) (`severity.py`、モジュールレベルの import: severity modifier の語彙は clinical_course モジュールの名前付き述語レジストリ、Issue #4489)。`clinosim.modules.disease.reference_ids` (`disease_yaml_path`、拒否した modifier のファイル名を示すため)。
 - `clinosim.modules.order.permissive_hypertension` — `PermissiveHypertension` (`protocol_blocks.py`、モジュールレベルの import: supportive 項目の `permissive_hypertension` ブロックのモデル、Issue #4494)。`clinosim.modules.clinical_course.modifier_conditions` — `SEVERITY_MODIFIER_PREDICATES` (`protocol_blocks.py`、severity modifier の条件の検査、Issue #4492)。
 - `clinosim.modules.order` — ほかに `load_antibiotic_step_down_rules`、`step_down_entry`、`supportive_detail_raw`、`load_maintenance_iv_fluid_rules`、`classify_inpatient_supportive`、`load_volume_gate_rules` (`protocol.py`、`protocol_blocks.py`、lazy な関数内 import: 検査対象の protocol ブロックの規則ローダ)。`clinosim.modules.clinical_course.modifier_conditions` — ほかに `ARCHETYPE_HISTORY_NAMES`、`expected_severity_multiplier` (`severity.py`)。`clinosim.modules.renal.aki_response` — ほかに `lactate_hold_resume_when`。`clinosim.modules._shared` — ほかに `get_attr_or_key` (`discharge_holds.py`)。

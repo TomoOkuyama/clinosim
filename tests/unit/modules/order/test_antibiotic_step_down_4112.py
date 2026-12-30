@@ -15,10 +15,10 @@ import pytest
 
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.order.antibiotic_step_down import (
-    criteria_met,
     end_companion_course,
     end_iv_course,
     load_antibiotic_step_down_rules,
+    meets_criteria,
     step_down_courses,
     step_down_orders,
 )
@@ -71,23 +71,23 @@ def test_table_10_values_of_the_cap_guideline() -> None:
 def test_one_failed_criterion_keeps_the_iv_course(kw: dict) -> None:
     """Each criterion of Table 10 on its own keeps the patient on the IV course."""
     vitals = [*_stable(_DAY1 - timedelta(hours=10)), _vital(_DAY1 - timedelta(hours=2), **kw)]
-    assert not criteria_met("cap_clinical_stability", vitals, _DAY1, oral_intake=True)
+    assert not meets_criteria("cap_clinical_stability", vitals, _DAY1, oral_intake=True)
 
 
 def test_stable_patient_with_oral_intake_meets_the_criteria() -> None:
-    assert criteria_met("cap_clinical_stability", _stable(), _DAY1, oral_intake=True)
+    assert meets_criteria("cap_clinical_stability", _stable(), _DAY1, oral_intake=True)
 
 
 def test_no_oral_intake_or_no_recent_reading_keeps_the_iv_course() -> None:
-    assert not criteria_met("cap_clinical_stability", _stable(), _DAY1, oral_intake=False)
-    assert not criteria_met("cap_clinical_stability", [], _DAY1, oral_intake=True)
-    assert not criteria_met("cap_clinical_stability", _stable(_DAY1 - timedelta(hours=30)), _DAY1, oral_intake=True)
+    assert not meets_criteria("cap_clinical_stability", _stable(), _DAY1, oral_intake=False)
+    assert not meets_criteria("cap_clinical_stability", [], _DAY1, oral_intake=True)
+    assert not meets_criteria("cap_clinical_stability", _stable(_DAY1 - timedelta(hours=30)), _DAY1, oral_intake=True)
 
 
 def test_cuti_criteria_do_not_read_oxygen_or_respiratory_rate() -> None:
     v = _vital(_DAY1 - timedelta(hours=3), spo2=85.0, respiratory_rate=30, on_supplemental_oxygen=True)
-    assert criteria_met("cuti_clinical_improvement", [v], _DAY1, oral_intake=True)
-    assert not criteria_met("cap_clinical_stability", [v], _DAY1, oral_intake=True)
+    assert meets_criteria("cuti_clinical_improvement", [v], _DAY1, oral_intake=True)
+    assert not meets_criteria("cap_clinical_stability", [v], _DAY1, oral_intake=True)
 
 
 def _admission(disease: str, country: str):

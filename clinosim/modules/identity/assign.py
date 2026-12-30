@@ -21,7 +21,7 @@ from clinosim.seeding import ENRICHER_SEED_OFFSETS, identity_person_seed
 from clinosim.types import IdentityTimeline
 
 
-def identity_enabled(config: Any) -> bool:
+def is_identity_enabled(config: Any) -> bool:
     """Whether resident identity / insurance numbering runs for ``config``:
     always, except in a country whose profile makes the numbering optional
     (feature ``insurance_numbers_optional``; JP) when the run switched it off
@@ -29,7 +29,7 @@ def identity_enabled(config: Any) -> bool:
     (identity enricher) and the per-person entry of a newborn read the same
     switch (Issue #3070)."""
     country = getattr(config, "country", "US") or "US"
-    if not country_profile(country).feature("insurance_numbers_optional"):
+    if not country_profile(country).has_feature("insurance_numbers_optional"):
         return True
     return bool(getattr(config, "jp_insurance_numbers", True))
 

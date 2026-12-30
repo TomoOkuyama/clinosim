@@ -65,7 +65,7 @@ def news2_min_age_years() -> int:
     return int(_load_scores()["news2"]["min_age_years"])
 
 
-def news2_inputs_complete(vs: dict) -> bool:
+def has_complete_news2_inputs(vs: dict) -> bool:
     """True when ``vs`` records every parameter NEWS2 aggregates (the
     ``required_inputs`` of ``nursing_scores.yaml``; RCP 2017: respiratory rate,
     SpO2, temperature, systolic BP, pulse, consciousness). A temperature-only
@@ -172,7 +172,7 @@ def compute_braden(adl: dict, consciousness_level: str, volume_status: float, rn
     }
 
 
-def morse_fall_history(age: int, unit: float) -> bool:
+def has_morse_fall_history(age: int, unit: float) -> bool:
     """Whether the patient fell in the 3 months before the stay (Issue #2692),
     from a stable uniform ``unit`` and the age-banded probability."""
     prob = 0.0

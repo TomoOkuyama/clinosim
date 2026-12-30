@@ -50,7 +50,7 @@ from clinosim.simulator.encounter_setup import (
     finalize_encounter,
 )
 from clinosim.simulator.hospital_ops import perinatal_ward, resolve_department
-from clinosim.simulator.medication_pipeline import allergy_blocked
+from clinosim.simulator.medication_pipeline import is_allergy_blocked
 from clinosim.types.clinical import ConditionEvent
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.encounter import EncounterStatus, EncounterType, OrderType
@@ -897,7 +897,7 @@ def simulate_delivery_encounter(
         _substitute_key = _analgesic_cfg["allergy_substitute"]
         _analgesic = _analgesic_cfg["drugs"][_analgesic_key]
         _substitute = _analgesic_cfg["drugs"][_substitute_key]
-        if _analgesic_key != _substitute_key and allergy_blocked(
+        if _analgesic_key != _substitute_key and is_allergy_blocked(
             patient,
             _analgesic["name"],
             encounter_id=encounter.encounter_id,
@@ -1014,7 +1014,7 @@ def simulate_delivery_encounter(
         encounter=encounter,
         delivered_at=visit_date,
         allowed=lambda drug: (
-            not allergy_blocked(patient, drug, encounter_id=encounter.encounter_id, timestamp=visit_date)
+            not is_allergy_blocked(patient, drug, encounter_id=encounter.encounter_id, timestamp=visit_date)
         ),
     )
     orders.extend(_cx_drugs)
@@ -1063,7 +1063,7 @@ def simulate_delivery_encounter(
     _mother_rx_items = [
         item
         for item in _mother_rx_items
-        if not allergy_blocked(
+        if not is_allergy_blocked(
             patient,
             str(item["drug_name"]),
             encounter_id=encounter.encounter_id,

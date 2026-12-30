@@ -40,7 +40,7 @@ class _Exploding:
 
 
 def test_off_by_default_writes_nothing_and_does_not_format_its_values(tmp_path: Path) -> None:
-    assert not decision_log.enabled()
+    assert not decision_log.is_enabled()
     decision_log.decision("a.b", patient_id="P1", encounter_id="E1", fired=True, reason=_Exploding(), x=_Exploding())
     assert list(tmp_path.iterdir()) == []
 
@@ -48,7 +48,7 @@ def test_off_by_default_writes_nothing_and_does_not_format_its_values(tmp_path: 
 def test_on_writes_one_json_object_per_line_with_the_documented_keys(tmp_path: Path) -> None:
     path = tmp_path / "decisions.log"
     decision_log.configure(path)
-    assert decision_log.enabled()
+    assert decision_log.is_enabled()
     decision_log.decision("discharge.criterion.ventilation", patient_id="P1", encounter_id="E1", fired=True, day=3)
     decision_log.decision("drug_safety.gate", patient_id="P1", encounter_id="E1", fired=False, reason="ok", drug="x")
     decision_log.configure(None)
@@ -81,7 +81,7 @@ def test_reconfiguring_replaces_the_sink_and_none_closes_it(tmp_path: Path) -> N
     decision_log.configure(two)
     decision_log.decision("b", patient_id="P", encounter_id="E", fired=True)
     decision_log.configure(None)
-    assert not decision_log.enabled()
+    assert not decision_log.is_enabled()
     decision_log.decision("c", patient_id="P", encounter_id="E", fired=True)
     assert [d["rule"] for d in _lines(one)] == ["a"]
     assert [d["rule"] for d in _lines(two)] == ["b"]

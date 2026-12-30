@@ -37,7 +37,7 @@ from clinosim.modules.document.narrative._narrative_interpretation_thresholds im
     NUTRITION_PROTEIN_G_PER_KG_MIDPOINT,
     bmi_band,
 )
-from clinosim.modules.document.narrative._narrative_utils import encounter_died
+from clinosim.modules.document.narrative._narrative_utils import is_death_encounter
 from clinosim.modules.document.narrative._progress_course import diet_display, diet_order_at
 from clinosim.modules.document.narrative._template_helpers import _resolve_staff_name, allergen_display
 from clinosim.modules.document.narrative.renderers._shared_helpers import diagnosis_coded, patient_problem_codes
@@ -79,7 +79,7 @@ class _NutritionState:
     facts: tuple[str, ...]
 
     @property
-    def special(self) -> bool:
+    def is_special(self) -> bool:
         return self.high_risk or self.npo or self.dysphagia_risk or bool(self.restriction_keys)
 
 
@@ -623,7 +623,7 @@ def build_acp_special_nutrition_management(
     swallowing-related diagnosis, else 無 (Issue #3553)."""
     lang = ctx.target_lang
     state = _nutrition_state(ctx)
-    if not state.special:
+    if not state.is_special:
         return t("fallback.acp_nutrition_no", lang), list(state.facts)
     reasons: list[str] = []
     if state.high_risk:
@@ -690,7 +690,7 @@ def build_ncp_discharge_evaluation(
     """退院時及び終了時の総合的評価 — to be assessed at discharge, except for a
     stay that ended in death, where no evaluation is made (Issue #3553)."""
     lang = ctx.target_lang
-    if encounter_died(ctx.encounter):
+    if is_death_encounter(ctx.encounter):
         return t("ncp.discharge_eval_death", lang), ["encounter.discharge_disposition"]
     return t("fallback.ncp_discharge_eval_fallback", lang), []
 

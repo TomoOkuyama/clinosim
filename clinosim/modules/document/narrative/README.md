@@ -135,10 +135,10 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
 - `clinosim.modules.health_checkup.engine` — `checkup_lab_names`
   (lazy import in `renderers/section_builders/jp_clins.py`).
 - `clinosim.log` — the simulation log (`passes.py`).
-- `clinosim.modules.renal.aki_response` — `aki_active_from_records`,
-  `fever_persists_from_records`, `metabolic_findings_unresolved_from_records`
+- `clinosim.modules.renal.aki_response` — `is_aki_active_from_records`,
+  `fever_persists_from_records`, `has_unresolved_metabolic_findings_from_records`
   (the discharge-instruction gates, `renderers/_resolvers.py`),
-  `discharge_findings_unresolved_from_records` (the nursing discharge line,
+  `has_unresolved_discharge_findings_from_records` (the nursing discharge line,
   `renderers/section_builders/nursing.py`).
 - `clinosim.modules.clinical_course.complications` —
   `complication_names`, `normalized_complications` (`passes.py`,
@@ -291,7 +291,7 @@ clinosim/modules/document/narrative/
   _state_change.py                         Transition / classify_transition — the course words of the notes (new, persisting, improving, worsening, resolved, stable, ...) and the named rules that choose them: FindingCourseRule, LabFlagTrendRule, LabMeaningfulChangeRule, RespiratoryDirectionRule (Issue #4503)
   _outpatient_results.py                   known_labs / latest_lab_stage / note_time — the results and chronic stages known at an outpatient note
   _interval_events.py                      interval_event_line — the admissions and ED visits since the previous visit (Issue #3407)
-  _ros_contradictions.py                   contradicted — the ROS negatives the record contradicts (Issue #3391)
+  _ros_contradictions.py                   is_contradicted — the ROS negatives the record contradicts (Issue #3391)
   _narrative_interpretation_thresholds.py  interpretation cutoff scalars (Issue #637)
   reference_data/
     chief_complaint_variants.yaml          chief-complaint phrasing variants (load_chief_complaint_variant_rules)

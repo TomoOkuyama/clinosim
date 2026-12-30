@@ -23,7 +23,7 @@ from clinosim.modules.metabolic import ketoacidosis_resolution, statin_monitorin
 
 assert statin_monitoring.load_statin_monitoring_rules().countries
 assert ketoacidosis_resolution.load_ketoacidosis_resolution_rules().disease_ids
-assert not ketoacidosis_resolution.ketoacidosis_resolved([], __import__("datetime").datetime(2025, 1, 1))
+assert not ketoacidosis_resolution.is_ketoacidosis_resolved([], __import__("datetime").datetime(2025, 1, 1))
 leaked = sorted(m for m in sys.modules if m == "clinosim.simulator" or m.startswith("clinosim.simulator."))
 assert not leaked, leaked
 """

@@ -176,7 +176,7 @@ def signatures() -> dict[str, Any]:
     arch = {
         name: {
             "accepted": _archetype_accepts(name),
-            **_sig("".join("1" if course._eval_archetype_condition(name, pr, pa) else "0" for pr, pa in points)),
+            **_sig("".join("1" if course._evaluate_archetype_condition(name, pr, pa) else "0" for pr, pa in points)),
         }
         for name in archetype_names()
     }

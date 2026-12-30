@@ -23,17 +23,17 @@ from clinosim.modules.document.narrative._as_of import recorded_by
 from clinosim.modules.document.narrative._delivery import delivery_mode, postpartum_day
 from clinosim.modules.document.narrative._narrative_utils import (
     _cc_altered_consciousness_keywords,
-    _cc_keyword_positively_present,
     _cc_severe_dyspnea_keywords,
     _filter_vitals_for_day,
+    _is_cc_keyword_present,
     _pe_altered_consciousness_pool_ja,
     _pe_consciousness_pool_by_avpu_ja,
     _pe_delirium_pool_ja,
     _pe_severe_dyspnea_pool_ja,
     _rewrite_pe_clause,
     _select_from_pool_by_encounter,
-    encounter_died,
-    encounter_open,
+    is_death_encounter,
+    is_encounter_open,
     is_neonate,
 )
 from clinosim.modules.document.narrative._progress_symptoms import load_progress_symptom_rules, respiratory_symptom_line
@@ -445,7 +445,7 @@ def select_stable_progress_phrase(ctx: NarrativeContext, *, lang: str) -> str:
         phase = "mid"
     elif day <= 2:
         phase = "early"
-    elif encounter_open(ctx.encounter):
+    elif is_encounter_open(ctx.encounter):
         phase = "mid"
     elif day >= los:
         phase = "eve"
@@ -453,7 +453,7 @@ def select_stable_progress_phrase(ctx: NarrativeContext, *, lang: str) -> str:
         phase = "late"
     else:
         phase = "mid"
-    if phase in ("late", "eve") and encounter_died(ctx.encounter):
+    if phase in ("late", "eve") and is_death_encounter(ctx.encounter):
         # Issue #2875: no discharge preparation in the last days of a stay
         # that ended in death.
         phase = "terminal"
@@ -913,10 +913,10 @@ def apply_cc_pe_consistency(
     # Issue #3678: an active delirium is a disturbance of attention and awareness,
     # so the clear-consciousness clause gives way to it when the AVPU did not.
     if not worst:
-        from clinosim.modules.document.narrative._progress_exam import delirium_active
+        from clinosim.modules.document.narrative._progress_exam import is_delirium_active
 
         pool = _pe_delirium_pool_ja()
-        if pool and delirium_active(ctx):
+        if pool and is_delirium_active(ctx):
             new_text = _rewrite_pe_clause(
                 text, ("意識清明",), _select_from_pool_by_encounter(pool, enc_id, "pe_delirium")
             )
@@ -929,14 +929,14 @@ def apply_cc_pe_consistency(
     if not cc or not use_chief_complaint:
         return text, facts
 
-    if _cc_keyword_positively_present(cc, _cc_altered_consciousness_keywords()):
+    if _is_cc_keyword_present(cc, _cc_altered_consciousness_keywords()):
         replacement = _select_from_pool_by_encounter(_pe_altered_consciousness_pool_ja(), enc_id, "pe_consciousness")
         new_text = _rewrite_pe_clause(text, ("意識清明",), replacement)
         if new_text != text:
             facts.append("encounter.chief_complaint:pe_consciousness")
             text = new_text
 
-    if _cc_keyword_positively_present(cc, _cc_severe_dyspnea_keywords()):
+    if _is_cc_keyword_present(cc, _cc_severe_dyspnea_keywords()):
         replacement = _select_from_pool_by_encounter(_pe_severe_dyspnea_pool_ja(), enc_id, "pe_respiratory")
         new_text = _rewrite_pe_clause(text, ("呼吸音清明",), replacement)
         if new_text != text:

@@ -16,8 +16,8 @@ from clinosim import determinism
 from clinosim.locale.loader import load_chemo_regimens
 from clinosim.modules.order.chemo_count_dose import (
     CountDose,
-    any_delay,
     carried_level,
+    has_any_delay,
     recheck_days,
     rulesets_for,
     with_carried_level,
@@ -61,8 +61,8 @@ def test_a_dose_given_steps_down_by_the_carried_levels_to_the_lowest_level() -> 
 
 
 def test_a_day_1_delay_of_any_ruleset_delays_the_visit() -> None:
-    assert any_delay({"a": CountDose("", 0), "b": CountDose("", None, "delay")})
-    assert not any_delay({"a": CountDose("", 0), "b": CountDose("ok", None, "withhold")})
+    assert has_any_delay({"a": CountDose("", 0), "b": CountDose("", None, "delay")})
+    assert not has_any_delay({"a": CountDose("", 0), "b": CountDose("ok", None, "withhold")})
     assert recheck_days(_RULE) == 7
 
 

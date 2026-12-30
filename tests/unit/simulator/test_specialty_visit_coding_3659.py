@@ -88,7 +88,7 @@ def test_calendar_passes_the_routing_code_to_the_specialty_visit(monkeypatch: py
     from clinosim.simulator.outpatient import SpecialtyTick
     from clinosim.simulator.phases import _healthcare_calendar as hc
 
-    person = SimpleNamespace(in_population_at=lambda _d: True)
+    person = SimpleNamespace(is_in_population_at=lambda _d: True)
     ctx = SimpleNamespace(
         population=SimpleNamespace(get_person=lambda _pid: person),
         patient_records=[],

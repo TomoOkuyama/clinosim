@@ -24,13 +24,13 @@
   `routine`。年齢帯が高く重症 context ほど DNR / Comfort に偏る。
 - **気道の意思決定**: enricher は入院経過の後に動くため、
   日次ループが先に「患者が挿管を拒否しているか」を決める。
-  `airway_declined(age, country, rng)` は入院の RNG からの 1 回の抽選で、
+  `sample_airway_declined(age, country, rng)` は入院の RNG からの 1 回の抽選で、
   最初の気道処置の判断時に行い結果を run に保持する (`_Run.airway_decided`)
   ので、再度尋ねても同じ答えになる。確率
   (`airway_declined_probability(age, country)`) は
   `declines_intubation` が付いた tier (`dnr_dni` と `comfort`) の ICU 文脈
   重みの割合。拒否した患者は気道閾値を越えても挿管されず
-  (`CIFPatientRecord.airway_declined`)、enricher は拒否 tier のみから抽選する
+  (`CIFPatientRecord.sample_airway_declined`)、enricher は拒否 tier のみから抽選する
   (`airway="declined"`)。挿管のあった入院は拒否 tier 以外のみから抽選する
   (`airway="intubated"`)。いずれも抽選は 1 回のままで、どちらでもない入院は
   従来どおり。DNAR 患者の挿管の手技記録には、蘇生方針と、人工呼吸が期間を
@@ -48,7 +48,7 @@
 from clinosim.modules.code_status.engine import (
     assign_code_status,   # (age, context, country, rng, *, airway="") -> SNOMED code str
     assign_tier,          # 同上、tier dict (key, snomed, en, ja, declines_intubation) を返す
-    airway_declined,      # (age, country, rng) -> bool
+    sample_airway_declined,      # (age, country, rng) -> bool
     load_reference,       # -> {observable_snomed, age_bands, tiers}
     load_rates,           # (country) -> {context: {age_band: [w_full, w_dnr, w_dnr_dni, w_comfort]}}
 )

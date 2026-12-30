@@ -74,15 +74,15 @@ from clinosim.codes.loinc import loinc_english_display
 from clinosim.codes.snomed_concepts import SURGICAL_PROCEDURE
 from clinosim.countries import lang_for
 from clinosim.locale.i18n import t
-from clinosim.modules._shared import admitted_via_ed
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules._shared import is_admitted_via_ed
 from clinosim.modules.document import (
     CLINICAL_IMPRESSION_ID_PREFIX,
     DOC_REFERENCE_ID_PREFIX,
     specs_for_country,
     specs_for_encounter_type,
 )
-from clinosim.modules.document.narrative._narrative_utils import encounter_died
+from clinosim.modules.document.narrative._narrative_utils import is_death_encounter
 from clinosim.modules.document.narrative.registry import document_loinc
 from clinosim.modules.document.referral_recipient import is_transfer_disposition
 from clinosim.modules.triage.engine import ed_bridge_encounter_id, ed_phase_window
@@ -439,14 +439,14 @@ def _plan_discharge_once(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
     return [] if f.is_in_progress else [_whole_stay(f)]
 
 
-def _died(f: _EncounterFacts) -> bool:
-    return encounter_died(f.encounter)
+def _has_died(f: _EncounterFacts) -> bool:
+    return is_death_encounter(f.encounter)
 
 
 def _plan_discharge_once_if_alive(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
     # Issue #961: generic 退院時サマリー for living discharges only; a death
     # gets the 死亡退院サマリー (discharge_once_if_deceased_replaces).
-    return [] if f.is_in_progress or _died(f) else [_whole_stay(f)]
+    return [] if f.is_in_progress or _has_died(f) else [_whole_stay(f)]
 
 
 def _plan_discharge_once_if_deceased(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
@@ -454,7 +454,7 @@ def _plan_discharge_once_if_deceased(spec: Any, f: _EncounterFacts) -> list[_Doc
     # サマリー) for an encounter that ended in death. The certificate is a
     # separate legal document (医師法第 20 条), alongside the summary. AD-32:
     # no death can be certified while the encounter is open.
-    return [_whole_stay(f)] if not f.is_in_progress and _died(f) else []
+    return [_whole_stay(f)] if not f.is_in_progress and _has_died(f) else []
 
 
 def _plan_discharge_referral(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
@@ -462,7 +462,7 @@ def _plan_discharge_referral(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
     # another provider (a transfer disposition, referral_recipients.yaml).
     # A discharge home is followed up in this hospital's own clinic, and a
     # patient who died in hospital (Issue #3268) is not referred on.
-    if f.is_in_progress or _died(f):
+    if f.is_in_progress or _has_died(f):
         return []
     if not is_transfer_disposition(_o(f.encounter, "discharge_disposition", "")):
         return []
@@ -471,7 +471,7 @@ def _plan_discharge_referral(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
 
 def _plan_checkup_once(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
     # P2-13 PR3: JP-eCheckup 健診結果報告書, only with the health_checkup module.
-    return [_whole_stay(f)] if f.config.module_enabled("health_checkup") else []
+    return [_whole_stay(f)] if f.config.is_module_enabled("health_checkup") else []
 
 
 def _plan_per_surgical_encounter(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
@@ -622,7 +622,7 @@ def _ed_companion_documents(
     stubs stay on the IMP record (CY7-05: no new ``record.encounters``
     entry); the narrative pass fills them with the ED templates.
     """
-    if not admitted_via_ed(encounter):
+    if not is_admitted_via_ed(encounter):
         return [], doc_seq
     ed_enc_id = ed_bridge_encounter_id(encounter_id)
     # Mid-ED-window authored time (synth Encounter.period is

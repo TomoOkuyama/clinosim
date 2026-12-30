@@ -12,7 +12,7 @@ from statistics import NormalDist
 
 import pytest
 
-from clinosim.modules.physiology.chemo_myelosuppression import marrow_profile_known, marrow_suppression
+from clinosim.modules.physiology.chemo_myelosuppression import is_marrow_profile_known, marrow_suppression
 from clinosim.modules.physiology.engine import derive_lab_values
 from clinosim.modules.physiology.neutrophil_count import neutrophil_fraction
 from clinosim.types.clinical import PhysiologicalState
@@ -86,7 +86,7 @@ def test_a_more_sensitive_patient_falls_further() -> None:
 def test_the_regimen_names_a_known_profile() -> None:
     from clinosim.locale.loader import load_chemo_regimens
 
-    assert marrow_profile_known(_PROFILE)
+    assert is_marrow_profile_known(_PROFILE)
     assert load_chemo_regimens()["regimens"]["GemNabP"]["myelosuppression_profile"] == _PROFILE
 
 
@@ -134,7 +134,7 @@ _LABEL_RATES = [
 def test_other_regimens_reproduce_their_label_rates_at_the_deepest_depth(
     profile: str, day: int, n34: float, nany: float | None, p34: float, pany: float | None
 ) -> None:
-    assert marrow_profile_known(profile)
+    assert is_marrow_profile_known(profile)
     # The deepest depth of a profile is 1 (FOLFOX lists only the Day 1 count, depth below 1, so its
     # sensitivities are compared at depth 1 by dividing the log-fall back out).
     from clinosim.modules.physiology import chemo_myelosuppression as m
@@ -160,4 +160,4 @@ def test_the_regimens_name_their_profiles() -> None:
     assert named["FOLFOX"] == "folfox"
     assert named["CarboPem"] == "carboplatin_pemetrexed"
     assert named["Temozolomide_stupp"] == "temozolomide"
-    assert all(marrow_profile_known(p) for p in named.values() if p)
+    assert all(is_marrow_profile_known(p) for p in named.values() if p)

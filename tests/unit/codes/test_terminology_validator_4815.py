@@ -262,14 +262,14 @@ def test_a_marker_with_the_new_or_the_accepted_earlier_checksum_counts_as_instal
     assert downloaded
     marker = json.loads((target / ".clinosim-package.json").read_text())
     assert marker["sha256"] == new_sha  # a fetch verified the pinned (new) checksum
-    assert tc._installed(target, pkg)
+    assert tc._is_installed(target, pkg)
     marker["sha256"] = old_sha
     (target / ".clinosim-package.json").write_text(json.dumps(marker))
-    assert tc._installed(target, pkg)
+    assert tc._is_installed(target, pkg)
     assert tc.fetch_package(pkg) == (target, False)  # not downloaded again
     marker["sha256"] = "0" * 64
     (target / ".clinosim-package.json").write_text(json.dumps(marker))
-    assert not tc._installed(target, pkg)
+    assert not tc._is_installed(target, pkg)
 
 
 def test_an_earlier_checksum_that_is_not_accepted_does_not_count_and_is_never_fetched(tmp_path, monkeypatch):
@@ -279,7 +279,7 @@ def test_an_earlier_checksum_that_is_not_accepted_does_not_count_and_is_never_fe
     marker = json.loads((target / ".clinosim-package.json").read_text())
     marker["sha256"] = old_sha
     (target / ".clinosim-package.json").write_text(json.dumps(marker))
-    assert not tc._installed(target, pkg)
+    assert not tc._is_installed(target, pkg)
     # The earlier build served at the URL is refused: only the pinned checksum is verified on download.
     old_pkg = pkg.model_copy(update={"sha256": "1" * 64, "accepted_sha256": [old_sha]})
     with pytest.raises(tc.FetchError, match="SHA256 mismatch"):

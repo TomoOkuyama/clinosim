@@ -17,7 +17,7 @@ from itertools import product
 import pytest
 
 from clinosim import fired_counters
-from clinosim.codes.drugs import drug_key, same_drug
+from clinosim.codes.drugs import drug_key, is_same_drug
 from clinosim.modules.order.medication_course import has_placed_order, medication_courses, running_order
 from clinosim.modules.order.stop_marker import is_stop_marker, make_stop_marker, stopped_drug
 from clinosim.types.encounter import Order, OrderStatus, OrderType
@@ -34,16 +34,16 @@ def _oracle_running_order(orders: list[Order], drug: str) -> Order | None:
         name = order.display_name or ""
         if is_stop_marker(name):
             fired_counters.count("stop_marker.running_order.marker_seen")
-            if same_drug(stopped_drug(name), drug):
+            if is_same_drug(stopped_drug(name), drug):
                 running = None
-        elif same_drug(order.drug_id or name, drug):
+        elif is_same_drug(order.drug_id or name, drug):
             running = order
     return running
 
 
 def _oracle_running_drug(orders: list[Order], drug: str) -> bool:
     # Verbatim the day loop's ``_running_drug`` before Issue #4187.
-    return any(o.status == OrderStatus.PLACED and same_drug(o.drug_id or o.display_name, drug) for o in orders)
+    return any(o.status == OrderStatus.PLACED and is_same_drug(o.drug_id or o.display_name, drug) for o in orders)
 
 
 def _med(order_id: str, name: str, hours: int, *, drug_id: str = "", status: OrderStatus = OrderStatus.PLACED) -> Order:

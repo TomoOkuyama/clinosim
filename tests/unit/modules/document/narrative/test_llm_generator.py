@@ -88,7 +88,7 @@ class _RaisingProvider:
     def complete(self, prompt, model=None, max_tokens=1000, system_prompt="", temperature=0.4, stop_sequences=None):
         raise RuntimeError("LLM connection refused")
 
-    def health_check(self) -> bool:
+    def check_health(self) -> bool:
         return False
 
 

@@ -166,7 +166,7 @@ def validate_course_archetypes(
 # The vocabulary is ``modifier_conditions.ARCHETYPE_MODIFIER_PREDICATES``.
 
 
-def _eval_archetype_condition(condition: str, profile: Any, patient: Any, admitted_on: date | None = None) -> bool:
+def _evaluate_archetype_condition(condition: str, profile: Any, patient: Any, admitted_on: date | None = None) -> bool:
     """True iff an archetype_modifier condition is active.
 
     A lookup in ``ARCHETYPE_MODIFIER_PREDICATES``: the expression form

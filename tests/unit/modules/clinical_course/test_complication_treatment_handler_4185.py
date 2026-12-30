@@ -22,7 +22,7 @@ from typing import Any
 import pytest
 
 from clinosim import fired_counters
-from clinosim.codes.drugs import same_drug
+from clinosim.codes.drugs import is_same_drug
 from clinosim.modules.clinical_course.complication_actions import record_stay_bleed_hold
 from clinosim.modules.clinical_course.complication_handlers import (
     COMPLICATION_ACTION_HANDLERS,
@@ -53,7 +53,7 @@ class _FakeContext:
     """A stay seen through the context; ``reject`` names drugs the fake drug-safety gate rules out."""
 
     orders: list[Order] = field(default_factory=list)
-    intubated: bool = False
+    is_intubated: bool = False
     encounter_id: str = "E1"
     patient_id: str = "P1"
     country: str = "us"
@@ -65,7 +65,7 @@ class _FakeContext:
     lab_results: list[OrderResult] = field(default_factory=list)
     active_complications: set[str] = field(default_factory=set)
     principal_icd_code: str = ""
-    dvt_prophylaxis_planned: bool = False
+    is_dvt_prophylaxis_planned: bool = False
     protocol_drugs: dict[str, Any] = field(default_factory=dict)
     crcl: float | None = 80.0
     weight_kg: float = 70.0
@@ -74,23 +74,25 @@ class _FakeContext:
     skips: list[Any] = field(default_factory=list)
     bleed_hold: StayBleedHold | None = None  # Issue #4457
 
-    def still_running(self, drug: str) -> bool:
+    def is_still_running(self, drug: str) -> bool:
         running = False
         for order in self.orders:
             if order.order_type != OrderType.MEDICATION or order.status != OrderStatus.PLACED:
                 continue
             name = order.display_name or ""
             if is_stop_marker(name):
-                running = running and not same_drug(stopped_drug(name), drug)
-            elif same_drug(order.drug_id or name, drug):
+                running = running and not is_same_drug(stopped_drug(name), drug)
+            elif is_same_drug(order.drug_id or name, drug):
                 running = True
         return running
 
     def decide_doses_at_placement(self, orders: list[Order]) -> None:
         self.calls.append(("decide_doses_at_placement", [o.order_id for o in orders]))
 
-    def running(self, drug: str) -> bool:
-        return any(o.status == OrderStatus.PLACED and same_drug(o.drug_id or o.display_name, drug) for o in self.orders)
+    def is_running(self, drug: str) -> bool:
+        return any(
+            o.status == OrderStatus.PLACED and is_same_drug(o.drug_id or o.display_name, drug) for o in self.orders
+        )
 
     def running_medication_names(self) -> list[str]:
         return [
@@ -98,7 +100,7 @@ class _FakeContext:
             for o in self.orders
             if o.order_type == OrderType.MEDICATION
             and not is_stop_marker(o)
-            and self.still_running(o.drug_id or o.display_name)
+            and self.is_still_running(o.drug_id or o.display_name)
         ]
 
     def gate_medication_orders(self, orders: list[Order], at: datetime, accepted: list[str]) -> list[Order]:
@@ -126,7 +128,7 @@ class _FakeContext:
         self.bleed_hold = record_stay_bleed_hold(self.bleed_hold, stop_action, at)
 
     # the rest of the Protocol, unused here
-    def airway_escalation_allowed(self) -> bool:
+    def is_airway_escalation_allowed(self) -> bool:
         return True
 
     def start_oxygen_support(self, kind: str, at: datetime) -> None: ...

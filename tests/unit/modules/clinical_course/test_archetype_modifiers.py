@@ -6,7 +6,7 @@ import pytest
 
 from clinosim.modules.clinical_course.engine import (
     _apply_archetype_modifiers,
-    _eval_archetype_condition,
+    _evaluate_archetype_condition,
 )
 from clinosim.modules.clinical_course.modifier_conditions import (
     ARCHETYPE_EXPRESSION_VARS,
@@ -48,13 +48,13 @@ def test_expression_vars_exposed():
     ],
 )
 def test_eval_condition(cond, prof, pat, expected):
-    assert _eval_archetype_condition(cond, prof, pat) is expected
+    assert _evaluate_archetype_condition(cond, prof, pat) is expected
 
 
 def test_unknown_and_history_less_names_return_false():
     # a decision made after the archetype is chosen is not a name of the vocabulary (Issue #4641)
-    assert _eval_archetype_condition("tpa_received", _profile(), _patient()) is False
-    assert _eval_archetype_condition("prior_dka_episodes >= 2", _profile(), _patient()) is False
+    assert _evaluate_archetype_condition("tpa_received", _profile(), _patient()) is False
+    assert _evaluate_archetype_condition("prior_dka_episodes >= 2", _profile(), _patient()) is False
 
 
 def test_apply_modifiers_shifts_probs():

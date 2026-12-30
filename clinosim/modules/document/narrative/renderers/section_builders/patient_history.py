@@ -38,9 +38,9 @@ from clinosim.modules.document.narrative._hospital_course import previous_stroke
 from clinosim.modules.document.narrative._localization import _localize_stage
 from clinosim.modules.document.narrative._narrative_utils import is_neonate
 from clinosim.modules.document.narrative._outpatient_results import (
+    is_stage_from_pending_lab,
     latest_lab_stage,
     prior_lab_values,
-    stage_from_pending_lab,
 )
 from clinosim.modules.document.narrative._template_helpers import (
     _render_home_med_name,
@@ -106,7 +106,7 @@ def build_past_medical_history(generator: TemplateNarrativeGenerator, ctx: Narra
         known_stage = latest_lab_stage(str(code), str(stage or ""), known_labs, patient)
         if known_stage:
             stage = known_stage
-        elif stage and stage_from_pending_lab(ctx, str(code), str(stage)):
+        elif stage and is_stage_from_pending_lab(ctx, str(code), str(stage)):
             stage = ""
         emit_code, display = diagnosis_coded(code, country, lang, sex, problem_codes)
         # Phase 1c-6 (2026-09-23): localize the severity /

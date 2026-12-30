@@ -19,7 +19,7 @@ from clinosim import determinism
 from clinosim.locale.loader import load_demographics
 from clinosim.modules.encounter.protocol import (
     EncounterConditionProtocol,
-    imaging_red_flag,
+    has_imaging_red_flag,
     load_encounter_condition,
 )
 from clinosim.modules.patient.activator import activate_patient
@@ -79,38 +79,38 @@ def _non_imaging(record) -> list[tuple[str, datetime]]:
 
 def test_first_headache_after_fifty_is_a_red_flag() -> None:
     spec = _ct_spec("migraine")
-    assert imaging_red_flag(spec, _patient(1, 70), _VISIT)
-    assert imaging_red_flag(spec, _patient(1, 70, meds=("Apixaban 5mg",)), _VISIT)
-    assert not imaging_red_flag(spec, _patient(1, 30), _VISIT)
+    assert has_imaging_red_flag(spec, _patient(1, 70), _VISIT)
+    assert has_imaging_red_flag(spec, _patient(1, 70, meds=("Apixaban 5mg",)), _VISIT)
+    assert not has_imaging_red_flag(spec, _patient(1, 30), _VISIT)
 
 
 def test_age_is_taken_at_the_visit() -> None:
     patient = _patient(1, 49)
     patient.date_of_birth = datetime(1976, 1, 10).date()
-    assert imaging_red_flag(_ct_spec("migraine"), patient, _VISIT)
+    assert has_imaging_red_flag(_ct_spec("migraine"), patient, _VISIT)
 
 
 def test_known_migraine_after_fifty_is_not_a_new_onset() -> None:
-    assert not imaging_red_flag(_ct_spec("migraine"), _patient(1, 62, chronic=("G43",)), _VISIT)
+    assert not has_imaging_red_flag(_ct_spec("migraine"), _patient(1, 62, chronic=("G43",)), _VISIT)
 
 
 def test_immunocompromise_and_cancer_are_red_flags_at_any_age() -> None:
     spec = _ct_spec("migraine")
-    assert imaging_red_flag(spec, _patient(1, 30, chronic=("B20",)), _VISIT)
-    assert imaging_red_flag(spec, _patient(1, 30, chronic=("C50",)), _VISIT)
+    assert has_imaging_red_flag(spec, _patient(1, 30, chronic=("B20",)), _VISIT)
+    assert has_imaging_red_flag(spec, _patient(1, 30, chronic=("C50",)), _VISIT)
 
 
 @pytest.mark.parametrize("condition", ["concussion", "elderly_fall"])
 def test_anticoagulant_forces_head_ct_after_head_injury(condition: str) -> None:
     spec = _ct_spec(condition)
-    assert imaging_red_flag(spec, _patient(1, 40, meds=("Apixaban 5mg",)), _VISIT)
-    assert imaging_red_flag(spec, _patient(1, 40, meds=("Warfarin 5mg",)), _VISIT)
-    assert not imaging_red_flag(spec, _patient(1, 40, meds=("Aspirin 81mg",)), _VISIT)
-    assert not imaging_red_flag(spec, _patient(1, 40), _VISIT)
+    assert has_imaging_red_flag(spec, _patient(1, 40, meds=("Apixaban 5mg",)), _VISIT)
+    assert has_imaging_red_flag(spec, _patient(1, 40, meds=("Warfarin 5mg",)), _VISIT)
+    assert not has_imaging_red_flag(spec, _patient(1, 40, meds=("Aspirin 81mg",)), _VISIT)
+    assert not has_imaging_red_flag(spec, _patient(1, 40), _VISIT)
 
 
 def test_a_spec_without_red_flags_never_forces() -> None:
-    assert not imaging_red_flag({"test": "CT_Head", "probability": 0.3}, _patient(1, 90), _VISIT)
+    assert not has_imaging_red_flag({"test": "CT_Head", "probability": 0.3}, _patient(1, 90), _VISIT)
 
 
 # --- schema --------------------------------------------------------------------

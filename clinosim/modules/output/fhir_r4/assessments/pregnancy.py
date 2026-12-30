@@ -21,7 +21,7 @@ from __future__ import annotations
 from typing import Any
 
 from clinosim.age_bands import lookup_age_band
-from clinosim.determinism import sha_bernoulli, sha_weighted_choice
+from clinosim.determinism import select_sha_bernoulli, sha_weighted_choice
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.output.fhir_r4.assessments.common import Visit, coded, is_us_core, observation, visits_of
 from clinosim.modules.output.fhir_r4.assessments.data import load_assessments
@@ -46,7 +46,7 @@ def is_pregnant_on(patient: Any, day: str) -> bool:
     return False
 
 
-def _in_range(age: int | None, bounds: list[int]) -> bool:
+def _is_in_range(age: int | None, bounds: list[int]) -> bool:
     return age is not None and bounds[0] <= age <= bounds[1]
 
 
@@ -94,7 +94,7 @@ def _bb_pregnancy_assessments(ctx: BundleContext) -> list[dict[str, Any]]:
     patient = _o(ctx.record, "patient", {}) or {}
     out: list[dict[str, Any]] = []
     for visit in visits_of(ctx):
-        if visit.sex != "F" or not _in_range(visit.age, cfg.status_age_range):
+        if visit.sex != "F" or not _is_in_range(visit.age, cfg.status_age_range):
             continue
         pregnant = is_pregnant_on(patient, visit.start[:10])
         asked = pregnant or visit.is_wellness() or visit.encounter_type in cfg.status_encounter_types
@@ -103,8 +103,10 @@ def _bb_pregnancy_assessments(ctx: BundleContext) -> list[dict[str, Any]]:
         asked_intent = (
             not pregnant
             and visit.is_wellness()
-            and _in_range(visit.age, cfg.intent_age_range)
-            and sha_bernoulli(f"assessment-uptake|{visit.encounter_id}|pregnancy-intent", cfg.intent_uptake.value)
+            and _is_in_range(visit.age, cfg.intent_age_range)
+            and select_sha_bernoulli(
+                f"assessment-uptake|{visit.encounter_id}|pregnancy-intent", cfg.intent_uptake.value
+            )
         )
         if asked_intent:
             out.append(_intent(visit, ctx))

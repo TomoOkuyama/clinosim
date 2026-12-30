@@ -161,7 +161,7 @@ def renal_hold_limit(drug: str, country: str) -> tuple[RenalMeasure, int] | None
     return None if rule is None else (rule[0], rule[1])
 
 
-def renal_list_hold(drug: str, country: str, value_of: Callable[[RenalMeasure], float | None]) -> bool:
+def has_renal_list_hold(drug: str, country: str, value_of: Callable[[RenalMeasure], float | None]) -> bool:
     """Whether the renal-list drug ``drug`` (a drug key) is held for renal
     function in ``country`` at a decision whose patient's renal value is
     ``value_of(measure)`` (the eGFR or the Cockcroft-Gault clearance of the

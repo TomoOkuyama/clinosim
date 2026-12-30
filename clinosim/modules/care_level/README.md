@@ -78,7 +78,7 @@ as `"support1"` or `"care3"`.
 
 ## Dependencies
 
-- `clinosim.country_profile` — `country_profile(country).feature("care_level")`
+- `clinosim.country_profile` — `country_profile(country).has_feature("care_level")`
   (the country gate).
 - `clinosim.modules._shared` — `normalize_probabilities` (weight normalisation with
   `fallback="raise"`), `get_attr_or_key` / `set_attr_or_key`.
@@ -133,7 +133,7 @@ Registered in
 `register_builtin_enrichers`:
 
 - `name="care_level"`, `stage=POST_RECORDS`, `order=60`,
-  `enabled=lambda c: country_profile(c.country).feature("care_level")` —
+  `enabled=lambda c: country_profile(c.country).has_feature("care_level")` —
   JP-gated at the registration level.
 - Runs after `code_status` (order 50) and before
   `medication_monitoring` (order 65) and the JP-only `health_checkup`

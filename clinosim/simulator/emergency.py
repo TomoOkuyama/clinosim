@@ -22,10 +22,10 @@ from clinosim.modules.drug_safety.vital_holds import apply_vital_holds
 from clinosim.modules.encounter.engine import create_inpatient_encounter
 from clinosim.modules.encounter.protocol import (
     DOSE_IN_NAME,
-    imaging_red_flag,
+    has_imaging_red_flag,
+    is_study_in_country,
+    is_study_in_site,
     prescription_dose,
-    study_in_country,
-    study_in_site,
 )
 from clinosim.modules.encounter.timing import EncounterWindow, place_in_window
 from clinosim.modules.imaging.engine import load_impression_templates
@@ -106,7 +106,7 @@ def ed_treatment_response(state: PhysiologicalState) -> PhysiologicalState:
     return after
 
 
-def ed_release_safe(*, spo2: float, sbp: int, avpu: str, pain: int, copd: bool) -> bool:
+def is_ed_release_safe(*, spo2: float, sbp: int, avpu: str, pain: int, copd: bool) -> bool:
     """Treat-and-release criteria on the reassessment vitals (Issue #2090)."""
     ed_values = load_ed_workflow()
     min_spo2 = ed_values.release.spo2_min_copd if copd else ed_values.release.min_spo2
@@ -285,7 +285,7 @@ def ed_lab_true_value(lab_spec: dict, severity: str, derived: float) -> float:
     return derived
 
 
-def _ed_medication_skipped(
+def _is_ed_medication_skipped(
     drug_name: str,
     patient: PatientProfile,
     indication_codes: list[str],
@@ -439,7 +439,7 @@ def _ed_discharge_prescription(
     allergen_codes = drug_safety.allergy_entries(getattr(patient, "allergies", None) or [])
     items: list[dict] = []
 
-    def _marketed(spec: dict) -> bool:
+    def _is_marketed(spec: dict) -> bool:
         # Issue #4692: a drug is not written while the country cannot supply it (``locale_unavailable``).
         pause = (spec.get("locale_unavailable") or {}).get(country_key)
         if pause and pause["from"] <= issued.date() < pause["until"]:
@@ -459,14 +459,14 @@ def _ed_discharge_prescription(
         # Issue #3012: within the country's label dose (JP ibuprofen 200 mg).
         return within_label(name, _frequency(spec), country)[0] if name else ""
 
-    def _skipped(name: str) -> bool:
+    def _is_skipped(name: str) -> bool:
         if not name:
             return True
         # Issue #3925: the drugs given in the department count as active, except the
         # same drug (ibuprofen in the department, ibuprofen to take home, is one course).
         own = drug_safety.canonical_name(name)
         given = [m for m in ed_medications if m and drug_safety.canonical_name(m) != own]
-        return _ed_medication_skipped(
+        return _is_ed_medication_skipped(
             name,
             patient,
             indication_codes,
@@ -477,7 +477,7 @@ def _ed_discharge_prescription(
             "ed_discharge_rx",
         )
 
-    def _pregnancy_substituted(name: str, spec: dict) -> bool:
+    def _is_pregnancy_substituted(name: str, spec: dict) -> bool:
         """Issue #5083: a drug the patient's pregnancy rules out is not
         prescribed; the rule's substitute (acetaminophen for an NSAID) is
         written in its place unless the patient already has it. The skip is
@@ -528,26 +528,26 @@ def _ed_discharge_prescription(
             if group in done_groups:
                 continue
             done_groups.add(group)
-            members = [m for m in specs if m.get("choose_one") == group and _marketed(m)]
+            members = [m for m in specs if m.get("choose_one") == group and _is_marketed(m)]
             weights = [float(m.get("probability", 1.0)) for m in members]
             if not members or sum(weights) <= 0:
                 continue
             first = int(rng.choice(len(members), p=normalize_probabilities(weights, fallback="raise")))
             order = sorted(range(len(members)), key=lambda i: (i != first, -weights[i], i))
-            chosen = next((members[i] for i in order if not _skipped(_name(members[i]))), None)
+            chosen = next((members[i] for i in order if not _is_skipped(_name(members[i]))), None)
             if chosen is None:
                 continue
             spec = chosen
             name = _name(spec)
         else:
-            if not _marketed(spec):
+            if not _is_marketed(spec):
                 continue  # not marketed in this country
             if rng.random() > spec.get("probability", 1.0):
                 continue
             name = _name(spec)
-            if _pregnancy_substituted(name, spec):
+            if _is_pregnancy_substituted(name, spec):
                 continue
-            if _skipped(name):
+            if _is_skipped(name):
                 continue
         active.append(name)
         # Item shape of the inpatient discharge prescription: the drug name
@@ -783,7 +783,7 @@ def _simulate_ed_visit(
             if (
                 _round == ed_values.reassessment.max_extensions
                 or _transferred
-                or ed_release_safe(
+                or is_ed_release_safe(
                     spo2=_raw["spo2"], sbp=int(round(_raw["systolic_bp"])), avpu=_avpu, pain=_pain, copd=_copd
                 )
             ):
@@ -1139,12 +1139,12 @@ def _ed_imaging_orders(
     for i, img_spec in enumerate(workup.get("imaging", [])):
         test = img_spec.get("test", "")
         # Issue #3294: a study listed for other countries is not ordered here.
-        if not study_in_country(img_spec, country):
+        if not is_study_in_country(img_spec, country):
             continue
         # Issue #3680: a study listed for a wound site is ordered only for it.
-        if not study_in_site(img_spec, ed_diagnosis_variant(protocol or {}, encounter.encounter_id)):
+        if not is_study_in_site(img_spec, ed_diagnosis_variant(protocol or {}, encounter.encounter_id)):
             continue
-        if rng.random() > img_spec.get("probability", 1.0) and not imaging_red_flag(img_spec, patient, visit_time):
+        if rng.random() > img_spec.get("probability", 1.0) and not has_imaging_red_flag(img_spec, patient, visit_time):
             continue
         order_offset = rng.normal(
             ed_values.imaging.order_offset_minutes.mean, ed_values.imaging.order_offset_minutes.sd
@@ -1178,13 +1178,13 @@ def _ed_order_of_same_drug(drug_name: str, orders: Sequence[Order]) -> Order | N
     key the record invariant ``medication.ingredient_running_twice`` compares;
     the route does not matter (the JP low back pain order set lists IV and oral
     acetaminophen 1000 mg). Draws nothing."""
-    from clinosim.codes.drugs import same_drug
+    from clinosim.codes.drugs import is_same_drug
 
     return next(
         (
             o
             for o in orders
-            if o.order_type == OrderType.MEDICATION and o.display_name and same_drug(str(o.display_name), drug_name)
+            if o.order_type == OrderType.MEDICATION and o.display_name and is_same_drug(str(o.display_name), drug_name)
         ),
         None,
     )
@@ -1251,7 +1251,7 @@ def _ed_treatment_orders(
                 patient,
                 [str(o.display_name) for o in orders if o.order_type == OrderType.MEDICATION and o.display_name],
             )
-            if _ed_medication_skipped(
+            if _is_ed_medication_skipped(
                 _tx_name,
                 patient,
                 indication_codes,

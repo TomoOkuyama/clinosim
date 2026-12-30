@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from clinosim.locale.loader import load_care_practice
-from clinosim.simulator.discharge_gate import facility_discharge_probability, sent_to_facility
+from clinosim.simulator.discharge_gate import facility_discharge_probability, sample_sent_to_facility
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
@@ -26,7 +26,7 @@ def test_age_below_first_band_is_never_sent(country):
     cfg = load_care_practice(country).discharge_facility
     age = cfg.age_bands[0].min_age - 1
     assert facility_discharge_probability(age, 20, "W", country) == 0.0
-    assert not sent_to_facility(np.random.default_rng(0), age, 20, "W", country)
+    assert not sample_sent_to_facility(np.random.default_rng(0), age, 20, "W", country)
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
@@ -58,7 +58,7 @@ def test_probability_respects_the_cap(country):
 def test_the_same_stream_gives_the_same_draws():
     def draws():
         rng = np.random.default_rng(4585)
-        return [sent_to_facility(rng, 88, 30, "W", "US") for _ in range(200)]
+        return [sample_sent_to_facility(rng, 88, 30, "W", "US") for _ in range(200)]
 
     assert draws() == draws()
 
@@ -69,7 +69,7 @@ def test_draw_rate_matches_the_probability():
     p = facility_discharge_probability(88, 30, "W", "US")
     n = 4000
     rng = np.random.default_rng(4585)
-    hits = sum(sent_to_facility(rng, 88, 30, "W", "US") for _ in range(n))
+    hits = sum(sample_sent_to_facility(rng, 88, 30, "W", "US") for _ in range(n))
     sigma = (p * (1 - p) / n) ** 0.5
     assert abs(hits / n - p) < 5 * sigma
 

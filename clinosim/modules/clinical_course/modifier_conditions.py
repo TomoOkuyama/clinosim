@@ -429,7 +429,7 @@ def _count_comparison(name: str) -> Callable[[ArchetypeFacts], bool] | None:
     )(name)
 
 
-def _home_anticoagulant(f: ArchetypeFacts) -> bool:
+def _has_home_anticoagulant(f: ArchetypeFacts) -> bool:
     """The patient's home medications include an oral anticoagulant."""
     return any(
         medication_matches(str(getattr(m, "drug_name", "") or ""), (), HOME_ANTICOAGULANT_CLASSES)
@@ -498,7 +498,7 @@ def build_archetype_modifier_registry() -> PredicateRegistry[ArchetypeFacts]:
     )
     registry.add_family("<earlier-stay count> <op> <number>", STAY_COUNT, _count_comparison)
     registry.add_names("person", PERSON_CONDITIONS, lambda n: lambda f: evaluate_person_condition(n, f.patient))
-    registry.add_names("home_medication", ["anticoagulant_use"], lambda _n: _home_anticoagulant)
+    registry.add_names("home_medication", ["anticoagulant_use"], lambda _n: _has_home_anticoagulant)
     registry.add_names(HISTORY, ARCHETYPE_HISTORY_NAMES, _history_condition)
     return registry
 

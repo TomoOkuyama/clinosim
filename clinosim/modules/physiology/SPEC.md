@@ -120,13 +120,13 @@ Three reader classes:
 |---|---|---|---|
 | `clinosim/modules/observation/avpu.py::avpu_from_state` | acute | acute | consciousness level from perfusion (Issue #4539) |
 | `clinosim/simulator/vitals_pipeline.py::monitoring_tier` | acute | acute | vitals round frequency (Issue #4539) |
-| `clinosim/simulator/discharge_gate.py::unsafe_for_home` | acute | acute | hypoperfusion unsafe for home; SNF disposition and stay extension (Issue #4539) |
+| `clinosim/simulator/discharge_gate.py::is_unsafe_for_home` | acute | acute | hypoperfusion unsafe for home; SNF disposition and stay extension (Issue #4539) |
 | `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | acute | acute | country discharge criterion `min_perfusion` (Issue #4539) |
 | `clinosim/modules/device/engine.py::_evaluate_indications` | acute | acute | device indication `hypoxia` (Issue #4539) |
 | `clinosim/modules/physiology/engine.py::derive_vital_signs` | acute | acute | HR, SBP and DBP: the chronic level is in `BaselineVitals`, so the shortfall is not counted twice (Issue #4539) |
 | `clinosim/simulator/vitals_pipeline.py::_barthel_expected` | acute | acute | acuity of the acute-illness ADL penalty after day 0, with the oxygenation above the stay's chronic floor (Issue #4541) |
 | `clinosim/simulator/vitals_pipeline.py::_barthel_expected` | level | chronic | Barthel perfusion penalty (Issue #4541) |
-| `clinosim/modules/critical_care/escalation.py::in_shock` | own_baseline | acute | shock and ICU escalation (Issue #3962) |
+| `clinosim/modules/critical_care/escalation.py::is_in_shock` | own_baseline | acute | shock and ICU escalation (Issue #3962) |
 | `clinosim/modules/physiology/engine.py::_add_perfusion_labs` | lactate_deficit | acute | lactate (Issue #3962) |
 | `clinosim/modules/physiology/engine.py::apply_coupling_rules` | lactate_deficit | coupling | lactic-acid term of `ph_status`, the deficit the lactate reads; lactic acidosis is a raised lactate with a low pH or bicarbonate (Issue #4540) |
 | `clinosim/modules/physiology/engine.py::apply_coupling_rules` | level | coupling | pre-renal renal loss below 0.5; kept on the level, needs source (Issue #4540) |
@@ -173,7 +173,7 @@ Every reader of the axis reads the attribute (`level`). Classes as for `perfusio
 | `clinosim/modules/physiology/engine.py::initialize_state` | renal_function | level | state | sets the chronic value and `renal_baseline` |
 | `clinosim/modules/observation/fluid_balance_model.py::intake_is_restricted` | renal_function | level | chronic | fluid restriction below the renal threshold: a patient with chronic kidney disease is restricted too |
 | `clinosim/modules/observation/fluid_balance_model.py::urine_mean_ml` | renal_function | level | coupling | urine output from the excretion capacity; kept on the level, needs source |
-| `clinosim/modules/renal/renal_replacement.py::renal_replacement_due` | renal_function | level | chronic | a dialysis session needs the function below `renal_function_below` with the indication present |
+| `clinosim/modules/renal/renal_replacement.py::is_renal_replacement_due` | renal_function | level | chronic | a dialysis session needs the function below `renal_function_below` with the indication present |
 | `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | renal_function | level | acute_pending | country criterion `min_renal` (US 0.5, JP 0.6) is a "no acute organ dysfunction" check, but a patient whose chronic value is at or below it never meets it; follow-up (Issue #4542 measured the stays, see the pull request) |
 | `clinosim/simulator/inpatient.py::_finalize_discharge` | renal_function | level | chronic | discharge prescription renal holds read the function at discharge |
 | `clinosim/simulator/vitals_pipeline.py::_barthel_expected` | renal_function | level | chronic | Barthel renal penalty |

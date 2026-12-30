@@ -581,7 +581,7 @@ dead-authored-YAML class AD-67 addressed for severity.
 **Decision:**
 
 Wire `archetype_modifiers` into `sample_archetype` (owner: `clinical_course/engine.py`),
-replacing the hardcoded profile modifiers. `_eval_archetype_condition` evaluates each
+replacing the hardcoded profile modifiers. `_evaluate_archetype_condition` evaluates each
 modifier's condition — expression form (`<var> <op> <number>` for age / immune_reactivity /
 treatment_sensitivity via a strict regex, NOT eval()) and named form (reusing
 `disease.severity._evaluate_condition` for the overlapping comorbidity vocabulary;

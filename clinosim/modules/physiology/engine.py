@@ -18,7 +18,7 @@ from typing import Any
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from clinosim.codes.drugs import same_drug
+from clinosim.codes.drugs import is_same_drug
 from clinosim.codes.valuesets import concept_group, has_condition
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules.observation.engine import medication_effect_share, medication_name, medications_in_effect
@@ -990,7 +990,7 @@ def medication_flags_from_context(
         admission_date,
         current_day,
     )
-    on_warfarin = any(same_drug(medication_name(m), "warfarin") for m in meds)
+    on_warfarin = any(is_same_drug(medication_name(m), "warfarin") for m in meds)
     return {
         "on_warfarin": on_warfarin,
         # Issues #4178 / #4274: the share of warfarin's effect on the day,

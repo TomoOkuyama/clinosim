@@ -137,7 +137,7 @@ def test_reason_follows_the_closures_ordered() -> None:
 
 
 def _dispatch_ctx(*, in_population: bool, admitted: bool) -> tuple[SimpleNamespace, list]:
-    person = SimpleNamespace(in_population_at=lambda _d: in_population)
+    person = SimpleNamespace(is_in_population_at=lambda _d: in_population)
     records: list = []
     ctx = SimpleNamespace(
         population=SimpleNamespace(get_person=lambda _pid: person),

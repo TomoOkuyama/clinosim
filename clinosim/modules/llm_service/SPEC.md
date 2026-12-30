@@ -84,7 +84,7 @@ Shipped files: `llm_service.yaml` (Ollama on the local machine, model `llama3.1:
 
 ### 6. Providers
 
-Every provider implements the `LLMProvider` protocol: `complete(prompt, model=None, max_tokens=1000, system_prompt="", temperature=0.4, stop_sequences=None) -> ProviderResponse` (`text`, `input_tokens`, `output_tokens`, `model`, `latency_ms`, `metadata`) and `health_check()`. The registry (`providers.build_provider`, extended with `register_provider`) holds these keys:
+Every provider implements the `LLMProvider` protocol: `complete(prompt, model=None, max_tokens=1000, system_prompt="", temperature=0.4, stop_sequences=None) -> ProviderResponse` (`text`, `input_tokens`, `output_tokens`, `model`, `latency_ms`, `metadata`) and `check_health()`. The registry (`providers.build_provider`, extended with `register_provider`) holds these keys:
 
 | Key | Class | Settings read from the sub-block |
 |---|---|---|

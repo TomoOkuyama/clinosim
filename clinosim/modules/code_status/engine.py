@@ -108,7 +108,7 @@ def airway_declined_probability(age: int, country: str) -> float:
     return declining / total if total > 0 else 0.0
 
 
-def airway_declined(age: int, country: str, rng: np.random.Generator) -> bool:
+def sample_airway_declined(age: int, country: str, rng: np.random.Generator) -> bool:
     """Whether the patient has decided against intubation: one draw from ``rng`` (the
     stay's stream), none for a country without rates. The caller asks once per stay
     and keeps the answer (``_Run.airway_decided``)."""

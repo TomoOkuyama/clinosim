@@ -19,14 +19,14 @@ from clinosim.simulator.discharge_gate import (
     _check_discharge_ready,
     discharge_disposition_for,
     extend_stay_for_symptoms,
-    unsafe_for_home,
+    is_unsafe_for_home,
 )
 from clinosim.simulator.vasoactive_support import (
+    has_vasoactive_support_after,
     hospital_day_start,
     load_vasoactive_weaning_rules,
     mean_arterial_pressure,
     stop_weaned_vasoactive_infusions,
-    vasoactive_support_after,
 )
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType, VitalSignRecord
@@ -189,17 +189,17 @@ def test_a_one_time_epinephrine_dose_is_not_an_infusion() -> None:
     epi = _order("ORD-EPI", "Epinephrine 0.3mg IM", route="IM")
     epi.single_dose = True
     at = hospital_day_start(_ADMIT, 3)
-    assert not vasoactive_support_after([epi], at - timedelta(days=2))
+    assert not has_vasoactive_support_after([epi], at - timedelta(days=2))
 
 
 def test_support_after_cutoff_running_or_recently_stopped() -> None:
     ne = _norepinephrine()
     cutoff = hospital_day_start(_ADMIT, 4)
-    assert vasoactive_support_after([ne], cutoff)  # still running
+    assert has_vasoactive_support_after([ne], cutoff)  # still running
     ne.status, ne.end_datetime = OrderStatus.STOPPED, cutoff + timedelta(hours=1)
-    assert vasoactive_support_after([ne], cutoff)
+    assert has_vasoactive_support_after([ne], cutoff)
     ne.end_datetime = cutoff
-    assert not vasoactive_support_after([ne], cutoff)
+    assert not has_vasoactive_support_after([ne], cutoff)
 
 
 def test_no_release_while_on_vasoactive_support() -> None:
@@ -208,7 +208,7 @@ def test_no_release_while_on_vasoactive_support() -> None:
     assert _check_discharge_ready(state, 5, "us")
     assert vasoactive_support_blocks_release(True)
     assert not vasoactive_support_blocks_release(False)
-    assert unsafe_for_home(state, {}, on_vasoactive_support=True)
+    assert is_unsafe_for_home(state, {}, on_vasoactive_support=True)
 
 
 def test_stay_extends_past_max_los_while_on_support_up_to_the_cap() -> None:
@@ -227,11 +227,11 @@ def test_disposition_is_not_home_on_vasoactive_support() -> None:
 
 
 def test_shock_physiology_is_one_definition_with_icu_escalation() -> None:
-    from clinosim.modules.critical_care.escalation import icu_escalation_needed, in_shock
+    from clinosim.modules.critical_care.escalation import is_icu_escalation_needed, is_in_shock
 
     shock = PhysiologicalState(perfusion_status=0.2)
-    assert in_shock(shock) and icu_escalation_needed(shock)
-    assert not in_shock(PhysiologicalState())
+    assert is_in_shock(shock) and is_icu_escalation_needed(shock)
+    assert not is_in_shock(PhysiologicalState())
 
 
 @pytest.fixture(scope="module")

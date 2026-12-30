@@ -679,7 +679,7 @@ Negative / neutral:
 
 `archetype_modifiers` を `sample_archetype` (owner:
 `clinical_course/engine.py`) に配線、hardcode profile modifier を
-置換。`_eval_archetype_condition` は各 modifier の condition を評価
+置換。`_evaluate_archetype_condition` は各 modifier の condition を評価
 — expression form (`<var> <op> <number>` for age / immune_reactivity /
 treatment_sensitivity、eval() ではなく strict regex 経由) と named
 form (併存症語彙が重複するため `disease.severity._evaluate_condition`

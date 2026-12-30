@@ -39,7 +39,7 @@ __all__ = [
     "goals_for",
     "load_care_goals",
     "measurement",
-    "same_instant",
+    "is_same_instant",
 ]
 
 _DATA_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "care_goals.yaml"
@@ -286,7 +286,7 @@ def _parse(value: str) -> datetime | None:
         return None
 
 
-def same_instant(a: str, b: str) -> bool:
+def is_same_instant(a: str, b: str) -> bool:
     """True when two ISO timestamps (a trailing ``Z`` allowed) are the same moment."""
     first, second = _parse(a), _parse(b)
     return first is not None and second is not None and first == second

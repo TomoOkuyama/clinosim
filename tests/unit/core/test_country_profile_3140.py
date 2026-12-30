@@ -97,11 +97,11 @@ def test_fhir_profiles() -> None:
 @pytest.mark.parametrize("country", COUNTRIES)
 def test_features_match_today(country: str) -> None:
     p = country_profile(country)
-    assert p.feature("care_level") is is_jp(country)  # enrichers.register_builtin_enrichers
-    assert p.feature("maternal_tdap") is is_us(country)  # immunization.generate_pregnancy_tdap
-    assert p.feature("health_checkup") is is_jp(country)  # enrichers health_checkup gate
+    assert p.has_feature("care_level") is is_jp(country)  # enrichers.register_builtin_enrichers
+    assert p.has_feature("maternal_tdap") is is_us(country)  # immunization.generate_pregnancy_tdap
+    assert p.has_feature("health_checkup") is is_jp(country)  # enrichers health_checkup gate
     with pytest.raises(KeyError):
-        p.feature("teleportation")
+        p.has_feature("teleportation")
 
 
 @pytest.mark.parametrize("country", COUNTRIES)

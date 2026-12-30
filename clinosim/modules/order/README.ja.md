@@ -235,7 +235,7 @@ from clinosim.modules.order.entry_dose import resolve_entry_dose  # (spec, home_
 from clinosim.modules.order.step_down import step_down_entry  # (drugs, country, drug_id) -> `first_line` の項目の `step_down` が指定する `discharge_oral` の項目、無ければ None
 from clinosim.modules.order.step_down import link_step_down  # (course_orders, oral_orders, admission_time) -> None。投与期間は最終日の翌日の経口薬の最初の定時投与まで続き、経口のオーダーはそのときに開始してそれを置き換える
 from clinosim.modules.order.step_down import step_down_days_left  # (orders, administrations) -> {drug_id: 日数}。経口への切り替えの各投与期間の退院時の残り日数
-from clinosim.modules.order.antibiotic_step_down import criteria_met, step_down_courses, step_down_orders, end_iv_course  # (criteria_key, vitals, day_start, *, oral_intake) -> bool。`step_down_criteria` を持つ `first_line` の項目 (course archetype が開始した投与には `antibiotics_if_infectious` の項目、Issue #4716) の、基準による注射から経口への抗菌薬の切り替え。各病院日の開始時に判定する (Issue #4112)
+from clinosim.modules.order.antibiotic_step_down import meets_criteria, step_down_courses, step_down_orders, end_iv_course  # (criteria_key, vitals, day_start, *, oral_intake) -> bool。`step_down_criteria` を持つ `first_line` の項目 (course archetype が開始した投与には `antibiotics_if_infectious` の項目、Issue #4716) の、基準による注射から経口への抗菌薬の切り替え。各病院日の開始時に判定する (Issue #4112)
 from clinosim.modules.order.step_down import continue_parenteral_while_nil_by_mouth  # (orders, on_date, nil_by_mouth_at) -> [新しいオーダー]。その日の MAR の前に、患者が経口薬を服用できない間は注射薬を投与する: 切り替えを 1 日遅らせるか、次の経口投与まで注射薬を再開する (Issue #4466)
 
 # 小児 ED 投与量の体重換算 (Issue #2857)
@@ -255,7 +255,7 @@ from clinosim.modules.order.maintenance_iv_fluid import stop_maintenance_iv_flui
 
 # AKI 晶質液の輸液負荷の終了 (Issue #4876)
 from clinosim.modules.order.volume_gated_orders import (  # Issue #4887: 体液過剰の患者にだけ出す薬 (AKI のフロセミド)
-    fluid_overloaded,              # (state) -> bool: volume status が水分制限に入る水準以上
+    is_fluid_overloaded,              # (state) -> bool: volume status が水分制限に入る水準以上
     volume_gated_order_ids,        # (drugs, country_key, encounter_id) -> `only_if: fluid_overload` エントリのオーダー ID
     volume_gated_orders,           # (drugs, *, state, encounter_id, patient_id, country_key, attending_id, ordered_at, existing) -> 出したオーダー (過剰でなければ無し、1 入院 1 回)
     end_resolved_overload_courses, # (orders, state, at, gated_ids) -> 終了したオーダー: 体液量が正常を超えなくなった
@@ -473,7 +473,7 @@ FHIR 出力が示す量も同じ関数が丸める。100〜500 mg は 10 mg、
   検査・処置として記載する。生成時に設定し、乱数は引かない。
 - **薬剤セクション参照行** (同ファイルの `drugs_section_pointer_phrases`、`engine.is_drugs_section_pointer`、Issue #3596): 詳細に「... (see drugs section)」のような句を含む支持療法行は、プロトコルの `drugs` セクションを指すだけなので、`place_admission_orders` は薬剤オーダーにしない (そのままだと代替薬の先頭 1 剤を既定の PO 経路で出していた)。薬剤・用量・経路は `drugs.first_line` の患者の国のエントリから来る。
 - **薬剤名を含む supportive 行** (Issue #3917): `MEDICATION_TYPE_HINTS` の type は薬剤オーダーになる (`stress_ulcer_prophylaxis`: ファモチジン注 20mg 静注 12時間毎 x7 日、`renal_antibiotic_dosing.yaml` で腎機能調整)。カタログ薬剤名を含みながら therapy のままの行は、プロトコルの first-line 薬剤を指すケア計画の言い換え (虫垂炎 `antibiotic_prophylaxis` など) か、処方でない行として列挙されたものに限る。`tests/unit/order/test_sepsis_stress_ulcer_order_3917.py` が全プロトコルで検証する。
-- **成分ごとに 1 オーダー** (Issue #3915): 同一成分 (薬剤カタログの同一性) の薬剤オーダーが first-line 薬剤または先行する supportive 行として既にある場合、supportive の薬剤オーダーは出さない。先のオーダーが残る (`engine._ingredient_already_ordered`)。COPD 急性増悪のコルチコステロイドは `drugs.first_line` から 1 回だけ発行される。
+- **成分ごとに 1 オーダー** (Issue #3915): 同一成分 (薬剤カタログの同一性) の薬剤オーダーが first-line 薬剤または先行する supportive 行として既にある場合、supportive の薬剤オーダーは出さない。先のオーダーが残る (`engine._is_ingredient_already_ordered`)。COPD 急性増悪のコルチコステロイドは `drugs.first_line` から 1 回だけ発行される。
 - **アーキタイプの中止マーカー** (`daily_loop._stop_archetype_medications`、Issue #3596): `treatment_modifications.<day>.stop` は国別ではないため、`DISCONTINUE: <薬剤>` マーカーは、その入院に当該薬剤の実行中オーダーがあるときだけ書く (`medication_course.running_order`)。その国のレジメンが使わない薬剤の中止 (米国入院でのセフメタゾール) や、中止済みの薬剤の再中止は何も書かない。乱数は引かない。
 - **救急外来経由入院のオーダー時刻** (Issue #3434): 救急外来経由で入院する
   患者には、simulator が `ed_period=(救急外来到着, 入院)` (救急外来の期間は
@@ -517,11 +517,11 @@ clinosim/modules/order/
   insulin_initiation.py              basal_insulin_start_dose — 体重換算の基礎インスリン開始量 (Issue #3462, #3450)
   entry_dose.py                      resolve_entry_dose — プロトコルの薬剤項目の用量。退院処方とケトアシドーシスの移行が共有 (Issue #4186)
   culture_guided_discharge.py        is_supported + reported_isolates + parenteral_days_left — 退院時の抗菌薬を入院中の感受性結果と照合する (Issue #5260; reference_data/culture_guided_discharge.yaml)
-  antibiotic_step_down.py            criteria_met + step_down_courses + step_down_orders + end_iv_course — 基準による注射から経口への抗菌薬の切り替え (Issue #4112、reference_data/antibiotic_step_down.yaml)
+  antibiotic_step_down.py            meets_criteria + step_down_courses + step_down_orders + end_iv_course — 基準による注射から経口への抗菌薬の切り替え (Issue #4112、reference_data/antibiotic_step_down.yaml)
   archetype_antibiotic_course.py     responding_courses + end_course + archetype_changes_course — 経過の型が開始した点滴抗菌薬の、改善による終了と、型が抗菌薬を変える日に経口への切り替えを決めない判定 (Issue #4717, #4721、reference_data/archetype_antibiotic_course.yaml)
   step_down.py                       step_down_entry + link_step_down + step_down_days_left — `first_line` の項目が指定する院内の経口への切り替えと、その退院時の残り日数 (Issue #4113)。continue_parenteral_while_nil_by_mouth — 絶飲食の間の注射薬 (Issue #4466)
   dose_steps.py                      link_dose_steps + step_end_days + end_scheduled_steps — 入院中に段階的に投与する薬 (`first_line` エントリの `schedule`、ADR AD-73 の経過クロック。COPD 増悪の気管支拡張薬の減量、Issue #4048)
-  prn_bronchodilator.py              bronchodilator_due — 頓用の短時間作用性気管支拡張薬の呼吸困難トリガー (Issue #4048)
+  prn_bronchodilator.py              is_bronchodilator_due — 頓用の短時間作用性気管支拡張薬の呼吸困難トリガー (Issue #4048)
   chemo_count_dose.py                化学療法の来院日の好中球・血小板数に従う投与量 (GemNabP; Issue #4665, #4689)
   source_control_course.py           手術入院の抗菌薬コースの長さ (ソースコントロール後の日数) と、その経口 step-down・退院時の継続 (Issue #4718)
   dose_range.py                      resolve_dose_ranges / resolve_protocol_dose_ranges — プロトコルの用量範囲を 1 つの用量にする (Issue #3265)

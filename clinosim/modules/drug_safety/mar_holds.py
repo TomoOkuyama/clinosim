@@ -133,7 +133,7 @@ def mar_hold_reason(drug: str, scheduled: datetime, holds: MarHolds, flags: MarH
     if potassium is not None and flags.potassium and potassium.holds_from(scheduled):
         count("mar_hold.potassium")
         reason = potassium.reason
-    elif potassium is not None and flags.potassium_while_high and potassium.high_at(scheduled):
+    elif potassium is not None and flags.potassium_while_high and potassium.is_high_at(scheduled):
         count("mar_hold.potassium")
         reason = potassium.reason_at(scheduled)
     if potassium is not None and flags.potassium_supplement:
@@ -141,12 +141,12 @@ def mar_hold_reason(drug: str, scheduled: datetime, holds: MarHolds, flags: MarH
         if supplement is not None:
             count("mar_hold.potassium")
             reason = supplement
-    if flags.aki and holds.aki is not None and holds.aki.active_at(scheduled):
+    if flags.aki and holds.aki is not None and holds.aki.is_active_at(scheduled):
         from clinosim.modules.renal.aki_response import load_aki_response_rules
 
         count("mar_hold.aki")
         reason = load_aki_response_rules().reason
-    if flags.lactate and holds.lactate is not None and holds.lactate.active_at(scheduled):
+    if flags.lactate and holds.lactate is not None and holds.lactate.is_active_at(scheduled):
         from clinosim.modules.renal.aki_response import load_aki_response_rules
 
         count("mar_hold.lactate")

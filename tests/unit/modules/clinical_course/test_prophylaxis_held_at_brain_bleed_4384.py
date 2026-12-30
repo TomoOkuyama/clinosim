@@ -50,7 +50,7 @@ def test_the_intracranial_bleed_hold_covers_the_planned_prophylaxis() -> None:
 @pytest.mark.parametrize(("country", "drug"), [("us", "Enoxaparin"), ("japan", "Heparin")])
 def test_a_day_one_bleed_holds_the_planned_prophylaxis(country: str, drug: str) -> None:
     aspirin = _order("Aspirin", "aspirin", "ORD-E1-ANTITHR-D1-Aspirin-MAINT", _ONSET.replace(hour=8))
-    ctx = _FakeContext(orders=[aspirin], country=country, dvt_prophylaxis_planned=True)
+    ctx = _FakeContext(orders=[aspirin], country=country, is_dvt_prophylaxis_planned=True)
     markers = complication_stop_orders(ctx, _DAY, "hemorrhagic_transformation", "hold_antithrombotics", _ONSET)
     assert [stopped_drug(m) for m in markers] == ["Aspirin", drug]
     held = markers[-1]
@@ -66,14 +66,14 @@ def test_a_prophylaxis_ended_by_a_complication_anticoagulant_gets_no_hold(action
     # (build_dvt_prophylaxis_orders), so the bleed of day 6 has no prophylaxis to hold.
     onset = _ONSET + timedelta(days=5)
     doac = _order("Rivaroxaban", "rivaroxaban", "ORD-E1-COMPTX-D3-dvt-0", _ONSET + timedelta(days=2, hours=1))
-    ctx = _FakeContext(orders=[doac], country="us", dvt_prophylaxis_planned=True)
+    ctx = _FakeContext(orders=[doac], country="us", is_dvt_prophylaxis_planned=True)
     markers = complication_stop_orders(ctx, 6, "hemorrhagic_transformation", action, onset)
     assert [stopped_drug(m) for m in markers] == ["Rivaroxaban"]
 
 
 def test_a_complication_anticoagulant_ordered_after_the_onset_does_not_end_the_prophylaxis() -> None:
     later = _order("Rivaroxaban", "rivaroxaban", "ORD-E1-COMPTX-D2-dvt-0", _ONSET + timedelta(days=1))
-    ctx = _FakeContext(orders=[later], country="us", dvt_prophylaxis_planned=True)
+    ctx = _FakeContext(orders=[later], country="us", is_dvt_prophylaxis_planned=True)
     markers = complication_stop_orders(ctx, _DAY, "hemorrhagic_transformation", "hold_antithrombotics", _ONSET)
     assert "Enoxaparin" in [stopped_drug(m) for m in markers]
 

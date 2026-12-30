@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from clinosim.codes.drugs import all_drug_ids, drug_classes
-from clinosim.modules.clinical_course.complication_risk_conditions import DRUG_CLASSES, in_drug_class
+from clinosim.modules.clinical_course.complication_risk_conditions import DRUG_CLASSES, is_in_drug_class
 from clinosim.modules.order.mar_schedule import prn_category
 
 pytestmark = pytest.mark.unit
@@ -37,7 +37,7 @@ def test_every_context_class_selects_catalog_drugs() -> None:
     ],
 )
 def test_in_drug_class(name: str, drug_class: str, expected: bool) -> None:
-    assert in_drug_class(name, drug_class) is expected
+    assert is_in_drug_class(name, drug_class) is expected
 
 
 def test_prn_category_by_catalog_class() -> None:

@@ -38,7 +38,7 @@ from clinosim.fired_counters import count
 from clinosim.locale.loader import load_ambulatory_visit_length
 from clinosim.modules.order.post_dialysis_dose import post_dialysis_administrations
 from clinosim.modules.procedure.engine import build_dialysis_session_procedure
-from clinosim.modules.renal.renal_antibiotic_dose import on_maintenance_dialysis
+from clinosim.modules.renal.renal_antibiotic_dose import is_on_maintenance_dialysis
 from clinosim.modules.renal.renal_replacement import load_renal_replacement_rules
 from clinosim.modules.staff.engine import FALLBACK_NURSE_ID, StaffRoster, assign_staff
 from clinosim.simulator.dialysis_visits import DIALYSIS_PROTOCOL, outpatient_session_start, session_days
@@ -52,7 +52,7 @@ def _session_dates(person_id: str, year: int) -> frozenset[date]:
     return frozenset(session_days(person_id, year))
 
 
-def _outpatient_session_replaced(admission_time: datetime, country: str, person_id: str, master_seed: int) -> bool:
+def _is_outpatient_session_replaced(admission_time: datetime, country: str, person_id: str, master_seed: int) -> bool:
     """Whether the stay surely covers the outpatient session of its admission
     day (it starts at the event's own minute, ``outpatient_session_start``; the
     stay covers it when admitted before the longest session's end)."""
@@ -76,7 +76,7 @@ def maintenance_session(
     dialysis, or ``None`` (not on dialysis, not a session day, the admission
     day's outpatient session not replaced, or an acute session already placed
     that day)."""
-    if not on_maintenance_dialysis(patient):
+    if not is_on_maintenance_dialysis(patient):
         return None
     day_start = hospital_day_start(admission_time, day)
     if day_start.date() not in _session_dates(patient.patient_id, day_start.year):
@@ -86,7 +86,7 @@ def maintenance_session(
         return None
     start = day_start + timedelta(hours=load_renal_replacement_rules().session_hour)
     if day == 0:
-        if not _outpatient_session_replaced(admission_time, country, patient.patient_id, master_seed):
+        if not _is_outpatient_session_replaced(admission_time, country, patient.patient_id, master_seed):
             return None
         start = max(start, admission_time + timedelta(hours=1))
     count("inpatient_dialysis.session.placed")
@@ -119,7 +119,7 @@ def discharge_day_session(
     then an inpatient one: it starts at ``discharge_day_session_hour`` or earlier
     when it would not end ``discharge_day_session_gap_minutes`` before
     ``discharge_time``, so the patient is discharged after it. No random draw."""
-    if not on_maintenance_dialysis(patient):
+    if not is_on_maintenance_dialysis(patient):
         return None
     day = discharge_time.date()
     if day == admission_time.date() or day not in _session_dates(patient.patient_id, day.year):

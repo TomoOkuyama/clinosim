@@ -66,7 +66,7 @@ The members `icu`, `day_surgery`, `rehab_inpatient`, `prenatal_visit`, `delivery
 
 A `planned:` block holds authored data for behaviour that is not modelled yet; the loaders validate the file and return it without that block, so no generator reads it.
 
-`load_encounter_condition(condition_id)` (cached for 64 ids) validates one file and checks every `route:` value against the shared route vocabulary (`clinosim/codes/route.py`); `load_all_encounter_conditions()` (cached) does the same for all files and names the offending file on failure. `known_condition_ids()` lists the ids from the file names without loading anything. Helpers read parts of a protocol: `screening_schedule`, `recurring_schedule`, `condition_schedule`, `preadmission_schedule`, `scheduled_after`, `protocol_min_age`, `discharge_instructions_for_age`, `visit_follow_up`, `ordered_treatment_names`, `study_in_country`, `study_in_site`, `imaging_red_flag`.
+`load_encounter_condition(condition_id)` (cached for 64 ids) validates one file and checks every `route:` value against the shared route vocabulary (`clinosim/codes/route.py`); `load_all_encounter_conditions()` (cached) does the same for all files and names the offending file on failure. `known_condition_ids()` lists the ids from the file names without loading anything. Helpers read parts of a protocol: `screening_schedule`, `recurring_schedule`, `condition_schedule`, `preadmission_schedule`, `scheduled_after`, `protocol_min_age`, `discharge_instructions_for_age`, `visit_follow_up`, `ordered_treatment_names`, `is_study_in_country`, `is_study_in_site`, `has_imaging_red_flag`.
 
 ### 4. Discharge outcome (`discharge_outcome`)
 

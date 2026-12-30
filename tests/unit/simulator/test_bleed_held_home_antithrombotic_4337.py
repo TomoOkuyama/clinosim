@@ -30,7 +30,7 @@ from clinosim.modules.clinical_course.complication_actions import (
     stop_action_of_marker,
 )
 from clinosim.modules.clinical_course.complication_handlers.stop_orders import complication_stop_orders
-from clinosim.modules.disease.discharge_holds import resumption_due
+from clinosim.modules.disease.discharge_holds import is_resumption_due
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.document.narrative.context import build_prior_safety_holds
 from clinosim.modules.order.stop_marker import STOP_REASON_COMPLICATION_HOLD
@@ -258,11 +258,11 @@ def test_the_held_home_drug_is_a_held_medication_no_rule_restarts() -> None:
     # No number of days restarts it: the timing of the intracerebral hemorrhage protocol
     # (49 days) is not read for a hemorrhagic transformation; a follow-up decides.
     ich = dataclasses.replace(hold, reason="hemorrhagic_stroke")
-    assert resumption_due(ich, _ADMIT.date() + timedelta(days=49), ["I48"], creatinine=None), (
+    assert is_resumption_due(ich, _ADMIT.date() + timedelta(days=49), ["I48"], creatinine=None), (
         "the protocol's rule, for contrast"
     )
     for days in (49, 120, 365):
-        assert not resumption_due(hold, _ADMIT.date() + timedelta(days=days), ["I48"], creatinine=None)
+        assert not is_resumption_due(hold, _ADMIT.date() + timedelta(days=days), ["I48"], creatinine=None)
 
 
 def test_a_later_years_visit_states_the_hold_without_the_stays_log() -> None:

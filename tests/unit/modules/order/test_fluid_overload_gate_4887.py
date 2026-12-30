@@ -12,7 +12,7 @@ from clinosim.modules.disease.protocol import load_disease_protocol as load_prot
 from clinosim.modules.order.engine import place_admission_orders
 from clinosim.modules.order.volume_gated_orders import (
     end_resolved_overload_courses,
-    fluid_overloaded,
+    is_fluid_overloaded,
     volume_gated_order_ids,
     volume_gated_orders,
 )
@@ -27,9 +27,9 @@ def _state(volume: float) -> PhysiologicalState:
 
 
 def test_fluid_overloaded_follows_the_state():
-    assert fluid_overloaded(_state(0.30))
-    assert not fluid_overloaded(_state(-0.30))
-    assert not fluid_overloaded(_state(0.0))
+    assert is_fluid_overloaded(_state(0.30))
+    assert not is_fluid_overloaded(_state(-0.30))
+    assert not is_fluid_overloaded(_state(0.0))
 
 
 def _admission(country: str) -> list[Order]:

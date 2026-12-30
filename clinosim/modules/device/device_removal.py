@@ -160,7 +160,7 @@ def removal_date(
     needed no ICU-level care for the required run of days, clipped to the
     discharge date (``None`` while the stay is open). A device type without
     indications is removed at discharge."""
-    from clinosim.modules.critical_care.escalation import icu_escalation_needed
+    from clinosim.modules.critical_care.escalation import is_icu_escalation_needed
 
     for name, ind in rule.indications.items():
         if ind.when == "surgery_in_stay" and not operations:
@@ -174,7 +174,7 @@ def removal_date(
         day = max(placed, anchor + timedelta(days=ind.days_after_anchor))
         while day <= discharged:
             run = [(day + timedelta(days=k) - admitted).days for k in range(ind.stable_consecutive_days)]
-            if all(0 <= i < len(states) and not icu_escalation_needed(states[i]) for i in run):
+            if all(0 <= i < len(states) and not is_icu_escalation_needed(states[i]) for i in run):
                 count("device.removal_date.by_indication")
                 return day, name
             day += timedelta(days=1)

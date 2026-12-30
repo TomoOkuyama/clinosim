@@ -25,8 +25,8 @@ __all__ = [
     "MHLW_SOURCE",
     "english_titles",
     "japanese_names",
-    "mhlw_installed",
-    "who_installed",
+    "is_mhlw_installed",
+    "is_who_installed",
 ]
 
 MHLW_SOURCE = "icd10-mhlw-ja"
@@ -44,12 +44,12 @@ def japanese_names(codes: Iterable[str]) -> dict[str, dict[str, str]]:
     return {code: {"ja": rows[code][column]} for code in wanted if code in rows and rows[code][column]}
 
 
-def mhlw_installed() -> bool:
+def is_mhlw_installed() -> bool:
     """True when the ministry's table (source ``icd10-mhlw-ja``) is in the terminology cache."""
     return fetched.is_installed(_sources.source(MHLW_SOURCE))
 
 
-def who_installed() -> bool:
+def is_who_installed() -> bool:
     """True when the WHO ICD-10 package (source ``icd10-who``) is in the terminology cache."""
     return fetched.is_installed(_sources.source(WHO_SOURCE))
 
@@ -57,7 +57,7 @@ def who_installed() -> bool:
 def english_titles(codes: Iterable[str]) -> dict[str, dict[str, str]]:
     """``{code: {"en": title}}`` of those ``codes`` the installed WHO package lists, ``{}`` when the package is not
     installed (the English title is optional content: nothing stands in for it)."""
-    if not who_installed():
+    if not is_who_installed():
         return {}
     path = fetched.content_dir(WHO_SOURCE, WHO_PACKAGE) / WHO_FILE
     return _titles(str(path), path.stat().st_mtime_ns, frozenset(str(c) for c in codes))

@@ -52,7 +52,7 @@ from clinosim.codes.ucum import ucum_quantity
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
 from clinosim.datafiles import load_validated_yaml
-from clinosim.determinism import sha_bernoulli, sha_index, sha_weighted_choice
+from clinosim.determinism import select_sha_bernoulli, sha_index, sha_weighted_choice
 from clinosim.locale.i18n import t
 from clinosim.modules.output.fhir_r4.lib.common import system_coding
 from clinosim.modules.output.fhir_r4.lib.ids import derive_opaque_id, structural_key_system, wrap_as_identifier
@@ -244,7 +244,7 @@ def _plan_fills(
     salt = f"medication-dispense|{mr_id}"
     prepare = timedelta(minutes=cfg.prepared_minutes_before_handover)
 
-    def before_limits(moment: datetime) -> bool:
+    def is_before_limits(moment: datetime) -> bool:
         day = moment.date()
         return (
             (snapshot_end is None or moment <= snapshot_end)
@@ -265,7 +265,7 @@ def _plan_fills(
     delays = cfg.first_fill_delay_days
     delay = int(sha_weighted_choice(f"{salt}|0|delay", tuple(str(d) for d in delays), tuple(delays.values())))
     planned = authored + after + timedelta(days=delay)
-    if not before_limits(planned):
+    if not is_before_limits(planned):
         if snapshot_end is not None and planned > snapshot_end:
             report(patient_key, planned)  # the delayed collection shows once the end date reaches it
         planned = authored + after
@@ -275,7 +275,7 @@ def _plan_fills(
         planned = min(planned, snapshot_end)
     if death is not None and planned.date() >= death:
         return []
-    picked_up = not sha_bernoulli(f"{salt}|0|miss", miss)
+    picked_up = not select_sha_bernoulli(f"{salt}|0|miss", miss)
     plans = [_Plan(number=0, prepared=planned - prepare, handed_over=planned if picked_up else None)]
 
     # Refills: for a chronic course, after a first fill that was picked up, as many as the course authorises. What
@@ -301,7 +301,7 @@ def _plan_fills(
             )
         )
         moment = datetime.combine(due + timedelta(days=wait), datetime.min.time(), authored.tzinfo) + clock
-        if not before_limits(moment):
+        if not is_before_limits(moment):
             if snapshot_end is not None and moment > snapshot_end:
                 report(patient_key, moment)
             moment = datetime.combine(due, datetime.min.time(), authored.tzinfo) + clock
@@ -309,7 +309,9 @@ def _plan_fills(
             _Plan(
                 number=k,
                 prepared=moment - prepare,
-                handed_over=None if sha_bernoulli(f"{salt}|{k}|miss", cfg.refill_not_picked_up_probability) else moment,
+                handed_over=None
+                if select_sha_bernoulli(f"{salt}|{k}|miss", cfg.refill_not_picked_up_probability)
+                else moment,
             )
         )
     return plans

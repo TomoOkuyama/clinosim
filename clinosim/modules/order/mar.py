@@ -417,7 +417,7 @@ def generate_mar(
             # administration, so the renal dose review (``_doses_at``) reads
             # the same times as the stay's MAR (Issue #2815).
             _mar_salt = f"mar|{patient.patient_id}|{order.order_id}|{scheduled.isoformat()}"
-            if determinism.sha_bernoulli(f"{_mar_salt}|refusal", MAR_PATIENT_REFUSAL_PROBABILITY):
+            if determinism.select_sha_bernoulli(f"{_mar_salt}|refusal", MAR_PATIENT_REFUSAL_PROBABILITY):
                 status = "refused"
             # The hold checks (vasoactive infusion #3233, potassium #2981 /
             # #3232, AKI #3281, lactate #3539), the last applying one giving

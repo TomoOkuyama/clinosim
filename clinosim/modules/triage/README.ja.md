@@ -119,7 +119,7 @@ from clinosim.modules.triage.arrival_vitals import (
 ## 依存
 
 - `clinosim.modules._shared` — `get_attr_or_key`, `is_jp`,
-  `normalize_probabilities`, `admitted_via_ed`, `ED_TRIAGE_DATA_SOURCE`,
+  `normalize_probabilities`, `is_admitted_via_ed`, `ED_TRIAGE_DATA_SOURCE`,
   `ORDER_SET_ADMISSION_INITIAL`, `get_or_create_container`。
 - `clinosim.modules.observation.ventricular_rate` — `presenting_ventricular_rate`、
   `clinosim.modules.disease.protocol` — `load_all_disease_protocols`、

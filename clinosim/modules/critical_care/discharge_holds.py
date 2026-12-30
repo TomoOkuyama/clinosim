@@ -27,9 +27,9 @@ from datetime import datetime
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse
 
 
-def on_ventilator_or_niv(oxygen: OxygenCourse, day_start: datetime) -> bool:
+def is_on_ventilator_or_niv(oxygen: OxygenCourse, day_start: datetime) -> bool:
     """True when the patient is, or was after ``day_start``, on the ventilator or on NIV."""
-    return oxygen.ventilated_during(day_start) or oxygen.niv_during(day_start)
+    return oxygen.is_ventilated_during(day_start) or oxygen.is_on_niv_during(day_start)
 
 
 def ventilation_blocks_release(ventilated: bool) -> bool:

@@ -157,18 +157,18 @@ def test_ed_treatment_response_shrinks_the_acute_deficit() -> None:
 
 
 def test_shock_check_uses_the_drop_below_the_chronic_baseline() -> None:
-    from clinosim.modules.critical_care.escalation import in_shock
+    from clinosim.modules.critical_care.escalation import is_in_shock
 
     chronic = _chronic(0.4)  # baseline perfusion 0.52: a chronic patient, no acute deficit
     chronic.inflammation_level = 1.0
-    assert not in_shock(chronic)
+    assert not is_in_shock(chronic)
     acute = _chronic(0.4)
     acute.inflammation_level = 1.0
     apply_state_delta(acute, "perfusion_status", -0.3)
     apply_coupling_rules(acute)
-    assert in_shock(acute)
+    assert is_in_shock(acute)
     healthy = PhysiologicalState(perfusion_status=0.2)
-    assert in_shock(healthy)  # no baseline recorded: the absolute threshold as before
+    assert is_in_shock(healthy)  # no baseline recorded: the absolute threshold as before
 
 
 def test_the_acute_deficit_resolves_with_the_infection() -> None:

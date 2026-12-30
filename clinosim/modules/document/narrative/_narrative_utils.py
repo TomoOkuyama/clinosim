@@ -35,14 +35,14 @@ from clinosim.timeutil import parse_iso_datetime
 from clinosim.types.document import NarrativeContext
 
 
-def encounter_died(encounter: Any) -> bool:
+def is_death_encounter(encounter: Any) -> bool:
     """True when the encounter ended in the patient's death (discharge
     disposition ``exp``). The document planner and every narrative section
     that words the end of a stay read this one test (Issue #2875)."""
     return encounter is not None and _o(encounter, "discharge_disposition", "") == DischargeDisposition.EXP
 
 
-def encounter_open(encounter: Any) -> bool:
+def is_encounter_open(encounter: Any) -> bool:
     """True when the encounter is a stay still open at the snapshot (status
     ``in_progress``): its length is not known yet, so no narrative states an
     expected length or a phase measured against one (AD-32, Issue #4343)."""
@@ -285,7 +285,7 @@ def _filter_vitals_for_day(vitals: list, day_index: int, encounter: Any) -> list
 _DDS_AUTOPSY_PROB_CUTOFF = int((1 << 64) * 0.07)
 
 
-def _autopsy_performed_sha256(ctx: NarrativeContext) -> bool:
+def _is_autopsy_performed(ctx: NarrativeContext) -> bool:
     """Deterministic per-encounter autopsy sample. See module comment above."""
 
     enc_id = _o(getattr(ctx, "encounter", None), "encounter_id", "") or ""
@@ -475,7 +475,7 @@ def _pe_severe_dyspnea_pool_ja() -> tuple[str, ...]:
     return tuple(str(r) for r in rows if isinstance(r, str))
 
 
-def _cc_keyword_positively_present(cc_text: str, keywords: tuple[str, ...]) -> bool:
+def _is_cc_keyword_present(cc_text: str, keywords: tuple[str, ...]) -> bool:
     """Return True if any keyword appears in ``cc_text`` and is NOT negated
     by a right-adjacent negation token (なし / 認めず / 否定 / etc.).
 

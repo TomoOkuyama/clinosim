@@ -41,7 +41,7 @@ class EnricherContext:
 
     * ``config`` — the run's :class:`SimulatorConfig` (promised). The enricher's
       ``enabled`` callable receives this same object; use
-      ``config.module_enabled("name", default=...)`` for an opt-in module.
+      ``config.is_module_enabled("name", default=...)`` for an opt-in module.
     * ``master_seed`` — the run's master seed (promised). Derive the enricher's own
       RNG sub-stream from it with ``clinosim.api.derive_sub_seed``; never draw from
       the main simulation stream (AD-16).

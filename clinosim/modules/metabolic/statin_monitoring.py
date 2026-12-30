@@ -232,7 +232,7 @@ def add_on_ldl(patient: Any, country: str) -> float | None:
     return _first_matching_ldl(patient, rules.add_on_ldl) if rules is not None else None
 
 
-def on_maximal_statin(patient: Any, country: str) -> bool:
+def is_on_maximal_statin(patient: Any, country: str) -> bool:
     """Whether the patient's statin is at or above the country's maximal
     statin dose (``maximal_statin_mg``)."""
     rules = load_statin_monitoring_rules().countries.get(country.upper())
@@ -314,7 +314,7 @@ def add_lipid_add_on(patient: Any, visit_date: datetime | date, country: str) ->
     rules = load_statin_monitoring_rules()
     today = _day(visit_date)
     ldl = _last_panel_on_current_statin(patient, today)
-    if ldl is None or _takes(patient, rules.add_on) or not on_maximal_statin(patient, country):
+    if ldl is None or _takes(patient, rules.add_on) or not is_on_maximal_statin(patient, country):
         return None
     threshold = add_on_ldl(patient, country)
     if threshold is None or ldl < threshold:
@@ -338,7 +338,7 @@ def restore_lipid_add_on(patient: Any) -> None:
         count("statin.add_on_restored")
 
 
-def lipid_panel_due(patient: Any, visit_date: datetime | date) -> bool:
+def is_lipid_panel_due(patient: Any, visit_date: datetime | date) -> bool:
     """Whether this monitoring visit orders the lipid panel (cadence in the
     module docstring)."""
     rules = load_statin_monitoring_rules()

@@ -15,14 +15,14 @@ from datetime import datetime
 import pytest
 
 from clinosim import determinism
-from clinosim.codes.drugs import same_drug
+from clinosim.codes.drugs import is_same_drug
 from clinosim.modules.clinical_course.engine import course_time_scale
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.order.dose_steps import end_scheduled_steps, step_end_days
 from clinosim.modules.order.engine import place_admission_orders
 from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.order.mar_schedule import is_triggered_prn, prn_category
-from clinosim.modules.order.prn_bronchodilator import bronchodilator_due
+from clinosim.modules.order.prn_bronchodilator import is_bronchodilator_due
 from clinosim.simulator.engine import run_forced
 from clinosim.types.config import ForcedScenario, SimulatorConfig
 from clinosim.types.encounter import Order, VitalSignRecord
@@ -43,7 +43,7 @@ def _albuterol(country: str, severity: str = "moderate") -> list[Order]:
         rng=determinism.default_rng(1),
         course_time_scale=course_time_scale("copd_exacerbation", severity),
     )
-    return [o for o in orders if o.drug_id and same_drug(o.display_name, "albuterol")] or [
+    return [o for o in orders if o.drug_id and is_same_drug(o.display_name, "albuterol")] or [
         o for o in orders if "albuterol" in (o.display_name or "").lower()
     ]
 
@@ -120,10 +120,10 @@ def test_prn_bronchodilator_is_charted_on_its_trigger() -> None:
     assert prn_category("Albuterol") == "bronchodilator"
     assert prn_category("Salbutamol") == "bronchodilator"
     assert prn_category("Ipratropium") is None  # scheduled
-    assert bronchodilator_due(VitalSignRecord(spo2=88.0, respiratory_rate=18))
-    assert bronchodilator_due(VitalSignRecord(spo2=95.0, respiratory_rate=26))
-    assert not bronchodilator_due(VitalSignRecord(spo2=94.0, respiratory_rate=18))
-    assert not bronchodilator_due(VitalSignRecord())  # nothing measured, nothing called for
+    assert is_bronchodilator_due(VitalSignRecord(spo2=88.0, respiratory_rate=18))
+    assert is_bronchodilator_due(VitalSignRecord(spo2=95.0, respiratory_rate=26))
+    assert not is_bronchodilator_due(VitalSignRecord(spo2=94.0, respiratory_rate=18))
+    assert not is_bronchodilator_due(VitalSignRecord())  # nothing measured, nothing called for
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])

@@ -321,9 +321,9 @@ def _instruction_applies(gate: dict[str, Any] | None, ctx: NarrativeContext) -> 
     if gate.get("vitamin_k_given") and not (getattr(ctx, "newborn_workup", None) or {}).get("has_vitamin_k"):
         return False
     if gate.get("aki_at_discharge"):
-        from clinosim.modules.renal.aki_response import aki_active_from_records
+        from clinosim.modules.renal.aki_response import is_aki_active_from_records
 
-        if not aki_active_from_records(getattr(ctx, "lab_results", None) or []):
+        if not is_aki_active_from_records(getattr(ctx, "lab_results", None) or []):
             return False
     if gate.get("fever_at_discharge"):
         from clinosim.modules.renal.aki_response import fever_persists_from_records
@@ -331,9 +331,9 @@ def _instruction_applies(gate: dict[str, Any] | None, ctx: NarrativeContext) -> 
         if not fever_persists_from_records(getattr(ctx, "vitals", None) or []):
             return False
     if gate.get("metabolic_at_discharge"):
-        from clinosim.modules.renal.aki_response import metabolic_findings_unresolved_from_records
+        from clinosim.modules.renal.aki_response import has_unresolved_metabolic_findings_from_records
 
-        if not metabolic_findings_unresolved_from_records(getattr(ctx, "lab_results", None) or []):
+        if not has_unresolved_metabolic_findings_from_records(getattr(ctx, "lab_results", None) or []):
             return False
     if gate.get("held_home_medications"):
         from clinosim.modules.document.narrative._hospital_course import held_home_medications_at_discharge
