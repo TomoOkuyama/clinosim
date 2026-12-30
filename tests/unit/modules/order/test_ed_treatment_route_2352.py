@@ -47,7 +47,7 @@ def test_every_medication_treatment_declares_an_administration_route(where: str,
 @pytest.mark.parametrize(
     ("condition", "drug", "route"),
     [
-        ("minor_laceration", "Lidocaine 1% local infiltration", "infiltration"),
+        ("minor_laceration", "Lidocaine 1% local infiltration", "INFILTRATION"),
         ("minor_laceration", "Tetanus toxoid 0.5mL", "IM"),
         ("eye_foreign_body", "Ofloxacin 0.3% ophthalmic drops 1 drop", "OPH"),
     ],

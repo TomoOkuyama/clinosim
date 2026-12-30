@@ -26,6 +26,7 @@ import pytest
 import yaml
 
 import clinosim
+from clinosim.codes.route import canonical_route
 from clinosim.modules.order.dose_text import (
     RouteVariant,
     first_phase,
@@ -201,11 +202,17 @@ def shipped_texts() -> list[str]:
     return sorted(texts)
 
 
+def _with_route_token(parsed: dict[str, Any]) -> dict[str, Any]:
+    """The former bodies returned the matched word upper-cased; the parser now returns its token
+    (Issue #5367: "inhaled" → INH, "nebulized" → NEB)."""
+    return {**parsed, "route": canonical_route(parsed["route"])} if "route" in parsed else parsed
+
+
 def test_parse_dose_string_equals_its_former_body_on_shipped_texts(shipped_texts: list[str]) -> None:
     seen = {"dose_quantity": 0, "route": 0, "frequency": 0, "duration_days": 0, "dose_max_quantity": 0}
     for text in shipped_texts:
         new = parse_dose_string(text)
-        assert new == _old_parse_dose_string(text), text
+        assert new == _with_route_token(_old_parse_dose_string(text)), text
         for key in seen:
             seen[key] += key in new
     # every part of the parser is exercised by the shipped texts
@@ -216,7 +223,7 @@ def test_parse_dose_for_mar_equals_its_former_body_on_shipped_texts(shipped_text
     quantities = routes = 0
     for text in shipped_texts:
         new = _parse_dose_for_mar(text)
-        assert new == _old_parse_dose_for_mar(text), text
+        assert new == _with_route_token(_old_parse_dose_for_mar(text)), text
         quantities += "dose_quantity" in new
         routes += "route" in new
     assert quantities and routes

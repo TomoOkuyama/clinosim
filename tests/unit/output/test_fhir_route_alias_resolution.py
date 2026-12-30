@@ -46,13 +46,17 @@ _RESPIRATORY = "447694001"
 
 
 def test_every_alias_targets_an_existing_canonical_key():
-    """Aliases must point at `ROUTE_SNOMED` keys — a typo'd target resolves to nothing.
+    """Aliases must point at a route token — a typo'd target resolves to nothing.
 
-    Without this, `ROUTE_ALIASES = {"NEB": "NEBULISED"}` (British spelling typo) would
-    silently keep emitting text-only routes: exactly the defect being fixed.
+    Without this, `ROUTE_ALIASES = {"NEBULISED": "NEBB"}` would silently keep emitting
+    text-only routes: exactly the defect being fixed. An alias of a coded route points at
+    a `ROUTE_SNOMED` key; `INTRATHECAL` points at the text-only token `IT`.
     """
-    bad = {a: t for a, t in ROUTE_ALIASES.items() if t not in ROUTE_SNOMED}
-    assert bad == {}, f"aliases whose target is not a ROUTE_SNOMED key: {bad}"
+    from clinosim.codes.route import CANONICAL_ROUTES
+
+    bad = {a: t for a, t in ROUTE_ALIASES.items() if t not in CANONICAL_ROUTES}
+    assert bad == {}, f"aliases whose target is not a route token: {bad}"
+    assert {a for a, t in ROUTE_ALIASES.items() if t not in ROUTE_SNOMED} == {"INTRATHECAL"}
 
 
 def test_no_alias_shadows_a_canonical_key():
@@ -130,17 +134,17 @@ def test_aliased_routes_now_emit_a_coding(raw):
     ]
 
 
-@pytest.mark.parametrize("raw", ["INH", "inh", "NEB", "neb", "INHALATION"])
-def test_route_text_preserves_the_authored_value_uppercased_on_us(raw):
-    """US: `text` is the author's wording (upper-cased), NOT the canonical key.
-
-    `NEB` must stay `NEB` — normalising it to `NEBULIZED` would write a string the
-    source data never contained. JP output localizes instead (see
+@pytest.mark.parametrize(
+    "raw,token", [("INH", "INH"), ("inh", "INH"), ("NEB", "NEB"), ("neb", "NEB"), ("INHALATION", "INH")]
+)
+def test_route_text_is_the_token_on_us(raw, token):
+    """US: `text` is the route token, the abbreviation clinicians write (Issue #5367), however
+    the value was spelled. JP output localizes instead (see
     `test_route_text_localizes_to_ja_on_jp`).
     """
     concept = build_route_concept(raw, "US")
     assert concept is not None
-    assert concept["text"] == raw.upper()
+    assert concept["text"] == token
 
 
 @pytest.mark.parametrize(
@@ -326,12 +330,12 @@ def test_no_builder_reads_the_route_maps_directly():
 
 
 def test_common_module_confines_the_lookup_to_the_helper():
-    """The dosage module owns the maps' only lookup — three sanctioned functions:
-    `build_route_concept` (the CodeableConcept builder), `canonicalize_route` (the
-    alias-aware normalizer for downstream gates like `_is_infusion`), and
-    `_validate_route_maps` (the import-time reverse-coverage guard).
+    """The dosage module owns the maps' only lookup — two sanctioned functions:
+    `build_route_concept` (the CodeableConcept builder) and `_validate_route_maps` (the
+    import-time reverse-coverage guard). `canonicalize_route` delegates to
+    `clinosim.codes.route.canonical_route` (Issue #5367).
 
-    All three live in `fhir_r4/lib/dosage.py` (split out of `common.py`, Issue #2530)
+    Both live in `fhir_r4/lib/dosage.py` (split out of `common.py`, Issue #2530)
     so downstream builders import a function,
     never the underlying `_ROUTE_*` dicts (test_no_builder_reads_the_route_maps_directly).
     """
@@ -347,9 +351,9 @@ def test_common_module_confines_the_lookup_to_the_helper():
         / "dosage.py"
     )
     refs = _route_map_references(path) - {"<import>"}
-    assert refs == {"build_route_concept", "canonicalize_route", "_validate_route_maps"}, (
+    assert refs == {"build_route_concept", "_validate_route_maps"}, (
         f"route-map lookups in lib/dosage.py live in {sorted(refs)}; they belong only in "
-        f"build_route_concept() / canonicalize_route() / _validate_route_maps()"
+        f"build_route_concept() / _validate_route_maps()"
     )
 
 
@@ -423,14 +427,17 @@ def test_ng_fallback_localizes_ja_even_without_snomed():
 
 
 def test_unknown_route_stays_english_even_on_jp():
-    """A route absent from both `ROUTE_SNOMED` and `_ROUTE_JA` gets no fake translation.
-
-    Better to emit the raw string than to invent a translation the author never wrote.
-    An operator seeing `"CATHETER"` in JP output can trace it back; a mistranslated
-    `カテーテル` (guessed) hides the fact that JA coverage is incomplete.
+    """A route outside the vocabulary gets no fake translation: the raw string is traceable,
+    a guessed translation would hide that the vocabulary lacks the route. (A YAML file cannot
+    hold such a value; `validate_yaml_route_value` rejects it at load.)
     """
-    concept = build_route_concept("CATHETER", "JP")
-    assert concept == {"text": "CATHETER"}
+    concept = build_route_concept("BUCCAL", "JP")
+    assert concept == {"text": "BUCCAL"}
+
+
+def test_a_text_only_token_reads_in_japanese_on_jp():
+    """Issue #5367: every token has a Japanese text, the text-only ones included."""
+    assert build_route_concept("CATHETER", "JP") == {"text": "カテーテル"}
 
 
 # ------------------------------------------------------- Issue #479: _ROUTE_JA invariants
@@ -471,12 +478,12 @@ def test_import_time_guard_rejects_alias_key_in_route_ja():
     from clinosim.modules.output.fhir_r4.lib.dosage import _validate_route_maps
 
     # Temporarily poison _ROUTE_JA and confirm the guard rejects.
-    _ROUTE_JA["INH"] = {"ja": "吸入"}  # alias key sneaking in
+    _ROUTE_JA["INHALED"] = {"ja": "吸入"}  # alias key sneaking in
     try:
         with pytest.raises(ValueError, match="alias keys"):
             _validate_route_maps()
     finally:
-        del _ROUTE_JA["INH"]
+        del _ROUTE_JA["INHALED"]
 
 
 def test_import_time_guard_rejects_missing_canonical_in_route_ja():

@@ -134,10 +134,10 @@ def validate_yaml_route_value(raw_route: str, source: str) -> None:
     if token in CANONICAL_ROUTES:
         raise ValueError(
             f"{source}: route {written!r} is not written as its token; write {token!r} "
-            f"(docs/design-guides/naming-spec.md section 2)."
+            f"(docs/design-guides/naming-spec.md section 2)"
         )
     raise ValueError(
-        f"{source}: unknown route value {written!r}. Add the token to the route map of "
+        f"{source}: unknown route value {written!r}; add the token to the route map of "
         f"clinosim/codes/data/snomed-maps.yaml (with a verified SNOMED code) or to "
-        f"ROUTE_TEXT_ONLY_BY_DESIGN in clinosim/codes/route.py; do not guess a code."
+        f"ROUTE_TEXT_ONLY_BY_DESIGN in clinosim/codes/route.py, and do not guess a code"
     )
