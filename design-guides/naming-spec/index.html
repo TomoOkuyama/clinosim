@@ -4073,9 +4073,9 @@
 <td><code>loader_prefix</code></td>
 </tr>
 <tr>
-<td>A function annotated to return <code>bool</code> reads as a statement: it starts with <code>is_</code>, <code>has_</code>, <code>can_</code>, <code>should_</code>, or a third-person verb (<code>holds_</code>, <code>applies_</code>, <code>matches_</code>, <code>contains_</code>, <code>needs_</code>, <code>uses_</code>).</td>
-<td><code>is_&lt;state&gt;</code>, <code>has_&lt;thing&gt;</code></td>
-<td><code>is_nil_by_mouth()</code>, not <code>nil_by_mouth()</code> / <code>in_window()</code></td>
+<td>A function annotated to return <code>bool</code> reads as a statement. A state or a possession starts with <code>is_</code>, <code>has_</code>, <code>can_</code> or <code>should_</code>. A sentence with its own verb keeps that verb in the third person, first or after its subject (<code>matches_&lt;what&gt;</code>, <code>ventilation_blocks_release</code>, <code>procedure_is_emergent</code>); the verbs are the closed list <code>PREDICATE_VERBS</code> of <code>tests/unit/naming.py</code>, and a new verb is added there in the same change. A function that does work and returns whether it did starts with its action verb (<code>apply_</code>, <code>mark_</code>, <code>evaluate_</code>, <code>check_</code>, <code>sample_</code>; the list <code>ACTION_VERBS</code>). A property follows the same rule (<code>course.is_active</code>).</td>
+<td><code>is_&lt;state&gt;</code>, <code>has_&lt;thing&gt;</code>, <code>&lt;subject&gt;_&lt;verb&gt;s_&lt;object&gt;</code></td>
+<td><code>is_nil_by_mouth()</code>, not <code>nil_by_mouth()</code>; <code>is_in_window()</code>, not <code>in_window()</code>; <code>has_home_anticoagulant()</code>, not <code>home_anticoagulant()</code></td>
 <td><code>predicate_prefix</code></td>
 </tr>
 <tr>

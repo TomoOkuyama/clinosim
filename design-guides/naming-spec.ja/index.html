@@ -3926,9 +3926,9 @@
 <td><code>loader_prefix</code></td>
 </tr>
 <tr>
-<td>戻り値の注釈が <code>bool</code> の関数は、文として読める名前にする: <code>is_</code>、<code>has_</code>、<code>can_</code>、<code>should_</code>、または三人称の動詞(<code>holds_</code>、<code>applies_</code>、<code>matches_</code>、<code>contains_</code>、<code>needs_</code>、<code>uses_</code>)で始める。</td>
-<td><code>is_&lt;状態&gt;</code>、<code>has_&lt;もの&gt;</code></td>
-<td><code>is_nil_by_mouth()</code>。<code>nil_by_mouth()</code> / <code>in_window()</code> は不可</td>
+<td>戻り値の注釈が <code>bool</code> の関数は、文として読める名前にする。状態や所有は <code>is_</code>、<code>has_</code>、<code>can_</code>、<code>should_</code> で始める。動詞を持つ文は、その動詞を三人称のまま先頭または主語の後に置く(<code>matches_&lt;何&gt;</code>、<code>ventilation_blocks_release</code>、<code>procedure_is_emergent</code>)。使える動詞は <code>tests/unit/naming.py</code> の <code>PREDICATE_VERBS</code> に列挙したものに限り、新しい動詞は同じ変更でそこに足す。処理を行ってその成否を返す関数は、動作の動詞で始める(<code>apply_</code>、<code>mark_</code>、<code>evaluate_</code>、<code>check_</code>、<code>sample_</code>。一覧は <code>ACTION_VERBS</code>)。プロパティも同じ規則に従う(<code>course.is_active</code>)。</td>
+<td><code>is_&lt;状態&gt;</code>、<code>has_&lt;もの&gt;</code>、<code>&lt;主語&gt;_&lt;動詞&gt;s_&lt;目的語&gt;</code></td>
+<td><code>is_nil_by_mouth()</code>。<code>nil_by_mouth()</code> は不可。<code>is_in_window()</code>。<code>in_window()</code> は不可。<code>has_home_anticoagulant()</code>。<code>home_anticoagulant()</code> は不可</td>
 <td><code>predicate_prefix</code></td>
 </tr>
 <tr>

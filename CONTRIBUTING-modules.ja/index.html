@@ -4444,7 +4444,7 @@
 </table>
 <hr />
 <h2 id="判断-base-か-module-か">判断: Base か Module か<a class="headerlink" href="#判断-base-か-module-か" title="Permanent link">&para;</a></h2>
-<p>新しいデータ/機能を追加するとき、最初に <strong>Base (always-on, core を拡張)</strong> か <strong>opt-in Module (<code>SimulatorConfig.modules</code> + <code>config.module_enabled()</code> でゲート)</strong> か <strong>always-on Module = near-essential clinical cascade</strong>(上流 <code>extensions[X]</code> の存在を前提に clinically coherent な拡張を不可避的に出すモジュール。例 <code>device</code>/<code>hai</code>/<code>antibiotic</code>/<code>imaging</code>)を決めます (AD-55)。</p>
+<p>新しいデータ/機能を追加するとき、最初に <strong>Base (always-on, core を拡張)</strong> か <strong>opt-in Module (<code>SimulatorConfig.modules</code> + <code>config.is_module_enabled()</code> でゲート)</strong> か <strong>always-on Module = near-essential clinical cascade</strong>(上流 <code>extensions[X]</code> の存在を前提に clinically coherent な拡張を不可避的に出すモジュール。例 <code>device</code>/<code>hai</code>/<code>antibiotic</code>/<code>imaging</code>)を決めます (AD-55)。</p>
 <p><strong>always-on Module 先例:</strong>
 - <code>device</code>: ICU デバイス配置 (POST_ENCOUNTER order=70)
 - <code>hai</code>: CDC NHSN の医療関連感染サンプリング (order=80)。<code>extensions["device"]</code> の存在を前提。
@@ -4468,18 +4468,18 @@
 <li>core 型を汚さず <code>CIFPatientRecord.extensions[&lt;module&gt;]</code> に書ける</li>
 </ul>
 <h3 id="ゲートの実装-opt-in-の場合">ゲートの実装 (opt-in の場合)<a class="headerlink" href="#ゲートの実装-opt-in-の場合" title="Permanent link">&para;</a></h3>
-<p>opt-in module は <code>Enricher.enabled</code> で gate します。<code>config.module_enabled(name, default=...)</code> を使うのが正しい作法です (AD-56)。</p>
+<p>opt-in module は <code>Enricher.enabled</code> で gate します。<code>config.is_module_enabled(name, default=...)</code> を使うのが正しい作法です (AD-56)。</p>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># clinosim/simulator/enrichers.py の register_builtin_enrichers() 内</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">register_enricher</span><span class="p">(</span><span class="n">Enricher</span><span class="p">(</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"my_module"</span><span class="p">,</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">stage</span><span class="o">=</span><span class="n">POST_RECORDS</span><span class="p">,</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">run</span><span class="o">=</span><span class="n">run_my_module_enricher</span><span class="p">,</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">order</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">enabled</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">module_enabled</span><span class="p">(</span><span class="s2">"my_module"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">enabled</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">is_module_enabled</span><span class="p">(</span><span class="s2">"my_module"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">))</span>
 </span></code></pre></div>
 <blockquote>
-<p><strong>注意:</strong> <code>SimulatorConfig.modules</code> はプログラムからのみ設定 (CLI フラグなし) され、現在 <code>module_enabled()</code> で gate する built-in enricher は <code>health_checkup</code> (JP、既定 off) のみです。他の built-in enricher は <code>enabled=lambda c: True</code> か国判定です。新規 opt-in module は上記のように <code>module_enabled</code> 経由で gate してください。<code>default=True</code> を保てば既存 golden は不変です。</p>
+<p><strong>注意:</strong> <code>SimulatorConfig.modules</code> はプログラムからのみ設定 (CLI フラグなし) され、現在 <code>is_module_enabled()</code> で gate する built-in enricher は <code>health_checkup</code> (JP、既定 off) のみです。他の built-in enricher は <code>enabled=lambda c: True</code> か国判定です。新規 opt-in module は上記のように <code>is_module_enabled</code> 経由で gate してください。<code>default=True</code> を保てば既存 golden は不変です。</p>
 </blockquote>
 <h3 id="locale-依存の-signature-規約">locale 依存の signature 規約<a class="headerlink" href="#locale-依存の-signature-規約" title="Permanent link">&para;</a></h3>
 <p>locale 別データ(国別 prevalence、reference range、code mapping 等)をロードする関数は、<strong><code>country: str</code> パラメータを必ず受け取り</strong>、対象外の国では <code>{}</code> / <code>""</code> 等の no-op 値を早期 return します:</p>
@@ -4921,7 +4921,7 @@
 </span><span id="__span-18-15"><a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>    <span class="n">stage</span><span class="o">=</span><span class="n">POST_RECORDS</span><span class="p">,</span>                 <span class="c1"># or POST_POPULATION / POST_ENCOUNTER</span>
 </span><span id="__span-18-16"><a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>    <span class="n">run</span><span class="o">=</span><span class="n">run_my_pass</span><span class="p">,</span>
 </span><span id="__span-18-17"><a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>    <span class="n">order</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>                          <span class="c1"># 昇順実行。order は固定 = 決定論</span>
-</span><span id="__span-18-18"><a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a>    <span class="n">enabled</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">module_enabled</span><span class="p">(</span><span class="s2">"my_module"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>   <span class="c1"># c は SimulatorConfig</span>
+</span><span id="__span-18-18"><a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a>    <span class="n">enabled</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">is_module_enabled</span><span class="p">(</span><span class="s2">"my_module"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>   <span class="c1"># c は SimulatorConfig</span>
 </span><span id="__span-18-19"><a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a><span class="p">))</span>
 </span></code></pre></div>
 <p>enricher が従う契約:</p>
@@ -4929,7 +4929,7 @@
 <li><code>EnricherContext</code> の field: <code>config</code> (<code>SimulatorConfig</code>)、<code>master_seed</code>、<code>records</code> (<code>CIFPatientRecord</code> のリスト) は MINOR リリース間で保証される。<code>population</code> (<code>POST_POPULATION</code> のみ。使ってよいのは <code>persons</code> と <code>get_person</code> だけ) と <code>roster</code> は内部詳細で保証されない。</li>
 <li>RNG (AD-16): enricher は <code>ctx.master_seed</code> から自前の sub-stream を導出し、メイン simulation stream には触れない。in-tree の enricher は <code>ENRICHER_SEED_OFFSETS</code> (<code>clinosim/seeding.py</code>) の offset を使うが、この表はリポジトリ外の plug-in からは拡張できない。plug-in は <code>derive_sub_seed(ctx.master_seed, 0, f"&lt;enricher 名&gt;:&lt;安定した id&gt;")</code> を呼ぶ。in-tree の stream と衝突するのは SHA-256 が偶然一致する場合のみ。式は固定なので plug-in の stream はリリースをまたいで再現できる。</li>
 <li>
-<p><code>enabled</code> は <code>SimulatorConfig</code> を受け取り bool を返す callable。built-in は <code>c.module_enabled("name", default=...)</code> を使う。</p>
+<p><code>enabled</code> は <code>SimulatorConfig</code> を受け取り bool を返す callable。built-in は <code>c.is_module_enabled("name", default=...)</code> を使う。</p>
 </li>
 <li>
 <p>stage は <code>POST_POPULATION</code> (population 生成後/simulation 前、<code>ctx.population</code> を mutate)、<code>POST_ENCOUNTER</code> (encounter simulator 内で各 encounter の daily loop 直後、<code>ctx.records</code> はその 1 件の partial record のみ)、または <code>POST_RECORDS</code> (全 record 生成後、<code>ctx.records</code> を読み/extend)。</p>

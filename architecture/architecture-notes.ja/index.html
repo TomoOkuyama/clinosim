@@ -5194,7 +5194,7 @@ emit しない。</p>
 <li><strong>FHIR resource-builder registry。</strong> builder は <code>(BundleContext) -&gt; list[resource]</code> の関数で、<code>register_bundle_builder</code> (<code>clinosim/modules/output/fhir_r4/builder.py</code>) で登録する。bundle のループは登録された builder を順に実行する。新しいリソースは、その領域のコードと同じ場所に置いた builder を登録するだけで、<code>_build_bundle</code> は編集しない。</li>
 <li><strong>Simulator enricher registry。</strong> 各 pass は <code>clinosim/simulator/enrichers.py</code> に名前・stage・<code>order</code>・<code>enabled(config)</code> 述語を付けて登録する。<code>run_stage</code> は stage ごとに、有効な enricher を <code>(order, name)</code> 順に実行する。新しいモジュールは enricher を登録するだけで、<code>run_beta</code> は編集しない。<strong>出力が決定的であるよう、順序は明示的かつ固定である。</strong></li>
 <li><strong>CIF extensions スロット。</strong> <code>CIFPatientRecord.extensions: dict[str, Any]</code>。Base データは型付きフィールドを持ち、モジュールは <code>extensions[&lt;module&gt;]</code> に書き込んでコア型は編集しない。これによりモジュールの独立性が型のレベルで保たれる。</li>
-<li><strong>Config のモジュール有効化マップ。</strong> <code>SimulatorConfig.modules: dict[str, bool]</code> と <code>module_enabled(name)</code> helper。JP 保険番号の切り替え用に <code>jp_insurance_numbers</code> フィールドも残している。</li>
+<li><strong>Config のモジュール有効化マップ。</strong> <code>SimulatorConfig.modules: dict[str, bool]</code> と <code>is_module_enabled(name)</code> helper。JP 保険番号の切り替え用に <code>jp_insurance_numbers</code> フィールドも残している。</li>
 </ol>
 <p>リソースの出力順や乱数の消費順を変える変更は、golden / end-to-end テストと byte-diff で等価であることを示さなければならない。</p>
 <hr />

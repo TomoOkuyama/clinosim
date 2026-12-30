@@ -4107,7 +4107,7 @@
 </tr>
 <tr>
 <td>A value that several layers must recompute identically from an id alone (a stable "random-looking" pick of a nurse, a side or a time in the FHIR emit or the narrative pass) uses a hash, not a generator. These helpers draw nothing, so every layer derives the same value.</td>
-<td><code>determinism.sha_quantile</code> / <code>sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_lognormal</code> / <code>sha_weighted_choice</code> / <code>sha_index</code>; <code>seeding.rendezvous_pick</code> / <code>id_hashes</code>; <code>seeding.morse_fall_history_unit</code></td>
+<td><code>determinism.sha_quantile</code> / <code>select_sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_lognormal</code> / <code>sha_weighted_choice</code> / <code>sha_index</code>; <code>seeding.rendezvous_pick</code> / <code>id_hashes</code>; <code>seeding.morse_fall_history_unit</code></td>
 <td><code>tests/unit/core/test_hash_draws_use_determinism_2837.py</code> (no inline <code>sha256</code> → <code>int.from_bytes</code> draw outside <code>determinism.py</code> / <code>seeding.py</code>, ratchet list; <code>sha_index</code> / <code>sha_quantile</code> formulas), <code>tests/unit/modules/order/test_mar_hash_draws_2815.py</code> (<code>sha_*</code> draws), <code>tests/unit/simulator/test_ed_slot_stable_pick_2357.py</code> (<code>rendezvous_pick</code>), <code>tests/unit/modules/observation/test_morse_items_2692.py</code> (<code>morse_fall_history_unit</code>)</td>
 </tr>
 </tbody>

@@ -4241,7 +4241,7 @@
   乱数列) から引く。機能ごとの名前付きシード関数は足さない (残っているものは 1 人・1 入院に 1 つの値を
   与えるもので、決定性 spec に一覧がある)。call site でシードをハッシュしない。</li>
 <li>複数の層が ID だけから再計算する値 (FHIR 出力・ナラティブ) は <code>clinosim.determinism</code> のストリーム非消費の
-  <code>sha_quantile</code> / <code>sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_weighted_choice</code> を使い、<code>hashlib.sha256</code> の式を
+  <code>sha_quantile</code> / <code>select_sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_weighted_choice</code> を使い、<code>hashlib.sha256</code> の式を
   inline で書かない。他の出力を動かさないための手段ではない。</li>
 <li><strong><code>datetime.now()</code> / <code>date.today()</code> を生成経路に書かない</strong>。時計を読んでよいファイルは
   <code>tests/unit/docs/test_determinism_spec_guards.py</code> に固定されており、増やすのは禁止。narrative の <code>generated_at</code> は

@@ -3943,7 +3943,7 @@
 </tr>
 <tr>
 <td>複数の層が ID だけから同じ値を再計算しなければならない値(FHIR 出力やナラティブでの、看護師・左右・時刻などの安定した「ランダム風」の選択)は、生成器でなくハッシュを使う。乱数を消費しないので、どの層も同じ値を導ける。</td>
-<td><code>determinism.sha_quantile</code> / <code>sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_lognormal</code> / <code>sha_weighted_choice</code> / <code>sha_index</code>、<code>seeding.rendezvous_pick</code> / <code>id_hashes</code>、<code>seeding.morse_fall_history_unit</code></td>
+<td><code>determinism.sha_quantile</code> / <code>select_sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_lognormal</code> / <code>sha_weighted_choice</code> / <code>sha_index</code>、<code>seeding.rendezvous_pick</code> / <code>id_hashes</code>、<code>seeding.morse_fall_history_unit</code></td>
 <td><code>tests/unit/core/test_hash_draws_use_determinism_2837.py</code>(<code>determinism.py</code> / <code>seeding.py</code> の外で <code>sha256</code> → <code>int.from_bytes</code> の抽選を書かない、ratchet リスト。<code>sha_index</code> / <code>sha_quantile</code> の式)、<code>tests/unit/modules/order/test_mar_hash_draws_2815.py</code>(<code>sha_*</code> の抽選)、<code>tests/unit/simulator/test_ed_slot_stable_pick_2357.py</code>(<code>rendezvous_pick</code>)、<code>tests/unit/modules/observation/test_morse_items_2692.py</code>(<code>morse_fall_history_unit</code>)</td>
 </tr>
 </tbody>

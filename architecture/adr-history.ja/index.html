@@ -4759,7 +4759,7 @@ non-positive multiplier に fail-loud (silent-no-op 防御)。</p>
 <p><strong>Decision:</strong></p>
 <p><code>archetype_modifiers</code> を <code>sample_archetype</code> (owner:
 <code>clinical_course/engine.py</code>) に配線、hardcode profile modifier を
-置換。<code>_eval_archetype_condition</code> は各 modifier の condition を評価
+置換。<code>_evaluate_archetype_condition</code> は各 modifier の condition を評価
 — expression form (<code>&lt;var&gt; &lt;op&gt; &lt;number&gt;</code> for age / immune_reactivity /
 treatment_sensitivity、eval() ではなく strict regex 経由) と named
 form (併存症語彙が重複するため <code>disease.severity._evaluate_condition</code>

@@ -4051,7 +4051,7 @@ YAML の読み込みと検証は
 <li><code>profile.code</code>、<code>profile.language</code>、<code>profile.language_tag</code> (BCP 47 の
   <code>&lt;language&gt;-&lt;code&gt;</code>、例 <code>ja-JP</code>)、<code>profile.timezone</code> (<code>"Z"</code> または
   <code>+HH:MM</code> / <code>-HH:MM</code> の UTC オフセット)、<code>profile.formats</code>。</li>
-<li><code>profile.uses(profile_name) -&gt; bool</code>、<code>profile.profile_family(profile_name) -&gt; ProfileFamily</code>、<code>profile.feature(name) -&gt; bool</code>、
+<li><code>profile.uses(profile_name) -&gt; bool</code>、<code>profile.profile_family(profile_name) -&gt; ProfileFamily</code>、<code>profile.has_feature(name) -&gt; bool</code>、
   <code>profile.code_system(kind) -&gt; str</code>、<code>profile.implementation(kind) -&gt; str</code>。
   未知の名前 (既知の集合にない FHIR プロファイル、プロファイルが持たない
   feature や種類) はどれも <code>KeyError</code> にし、綴り間違いを「無効」として

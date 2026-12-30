@@ -4133,7 +4133,7 @@
 </tr>
 <tr>
 <td>A dyslipidemia patient on a statin has the whole lipid panel (TC, LDL, HDL, TG), never a single analyte, at the renewal visit: at the first monitoring visit, 4 weeks or more after a statin change, else about 6-monthly (2018 ACC/AHA: 4-12 weeks after a change, then every 3-12 months).</td>
-<td><code>modules/metabolic/statin_monitoring.py</code> (<code>lipid_panel_due</code>, <code>lipid_panel_labs</code>); data <code>modules/metabolic/reference_data/statin_monitoring.yaml</code></td>
+<td><code>modules/metabolic/statin_monitoring.py</code> (<code>is_lipid_panel_due</code>, <code>lipid_panel_labs</code>); data <code>modules/metabolic/reference_data/statin_monitoring.yaml</code></td>
 <td><code>tests/unit/modules/metabolic/test_statin_monitoring_2877.py</code></td>
 </tr>
 <tr>
@@ -4200,7 +4200,7 @@
 </tr>
 <tr>
 <td>A lab panel DiagnosticReport reports the results of one Encounter: panel members are grouped by panel, day and the Encounter of the order (the ED bridge when the order's time lies in the ED window of a via-ED admission, else the stay), through the same ED-window predicate that routes the resources, so <code>result</code>, <code>basedOn</code>, <code>encounter</code> and <code>effective[x]</code> of a report agree (Issue #3958).</td>
-<td><code>fhir_r4/labs/diagnostic_report.py::group_lab_orders</code> (<code>ed_window</code>), <code>fhir_r4/lib/ed_reattribution.py</code> (<code>ed_window_of_record</code>, <code>time_in_ed_window</code>)</td>
+<td><code>fhir_r4/labs/diagnostic_report.py::group_lab_orders</code> (<code>ed_window</code>), <code>fhir_r4/lib/ed_reattribution.py</code> (<code>ed_window_of_record</code>, <code>is_time_in_ed_window</code>)</td>
 <td><code>tests/unit/output/test_fhir_panel_report_one_encounter_3958.py</code></td>
 </tr>
 <tr>

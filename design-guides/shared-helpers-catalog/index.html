@@ -4089,7 +4089,7 @@
 <td>A stream-free uniform [0, 1) value from a salt — use it for a value that several layers (FHIR emit, narrative) must recompute identically from an id.</td>
 </tr>
 <tr>
-<td><code>clinosim/determinism.py</code> <code>sha_bernoulli(salt, probability)</code> / <code>sha_normal(salt, mean, sd)</code> / <code>sha_lognormal(salt, median, sigma)</code> / <code>sha_weighted_choice(salt, choices, weights)</code></td>
+<td><code>clinosim/determinism.py</code> <code>select_sha_bernoulli(salt, probability)</code> / <code>sha_normal(salt, mean, sd)</code> / <code>sha_lognormal(salt, median, sigma)</code> / <code>sha_weighted_choice(salt, choices, weights)</code></td>
 <td>Stream-free yes/no, normal and weighted-choice draws built on <code>sha_quantile</code>.</td>
 </tr>
 <tr>
@@ -4341,7 +4341,7 @@
 <td>Identify a catalog drug from an id, name, alias or order string.</td>
 </tr>
 <tr>
-<td><code>clinosim/codes/drugs.py</code> <code>same_drug(a, b)</code> / <code>has_drug(meds, drug)</code> / <code>medication_matches(med, drugs, classes)</code> / <code>drug_classes(ref)</code></td>
+<td><code>clinosim/codes/drugs.py</code> <code>is_same_drug(a, b)</code> / <code>has_drug(meds, drug)</code> / <code>medication_matches(med, drugs, classes)</code> / <code>drug_classes(ref)</code></td>
 <td>Compare drugs and test medication lists by drug or class — never by string equality.</td>
 </tr>
 <tr>
@@ -4501,7 +4501,7 @@
 <td>A staff member's roster name.</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/_shared.py</code> <code>admitted_via_ed(encounter)</code></td>
+<td><code>clinosim/modules/_shared.py</code> <code>is_admitted_via_ed(encounter)</code></td>
 <td>Whether a stay was admitted through the ED (<code>admit_source</code> <code>emd</code>, enum or serialized string). Do not compare <code>admit_source</code> strings inline.</td>
 </tr>
 </tbody>
@@ -4593,7 +4593,7 @@
 <td>The (English, Japanese) text of what a verdict conflicts with, for a <code>SafetySkipEntry</code>: the recorded allergy, the condition of a drug-condition rule, or the active drug.</td>
 </tr>
 <tr>
-<td><code>clinosim/simulator/medication_pipeline.py</code> <code>allergy_blocked(patient, drug_name, ...)</code></td>
+<td><code>clinosim/simulator/medication_pipeline.py</code> <code>is_allergy_blocked(patient, drug_name, ...)</code></td>
 <td>A prescription with no alternative to offer (a renewal, a fixed bundle item): True, with the skip logged, when the patient's allergies rule the drug out.</td>
 </tr>
 <tr>
@@ -4621,7 +4621,7 @@
 <td>Ends a fluid challenge (a protocol fluid entry with <code>regimen: challenge</code>) at the first of its course length, an anuric day, a potassium at the treatment threshold and the start of dialysis (<code>administer_until</code>).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/order/volume_gated_orders.py</code> <code>volume_gated_orders(drugs, *, state=, ..., ordered_at=, existing=)</code>, <code>end_resolved_overload_courses(orders, state, at, gated_ids)</code>, <code>fluid_overloaded(state)</code></td>
+<td><code>clinosim/modules/order/volume_gated_orders.py</code> <code>volume_gated_orders(drugs, *, state=, ..., ordered_at=, existing=)</code>, <code>end_resolved_overload_courses(orders, state, at, gated_ids)</code>, <code>is_fluid_overloaded(state)</code></td>
 <td>Orders a protocol drug stated <code>only_if: fluid_overload</code> (AKI furosemide) once, on the first day the patient's volume status is at the overload level, and ends the course when the patient is no longer above normal volume (Issue #4887).</td>
 </tr>
 <tr>
@@ -4758,7 +4758,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/clinical_course/complication_handlers/stop_orders.py</code> <code>complication_stop_orders(ctx, day, complication_name, action, onset)</code> / <code>log_anticoagulation_withhold(ctx, regimen_action, onset, reason_key, complication_name, blocker, stopped_on_day)</code> / <code>localize_complication_name(complication_name, lang)</code></td>
-<td>The stop markers of a complication's stop action (the running drugs of its classes and the planned VTE prophylaxis, built through <code>order.stop_marker</code>, returned to the caller) and the safety-skip record of a withheld therapeutic anticoagulant, over <code>ComplicationActionContext</code> (<code>still_running</code>, <code>dvt_prophylaxis_planned</code>, <code>protocol_drugs</code>, <code>log_safety_skip</code>); no draws (Issue #4184).</td>
+<td>The stop markers of a complication's stop action (the running drugs of its classes and the planned VTE prophylaxis, built through <code>order.stop_marker</code>, returned to the caller) and the safety-skip record of a withheld therapeutic anticoagulant, over <code>ComplicationActionContext</code> (<code>is_still_running</code>, <code>dvt_prophylaxis_planned</code>, <code>protocol_drugs</code>, <code>log_safety_skip</code>); no draws (Issue #4184).</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/clinical_course/complication_handlers/treatment.py</code> <code>TREATMENT</code></td>
@@ -4770,7 +4770,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/order/medication_course.py</code> <code>medication_courses(orders)</code> / <code>running_order(orders, drug)</code> / <code>has_placed_order(orders, drug)</code></td>
-<td>The medication courses of one encounter's orders (<code>clinosim/types/medication_course.py</code> <code>MedicationCourse</code>: <code>drug_id</code>, <code>orders</code> / <code>order_ids</code>, <code>start</code>, <code>stop</code>), built in list order from the placed medication orders and the stop markers (read through <code>order.stop_marker</code>; the drug identity is <code>same_drug</code>); the latest order still giving a drug, which a later stop marker ends; and whether any placed order of a drug exists, markers not considered. Counts <code>stop_marker.running_order.marker_seen</code>; no draws (Issue #4187).</td>
+<td>The medication courses of one encounter's orders (<code>clinosim/types/medication_course.py</code> <code>MedicationCourse</code>: <code>drug_id</code>, <code>orders</code> / <code>order_ids</code>, <code>start</code>, <code>stop</code>), built in list order from the placed medication orders and the stop markers (read through <code>order.stop_marker</code>; the drug identity is <code>is_same_drug</code>); the latest order still giving a drug, which a later stop marker ends; and whether any placed order of a drug exists, markers not considered. Counts <code>stop_marker.running_order.marker_seen</code>; no draws (Issue #4187).</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/critical_care/oxygen_therapy.py</code> <code>o2_target(disease_id)</code> / <code>o2_for(spo2, disease_id, rng)</code> / <code>spo2_on_oxygen(room_air_spo2, flow, state, disease_id)</code></td>
@@ -4829,7 +4829,7 @@
 <td>The target AUC a dose is written as ("AUC5" -&gt; 5.0) and its carboplatin dose in mg by the label's Calvert formula, <code>auc x (GFR + 25)</code>, the estimated GFR capped at 125 mL/min (<code>calvert_dosing.yaml</code>); RNG-free (Issue #4292).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/disease/discharge_holds.py</code> <code>resumption_due(hold, visit_day, chronic_conditions, *, creatinine)</code> / <code>hold_resume_rule(protocol, drug_name)</code> / <code>held_drug_keys(hold)</code></td>
+<td><code>clinosim/modules/disease/discharge_holds.py</code> <code>is_resumption_due(hold, visit_day, chronic_conditions, *, creatinine)</code> / <code>hold_resume_rule(protocol, drug_name)</code> / <code>held_drug_keys(hold)</code></td>
 <td>Whether a visit restarts a held home medication by its holding protocol's <code>resume</code> rule (days after the first day of the stay, indication group; or the renal recovery of an acute kidney injury hold, Issue #4350), that rule, and the drug keys a hold covers (every drug of its protocol entry: the class held together) (Issue #4288).</td>
 </tr>
 <tr>
@@ -4861,7 +4861,7 @@
 <td>The stop action whose marker an order is, read from <code>Order.stop_action</code>, which the action's marker writer sets (the bleed holds share their stop reason; the field is simulator-internal, not written to CIF), and the drugs of <code>held_antithrombotics</code> whose hold is kept at discharge, each with the action's <code>discharge_hold</code> reason phrase (the intracranial bleed's <code>hold_antithrombotics</code>): the discharge prescription leaves such a home medication off instead of resuming it (Issue #4337).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/disease/discharge_holds.py</code> <code>resume_rule(hold)</code>; <code>clinosim/modules/renal/aki_response.py</code> <code>aki_hold_resume_when(drug)</code> / <code>stay_baseline_creatinine(results)</code> / <code>renal_recovered(creatinine, baseline)</code></td>
+<td><code>clinosim/modules/disease/discharge_holds.py</code> <code>resume_rule(hold)</code>; <code>clinosim/modules/renal/aki_response.py</code> <code>aki_hold_resume_when(drug)</code> / <code>stay_baseline_creatinine(results)</code> / <code>is_renal_recovered(creatinine, baseline)</code></td>
 <td>The restart rule of a held medication (its protocol entry's <code>resume</code>, or for an AKI-course hold the <code>resume</code> block of <code>aki_response.yaml</code>), the stay's lowest creatinine (the AKI definition's baseline), and whether a later creatinine no longer meets the AKI definition against it (below <code>ratio</code> times the baseline) (Issue #4350).</td>
 </tr>
 <tr>
@@ -4881,11 +4881,11 @@
 <td>The same indication read from a CIF record (its first ground-truth disease and its patient's chronic conditions), for code that runs after the simulation: the FHIR reference range and the enrichers (Issue #4372).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/prophylaxis/engine.py</code> <code>prophylaxis_ended_by_anticoagulation(orders, at)</code>, <code>bleed_hold_time(orders, drug)</code></td>
+<td><code>clinosim/modules/prophylaxis/engine.py</code> <code>is_prophylaxis_ended_by_anticoagulation(orders, at)</code>, <code>bleed_hold_time(orders, drug)</code></td>
 <td>Whether a complication's therapeutic anticoagulant ordered at or before <code>at</code> already ended the stay's planned VTE prophylaxis (a bleed then writes no hold of it), and the time of the first <code>complication_hold</code> stop marker of the prophylaxis drug, from which no prophylaxis order starts (Issue #4384).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>complication_held_classes(marker)</code> / <code>complication_hold_on(orders, order, bleed_hold=None)</code></td>
+<td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>complication_held_classes(marker)</code> / <code>has_complication_hold_on(orders, order, bleed_hold=None)</code></td>
 <td>The drug classes a complication's hold or stop marker holds for the rest of the stay (the stopped drug's classes that its stop action lists, with the action's spared classes), and whether a marker among a stay's orders, dated before a medication order, holds that order's class, or the stay's intracranial-bleed hold rules it out at its time (Issue #4457): the day loop does not place such an order (Issue #4385).</td>
 </tr>
 <tr>
@@ -4893,7 +4893,7 @@
 <td>The time an order of a loop day is placed (the stroke plan step, the archetype work-up, stop and start, the escalation): day 0 two hours after admission, day N &gt;= 1 between 10:00 and noon of its calendar date, before the noon onset of a complication of that day (Issues #4336, #4385).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/drug_safety/admission_holds.py</code> <code>renal_list_hold(drug, country, value_of)</code> / <code>renal_hold_limit(drug, country)</code>; <code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>clearance_of_creatinine(patient, encounter_id, admission_time, creatinine, country)</code></td>
+<td><code>clinosim/modules/drug_safety/admission_holds.py</code> <code>has_renal_list_hold(drug, country, value_of)</code> / <code>renal_hold_limit(drug, country)</code>; <code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>clearance_of_creatinine(patient, encounter_id, admission_time, creatinine, country)</code></td>
 <td>Whether a drug of the renal drug list is held for renal function at admission, at discharge or at the outpatient visit that re-evaluates a renal hold, by the country's label (<code>renal_medication_rules.yaml</code>: the limit in the measure the label states, eGFR or clearance, at the patient's value of the decision; no value or no limit, no hold; Issue #4548), and the Cockcroft-Gault clearance of a creatinine the caller chose (the usual creatinine at admission) by the formula and inputs of <code>creatinine_clearance</code> (Issue #4394).</td>
 </tr>
 <tr>
@@ -4918,7 +4918,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>record_stay_bleed_hold(current, stop_action, at)</code> / <code>classes_held_for_stay(hold, at=None)</code></td>
-<td>The stay's hold of antithrombotics for an intracranial bleed (<code>StayBleedHold</code>), recorded once by the first stop whose action keeps its hold at discharge (<code>discharge_hold</code>), from a complication or a course archetype's stop, whether or not an order was there to hold; and the one reader of it, the classes it rules out at a time (at discharge when <code>at</code> is omitted): a later complication's anticoagulant, the stroke plan's steps, the day loop's placement gate (<code>complication_hold_on</code>) and the discharge prescription read it (Issue #4457).</td>
+<td>The stay's hold of antithrombotics for an intracranial bleed (<code>StayBleedHold</code>), recorded once by the first stop whose action keeps its hold at discharge (<code>discharge_hold</code>), from a complication or a course archetype's stop, whether or not an order was there to hold; and the one reader of it, the classes it rules out at a time (at discharge when <code>at</code> is omitted): a later complication's anticoagulant, the stroke plan's steps, the day loop's placement gate (<code>has_complication_hold_on</code>) and the discharge prescription read it (Issue #4457).</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/order/step_down.py</code> <code>continue_parenteral_while_nil_by_mouth</code></td>
@@ -4969,7 +4969,7 @@
 <td>The two staged problems that are not a Markov ladder are seeded by the same call, from the generator it already makes for the person and the code (no new seed): the HbA1c latent of a diabetes problem added during the run (<code>ar1</code> <code>initial</code> of <code>hba1c_trajectory.yaml</code>, written into the snapshot of the year it joins the list) and the stage of an implied <code>I10</code> (<code>sample_chronic_stage</code>, the distribution the activation draws from, written into <code>chronic_stages["I10"]</code>). <code>chronic_stage_at_year</code> is the one lookup the attach step uses: a diabetes code states <code>"HbA1c x.x%"</code> from the snapshot (<code>_diabetes_stage_at_year</code>, shared with the activation), other codes their ladder stage (Issue #4686). The HbA1c lab reads the latent through <code>hba1c_latent_at</code> = <code>longitudinal.latent_at</code> (a year before the first snapshot takes the first snapshot) and only for a record that carries diabetes, so one series states every record of a person. Guard: <code>tests/unit/modules/longitudinal/test_implied_stage_seed_4686.py</code>.</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/_shared.py</code> <code>drug_spec_in_age_band(spec, patient_age)</code></td>
+<td><code>clinosim/modules/_shared.py</code> <code>is_drug_spec_in_age_band(spec, patient_age)</code></td>
 <td>Whether a drug spec's age band covers the patient's age; apply it where a drug is chosen for a patient. Governing spec: medication-lifecycle-spec.</td>
 </tr>
 <tr>

@@ -5021,7 +5021,7 @@ comorbidities, disease factors) — a C1 (silent-drop) instance and the same
 dead-authored-YAML class AD-67 addressed for severity.</p>
 <p><strong>Decision:</strong></p>
 <p>Wire <code>archetype_modifiers</code> into <code>sample_archetype</code> (owner: <code>clinical_course/engine.py</code>),
-replacing the hardcoded profile modifiers. <code>_eval_archetype_condition</code> evaluates each
+replacing the hardcoded profile modifiers. <code>_evaluate_archetype_condition</code> evaluates each
 modifier's condition — expression form (<code>&lt;var&gt; &lt;op&gt; &lt;number&gt;</code> for age / immune_reactivity /
 treatment_sensitivity via a strict regex, NOT eval()) and named form (reusing
 <code>disease.severity._evaluate_condition</code> for the overlapping comorbidity vocabulary;

@@ -4519,7 +4519,7 @@ the logic to the owning module, or read the data through the owner's accessor).<
   determinism spec). Never hash a seed at the call site.</li>
 <li>A value that several layers must recompute from an id alone
   (FHIR emit, narrative) uses the stream-free <code>sha_quantile</code> /
-  <code>sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_weighted_choice</code> from
+  <code>select_sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_weighted_choice</code> from
   <code>clinosim.determinism</code>, never an inline <code>hashlib.sha256</code> formula.
   It is not a way to keep other outputs from moving.</li>
 <li><strong><code>datetime.now()</code> / <code>date.today()</code> do not appear on the

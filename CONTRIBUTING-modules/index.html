@@ -5110,7 +5110,7 @@ them). A new module author should grasp these 8 first:</p>
 <h2 id="decision-base-or-module">Decision: Base or Module?<a class="headerlink" href="#decision-base-or-module" title="Permanent link">&para;</a></h2>
 <p>When adding new data or a new feature, first decide between <strong>Base
 (always-on, extends the core)</strong>, <strong>opt-in Module (gated by
-<code>SimulatorConfig.modules</code> + <code>config.module_enabled()</code>)</strong>, and
+<code>SimulatorConfig.modules</code> + <code>config.is_module_enabled()</code>)</strong>, and
 <strong>always-on Module = near-essential clinical cascade</strong> (a module
 that inevitably emits a clinically-coherent extension on top of an upstream
 <code>extensions[X]</code> — e.g. <code>device</code> / <code>hai</code> / <code>antibiotic</code> / <code>imaging</code>)
@@ -5146,23 +5146,23 @@ leans No, it is an <strong>opt-in Module</strong>.</p>
 </ul>
 <h3 id="gate-implementation-for-opt-in">Gate implementation (for opt-in)<a class="headerlink" href="#gate-implementation-for-opt-in" title="Permanent link">&para;</a></h3>
 <p>An opt-in module is gated via <code>Enricher.enabled</code>. The correct idiom
-is <code>config.module_enabled(name, default=...)</code> (AD-56).</p>
+is <code>config.is_module_enabled(name, default=...)</code> (AD-56).</p>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># in register_builtin_enrichers() in clinosim/simulator/enrichers.py</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">register_enricher</span><span class="p">(</span><span class="n">Enricher</span><span class="p">(</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"my_module"</span><span class="p">,</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">stage</span><span class="o">=</span><span class="n">POST_RECORDS</span><span class="p">,</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">run</span><span class="o">=</span><span class="n">run_my_module_enricher</span><span class="p">,</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">order</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">enabled</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">module_enabled</span><span class="p">(</span><span class="s2">"my_module"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">enabled</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">is_module_enabled</span><span class="p">(</span><span class="s2">"my_module"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">))</span>
 </span></code></pre></div>
 <blockquote>
 <p><strong>Note:</strong> <code>SimulatorConfig.modules</code> is only set
 programmatically (there is no CLI flag), and the one built-in
-enricher that gates on <code>module_enabled()</code> today is <code>health_checkup</code>
+enricher that gates on <code>is_module_enabled()</code> today is <code>health_checkup</code>
 (JP, default off). The other built-in enrichers use
 <code>enabled=lambda c: True</code> or a country check. New opt-in modules
-should gate via <code>module_enabled</code> as shown above; keeping
+should gate via <code>is_module_enabled</code> as shown above; keeping
 <code>default=True</code> preserves the existing goldens.</p>
 </blockquote>
 <h3 id="locale-dependent-signature-convention">Locale-dependent signature convention<a class="headerlink" href="#locale-dependent-signature-convention" title="Permanent link">&para;</a></h3>
@@ -5828,7 +5828,7 @@ registers its <code>Enricher</code> with <code>register_enricher</code>, all imp
 </span><span id="__span-18-15"><a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>    <span class="n">stage</span><span class="o">=</span><span class="n">POST_RECORDS</span><span class="p">,</span>                 <span class="c1"># or POST_POPULATION / POST_ENCOUNTER</span>
 </span><span id="__span-18-16"><a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>    <span class="n">run</span><span class="o">=</span><span class="n">run_my_pass</span><span class="p">,</span>
 </span><span id="__span-18-17"><a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>    <span class="n">order</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>                          <span class="c1"># ascending execution. Fixed order = determinism.</span>
-</span><span id="__span-18-18"><a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a>    <span class="n">enabled</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">module_enabled</span><span class="p">(</span><span class="s2">"my_module"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>   <span class="c1"># c is the SimulatorConfig</span>
+</span><span id="__span-18-18"><a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a>    <span class="n">enabled</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">is_module_enabled</span><span class="p">(</span><span class="s2">"my_module"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>   <span class="c1"># c is the SimulatorConfig</span>
 </span><span id="__span-18-19"><a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a><span class="p">))</span>
 </span></code></pre></div>
 <p>The contract an enricher is written against:</p>
@@ -5836,7 +5836,7 @@ registers its <code>Enricher</code> with <code>register_enricher</code>, all imp
 <li><code>EnricherContext</code> fields: <code>config</code> (the <code>SimulatorConfig</code>), <code>master_seed</code> and <code>records</code> (a list of <code>CIFPatientRecord</code>) are promised across MINOR releases. <code>population</code> (only in <code>POST_POPULATION</code>; use <code>persons</code> and <code>get_person</code> only) and <code>roster</code> are internal detail and not promised.</li>
 <li>RNG (AD-16): an enricher derives its own sub-stream from <code>ctx.master_seed</code> and never touches the main simulation stream. The in-tree enrichers use an offset from <code>ENRICHER_SEED_OFFSETS</code> (<code>clinosim/seeding.py</code>), a table an out-of-tree plug-in cannot extend; a plug-in calls <code>derive_sub_seed(ctx.master_seed, 0, f"&lt;enricher name&gt;:&lt;stable id&gt;")</code>. A clash with an in-tree stream would need a SHA-256 coincidence. The formula is fixed, so a plug-in's stream is reproducible across releases.</li>
 <li>
-<p><code>enabled</code> is a callable that receives the <code>SimulatorConfig</code> and returns a bool; the built-ins use <code>c.module_enabled("name", default=...)</code>.</p>
+<p><code>enabled</code> is a callable that receives the <code>SimulatorConfig</code> and returns a bool; the built-ins use <code>c.is_module_enabled("name", default=...)</code>.</p>
 </li>
 <li>
 <p><code>stage</code> is <code>POST_POPULATION</code> (after population generation, before
