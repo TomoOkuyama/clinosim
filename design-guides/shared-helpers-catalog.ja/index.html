@@ -4928,7 +4928,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/output/fhir_r4/lib/dosage.py</code> <code>iv_administration_minutes(display_name, *, route, drug_id, frequency, dose_text)</code></td>
-<td>1 回の静注の投与時間(分)を <code>augment_iv_dosage_with_rate</code> と同じ判断で返す: オーダーが決める投与方式で時間を定める(<code>bolus</code>)静注ならカタログの <code>duration_min</code>。静注以外の経路、速度を書いた用量テキスト、ワンショット(push)、持続静注では <code>None</code>。化学療法の受診は薬の順序と Procedure の長さをこれで決める (Issue #4397)。</td>
+<td>1 回の静注の投与時間(分)を <code>augment_iv_dosage_with_rate</code> と同じ判断で返す: オーダーが決める投与方式で時間を定める(<code>bolus</code>)静注ならカタログの <code>duration_minutes</code>。静注以外の経路、速度を書いた用量テキスト、ワンショット(push)、持続静注では <code>None</code>。化学療法の受診は薬の順序と Procedure の長さをこれで決める (Issue #4397)。</td>
 </tr>
 </tbody>
 </table>
