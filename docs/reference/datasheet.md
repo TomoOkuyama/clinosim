@@ -138,7 +138,7 @@ The presets are built with the editions that `clinosim/codes/sources.yaml` (the 
 | JP | ICD-10 with the MHLW Japanese names (fetched) | 2013 |
 | JP | YJ drug price list (MHLW; the owner's files, bundled unmodified) | 2026-12-15 |
 | JP | MEDIS-DC 標準病名マスター | disease management numbers only (two codes, no names) |
-| JP | 医科診療行為マスター (fetched; the latest file the owner publishes) | 20261201 at this release |
+| JP | 医科診療行為マスター (fetched; the latest file the owner publishes) | 20261228 at this release |
 | JP | JP-CLINS (fetched) | 1.13.0 |
 | JP | jpfhir-terminology (fetched; carries JLAC10, the 17-digit CodeSystems) | 2.2608.0 |
 | JP | JP Core (fetched) | 1.2.0 |
