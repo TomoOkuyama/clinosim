@@ -614,7 +614,7 @@ EHR データクラスを追加するとき:
 1. **FHIR resource-builder registry。** builder は `(BundleContext) -> list[resource]` の関数で、`register_bundle_builder` (`clinosim/modules/output/fhir_r4/builder.py`) で登録する。bundle のループは登録された builder を順に実行する。新しいリソースは、その領域のコードと同じ場所に置いた builder を登録するだけで、`_build_bundle` は編集しない。
 2. **Simulator enricher registry。** 各 pass は `clinosim/simulator/enrichers.py` に名前・stage・`order`・`enabled(config)` 述語を付けて登録する。`run_stage` は stage ごとに、有効な enricher を `(order, name)` 順に実行する。新しいモジュールは enricher を登録するだけで、`run_beta` は編集しない。**出力が決定的であるよう、順序は明示的かつ固定である。**
 3. **CIF extensions スロット。** `CIFPatientRecord.extensions: dict[str, Any]`。Base データは型付きフィールドを持ち、モジュールは `extensions[<module>]` に書き込んでコア型は編集しない。これによりモジュールの独立性が型のレベルで保たれる。
-4. **Config のモジュール有効化マップ。** `SimulatorConfig.modules: dict[str, bool]` と `module_enabled(name)` helper。JP 保険番号の切り替え用に `jp_insurance_numbers` フィールドも残している。
+4. **Config のモジュール有効化マップ。** `SimulatorConfig.modules: dict[str, bool]` と `is_module_enabled(name)` helper。JP 保険番号の切り替え用に `jp_insurance_numbers` フィールドも残している。
 
 リソースの出力順や乱数の消費順を変える変更は、golden / end-to-end テストと byte-diff で等価であることを示さなければならない。
 

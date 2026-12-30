@@ -84,7 +84,7 @@ def _fake_ctx_for_enricher(record: CIFPatientRecord, country: str) -> SimpleName
         config=SimpleNamespace(
             country=country,
             snapshot_date=None,
-            module_enabled=lambda name: False,
+            is_module_enabled=lambda name: False,
         ),
     )
 

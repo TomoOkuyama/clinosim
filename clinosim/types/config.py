@@ -235,7 +235,7 @@ class SimulatorConfig(BaseModel):
     jp_insurance_numbers: bool = True
 
     # (AD-56) Opt-in module enablement, e.g. {"billing": True, "device": False}.
-    # Scales without adding one boolean per module. Query via module_enabled().
+    # Scales without adding one boolean per module. Query via is_module_enabled().
     modules: dict[str, bool] = {}
 
     llm: LLMServiceConfig = LLMServiceConfig()

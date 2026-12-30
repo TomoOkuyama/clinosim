@@ -587,7 +587,7 @@ The pieces below keep a new FHIR resource type or a new module from needing an e
 1. **FHIR resource-builder registry.** A builder is a function `(BundleContext) -> list[resource]` registered with `register_bundle_builder` (`clinosim/modules/output/fhir_r4/builder.py`); the bundle loop iterates the registered builders in order. A new resource is a new registered builder, co-located with its domain; `_build_bundle` is not edited.
 2. **Simulator enricher registry.** Passes register in `clinosim/simulator/enrichers.py` with a name, a stage, an `order` and an `enabled(config)` predicate; `run_stage` runs the enabled enrichers of a stage in `(order, name)` sequence. A new module is a new registered enricher; `run_beta` is not edited. **The order is explicit and fixed so that output stays deterministic.**
 3. **CIF extensions slot.** `CIFPatientRecord.extensions: dict[str, Any]`. Base data keeps typed fields; modules write to `extensions[<module>]` and never edit the core type, which keeps module independence at the type level.
-4. **Config module-enablement map.** `SimulatorConfig.modules: dict[str, bool]` with the `module_enabled(name)` helper; `jp_insurance_numbers` remains as a field for the JP insurance switch.
+4. **Config module-enablement map.** `SimulatorConfig.modules: dict[str, bool]` with the `is_module_enabled(name)` helper; `jp_insurance_numbers` remains as a field for the JP insurance switch.
 
 Any change in resource emission order or random draw order must be proven equivalent by the golden and end-to-end suites and the byte-diff.
 
