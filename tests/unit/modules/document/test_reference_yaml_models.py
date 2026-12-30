@@ -19,10 +19,10 @@ _Break = Callable[[dict[str, Any]], Any]
 
 _SHIPPED: dict[type[BaseModel], Callable[[], dict[str, Any]]] = {
     rdl.PhysicalExamFindings: lambda: load_data_yaml(rdl._REF_DIR / "physical_exam_findings.yaml"),
-    rdl.DischargeInstructions: lambda: load_reference_yaml(rdl._REF_DIR / "clinosim-discharge-instruction.yaml"),
+    rdl.DischargeInstructions: lambda: load_reference_yaml(rdl._REF_DIR / "clinosim_discharge_instruction.yaml"),
     rdl.ChiefComplaintVariants: lambda: load_data_yaml(rdl._NARRATIVE_REF_DIR / "chief_complaint_variants.yaml"),
     rdl.BedsideProcedureCodes: lambda: load_data_yaml(rdl._REF_DIR / "bedside_procedure_codes.yaml"),
-    rdl.NursingContent: lambda: load_reference_yaml(rdl._REF_DIR / "clinosim-nursing-content.yaml"),
+    rdl.NursingContent: lambda: load_reference_yaml(rdl._REF_DIR / "clinosim_nursing_content.yaml"),
 }
 
 

@@ -14,7 +14,7 @@ pytestmark = pytest.mark.unit
 
 
 def test_the_loader_returns_the_yaml_phrases_in_file_order() -> None:
-    raw = load_data_yaml(Path(engine.__file__).resolve().parent / "reference_data" / "imaging-impression-keywords.yaml")
+    raw = load_data_yaml(Path(engine.__file__).resolve().parent / "reference_data" / "imaging_impression_keywords.yaml")
     assert imaging_impression_keywords() == {"normal": tuple(raw["normal"]), "abnormal": tuple(raw["abnormal"])}
     assert imaging_impression_keywords()["normal"]
     assert imaging_impression_keywords()["abnormal"]

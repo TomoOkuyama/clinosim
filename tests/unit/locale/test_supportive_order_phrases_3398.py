@@ -80,7 +80,7 @@ def test_every_supportive_order_reads_as_japanese() -> None:
             missing.append(key)
         if _english_words(ja):
             english.append(f"{key} -> {ja}")
-    assert not missing, "no JA phrase in clinosim-procedure-phrase.yaml:\n" + "\n".join(missing)
+    assert not missing, "no JA phrase in clinosim_procedure_phrase.yaml:\n" + "\n".join(missing)
     assert not english, "English left in JP:\n" + "\n".join(english)
 
 

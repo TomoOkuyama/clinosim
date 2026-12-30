@@ -143,8 +143,8 @@ clinosim/eval/
     us_core_compliance.py         US Core narrow must-support gate
                                   (checks only for country=US)
   reference_data/                 `clinical` axis reference YAMLs
-    lab-plausibility-bounds.yaml  per-LOINC unit plausibility bounds
-    condition-lab-pairings.yaml   condition × expected-lab pairings
+    lab_plausibility_bounds.yaml  per-LOINC unit plausibility bounds
+    condition_lab_pairings.yaml   condition × expected-lab pairings
 ```
 
 ## Testing

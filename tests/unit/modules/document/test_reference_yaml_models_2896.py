@@ -51,8 +51,8 @@ def _cc_keywords(data: dict[str, Any]) -> dict[str, Any]:
 
 
 _CASES: list[tuple[str, type[BaseModel], Callable[[dict[str, Any]], dict[str, Any]]]] = [
-    ("document/reference_data/cc-pe-consistency-keywords.yaml", CcPeConsistencyKeywords, _cc_keywords),
-    ("document/reference_data/chronic-med-class-hints.yaml", ChronicMedClassHints, _first_class),
+    ("document/reference_data/cc_pe_consistency_keywords.yaml", CcPeConsistencyKeywords, _cc_keywords),
+    ("document/reference_data/chronic_med_class_hints.yaml", ChronicMedClassHints, _first_class),
     ("document/reference_data/chronic_soap_templates.yaml", ChronicSoapTemplates, _first),
     ("document/reference_data/document_type_specs.yaml", DocumentTypeSpecs, _first_spec),
     ("document/reference_data/hedging_phrases.yaml", HedgingPhrases, _first),
@@ -61,7 +61,7 @@ _CASES: list[tuple[str, type[BaseModel], Callable[[dict[str, Any]], dict[str, An
     ("document/reference_data/section_catalog.yaml", SectionCatalog, _first),
     ("hai/reference_data/hai_antibiogram.yaml", HaiAntibiogram, _top),
     ("hai/reference_data/hai_lab_lift.yaml", HaiLabLift, _top),
-    ("imaging/reference_data/imaging-impression-keywords.yaml", ImagingImpressionKeywords, _top),
+    ("imaging/reference_data/imaging_impression_keywords.yaml", ImagingImpressionKeywords, _top),
 ]
 
 

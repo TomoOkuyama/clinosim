@@ -162,9 +162,9 @@ clinosim/modules/output/fhir_r4/conditions/
   hai.py                         _bb_hai_conditions (extensions["hai"] 由来)
   code_status.py                 _bb_code_status (custom survey Observation)
   primary_ref.py                 primary_condition_ref + is_chronic_primary + _icd_base + opaque Condition id helper (canonical resolver)
-  care_goals.py                  慢性疾患の治療目標ルール (../reference_data/care-goals.yaml の型付き reader) + 目標の判定
+  care_goals.py                  慢性疾患の治療目標ルール (../reference_data/care_goals.yaml の型付き reader) + 目標の判定
   goal.py                        _bb_goals (US Core Goal) + chronic_problems (record の problem-list Condition)
-  advance_directive.py           患者の事前指示・携帯用医療指示・意向の有無 (../reference_data/advance-directives.yaml の型付き reader、事実、plan)
+  advance_directive.py           患者の事前指示・携帯用医療指示・意向の有無 (../reference_data/advance_directives.yaml の型付き reader、事実、plan)
   advance_directive_resources.py _bb_advance_directives + _bb_portable_medical_orders (US Core ADI DocumentReference、ADI / 意向 Observation、PMO ServiceRequest)
 ```
 
@@ -172,7 +172,7 @@ clinosim/modules/output/fhir_r4/conditions/
 
 `goal.py` が US 出力の `Goal`、`../encounters/care_plan.py` が `CarePlan` を出力する
 (`us-core-goal`, `us-core-careplan`; USCDI v6 の Goals と Care Plan)。どちらも
-[`../reference_data/care-goals.yaml`](../reference_data/care-goals.yaml) のルールを `care_goals.py`
+[`../reference_data/care_goals.yaml`](../reference_data/care_goals.yaml) のルールを `care_goals.py`
 経由で読み、CIF record の事実だけを使う。乱数は引かず (RNG なし、CIF 変更なし)、JP 出力では
 どちらも出さない (country profile が `us_core` を使う場合のみ builder が出力する)。
 
@@ -212,7 +212,7 @@ clinosim/modules/output/fhir_r4/conditions/
 `advance_directive.py` が患者ごとに事前指示関連のリソースの有無と内容を決め、`advance_directive_resources.py`
 が FHIR に直す (`_bb_advance_directives`、`_bb_portable_medical_orders`)。US 出力のみ (国プロファイルが
 `us_core` を使うときだけ出力し、それ以外は何も返さない)。FHIR のみで CIF は変わらない。確率と生成文は
-[`../reference_data/advance-directives.yaml`](../reference_data/advance-directives.yaml) にある
+[`../reference_data/advance_directives.yaml`](../reference_data/advance_directives.yaml) にある
 (型付き reader は `advance_directive.py`、出典は `metadata.sources`)。
 
 出力するもの (US Core 9.0.0 のプロファイル):

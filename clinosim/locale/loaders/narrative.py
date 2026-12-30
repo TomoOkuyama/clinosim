@@ -437,11 +437,11 @@ def _drug_catalog_display_dict(lang: str = "ja") -> dict[str, str]:
 def load_drug_display_dict(lang: str = "ja") -> dict[str, str]:
     """EN → ``lang`` drug names (Issues #2408, #2458): the drug catalog's
     names and aliases (``codes/data/drugs.yaml``), then the
-    administration-form display variants (``clinosim-admin-form-display.yaml``:
+    administration-form display variants (``clinosim_admin_form_display.yaml``:
     Calcitonin nasal spray, ...)."""
     out = dict(_drug_catalog_display_dict(lang))
     _add_table(
-        out, _load_yaml(_LOCALE_DIR / "shared" / "clinosim-admin-form-display.yaml", fallback={}).get("displays"), lang
+        out, _load_yaml(_LOCALE_DIR / "shared" / "clinosim_admin_form_display.yaml", fallback={}).get("displays"), lang
     )
     return out
 
@@ -450,7 +450,7 @@ def load_drug_display_dict(lang: str = "ja") -> dict[str, str]:
 def load_procedure_display_dict(lang: str = "ja") -> dict[str, str]:
     """EN → ``lang`` procedure and examination names (Issues #2408, #2458):
     the imaging exam table (``locale/shared/narrative_imaging.yaml``, spaced
-    form), then ``clinosim-procedure-phrase.yaml``."""
+    form), then ``clinosim_procedure_phrase.yaml``."""
     out: dict[str, str] = {}
     for slug, entry in load_narrative_imaging().items():
         en_lower = " ".join(str(slug).replace("_", " ").strip().lower().split())
@@ -458,7 +458,7 @@ def load_procedure_display_dict(lang: str = "ja") -> dict[str, str]:
         text = value.strip() if isinstance(value, str) else ""
         if en_lower and text and en_lower not in out:
             out[en_lower] = text
-    rows = _load_yaml(_LOCALE_DIR / "shared" / "clinosim-procedure-phrase.yaml", fallback={}).get("procedures")
+    rows = _load_yaml(_LOCALE_DIR / "shared" / "clinosim_procedure_phrase.yaml", fallback={}).get("procedures")
     # Issue #3398: an order string's protocol slug ("IV_fluid_restriction: ...")
     # is keyed as the lookup spells it, with a space for each "_".
     _add_table(out, {str(en).replace("_", " "): entry for en, entry in (rows or {}).items()}, lang)
@@ -469,8 +469,8 @@ def load_procedure_display_dict(lang: str = "ja") -> dict[str, str]:
 def load_medication_order_phrase_dict(lang: str = "ja") -> dict[str, str]:
     """EN → ``lang`` whole order strings of the supportive care filed as drug
     orders (Issue #3398): the ``medication_orders`` section of
-    ``clinosim-procedure-phrase.yaml``, keyed like the procedure table."""
-    rows = _load_yaml(_LOCALE_DIR / "shared" / "clinosim-procedure-phrase.yaml", fallback={}).get("medication_orders")
+    ``clinosim_procedure_phrase.yaml``, keyed like the procedure table."""
+    rows = _load_yaml(_LOCALE_DIR / "shared" / "clinosim_procedure_phrase.yaml", fallback={}).get("medication_orders")
     out: dict[str, str] = {}
     _add_table(out, {str(en).replace("_", " "): entry for en, entry in (rows or {}).items()}, lang)
     return out
@@ -478,11 +478,11 @@ def load_medication_order_phrase_dict(lang: str = "ja") -> dict[str, str]:
 
 @cache
 def load_allergen_display_dict(lang: str = "ja") -> dict[str, str]:
-    """EN → ``lang`` allergen and substance names (``clinosim-allergen-substance.yaml``)."""
+    """EN → ``lang`` allergen and substance names (``clinosim_allergen_substance.yaml``)."""
     out: dict[str, str] = {}
     _add_table(
         out,
-        _load_yaml(_LOCALE_DIR / "shared" / "clinosim-allergen-substance.yaml", fallback={}).get("substances"),
+        _load_yaml(_LOCALE_DIR / "shared" / "clinosim_allergen_substance.yaml", fallback={}).get("substances"),
         lang,
     )
     return out
@@ -508,9 +508,9 @@ def load_narrative_display_dict(lang: str = "ja") -> dict[str, str]:
 @cache
 def load_dose_phrase_dict(lang: str = "ja") -> dict[str, str]:
     """EN → ``lang`` whole dose strings of the disease protocols (Issue #3428):
-    the ``dose_phrases`` section of ``clinosim-procedure-phrase.yaml``, keyed
+    the ``dose_phrases`` section of ``clinosim_procedure_phrase.yaml``, keyed
     in lower case."""
-    rows = _load_yaml(_LOCALE_DIR / "shared" / "clinosim-procedure-phrase.yaml", fallback={}).get("dose_phrases")
+    rows = _load_yaml(_LOCALE_DIR / "shared" / "clinosim_procedure_phrase.yaml", fallback={}).get("dose_phrases")
     out: dict[str, str] = {}
     _add_table(out, rows or {}, lang)
     return out

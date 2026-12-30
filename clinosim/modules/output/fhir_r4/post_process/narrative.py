@@ -27,11 +27,11 @@ from pydantic import BaseModel, ConfigDict
 
 from clinosim.datafiles import load_validated_yaml
 
-_COUNTRIES_YAML = Path(__file__).resolve().parents[1] / "reference_data" / "generated-narrative.yaml"
+_COUNTRIES_YAML = Path(__file__).resolve().parents[1] / "reference_data" / "generated_narrative.yaml"
 
 
 class _NarrativeCountries(BaseModel):
-    """Shape of ``reference_data/generated-narrative.yaml``."""
+    """Shape of ``reference_data/generated_narrative.yaml``."""
 
     model_config = ConfigDict(extra="forbid")
 

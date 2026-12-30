@@ -63,7 +63,7 @@ module から直接 import する (Issue #545 rename)。
     タイムスタンプは秒未満を切り捨てる (`truncate_fraction`、丸めない、
     Issue #3698)。
   - `text_notation.py` — 用量テキストと測定値の保留理由のカルテ表記
-    (`reference_data/emitted-text-notation.yaml`)。
+    (`reference_data/emitted_text_notation.yaml`)。
   - `localization.py` — EN / JA テキスト localisation dispatch
     (`localize_drug_name`、`localize_fixed_label`、`code_lookup`、
     および free-text 翻訳器の再 export。翻訳器本体と
@@ -220,9 +220,9 @@ clinosim/modules/output/fhir_r4/lib/
   used_codes.py                      使用コードカタログの蓄積器 (catalog/codes-used.ndjson)
   ed_reattribution.py                EncounterAttribution + attributed_encounter_id + attributed_order
   ids.py                             CLINOSIM_IDENTIFIER_SYSTEM_PREFIX + structural_key_system + derive_opaque_id + wrap_as_identifier
-  sig_dose.py                        言葉で書かれた用量指示 (「1 滴」など) のコード化した量 (reference_data/sig-dose-amounts.yaml)
-  supply.py                          処方期間に入る薬の量: MedicationDispense.quantity と dispenseRequest.quantity (reference_data/dispense-quantity-units.yaml)
-  text_notation.py                   出力する文章の表記規則 (reference_data/emitted-text-notation.yaml)
+  sig_dose.py                        言葉で書かれた用量指示 (「1 滴」など) のコード化した量 (reference_data/sig_dose_amounts.yaml)
+  supply.py                          処方期間に入る薬の量: MedicationDispense.quantity と dispenseRequest.quantity (reference_data/dispense_quantity_units.yaml)
+  text_notation.py                   出力する文章の表記規則 (reference_data/emitted_text_notation.yaml)
   us_core_terminology.py             US 出力で US Core の value set を満たすために加える coding
 ```
 

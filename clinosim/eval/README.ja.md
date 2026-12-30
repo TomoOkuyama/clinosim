@@ -136,8 +136,8 @@ clinosim/eval/
     us_core_compliance.py         US Core narrow must-support gate
                                   (country=US でのみチェック)
   reference_data/                 `clinical` 軸の参照 YAML
-    lab-plausibility-bounds.yaml  LOINC 別・単位別の妥当範囲
-    condition-lab-pairings.yaml   疾患 × 期待検査のペアリング
+    lab_plausibility_bounds.yaml  LOINC 別・単位別の妥当範囲
+    condition_lab_pairings.yaml   疾患 × 期待検査のペアリング
 ```
 
 ## テスト

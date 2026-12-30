@@ -13,7 +13,7 @@ US の出力に FHIR `Provenance` リソースを追加し、USCDI v6 の *Prove
 
 - **範囲内**: `build_provenance_resources` (`builder.py`) と、リソース型ごとに
   作成者を示す項目と作成時刻を示す項目を定める
-  `../reference_data/provenance-authorship.yaml`。
+  `../reference_data/provenance_authorship.yaml`。
 - **範囲外**: 臨床リソース本体 (この処理が読む `requester` / `recorder` /
   `performer` などは各 builder が設定する)、Practitioner / PractitionerRole /
   Organization (別の場所で作る。この処理は参照するだけ)、JP 出力 (JP Core に
@@ -96,7 +96,7 @@ SHA-256 の先頭 12 桁。安定した事実から作り、並び順は使わ�
 
 ## 定数と設定
 
-`../reference_data/provenance-authorship.yaml` (型ごとの `author` パス・
+`../reference_data/provenance_authorship.yaml` (型ごとの `author` パス・
 `recorded` パス・`batch_by_encounter`、`organization_authored`、
 `facility_organization`)。
 

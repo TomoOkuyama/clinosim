@@ -21,11 +21,11 @@ _PERIOD_UNIT_DAYS = {"d": 1.0, "wk": 7.0, "mo": 30.0}
 _PLAIN_REPEAT_KEYS = frozenset({"frequency", "period", "periodUnit"})
 
 
-_UNITS_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "dispense-quantity-units.yaml"
+_UNITS_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "dispense_quantity_units.yaml"
 
 
 class _DispenseUnits(BaseModel):
-    """Shape of dispense-quantity-units.yaml."""
+    """Shape of dispense_quantity_units.yaml."""
 
     model_config = ConfigDict(extra="forbid")
 

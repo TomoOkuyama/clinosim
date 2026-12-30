@@ -27,7 +27,7 @@ YJ コードの無い薬剤はエラーではありません。JP の注文は J
 
 ## 使う
 
-薬剤は `drug_id` で名指しします。疾患 protocol (`drugs.first_line`、`post_op`、`discharge_oral` など)、`clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml`、`clinosim/modules/drug_safety/reference_data/` の rule ファイルのいずれかです。綴りを誤った id (例の `hip_fracture` protocol での `fondaparinx`) はエラーなく読み込まれ、ファイルと行を示す `tests/unit/codes/test_catalog_referential_integrity_1792_phase6.py::test_every_drug_id_reference_resolves_against_catalog` が検出します。protocol で薬剤を使うと生成物が変わります。これは独自の根拠 (コホート比較、regression golden) を要する挙動変更です。
+薬剤は `drug_id` で名指しします。疾患 protocol (`drugs.first_line`、`post_op`、`discharge_oral` など)、`clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml`、`clinosim/modules/drug_safety/reference_data/` の rule ファイルのいずれかです。綴りを誤った id (例の `hip_fracture` protocol での `fondaparinx`) はエラーなく読み込まれ、ファイルと行を示す `tests/unit/codes/test_catalog_referential_integrity_phase6_1792.py::test_every_drug_id_reference_resolves_against_catalog` が検出します。protocol で薬剤を使うと生成物が変わります。これは独自の根拠 (コホート比較、regression golden) を要する挙動変更です。
 
 ## 手順
 
@@ -38,7 +38,7 @@ YJ コードの無い薬剤はエラーではありません。JP の注文は J
 ## 確認
 
 ```bash
-pytest tests/unit/codes tests/unit/codes/test_drugs_catalog_1792.py tests/unit/codes/test_catalog_referential_integrity_1792_phase6.py tests/unit/codes/test_codes_yj_hot7_split.py
+pytest tests/unit/codes tests/unit/codes/test_drugs_catalog_1792.py tests/unit/codes/test_catalog_referential_integrity_phase6_1792.py tests/unit/codes/test_codes_yj_hot7_split.py
 ```
 
 全 unit suite (`pytest tests/unit`) は、例の手順 1 から 3 (US のみ) で 23500 件が通りました。JP の行を足すと失敗したのは手順 6 の固定値だけで、これを更新して上の対象テストで確認しました。

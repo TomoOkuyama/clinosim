@@ -5,7 +5,7 @@ for diabetes, a blood pressure below 130/80 mmHg for hypertension) and checks it
 at each visit. This module holds the rules and the checks; it draws no random
 number and only reads the CIF record it is given.
 
-The rules are data (``reference_data/care-goals.yaml``, read through the typed
+The rules are data (``reference_data/care_goals.yaml``, read through the typed
 models below). The Goal builder (``goal.py``) and the CarePlan builder
 (``encounters/care_plan.py``) both call this module, so a goal named in a care
 plan is the goal the Goal resource states.
@@ -42,7 +42,7 @@ __all__ = [
     "same_instant",
 ]
 
-_DATA_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "care-goals.yaml"
+_DATA_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "care_goals.yaml"
 
 # ``basis`` of a goal that no guideline read supports (the YAML header explains it).
 MODELLING_CHOICE = "modelling-choice"
@@ -59,7 +59,7 @@ class _Concept(BaseModel):
     def _registered(cls, code: str, info: Any) -> str:
         system = info.data.get("system")
         if system and not code_exists(system, code, exact=True):
-            raise ValueError(f"care-goals.yaml: {system} code {code!r} is not registered in codes/data/")
+            raise ValueError(f"care_goals.yaml: {system} code {code!r} is not registered in codes/data/")
         return code
 
 
@@ -90,11 +90,11 @@ class _Target(BaseModel):
     @model_validator(mode="after")
     def _one_kind(self) -> _Target:
         if (self.upper_limit is None) == (self.desired_state is None):
-            raise ValueError("care-goals.yaml: a target has exactly one of upper_limit and desired_state")
+            raise ValueError("care_goals.yaml: a target has exactly one of upper_limit and desired_state")
         if "en" not in self.label:
-            raise ValueError("care-goals.yaml: a target label needs an English text")
+            raise ValueError("care_goals.yaml: a target label needs an English text")
         if self.observed is not None and self.upper_limit is None:
-            raise ValueError("care-goals.yaml: only an upper_limit target can name where it is observed")
+            raise ValueError("care_goals.yaml: only an upper_limit target can name where it is observed")
         return self
 
 
@@ -119,7 +119,7 @@ class _Goal(BaseModel):
     @model_validator(mode="after")
     def _english(self) -> _Goal:
         if "en" not in self.description or "en" not in self.monitoring:
-            raise ValueError("care-goals.yaml: a goal's description and monitoring text need an English text")
+            raise ValueError("care_goals.yaml: a goal's description and monitoring text need an English text")
         return self
 
 
@@ -134,10 +134,10 @@ class _CarePlan(BaseModel):
     @classmethod
     def _both_kinds_registered(cls, category: dict[str, str]) -> dict[str, str]:
         if set(category) != {"outpatient", "discharge"}:
-            raise ValueError("care-goals.yaml: care_plan.category needs an outpatient and a discharge code")
+            raise ValueError("care_goals.yaml: care_plan.category needs an outpatient and a discharge code")
         for code in category.values():
             if not code_exists("snomed-ct", code, exact=True):
-                raise ValueError(f"care-goals.yaml: SNOMED CT code {code!r} is not registered in codes/data/")
+                raise ValueError(f"care_goals.yaml: SNOMED CT code {code!r} is not registered in codes/data/")
         return category
 
 
@@ -184,7 +184,7 @@ class GoalRule:
 
 @dataclass(frozen=True)
 class CareGoalTable:
-    """The loaded ``care-goals.yaml``."""
+    """The loaded ``care_goals.yaml``."""
 
     rules: tuple[GoalRule, ...]
     outpatient_condition_types: frozenset[str]
@@ -222,7 +222,7 @@ def _target(model: _Target) -> GoalTarget:
 
 @cache
 def load_care_goals() -> CareGoalTable:
-    """The care goals and care-plan settings of ``reference_data/care-goals.yaml``.
+    """The care goals and care-plan settings of ``reference_data/care_goals.yaml``.
 
     Raises ``ValueError`` when a goal's ``basis`` is neither a ``metadata.sources``
     id nor ``modelling-choice``.
@@ -234,7 +234,7 @@ def load_care_goals() -> CareGoalTable:
     for key, goal in table.goals.items():
         if goal.basis != MODELLING_CHOICE and goal.basis not in source_ids:
             raise ValueError(
-                f"care-goals.yaml: goal {key!r} cites basis {goal.basis!r}, which is not in metadata.sources"
+                f"care_goals.yaml: goal {key!r} cites basis {goal.basis!r}, which is not in metadata.sources"
             )
         rules.append(
             GoalRule(

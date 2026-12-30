@@ -27,7 +27,7 @@ FHIR resource-family taxonomy.
   laterality qualifier) and the `note` for the `access_site` (Issue #3549).
   A procedure with no recorded site has no `bodySite`, and a side alone is not
   stated. `category` is the record's `category_code`, else the one
-  `reference_data/procedure-category.yaml` gives its `procedure_type`;
+  `reference_data/procedure_category.yaml` gives its `procedure_type`;
   the secondary SNOMED coding `_build_procedure` attaches when
   `procedure_type` matches a phrase (`clinosim.codes.snomed.snomed_for_phrase`
   over `codes/data/procedure-phrase-to-snomed.yaml`, Issue #2363 —
@@ -190,7 +190,7 @@ Not applicable — pure builders over CIF procedures / immunizations /
   it, and invented makers; a later GS1 release could allocate the range.
   Prefix `04` (restricted circulation) is not used: the same document
   forbids Restricted Circulation Numbers in a GTIN (sections 2.1.8.1, 1.4.1.2). The device list (SNOMED code, maker, model,
-  shelf life) is `../reference_data/implant-devices.yaml`; the
+  shelf life) is `../reference_data/implant_devices.yaml`; the
   manufacture date lies 30 to 540 days before the operation and the
   expiry date a shelf life after it, so the device is within its date on
   the day it is placed. US output only (`profile.uses("us_core")`); ICU

@@ -13,7 +13,7 @@ Every value is synthetic and derived from a hash of the procedure's stable key:
 no random stream is drawn, so the same cohort options give the same UDIs. The
 product numbers start with GS1 prefix 989, which GS1 General Specifications
 Release 18 lists as reserved for future coupon identification, so no company
-prefix of that release begins with it (see the YAML header). The device list is ``reference_data/implant-devices.yaml``.
+prefix of that release begins with it (see the YAML header). The device list is ``reference_data/implant_devices.yaml``.
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ from clinosim.timeutil import parse_iso_date
 
 __all__ = ["ImplantSpec", "gs1_check_digit", "implant_catalog", "implant_devices_of_procedure"]
 
-_DATA = Path(__file__).resolve().parents[1] / "reference_data" / "implant-devices.yaml"
+_DATA = Path(__file__).resolve().parents[1] / "reference_data" / "implant_devices.yaml"
 # Key of the profile variant in fhir-profiles-us-core.yaml (a builder declares it itself).
 _PROFILE_VARIANT = "Device/Implantable"
 IMPLANT_DEVICE_KEY_SYSTEM = structural_key_system("implant-device-key")
@@ -52,7 +52,7 @@ _LABEL_CHARS = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 
 @dataclass(frozen=True)
 class ImplantSpec:
-    """One implantable device of ``implant-devices.yaml`` with its product number."""
+    """One implantable device of ``implant_devices.yaml`` with its product number."""
 
     slug: str
     snomed_code: str

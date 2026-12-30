@@ -166,7 +166,7 @@ Decision (five axes): data quality and module responsibility favour one
 generic generator at the writer over per-builder edits; clinical and
 temporal coherence hold because the text only restates fields the resource
 already carries (nothing is invented); statistically the cohort is unchanged.
-Countries are listed in `reference_data/generated-narrative.yaml`: **US only**.
+Countries are listed in `reference_data/generated_narrative.yaml`: **US only**.
 The text is English and built from FHIR element names, so JP, which needs
 Japanese EHR wording, is left unchanged. Measured on a 108-resource JP sample
 (JP-CLINS 1.13.0 and JP-eCheckup 1.7.0 loaded, `-locale en-US`): adding the
@@ -194,7 +194,7 @@ clinosim/modules/output/fhir_r4/
   medications/dispense.py            US Core MedicationDispense pass (pharmacy fills of the take-home prescriptions + patient-reported adherence; US only; see medications/README)
   provenance/                        US Core Provenance pass (author / role / time / organization of the clinical records; US only; see its README)
   post_process/                      bundle-level pipeline (datetime normalise / profile / specimen / strip / populate)
-  reference_data/                    FHIR-layer yaml: us-medication-dispense (medications/dispense.py) + clinosim-drug-dosing-conventions + mhlw-ecs-non-oral-route-markers + jp-medication-dosage-ecs (post_process/populate.py), evaluation-orders (labs/service_request.py) + provenance-authorship (provenance/) + implant-devices (procedures/) + advance-directives and care-goals (conditions/, care-goals also encounters/) + health-assessments (assessments/) + encounter_visit_type (encounters/) + generated-narrative (the countries that get a generated `text` summary) + emitted-text-notation (lib/text_notation.py), procedure-category (procedures/), sig-dose-amounts and dispense-quantity-units (lib/sig_dose.py, lib/supply.py); each file's header says what it is
+  reference_data/                    FHIR-layer yaml: us_medication_dispense (medications/dispense.py) + clinosim_drug_dosing_conventions + mhlw_ecs_non_oral_route_markers + jp_medication_dosage_ecs (post_process/populate.py), evaluation_orders (labs/service_request.py) + provenance_authorship (provenance/) + implant_devices (procedures/) + advance_directives and care_goals (conditions/, care_goals also encounters/) + health_assessments (assessments/) + encounter_visit_type (encounters/) + generated_narrative (the countries that get a generated `text` summary) + emitted_text_notation (lib/text_notation.py), procedure_category (procedures/), sig_dose_amounts and dispense_quantity_units (lib/sig_dose.py, lib/supply.py); each file's header says what it is
 ```
 
 ## FHIR resource → domain mapping (canonical table)

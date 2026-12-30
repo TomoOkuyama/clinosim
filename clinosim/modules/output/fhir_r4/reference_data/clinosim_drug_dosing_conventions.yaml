@@ -13,7 +13,7 @@
 #   meal. More: docs/reference/glossary.md.
 #
 # History / Notes (kept from earlier maintainers):
-# clinosim-drug-dosing-conventions.yaml — JA outpatient / inpatient
+# clinosim_drug_dosing_conventions.yaml — JA outpatient / inpatient
 # dosing conventions used when the FHIR MedicationRequest Dosage
 # carries incomplete timing information.
 #

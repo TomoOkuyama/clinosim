@@ -167,9 +167,9 @@ clinosim/modules/output/fhir_r4/conditions/
   hai.py                         _bb_hai_conditions (from extensions["hai"])
   code_status.py                 _bb_code_status (custom survey Observation)
   primary_ref.py                 primary_condition_ref + is_chronic_primary + _icd_base + opaque Condition id helpers (canonical resolver)
-  care_goals.py                  chronic-condition care-goal rules (typed reader of ../reference_data/care-goals.yaml) + target check
+  care_goals.py                  chronic-condition care-goal rules (typed reader of ../reference_data/care_goals.yaml) + target check
   goal.py                        _bb_goals (US Core Goal) + chronic_problems (the record's problem-list Conditions)
-  advance_directive.py           which advance directives, portable orders and preferences a patient has (typed reader of ../reference_data/advance-directives.yaml, facts, plan)
+  advance_directive.py           which advance directives, portable orders and preferences a patient has (typed reader of ../reference_data/advance_directives.yaml, facts, plan)
   advance_directive_resources.py _bb_advance_directives + _bb_portable_medical_orders (US Core ADI DocumentReference, ADI / preference Observations, PMO ServiceRequest)
 ```
 
@@ -177,7 +177,7 @@ clinosim/modules/output/fhir_r4/conditions/
 
 `goal.py` emits the `Goal` and `../encounters/care_plan.py` the `CarePlan` of the US output
 (`us-core-goal`, `us-core-careplan`; USCDI v6 Goals and Care Plan). Both read the rules of
-[`../reference_data/care-goals.yaml`](../reference_data/care-goals.yaml) through `care_goals.py`
+[`../reference_data/care_goals.yaml`](../reference_data/care_goals.yaml) through `care_goals.py`
 and the facts of the CIF record only; they draw nothing (no RNG, no CIF change). JP output
 emits neither (the builders return nothing unless the country profile uses `us_core`).
 
@@ -225,7 +225,7 @@ used, and clinical ASCVD stands for very high risk).
 say; `advance_directive_resources.py` serialises them (`_bb_advance_directives`,
 `_bb_portable_medical_orders`). US output only (the builders return nothing unless the country
 profile uses `us_core`); FHIR-only, the CIF does not change. The rates and generated texts are in
-[`../reference_data/advance-directives.yaml`](../reference_data/advance-directives.yaml) (typed
+[`../reference_data/advance_directives.yaml`](../reference_data/advance_directives.yaml) (typed
 reader in `advance_directive.py`, sources in its `metadata.sources`).
 
 What is emitted (US Core 9.0.0 profiles):

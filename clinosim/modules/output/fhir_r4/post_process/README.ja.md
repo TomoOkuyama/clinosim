@@ -64,7 +64,7 @@ builder が resource を返した直後に resource 単位で呼ばれる —
     `MedicationUsage_ePrescription` code に mapping できない場合の
     fallback。resolver の dispatch 順序:
     (1) **route filter** — 非経口 route (`_non_oral_route_markers()`、
-    `clinosim/modules/output/fhir_r4/reference_data/mhlw-ecs-non-oral-route-markers.yaml` から load:
+    `clinosim/modules/output/fhir_r4/reference_data/mhlw_ecs_non_oral_route_markers.yaml` から load:
     静注/皮下注/筋注/吸入/舌下/貼付/塗布/点眼/直腸/経腸/etc.) は
     MHLW oral CS に該当 family 無しのため常に dummy 返却、
     (2) **PRN 条件 code** (アセトアミノフェン→発熱時、サルブタモール
@@ -78,7 +78,7 @@ builder が resource を返した直後に resource 単位で呼ばれる —
     想定 freq** を `_DRUG_IMPLIED_FREQ_{QD,BID,TID}` set から適用。
     これら dispatch 表は
     `clinosim/codes/data/clinosim-jp-medication-usage-codes.yaml` と
-    `clinosim/modules/output/fhir_r4/reference_data/clinosim-drug-dosing-conventions.yaml` から
+    `clinosim/modules/output/fhir_r4/reference_data/clinosim_drug_dosing_conventions.yaml` から
     load される yaml 由来 module 定数。
     実 code は意味的に正しいときだけ emit する: MHLW の oral code は
     `route.text=="経口"` の record にのみ付き、MHLW CS に載っていない route

@@ -13,7 +13,7 @@ export changes (CIF is untouched; JP output is byte-identical).
 ## Scope
 
 - **In scope**: `build_provenance_resources` (`builder.py`) and the table
-  `../reference_data/provenance-authorship.yaml` that says, per resource type,
+  `../reference_data/provenance_authorship.yaml` that says, per resource type,
   which field names the author and which field gives the authoring time.
 - **Out of scope**: the clinical resources themselves (their builders set the
   `requester`, `recorder`, `performer` ... fields this pass reads), the
@@ -105,7 +105,7 @@ organization of an author), `lib.common.system_coding`, `lib.ids.derive_opaque_i
 
 ## Constants and configuration
 
-`../reference_data/provenance-authorship.yaml` (per type: `author` paths,
+`../reference_data/provenance_authorship.yaml` (per type: `author` paths,
 `recorded` paths, `batch_by_encounter`; `organization_authored`;
 `facility_organization`).
 

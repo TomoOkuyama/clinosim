@@ -76,11 +76,11 @@
 | `chf_bnp` | I50.* | 30934-4 (BNP) | **> 100 pg/mL** | Framingham / [2022 AHA/ACC/HFSA 心不全ガイドライン](https://doi.org/10.1161/CIR.0000000000001063) |
 
 ペアリングは
-[`clinosim/eval/reference_data/condition-lab-pairings.yaml`](https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/eval/reference_data/condition-lab-pairings.yaml)
+[`clinosim/eval/reference_data/condition_lab_pairings.yaml`](https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/eval/reference_data/condition_lab_pairings.yaml)
 から読み込まれる。`lab_values_physiological_range` の範囲は、clinosim が出す単位については
 生成側の `physiologic_limits`(`clinosim/modules/observation/reference_data/lab_constants.yaml`)を
 US の検査コード対応で LOINC に写したもので、
-`clinosim/eval/reference_data/lab-plausibility-bounds.yaml` はそれ以外の単位表記(他社コホートの採点用)だけを足す
+`clinosim/eval/reference_data/lab_plausibility_bounds.yaml` はそれ以外の単位表記(他社コホートの採点用)だけを足す
 ([検査オーダーと結果の仕様](design-guides/lab-orders-and-results-spec.ja.md) 参照)。ペアリング
 追加はこの yaml の `pairings:` 配下にエントリを追加し、このページに
 ソースを引用。

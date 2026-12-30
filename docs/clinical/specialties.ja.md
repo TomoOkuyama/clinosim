@@ -23,8 +23,8 @@
 | 主訴の文言 (日本語の言い換え) | `clinosim/modules/document/narrative/reference_data/chief_complaint_variants.yaml` | 主訴の別表現 |
 | 入院時の身体所見 | `clinosim/modules/document/reference_data/disease_exam.yaml` | 疾患別の診察所見 |
 | 現病歴の重要な陰性所見 | `clinosim/modules/document/reference_data/hpi_pertinent_negatives.yaml` | 現病歴に記載する陰性所見 |
-| 看護診断、看護計画、患者教育 | `clinosim/modules/document/reference_data/clinosim-nursing-content.yaml` | 疾患別の看護内容 ([看護](nursing.ja.md) を参照) |
-| 退院指導 | `clinosim/modules/document/reference_data/clinosim-discharge-instruction.yaml` | 共通の文面と疾患別の文面 |
+| 看護診断、看護計画、患者教育 | `clinosim/modules/document/reference_data/clinosim_nursing_content.yaml` | 疾患別の看護内容 ([看護](nursing.ja.md) を参照) |
+| 退院指導 | `clinosim/modules/document/reference_data/clinosim_discharge_instruction.yaml` | 共通の文面と疾患別の文面 |
 | 在院日数の時間尺度 | `clinosim/modules/clinical_course/reference_data/course_time_scale.yaml` | 疾患・重症度別の、日本と米国の在院日数の比 |
 | 放射線レポートの文面 | `clinosim/modules/imaging/reference_data/impression_templates.yaml` | 疾患・モダリティ別のレポート雛形 (新しい疾患はコード側の一覧にも追記が必要。[編集と確認](editing-and-checking.ja.md) を参照) |
 | 危険因子・修飾因子の期待有病率 | `clinosim/modules/clinical_course/reference_data/archetype_modifier_prevalence.yaml`、`risk_factor_expectation.yaml`、`severity_modifier_expectation.yaml`、`prior_history_prevalence.yaml` | 疾患ファイルに書かれた危険因子の較正目標 |
@@ -63,7 +63,7 @@
 | 肺塞栓症 [I26.9] | `clinosim/modules/disease/reference_data/pulmonary_embolism.yaml` | 抗凝固療法と血栓溶解 |
 | 軽症の喘息発作、COPD 増悪 (ED) | `clinosim/modules/encounter/reference_data/asthma_attack_mild.yaml`、`copd_exacerbation_ed.yaml` | 治療して帰宅する ED 版 |
 | 慢性疾患の発症と病期 | `clinosim/locale/shared/longitudinal/event/j44_onset.yaml`、`j45_onset.yaml`、`clinosim/locale/shared/longitudinal/stage/copd_j44.yaml` | 発生率と COPD の病期 |
-| 喘息コントロールの評価票 | `clinosim/modules/document/reference_data/asthma-control-instruments.yaml` | 外来の記録で使うコントロール質問票 |
+| 喘息コントロールの評価票 | `clinosim/modules/document/reference_data/asthma_control_instruments.yaml` | 外来の記録で使うコントロール質問票 |
 | 睡眠時無呼吸の検査 | `clinosim/simulator/reference_data/sleep_study.yaml` | |
 | 酸素の離脱 | `clinosim/modules/critical_care/reference_data/oxygen_course.yaml` | 回復に伴う酸素の減量方法 ([領域横断](cross-cutting.ja.md) を参照) |
 

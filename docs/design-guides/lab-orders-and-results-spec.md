@@ -72,7 +72,7 @@ Related specs, linked rather than restated:
 
 | Rule | Canonical code | Guard |
 |---|---|---|
-| Eval's physiological-range bounds for the units clinosim emits are the generator's `physiologic_limits`, mapped to LOINC through the US lab code mapping. `lab-plausibility-bounds.yaml` adds only other unit spellings, for third-party cohorts. | `eval/axes/clinical.py::_lab_bounds_from_yaml`, `observation/reference_data/lab_constants.yaml` | `tests/unit/modules/observation/test_lab_bounds_panels_2332.py` |
+| Eval's physiological-range bounds for the units clinosim emits are the generator's `physiologic_limits`, mapped to LOINC through the US lab code mapping. `lab_plausibility_bounds.yaml` adds only other unit spellings, for third-party cohorts. | `eval/axes/clinical.py::_lab_bounds_from_yaml`, `observation/reference_data/lab_constants.yaml` | `tests/unit/modules/observation/test_lab_bounds_panels_2332.py` |
 
 ## 6. Gaps
 

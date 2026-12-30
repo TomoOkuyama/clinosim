@@ -292,7 +292,7 @@ def discharge_setting(ctx: NarrativeContext) -> str:
 
 
 def _instruction_applies(gate: dict[str, Any] | None, ctx: NarrativeContext) -> bool:
-    """True when the ``applies_when`` gate (clinosim-discharge-instruction.yaml,
+    """True when the ``applies_when`` gate (clinosim_discharge_instruction.yaml,
     Issue #3254) holds for the patient. An unrecorded sex / smoking / alcohol
     value keeps the instruction."""
     if not gate:
@@ -449,7 +449,7 @@ def resolve_discharge_instructions(ctx: NarrativeContext) -> dict[str, dict[str,
 
     Layers, later ones replacing an earlier entry of the same key: the
     baseline set (:func:`baseline_instruction_set`), the disease-specific
-    entries of clinosim-discharge-instruction.yaml, then the disease
+    entries of clinosim_discharge_instruction.yaml, then the disease
     protocol's ``narrative.discharge_instructions``. An entry whose
     ``applies_when`` gate does not hold for the patient is skipped, so it
     neither shows nor replaces the layer below (Issue #3254). ``{drugs}``
@@ -506,7 +506,7 @@ def _slot_resolution(
     layered: list[tuple[str, str, dict[str, str]]], slots: dict[str, Any], setting: str
 ) -> tuple[dict[str, str], set[str]]:
     """``(slot name by entry ref, refs to drop)`` for the ``slots`` of
-    clinosim-discharge-instruction.yaml: of each slot's applicable entries
+    clinosim_discharge_instruction.yaml: of each slot's applicable entries
     the first in ``precedence`` is kept (under the slot's name) and the rest
     dropped; ``home_only`` entries do not apply to a facility discharge."""
     present = {f"{layer}.{key}" for layer, key, _ in layered}

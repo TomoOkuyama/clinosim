@@ -1237,7 +1237,7 @@ def _apply_yj_product_by_dose(resource: dict[str, Any], country: str) -> None:
 def _state_supply_quantity(resource: dict) -> None:
     """Set ``dispenseRequest.quantity`` of a prescription with a supply duration (Issue #4764): the dose times the
     whole doses in that supply. It is stated only for a dose in a unit a pharmacy hands over (tablets, vials, mL:
-    ``dispense-quantity-units.yaml``), and not for a medicine taken as needed."""
+    ``dispense_quantity_units.yaml``), and not for a medicine taken as needed."""
     dispense = resource.get("dispenseRequest") or {}
     if any(d.get("asNeededBoolean") for d in resource.get("dosageInstruction") or []):
         return

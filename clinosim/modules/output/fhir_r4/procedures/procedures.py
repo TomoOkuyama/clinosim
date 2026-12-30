@@ -55,7 +55,7 @@ from clinosim.modules.output.fhir_r4.procedures.implant_device import implant_de
 # string-parsing the (now opaque) id.
 PROCEDURE_KEY_SYSTEM = structural_key_system("procedure-key")
 
-_CATEGORY_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "procedure-category.yaml"
+_CATEGORY_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "procedure_category.yaml"
 _CODE_FIELDS = ("procedure_code", "procedure_code_us", "procedure_code_jp")
 
 # Issue #1766: a few call sites set ``ProcedureRecord.procedure_type`` to a
@@ -74,7 +74,7 @@ _PROCEDURE_TYPE_ACRONYMS = ("aabr", "crp", "mri", "ms", "cpap", "ecg", "ekg", "u
 
 @lru_cache(maxsize=1)
 def _category_table() -> dict[str, Any]:
-    """``reference_data/procedure-category.yaml``, keyed by CIF ``procedure_type``."""
+    """``reference_data/procedure_category.yaml``, keyed by CIF ``procedure_type``."""
     return dict(load_data_yaml(_CATEGORY_FILE).get("procedures") or {})
 
 

@@ -82,12 +82,12 @@ The pairing names its lab by LOINC, and the check finds that lab in a cohort by 
 | `chf_bnp` | I50.* | 30934-4 (BNP) | **> 100 pg/mL** | Framingham / [2022 AHA/ACC/HFSA heart failure guideline](https://doi.org/10.1161/CIR.0000000000001063) |
 
 The pairings are loaded from
-[`clinosim/eval/reference_data/condition-lab-pairings.yaml`](https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/eval/reference_data/condition-lab-pairings.yaml)
+[`clinosim/eval/reference_data/condition_lab_pairings.yaml`](https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/eval/reference_data/condition_lab_pairings.yaml)
 The `lab_values_physiological_range` bounds of the units clinosim emits are the
 generator's own `physiologic_limits`
 (`clinosim/modules/observation/reference_data/lab_constants.yaml`), mapped to
 LOINC through the US lab code mapping;
-`clinosim/eval/reference_data/lab-plausibility-bounds.yaml` adds only the other
+`clinosim/eval/reference_data/lab_plausibility_bounds.yaml` adds only the other
 unit spellings, used to score third-party cohorts (see the
 [lab orders and results spec](design-guides/lab-orders-and-results-spec.md)). To add a pairing,
 add an entry under `pairings:` in that yaml and cite the source here.

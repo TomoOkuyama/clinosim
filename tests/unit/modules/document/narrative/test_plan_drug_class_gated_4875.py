@@ -99,7 +99,7 @@ def test_discharge_instruction_drug_class_lines_are_gated_on_the_prescription() 
     import clinosim.modules.document as doc
 
     raw = yaml.safe_load(
-        (Path(doc.__file__).parent / "reference_data" / "clinosim-discharge-instruction.yaml").read_text()
+        (Path(doc.__file__).parent / "reference_data" / "clinosim_discharge_instruction.yaml").read_text()
     )
     for disease, entries in raw["disease_specific"].items():
         for key, entry in entries.items():

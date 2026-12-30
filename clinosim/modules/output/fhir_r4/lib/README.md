@@ -68,7 +68,7 @@ rename).
     timestamps are truncated to whole seconds (`truncate_fraction`, never
     rounded; Issue #3698).
   - `text_notation.py` — chart notation of dose text and measured hold
-    reasons, from `reference_data/emitted-text-notation.yaml`.
+    reasons, from `reference_data/emitted_text_notation.yaml`.
   - `localization.py` — EN / JA text localisation dispatch
     (`localize_drug_name`, `localize_fixed_label`, `code_lookup`,
     and re-exports of the free-text translator, which now lives in
@@ -227,9 +227,9 @@ clinosim/modules/output/fhir_r4/lib/
   used_codes.py                      used-codes catalog accumulator (catalog/codes-used.ndjson)
   ed_reattribution.py                EncounterAttribution + attributed_encounter_id + attributed_order
   ids.py                             CLINOSIM_IDENTIFIER_SYSTEM_PREFIX + structural_key_system + derive_opaque_id + wrap_as_identifier
-  sig_dose.py                        coded amount of a dose instruction stated in words, such as "1 drop" (reference_data/sig-dose-amounts.yaml)
-  supply.py                          amount of medicine a supply period holds: MedicationDispense.quantity and dispenseRequest.quantity (reference_data/dispense-quantity-units.yaml)
-  text_notation.py                   notation rules of emitted text (reference_data/emitted-text-notation.yaml)
+  sig_dose.py                        coded amount of a dose instruction stated in words, such as "1 drop" (reference_data/sig_dose_amounts.yaml)
+  supply.py                          amount of medicine a supply period holds: MedicationDispense.quantity and dispenseRequest.quantity (reference_data/dispense_quantity_units.yaml)
+  text_notation.py                   notation rules of emitted text (reference_data/emitted_text_notation.yaml)
   us_core_terminology.py             extra codings US output adds to meet a US Core value set
 ```
 

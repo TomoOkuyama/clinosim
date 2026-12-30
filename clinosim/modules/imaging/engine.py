@@ -157,7 +157,7 @@ def _instance_range(value: list[_Number], where: str) -> list[_Number]:
 
 
 class ImagingImpressionKeywords(BaseModel):
-    """Shape of imaging-impression-keywords.yaml: the radiology impression
+    """Shape of imaging_impression_keywords.yaml: the radiology impression
     phrases that commit a report to Normal, and those that flag it Abnormal."""
 
     model_config = ConfigDict(extra="forbid")
@@ -168,9 +168,9 @@ class ImagingImpressionKeywords(BaseModel):
 
 @lru_cache(maxsize=1)
 def imaging_impression_keywords() -> dict[str, tuple[str, ...]]:
-    """``imaging-impression-keywords.yaml`` as ``{"normal": (...), "abnormal": (...)}``:
+    """``imaging_impression_keywords.yaml`` as ``{"normal": (...), "abnormal": (...)}``:
     the radiology impression phrases that commit a report to Normal, and those that flag it Abnormal."""
-    raw = load_reference_yaml(_REF_DIR / "imaging-impression-keywords.yaml")
+    raw = load_reference_yaml(_REF_DIR / "imaging_impression_keywords.yaml")
     ImagingImpressionKeywords.model_validate(raw)
     return {
         "normal": tuple(str(p) for p in (raw.get("normal") or []) if isinstance(p, str)),

@@ -217,7 +217,7 @@ def build_nursing_diagnosis(generator: TemplateNarrativeGenerator, ctx: Narrativ
     Session-104 Tier 2: acute-disease axis (from
     ``ctx.disease_protocol.disease_id``) is consulted BEFORE the
     chronic-ICD10 axis via ``_lookup_nursing_content``. Both axes
-    are backed by ``clinosim-nursing-content.yaml`` — the 6 chronic
+    are backed by ``clinosim_nursing_content.yaml`` — the 6 chronic
     prefixes are carried over verbatim, so byte-diff on encounters
     without a pilot acute match is zero.
 

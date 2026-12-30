@@ -58,7 +58,7 @@ metadata:
 # continued: the program writes "<label>継続。" in front of `plan` for the classes in which the patient
 # has an active prescription at the visit, and nothing for the others (Issue #4875). A class is
 # found by `drug_classes` (catalog classes, clinosim/codes/data/drugs.yaml), `drugs` (catalog drug
-# ids) or `hint_class` (a key of chronic-med-class-hints.yaml, matched on the displayed drug name).
+# ids) or `hint_class` (a key of chronic_med_class_hints.yaml, matched on the displayed drug name).
 # ── I10: Essential hypertension ───────────────────────────────────
 I10:
   assessment:

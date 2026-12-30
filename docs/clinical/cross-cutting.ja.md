@@ -25,7 +25,7 @@
 | 慢性疾患の薬剤に対するモニタリング検査 | `clinosim/modules/monitoring/reference_data/medication_monitoring.yaml` | どの薬剤でどの検査を行うか |
 | 薬剤が検査値に与える影響 | `clinosim/modules/observation/reference_data/medication_effect_onset.yaml`、`medication_effect_washout.yaml`、`medication_effect_reversal.yaml` | 薬剤が検査値に効き始めるまでの日数、洗い出し、反転 |
 | 感染が検査値に与える影響 | `clinosim/modules/hai/reference_data/hai_lab_lift.yaml` | 院内感染による検査値の変化 |
-| `eval` が使う妥当性の境界 | `clinosim/eval/reference_data/lab-plausibility-bounds.yaml`、`condition-lab-pairings.yaml` | 値の上下限と、疾患と検査の期待される組み合わせ |
+| `eval` が使う妥当性の境界 | `clinosim/eval/reference_data/lab_plausibility_bounds.yaml`、`condition_lab_pairings.yaml` | 値の上下限と、疾患と検査の期待される組み合わせ |
 
 患者の状態から検査値とバイタルサインを導く部分はコードにあります ([編集と確認](editing-and-checking.ja.md) を参照)。仕様は [`docs/design-guides/lab-orders-and-results-spec.ja.md`](../design-guides/lab-orders-and-results-spec.ja.md) です。
 
@@ -114,7 +114,7 @@
 | 文書の種類とセクション | `clinosim/modules/document/reference_data/document_type_specs.yaml`、`section_catalog.yaml` | 文書がどのセクションを持つか |
 | 病歴、診察 | `clinosim/modules/document/reference_data/hpi_pertinent_negatives.yaml`、`physical_exam_findings.yaml`、`disease_exam.yaml`、`progress_exam.yaml` | |
 | 経過記録 | `clinosim/modules/document/reference_data/progress_course.yaml`、`progress_symptoms.yaml`、`progress_vitals.yaml`、`notable_labs.yaml`、`interval_events.yaml`、`drug_plan_priority.yaml` | |
-| 退院・転院 | `clinosim/modules/document/reference_data/hospital_course.yaml`、`clinosim-discharge-instruction.yaml`、`ed_note_admitted.yaml`、`referral_recipients.yaml` | |
+| 退院・転院 | `clinosim/modules/document/reference_data/hospital_course.yaml`、`clinosim_discharge_instruction.yaml`、`ed_note_admitted.yaml`、`referral_recipients.yaml` | |
 | 外来の記録 | `clinosim/modules/document/reference_data/visit_reason_soap.yaml`、`chronic_soap_templates.yaml`、`outpatient_results.yaml` | |
 | ぼかし表現 | `clinosim/modules/document/reference_data/hedging_phrases.yaml` | |
 | 文言の表 (英語・日本語) | `clinosim/locale/shared/narrative_phrases.yaml`、`narrative_labels.yaml`、`narrative_archetypes.yaml`、`narrative_complications.yaml`、`narrative_imaging.yaml`、`narrative_lab_flags.yaml`、`inpatient_subjective_pool.yaml`、`vocabulary.yaml` | 主要な文の木とそのラベル |

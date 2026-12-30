@@ -12,7 +12,7 @@ US 出力に USCDI v6 の *Health Status/Assessments* データクラスを加�
 
 - **範囲内**: `screening.py` (`_bb_screening_assessments`)、`pregnancy.py`
   (`_bb_pregnancy_assessments`, `is_pregnant_on`)、`common.py` (受診と Observation の骨格)、
-  `data.py` (型付きローダ)、`../reference_data/health-assessments.yaml` (率・コード・出典)。
+  `data.py` (型付きローダ)、`../reference_data/health_assessments.yaml` (率・コード・出典)。
 - **範囲外**: 喫煙・飲酒 (`../demographics/smoking_alcohol.py`)、妊娠期間と分娩そのもの
   (population / perinatal モジュール)、JP の健診問診票 (`../labs/checkup_questionnaire.py`)。
 
@@ -43,7 +43,7 @@ US 出力に USCDI v6 の *Health Status/Assessments* データクラスを加�
 
 ## 定数
 
-[`../reference_data/health-assessments.yaml`](../reference_data/health-assessments.yaml)。各数値は
+[`../reference_data/health_assessments.yaml`](../reference_data/health_assessments.yaml)。各数値は
 `basis: <出典 id>` (CMS Accountable Health Communities ファクトシート、PHQ-9 は NCHS Data Brief 527、
 CDC Disability and Health Data System、身体活動は NCHS Data Brief 443) か `basis: modelling-choice`
 (受診での実施率、支払者別のニーズ割合、回答の重み、`valuesets.yaml` の `disability_*` グループによる

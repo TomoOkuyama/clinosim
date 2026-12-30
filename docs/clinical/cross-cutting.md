@@ -25,7 +25,7 @@ Lab values are not stored per patient in a file. Each patient has hidden physiol
 | Monitoring labs for chronic drugs | `clinosim/modules/monitoring/reference_data/medication_monitoring.yaml` | Which labs are checked for which drug |
 | Medication effect on labs | `clinosim/modules/observation/reference_data/medication_effect_onset.yaml`, `medication_effect_washout.yaml`, `medication_effect_reversal.yaml` | Days for a drug to act on a lab, wash-out and reversal |
 | Infection effect on labs | `clinosim/modules/hai/reference_data/hai_lab_lift.yaml` | Lab change from a hospital-acquired infection |
-| Plausibility gates used by `eval` | `clinosim/eval/reference_data/lab-plausibility-bounds.yaml`, `condition-lab-pairings.yaml` | Bounds and expected disease-lab pairings |
+| Plausibility gates used by `eval` | `clinosim/eval/reference_data/lab_plausibility_bounds.yaml`, `condition_lab_pairings.yaml` | Bounds and expected disease-lab pairings |
 
 Derivation of lab values and vital signs from the patient state is in code (see [editing and checking](editing-and-checking.md#what-lives-in-code-and-how-to-request-a-change)). The specification is [`docs/design-guides/lab-orders-and-results-spec.md`](../design-guides/lab-orders-and-results-spec.md).
 
@@ -114,7 +114,7 @@ The list of document types (13 for the United States, 18 for Japan), their codes
 | Document types and sections | `clinosim/modules/document/reference_data/document_type_specs.yaml`, `section_catalog.yaml` | Which sections a document has |
 | History, examination | `clinosim/modules/document/reference_data/hpi_pertinent_negatives.yaml`, `physical_exam_findings.yaml`, `disease_exam.yaml`, `progress_exam.yaml` | |
 | Progress notes | `clinosim/modules/document/reference_data/progress_course.yaml`, `progress_symptoms.yaml`, `progress_vitals.yaml`, `notable_labs.yaml`, `interval_events.yaml`, `drug_plan_priority.yaml` | |
-| Discharge and transfer | `clinosim/modules/document/reference_data/hospital_course.yaml`, `clinosim-discharge-instruction.yaml`, `ed_note_admitted.yaml`, `referral_recipients.yaml` | |
+| Discharge and transfer | `clinosim/modules/document/reference_data/hospital_course.yaml`, `clinosim_discharge_instruction.yaml`, `ed_note_admitted.yaml`, `referral_recipients.yaml` | |
 | Outpatient notes | `clinosim/modules/document/reference_data/visit_reason_soap.yaml`, `chronic_soap_templates.yaml`, `outpatient_results.yaml` | |
 | Hedging phrases | `clinosim/modules/document/reference_data/hedging_phrases.yaml` | |
 | Wording tables (English and Japanese) | `clinosim/locale/shared/narrative_phrases.yaml`, `narrative_labels.yaml`, `narrative_archetypes.yaml`, `narrative_complications.yaml`, `narrative_imaging.yaml`, `narrative_lab_flags.yaml`, `inpatient_subjective_pool.yaml`, `vocabulary.yaml` | The main phrase tree and its labels |

@@ -155,7 +155,7 @@ Procedure, Practitioner)、
 
 判断 (5 軸): データ品質・モジュール責務の面で builder 個別でなく writer での単一汎用生成を選ぶ。
 臨床・時間整合は、resource が既に持つ項目を言い直すだけで何も創作しないため保たれる。
-統計はコホート不変。対象国は `reference_data/generated-narrative.yaml` で **US のみ**。
+統計はコホート不変。対象国は `reference_data/generated_narrative.yaml` で **US のみ**。
 文は英語で FHIR 要素名から作るため、日本語の EHR 文言が必要な JP は変更しない。
 JP の 108 resource サンプル (JP-CLINS 1.13.0 と JP-eCheckup 1.7.0 を読み込み、`-locale en-US`)
 で測ると、英語 narrative を付けると dom-6 警告 108 件が 0 になり、エラー 23 件は同一のままである。
@@ -181,7 +181,7 @@ clinosim/modules/output/fhir_r4/
   assessments/                       US Core 健康状態評価: SDOH / PHQ-9 / 運動 / 障害のスクリーニング (QuestionnaireResponse + Observation) と妊娠状態・妊娠意図 (US のみ。README 参照)
   provenance/                        US Core Provenance pass (author / role / time / organization of the clinical records; US only; see its README)
   post_process/                      bundle-level pipeline (datetime 正規化 / profile / specimen / strip / populate)
-  reference_data/                    FHIR 層 yaml: us-medication-dispense (medications/dispense.py) + clinosim-drug-dosing-conventions + mhlw-ecs-non-oral-route-markers + jp-medication-dosage-ecs (post_process/populate.py)、evaluation-orders (labs/service_request.py) + provenance-authorship (provenance/) + implant-devices (procedures/) + advance-directives and care-goals (conditions/, care-goals also encounters/) + health-assessments (assessments/) + encounter_visit_type (encounters/) + generated-narrative (生成した `text` 要約を付ける国) + emitted-text-notation (lib/text_notation.py)、procedure-category (procedures/)、sig-dose-amounts と dispense-quantity-units (lib/sig_dose.py、lib/supply.py); 各ファイルの冒頭ヘッダに内容を記載
+  reference_data/                    FHIR 層 yaml: us_medication_dispense (medications/dispense.py) + clinosim_drug_dosing_conventions + mhlw_ecs_non_oral_route_markers + jp_medication_dosage_ecs (post_process/populate.py)、evaluation_orders (labs/service_request.py) + provenance_authorship (provenance/) + implant_devices (procedures/) + advance_directives and care_goals (conditions/, care_goals also encounters/) + health_assessments (assessments/) + encounter_visit_type (encounters/) + generated_narrative (生成した `text` 要約を付ける国) + emitted_text_notation (lib/text_notation.py)、procedure_category (procedures/)、sig_dose_amounts と dispense_quantity_units (lib/sig_dose.py、lib/supply.py); 各ファイルの冒頭ヘッダに内容を記載
 ```
 
 ## FHIR resource → domain mapping (canonical 表)

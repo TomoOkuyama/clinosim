@@ -19,7 +19,7 @@ of stable ids, so no random stream moves and a patient answers the same way at e
 visit):
 
 * a visit carries the forms only when its CIF ``visit_condition_id`` is a wellness
-  visit (``health-assessments.yaml`` ``visits``) and a hash of the encounter id falls
+  visit (``health_assessments.yaml`` ``visits``) and a hash of the encounter id falls
   below the form's ``uptake``;
 * social needs follow how the patient is insured (public, private, uninsured);
 * a PHQ-9 total follows the depression on the problem list (its recorded severity) and,

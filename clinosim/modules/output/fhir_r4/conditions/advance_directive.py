@@ -12,7 +12,7 @@ says the same, and no document of a patient states a resuscitation wish that a s
 patient contradicts. It draws no random number from a simulation stream: every chance is
 decided from a SHA-256 hash of the patient identity (``clinosim.determinism.sha_*``), so a
 patient gets the same documents whatever else is generated. The rates are data
-(``reference_data/advance-directives.yaml``, read through the typed models below); each
+(``reference_data/advance_directives.yaml``, read through the typed models below); each
 sourced number names its source in that file.
 
 Public API: :func:`load_advance_directives`, :class:`DirectiveFacts`,
@@ -52,7 +52,7 @@ __all__ = [
     "record_stance_class",
 ]
 
-_DATA_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "advance-directives.yaml"
+_DATA_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "advance_directives.yaml"
 
 # The resuscitation stances of a patient with an order document (YAML ``stances``).
 STANCES = ("full_code", "dnr", "dnr_dni")
@@ -68,12 +68,12 @@ def _check_bands(table: Mapping[str, float], what: str) -> None:
     for band, value in table.items():
         lo, hi = parse_closed_age_band(band)
         if previous_hi is not None and lo != previous_hi + 1:
-            raise ValueError(f"advance-directives.yaml: {what} bands must be contiguous, got {band!r}")
+            raise ValueError(f"advance_directives.yaml: {what} bands must be contiguous, got {band!r}")
         previous_hi = hi
         if not 0.0 <= value <= 1.0:
-            raise ValueError(f"advance-directives.yaml: {what}[{band!r}] = {value} is not a probability")
+            raise ValueError(f"advance_directives.yaml: {what}[{band!r}] = {value} is not a probability")
     if not table:
-        raise ValueError(f"advance-directives.yaml: {what} is empty")
+        raise ValueError(f"advance_directives.yaml: {what} is empty")
 
 
 class _GeneralModel(BaseModel):
@@ -90,10 +90,10 @@ class _GeneralModel(BaseModel):
     def _valid(self) -> _GeneralModel:
         _check_bands(self.completion_by_age, "general_directive.completion_by_age")
         if set(self.illness_multiplier) != {"ill", "healthy"} or min(self.illness_multiplier.values()) <= 0:
-            raise ValueError("advance-directives.yaml: illness_multiplier needs positive ill and healthy values")
+            raise ValueError("advance_directives.yaml: illness_multiplier needs positive ill and healthy values")
         lo, hi = self.lookback_days
         if not 0 < lo <= hi:
-            raise ValueError("advance-directives.yaml: lookback_days must be [low, high] with 0 < low <= high")
+            raise ValueError("advance_directives.yaml: lookback_days must be [low, high] with 0 < low <= high")
         return self
 
 
@@ -131,11 +131,11 @@ class _TextsModel(BaseModel):
     @model_validator(mode="after")
     def _complete(self) -> _TextsModel:
         if set(self.polst) != set(STANCES):
-            raise ValueError(f"advance-directives.yaml: texts.polst needs exactly the stances {STANCES}")
+            raise ValueError(f"advance_directives.yaml: texts.polst needs exactly the stances {STANCES}")
         if set(self.dnr_order) != {"dnr", "dnr_dni"}:
-            raise ValueError("advance-directives.yaml: texts.dnr_order needs exactly dnr and dnr_dni")
+            raise ValueError("advance_directives.yaml: texts.dnr_order needs exactly dnr and dnr_dni")
         if set(self.treatment_preference) != set(_PREFERENCE_KEYS):
-            raise ValueError(f"advance-directives.yaml: texts.treatment_preference needs exactly {_PREFERENCE_KEYS}")
+            raise ValueError(f"advance_directives.yaml: texts.treatment_preference needs exactly {_PREFERENCE_KEYS}")
         return self
 
 
@@ -148,12 +148,12 @@ class _StanceModel(BaseModel):
     @classmethod
     def _registered(cls, code: str) -> str:
         if not code_exists("loinc", code, exact=True):
-            raise ValueError(f"advance-directives.yaml: LOINC code {code!r} is not registered in codes/data/")
+            raise ValueError(f"advance_directives.yaml: LOINC code {code!r} is not registered in codes/data/")
         return code
 
 
 class AdvanceDirectiveTable(BaseModel):
-    """Typed content of ``reference_data/advance-directives.yaml``."""
+    """Typed content of ``reference_data/advance_directives.yaml``."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -166,7 +166,7 @@ class AdvanceDirectiveTable(BaseModel):
     @model_validator(mode="after")
     def _stances(self) -> AdvanceDirectiveTable:
         if set(self.stances) != set(STANCES):
-            raise ValueError(f"advance-directives.yaml: stances needs exactly {STANCES}")
+            raise ValueError(f"advance_directives.yaml: stances needs exactly {STANCES}")
         return self
 
 

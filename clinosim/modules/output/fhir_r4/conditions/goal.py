@@ -3,7 +3,7 @@
 In plain terms: when a patient is first seen with a chronic problem that has a
 treatment goal (diabetes: HbA1c below 7 %; hypertension: blood pressure below
 130/80 mmHg; ...), the clinic records that goal once. This module writes that
-Goal. The rules live in ``reference_data/care-goals.yaml`` and are read through
+Goal. The rules live in ``reference_data/care_goals.yaml`` and are read through
 :mod:`care_goals`; US output only (JP Core has no Goal profile in use here).
 
 One Goal per patient and goal rule, written by the record in which the goal is
