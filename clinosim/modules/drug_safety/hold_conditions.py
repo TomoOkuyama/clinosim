@@ -10,10 +10,10 @@ chronic regimen, not only its holds. Draws nothing.
 
 from __future__ import annotations
 
-import functools
+from functools import cache
 
 
-@functools.cache
+@cache
 def hold_conditions() -> tuple[dict, ...]:
     """Every ``hold_conditions`` entry of ``chronic_medications.yaml``, in file order."""
     from clinosim.locale.loader import load_chronic_medications

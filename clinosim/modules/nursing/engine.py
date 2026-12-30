@@ -9,7 +9,7 @@ POST_ENCOUNTER enricher entry: nursing_enricher.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -88,7 +88,7 @@ def _require_exactly(keys: set[str], supported: frozenset[str], what: str) -> No
         )
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_nursing_assessment() -> dict[str, Any]:
     """Load nursing_assessment.yaml + validate (cached)."""
     return load_validated_yaml(_REF_DIR / "nursing_assessment.yaml", NursingAssessment)
@@ -110,7 +110,7 @@ class NursingShiftRotation(BaseModel):
         return value
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_nursing_shift_rotation() -> NursingShiftRotation:
     """Load nursing_shift_rotation.yaml + validate (cached)."""
     return NursingShiftRotation(**load_validated_yaml(_REF_DIR / "nursing_shift_rotation.yaml", NursingShiftRotation))

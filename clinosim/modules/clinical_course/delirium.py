@@ -15,9 +15,9 @@ See Issue #3519.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable
 from datetime import datetime
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -41,7 +41,7 @@ class DeliriumRules(BaseModel):
     existing_names: tuple[str, ...] = Field(min_length=1)
 
 
-@functools.cache
+@cache
 def load_delirium_rules() -> DeliriumRules:
     """The validated delirium-derivation rules."""
     return DeliriumRules.model_validate(

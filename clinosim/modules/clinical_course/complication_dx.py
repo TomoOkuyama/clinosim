@@ -15,8 +15,8 @@ Conditions. Nothing here draws from an RNG.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -71,7 +71,7 @@ def validate_protocol_codes(protocol_codes: dict[str, dict[str, Any]], declared_
                 raise ValueError(f"protocol_codes: protocol {protocol!r} does not declare the complication {token!r}")
 
 
-@functools.cache
+@cache
 def _load_table() -> ComplicationDiagnosisCodes:
     raw = load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "complication_diagnosis_codes.yaml")
     table = ComplicationDiagnosisCodes.model_validate(raw)

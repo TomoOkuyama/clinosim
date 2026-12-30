@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -216,7 +216,7 @@ class _NewbornConfig(_Strict):
     vitamin_k: dict[str, _Dose]
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_newborn_config() -> dict[str, Any]:
     """Load + cache `newborn_screening.yaml` (validated). Cached singleton."""
     data = load_data_yaml(_HERE / "reference_data" / "newborn_screening.yaml") or {}

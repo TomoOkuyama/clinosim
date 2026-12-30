@@ -20,7 +20,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -144,7 +144,7 @@ class NursingShiftItems(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_nursing_shift_items_config() -> NursingShiftItems:
     """The ordered nursing items and the antipyretic drugs (``nursing_shift_items.yaml``)."""
     return NursingShiftItems.model_validate(load_validated_yaml(_YAML, NursingShiftItems))

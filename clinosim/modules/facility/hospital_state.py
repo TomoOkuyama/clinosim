@@ -9,7 +9,7 @@ from __future__ import annotations
 import heapq
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -313,7 +313,7 @@ def delay_cap_min(resource: str, urgency: str, hospital_ops: dict[str, Any]) -> 
     return float(caps[urgency_key]) if urgency_key in caps else None
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_hospital_operations() -> dict[str, Any]:
     """Load the default hospital operations config.
 

@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -175,7 +175,7 @@ class PediatricReferenceRanges(BaseModel):
         return labs
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_table() -> dict[str, Any]:
     return load_validated_yaml(_PATH, PediatricReferenceRanges)
 

@@ -20,7 +20,7 @@ Background: see Issue #3560 for the discussion behind this module.
 from __future__ import annotations
 
 import re
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -46,7 +46,7 @@ class _Config(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_cuts() -> tuple[re.Pattern[str], ...]:
     data = load_validated_yaml(_YAML, _Config)
     return tuple(re.compile(p, re.IGNORECASE) for p in data["order_detail_cuts"])

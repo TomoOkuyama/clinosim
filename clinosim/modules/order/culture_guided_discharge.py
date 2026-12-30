@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -82,7 +82,7 @@ class CultureGuidedDischarge(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_culture_guided_rules() -> CultureGuidedDischarge:
     return CultureGuidedDischarge.model_validate(load_data_yaml(_PATH))
 

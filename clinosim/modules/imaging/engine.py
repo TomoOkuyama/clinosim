@@ -13,7 +13,7 @@ from __future__ import annotations
 import hashlib
 import re
 from datetime import datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -166,7 +166,7 @@ class ImagingImpressionKeywords(BaseModel):
     abnormal: list[str]
 
 
-@lru_cache(maxsize=1)
+@cache
 def imaging_impression_keywords() -> dict[str, tuple[str, ...]]:
     """``imaging_impression_keywords.yaml`` as ``{"normal": (...), "abnormal": (...)}``:
     the radiology impression phrases that commit a report to Normal, and those that flag it Abnormal."""
@@ -400,7 +400,7 @@ class _BedsideExaminations(BaseModel):
         return names
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_bedside_examination_names() -> frozenset[str]:
     """Order names on the imaging work-up list that are bedside examinations,
     not imaging studies (``reference_data/bedside_examinations.yaml``,
@@ -410,7 +410,7 @@ def load_bedside_examination_names() -> frozenset[str]:
     )
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_modalities_yaml() -> dict[str, Any]:
     return load_validated_yaml(_REF_DIR / "modalities.yaml", ImagingModalities)
 
@@ -460,7 +460,7 @@ class _ViewLabels(BaseModel):
     views: dict[str, _ViewLabel]
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_view_labels() -> dict[str, dict[str, str]]:
     raw = load_data_yaml(_REF_DIR / "view_labels.yaml")
     return {str(k): v.model_dump() for k, v in _ViewLabels.model_validate(raw).views.items()}
@@ -482,13 +482,13 @@ def series_view_display(description: str, lang: str) -> str:
     return localized({"en": f"{label['en']} {m.group('kind')}", "ja": label["ja"]}, lang)
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_body_sites() -> dict[str, Any]:
     """Load body_sites.yaml + validate. Cached singleton."""
     return load_validated_yaml(_REF_DIR / "body_sites.yaml", ImagingBodySites)["body_sites"]
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_impression_templates() -> dict[str, Any]:
     """Load impression_templates.yaml + validate. Cached singleton."""
     return load_validated_yaml(_REF_DIR / "impression_templates.yaml", ImpressionTemplates)["templates"]
@@ -793,7 +793,7 @@ class FollowUpConsistency(BaseModel):
     abnormal_persists: _AbnormalPersists
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_follow_up_consistency() -> FollowUpConsistency:
     data = load_validated_yaml(_REF_DIR / "follow_up_consistency.yaml", FollowUpConsistency)
     return FollowUpConsistency.model_validate(data)
@@ -885,7 +885,7 @@ def imaging_report_is_abnormal(
     return not (texts & {normal["en"].strip(), normal["ja"].strip()})
 
 
-@lru_cache(maxsize=1)
+@cache
 def _template_read_index() -> dict[str, tuple[frozenset[str], tuple[re.Pattern[str], ...]]]:
     """Per ``{modality}_{body site}`` key, the normal impressions and the
     abnormal impressions (as patterns, a ``{side}`` matching any text) of every

@@ -48,7 +48,7 @@ Determinism contract:
 from __future__ import annotations
 
 from datetime import date
-from functools import lru_cache
+from functools import cache
 
 import numpy as np
 
@@ -79,7 +79,7 @@ __all__ = [
 # ---------------------------------------------------------------------------
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_aging_allergy_config() -> dict:
     """Return the ``aging:`` block of ``allergens.yaml`` (empty dict
     when the yaml predates this field). Cached singleton."""
@@ -90,7 +90,7 @@ def _load_aging_allergy_config() -> dict:
     return aging
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_medication_allergen_entries() -> tuple[dict, ...]:
     """Return the ``allergens.medication`` list from ``allergens.yaml``
     as an immutable tuple of dicts (so ``@lru_cache`` is safe) — used
@@ -122,7 +122,7 @@ def _current_age(person: PersonRecord, year: int) -> int:
 # ---------------------------------------------------------------------------
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_comorbidity_multipliers() -> dict[str, dict]:
     """Return the per-target-ICD comorbidity-interaction rules from
     ``comorbidity_progression_multipliers.yaml``. Cached singleton.
@@ -397,7 +397,7 @@ def _stroke_sequela_promotion(
             person.chronic_conditions.append(code)
 
 
-@lru_cache(maxsize=1)
+@cache
 def _sequela_codes() -> tuple[tuple[str, str], ...]:
     """``(disease_id, sequela_code)`` of every disease protocol that states a
     sequela code, in disease-id order."""

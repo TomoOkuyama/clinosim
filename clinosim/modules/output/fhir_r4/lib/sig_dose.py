@@ -6,7 +6,7 @@ The rules are data (``reference_data/sig_dose_amounts.yaml``); an instruction no
 from __future__ import annotations
 
 import re
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -37,7 +37,7 @@ class _Rules(BaseModel):
     amounts: list[_Rule]
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_rules() -> list[dict[str, Any]]:
     return list(load_validated_yaml(_DATA_FILE, _Rules)["amounts"])
 

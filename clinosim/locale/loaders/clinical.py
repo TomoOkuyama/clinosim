@@ -23,7 +23,7 @@ from pydantic import BaseModel, ConfigDict
 from clinosim.locale._io import _LOCALE_DIR, _country_dir, _load_yaml
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_specialty_routing() -> list[dict[str, Any]]:
     """Load Phase 1 specialty-routing table (chronic → specialty + cadence).
 
@@ -40,7 +40,7 @@ def load_specialty_routing() -> list[dict[str, Any]]:
     return list(routes) if isinstance(routes, list) else []
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_chronic_medications() -> dict[str, Any]:
     """Load chronic condition home medications and monitoring rules.
 
@@ -62,7 +62,7 @@ def _validate_chronic_medications_route_vocabulary(data: Any) -> None:
         validate_yaml_route_value(raw, source="chronic_medications.yaml")
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_pregnancy_substitutions() -> dict[str, dict[str, Any]]:
     """Load pregnancy-contraindicated → pregnancy-safe drug substitution table
     (Issue #1321, META #1392 Cluster A part 5).
@@ -74,7 +74,7 @@ def load_pregnancy_substitutions() -> dict[str, dict[str, Any]]:
     return data.get("substitutions", {}) or {}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_perinatal_config() -> dict[str, Any]:
     """Load perinatal delivery configuration (Issue #957 Tier-3-B).
 
@@ -110,7 +110,7 @@ class _DeliveryOrderSets(BaseModel):
     vaginal: list[DeliveryOrderRow]
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_delivery_order_sets() -> dict[str, list[dict[str, Any]]]:
     """Load the delivery order sets, validated (Issue #4199).
 
@@ -131,7 +131,7 @@ def load_delivery_order_sets() -> dict[str, list[dict[str, Any]]]:
     }
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_actuarial_life_table() -> dict[str, Any]:
     """Load all-cause age × sex annual mortality qx for US + JP (Issue #1114 C11g-1).
 
@@ -149,7 +149,7 @@ def load_actuarial_life_table() -> dict[str, Any]:
     return _load_yaml(_LOCALE_DIR / "shared" / "actuarial_life_table.yaml", fallback={})
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_condition_mortality_smr() -> dict[str, Any]:
     """Load the sparse per-ICD SMR table used by the forward community
     mortality draw (``clinosim.modules.population.mortality``, Issue #2167).
@@ -161,7 +161,7 @@ def load_condition_mortality_smr() -> dict[str, Any]:
     return _load_yaml(_LOCALE_DIR / "shared" / "condition_mortality_smr.yaml", fallback={})
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_comorbidity_progression_multipliers() -> dict[str, Any]:
     """Load comorbidity interaction config for the aging hook's
     ``_disease_progression`` pass. Describes how one chronic condition
@@ -184,7 +184,7 @@ def load_comorbidity_progression_multipliers() -> dict[str, Any]:
     return _load_yaml(_LOCALE_DIR / "shared" / "comorbidity_progression_multipliers.yaml", fallback={})
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_single_gene_diseases() -> dict[str, Any]:
     """Load per-disease single-gene inheritance config for Issue #1581
     Phase C.3. Returns the shape documented in
@@ -200,7 +200,7 @@ def load_single_gene_diseases() -> dict[str, Any]:
     return _load_yaml(_LOCALE_DIR / "shared" / "single_gene_diseases.yaml", fallback={})
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_chemo_regimens() -> dict[str, Any]:
     """Load chemotherapy regimen library + per-cancer assignment table.
 
@@ -270,7 +270,7 @@ def checkup_criterion(lab_name: str, country: str) -> dict[str, Any] | None:
     return dict(criterion) if criterion else None
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_chronic_age_limits() -> dict[str, Any]:
     """Per-code age limits (``chronic_onset_min_age.yaml``; Issue #2286):
     ``codes`` (onset floor), ``implied_chronic_min_years`` (inpatient
@@ -278,7 +278,7 @@ def load_chronic_age_limits() -> dict[str, Any]:
     return _load_yaml(_LOCALE_DIR / "shared" / "chronic_onset_min_age.yaml", fallback={})
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_chronic_followup() -> dict[str, Any]:
     """Load chronic disease outpatient follow-up schedules."""
     return _load_yaml(_LOCALE_DIR / "shared" / "chronic_followup.yaml", fallback={})
@@ -414,7 +414,7 @@ def chronic_followup_interval_months(codes: Iterable[str], country: str) -> int 
     return min(months) if months else None
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_health_screening_visit_reason() -> dict[str, Any]:
     """Load cross-locale visit-reason display for `health_screening` events.
 
@@ -430,7 +430,7 @@ def load_health_screening_visit_reason() -> dict[str, Any]:
     )
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_iv_infusion_defaults() -> dict[str, Any]:
     """Load per-drug default IV infusion rate / bolus duration catalog.
 

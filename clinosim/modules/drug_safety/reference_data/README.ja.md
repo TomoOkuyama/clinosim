@@ -4,7 +4,7 @@ drug_safety モジュールの YAML スキーマ。5 ファイル
 (`contraindications.yaml`, `disease_contraindications.yaml`,
 `demographic_gates.yaml`, `allergy_contraindications.yaml`,
 `drug_substitution.yaml`) は初回利用時に
-(`functools.lru_cache` でキャッシュ)
+(`@cache` でキャッシュ)
 `clinosim.datafiles.load_validated_yaml` 経由で load される。同関数は
 `metadata` header を除き、[`../_models.py`](../_models.py) の
 `extra="forbid"` Pydantic model (`ContraindicationsFile`,

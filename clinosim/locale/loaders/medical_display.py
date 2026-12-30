@@ -14,7 +14,7 @@ site keeps working unchanged.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from typing import Any
 
 from clinosim.codes import data_table
@@ -22,7 +22,7 @@ from clinosim.locale._io import _LOCALE_DIR, _load_yaml
 from clinosim.locale.localized import localized
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_med_terms() -> dict[str, dict[str, dict[str, str]]]:
     """Load the multi-language medication dosage / term catalog.
 
@@ -43,7 +43,7 @@ def load_med_terms() -> dict[str, dict[str, dict[str, str]]]:
     }
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_med_terms_ja() -> dict[str, dict[str, str]]:
     """Deprecated alias — returns a ``{"categories": {slug: ja_value},
     "terms": {slug: ja_value}}`` view of the multi-language catalog for
@@ -61,7 +61,7 @@ def load_med_terms_ja() -> dict[str, dict[str, str]]:
     }
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_department_display() -> dict[str, dict[str, str]]:
     """Load department display table ({key: {en, ja}})."""
     raw = _load_yaml(_LOCALE_DIR / "shared" / "department_display.yaml", fallback={})
@@ -81,7 +81,7 @@ def department_specialty_snomed(dept: str) -> str:
     return str((load_department_display().get(dept) or {}).get("specialty_snomed") or "")
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_clinician_roles() -> dict[str, dict[str, Any]]:
     """Staff roles (``codes/data/clinosim-clinician-role.yaml``): staff-id
     prefix, title, name suffix and qualification per role (Issue #2270)."""
@@ -124,7 +124,7 @@ def role_display(role: str, lang: str, *, facet: str = "title") -> str:
     return localized(values if isinstance(values, dict) else {}, lang, fallback=role.replace("_", " "))
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_frequency_tokens() -> dict[str, tuple[int, int, str]]:
     """Load the frequency-token catalog.
 
@@ -149,7 +149,7 @@ def load_frequency_tokens() -> dict[str, tuple[int, int, str]]:
     return out
 
 
-@lru_cache(maxsize=1)
+@cache
 def home_medication_max_order_interval_days() -> int:
     """Longest dosing interval (days) of a home medication that is still ordered
     in the stay (Issue #3912): ``home_medication_continuation.max_order_interval_days``
@@ -159,7 +159,7 @@ def home_medication_max_order_interval_days() -> int:
     return int(raw["max_order_interval_days"])
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_occupation_display() -> dict[str, dict[str, str]]:
     """Load the occupation display table ({slug: {en, ja}}): the
     ``occupation`` section of ``locale/shared/vocabulary.yaml``, shared with
@@ -169,7 +169,7 @@ def load_occupation_display() -> dict[str, dict[str, str]]:
     return load_vocabulary().get("occupation", {}) or {}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_diet_type_display() -> dict[str, dict[str, str]]:
     """Load diet-type display table ({slug: {en, ja}}).
 
@@ -182,14 +182,14 @@ def load_diet_type_display() -> dict[str, dict[str, str]]:
     return raw.get("diet_types", {}) or {}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_diet_supply_route() -> dict[str, str]:
     """Supply route of a diet slug ({slug: "none"}; a slug not listed is oral)."""
     raw = _load_yaml(_LOCALE_DIR / "shared" / "diet_type_display.yaml", fallback={})
     return {str(k): str(v) for k, v in (raw.get("diet_supply_route") or {}).items()}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_medication_hold_reasons() -> dict[str, dict[str, str]]:
     """Medication hold-reason displays (``locale/shared/medication_hold_reasons.yaml``,
     Issue #2405), keyed by the reason text stored with the hold (a disease

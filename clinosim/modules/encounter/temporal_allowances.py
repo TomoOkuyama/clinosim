@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Literal
 
@@ -156,7 +156,7 @@ class TemporalAllowanceTable(BaseModel):
         return {n: ItemClassAllowances(n, tuple(a for a in self.allowances if a.item_class == n)) for n in names}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_temporal_allowances() -> dict[str, ItemClassAllowances]:
     """Item class -> its allowances (validated at load). A shared instance: do not mutate."""
     data = load_validated_yaml(ALLOWANCES_FILE, TemporalAllowanceTable)

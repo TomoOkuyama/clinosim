@@ -10,8 +10,8 @@ Background: see Issue #3837 for the discussion behind this module.
 
 from __future__ import annotations
 
-import functools
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -48,7 +48,7 @@ class SleepStudyRules(BaseModel):
         return self
 
 
-@functools.cache
+@cache
 def load_sleep_study_rules() -> SleepStudyRules:
     """The validated ``sleep_study.yaml`` (shared, read-only)."""
     return SleepStudyRules.model_validate(load_data_yaml(_YAML))

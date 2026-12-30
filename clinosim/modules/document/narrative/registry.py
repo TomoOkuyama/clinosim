@@ -8,7 +8,7 @@ each entry drives locale gating (AD-55 PR3b-1 supplement pattern).
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -265,7 +265,7 @@ class DocumentTypeSpecs(BaseModel):
         return data
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_document_type_specs() -> dict[DocumentType, DocumentTypeSpec]:
     """Load + validate document_type_specs.yaml. Cached singleton."""
     data = load_validated_yaml(_REF_DIR / "document_type_specs.yaml", DocumentTypeSpecs)
@@ -438,7 +438,7 @@ class SectionCatalog(RootModel[dict[str, _SectionCatalogRow]]):
         return data
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_section_catalog() -> dict[str, SectionCatalogEntry]:
     """Load + validate `section_catalog.yaml`. Cached singleton."""
     data = load_validated_yaml(_REF_DIR / "section_catalog.yaml", SectionCatalog) or {}

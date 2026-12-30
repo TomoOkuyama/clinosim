@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import replace
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +44,7 @@ _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_lab_aliases() -> dict[str, str]:
     path = _REF_DIR / "lab_aliases.yaml"
     if path.exists():
@@ -52,7 +52,7 @@ def _load_lab_aliases() -> dict[str, str]:
     return {}
 
 
-@lru_cache(maxsize=1)
+@cache
 def _lab_panels() -> dict[str, list[str]]:
     """Panel name → component analytes, from the one panel definition
     (``lab_panels.yaml``, shared with FHIR grouping; Issue #2332)."""
@@ -331,7 +331,7 @@ def medication_name(med: Any) -> str:
     return str(getattr(med, "drug_name", "") or getattr(med, "display_name", "") or "")
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_medication_effect_washout_days() -> dict[str, int]:
     """Catalog drug id → days the drug keeps acting on lab values after its
     stop (``reference_data/medication_effect_washout.yaml``, Issue #4178)."""
@@ -339,7 +339,7 @@ def load_medication_effect_washout_days() -> dict[str, int]:
     return {str(k): int(v) for k, v in (data.get("washout_days") or {}).items()}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_medication_effect_onset_days() -> dict[str, int]:
     """Catalog drug id → days from the start of a course to the drug's full
     effect on lab values (``reference_data/medication_effect_onset.yaml``,
@@ -348,7 +348,7 @@ def load_medication_effect_onset_days() -> dict[str, int]:
     return {str(k): int(v) for k, v in (data.get("onset_days") or {}).items()}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_medication_effect_reversal_drugs() -> dict[str, tuple[str, ...]]:
     """Catalog drug id → the catalog drug ids whose order in the stay ends its
     effect on lab values from the day after the order day
@@ -585,7 +585,7 @@ def medications_being_given(medications: Any) -> list[Any]:
     return given
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_anticoagulation_indications() -> list[dict[str, Any]]:
     """The indications a patient is anticoagulated for, in lookup order
     (``reference_data/anticoagulation_indications.yaml``, Issue #4372): each

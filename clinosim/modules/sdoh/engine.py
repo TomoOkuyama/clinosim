@@ -14,7 +14,7 @@ See AD-55.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -75,7 +75,7 @@ class _SocialHistoryConfig(BaseModel):
     age_gates: _AgeGates
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_social_history() -> dict:
     """Load SDOH social-history reference data.
 

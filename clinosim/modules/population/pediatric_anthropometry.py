@@ -21,7 +21,7 @@ variation comes from the FHIR anthropometric emit noise, not here.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -157,7 +157,7 @@ class _AnthropometricReference(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_anthropometric_reference() -> dict[str, Any]:
     """``anthropometric_reference.yaml``, validated by ``_AnthropometricReference``.
     The one loader of the file (the FHIR anthropometrics builder reads it too)."""

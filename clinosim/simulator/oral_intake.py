@@ -14,9 +14,9 @@ Background: see Issue #3552 for the discussion behind this module.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Callable, Iterable
 from datetime import datetime
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -67,7 +67,7 @@ class OralIntakeRules(BaseModel):
         return self
 
 
-@functools.cache
+@cache
 def load_oral_intake_rules() -> OralIntakeRules:
     """The validated oral-intake rules."""
     return OralIntakeRules.model_validate(

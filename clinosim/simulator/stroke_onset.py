@@ -15,8 +15,8 @@ Background: see Issue #3558 for the discussion behind this module.
 
 from __future__ import annotations
 
-import functools
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -52,7 +52,7 @@ class StrokeOnsetRules(BaseModel):
         return self
 
 
-@functools.cache
+@cache
 def load_stroke_onset_rules() -> StrokeOnsetRules:
     """The validated onset-to-arrival rules."""
     path = Path(__file__).resolve().parent / "reference_data" / "stroke_onset_to_arrival.yaml"

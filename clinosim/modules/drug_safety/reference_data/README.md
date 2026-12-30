@@ -4,7 +4,7 @@ YAML schemas for the drug_safety module. All five files
 (`contraindications.yaml`, `disease_contraindications.yaml`,
 `demographic_gates.yaml`, `allergy_contraindications.yaml`,
 `drug_substitution.yaml`) are loaded on
-first use (cached via `functools.lru_cache`) through
+first use (cached with `@cache`) through
 `clinosim.datafiles.load_validated_yaml`, which drops the `metadata`
 header and validates the content against an `extra="forbid"` Pydantic
 model in [`../_models.py`](../_models.py): `ContraindicationsFile`,

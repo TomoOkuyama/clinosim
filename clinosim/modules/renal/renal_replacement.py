@@ -21,10 +21,10 @@ See Issue #3830.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -57,7 +57,7 @@ class RenalReplacementRules(BaseModel):
     negligible_clearance: float = Field(gt=0, lt=1)
 
 
-@functools.cache
+@cache
 def load_renal_replacement_rules() -> RenalReplacementRules:
     """The validated renal replacement rules."""
     return RenalReplacementRules.model_validate(

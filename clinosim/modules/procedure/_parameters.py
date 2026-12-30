@@ -7,7 +7,7 @@ file. The coefficients of the model formulas stay in ``_surgery_thresholds.py`` 
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -133,7 +133,7 @@ class _ProcedureParameters(_Block):
     rehabilitation: _Rehabilitation
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_procedure_parameters() -> _ProcedureParameters:
     """The checked content of ``procedure_parameters.yaml``."""
     return _ProcedureParameters.model_validate(load_validated_yaml(_PARAMETERS_YAML, _ProcedureParameters))

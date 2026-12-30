@@ -19,7 +19,7 @@ Background: see Issues #3235, #3247 for the discussion behind this module.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Literal
 
@@ -219,7 +219,7 @@ class ProgressExamRules(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_progress_exam_rules() -> ProgressExamRules:
     """The vital limits, vital-stating terms and findings of a progress
     note's exam (``progress_exam.yaml``)."""

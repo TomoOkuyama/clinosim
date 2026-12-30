@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from datetime import datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -164,7 +164,7 @@ class MicrobiologyConfig(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_microbiology() -> dict[str, Any]:
     path = _REF_DIR / "microbiology.yaml"
     if not path.exists():

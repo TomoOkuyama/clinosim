@@ -35,8 +35,8 @@ See Issue #2877.
 from __future__ import annotations
 
 import dataclasses
-import functools
 from datetime import date, datetime
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -122,7 +122,7 @@ class StatinMonitoringRules(BaseModel):
         return self
 
 
-@functools.cache
+@cache
 def load_statin_monitoring_rules() -> StatinMonitoringRules:
     """The validated ``statin_monitoring.yaml`` (shared, read-only)."""
     return StatinMonitoringRules.model_validate(load_data_yaml(_YAML))

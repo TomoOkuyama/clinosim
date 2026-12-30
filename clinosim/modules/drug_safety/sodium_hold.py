@@ -12,10 +12,10 @@ See Issue #5346.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -53,7 +53,7 @@ class LowSodiumHoldFile(BaseModel):
         return [_check_class(c) for c in v]
 
 
-@functools.cache
+@cache
 def load_low_sodium_rules() -> LowSodiumHoldFile:
     """The validated low-sodium hold rule."""
     return LowSodiumHoldFile.model_validate(load_data_yaml(_RULES_YAML))

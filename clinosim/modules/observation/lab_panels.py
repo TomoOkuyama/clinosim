@@ -10,7 +10,7 @@ FHIR diagnostic report groups results by it. Every reader gets the path from
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -104,7 +104,7 @@ class LabPanels(BaseModel):
         return panels
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_lab_panels() -> dict[str, dict[str, Any]]:
     """The panels of ``lab_panels.yaml`` (cached, validated), keyed by panel name in
     the file's order, which is the grouping priority.

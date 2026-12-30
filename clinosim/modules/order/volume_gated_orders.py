@@ -13,9 +13,9 @@ volume status is no longer above normal. Draws no random number; the values are 
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -50,7 +50,7 @@ class VolumeGatedOrderRules(BaseModel):
     course_ends_below_volume_status: float
 
 
-@functools.cache
+@cache
 def load_volume_gate_rules() -> VolumeGatedOrderRules:
     """The validated volume-gate rules."""
     return VolumeGatedOrderRules.model_validate(

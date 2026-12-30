@@ -18,7 +18,7 @@ unchanged.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Literal
 
@@ -77,7 +77,7 @@ _LOCALE_DIR = Path(__file__).parent.parent / "locale"
 _COUNTRY_LANGUAGE_YAML = Path(__file__).parent.parent / "locale" / "shared" / "country_language.yaml"
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_country_language() -> dict:
     try:
         raw = load_data_yaml(_COUNTRY_LANGUAGE_YAML) or {}
@@ -86,7 +86,7 @@ def _load_country_language() -> dict:
     return raw if isinstance(raw, dict) else {}
 
 
-@lru_cache(maxsize=1)
+@cache
 def _country_language_map() -> dict[str, str]:
     """Lower-case country code -> ISO-639-1 language, from ``country_language.yaml``."""
     raw = _load_country_language()

@@ -8,7 +8,7 @@ those files.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Annotated, Literal, cast
 
@@ -111,7 +111,7 @@ class _InterpretationFile(_Numbers):
     nutrition_care_plan: _NutritionPlan
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_interpretation() -> _InterpretationFile:
     """The checked content of ``narrative_interpretation.yaml``."""
     return _InterpretationFile.model_validate(load_validated_yaml(_INTERPRETATION_YAML, _InterpretationFile))
@@ -189,7 +189,7 @@ class _ChronicControlTargetsFile(BaseModel):
 _TARGETS_YAML = Path(__file__).resolve().parents[1] / "reference_data" / "chronic_control_targets.yaml"
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_targets_by_country() -> dict[str, ChronicControlTargets]:
     data = load_validated_yaml(_TARGETS_YAML, _ChronicControlTargetsFile)
     return {k: ChronicControlTargets.model_validate(v) for k, v in data["countries"].items()}
@@ -337,7 +337,7 @@ class NotableLabRules(BaseModel):
 _NOTABLE_LABS_YAML = Path(__file__).resolve().parents[1] / "reference_data" / "notable_labs.yaml"
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_notable_lab_rules() -> NotableLabRules:
     """The window, selection cap, per-analyte findings and KDIGO AKI criteria
     of a daily note's notable labs (``notable_labs.yaml``)."""
@@ -436,7 +436,7 @@ class ProgressVitalsRules(BaseModel):
 _PROGRESS_VITALS_YAML = Path(__file__).resolve().parents[1] / "reference_data" / "progress_vitals.yaml"
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_progress_vitals_rules() -> ProgressVitalsRules:
     """The trend thresholds, self-report AVPU levels, printed extremes and
     pain sites of a progress note's vitals (``progress_vitals.yaml``)."""

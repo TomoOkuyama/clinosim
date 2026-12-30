@@ -13,7 +13,7 @@ loads and validates the data, so it imports ``clinosim.codes``, ``clinosim.count
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -179,7 +179,7 @@ class _WordingFile(BaseModel):
 _WORDING_YAML = Path(__file__).resolve().parent / "shared" / "snomed_text_wording.yaml"
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_wording() -> dict[str, dict[str, str]]:
     return _WordingFile.model_validate(load_validated_yaml(_WORDING_YAML, _WordingFile)).concepts
 

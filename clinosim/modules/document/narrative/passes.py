@@ -14,7 +14,6 @@ automatically.
 
 from __future__ import annotations
 
-import functools
 import json
 import logging
 import os
@@ -24,6 +23,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Collection, Iterable, Mapping
 from dataclasses import asdict
 from datetime import UTC, datetime
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -154,7 +154,7 @@ def _without_companion_vitals(patient_dict: dict[str, Any], encounters: list[Any
     return {**patient_dict, "vital_signs": kept}
 
 
-@functools.lru_cache(maxsize=4)
+@lru_cache(maxsize=4)
 def _record_names_by_head(structural_dir: str, mtime_ns: int) -> dict[str, tuple[str, ...]]:
     """The structural record file names of ``structural_dir``, grouped by the
     ``ENC-<patient_id>`` head of ``ENC-<patient_id>-<first encounter>.json``.

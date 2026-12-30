@@ -19,10 +19,10 @@ See Issue #3516.
 
 from __future__ import annotations
 
-import functools
 import re
 from collections.abc import Sequence
 from datetime import date, datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -91,7 +91,7 @@ class DeviceRemovalRules(BaseModel):
         return v
 
 
-@functools.cache
+@cache
 def load_device_removal_rules() -> DeviceRemovalRules:
     """The validated catheter placement and removal rules."""
     return DeviceRemovalRules.model_validate(

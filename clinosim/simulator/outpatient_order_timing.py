@@ -5,8 +5,8 @@ Background: see Issue #3918 for the discussion behind this module."""
 
 from __future__ import annotations
 
-import functools
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -25,7 +25,7 @@ class OutpatientOrderTiming(BaseModel):
     max_fraction_of_visit: float = Field(gt=0, lt=1)
 
 
-@functools.cache
+@cache
 def load_outpatient_order_timing() -> OutpatientOrderTiming:
     """The validated outpatient order-timing rules."""
     return OutpatientOrderTiming.model_validate(

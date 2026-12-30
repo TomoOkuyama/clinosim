@@ -12,7 +12,7 @@ Issue #4994.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 
 from pydantic import BaseModel, ConfigDict
 
@@ -44,7 +44,7 @@ class _FileModel(BaseModel):
     injury_fifth_character: _InjuryModel
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_table() -> _FileModel:
     path = _country_dir("JP") / _FILE
     return _FileModel.model_validate(load_validated_yaml(path, _FileModel))

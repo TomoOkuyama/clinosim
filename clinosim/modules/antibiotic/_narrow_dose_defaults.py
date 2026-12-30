@@ -10,7 +10,7 @@ weight (Issue #3082).
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -60,7 +60,7 @@ class _NarrowDoseFile(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_narrow_dose_table() -> dict[str, Any]:
     """The checked content of ``narrow_dose.yaml``. Every drug of the narrow ladder must have a row,
     so a narrowed order never gets ``default_regimen`` by omission."""

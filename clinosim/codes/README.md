@@ -100,7 +100,7 @@ Encounter, which becomes `Encounter.partOf` on the FHIR side.
 ## Determinism
 
 Not applicable — the package is pure lookup. `_load_system` is
-`@functools.cache`-decorated so a given system key resolves to the identical
+`@cache`-decorated so a given system key resolves to the identical
 `CodeSystem` instance on every call. Given the same YAML on disk, the
 same `(system, code, lang)` triple always resolves to the same string.
 
@@ -347,7 +347,7 @@ A code row is the last step of its chain: its authoritative snapshot, the mappin
    `loader.py::_BUILTIN_URIS`.
 3. Simply dropping the file is enough — the loader resolves
    `data/<key>.yaml` by name on first use and caches it
-   (`@functools.cache`).
+   (`@cache`).
 
 ### Add a new language
 

@@ -67,7 +67,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
-from functools import lru_cache
+from functools import cache
 from typing import Any
 
 from clinosim.codes.loinc import loinc_english_display
@@ -114,7 +114,7 @@ def _severity_label(severity: str, lang: str) -> str:
     return narrative_label("encounter_severity", str(severity).strip().lower(), lang, fallback=str(severity))
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_nursing_loincs() -> frozenset[str]:
     """Derive the nursing LOINC set from document_type_specs.yaml at import time.
 

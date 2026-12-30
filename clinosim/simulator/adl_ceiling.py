@@ -15,8 +15,8 @@ Background: see Issue #3237 for the discussion behind this module.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Mapping
+from functools import cache
 from pathlib import Path
 from types import MappingProxyType
 
@@ -103,7 +103,7 @@ class AdlCeilingRules(BaseModel):
     conditions: tuple[_ConditionCeiling, ...] = Field(min_length=1)
 
 
-@functools.lru_cache(maxsize=1)
+@cache
 def load_adl_ceiling_rules() -> AdlCeilingRules:
     """The validated premorbid ADL ceiling rules."""
     return AdlCeilingRules.model_validate(load_data_yaml(_YAML))

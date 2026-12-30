@@ -8,7 +8,7 @@ it a record would be clinically inconsistent (AD-55).
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -69,7 +69,7 @@ def _registered_snomed(code: str) -> str:
     return code
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_reference() -> dict:
     """Load the code-status reference data (the resuscitation-status tiers and rates per country) and
     validate it against the typed model.

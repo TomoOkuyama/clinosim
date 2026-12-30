@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from datetime import datetime
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -72,7 +72,7 @@ _CODE_FIELDS = ("procedure_code", "procedure_code_us", "procedure_code_jp")
 _PROCEDURE_TYPE_ACRONYMS = ("aabr", "crp", "mri", "ms", "cpap", "ecg", "ekg", "us")
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_category_table() -> dict[str, Any]:
     """``reference_data/procedure_category.yaml``, keyed by CIF ``procedure_type``."""
     return dict(load_data_yaml(_CATEGORY_FILE).get("procedures") or {})

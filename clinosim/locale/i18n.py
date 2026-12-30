@@ -31,7 +31,7 @@ template layer stacked on top.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from typing import Any
 
 import yaml
@@ -77,7 +77,7 @@ _StrictSafeLoader.add_constructor(
 )
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_phrase_catalog() -> dict[str, Any]:
     """Load the canonical narrative phrase catalog (Phase 1d-4).
 

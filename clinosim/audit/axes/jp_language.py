@@ -44,7 +44,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from collections.abc import Iterator
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -115,7 +115,7 @@ class _Allowlist(BaseModel):
     groups: dict[str, _AllowGroup]
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_allowlist() -> dict[str, tuple[frozenset[str], tuple[re.Pattern[str], ...]]]:
     """Return ``{"ResourceType|slot": (terms, patterns)}`` from the allowlist YAML."""
     data = load_validated_yaml(_ALLOWLIST_YAML, _Allowlist)

@@ -16,7 +16,7 @@ See Issue #4502.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -69,7 +69,7 @@ class ClinicalFindings(BaseModel):
     findings: dict[str, ClinicalFinding] = Field(min_length=1)
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_table() -> ClinicalFindings:
     return ClinicalFindings.model_validate(load_validated_yaml(_PATH, ClinicalFindings))
 

@@ -25,7 +25,7 @@ See Issue #760.
 from __future__ import annotations
 
 from datetime import date, timedelta
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -237,7 +237,7 @@ def load_pediatric_schedule(path: Path | None = None) -> dict[str, dict[str, Any
     return {key: entry.model_dump(exclude_none=True) for key, entry in config.encounters.items()}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_pediatric_schedule_labels() -> frozenset[str]:
     """Every ``disease_id`` anywhere in ``pediatric_schedule.yaml`` (the visit
     labels a ``disease_id`` / ``ground_truth_diseases`` value may carry)."""
@@ -257,7 +257,7 @@ def load_pediatric_schedule_labels() -> frozenset[str]:
     return frozenset(found)
 
 
-@lru_cache(maxsize=1)
+@cache
 def catch_up_visit_reasons() -> frozenset[str]:
     """Every language's ``visit_reason`` of the vaccination visits flagged
     ``catch_up`` (Issue #3282) — the chief complaint such a visit carries."""

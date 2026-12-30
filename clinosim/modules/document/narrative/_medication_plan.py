@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -84,7 +84,7 @@ class MedicationPlanRules(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_medication_plan_rules() -> MedicationPlanRules:
     """The ranking tiers, one-time frequencies and list cap of a note's
     medication plan (``drug_plan_priority.yaml``)."""

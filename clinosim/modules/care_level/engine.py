@@ -7,7 +7,7 @@ it a record would be clinically inconsistent (AD-55).
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -57,7 +57,7 @@ class _CareLevelConfig(BaseModel):
         return bands
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_reference() -> dict:
     """Load the care-level reference data (the Japanese long-term-care level distributions) and
     validate it against the typed model.

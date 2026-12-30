@@ -49,8 +49,8 @@ RULES = {
     "draw_verb": "sample_<what> draws with a generator (given, or built from a seed of its arguments), "
     "select_<what> chooses without one; "
     "pick_, draw_, choose_ and roll_ are not used",
-    "cache_spelling": "A function without parameters is cached with @cache, one with parameters with "
-    "@lru_cache(maxsize=N); the decorator is imported by name",
+    "cache_spelling": "A function without parameters is cached with @cache, never @lru_cache; "
+    "the decorator is imported by name (@cache, @lru_cache(maxsize=N)), not written functools.cache",
     "time_field": "A date is <event>_date, a date and time is <event>_datetime; "
     "the bounds of a period are <period>_start / <period>_end",
     "unit_suffix": "A duration ends in _days / _hours / _minutes, a probability in _probability, "
@@ -154,7 +154,7 @@ def _function_findings(node: ast.FunctionDef | ast.AsyncFunctionDef, qual: str) 
         head = text.split("(", 1)[0]
         if head.rsplit(".", 1)[-1] not in ("cache", "lru_cache"):
             continue
-        if "." in head or (head == "lru_cache" and not plain) or (head == "cache" and plain):
+        if "." in head or (head == "lru_cache" and not plain):
             yield "cache_spelling", qual, f"{node.name}@{text}"
     for param in plain:
         if UNIT_SUFFIX_DEVIATIONS.search(param):

@@ -12,7 +12,7 @@ re-export barrel — every historical loader lives in a submodule under
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache, lru_cache
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -25,7 +25,7 @@ from clinosim.locale._io import (
 )
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_encounter_disposition_defaults() -> dict[str, Any]:
     """Load Encounter.hospitalization fallback defaults (Issue #941).
 

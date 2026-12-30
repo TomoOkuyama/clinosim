@@ -15,7 +15,7 @@ See Issue #3271.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -90,7 +90,7 @@ class _FluidBalanceFile(_Strict):
     volume_feedback: _Feedback
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_fluid_params() -> _FluidBalanceFile:
     """The validated ``fluid_balance.yaml``."""
     return _FluidBalanceFile.model_validate(load_validated_yaml(_PATH, _FluidBalanceFile))

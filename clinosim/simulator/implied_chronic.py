@@ -10,7 +10,7 @@ Background: see Issue #3263 for the discussion behind this module.
 
 from __future__ import annotations
 
-import functools
+from functools import cache
 from pathlib import Path
 from typing import Annotated
 
@@ -29,7 +29,7 @@ class ImpliedChronicPrevalence(BaseModel):
     prevalence: dict[str, dict[str, Annotated[float, Field(gt=0.0, lt=1.0)]]] = Field(default_factory=dict)
 
 
-@functools.cache
+@cache
 def _load_prevalence() -> dict[str, dict[str, float]]:
     from clinosim.datafiles import load_validated_yaml
 

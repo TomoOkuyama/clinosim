@@ -20,14 +20,14 @@ working.
 from __future__ import annotations
 
 import re
-from functools import cache, lru_cache
+from functools import cache
 from typing import Any
 
 from clinosim.locale._io import _LOCALE_DIR, _load_yaml
 from clinosim.locale.localized import normalize_lang
 
 
-@lru_cache(maxsize=1)
+@cache
 def _load_country_language_map() -> dict[str, str]:
     """Country code (lower-case) → ISO-639-1 language code map.
 
@@ -69,13 +69,13 @@ def resolve_localized_display(entry: dict[str, str] | None, lang: str, fallback:
     return localized(entry, lang, fallback=fallback)
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_narrative_complications() -> dict[str, dict[str, str]]:
     raw = _load_yaml(_LOCALE_DIR / "shared" / "narrative_complications.yaml", fallback={})
     return raw.get("complications", {}) or {}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_lab_display() -> dict[str, dict[str, Any]]:
     """The lab analyte display table, keyed by lower-cased lab token
     (``locale/shared/lab_display.yaml``, Issue #2267)."""
@@ -106,7 +106,7 @@ def lab_display(name: str, lang: str, *, style: str = "prose", fallback: str | N
     return resolve_localized_display(names, lang, fallback=fallback)
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_lab_result_terms() -> dict[str, dict[str, dict[str, str]]]:
     """Qualitative lab result wording (``locale/shared/lab_result_terms.yaml``, Issue #3031)."""
     raw = _load_yaml(_LOCALE_DIR / "shared" / "lab_result_terms.yaml", fallback={})
@@ -170,14 +170,14 @@ def lab_result_display(value: Any, lang: str) -> Any:
     return out if out != sep.join(p.strip() for p in text.split(",")) else value
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_condition_stage_labels() -> dict[str, dict[str, str]]:
     """Condition stage labels (``locale/shared/condition_stage_labels.yaml``, Issue #3032)."""
     raw = _load_yaml(_LOCALE_DIR / "shared" / "condition_stage_labels.yaml", fallback={})
     return raw.get("stages", {}) or {}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_treatment_intents() -> dict[str, dict[str, str]]:
     """ED treatment intents (``locale/shared/treatment_intents.yaml``,
     Issue #3107), keyed by the English intent text."""
@@ -206,19 +206,19 @@ def condition_stage_display(stage: str, lang: str) -> str:
     return resolve_localized_display(entry, lang, fallback=str(stage))
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_narrative_lab_flags() -> dict[str, dict[str, str]]:
     raw = _load_yaml(_LOCALE_DIR / "shared" / "narrative_lab_flags.yaml", fallback={})
     return raw.get("lab_flags", {}) or {}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_narrative_stage_tokens() -> dict[str, dict[str, str]]:
     raw = _load_yaml(_LOCALE_DIR / "shared" / "narrative_stage_tokens.yaml", fallback={})
     return raw.get("stage_tokens", {}) or {}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_narrative_imaging() -> dict[str, dict[str, str]]:
     raw = _load_yaml(_LOCALE_DIR / "shared" / "narrative_imaging.yaml", fallback={})
     return raw.get("imaging", {}) or {}
@@ -258,7 +258,7 @@ def order_test_display(test: str, lang: str) -> str:
     return lab_display(str(test), lang, fallback="") or imaging_exam_table_display(str(test), lang)
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_fhir_text_translations() -> dict[str, dict[str, dict[str, str]]]:
     """Translation tables for FHIR text — ``route``, ``frequency`` and
     ``fixed_label`` sections (``locale/shared/fhir_text_translations.yaml``,
@@ -267,25 +267,25 @@ def load_fhir_text_translations() -> dict[str, dict[str, dict[str, str]]]:
     return {k: v for k, v in (raw or {}).items() if k != "metadata"}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_narrative_op_approach() -> dict[str, dict[str, str]]:
     raw = _load_yaml(_LOCALE_DIR / "shared" / "narrative_op_approach.yaml", fallback={})
     return raw.get("op_approach", {}) or {}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_narrative_op_implants() -> dict[str, dict[str, str]]:
     raw = _load_yaml(_LOCALE_DIR / "shared" / "narrative_op_implants.yaml", fallback={})
     return raw.get("op_implants", {}) or {}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_narrative_archetypes() -> dict[str, dict[str, str]]:
     raw = _load_yaml(_LOCALE_DIR / "shared" / "narrative_archetypes.yaml", fallback={})
     return raw.get("archetypes", {}) or {}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_vocabulary() -> dict[str, dict[str, dict[str, str]]]:
     """The social-history / encounter vocabularies (occupation, smoking,
     alcohol, arrival mode): one ``{slug: {lang: display}}`` table each, in
@@ -342,7 +342,7 @@ def narrative_label(section: str, key: str, lang: str, fallback: str = "") -> st
     )
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_narrative_labels() -> dict[str, dict[str, dict[str, str]]]:
     """Load the multi-language narrative-renderer label bundle (Phase 1d-15).
 
@@ -361,7 +361,7 @@ def load_narrative_labels() -> dict[str, dict[str, dict[str, str]]]:
     return {**(raw or {}), **load_vocabulary()}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_inpatient_subjective_pool() -> dict[str, list[dict[str, str]]]:
     """Load the inpatient progress_note fallback subjective phrase pool (Phase 1d-17).
 
@@ -379,7 +379,7 @@ def load_inpatient_subjective_pool() -> dict[str, list[dict[str, str]]]:
     return raw or {}
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_llm_prompt_labels() -> dict[str, dict[str, dict[str, str]]]:
     """Load the LLM-prompt-time locale label bundle (Phase 1d-2).
 

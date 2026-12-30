@@ -15,7 +15,7 @@ prints the map.
 from __future__ import annotations
 
 import json
-from functools import cache, lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -144,7 +144,7 @@ class Provenance(_Model):
     files: dict[str, FileProvenance]
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_provenance() -> Provenance:
     """The validated map (cached). A malformed map raises ``ValueError`` naming the file."""
     try:

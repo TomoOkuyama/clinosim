@@ -6,7 +6,7 @@ import calendar
 import re
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from datetime import date, datetime
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -1176,7 +1176,7 @@ def load_encounter_condition(condition_id: str) -> dict[str, Any]:
     return without_planned(data)
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_all_encounter_conditions() -> dict[str, dict[str, Any]]:
     """Auto-discover, validate, and load all encounter condition YAMLs. Cached."""
     conditions: dict[str, dict[str, Any]] = {}

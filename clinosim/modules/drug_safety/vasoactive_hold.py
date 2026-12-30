@@ -16,9 +16,9 @@ See Issue #3233, #4209.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable
 from datetime import datetime
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -60,7 +60,7 @@ class VasoactiveHoldRules(BaseModel):
         return v
 
 
-@functools.cache
+@cache
 def load_vasoactive_hold_rules() -> VasoactiveHoldRules:
     """The validated vasopressor / inotrope hold rules."""
     return VasoactiveHoldRules.model_validate(load_data_yaml(_RULES_YAML))

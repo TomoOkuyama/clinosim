@@ -16,7 +16,7 @@ whole ABG group becomes stand-alone (conservative; no BMP fallback).
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from typing import Any
 
 from clinosim.modules.observation.lab_panels import PANEL_PRIORITY_ORDER, lab_panels_yaml_path, load_lab_panels
@@ -25,7 +25,7 @@ from clinosim.modules.observation.lab_panels import PANEL_PRIORITY_ORDER, lab_pa
 _PANEL_YAML = lab_panels_yaml_path()
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_panel_definitions() -> dict[str, dict[str, Any]]:
     """Return panel definitions from lab_panels.yaml (cached, validated).
 

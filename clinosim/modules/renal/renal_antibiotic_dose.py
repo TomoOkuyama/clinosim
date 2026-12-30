@@ -24,11 +24,11 @@ See Issue #3638.
 
 from __future__ import annotations
 
-import functools
 import re
 from collections.abc import Sequence
 from dataclasses import replace
 from datetime import datetime, timedelta
+from functools import cache
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -229,7 +229,7 @@ class RenalDoseContext(NamedTuple):
     home_creatinine: float | None = None
 
 
-@functools.cache
+@cache
 def _load_rules() -> RenalAntibioticDosing:
     return RenalAntibioticDosing.model_validate(load_validated_yaml(_REF, RenalAntibioticDosing))
 

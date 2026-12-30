@@ -7,7 +7,7 @@ passes in; everything else is a pure function of the death time and the YAML.
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -100,12 +100,12 @@ class ResuscitationRules(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_rules() -> ResuscitationRules:
     return ResuscitationRules.model_validate(load_data_yaml(_YAML_PATH) or {})
 
 
-@lru_cache(maxsize=1)
+@cache
 def attempt_status_code() -> str:
     """SNOMED code of the code-status tier an attempt is made for."""
     from clinosim.modules.code_status.engine import load_reference

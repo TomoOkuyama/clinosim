@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 from enum import Enum
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -165,7 +165,7 @@ class _HaiEmpiricalFile(BaseModel):
     hai_empirical: dict[str, _EmpiricalRegimen]
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_narrow_ladder() -> dict[str, dict[str, list[str]]]:
     """Load + 3-way validate the narrow ladder. Returns
     ``{hai_type: {organism_snomed: [drug_key, ...]}}`` where the list is the
@@ -177,7 +177,7 @@ def load_narrow_ladder() -> dict[str, dict[str, list[str]]]:
     return data
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_hai_empirical() -> dict[str, dict[str, Any]]:
     """Load + validate empirical regimens.
 

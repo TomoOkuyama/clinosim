@@ -8,7 +8,7 @@ no other output file.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +44,7 @@ repository, which also names sources that are fetched by the user and not bundle
 """
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_notices() -> dict[str, Any]:
     """The content of ``third_party_notices.yaml`` (``entries`` and ``covered_elsewhere``)."""
     return load_data_yaml(NOTICES_PATH)

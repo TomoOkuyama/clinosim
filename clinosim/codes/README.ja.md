@@ -94,7 +94,7 @@ Encounter が本値と `admit_source_encounter_id` (母親の分娩 Encounter �
 ## 決定性
 
 該当なし — 本パッケージは純粋な lookup。`_load_system` は
-`@functools.cache` 装飾済で、あるシステムキーは呼び出し毎に同一
+`@cache` 装飾済で、あるシステムキーは呼び出し毎に同一
 `CodeSystem` インスタンスに解決。同一の YAML on-disk が与えられれば、
 同じ `(system, code, lang)` 3 つ組は常に同じ文字列に解決します。
 
@@ -338,7 +338,7 @@ code の行は連鎖の最後の一歩です。権威 snapshot、それを指す
    に登録。
 3. ファイルを配置するだけでよい — ローダーは初回使用時に
    `data/<key>.yaml` を名前で解決しキャッシュする
-   (`@functools.cache`)。
+   (`@cache`)。
 
 ### 新規言語追加
 

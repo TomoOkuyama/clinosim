@@ -46,7 +46,7 @@ from __future__ import annotations
 
 import math
 from datetime import date, datetime, time
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -127,7 +127,7 @@ class HaiLabLift(BaseModel):
         return data
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_hai_lab_lift_config() -> tuple[float, dict[str, float]]:
     """Load reference_data/hai_lab_lift.yaml once.
 

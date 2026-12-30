@@ -11,9 +11,9 @@ are ``reference_data/organism_pneumonia_codes.yaml`` and
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Iterable
 from datetime import datetime
+from functools import cache
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -50,13 +50,13 @@ class OrganismCodeRules(BaseModel):
 _REFERENCE_DIR = Path(__file__).resolve().parent / "reference_data"
 
 
-@functools.cache
+@cache
 def load_organism_pneumonia_rules() -> OrganismCodeRules:
     """The validated pneumonia organism-code rules."""
     return OrganismCodeRules.model_validate(load_data_yaml(_REFERENCE_DIR / "organism_pneumonia_codes.yaml"))
 
 
-@functools.cache
+@cache
 def load_organism_sepsis_rules() -> OrganismCodeRules:
     """The validated sepsis organism-code rules (Issue #3833)."""
     return OrganismCodeRules.model_validate(load_data_yaml(_REFERENCE_DIR / "organism_sepsis_codes.yaml"))

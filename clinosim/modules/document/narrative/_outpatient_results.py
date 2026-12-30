@@ -21,7 +21,7 @@ Background: see Issues #3231, #3273 for the discussion behind this module.
 from __future__ import annotations
 
 from datetime import datetime
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -66,7 +66,7 @@ class OutpatientResults(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_outpatient_results() -> OutpatientResults:
     """The validated ``outpatient_results.yaml`` (shared, read-only)."""
     return OutpatientResults.model_validate(load_data_yaml(_REF_FILE))

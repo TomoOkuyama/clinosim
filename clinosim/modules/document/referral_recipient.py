@@ -18,7 +18,7 @@ Background: see Issue #3460 for the discussion behind this module.
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -45,7 +45,7 @@ class ReferralRecipientsConfig(BaseModel):
     recipient_types: tuple[str, ...]
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_referral_recipients_config() -> ReferralRecipientsConfig:
     """The validated ``referral_recipients.yaml`` (shared, read-only)."""
     return ReferralRecipientsConfig.model_validate(load_data_yaml(_REF_FILE))

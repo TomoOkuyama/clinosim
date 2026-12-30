@@ -9,7 +9,7 @@ Background: see Issues #3454, #4016 for the discussion behind this module."""
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -74,7 +74,7 @@ class ProgressSymptomRules(BaseModel):
     withdrawal: _WithdrawalGroup
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_progress_symptom_rules() -> ProgressSymptomRules:
     """The respiratory and withdrawal disease groups (``progress_symptoms.yaml``)."""
     return ProgressSymptomRules.model_validate(load_validated_yaml(_YAML, ProgressSymptomRules))

@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from datetime import date, datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -197,7 +197,7 @@ def _validate_condition_ids(data: VisitReasonSoap) -> None:
             raise ValueError(f"visit_reason_soap.yaml: by_chronic_code {code!r} is not in chronic_followup.yaml")
 
 
-@lru_cache(maxsize=1)
+@cache
 def load_visit_reason_soap() -> VisitReasonSoap:
     """Load and validate visit_reason_soap.yaml. Cached singleton."""
     data = VisitReasonSoap.model_validate(load_validated_yaml(_REF_FILE, VisitReasonSoap))
