@@ -223,7 +223,7 @@ def _parse_chronic_prevalence(demo: dict) -> dict[str, ChronicConditionSpec]:
             if extra_keys:
                 raise ValueError(
                     f"chronic_prevalence[{code!r}]: 'by_sex' schema cannot be mixed "
-                    f"with legacy keys {extra_keys!r}; pick one form."
+                    f"with legacy keys {extra_keys!r}; pick one form"
                 )
             primary_sex = ""
             primary_bands: dict[tuple[int, int], float] = {}

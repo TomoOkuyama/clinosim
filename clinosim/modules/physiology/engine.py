@@ -1999,10 +1999,10 @@ def validate_complications_state_impact(
     if offenders:
         details = ", ".join(f"{n!r}: {v!r}" for n, v in offenders)
         raise ValueError(
-            f"Disease {disease_id!r} complications[].state_impact declares deltas "
+            f"disease {disease_id!r} complications[].state_impact declares deltas "
             f"on non-canonical state var(s) [{details}] — these would silently "
             f"no-op in apply_state_delta. Canonical vars: {sorted(canonical)}. "
-            f"Either fix the YAML key (typo) or expand the physiological model."
+            f"Either fix the YAML key (typo) or expand the physiological model"
         )
 
 
@@ -2032,10 +2032,10 @@ def validate_initial_state_impact(
     if offenders:
         details = ", ".join(f"{sev!r}: {var!r}" for sev, var in offenders)
         raise ValueError(
-            f"Disease {disease_id!r} initial_state_impact declares deltas on "
+            f"disease {disease_id!r} initial_state_impact declares deltas on "
             f"non-canonical state var(s) [{details}] — these would silently "
             f"no-op in apply_state_delta. Canonical vars: "
             f"{sorted(canonical)}. Either fix the YAML key (typo) or expand "
             f"the physiological model (add the state var to PhysiologicalState "
-            f"+ _VARIABLE_RANGES + downstream lab / coupling wiring)."
+            f"+ _VARIABLE_RANGES + downstream lab / coupling wiring)"
         )

@@ -133,7 +133,7 @@ class TemplateNarrativeGenerator:
         elif spec.format_type == FormatType.QUESTIONNAIRE_RESPONSE:
             return self._render_structured_form(ctx, spec)
         else:
-            raise ValueError(f"Unsupported format_type: {spec.format_type}")
+            raise ValueError(f"unsupported format_type: {spec.format_type}")
 
     # ─────────────────────────────────────────────────────────────────
     # Renderer: FREE_TEXT (PROGRESS_NOTE)

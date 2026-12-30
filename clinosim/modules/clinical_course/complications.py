@@ -141,7 +141,7 @@ def build_complication(
 ) -> dict[str, Any]:
     """Build a canonical complication dict entry for producer sites."""
     if source not in SOURCES:
-        raise ValueError(f"Unknown complication source {source!r}; expected one of {sorted(SOURCES)}")
+        raise ValueError(f"unknown complication source {source!r}; expected one of {sorted(SOURCES)}")
     return {
         "name": str(name),
         "onset_day": int(onset_day) if onset_day is not None else None,

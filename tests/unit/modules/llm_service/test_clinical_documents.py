@@ -133,7 +133,7 @@ class TestProviders:
         assert p.region == "us-east-1"
 
     def test_unknown_provider_raises(self):
-        with pytest.raises(ValueError, match="Unknown LLM provider"):
+        with pytest.raises(ValueError, match="unknown LLM provider"):
             build_provider("not-a-provider", {})
 
     def test_mock_complete_is_deterministic(self):

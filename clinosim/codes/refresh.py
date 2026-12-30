@@ -67,6 +67,6 @@ def plan_refresh(source_id: str) -> RefreshPlan:
     if not script.is_file():
         raise RefreshRefusedError(
             f"{source_id}: {src.refresh_script} is not in this installation; "
-            "`terminology refresh` needs a repository checkout."
+            "`terminology refresh` needs a repository checkout"
         )
     return RefreshPlan(source_id, script, tuple(src.refresh_args))

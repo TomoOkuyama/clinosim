@@ -154,11 +154,11 @@ def validate_course_archetypes(
     if offenders:
         details = ", ".join(f"{a!r}: {v!r}" for a, v in offenders)
         raise ValueError(
-            f"Disease {disease_id!r} course_archetypes[].trajectory declares "
+            f"disease {disease_id!r} course_archetypes[].trajectory declares "
             f"trajectories on non-trajectory-able state var(s) [{details}] — "
             f"these would silently no-op in get_state_changes. Trajectory-able "
             f"vars: {sorted(TRAJECTORY_STATE_VARS)}. Either fix the YAML key "
-            f"(typo) or expand the physiological model."
+            f"(typo) or expand the physiological model"
         )
 
 

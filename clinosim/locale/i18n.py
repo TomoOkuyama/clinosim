@@ -65,7 +65,7 @@ def _no_duplicate_construct_mapping(loader, node, deep=False):
                 f"duplicate key {key!r} in YAML mapping at "
                 f"{key_node.start_mark.name}:{key_node.start_mark.line + 1} "
                 f"(shadows earlier definition — PyYAML silently keeps the last "
-                f"binding, which loses every sibling entry under the earlier one)."
+                f"binding, which loses every sibling entry under the earlier one)"
             )
         mapping[key] = loader.construct_object(value_node, deep=deep)
     return mapping

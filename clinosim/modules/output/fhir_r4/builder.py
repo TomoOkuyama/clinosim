@@ -766,7 +766,7 @@ def register_bundle_builder(builder: Callable[[BundleContext], list[dict]]) -> N
     """
     if not builder.__name__.startswith("_bb_"):
         raise ValueError(
-            f"Bundle builder {builder.__name__!r} must use the _bb_ prefix. See modules/output/fhir_r4/README.md."
+            f"bundle builder {builder.__name__!r} must use the _bb_ prefix. See modules/output/fhir_r4/README.md"
         )
     if builder.__name__ not in {b.__name__ for b in _BUNDLE_BUILDERS}:
         _BUNDLE_BUILDERS.append(builder)

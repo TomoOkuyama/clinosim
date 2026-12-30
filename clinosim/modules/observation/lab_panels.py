@@ -99,7 +99,7 @@ class LabPanels(BaseModel):
             raise ValueError(
                 f"lab_panels.yaml key order {tuple(panels)} does not match "
                 f"PANEL_PRIORITY_ORDER {PANEL_PRIORITY_ORDER}. "
-                f"Iteration-order is load-bearing for grouping priority."
+                f"Iteration-order is load-bearing for grouping priority"
             )
         return panels
 

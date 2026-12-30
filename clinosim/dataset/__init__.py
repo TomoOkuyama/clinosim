@@ -115,7 +115,7 @@ def load_preset(name: str, presets_dir: Path | None = None) -> DatasetPreset:
         raise ValueError(f"preset {name!r} spec.yaml is missing required key(s): {', '.join(missing)}")
     if raw["name"] != name:
         raise ValueError(
-            f"preset {name!r} spec.yaml declares name={raw['name']!r}; directory name and spec name must match."
+            f"preset {name!r} spec.yaml declares name={raw['name']!r}; directory name and spec name must match"
         )
     return DatasetPreset(
         name=str(raw["name"]),

@@ -118,7 +118,7 @@ def _validate_narrow_ladder(data: dict[str, dict[str, list[str]]]) -> None:
                 f"entries for antibiogram organism(s) {sorted(missing)}. "
                 f"Every (hai_type, organism) in hai_antibiogram.yaml MUST have "
                 f"a corresponding ladder entry, otherwise narrow Pass 2 "
-                f"silently no-ops for that organism (PR-90 class regression)."
+                f"silently no-ops for that organism (PR-90 class regression)"
             )
 
 
@@ -207,7 +207,7 @@ def load_hai_empirical() -> dict[str, dict[str, Any]]:
         raise ValueError(
             f"hai_empirical.yaml missing HAI_TYPES key(s) {sorted(missing_hai)}. "
             f"Every HAI_TYPES member MUST have an empirical regimen, otherwise "
-            f"PR3b-1 enricher silently no-ops for that type (PR-90 class)."
+            f"PR3b-1 enricher silently no-ops for that type (PR-90 class)"
         )
 
     for hai_type, cfg in data.items():
@@ -283,7 +283,7 @@ def _check_fhir_id_length(id_value: str, resource_kind: str) -> None:
         raise ValueError(
             f"{resource_kind} id {id_value!r} is {len(id_value)} chars, "
             f"exceeds FHIR R4 Resource.id max length {_FHIR_ID_MAX_LENGTH}. "
-            f"Add an entry to `_DRUG_SLUG_OVERRIDES` or shorten the id prefix."
+            f"Add an entry to `_DRUG_SLUG_OVERRIDES` or shorten the id prefix"
         )
 
 

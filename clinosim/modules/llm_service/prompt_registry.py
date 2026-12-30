@@ -59,7 +59,7 @@ class PromptSpec:
             rendered_user = user_tmpl.substitute(str_vars)
         except KeyError as e:
             raise KeyError(
-                f"Missing variable {e!r} when rendering prompt for "
+                f"missing variable {e!r} when rendering prompt for "
                 f"task_type={self.task_type!r} lang={self.language!r}. "
                 f"Provided keys: {sorted(variables.keys())}"
             ) from e
@@ -117,7 +117,7 @@ class PromptRegistry:
             path = self.prompts_dir / "en" / f"{task_type}.yaml"
         if not path.exists():
             raise FileNotFoundError(
-                f"No prompt template for task_type={task_type!r} language={language!r} (searched {self.prompts_dir})"
+                f"no prompt template for task_type={task_type!r} language={language!r} (searched {self.prompts_dir})"
             )
 
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}

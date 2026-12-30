@@ -84,12 +84,12 @@ class OllamaProvider:
             )
         except httpx.ConnectError as e:
             raise ConnectionError(
-                f"Cannot connect to Ollama at {self.base_url}. Is Ollama running? Start with: ollama serve"
+                f"cannot connect to Ollama at {self.base_url}. Is Ollama running? Start with: ollama serve"
             ) from e
         except httpx.HTTPStatusError as e:
             if e.response.status_code == 404:
                 raise RuntimeError(
-                    f"Model '{actual_model}' not found in Ollama. Pull it with: ollama pull {actual_model}"
+                    f"model '{actual_model}' not found in Ollama. Pull it with: ollama pull {actual_model}"
                 ) from e
             raise
 

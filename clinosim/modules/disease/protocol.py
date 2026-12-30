@@ -445,7 +445,7 @@ def _validate_escalation_type_signal(disease_id: str, drugs: dict[str, Any]) -> 
                 raise ValueError(
                     f"drugs.escalation entry in disease {disease_id!r} has invalid "
                     f"type={type_signal!r} (country {country_key!r}, drug "
-                    f"{drug_label!r}). Allowed: {sorted(_ALLOWED_ESCALATION_TYPES)}."
+                    f"{drug_label!r}). Allowed: {sorted(_ALLOWED_ESCALATION_TYPES)}"
                 )
 
             # Layer 2
@@ -455,7 +455,7 @@ def _validate_escalation_type_signal(disease_id: str, drugs: dict[str, Any]) -> 
                     f"drugs.escalation entry in disease {disease_id!r} carries a "
                     f"legacy non-code marker (code_rxnorm={code_rxnorm!r}) at country {country_key!r}, "
                     f'drug {drug_label!r}. Migrate to `type: "procedure"` and '
-                    f"remove the marker (Issue #460)."
+                    f"remove the marker (Issue #460)"
                 )
 
             # Layer 3
@@ -464,7 +464,7 @@ def _validate_escalation_type_signal(disease_id: str, drugs: dict[str, Any]) -> 
                     f"drugs.escalation entry in disease {disease_id!r} with "
                     f'type="procedure" must not carry a `route` field '
                     f"(Procedure resource has no route). Remove `route` from entry "
-                    f"at country {country_key!r}, drug {drug_label!r}."
+                    f"at country {country_key!r}, drug {drug_label!r}"
                 )
 
 
@@ -485,7 +485,7 @@ def _validate_no_name_only_drug(disease_id: str, node: Any, path: str = "") -> N
             raise ValueError(
                 f"disease {disease_id!r}: protocol entry {path or '<root>'} names drug {name!r} without a "
                 "drug_id. Use `drug_id` (add the drug to codes/data/drugs.yaml if missing), or "
-                "`procedure:` / `blood_product:` for a non-drug item."
+                "`procedure:` / `blood_product:` for a non-drug item"
             )
         for key, value in node.items():
             _validate_no_name_only_drug(disease_id, value, f"{path}.{key}" if path else str(key))
@@ -526,7 +526,7 @@ def _validate_supportive_drug_identity(disease_id: str, node: Any, path: str = "
                     raise ValueError(
                         f"disease {disease_id!r}: {where} (IV_fluid: {item.get('detail')!r}) declares no drug_id; "
                         "name its fluid (normal_saline, lactated_ringer_solution), the order's drug is not read "
-                        "from the detail text (Issue #4398)."
+                        "from the detail text (Issue #4398)"
                     )
                 if not declared:
                     # Issue #4425: a supportive line is one order. A medication line that names two
@@ -540,17 +540,15 @@ def _validate_supportive_drug_identity(disease_id: str, node: Any, path: str = "
                             raise ValueError(
                                 f"disease {disease_id!r}: {where} ({item.get('type')}: {text!r}) names {len(named)} "
                                 f"drugs {list(named)}; one supportive line is one order with its own dose, route and "
-                                "frequency: write one line per drug (Issue #4425)."
+                                "frequency: write one line per drug (Issue #4425)"
                             )
                 if item.get("frequency") and str(item["frequency"]).lower() not in load_frequency_tokens():
                     raise ValueError(
                         f"disease {disease_id!r}: {where} frequency {item['frequency']!r} is not a token of "
-                        "codes/data/frequency-tokens.yaml (Issue #4335)."
+                        "codes/data/frequency-tokens.yaml (Issue #4335)"
                     )
                 if declared and get_drug(str(declared)) is None:
-                    raise ValueError(
-                        f"disease {disease_id!r}: {where} drug_id {declared!r} is not in the drug catalog."
-                    )
+                    raise ValueError(f"disease {disease_id!r}: {where} drug_id {declared!r} is not in the drug catalog")
                 if (
                     item.get("type") == "IV_fluid"
                     and item.get("regimen") not in load_maintenance_iv_fluid_rules().fluid_regimens
@@ -559,11 +557,11 @@ def _validate_supportive_drug_identity(disease_id: str, node: Any, path: str = "
                         f"disease {disease_id!r}: {where} (IV_fluid: {item.get('detail')!r}) states regimen "
                         f"{item.get('regimen')!r}, not one of {list(load_maintenance_iv_fluid_rules().fluid_regimens)} "
                         "(maintenance_iv_fluid.yaml fluid_regimens); the maintenance-fluid stop rule reads it "
-                        "(Issue #4398)."
+                        "(Issue #4398)"
                     )
                 if item.get("type") == "IV_fluid" and "electrolyte_solution" not in drug_classes(str(declared)):
                     raise ValueError(
-                        f"disease {disease_id!r}: {where} IV_fluid drug_id {declared!r} is not an electrolyte solution."
+                        f"disease {disease_id!r}: {where} IV_fluid drug_id {declared!r} is not an electrolyte solution"
                     )
         for key, value in node.items():
             _validate_supportive_drug_identity(disease_id, value, f"{path}.{key}" if path else str(key))
@@ -1085,7 +1083,7 @@ def load_disease_protocol(disease_id: str) -> DiseaseProtocol:
     filename = f"{disease_id}.yaml"
     protocol_path = _REF_DIR / filename
     if not protocol_path.exists():
-        raise FileNotFoundError(f"Disease protocol not found: {protocol_path}")
+        raise FileNotFoundError(f"disease protocol not found: {protocol_path}")
 
     # Issue #3265: an order or prescription states one dose, so every dose
     # range the protocol writes is resolved to one dose here (the written

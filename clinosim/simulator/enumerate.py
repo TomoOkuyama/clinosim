@@ -168,14 +168,14 @@ def _validate_disease_yaml_enumerable(disease_id: str, data: dict, path: Path) -
         raise ValueError(
             f"disease YAML {path.name} (disease_id={disease_id!r}) has empty or missing "
             f"`severity.distribution` — enumeration cannot expand severity levels. "
-            f"Every disease YAML must declare `severity.distribution`."
+            f"Every disease YAML must declare `severity.distribution`"
         )
     arches = read_course_archetypes(data)
     if not arches:
         raise ValueError(
             f"disease YAML {path.name} (disease_id={disease_id!r}) has empty or missing "
             f"`course_archetypes` — enumeration cannot expand course archetypes. "
-            f"Every disease YAML must declare `course_archetypes` as a non-empty dict."
+            f"Every disease YAML must declare `course_archetypes` as a non-empty dict"
         )
 
 
@@ -410,7 +410,7 @@ def check_coverage_size(cases: list[EnumerationCase], bypass_size_guard: bool = 
         raise CoverageExplosionError(
             f"enumeration would produce {n} patients (threshold "
             f"{_COVERAGE_EXPLOSION_THRESHOLD}). Breakdown: {breakdown}. "
-            f"If this is intentional, rerun with --yes-large."
+            f"If this is intentional, rerun with --yes-large"
         )
 
 

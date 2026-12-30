@@ -33,7 +33,7 @@ def _country_dir(country: str) -> Path:
     if dir_name.startswith("_"):
         raise ValueError(
             f"country={country!r} resolves to reserved scaffold folder "
-            f"{dir_name!r}. Country codes must map to a real locale."
+            f"{dir_name!r}. Country codes must map to a real locale"
         )
     return _LOCALE_DIR / dir_name
 

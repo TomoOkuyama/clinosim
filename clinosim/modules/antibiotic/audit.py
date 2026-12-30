@@ -467,7 +467,7 @@ def _validate_narrow_rate_bands() -> None:
             f"_NARROW_RATE_BANDS forward-coverage gap: HAI_TYPES {sorted(missing)!r} "
             f"have no narrow rate band. Adding a new hai_type to HAI_TYPES requires "
             f"a corresponding _NARROW_RATE_BANDS entry — otherwise the narrow rate "
-            f"gate silently no-ops for that hai_type (silent-no-op defense layer 4)."
+            f"gate silently no-ops for that hai_type (silent-no-op defense layer 4)"
         )
 
 
@@ -608,7 +608,7 @@ def _validate_nhsn_resistance_bands() -> None:
             f"hai_antibiogram.yaml has (hai_type={hai_type!r}, "
             f"organism={organism_snomed!r}) with a panel but no band "
             f"covers it. Either add a band or include in "
-            f"_NHSN_REVERSE_COVERAGE_EXEMPT with rationale."
+            f"_NHSN_REVERSE_COVERAGE_EXEMPT with rationale"
         )
 
     # Reverse coverage (staleness): every exempt
@@ -621,7 +621,7 @@ def _validate_nhsn_resistance_bands() -> None:
                 f"_NHSN_REVERSE_COVERAGE_EXEMPT contains stale entry "
                 f"(hai_type={hai_type!r}, organism={organism_snomed!r}) "
                 f"not present in hai_antibiogram.yaml. Remove the exempt "
-                f"entry — it would silently mask a future re-introduction."
+                f"entry — it would silently mask a future re-introduction"
             )
 
 

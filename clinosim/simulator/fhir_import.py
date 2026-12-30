@@ -164,7 +164,7 @@ def _kick_off(client: httpx.Client, parameters: dict[str, Any], s: fl.LoadSettin
     if (status.scheme, status.host, status.port) != (base.scheme, base.host, base.port):
         raise fl.LoadError(
             "$import kick-off: the status URL the server sent is on another scheme, host or port than --server, so "
-            "it is not requested (your headers would go there). Set --server to the address the server calls itself."
+            "it is not requested (your headers would go there). Set --server to the address the server calls itself"
         )
     return str(status)
 

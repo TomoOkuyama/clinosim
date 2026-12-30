@@ -418,7 +418,7 @@ def initial_snapshot(
         raise ValueError(
             f"person {person.person_id!r} already has state_history "
             f"(last year={person.longitudinal_history[-1].year}); "
-            f"use advance_one_year to extend."
+            f"use advance_one_year to extend"
         )
     snap = YearSnapshot(year=year)
     specs = load_attribute_specs()
@@ -480,14 +480,14 @@ def advance_one_year(
     step. ``None`` → multiplier 1.0 (base rate).
     """
     if not person.longitudinal_history:
-        raise ValueError(f"person {person.person_id!r} has empty state_history — call initial_snapshot first.")
+        raise ValueError(f"person {person.person_id!r} has empty state_history — call initial_snapshot first")
     last_year = person.longitudinal_history[-1].year
     if year == last_year:
         raise ValueError(f"person {person.person_id!r} already advanced to year {year}")
     if year < last_year:
         raise ValueError(
             f"person {person.person_id!r} cannot advance backward: "
-            f"last year {last_year}, requested {year} (prior to last)."
+            f"last year {last_year}, requested {year} (prior to last)"
         )
     snap = YearSnapshot(year=year)
     prev = person.longitudinal_history[-1]

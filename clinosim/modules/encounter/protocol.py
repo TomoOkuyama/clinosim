@@ -1169,7 +1169,7 @@ def load_encounter_condition(condition_id: str) -> dict[str, Any]:
     """
     path = _REF_DIR / f"{condition_id}.yaml"
     if not path.exists():
-        raise FileNotFoundError(f"Encounter condition not found: {path}")
+        raise FileNotFoundError(f"encounter condition not found: {path}")
     data = load_data_yaml(path)
     EncounterConditionProtocol.model_validate(data)
     _validate_encounter_route_vocabulary(condition_id, data)
@@ -1185,7 +1185,7 @@ def load_all_encounter_conditions() -> dict[str, dict[str, Any]]:
         try:
             EncounterConditionProtocol.model_validate(data)
         except Exception as exc:  # narrow re-raise with offending filename
-            raise ValueError(f"Invalid encounter condition YAML: {yaml_file.name}") from exc
+            raise ValueError(f"invalid encounter condition YAML: {yaml_file.name}") from exc
         cid = data.get("condition_id", yaml_file.stem)
         _validate_encounter_route_vocabulary(cid, data)
         conditions[cid] = without_planned(data)

@@ -333,7 +333,7 @@ class MissingPackage:
         raise RuntimeError(
             "JP-CLINS pkg not installed — uncoded_slice not available. Run "
             "`clinosim terminology fetch --country jp`, or "
-            f"set ${_ENV_PKG_DIR}."
+            f"set ${_ENV_PKG_DIR}"
         )
 
     def all_slices_by_system_display(self) -> dict[tuple[str, str], str]:
