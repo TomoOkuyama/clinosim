@@ -73,6 +73,7 @@ clinosim/modules/longitudinal/
   loader.py        yaml → AttributeSpec + depends_on の topological sort
   med_lookup.py    resolve_med_name — event の emits_meds 薬剤名 → HomeMedication
   stage_refresh.py post-records enricher `stage_refresh`: 各 record の CKD G 分類を、KDIGO の慢性期間にわたってその分類を保った eGFR 結果 (と各 creatinine 結果から計算した eGFR。`creatinine_egfr` を narrative と共有。AKI が活動中に採取した結果は除く、`chronic_ckd_stage`) から、HbA1c の stage を最新の HbA1c から再記述 (Issue #3273, #3466, #4549)
+  ckd_stage_reserve.py `renal_reserve_for_ckd_stage` / `profile_for_ckd_stage`: 普段のクレアチニンの eGFR が、記載された CKD 病期の区分に入るような、その年の腎予備能 (`stage_from_labs.yaml` の `ckd.stage_egfr`)。患者の活性化と、病期のついた N18 を問題リストに加える入院が設定する。これにより下の病期更新が言い直すのは腎臓が変わった場合だけになる (Issue #5347)
   snapshot.py      YearSnapshot / yearsnapshot_from_dict の再 export (clinosim.types.longitudinal)
   patterns/
     __init__.py    PATTERN_REGISTRY

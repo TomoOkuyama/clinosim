@@ -1684,11 +1684,24 @@ def baseline_creatinine(patient: Any) -> float | None:
     profile = getattr(patient, "physiological_profile", None)
     if profile is None:
         return None
-    state = initialize_state(profile, list(getattr(patient, "chronic_conditions", None) or []))
+    return chronic_creatinine(
+        profile,
+        list(getattr(patient, "chronic_conditions", None) or []),
+        str(getattr(patient, "sex", "")),
+        int(getattr(patient, "age", 0) or 0),
+    )
+
+
+def chronic_creatinine(
+    profile: PatientPhysiologicalProfile, conditions: list[ChronicCondition], sex: str, age: int
+) -> float:
+    """The true serum creatinine (mg/dL) of the chronic baseline state of a person with
+    ``profile`` and ``conditions`` (``initialize_state``, before an acute illness). It rises as
+    ``profile.renal_reserve`` falls. Draws nothing."""
+    state = initialize_state(profile, conditions)
     labs: dict[str, float] = {}
-    sex = str(getattr(patient, "sex", ""))
     _add_renal_labs(labs, state, sex)
-    _apply_pediatric_scaling(labs, int(getattr(patient, "age", 0) or 0), sex)
+    _apply_pediatric_scaling(labs, age, sex)
     return labs["Creatinine"]
 
 

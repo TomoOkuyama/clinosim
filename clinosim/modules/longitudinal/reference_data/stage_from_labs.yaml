@@ -5,7 +5,8 @@
 # Affects: The stage text stored on each simulated patient's chronic-condition record (and shown in
 #   outpatient notes), so a patient's stage follows their latest results instead of staying fixed.
 # Read by: clinosim/modules/longitudinal/stage_refresh.py, which rewrites the stage of each chronic-condition
-#   record from the results (up to the end of the record) of the stage's lab.
+#   record from the results (up to the end of the record) of the stage's lab, and
+#   clinosim/modules/longitudinal/ckd_stage_reserve.py, which sets the kidney reserve from the stage.
 # How to edit: Text edit. ckd.stages is a list from the highest min_egfr to the lowest; the first row whose
 #   min_egfr the eGFR reaches wins, so keep the descending order. lab / creatinine_lab are lab names the
 #   simulator already produces.
@@ -37,6 +38,10 @@
 #   hba1c: a diabetes problem whose stored stage is an HbA1c value ("HbA1c 7.2%", the label starts with
 #   prefix) is restated from the latest HbA1c result, at `decimals` (an HbA1c already averages about three
 #   months).
+#   stage_egfr (Issue #5347): the other direction. The yearly stage is drawn by the stage ladder; the
+#   kidney reserve of that year is then derived from it (clinosim/modules/longitudinal/ckd_stage_reserve.py),
+#   so the eGFR of the baseline creatinine lies inside the category of the stage and the refresh above has
+#   nothing to restate for a person whose kidneys did not change.
 
 metadata:
   kind: reference
@@ -59,6 +64,19 @@ ckd:
     - {min_egfr: 30, stage: G3b}
     - {min_egfr: 15, stage: G4}
     - {min_egfr: 0, stage: G5}
+  # Issue #5347: where inside the category of the stated stage a person's baseline eGFR lies. The
+  # kidney reserve of the year is set so that the eGFR of the baseline creatinine is at
+  # min_egfr + (width of the category) x share, where share goes from `low` (a drawn reserve of
+  # `reserve_at_low` or less) to `high` (a drawn reserve of `reserve_at_high` or more). The shares
+  # keep the eGFR away from the edges of the category, so the spread of a creatinine measurement
+  # does not carry it into the next one. G1 has no upper bound: `open_category_width` is the width
+  # used for it (90 to 105). All five values are modelling choices of this simulator.
+  stage_egfr:
+    low: 0.25   # share of the category width, 0 to 1
+    high: 0.75   # share of the category width, 0 to 1
+    reserve_at_low: 0.75   # kidney reserve, 0 to 1
+    reserve_at_high: 1.0   # kidney reserve, 0 to 1
+    open_category_width: 15   # mL/min/1.73 m2
 
 hba1c:
   lab: HbA1c

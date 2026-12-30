@@ -374,6 +374,10 @@ def _attach_implied_chronic_conditions(
         added.append(condition)
     if added:
         _state_implied_chronic_stages(patient, added, admission_time.year)
+        # Issue #5347: a kidney disease the stay states has the kidney function of its stage.
+        from clinosim.modules.longitudinal.ckd_stage_reserve import profile_for_ckd_stage
+
+        patient.physiological_profile = profile_for_ckd_stage(patient)
 
 
 def _state_implied_chronic_stages(patient: PatientProfile, added: list[Any], year: int) -> None:

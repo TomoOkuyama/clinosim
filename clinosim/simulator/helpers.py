@@ -753,6 +753,7 @@ def _list_added_conditions(
     the person keeps that onset, so the next year's profile states it too.
     Draws nothing.
     """
+    from clinosim.modules.longitudinal.ckd_stage_reserve import profile_for_ckd_stage
     from clinosim.modules.patient.activator import chronic_stage_at_year
 
     for code in added:
@@ -769,7 +770,12 @@ def _list_added_conditions(
             stage = chronic_stage_at_year(profile, code.split(".")[0], discharged.year)
             conditions.append(ChronicCondition(code=code, onset_date=person.chronic_onset[code], stage=stage))
             count("stay.condition.listed_after_discharge")
-        patient_cache[key] = dataclasses.replace(profile, chronic_conditions=conditions)
+        # Issue #5347: a kidney disease stated from here on has the kidney function of its stage.
+        patient_cache[key] = dataclasses.replace(
+            profile,
+            chronic_conditions=conditions,
+            physiological_profile=profile_for_ckd_stage(profile, conditions),
+        )
 
 
 def _sequela_codes() -> frozenset[str]:

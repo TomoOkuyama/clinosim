@@ -819,6 +819,13 @@ def activate_patient(
     from clinosim.modules.patient.dialysis_marker import dialysis_status_conditions, mark_maintenance_dialysis
 
     on_dialysis = mark_maintenance_dialysis(person, conditions, country)  # Issue #4644, no RNG
+    # Issue #5347: the kidney reserve of the year follows the stated CKD stage, so the eGFR of
+    # the baseline creatinine lies in the category of the stage. No RNG.
+    from clinosim.modules.longitudinal.ckd_stage_reserve import renal_reserve_for_ckd_stage
+
+    profile.renal_reserve = renal_reserve_for_ckd_stage(
+        profile, conditions, age=age, sex=sex, height_cm=height, country=country
+    )
 
     # Allergies — allergy_enricher (POST_POPULATION, order=10) populates person.allergies
     # before activate_patient is called in production (engine.py run_stage then _activate_cached).

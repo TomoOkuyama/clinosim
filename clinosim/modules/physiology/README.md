@@ -86,6 +86,7 @@ from clinosim.modules.physiology.engine import (
     patient_lipid_panel,              # (patient, when=None) -> lipid_panel(...) from home medications and the LDL latent (health checkup)
     ldl_latent_at,                    # (patient, when) -> float | None (longitudinal untreated LDL latent, Issue #4550)
     baseline_creatinine,              # (patient) -> float | None — the home creatinine: the true creatinine of the chronic baseline state (Issue #4179)
+    chronic_creatinine,               # (profile, conditions, sex, age) -> float — the same creatinine from a profile and a problem list; the CKD stage reserve solves for the reserve with it (Issue #5347)
     derive_vital_signs,               # (state, baseline: BaselineVitals, timestamp, *, age_months=None, pulmonary_inflammation=True, ventricular_rate=None) -> dict[str, float]
     derive_observed_vitals,           # (state, baseline: BaselineVitals, timestamp, rng, *, age_months=None, pulmonary_inflammation=True, ventricular_rate=None) -> dict[str, float]
     # Protocol-load YAML validation (called by the disease protocol)

@@ -43,6 +43,24 @@ class _Stage(BaseModel):
     stage: str
 
 
+class _StageEgfr(BaseModel):
+    """Where inside the category of the stage a baseline eGFR lies (Issue #5347)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    low: float = Field(ge=0, le=1)
+    high: float = Field(ge=0, le=1)
+    reserve_at_low: float = Field(ge=0, le=1)
+    reserve_at_high: float = Field(ge=0, le=1)
+    open_category_width: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _check(self) -> _StageEgfr:
+        if self.low > self.high or self.reserve_at_low >= self.reserve_at_high:
+            raise ValueError("stage_egfr: low <= high and reserve_at_low < reserve_at_high")
+        return self
+
+
 class _Ckd(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -53,6 +71,7 @@ class _Ckd(BaseModel):
     format: str
     chronicity_days: int = Field(gt=0)
     stages: list[_Stage] = Field(min_length=1)
+    stage_egfr: _StageEgfr
 
     @model_validator(mode="after")
     def _check(self) -> _Ckd:

@@ -74,6 +74,7 @@ clinosim/modules/longitudinal/
   loader.py        yaml → AttributeSpec + depends_on topological sort
   med_lookup.py    resolve_med_name — event emits_meds drug name → HomeMedication
   stage_refresh.py post-records enricher `stage_refresh`: restates each record's CKD G category from the eGFR results (and the eGFR calculated from each creatinine result; `creatinine_egfr`, shared with the narrative) that have held it over the KDIGO chronicity window, results drawn during an active AKI left out (`chronic_ckd_stage`), and the HbA1c stage from the latest HbA1c (Issues #3273, #3466, #4549)
+  ckd_stage_reserve.py `renal_reserve_for_ckd_stage` / `profile_for_ckd_stage`: the kidney reserve of the year whose baseline creatinine gives an eGFR inside the category of the stated CKD stage (`ckd.stage_egfr` of `stage_from_labs.yaml`), set by the patient activation and by a stay that puts a staged N18 on the problem list, so the refresh below restates only a kidney that changed (Issue #5347)
   snapshot.py      re-export of YearSnapshot / yearsnapshot_from_dict (clinosim.types.longitudinal)
   patterns/
     __init__.py    PATTERN_REGISTRY
