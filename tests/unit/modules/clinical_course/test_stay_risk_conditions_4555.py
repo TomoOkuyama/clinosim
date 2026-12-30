@@ -18,6 +18,7 @@ from clinosim.modules.clinical_course.stay_risk_conditions import (
     STAY_LAB,
     STAY_MEDICATION,
     expected_risk_multiplier,
+    stay_lab_comparison,
     stay_risk_factors,
 )
 from clinosim.modules.disease.reference_ids import disease_yaml_path, known_disease_ids
@@ -48,30 +49,30 @@ def test_every_name_is_registered_as_its_kind_and_not_planned() -> None:
 
 def test_lab_reading_latest_first_and_missing() -> None:
     ctx = ComplicationContext(lab_results=[_res("BUN", 90, 0), _res("BUN", 40, 24)])
-    assert not _ev("bun_above_80", ctx)  # latest result 40
-    assert _ev("bun_above_80", ComplicationContext(lab_results=[_res("BUN", 40, 0), _res("BUN", 90, 24)]))
+    assert not _ev("bun > 80", ctx)  # latest result 40
+    assert _ev("bun > 80", ComplicationContext(lab_results=[_res("BUN", 40, 0), _res("BUN", 90, 24)]))
     bili = ComplicationContext(lab_results=[_res("T_Bil", 2.0, 24), _res("T_Bil", 0.8, 48)])
     assert _ev("elevated_bilirubin_at_admission", bili) and not _ev("elevated_bilirubin", bili)
     later = ComplicationContext(lab_results=[_res("T_Bil", 0.8, 0), _res("T_Bil", 2.0, 24)])
     assert not _ev("elevated_bilirubin_at_admission", later) and _ev("elevated_bilirubin", later)
-    assert not _ev("bun_above_80", ComplicationContext())  # never resulted: not recorded
-    assert not _ev("bun_above_80", None)
+    assert not _ev("bun > 80", ComplicationContext())  # never resulted: not recorded
+    assert not _ev("bun > 80", None)
 
 
 def test_lab_limits_and_two_sided_condition() -> None:
-    assert _ev("bun_above_80", ComplicationContext(lab_results=[_res("BUN", 81, 0)]))
-    assert not _ev("bun_above_80", ComplicationContext(lab_results=[_res("BUN", 80, 0)]))
-    assert _ev("k_below_3.0_or_above_6.0", ComplicationContext(lab_results=[_res("K", 6.2, 0)]))
-    assert _ev("k_below_3.0_or_above_6.0", ComplicationContext(lab_results=[_res("K", 2.9, 0)]))
-    assert not _ev("k_below_3.0_or_above_6.0", ComplicationContext(lab_results=[_res("K", 4.5, 0)]))
+    assert _ev("bun > 80", ComplicationContext(lab_results=[_res("BUN", 81, 0)]))
+    assert not _ev("bun > 80", ComplicationContext(lab_results=[_res("BUN", 80, 0)]))
+    assert _ev("potassium_derangement", ComplicationContext(lab_results=[_res("K", 6.2, 0)]))
+    assert _ev("potassium_derangement", ComplicationContext(lab_results=[_res("K", 2.9, 0)]))
+    assert not _ev("potassium_derangement", ComplicationContext(lab_results=[_res("K", 4.5, 0)]))
     assert _ev("hypercapnia", ComplicationContext(lab_results=[_res("pCO2", 46, 0)]))
-    assert _ev("inr_above_2.5", ComplicationContext(lab_results=[_res("PT_INR", 2.6, 0)]))
-    assert not _ev("inr_above_2.5", ComplicationContext(lab_results=[_res("PT_INR", 2.4, 0)]))
+    assert _ev("inr > 2.5", ComplicationContext(lab_results=[_res("PT_INR", 2.6, 0)]))
+    assert not _ev("inr > 2.5", ComplicationContext(lab_results=[_res("PT_INR", 2.4, 0)]))
 
 
 def test_a_hemolyzed_specimen_is_not_read() -> None:
     ctx = ComplicationContext(lab_results=[_res("K", 4.5, 0), _res("K", 8.5, 24, flag="H*")])
-    assert not _ev("k_below_3.0_or_above_6.0", ctx)
+    assert not _ev("potassium_derangement", ctx)
 
 
 def test_medication_conditions() -> None:
@@ -145,7 +146,8 @@ def test_expectation_table_names_only_known_complications_with_stay_names() -> N
         assert disease in known_disease_ids()
         comps = {c["name"]: c for c in (load_data_yaml(disease_yaml_path(disease)).get("complications") or [])}
         for comp, factor in table.items():
-            assert factor >= 1.0 and any(rf["condition"] in names for rf in comps[comp]["risk_factors"]), (
+            conditions = [rf["condition"] for rf in comps[comp]["risk_factors"]]
+            assert factor >= 1.0 and any(c in names or stay_lab_comparison(c) is not None for c in conditions), (
                 disease,
                 comp,
             )

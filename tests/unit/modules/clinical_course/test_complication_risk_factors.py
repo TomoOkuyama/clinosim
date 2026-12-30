@@ -7,7 +7,7 @@ import glob
 import pytest
 import yaml
 
-from clinosim.modules.clinical_course.complication_risk_conditions import CONTEXT_CONDITIONS
+from clinosim.modules.clinical_course.complication_risk_conditions import CONTEXT_CONDITIONS, _planned_comparison
 from clinosim.modules.clinical_course.engine import _evaluate_risk_condition, is_supported_risk_condition
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.patient import ChronicCondition, PatientProfile
@@ -57,7 +57,8 @@ def test_every_yaml_risk_factor_is_supported_or_declared_context() -> None:
         for comp in yaml.safe_load(open(path)).get("complications") or []:
             for rf in comp.get("risk_factors") or []:
                 cond = rf.get("condition", "")
-                if not is_supported_risk_condition(cond) and cond not in CONTEXT_CONDITIONS:
+                planned = cond in CONTEXT_CONDITIONS or _planned_comparison(cond) is not None
+                if not is_supported_risk_condition(cond) and not planned:
                     unsupported.add(cond)
     assert not unsupported, sorted(unsupported)
 

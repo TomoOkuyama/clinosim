@@ -61,7 +61,7 @@ severity:
     - {condition: "diabetes", severe_multiplier: 1.3}
     - {condition: "immunosuppressed", severe_multiplier: 2.0}
     - {condition: "acalculous", severe_multiplier: 2.5, note: "acalculous cholecystitis has worse prognosis"}
-    - {condition: "symptom_duration_over_72h", moderate_multiplier: 1.3, severe_multiplier: 1.5}
+    - {condition: "symptom_duration_hours > 72", moderate_multiplier: 1.3, severe_multiplier: 1.5}
 
 # ============================================================
 # INITIAL PHYSIOLOGICAL STATE IMPACT

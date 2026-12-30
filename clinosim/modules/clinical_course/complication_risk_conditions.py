@@ -69,6 +69,7 @@ from clinosim.modules.clinical_course.stay_risk_conditions import (
     STAY_MEDICATION,
     MedicationCondition,
     lab_holds,
+    stay_lab_comparison,
     stay_risk_factors,
 )
 
@@ -187,20 +188,11 @@ CONTEXT_CONDITIONS: frozenset[str] = frozenset(
         "treatment_resistant_archetype",
         "new_onset_t1dm",
         "first_mi",
-        "ef_below_30",
-        "ef_below_40",
         # lab-value thresholds not tied to a state variable (held in no draw of the measured cohorts, Issue #4555)
-        "plt_below_50",
-        "admission_k_below_4",
         "baseline_k_low",
         "hypokalemia",
         "hypomagnesemia",
-        "hyponatremia_below_125",
-        "ph_below_7.0",
-        "severe_acidosis_ph_below_7.0",
-        "ascitic_protein_below_1",
         "hypophosphatemia",
-        "rapid_glucose_drop_over_100_per_hour",
         # history / social
         "cha2ds2_vasc_high",
         "injection_drug_use",
@@ -267,11 +259,8 @@ def in_drug_class(name: str, drug_class: str) -> bool:
 # condition -> (kind, argument)
 CONTEXT_RESOLVED: dict[str, tuple[str, str]] = {
     "icu_stay": ("since", "icu_day"),
-    "icu_stay_over_7_days": ("over7", "icu_day"),
     "mechanical_ventilation": ("since", "intubated_day"),
-    "mechanical_ventilation_over_7_days": ("over7", "intubated_day"),
     "recent_surgery": ("since", "surgery_day"),
-    "antibiotic_duration_over_7_days": ("over7", "antibiotic_start_day"),
     "opioid_use": ("drug", "opioid"),
     "nsaid_use": ("drug", "nsaid"),
     "fluoroquinolone_use": ("drug", "fluoroquinolone"),
@@ -302,11 +291,9 @@ def resolve_context_condition(condition: str, ctx: ComplicationContext | None, d
     if ctx is None:
         return False
     kind, arg = CONTEXT_RESOLVED[condition]
-    if kind in ("since", "over7"):
+    if kind == "since":
         start = getattr(ctx, arg)
-        if start is None:
-            return False
-        return day >= start if kind == "since" else day - start > _THRESHOLDS.long_duration_over_days
+        return start is not None and day >= start
     if kind in ("drug", "no_drug", "home_drug"):
         names = ctx.home_medications if kind == "home_drug" else ctx.medications | ctx.home_medications
         present = any(in_drug_class(name, arg) for name in names)
@@ -372,6 +359,53 @@ _IMMOBILITY_DAYS = re.compile(r"immobility_days\s*>\s*([0-9]+)\s*")
 """The name family with a number, matched in full (Issue #4490): a name that only
 starts like it (``immobility_days >= 3``) is not of the family, so the loader rejects
 it instead of accepting a name that could only evaluate False."""
+
+
+STAY_DURATION_STARTS: dict[str, str] = {
+    "icu_days": "icu_day",
+    "mechanical_ventilation_days": "intubated_day",
+    "antibiotic_days": "antibiotic_start_day",
+}
+"""Stay duration a risk factor may compare with a number (``icu_days > 7``) -> the field of
+:class:`ComplicationContext` that holds the hospital day it started; the duration is the days since that day."""
+
+PLANNED_COMPARISON_VARS: frozenset[str] = frozenset(
+    {
+        "ejection_fraction",  # left ventricular ejection fraction, %
+        "platelets",  # platelet count, 10^3/uL
+        "admission_potassium",  # first potassium of the stay, mmol/L
+        "sodium",  # serum sodium, mmol/L
+        "ph",  # arterial pH
+        "ascitic_protein",  # ascitic fluid protein, g/dL
+        "glucose_drop_per_hour",  # fall of blood glucose under insulin, mg/dL per hour
+    }
+)
+"""Variables a risk factor may compare with a number although the complication evaluator does not read them
+yet (``ejection_fraction < 30``). Such a comparison is ``planned``: accepted at load, always False, and listed
+by ``engine.planned_risk_factor_report``."""
+
+
+def _stay_duration(name: str) -> RiskEvaluate | None:
+    c = _comparison(name)
+    if c is None or c.var not in STAY_DURATION_STARTS:
+        return None
+    var, op, days = c
+
+    def holds(f: RiskFactorFacts) -> bool:
+        start = None if f.context is None else getattr(f.context, STAY_DURATION_STARTS[var])
+        return start is not None and compare(op, float(f.day - start), days)
+
+    return holds
+
+
+def _stay_lab(name: str) -> RiskEvaluate | None:
+    holds = stay_lab_comparison(name)
+    return None if holds is None else lambda f: f.context is not None and holds(f.context.lab_results)
+
+
+def _planned_comparison(name: str) -> RiskEvaluate | None:
+    c = parse_comparison(name, allowed_vars="[a-z_][a-z0-9_]*", allowed_ops=RISK_FACTOR_COMPARISON_OPS)
+    return (lambda _f: False) if c is not None and c.var in PLANNED_COMPARISON_VARS else None
 
 
 def _age_comparison(name: str) -> RiskEvaluate | None:
@@ -445,10 +479,12 @@ def build_risk_factor_registry(state_vars: frozenset[str]) -> PredicateRegistry[
         stay.labs,
         lambda n: lambda f: f.context is not None and lab_holds(stay.labs[n], f.context.lab_results),
     )
+    registry.add_family("<stay lab reading> <op> <number>", STAY_LAB, _stay_lab)
     registry.add_names(
         STAY_MEDICATION, stay.medications, lambda n: lambda f: stay_medication_holds(stay.medications[n], f.context)
     )
     registry.add_names("context", CONTEXT_RESOLVED, lambda n: lambda f: resolve_context_condition(n, f.context, f.day))
+    registry.add_family("<stay duration> <op> <number>", "context", _stay_duration)
     registry.add_names("patient_condition", PATIENT_CONDITIONS, lambda n: lambda f: has_condition(f.patient, n))
     registry.add_names(
         "malnutrition",
@@ -465,4 +501,10 @@ def build_risk_factor_registry(state_vars: frozenset[str]) -> PredicateRegistry[
         _stay_count_of_patient,
     )
     registry.add_names(PLANNED, CONTEXT_CONDITIONS, lambda _n: lambda _f: False)
+    registry.add_family("<planned variable> <op> <number>", PLANNED, _planned_comparison)
+    clash = (set(STAY_DURATION_STARTS) | PLANNED_COMPARISON_VARS | set(stay.lab_readings)) & (
+        state_vars | set(PROFILE_SUSCEPTIBILITIES)
+    )
+    if clash:
+        raise ValueError(f"comparison variables with two meanings: {sorted(clash)}")
     return registry

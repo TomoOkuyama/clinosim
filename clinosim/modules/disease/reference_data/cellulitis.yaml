@@ -449,7 +449,7 @@ complications:
     probability_per_day: 0.004
     onset_day_range: [5, 21]
     risk_factors:
-      - {condition: "antibiotic_duration_over_7_days", multiplier: 2.0}
+      - {condition: "antibiotic_days > 7", multiplier: 2.0}
       - {condition: "age >= 65", multiplier: 1.5}
       - {condition: "clindamycin_use", multiplier: 2.5}
     state_impact:

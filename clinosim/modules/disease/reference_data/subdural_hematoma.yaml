@@ -86,7 +86,7 @@ severity:
   modifiers:
     - {condition: "age >= 80", severe_multiplier: 2.0}
     - {condition: "anticoagulant_use", severe_multiplier: 2.0}
-    - {condition: "gcs_below_8", severe_multiplier: 2.5}
+    - {condition: "gcs < 8", severe_multiplier: 2.5}
 
 initial_state_impact:
   moderate:

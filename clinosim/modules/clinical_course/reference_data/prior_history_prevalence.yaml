@@ -38,7 +38,7 @@
 #   https://pubmed.ncbi.nlm.nih.gov/16036406/. This simulator (an asthma ICU stay in the 365 days before,
 #   the admissions with and without an ICU stay together, the runs above): 4 of
 #   87 (5 %; US 0 of 11, JP 4 of 76), not below the figure, so an earlier stay is not added.
-# - `fev1_below_30` is a stage of the problem list (`J44`, `GOLD 4`), not a history, and is not seeded.
+# - `copd_gold_4` is a stage of the problem list (`J44`, `GOLD 4`), not a history, and is not seeded.
 #
 # Each entry: `share` of the disease's admitted patients in total (of its admissions, where the entry
 # says so); `recorded_share` the part of them the record holds

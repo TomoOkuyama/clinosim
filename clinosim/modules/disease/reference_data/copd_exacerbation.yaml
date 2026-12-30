@@ -86,7 +86,7 @@ severity:
     severe: 0.20      # requires ICU / NIV / intubation
   modifiers:
     - {condition: "age >= 75", mild_multiplier: 0.6, severe_multiplier: 1.8}
-    - {condition: fev1_below_30, severe_multiplier: 2.5, mild_multiplier: 0.3}
+    - {condition: copd_gold_4, severe_multiplier: 2.5, mild_multiplier: 0.3}
     - {condition: "heart_failure", moderate_multiplier: 1.3, severe_multiplier: 1.8}
     - {condition: "home_oxygen_use", severe_multiplier: 2.0}
     - {condition: "prior_icu_admission", severe_multiplier: 2.0}
@@ -534,7 +534,7 @@ course_archetypes:
 # Archetype selection modifiers (patient profile dependent)
 # Removed (Issue #4641): home_oxygen_use: decided after the archetype is chosen or not held by the record at admission.
 archetype_modifiers:
-  - condition: fev1_below_30
+  - condition: copd_gold_4
     effect: {treatment_resistant: 0.08, gradual_deterioration: 0.05, smooth_recovery: -0.13}
   - condition: "age >= 80"
     effect: {gradual_deterioration: 0.05, sudden_deterioration: 0.02, smooth_recovery: -0.07}

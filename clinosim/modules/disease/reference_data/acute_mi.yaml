@@ -516,7 +516,7 @@ complications:
       - {condition: anterior_wall_mi, multiplier: 2.5}
       - {condition: "age >= 75", multiplier: 2.0}
       - {condition: prior_mi, multiplier: 2.0}
-      - {condition: ef_below_30, multiplier: 3.0}
+      - {condition: "ejection_fraction < 30", multiplier: 3.0}
     state_impact:
       cardiac_function: -0.25
       perfusion_status: -0.30
@@ -534,7 +534,7 @@ complications:
     onset_day_range: [0, 5]
     risk_factors:
       - {condition: anterior_wall_mi, multiplier: 1.5}
-      - {condition: ef_below_30, multiplier: 2.5}
+      - {condition: "ejection_fraction < 30", multiplier: 2.5}
       - {condition: "hypokalemia", multiplier: 3.0}
       - {condition: "hypomagnesemia", multiplier: 2.0}
     state_impact:
@@ -548,7 +548,7 @@ complications:
     onset_day_range: [1, 7]
     risk_factors:
       - {condition: anterior_wall_mi, multiplier: 2.0}
-      - {condition: ef_below_40, multiplier: 2.5}
+      - {condition: "ejection_fraction < 40", multiplier: 2.5}
       - {condition: heart_failure, multiplier: 3.0}
       - {condition: "age >= 75", multiplier: 1.5}
     state_impact:
@@ -614,7 +614,7 @@ complications:
     onset_day_range: [1, 14]
     risk_factors:
       - {condition: anterior_wall_mi, multiplier: 2.5}
-      - {condition: ef_below_30, multiplier: 2.0}
+      - {condition: "ejection_fraction < 30", multiplier: 2.0}
       - {condition: "atrial_fibrillation", multiplier: 3.0}
     state_impact:
       consciousness_impairment: 0.15

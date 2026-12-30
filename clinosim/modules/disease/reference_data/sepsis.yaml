@@ -669,7 +669,7 @@ complications:
     probability_per_day: 0.008
     onset_day_range: [5, 28]
     risk_factors:
-      - {condition: antibiotic_duration_over_7_days, multiplier: 3.0}
+      - {condition: "antibiotic_days > 7", multiplier: 3.0}
       - {condition: "age >= 65", multiplier: 1.5}
       - {condition: "fluoroquinolone_use", multiplier: 2.0}
       - {condition: ppi_use, multiplier: 1.5}
@@ -696,8 +696,8 @@ complications:
     probability_per_day: 0.005
     onset_day_range: [7, 28]
     risk_factors:
-      - {condition: "icu_stay_over_7_days", multiplier: 3.0}
-      - {condition: "mechanical_ventilation_over_7_days", multiplier: 2.5}
+      - {condition: "icu_days > 7", multiplier: 3.0}
+      - {condition: "mechanical_ventilation_days > 7", multiplier: 2.5}
       - {condition: "corticosteroid_use", multiplier: 1.5}
       - {condition: "hyperglycemia", multiplier: 1.5}
     state_impact: {}  # functional impairment, not captured in physiological state

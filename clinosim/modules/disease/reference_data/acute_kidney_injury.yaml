@@ -538,7 +538,7 @@ complications:
     probability_per_day: 0.008
     onset_day_range: [3, 14]
     risk_factors:
-      - {condition: bun_above_100, multiplier: 5.0}
+      - {condition: "bun > 100", multiplier: 5.0}
       - {condition: "age >= 75", multiplier: 1.5}
     state_impact: {consciousness_impairment: 0.35}
     actions: ["emergent_dialysis", "CT_head_to_exclude_stroke"]
@@ -548,7 +548,7 @@ complications:
     probability_per_day: 0.006
     onset_day_range: [2, 14]
     risk_factors:
-      - {condition: bun_above_80, multiplier: 2.0}
+      - {condition: "bun > 80", multiplier: 2.0}
       - {condition: "anticoagulation", multiplier: 3.0}
     state_impact:
       volume_status: -0.10
@@ -562,7 +562,7 @@ complications:
     risk_factors:
       - {condition: "age >= 75", multiplier: 2.5}
       - {condition: "dementia", multiplier: 3.0}
-      - {condition: bun_above_80, multiplier: 2.0}
+      - {condition: "bun > 80", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}
     actions: ["reorientation", "correct_electrolytes", "avoid_sedatives"]
 
