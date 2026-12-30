@@ -347,7 +347,7 @@ class ChildDosing(NamedTuple):
 
 
 def child_dosing(
-    patient: PatientProfile, encounter_id: str, admission_time: datetime, country: str
+    patient: PatientProfile, encounter_id: str, admission_datetime: datetime, country: str
 ) -> ChildDosing | None:
     """The age and the body weight charted at admission a minor's inpatient
     doses are based on (Issue #3004), or None for an adult or a patient
@@ -356,13 +356,13 @@ def child_dosing(
     from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
 
     dob = getattr(patient, "date_of_birth", None)
-    months = age_in_completed_months(dob, admission_time)
+    months = age_in_completed_months(dob, admission_datetime)
     if dob is None or months is None or months >= pediatric_upper_age_months():
         return None
-    age_days = (admission_time.date() - dob).days
+    age_days = (admission_datetime.date() - dob).days
     count("order.child_dosing.minor")
     return ChildDosing(
-        months, encounter_weight_kg(patient, encounter_id, admission_time, country), country, age_days=age_days
+        months, encounter_weight_kg(patient, encounter_id, admission_datetime, country), country, age_days=age_days
     )
 
 

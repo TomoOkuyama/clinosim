@@ -169,7 +169,7 @@ class ArchetypeFacts(NamedTuple):
 
     profile: Any
     patient: Any
-    admitted_on: date | None = None
+    admission_date: date | None = None
 
 
 class ChronicStageSpec(BaseModel):
@@ -296,7 +296,7 @@ def _history_holds(name: str, patient: Any, stays: list[Any]) -> bool:
 
 
 def _history_condition(name: str) -> Callable[[ArchetypeFacts], bool]:
-    return lambda f: _history_holds(name, f.patient, _earlier_stays(f.patient, f.admitted_on, dated=True))
+    return lambda f: _history_holds(name, f.patient, _earlier_stays(f.patient, f.admission_date, dated=True))
 
 
 def person_history_condition(name: str) -> Callable[[Any], bool]:
@@ -425,7 +425,7 @@ def _archetype_comparison(
 def _count_comparison(name: str) -> Callable[[ArchetypeFacts], bool] | None:
     return _archetype_comparison(
         ARCHETYPE_COUNT_VARS,
-        lambda f, var: _count_stays(var, f.patient, f.admitted_on, dated=True),
+        lambda f, var: _count_stays(var, f.patient, f.admission_date, dated=True),
     )(name)
 
 

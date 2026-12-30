@@ -21,7 +21,7 @@ def _stay_run(hb: float, disease: str = "sepsis"):
         encounter_id="enc-1",
         country="US",
         attending_id="dr-1",
-        admission_time=T0 - timedelta(hours=2),
+        admission_datetime=T0 - timedelta(hours=2),
     )
     state = PhysiologicalState()
     state.anemia_level = 0.8
@@ -94,6 +94,6 @@ def test_no_shock_no_transfusion_and_sepsis_has_no_shock_rule() -> None:
 
 def test_shock_outside_the_acute_window_does_not_transfuse() -> None:
     stay, run = _stay_run(12.0, "gi_bleeding")
-    stay.admission_time = T0 - timedelta(hours=30)
+    stay.admission_datetime = T0 - timedelta(hours=30)
     _transfuse_on_shock(stay, run, _vitals(120, 100))
     assert run.escalation_procedures == []

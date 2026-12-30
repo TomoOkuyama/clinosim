@@ -136,7 +136,7 @@ class StatinTitration:
     from_dose: str
     to_dose: str
     ldl: float
-    panel_on: date
+    panel_date: date
 
 
 def _dose_mg(dose: str) -> float | None:
@@ -295,7 +295,7 @@ def titrate_statin(patient: Any, visit_date: datetime | date, country: str) -> S
         from_dose=statin.dose,
         to_dose=new.dose,
         ldl=ledger.lipid_panel_ldl,
-        panel_on=ledger.lipid_panel_on,
+        panel_date=ledger.lipid_panel_on,
     )
 
 
@@ -387,7 +387,7 @@ def annotate_titration(rx: Any, titration: StatinTitration | None) -> None:
         if item.get("drug_name") == titration.drug_name and item.get("dose") == titration.to_dose:
             item["titrated_from_dose"] = titration.from_dose
             item["titration_ldl"] = titration.ldl
-            item["titration_panel_on"] = titration.panel_on.isoformat()
+            item["titration_panel_on"] = titration.panel_date.isoformat()
 
 
 def restore_titrated_statin(patient: Any) -> None:

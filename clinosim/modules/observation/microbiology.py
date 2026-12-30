@@ -286,7 +286,7 @@ def stay_culture_draws(
     disease_id: str,
     orders: list[Any],
     encounter_id: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     master_seed: int,
 ) -> tuple[list[tuple[str, datetime]], list[str]]:
     """Every culture draw of a stay, in collection order, and the specimens of the admission workup that
@@ -296,12 +296,12 @@ def stay_culture_draws(
     window = timedelta(hours=workup_culture_window_hours())
     unordered: list[str] = []
     for spec in workup_culture_specimens(disease_id, encounter_id, master_seed):
-        if any(s == spec and abs(when - admission_time) <= window for s, when in draws):
+        if any(s == spec and abs(when - admission_datetime) <= window for s, when in draws):
             continue
         if not workup_culture_order(spec):
             continue
         unordered.append(spec)
-        draws.append((spec, admission_time))
+        draws.append((spec, admission_datetime))
     draws.sort(key=lambda d: (d[1], d[0]))
     return draws, unordered
 

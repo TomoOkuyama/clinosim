@@ -67,7 +67,7 @@ def _discharge(patient, final_creatinine: float, ordered: tuple[str, ...]):
         np.random.default_rng(0),
         encounter_id="ENC-1",
         country_key="japan",
-        discharge_time=DISCHARGE,
+        discharge_datetime=DISCHARGE,
         ordered_drugs=ordered,
         renal=RenalDoseContext(_results(final_creatinine), "japan"),
     )

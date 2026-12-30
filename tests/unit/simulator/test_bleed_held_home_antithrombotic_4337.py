@@ -146,7 +146,7 @@ def _stroke_rx(patient: PatientProfile, drug: str, *, intracranial: bool):
         encounter_id="E1",
         country_key="us",
         severity="moderate",
-        discharge_time=_DISCHARGE,
+        discharge_datetime=_DISCHARGE,
         ordered_drugs=(drug, "Atorvastatin"),
         complication_effects=effects,
     )

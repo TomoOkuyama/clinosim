@@ -71,7 +71,7 @@ true_labs = patient_true_labs(state, patient, at, flags)
 record = CIFPatientRecord(...)
 run_stage(POST_ENCOUNTER, EnricherContext(config, master_seed, records=[record]))
 apply_hai_lab_lift(record=record, encounter=encounter,
-                   state_history=state_history, admission_time=admission_time,
+                   state_history=state_history, admission_datetime=admission_datetime,
                    country=config.country)
 ```
 

@@ -93,7 +93,7 @@ admissions."""
 # ---------------------------------------------------------------------------
 
 UNK_SUPPORTIVE_MED_PLACEMENT_MINUTES: int = 30
-"""Fixed 30-minute offset from admission_time for supportive
+"""Fixed 30-minute offset from admission_datetime for supportive
 medication orders (acetaminophen, IV fluids, empiric antibiotics).
 Not RNG-driven — the unknown-condition path uses fixed offsets to
 keep the workup timeline predictable."""

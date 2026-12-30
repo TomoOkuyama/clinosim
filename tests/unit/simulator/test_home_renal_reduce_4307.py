@@ -25,7 +25,7 @@ def _home_orders(patient, *, renal_function: float, reserve: float):
     return _generate_home_medication_orders(
         patient,
         encounter_id="ENC-1",
-        admission_time=datetime(2026, 1, 1, 8, 0),
+        admission_datetime=datetime(2026, 1, 1, 8, 0),
         attending_id="PR-1",
         rng=np.random.default_rng(0),
         state=SimpleNamespace(renal_function=renal_function),

@@ -278,7 +278,7 @@ def aki_course(results: Iterable[OrderResult]) -> AkiCourse:
 
 
 def date_aki_complications(
-    complications: Iterable[dict[str, Any] | str], results: Iterable[OrderResult], admission_time: datetime
+    complications: Iterable[dict[str, Any] | str], results: Iterable[OrderResult], admission_datetime: datetime
 ) -> list[dict[str, Any] | str]:
     """The stay's complication entries with each AKI dated by the lab (Issue
     #3642). The diagnosis is made from the creatinine, so the onset is the
@@ -302,7 +302,7 @@ def date_aki_complications(
             continue
         count("aki.complication.onset_moved")
         out.append(
-            {**comp, "onset_datetime": first.isoformat(), "onset_day": (first.date() - admission_time.date()).days}
+            {**comp, "onset_datetime": first.isoformat(), "onset_day": (first.date() - admission_datetime.date()).days}
         )
     return out
 

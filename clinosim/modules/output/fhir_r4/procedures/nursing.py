@@ -93,27 +93,27 @@ def _resolve_assessment_effective(
         return to_fhir_datetime(assessment_date)
     # Coerce string date-only ("2026-01-01") to date so the combine path
     # is exercised uniformly. Test fixtures may pass either shape.
-    _date_val: date | None = None
+    _fallback_date: date | None = None
     if isinstance(assessment_date, date):
-        _date_val = assessment_date
+        _fallback_date = assessment_date
     elif isinstance(assessment_date, str):
         try:
             if len(assessment_date) == 10 and assessment_date[4] == "-" and assessment_date[7] == "-":
-                _date_val = date.fromisoformat(assessment_date)
+                _fallback_date = date.fromisoformat(assessment_date)
         except (ValueError, TypeError):
-            _date_val = None
-    if _date_val is None:
+            _fallback_date = None
+    if _fallback_date is None:
         return to_fhir_datetime(assessment_date)
 
     admit_dt = _resolve_admission_datetime(encounters)
     if admit_dt is None:
-        combined = datetime.combine(_date_val, _POST_ADMIT_SHIFT_TIME)
-    elif _date_val == admit_dt.date():
-        combined = datetime.combine(_date_val, admit_dt.time())
+        combined = datetime.combine(_fallback_date, _POST_ADMIT_SHIFT_TIME)
+    elif _fallback_date == admit_dt.date():
+        combined = datetime.combine(_fallback_date, admit_dt.time())
         if admit_dt.tzinfo is not None:
             combined = combined.replace(tzinfo=admit_dt.tzinfo)
     else:
-        combined = datetime.combine(_date_val, _POST_ADMIT_SHIFT_TIME)
+        combined = datetime.combine(_fallback_date, _POST_ADMIT_SHIFT_TIME)
         if admit_dt.tzinfo is not None:
             combined = combined.replace(tzinfo=admit_dt.tzinfo)
     return to_fhir_datetime(combined)

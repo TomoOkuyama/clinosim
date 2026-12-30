@@ -57,10 +57,10 @@ def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
     return diastolic + (systolic - diastolic) * MAP_PULSE_PRESSURE_SHARE
 
 
-def hospital_day_start(admission_time: datetime, day: int) -> datetime:
+def hospital_day_start(admission_datetime: datetime, day: int) -> datetime:
     """Midnight starting calendar day ``day`` of the stay (day 0 = the
     admission date) — the calendar day the MAR of loop day ``day`` covers."""
-    return datetime.combine(admission_time.date() + timedelta(days=day), datetime.min.time())
+    return datetime.combine(admission_datetime.date() + timedelta(days=day), datetime.min.time())
 
 
 def _started_at(order: Order, mars: Iterable[MedicationAdministration]) -> datetime:

@@ -107,7 +107,7 @@ def test_the_archetype_embolism_places_the_orders_of_the_complication_treatment(
     onset = (ADMIT + timedelta(days=_DAY)).replace(hour=12, minute=0)
     run_complication_handlers(
         ComplicationActionEvent(
-            entry={"name": "pulmonary_embolism", "actions": ["start_anticoagulation"]}, onset=onset, day=_DAY
+            entry={"name": "pulmonary_embolism", "actions": ["start_anticoagulation"]}, onset_datetime=onset, day=_DAY
         ),
         dl._StayComplicationActions(comp_stay, comp_run, _DAY),
     )

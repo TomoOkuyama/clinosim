@@ -93,7 +93,7 @@ def test_an_implied_condition_keeps_its_onset_in_later_stays() -> None:
 
     def _stay(year: int, when: datetime) -> date:
         profile = activate_patient(person, np.random.default_rng(7), _DEMO, as_of_year=year)
-        _attach_implied_chronic_conditions(disease_id=_DISEASE, patient=profile, admission_time=when)
+        _attach_implied_chronic_conditions(disease_id=_DISEASE, patient=profile, admission_datetime=when)
         return {c.code: c.onset_date for c in profile.chronic_conditions}[_IMPLIED]
 
     assert _stay(2024, datetime(2024, 6, 1, 10)) == _stay(2025, datetime(2025, 1, 15, 10))

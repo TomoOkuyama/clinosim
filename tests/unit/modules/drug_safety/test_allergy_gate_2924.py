@@ -213,7 +213,7 @@ def test_discharge_rx_replaces_ibuprofen_in_aspirin_allergy() -> None:
         protocol=protocol,  # type: ignore[arg-type]
         disease_id="fixture",
         prescriber_id="DR-1",
-        admission_time=_WHEN,
+        admission_datetime=_WHEN,
         encounter_id="ENC-1",
         country_key="us",
         rng=np.random.default_rng(0),

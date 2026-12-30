@@ -83,7 +83,7 @@ def _capture(monkeypatch) -> list[tuple[tuple, dict]]:
 def _stay_inputs() -> SimpleNamespace:
     return SimpleNamespace(
         patient=object(),
-        admission_time=ADMIT,
+        admission_datetime=ADMIT,
         department="neurology",
         roster=object(),
         child=object(),

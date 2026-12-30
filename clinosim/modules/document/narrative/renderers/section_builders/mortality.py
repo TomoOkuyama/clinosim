@@ -149,7 +149,7 @@ class _Cause:
     code: str
     display: str
     internal: str
-    onset: datetime | None
+    onset_datetime: datetime | None
     fact: str
 
 
@@ -563,7 +563,7 @@ def build_dc_duration_of_immediate_cause(
     lang = ctx.target_lang
     chain = _dc_cause_chain(ctx)
     death = parse_iso_datetime(_o(ctx.encounter, "discharge_datetime", None))
-    onset = chain.immediate.onset if chain is not None else None
+    onset = chain.immediate.onset_datetime if chain is not None else None
     if chain is not None and onset is not None and death is not None:
         facts_onset = [chain.immediate.fact, "ctx.encounter.discharge_datetime"]
         return _dc_onset_duration(chain.immediate, onset, death, lang), facts_onset

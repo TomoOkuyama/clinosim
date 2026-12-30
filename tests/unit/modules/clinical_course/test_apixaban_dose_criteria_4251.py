@@ -50,7 +50,7 @@ def _dose(patient_factory, *, age: int = 70, weight: float = 70.0, creatinine: f
         [],
         protocol=kwargs.get("protocol", AF),
         patient=patient,
-        admission_time=ADMIT,
+        admission_datetime=ADMIT,
         results=results,
         at=AT,
     )
@@ -100,7 +100,9 @@ def test_the_age_is_the_completed_years_at_admission(patient_factory) -> None:
     eightieth = date(ADMIT.year - 80, ADMIT.month, ADMIT.day)
     for born, expected in ((eightieth, REDUCED), (eightieth + timedelta(days=1), None)):
         patient = patient_factory(age=80, date_of_birth=born)
-        got = reduced_dose("apixaban", 55.0, [], protocol=AF, patient=patient, admission_time=ADMIT, results=[], at=AT)
+        got = reduced_dose(
+            "apixaban", 55.0, [], protocol=AF, patient=patient, admission_datetime=ADMIT, results=[], at=AT
+        )
         assert got == expected, born
 
 
@@ -109,7 +111,7 @@ def test_the_creatinine_is_the_latest_resulted_by_the_decision_time(patient_fact
 
     def dose(results, at=AT):
         return reduced_dose(
-            "apixaban", 70.0, [], protocol=AF, patient=patient, admission_time=ADMIT, results=results, at=at
+            "apixaban", 70.0, [], protocol=AF, patient=patient, admission_datetime=ADMIT, results=results, at=at
         )
 
     high_then_normal = [_creatinine(1.8, ADMIT + timedelta(hours=1)), _creatinine(1.1, AT - timedelta(hours=2))]
@@ -145,7 +147,7 @@ def test_with_reduced_dose_passes_the_stay_to_the_rule(patient_factory) -> None:
         [],
         protocol="cerebral_infarction",
         patient=patient,
-        admission_time=ADMIT,
+        admission_datetime=ADMIT,
         results=[],
         at=AT,
     )

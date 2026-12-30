@@ -134,4 +134,4 @@ def test_update_differential_no_longer_touches_wall_clock():
 def test_hospital_state_timestamp_sentinel():
     from clinosim.modules.facility.hospital_state import HospitalState
 
-    assert HospitalState().timestamp == _SENTINEL_DATETIME
+    assert HospitalState().state_datetime == _SENTINEL_DATETIME

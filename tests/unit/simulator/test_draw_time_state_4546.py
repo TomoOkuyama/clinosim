@@ -82,7 +82,7 @@ def test_the_loop_reads_today_between_the_day_start_and_the_current_state() -> N
 
     from clinosim.simulator.daily_loop import _state_at_time
 
-    stay = SimpleNamespace(admission_time=ADMIT)
+    stay = SimpleNamespace(admission_datetime=ADMIT)
     day0, day1 = PhysiologicalState(inflammation_level=0.8), PhysiologicalState(inflammation_level=0.6)
     run = SimpleNamespace(day_start_states=[day0, day1], state=PhysiologicalState(inflammation_level=0.2))
     assert _state_at_time(stay, run, 1, ADMIT).inflammation_level == pytest.approx(0.8)

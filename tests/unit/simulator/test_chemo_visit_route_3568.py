@@ -167,7 +167,7 @@ def test_oncology_visit_note_is_authored_at_the_end_of_the_visit() -> None:
     [enc] = rec.encounters
     enc.service_line = "oncology"
     spec = load_document_type_specs()[DocumentType.OUTPATIENT_SOAP]
-    facts = SimpleNamespace(admission_dt=enc.admission_datetime, end_dt=enc.discharge_datetime, encounter=enc)
+    facts = SimpleNamespace(admission_datetime=enc.admission_datetime, end_dt=enc.discharge_datetime, encounter=enc)
     [plan] = _plan_encounter_once(spec, facts)  # type: ignore[arg-type]
     assert plan.authored == enc.discharge_datetime.isoformat()
     enc.service_line = ""

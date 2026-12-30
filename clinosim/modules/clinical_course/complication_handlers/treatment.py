@@ -81,7 +81,7 @@ def _run(event: ComplicationActionEvent, ctx: ComplicationActionContext) -> None
     complication declares (Issue #3864): the stop actions first (a held
     anticoagulant, the stopped inciting antibiotic), then the treatment orders
     (therapeutic anticoagulation, IV PPI, oral vancomycin)."""
-    comp, day, onset_dt = event.entry, event.day, event.onset
+    comp, day, onset_dt = event.entry, event.day, event.onset_datetime
     comp_name = comp.get("name", "unknown")
     for action in stop_actions_of(comp):
         ctx.orders.extend(complication_stop_orders(ctx, day, comp_name, action, onset_dt))
@@ -100,7 +100,7 @@ def _run(event: ComplicationActionEvent, ctx: ComplicationActionContext) -> None
             rule.reason,
             comp_name,
             "intracranial_hemorrhage",
-            (onset_dt.date() - ctx.admission_time.date()).days + 1,
+            (onset_dt.date() - ctx.admission_datetime.date()).days + 1,
         )
 
 
@@ -158,7 +158,7 @@ def _start_complication_treatment(
         action,
         ctx.country,
         treatment_severity(action, ctx.lab_results, when),
-        has_recurrence_risk(action, ctx.patient, ctx.admission_time, accepted),
+        has_recurrence_risk(action, ctx.patient, ctx.admission_datetime, accepted),
     )
     weight_kg = (
         float(ctx.encounter_weight_kg())
@@ -329,7 +329,7 @@ def _stop_nsaids_for_anticoagulant(
                 drug_ja=localize_drug_name(name, "ja"),
                 reason_key=load_complication_action_rules().stop_actions[spec.stops_interacting or ""].reason or "",
                 complication=complication,
-                stopped_on_day=(marker.ordered_datetime.date() - ctx.admission_time.date()).days + 1,
+                stopped_on_day=(marker.ordered_datetime.date() - ctx.admission_datetime.date()).days + 1,
                 timestamp=marker.ordered_datetime,
                 matched_active_drug=gated[0].display_name,
             )
@@ -499,7 +499,7 @@ def _discharge_effects(
     patient: PatientProfile,
     country: str,
     *,
-    discharge_time: datetime | None,
+    discharge_datetime: datetime | None,
     weight_kg: float | None,
     active_drugs: Sequence[str],
     bleed_hold: StayBleedHold | None,
@@ -513,7 +513,7 @@ def _discharge_effects(
     antithrombotics for an intracranial bleed (Issue #4457). Draws nothing."""
     excluded, spared = complication_stopped_antibiotic_classes(orders)
     specs = complication_discharge_specs(
-        orders, country, discharge_time=discharge_time, weight_kg=weight_kg, active_drugs=active_drugs
+        orders, country, discharge_datetime=discharge_datetime, weight_kg=weight_kg, active_drugs=active_drugs
     )
     return ComplicationDischargeEffects(
         extra_specs=tuple(specs),

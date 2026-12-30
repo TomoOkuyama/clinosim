@@ -51,8 +51,8 @@ def test_day0_progress_note_is_authored_after_the_hp() -> None:
         encounter=None,
         encounter_id="E",
         pid="P",
-        admission_dt=_ADMIT,
-        discharge_dt=datetime(2025, 11, 25, 10, 0),
+        admission_datetime=_ADMIT,
+        discharge_datetime=datetime(2025, 11, 25, 10, 0),
         los_days=3,
         config=None,
     )

@@ -905,7 +905,7 @@ def _clamp_authored_to_earliest_admin(authored_naive: str, earliest_admin_dt: st
     """Return an ``authoredOn`` value guaranteed to be ≤ the earliest linked MA.
 
     Issue #967: daily-loop paths used to anchor add-on medication orders to
-    ``admission_time + timedelta(days=N, hours=10)`` while the MAR anchors its
+    ``admission_datetime + timedelta(days=N, hours=10)`` while the MAR anchors its
     q6h/q8h admin grid to the calendar day, so an order of a late admission
     could be stamped after doses of its own day. The loop now times its orders
     on the loop day's calendar date (``daily_loop.loop_day_order_time``,

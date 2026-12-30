@@ -121,7 +121,7 @@ def test_metronidazole_course_continues_at_discharge_and_is_not_held() -> None:
         route="PO",
         duration_days=10,
     )
-    (spec,) = complication_discharge_specs([order], "japan", discharge_time=ONSET_ORDER + timedelta(days=4))
+    (spec,) = complication_discharge_specs([order], "japan", discharge_datetime=ONSET_ORDER + timedelta(days=4))
     assert (spec["drug_id"], spec["duration_days"], spec["from_complication"]) == ("metronidazole", 6, True)
 
 
@@ -202,13 +202,13 @@ def test_the_oral_ppi_course_continues_at_discharge_for_the_rest_of_the_two_week
 
     stay, run = _stay(), _run(creatinine=0.9)
     _fire(monkeypatch, stay, run, "gi_bleeding", _GI)
-    specs = complication_discharge_specs(run.orders, "us", discharge_time=ONSET_ORDER + timedelta(days=5))
+    specs = complication_discharge_specs(run.orders, "us", discharge_datetime=ONSET_ORDER + timedelta(days=5))
     assert [(s["drug_id"], s["route"], s["duration_days"], s["from_complication"]) for s in specs] == [
         ("pantoprazole", "PO", 9, True)
     ]
-    assert complication_discharge_specs(run.orders, "us", discharge_time=ONSET_ORDER + timedelta(days=14)) == []
+    assert complication_discharge_specs(run.orders, "us", discharge_datetime=ONSET_ORDER + timedelta(days=14)) == []
     # discharged during the IV course: the oral course still ends 14 days after the onset
-    early = complication_discharge_specs(run.orders, "us", discharge_time=ONSET_ORDER + timedelta(days=2))
+    early = complication_discharge_specs(run.orders, "us", discharge_datetime=ONSET_ORDER + timedelta(days=2))
     assert [s["duration_days"] for s in early] == [12]
 
 
@@ -385,7 +385,11 @@ def test_the_discharge_dose_of_edoxaban_follows_the_weight_and_the_renal_limit(m
 
     def specs(run, weight, active=()):
         return complication_discharge_specs(
-            run.orders, "japan", discharge_time=ONSET_ORDER + timedelta(days=8), weight_kg=weight, active_drugs=active
+            run.orders,
+            "japan",
+            discharge_datetime=ONSET_ORDER + timedelta(days=8),
+            weight_kg=weight,
+            active_drugs=active,
         )
 
     _, light = _dvt_japan(monkeypatch, weight=55.0)
@@ -610,5 +614,5 @@ def test_the_fidaxomicin_course_continues_at_discharge_and_is_not_held() -> None
         route="PO",
         duration_days=10,
     )
-    (spec,) = complication_discharge_specs([order], "japan", discharge_time=ONSET_ORDER + timedelta(days=4))
+    (spec,) = complication_discharge_specs([order], "japan", discharge_datetime=ONSET_ORDER + timedelta(days=4))
     assert (spec["drug_id"], spec["duration_days"], spec["from_complication"]) == ("fidaxomicin", 6, True)

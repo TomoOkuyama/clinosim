@@ -113,7 +113,7 @@ class VaccinationVisit:
     """An outpatient visit held for vaccination (reason Z23)."""
 
     encounter_id: str
-    day: date
+    visit_date: date
     is_flu: bool
     catch_up: bool = False
 
@@ -161,7 +161,7 @@ def vaccination_visits_by_patient(records: list) -> dict[str, list[VaccinationVi
             out.setdefault(pid, {})[eid] = VaccinationVisit(
                 eid, adm.date(), bool(chiefs & flu_chiefs), bool(chiefs & catch_up_chiefs)
             )
-    return {pid: sorted(v.values(), key=lambda x: (x.day, x.encounter_id)) for pid, v in out.items()}
+    return {pid: sorted(v.values(), key=lambda x: (x.visit_date, x.encounter_id)) for pid, v in out.items()}
 
 
 def is_flu_visit_candidate(patient: Any, season: int | None = None) -> bool:
@@ -209,9 +209,9 @@ def _is_completed(imm: Any) -> bool:
 
 def _give_at(imm: Any, vaccine: dict, visit: VaccinationVisit) -> None:
     """Re-date ``imm`` to ``visit`` and bind it there."""
-    redate(imm, visit.day, str(vaccine["cvx"]))
+    redate(imm, visit.visit_date, str(vaccine["cvx"]))
     _set(imm, "encounter_id", visit.encounter_id)
-    _set(imm, "vaccine_cvx", product_cvx(vaccine, visit.day))
+    _set(imm, "vaccine_cvx", product_cvx(vaccine, visit.visit_date))
     _set(imm, "primary_source", True)
 
 
@@ -219,10 +219,10 @@ def _new_dose(vaccine: dict, visit: VaccinationVisit, nurse: str, dose_number: i
     from clinosim.types.encounter import ImmunizationRecord
 
     return ImmunizationRecord(
-        vaccine_cvx=product_cvx(vaccine, visit.day),
-        occurrence_date=visit.day,
+        vaccine_cvx=product_cvx(vaccine, visit.visit_date),
+        occurrence_date=visit.visit_date,
         administered_by=nurse,
-        lot_number=synthetic_lot_number(str(vaccine["cvx"]), visit.day),
+        lot_number=synthetic_lot_number(str(vaccine["cvx"]), visit.visit_date),
         dose_number=dose_number,
         encounter_id=visit.encounter_id,
     )
@@ -297,8 +297,8 @@ def _bind_flu(
     # (6 months) gives none.
     first_visit: dict[int, VaccinationVisit] = {}
     for v in visits:
-        if v.is_flu and any(is_licensed_on(a, dob, v.day) for a in annual):
-            first_visit.setdefault(flu_season_of(v.day), v)
+        if v.is_flu and any(is_licensed_on(a, dob, v.visit_date) for a in annual):
+            first_visit.setdefault(flu_season_of(v.visit_date), v)
 
     for season in sorted(set(flu_by_season) | set(first_visit)):
         records = flu_by_season.get(season, [])
@@ -312,19 +312,19 @@ def _bind_flu(
         by_visit = candidate and _calendar_covers_season(season, sim_start)
         if visit is not None:
             # Only visits past a licensure floor are kept, so a vaccine exists.
-            vaccine = _flu_vaccine_for(annual, dob, visit.day, base_age, sex)
-            earlier = [r for r in records if _get(r, "occurrence_date") < visit.day]
+            vaccine = _flu_vaccine_for(annual, dob, visit.visit_date, base_age, sex)
+            earlier = [r for r in records if _get(r, "occurrence_date") < visit.visit_date]
             if not by_visit and earlier:
                 # Given or declined before the visit: the visit changes nothing.
                 rest.append(next((r for r in earlier if _is_completed(r)), earlier[0]))
                 continue
-            if done and not by_visit and taken_before(done[0], visit.day, records):
+            if done and not by_visit and taken_before(done[0], visit.visit_date, records):
                 rest.append(done[0])  # given at an earlier visit by the alignment
                 continue
             if done:
                 dose = done[0]
                 drawn = vaccine_of[str(_get(dose, "vaccine_cvx", ""))]
-                _give_at(dose, drawn if is_licensed_on(drawn, dob, visit.day) else vaccine or drawn, visit)
+                _give_at(dose, drawn if is_licensed_on(drawn, dob, visit.visit_date) else vaccine or drawn, visit)
             elif vaccine is not None:
                 dose = _new_dose(vaccine, visit, nurse)
             else:
@@ -378,18 +378,21 @@ def _bind_pediatric(
     for visit in visits:
         if visit.is_flu:
             continue
-        age_days = (visit.day - dob).days
+        age_days = (visit.visit_date - dob).days
         given_here: set[int] = set()  # one dose of a series per visit
         for vaccine, dose in series:
             if id(vaccine) in given_here or not int(dose["min_age_days"]) <= age_days <= int(dose["max_age_days"]):
                 continue
-            if parse_schedule_date(str(vaccine["available_from"])) > visit.day:
+            if parse_schedule_date(str(vaccine["available_from"])) > visit.visit_date:
                 continue
             dose_number = int(dose.get("dose_number", 0)) or 1
             others = [i for i in imms if _is_same_series(i, vaccine) and not _is(i, vaccine, dose_number)]
             # The series stays in order: earlier doses before the visit,
             # later ones after it.
-            if any((_get(i, "dose_number") < dose_number) != (_get(i, "occurrence_date") < visit.day) for i in others):
+            if any(
+                (_get(i, "dose_number") < dose_number) != (_get(i, "occurrence_date") < visit.visit_date)
+                for i in others
+            ):
                 continue
             existing = next((i for i in imms if _is(i, vaccine, dose_number)), None)
             if existing is not None:
@@ -401,16 +404,18 @@ def _bind_pediatric(
                 same_day_elsewhere = (
                     bound_to
                     and bound_to not in visit_ids
-                    and _get(existing, "occurrence_date", None) == visit.day
+                    and _get(existing, "occurrence_date", None) == visit.visit_date
                     and id(existing) not in hosted
                 )
                 if (id(existing) in hosted or bound_to) and not same_day_elsewhere:
                     continue
                 # A dose dated before the visit was given then; only one due
                 # on or after it is brought to the visit (Issue #5163).
-                if _get(existing, "occurrence_date") < visit.day or taken_before(existing, visit.day, imms):
+                if _get(existing, "occurrence_date") < visit.visit_date or taken_before(
+                    existing, visit.visit_date, imms
+                ):
                     continue
-                if not series_allows(existing, visit.day, imms, intervals.get(str(vaccine["cvx"]))):
+                if not series_allows(existing, visit.visit_date, imms, intervals.get(str(vaccine["cvx"]))):
                     continue
                 _give_at(existing, vaccine, visit)
                 hosted.add(id(existing))
@@ -419,7 +424,7 @@ def _bind_pediatric(
             on_track = dose_number == 1 or any(_is(i, vaccine, dose_number - 1) and _is_completed(i) for i in others)
             if on_track:
                 new = _new_dose(vaccine, visit, nurse, dose_number)
-                if not series_allows(new, visit.day, imms, intervals.get(str(vaccine["cvx"]))):
+                if not series_allows(new, visit.visit_date, imms, intervals.get(str(vaccine["cvx"]))):
                     continue
                 imms.append(new)
                 hosted.add(id(new))
@@ -448,7 +453,7 @@ def _catch_up(
         limit = vaccine.get("catch_up_max_age_days")
         if vaccine.get("frequency") != "pediatric_series" or limit is None or id(vaccine) in given_here:
             continue
-        if age_days > int(limit) or parse_schedule_date(str(vaccine["available_from"])) > visit.day:
+        if age_days > int(limit) or parse_schedule_date(str(vaccine["available_from"])) > visit.visit_date:
             continue
         cvx = _cvx_codes(vaccine)
         same = [i for i in imms if _get(i, "dose_number", None) is not None and str(_get(i, "vaccine_cvx", "")) in cvx]
@@ -458,7 +463,7 @@ def _catch_up(
         if numbers != list(range(1, len(numbers) + 1)):
             continue
         if any(
-            not isinstance(_get(i, "occurrence_date", None), date) or _get(i, "occurrence_date") >= visit.day
+            not isinstance(_get(i, "occurrence_date", None), date) or _get(i, "occurrence_date") >= visit.visit_date
             for i in same
         ):
             continue
@@ -466,7 +471,7 @@ def _catch_up(
         if nxt is None or age_days < int(nxt["min_age_days"]):
             continue
         new = _new_dose(vaccine, visit, nurse, len(numbers) + 1)
-        if not series_allows(new, visit.day, imms, intervals.get(str(vaccine["cvx"]))):
+        if not series_allows(new, visit.visit_date, imms, intervals.get(str(vaccine["cvx"]))):
             continue
         imms.append(new)
         hosted.add(id(new))
@@ -489,7 +494,7 @@ def _chart_not_done(
     for vaccine, dose in series:
         if not int(dose["min_age_days"]) <= age_days <= int(dose["max_age_days"]):
             continue
-        if parse_schedule_date(str(vaccine["available_from"])) > visit.day:
+        if parse_schedule_date(str(vaccine["available_from"])) > visit.visit_date:
             continue
         dose_number = int(dose.get("dose_number", 0)) or 1
         cvx = _cvx_codes(vaccine)
@@ -506,8 +511,8 @@ def _chart_not_done(
                 for i in same
                 if id(i) not in hosted
                 and not _get(i, "encounter_id", "")
-                and _get(i, "occurrence_date") >= visit.day
-                and not taken_before(i, visit.day, imms)
+                and _get(i, "occurrence_date") >= visit.visit_date
+                and not taken_before(i, visit.visit_date, imms)
             ),
             None,
         )
@@ -515,7 +520,7 @@ def _chart_not_done(
             from clinosim.types.encounter import ImmunizationRecord
 
             refusal = ImmunizationRecord(
-                vaccine_cvx=product_cvx(vaccine, visit.day), status="not-done", dose_number=dose_number
+                vaccine_cvx=product_cvx(vaccine, visit.visit_date), status="not-done", dose_number=dose_number
             )
             imms.append(refusal)
         _give_at(refusal, vaccine, visit)

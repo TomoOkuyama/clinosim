@@ -261,9 +261,9 @@ def _install(monkeypatch: pytest.MonkeyPatch, case: Case) -> None:
             return
         until = None if case.ventilation_until >= ALWAYS else hospital_day_start(ADMIT, case.ventilation_until)
         if case.ventilation_device == "niv":
-            run.oxygen.niv_since, run.oxygen.niv_until = ADMIT, until
+            run.oxygen.niv_start, run.oxygen.niv_end = ADMIT, until
         else:
-            run.oxygen.ventilated_since, run.oxygen.ventilated_until = ADMIT, until
+            run.oxygen.ventilation_start, run.oxygen.ventilation_end = ADMIT, until
 
     def evening_labs(stay, run, day) -> int:  # type: ignore[no-untyped-def]
         if case.aki_until != NEVER:

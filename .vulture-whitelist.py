@@ -1265,3 +1265,4 @@ _.collecting  # next change dates: opened by the oracle test and by the affected
 _.next_change_date  # the same collector's query, for the same callers (Issue #5183)
 _.record_next_changes  # the ledger's per-record dates: read by the record-level recompute of a resume (Issue #5275)
 _.bare_next_changes  # the dates that belong to no one record, read by the same recompute (Issue #5275)
+_.due_datetime  # QueuedEvent field (simulator/phases/_forward_loop.py): the heap entry carries the same value; read by the saved-state tests

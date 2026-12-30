@@ -170,7 +170,7 @@ def _home_warfarin_patient(patient_factory) -> PatientProfile:
 
 def _discharge(patient: PatientProfile, orders: list[Order]):
     effects = complication_discharge_effects(
-        orders, patient, "us", discharge_time=_DISCHARGE, weight_kg=70.0, active_drugs=["Warfarin"]
+        orders, patient, "us", discharge_datetime=_DISCHARGE, weight_kg=70.0, active_drugs=["Warfarin"]
     )
     return build_discharge_rx(
         patient,
@@ -182,7 +182,7 @@ def _discharge(patient: PatientProfile, orders: list[Order]):
         encounter_id="E1",
         country_key="us",
         severity="moderate",
-        discharge_time=_DISCHARGE,
+        discharge_datetime=_DISCHARGE,
         ordered_drugs=[o.display_name for o in orders],
         complication_effects=effects,
     )

@@ -91,9 +91,9 @@ def sleep_study_result_order(
         return None
     order_id = f"ORD-{encounter.encounter_id}-SLEEP-{rules.analyte}"
     ahi = sleep_study_ahi(rng, severity)
-    reported: datetime = study.end_datetime + result_offset
+    report_datetime: datetime = study.end_datetime + result_offset
     result = OrderResult(
-        result_datetime=reported,
+        result_datetime=report_datetime,
         performed_by=performed_by,
         lab_name=rules.analyte,
         value=ahi,

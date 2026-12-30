@@ -116,8 +116,8 @@ def test_a_letter_is_planned_only_for_a_transfer_of_care(disposition: str, plann
         encounter={"discharge_disposition": disposition},
         encounter_id="ENC-1",
         pid="P1",
-        admission_dt=datetime(2026, 1, 10),
-        discharge_dt=datetime(2026, 1, 18),
+        admission_datetime=datetime(2026, 1, 10),
+        discharge_datetime=datetime(2026, 1, 18),
         los_days=8,
         config=None,
     )
@@ -131,8 +131,8 @@ def test_a_stay_still_in_progress_has_no_letter() -> None:
         encounter={"discharge_disposition": "snf"},
         encounter_id="ENC-1",
         pid="P1",
-        admission_dt=datetime(2026, 1, 10),
-        discharge_dt=None,
+        admission_datetime=datetime(2026, 1, 10),
+        discharge_datetime=None,
         los_days=0,
         config=None,
     )

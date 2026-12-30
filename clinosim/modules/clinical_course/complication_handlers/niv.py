@@ -24,7 +24,7 @@ def _applies(entry: dict[str, Any]) -> bool:
 
 
 def _run(event: ComplicationActionEvent, ctx: ComplicationActionContext) -> None:
-    ctx.start_oxygen_support(OXYGEN_SUPPORT_NIV, event.onset)
+    ctx.start_oxygen_support(OXYGEN_SUPPORT_NIV, event.onset_datetime)
 
 
 NIV = ComplicationActionHandler(kind="niv", order=30, applies=_applies, run=_run)

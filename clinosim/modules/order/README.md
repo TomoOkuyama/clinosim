@@ -145,7 +145,7 @@ from clinosim.modules.order import (
 
 # Order engine (imported directly by each simulator)
 from clinosim.modules.order.engine import (
-    place_admission_orders,             # (protocol, patient_id, encounter_id, admission_time, country, rng, ordered_by="", patient_age=None, patient_weight_kg=None, id_infix="", ed_period=None, course_time_scale=1.0) -> list[Order]
+    place_admission_orders,             # (protocol, patient_id, encounter_id, admission_datetime, country, rng, ordered_by="", patient_age=None, patient_weight_kg=None, id_infix="", ed_period=None, course_time_scale=1.0) -> list[Order]
     place_daily_lab_orders,             # (protocol, patient_id, encounter_id, day_number, order_time, lab_frequency_multiplier, rng, ordered_by="") -> list[Order]
     place_imaging_orders,               # (disease_protocol, encounter_id, patient_id, admission_dt, day_index, severity, rng, sequence_counter, ed_period=None) -> list[Order]
     drop_legacy_duplicate_imaging,      # (admission_orders, structured_orders) -> list[Order]
@@ -216,26 +216,26 @@ from clinosim.modules.order.placed_order_mar import (
 # MAR schedule and first-dose helpers, RNG-free (Issue #4208)
 from clinosim.modules.order.mar_schedule import (
     admin_hours_from_frequency,         # (freq_per_day) -> list[int] — the MAR admin hours of a prescribed frequency
-    first_dose_time,                    # (order, day, admission_time, *, given_from, order_day, admin_hours, patient_id) -> datetime | None
+    first_dose_time,                    # (order, day, admission_datetime, *, given_from, order_day, admin_hours, patient_id) -> datetime | None
     first_dose_delay_min,               # (patient_id, order_id, kind) -> int — hash-based minutes to a first dose
     first_dose_spacing_sec,             # (interval_hours) -> float — seconds the next slot is held back after a first dose
-    start_day,                          # (order, admission_time) -> int — first hospital day of a scheduled order
+    start_day,                          # (order, admission_datetime) -> int — first hospital day of a scheduled order
     given_dose_text,                    # (order, patient, weight_kg=None) -> str — the dose an administration records
     prn_category,                       # (drug_name) -> "opioid" | "non_opioid" | "benzodiazepine" | None
     is_triggered_prn,                   # (order) -> bool
     no_amount_dose_text,                # (order) -> str — the dose of an order with no amount or rate: its dose instruction, else "" (never the drug name, Issue #4291)
-    anchored_dose_times,                # (order, day, admission_time, interval_hours, *, first_dose_at=None) -> list[datetime] | None — the doses after a first dose at the start, one interval apart at its clock time (Issue #4440); also after the written first dose of a renally adjusted antibiotic (Issue #4115)
+    anchored_dose_times,                # (order, day, admission_datetime, interval_hours, *, first_dose_at=None) -> list[datetime] | None — the doses after a first dose at the start, one interval apart at its clock time (Issue #4440); also after the written first dose of a renally adjusted antibiotic (Issue #4115)
 )
 
 # The daily MAR of the placed medication orders (Issue #4206; moved from the simulator's medication pipeline)
-from clinosim.modules.order.mar import generate_mar  # (patient, orders, day, admission_time, *, department="internal_medicine", roster, rng, potassium_hold=None, child=None, aki=None, dose_floor=None, lactate=None, sodium=None) -> list[MedicationAdministration]; draws from rng only for the staff assignment
-from clinosim.modules.order.mar import earliest_dose_time  # (order, admission_time, dose_floor=None) -> datetime — the earliest time a dose of the order is given; the first dose a renal dose is decided for (Issue #4179)
-from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement  # (order, patient, admission_time, context, *, dose_floor=None) -> None — the renal dose decided when the order is placed, the label-fixed first dose recorded (Issue #4179)
-from clinosim.modules.order.renal_placement import decide_home_medication_renal_dose  # (drug_id, dose, frequency, patient, encounter_id, admission_time, ordered_at, context) -> OralRenalDose or None — the admission order of a continued home drug decided by the oral band its discharge item reads (Issue #4319)
+from clinosim.modules.order.mar import generate_mar  # (patient, orders, day, admission_datetime, *, department="internal_medicine", roster, rng, potassium_hold=None, child=None, aki=None, dose_floor=None, lactate=None, sodium=None) -> list[MedicationAdministration]; draws from rng only for the staff assignment
+from clinosim.modules.order.mar import earliest_dose_time  # (order, admission_datetime, dose_floor=None) -> datetime — the earliest time a dose of the order is given; the first dose a renal dose is decided for (Issue #4179)
+from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement  # (order, patient, admission_datetime, context, *, dose_floor=None) -> None — the renal dose decided when the order is placed, the label-fixed first dose recorded (Issue #4179)
+from clinosim.modules.order.renal_placement import decide_home_medication_renal_dose  # (drug_id, dose, frequency, patient, encounter_id, admission_datetime, ordered_at, context) -> OralRenalDose or None — the admission order of a continued home drug decided by the oral band its discharge item reads (Issue #4319)
 
-from clinosim.modules.order.renal_placement import renal_dose_changes  # (orders, patient, admission_time, context, *, day, not_before, encounter_id, patient_id, ordered_by, dose_floor=None, renal_replacement=False, disease_id="") -> list[Order] — the stop marker and replacement order of each running drug whose renal dose band a later creatinine changes (Issue #4316); the stop marker (reason renal_withhold) of a running oral drug its oral band rules out (Issue #4422)
+from clinosim.modules.order.renal_placement import renal_dose_changes  # (orders, patient, admission_datetime, context, *, day, not_before, encounter_id, patient_id, ordered_by, dose_floor=None, renal_replacement=False, disease_id="") -> list[Order] — the stop marker and replacement order of each running drug whose renal dose band a later creatinine changes (Issue #4316); the stop marker (reason renal_withhold) of a running oral drug its oral band rules out (Issue #4422)
 
-from clinosim.modules.order.dose_placement import decide_dose_at_placement  # (order, patient, admission_time, renal_context, *, child, country, dose_floor=None) -> None — a minor's weight-based dose, else the renal dose, decided when the order is placed (Issue #4340)
+from clinosim.modules.order.dose_placement import decide_dose_at_placement  # (order, patient, admission_datetime, renal_context, *, child, country, dose_floor=None) -> None — a minor's weight-based dose, else the renal dose, decided when the order is placed (Issue #4340)
 
 # Take-home prescription renewals, computed at FHIR export (Issue #2610)
 from clinosim.modules.order.prescription_supersede import prescription_closures  # (records, run_end) -> {(encounter_id, seq): Closure}
@@ -245,7 +245,7 @@ from clinosim.modules.order.entry_dose import resolve_entry_dose  # (spec, home_
 
 # The in-hospital oral step-down of a protocol's parenteral course (Issue #4113), RNG-free
 from clinosim.modules.order.step_down import step_down_entry  # (drugs, country, drug_id) -> the `discharge_oral` entry a `first_line` entry's `step_down` names, or None
-from clinosim.modules.order.step_down import link_step_down  # (course_orders, oral_orders, admission_time) -> None; the course runs until the oral drug's first scheduled dose on the day after its last day, the oral orders start then and replace it
+from clinosim.modules.order.step_down import link_step_down  # (course_orders, oral_orders, admission_datetime) -> None; the course runs until the oral drug's first scheduled dose on the day after its last day, the oral orders start then and replace it
 from clinosim.modules.order.step_down import step_down_days_left  # (orders, administrations) -> {drug_id: days}; the days of each oral step-down course left at discharge
 from clinosim.modules.order.step_down import continue_parenteral_while_nil_by_mouth  # (orders, on_date, nil_by_mouth_at) -> [new orders]; before a day's MAR, the parenteral drug is given while the patient cannot take the oral step-down: the switch moves a day, or the parenteral drug is given again until the next oral dose (Issue #4466)
 from clinosim.modules.order.antibiotic_step_down import meets_criteria, step_down_courses, step_down_orders, end_iv_course  # (criteria_key, vitals, day_start, *, oral_intake) -> bool; the criteria-driven IV-to-oral antibiotic step-down of a `first_line` entry (or an `antibiotics_if_infectious` entry, for a course a course archetype starts, Issue #4716) with `step_down_criteria`, decided at the start of each hospital day (Issue #4112)
@@ -255,7 +255,7 @@ from clinosim.modules.order.pediatric_dose import pediatric_order_name  # (name,
 from clinosim.modules.order.pediatric_dose import redose_order_for_child  # (order, age_months, weight_kg, country, age_days=None) -> None; a minor's inpatient order re-dosed in place (Issue #3004)
 from clinosim.modules.order.pediatric_dose import pediatric_dose_text  # (drug, dose, age_months, weight_kg, country, age_days=None) -> a minor's prescription dose text
 from clinosim.modules.order.pediatric_dose import maintenance_fluid_ml_per_h  # (weight_kg) -> Holliday-Segar mL/h
-from clinosim.modules.order.pediatric_dose import child_dosing  # (patient, encounter_id, admission_time, country) -> ChildDosing | None (None for an adult); the age and the weight charted at admission a minor's doses are based on (Issue #3004, #3999)
+from clinosim.modules.order.pediatric_dose import child_dosing  # (patient, encounter_id, admission_datetime, country) -> ChildDosing | None (None for an adult); the age and the weight charted at admission a minor's doses are based on (Issue #3004, #3999)
 from clinosim.modules.order.pediatric_dose import dose_orders_for_child  # (orders, child) -> None; re-doses a minor's medication orders in place, a no-op for None (Issue #3004, #3999)
 
 # Medication route heuristic (Issue #2295, #2389, #3999)

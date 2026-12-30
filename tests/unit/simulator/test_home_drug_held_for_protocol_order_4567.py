@@ -72,7 +72,7 @@ def test_the_home_acetaminophen_is_held_beside_the_sepsis_iv_acetaminophen(patie
     iv_before = (iv.order_id, iv.display_name, iv.route, iv.frequency, iv.dose_quantity, iv.ordered_datetime)
 
     kept = reconcile_home_and_admission_orders(
-        [*admission, *home], {o.order_id for o in home}, country, patient=patient, admission_time=ADMIT
+        [*admission, *home], {o.order_id for o in home}, country, patient=patient, admission_datetime=ADMIT
     )
 
     # One acetaminophen order runs: the protocol's, unchanged.
@@ -113,7 +113,7 @@ def test_the_admission_order_states_the_home_order_it_replaces() -> None:
     )
     patient = SimpleNamespace(patient_id="P1", safety_skip_log=[])
     assert reconcile_home_and_admission_orders(
-        [iv, home], {home.order_id}, "JP", patient=patient, admission_time=ADMIT
+        [iv, home], {home.order_id}, "JP", patient=patient, admission_datetime=ADMIT
     ) == [iv]
     assert [n["text"] for n in iv.notes] == ["持参薬のアセトアミノフェン 500mg から本オーダーに切り替え"]
     (hold,) = patient.safety_skip_log
@@ -151,6 +151,6 @@ def test_home_order_kept_beside_a_same_route_order_is_still_held_for_an_other_ro
     iv, po_prn, home = order("ADM-1", "IV", "Q6H PRN"), order("ADM-2", "PO", "Q6H PRN"), order("HM-1", "PO", "TID", 60)
     patient = SimpleNamespace(patient_id="P1", safety_skip_log=[])
     kept = reconcile_home_and_admission_orders(
-        [iv, po_prn, home], {home.order_id}, "JP", patient=patient, admission_time=ADMIT
+        [iv, po_prn, home], {home.order_id}, "JP", patient=patient, admission_datetime=ADMIT
     )
     assert kept == [iv]

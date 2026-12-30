@@ -295,19 +295,19 @@ class _EncounterFacts:
     encounter: Any
     encounter_id: str
     pid: str
-    admission_dt: datetime
-    discharge_dt: datetime | None
+    admission_datetime: datetime
+    discharge_datetime: datetime | None
     los_days: int
     config: Any
     roster: Any = None  # StaffRoster | None; the shift-note author rotation (Issue #3408)
 
     @property
     def is_in_progress(self) -> bool:
-        return self.discharge_dt is None
+        return self.discharge_datetime is None
 
     @property
     def end_dt(self) -> datetime:
-        return self.discharge_dt or self.admission_dt
+        return self.discharge_datetime or self.admission_datetime
 
 
 @dataclass(frozen=True)
@@ -334,7 +334,7 @@ def _point(dt: datetime, **kw: Any) -> _DocPlan:
 
 def _whole_stay(f: _EncounterFacts) -> _DocPlan:
     """A document authored at discharge covering the whole stay."""
-    return _DocPlan(f.end_dt.isoformat(), f.admission_dt.isoformat(), f.end_dt.isoformat())
+    return _DocPlan(f.end_dt.isoformat(), f.admission_datetime.isoformat(), f.end_dt.isoformat())
 
 
 def _iso(value: Any) -> str:
@@ -346,8 +346,8 @@ def _plan_admission_once(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
     # H&P, once the admission work-up has results), never after the stay ends;
     # its period still starts at the admission, so it is a hospital-day-0 note.
     offset = timedelta(hours=float(getattr(spec, "authored_after_admission_hours", 0.0) or 0.0))
-    authored = min(f.admission_dt + offset, f.end_dt) if offset else f.admission_dt
-    return [_DocPlan(authored.isoformat(), f.admission_dt.isoformat(), authored.isoformat())]
+    authored = min(f.admission_datetime + offset, f.end_dt) if offset else f.admission_datetime
+    return [_DocPlan(authored.isoformat(), f.admission_datetime.isoformat(), authored.isoformat())]
 
 
 def _plan_admission_once_los_gt_7(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
@@ -358,8 +358,8 @@ def _plan_admission_once_los_gt_7(spec: Any, f: _EncounterFacts) -> list[_DocPla
     if f.los_days <= 7:
         return []
     offset = timedelta(hours=float(getattr(spec, "authored_after_admission_hours", 0.0) or 0.0))
-    authored = min(f.admission_dt + offset, f.end_dt) if offset else f.admission_dt
-    return [_DocPlan(authored.isoformat(), f.admission_dt.isoformat(), authored.isoformat())]
+    authored = min(f.admission_datetime + offset, f.end_dt) if offset else f.admission_datetime
+    return [_DocPlan(authored.isoformat(), f.admission_datetime.isoformat(), authored.isoformat())]
 
 
 def _plan_admission_once_if_rehab_sessions(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
@@ -370,7 +370,7 @@ def _plan_admission_once_if_rehab_sessions(spec: Any, f: _EncounterFacts) -> lis
     sessions = [s for s in (_o(f.record, "rehab_sessions", []) or []) if _o(s, "encounter_id", "") == f.encounter_id]
     if not sessions:
         return []
-    return [_point(min(_o(s, "session_date", f.admission_dt) for s in sessions))]
+    return [_point(min(_o(s, "session_date", f.admission_datetime) for s in sessions))]
 
 
 def _plan_daily(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
@@ -384,7 +384,7 @@ def _plan_daily(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
     offset = timedelta(hours=float(getattr(spec, "authored_after_admission_hours", 0.0) or 0.0))
     plans = []
     for day in range(f.los_days):
-        day_dt = f.admission_dt + timedelta(days=day)
+        day_dt = f.admission_datetime + timedelta(days=day)
         authored = min(day_dt + offset, f.end_dt) if day == 0 and offset else day_dt
         plans.append(_DocPlan(authored.isoformat(), day_dt.isoformat(), authored.isoformat()))
     return plans
@@ -406,18 +406,18 @@ def _plan_daily_3shift(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
 
     plans = []
     for day in range(f.los_days):
-        day_date = (f.admission_dt + timedelta(days=day)).date()
+        day_date = (f.admission_datetime + timedelta(days=day)).date()
         on_duty_today: set[str] = set()  # a nurse works one shift a calendar day
         for shift_key, shift_hour in SHIFT_SCHEDULE:
             shift_dt = datetime.combine(day_date, time(hour=shift_hour))
             # Issue #820 (N-6): no shift record before the patient arrived.
-            if shift_dt < f.admission_dt:
+            if shift_dt < f.admission_datetime:
                 continue
             authored = shift_dt + timedelta(hours=SHIFT_HOURS)
-            if f.discharge_dt is not None:
-                if shift_dt >= f.discharge_dt:
+            if f.discharge_datetime is not None:
+                if shift_dt >= f.discharge_datetime:
                     continue
-                authored = min(authored, f.discharge_dt)
+                authored = min(authored, f.discharge_datetime)
             plans.append(
                 _DocPlan(
                     authored.isoformat(),
@@ -488,8 +488,8 @@ def _plan_per_surgical_encounter(spec: Any, f: _EncounterFacts) -> list[_DocPlan
     ]
     if not surgical:
         return []
-    primary = min(surgical, key=lambda p: _o(p, "start_datetime", None) or f.admission_dt)
-    op_dt = _o(primary, "end_datetime", None) or _o(primary, "start_datetime", None) or f.admission_dt
+    primary = min(surgical, key=lambda p: _o(p, "start_datetime", None) or f.admission_datetime)
+    op_dt = _o(primary, "end_datetime", None) or _o(primary, "start_datetime", None) or f.admission_datetime
     return [
         _point(
             op_dt,
@@ -512,7 +512,7 @@ def _plan_per_bedside_procedure(spec: Any, f: _EncounterFacts) -> list[_DocPlan]
             continue
         if str(_o(proc, "procedure_code", "") or "").strip() not in codes:
             continue
-        start = _o(proc, "start_datetime", None) or f.admission_dt
+        start = _o(proc, "start_datetime", None) or f.admission_datetime
         end = _o(proc, "end_datetime", None) or start
         plans.append(
             _DocPlan(
@@ -537,11 +537,11 @@ def _plan_encounter_once(spec: Any, f: _EncounterFacts) -> list[_DocPlan]:
     # Issue #3568: an oncology visit's note records the therapy given and the
     # pre-treatment results, so it is authored at the end of the visit.
     at_end = getattr(spec, "authored_at", "admission") == "period_end" or loinc == ONCOLOGY_OUTPATIENT_SOAP_LOINC
-    authored = f.end_dt if at_end else f.admission_dt
+    authored = f.end_dt if at_end else f.admission_datetime
     return [
         _DocPlan(
             authored.isoformat(),
-            f.admission_dt.isoformat(),
+            f.admission_datetime.isoformat(),
             f.end_dt.isoformat(),
             loinc_code=loinc,
         )
@@ -828,13 +828,13 @@ def document_enricher(ctx: Any) -> None:
             encounter_id: str = _o(encounter, "encounter_id", "") or ""
             # AD-16: datetime.now() is non-deterministic; use fixed sentinel as fallback.
             # In production every encounter has admission_datetime so this path is defensive.
-            admission_dt: datetime = _o(encounter, "admission_datetime", None) or datetime(2000, 1, 1)
-            discharge_dt: datetime | None = _o(encounter, "discharge_datetime", None)
+            admission_datetime: datetime = _o(encounter, "admission_datetime", None) or datetime(2000, 1, 1)
+            discharge_datetime: datetime | None = _o(encounter, "discharge_datetime", None)
             attending_id: str = _o(encounter, "attending_physician_id", "") or ""
-            is_in_progress = discharge_dt is None
+            is_in_progress = discharge_datetime is None
 
             physiological_states = list(_o(record, "physiological_states", []) or [])
-            los_days = compute_los_days(admission_dt, discharge_dt, physiological_states)
+            los_days = compute_los_days(admission_datetime, discharge_datetime, physiological_states)
 
             # ── Document generation (per applicable spec) ────────────────────
             # AD-65 two-pass architecture: this enricher creates STRUCTURAL STUBS
@@ -846,8 +846,8 @@ def document_enricher(ctx: Any) -> None:
                 encounter=encounter,
                 encounter_id=encounter_id,
                 pid=pid,
-                admission_dt=admission_dt,
-                discharge_dt=discharge_dt,
+                admission_datetime=admission_datetime,
+                discharge_datetime=discharge_datetime,
                 los_days=los_days,
                 config=ctx.config,
                 roster=_o(ctx, "roster", None),
@@ -863,7 +863,7 @@ def document_enricher(ctx: Any) -> None:
 
             if enc_type_val == "inpatient":
                 built, doc_seq = _ed_companion_documents(
-                    encounter, encounter_id, admission_dt, country_spec_keys, pid, lang, doc_seq
+                    encounter, encounter_id, admission_datetime, country_spec_keys, pid, lang, doc_seq
                 )
                 documents += built
 
@@ -873,7 +873,7 @@ def document_enricher(ctx: Any) -> None:
                     encounter,
                     enc_type_val,
                     encounter_id,
-                    admission_dt,
+                    admission_datetime,
                     los_days,
                     is_in_progress,
                     attending_id,

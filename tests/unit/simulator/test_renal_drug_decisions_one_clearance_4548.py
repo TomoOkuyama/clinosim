@@ -64,7 +64,7 @@ def _admitted(patient, country: str, usual_creatinine: float, monkeypatch, renal
     orders = medication_pipeline._generate_home_medication_orders(
         patient,
         encounter_id="ENC-4548",
-        admission_time=ADMISSION,
+        admission_datetime=ADMISSION,
         attending_id="PR-1",
         rng=np.random.default_rng(0),
         state=SimpleNamespace(renal_function=renal_state),
@@ -153,7 +153,7 @@ def _discharge(patient, country: str, final_creatinine: float | None, renal_stat
         encounter_id="ENC-4548",
         country_key=_KEY[country],
         final_renal_function=renal_state,
-        discharge_time=DISCHARGE,
+        discharge_datetime=DISCHARGE,
         renal=RenalDoseContext(results, _KEY[country]),
     )
     return [drug_key(it["drug_name"]) for it in rx.items]

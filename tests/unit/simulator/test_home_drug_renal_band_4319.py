@@ -89,7 +89,7 @@ def _discharge_items(patient, country_key: str, creatinine: float):
         encounter_id="ENC-1",
         country_key=country_key,
         severity="moderate",
-        discharge_time=DISCHARGE,
+        discharge_datetime=DISCHARGE,
         renal=RenalDoseContext(results, country_key),
     )
     return rx.items

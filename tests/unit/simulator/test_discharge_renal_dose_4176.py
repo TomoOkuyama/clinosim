@@ -70,7 +70,7 @@ def _rx(patient, disease_id: str, country_key: str, results, *, ordered=(), rena
         np.random.default_rng(0),
         encounter_id="ENC-1",
         country_key=country_key,
-        discharge_time=DISCHARGE,
+        discharge_datetime=DISCHARGE,
         ordered_drugs=ordered,
         renal=RenalDoseContext(results, country_key) if renal else None,
     )

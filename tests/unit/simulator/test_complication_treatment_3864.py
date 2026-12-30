@@ -115,7 +115,7 @@ def _stay(country: str = "us", allergies=None):
         patient=patient,
         rng=None,  # any draw from the stay's stream would raise
         severity="moderate",
-        admission_time=ADMIT,
+        admission_datetime=ADMIT,
         disease_id="bacterial_pneumonia",
         surgery=None,
         prior_procedures=[],
@@ -422,7 +422,7 @@ def test_the_discharge_prescription_states_the_phase_in_force_on_the_discharge_d
         np.random.default_rng(0),
         encounter_id="E1",
         country_key="us",
-        discharge_time=ADMIT + timedelta(days=3),
+        discharge_datetime=ADMIT + timedelta(days=3),
         complication_effects=ComplicationDischargeEffects(extra_specs=(spec,)),
     )
     (item,) = [i for i in rx.items if i["drug_name"] == "Rivaroxaban"]
@@ -605,9 +605,9 @@ def test_the_stopped_antibiotic_is_not_prescribed_at_discharge_and_the_cdiff_cou
     )
     assert complication_stopped_antibiotic_classes([]) == (frozenset(), frozenset())
     discharge = ONSET_ORDER + timedelta(days=3)
-    (spec,) = complication_discharge_specs([vancomycin], "us", discharge_time=discharge)
+    (spec,) = complication_discharge_specs([vancomycin], "us", discharge_datetime=discharge)
     assert (spec["drug_id"], spec["route"], spec["duration_days"]) == ("vancomycin", "PO", 7)  # 10 - 3 days given
-    assert complication_discharge_specs([vancomycin], "us", discharge_time=ONSET_ORDER + timedelta(days=10)) == []
+    assert complication_discharge_specs([vancomycin], "us", discharge_datetime=ONSET_ORDER + timedelta(days=10)) == []
     patient = PatientProfile(patient_id="P1", age=70, sex="M", weight_kg=70.0, height_cm=170.0)
     pneumonia = load_disease_protocol("bacterial_pneumonia")
     kwargs = dict(country_key="us", encounter_id="E1")

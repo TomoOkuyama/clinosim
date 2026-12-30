@@ -158,9 +158,11 @@ def _complication_heparin() -> Order:
 
 def test_a_held_complication_anticoagulant_is_not_continued_at_discharge() -> None:
     heparin = _complication_heparin()
-    running = complication_discharge_specs([heparin], "japan", discharge_time=_DISCHARGE, weight_kg=70.0)
+    running = complication_discharge_specs([heparin], "japan", discharge_datetime=_DISCHARGE, weight_kg=70.0)
     assert [s["drug_id"] for s in running] == ["edoxaban"], "a running one continues (Issue #3864)"
-    held = complication_discharge_specs([heparin, _marker(heparin)], "japan", discharge_time=_DISCHARGE, weight_kg=70.0)
+    held = complication_discharge_specs(
+        [heparin, _marker(heparin)], "japan", discharge_datetime=_DISCHARGE, weight_kg=70.0
+    )
     assert held == [], "the marker stopped it before the post-stay status flip"
     assert held_antithrombotics([heparin, _marker(heparin)]) == ["Heparin"], "its course would have continued"
 
@@ -179,7 +181,7 @@ def _stroke_rx(patient, held: tuple[str, ...], ordered: tuple[str, ...]):
         encounter_id="E1",
         country_key="japan",
         severity="mild",
-        discharge_time=_DISCHARGE,
+        discharge_datetime=_DISCHARGE,
         ordered_drugs=ordered,
         complication_effects=ComplicationDischargeEffects(held_antithrombotics=held),
     )

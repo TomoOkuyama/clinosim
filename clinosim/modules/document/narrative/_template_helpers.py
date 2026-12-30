@@ -335,17 +335,17 @@ def _resolve_vital_placeholders(ctx: NarrativeContext, wanted: set[str]) -> dict
         if target_date is None:
             return 0
         raw_ts = _o(vital, "timestamp", None)
-        ts: datetime | None
+        target_datetime: datetime | None
         if isinstance(raw_ts, datetime):
-            ts = raw_ts
+            target_datetime = raw_ts
         else:
             try:
-                ts = datetime.fromisoformat(str(raw_ts)) if raw_ts else None
+                target_datetime = datetime.fromisoformat(str(raw_ts)) if raw_ts else None
             except ValueError:
-                ts = None
-        if ts is None:
+                target_datetime = None
+        if target_datetime is None:
             return 10_000  # unparseable timestamps rank last
-        return abs((ts.date() - target_date).days)
+        return abs((target_datetime.date() - target_date).days)
 
     ranked = sorted(enumerate(vitals), key=lambda pair: (_day_distance(pair[1]), pair[0]))
     resolved: dict[str, str] = {}

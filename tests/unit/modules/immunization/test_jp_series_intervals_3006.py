@@ -87,7 +87,7 @@ def test_a_vaccination_visit_does_not_give_a_dose_too_soon() -> None:
     dob = date(2025, 1, 1)
     d1 = ImmunizationRecord(vaccine_cvx="17", occurrence_date=dob + timedelta(days=88), dose_number=1)
     d1.encounter_id = "ENC-V1"
-    visit = VaccinationVisit(encounter_id="ENC-V2", day=dob + timedelta(days=100), is_flu=False)
+    visit = VaccinationVisit(encounter_id="ENC-V2", visit_date=dob + timedelta(days=100), is_flu=False)
     hib_only = {k: v for k, v in _JP.items() if k == "pediatric_hib"}
     out = bind_to_vaccination_visits(
         [d1], [visit], _child(dob), hib_only, as_of=date(2026, 11, 1), sim_start=None, flu_visit_candidate=False

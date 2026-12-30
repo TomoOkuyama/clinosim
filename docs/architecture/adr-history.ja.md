@@ -1024,7 +1024,7 @@ Negative/neutral:
 
 **追記 (Issue #4184):** 種類 20 のうち何も発注しない中止の半分は `complication_handlers/stop_orders.py` (`complication_stop_orders`、`log_anticoagulation_withhold`、`localize_complication_name`) に移り、context の上で動く。context には `still_running(drug)` (`running` と違い中止マーカーを見る)、`dvt_prophylaxis_planned`、`protocol_drugs`、`log_safety_skip(entry)` が加わった。種類 20 の治療の指示は日次ループに残り、日次ループはこの段階をまだ直接呼ぶ。
 
-**追記 (Issue #4185):** 種類 20 の治療の指示は `complication_handlers/treatment.py` に移り、種類 20 は登録された handler (`TREATMENT`、order `TREATMENT_ORDER`) になった。合併症アクションの種類はすべて registry の項目で、日次ループは発生した合併症ごとに `run_complication_handlers(event, ctx)` を 1 回呼ぶ (`before` / `after` の引数は削除)。context には `patient`、`admission_time`、`lab_results`、`active_complications`、`principal_icd_code`、`encounter_weight_kg()`、`creatinine_clearance(at)`、`gate_medication_orders_against(orders, at, active)` が加わった。seed は `complication_treatment_seed` のまま。
+**追記 (Issue #4185):** 種類 20 の治療の指示は `complication_handlers/treatment.py` に移り、種類 20 は登録された handler (`TREATMENT`、order `TREATMENT_ORDER`) になった。合併症アクションの種類はすべて registry の項目で、日次ループは発生した合併症ごとに `run_complication_handlers(event, ctx)` を 1 回呼ぶ (`before` / `after` の引数は削除)。context には `patient`、`admission_datetime`、`lab_results`、`active_complications`、`principal_icd_code`、`encounter_weight_kg()`、`creatinine_clearance(at)`、`gate_medication_orders_against(orders, at, active)` が加わった。seed は `complication_treatment_seed` のまま。
 
 **追記 (META #4724、AD-74):** 決定 3 はもう成り立たない。handler の seed は無くなった。`complication_action_seed`、`complication_antibiotic_seed`、`complication_treatment_seed` を削除し、`ComplicationActionContext.chart(orders)` は seed を取らず、記録する投与のスタッフの抽選は入院の RNG (`stay.rng`) で行う。乱数が要る種類は context のメソッド経由で同じ stream から引く。
 

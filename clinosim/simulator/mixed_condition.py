@@ -199,7 +199,7 @@ def co_disease_orders(
     *,
     patient_id: str,
     encounter_id: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     treat_day: int,
     country_key: str,
     ordered_by: str,
@@ -213,7 +213,7 @@ def co_disease_orders(
     days after the admission. Placed with the stay's ``rng``. On the
     admission day an as-needed order of a drug a scheduled order of
     ``existing`` gives is left out (``scheduled_order_covering``, Issue #4569)."""
-    start = admission_time + timedelta(days=treat_day)
+    start = admission_datetime + timedelta(days=treat_day)
     orders = place_admission_orders(
         protocol.model_dump(),
         patient_id,

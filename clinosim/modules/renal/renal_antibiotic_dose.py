@@ -274,7 +274,7 @@ def _rewritten_name(name: str, mg: float, interval: str, *, in_mg: bool = False)
 
 
 def creatinine_clearance(
-    patient: Any, encounter_id: str, admission_time: datetime, at: datetime, context: RenalDoseContext
+    patient: Any, encounter_id: str, admission_datetime: datetime, at: datetime, context: RenalDoseContext
 ) -> float | None:
     """The Cockcroft-Gault creatinine clearance (mL/min) of a patient at ``at``:
     the latest creatinine resulted by then, else the stay's first; the age at
@@ -285,11 +285,11 @@ def creatinine_clearance(
     from clinosim.modules.renal.aki_response import load_aki_response_rules
 
     creatinine = _creatinine_at(context.results, at, load_aki_response_rules().creatinine_lab)
-    return _clearance(patient, encounter_id, admission_time, creatinine, context.country)
+    return _clearance(patient, encounter_id, admission_datetime, creatinine, context.country)
 
 
 def clearance_of_creatinine(
-    patient: Any, encounter_id: str, admission_time: datetime, creatinine: float | None, country: str
+    patient: Any, encounter_id: str, admission_datetime: datetime, creatinine: float | None, country: str
 ) -> float | None:
     """The Cockcroft-Gault creatinine clearance (mL/min) of a creatinine the
     caller chose (mg/dL), by the formula and inputs of
@@ -297,7 +297,7 @@ def clearance_of_creatinine(
     the encounter; ``None`` for a minor or without a creatinine or weight.
     Issue #4394: the renal hold of a home medication at admission reads the
     patient's usual creatinine (the order is written before any result)."""
-    return _clearance(patient, encounter_id, admission_time, creatinine, country)
+    return _clearance(patient, encounter_id, admission_datetime, creatinine, country)
 
 
 def estimated_gfr_of_creatinine(patient: Any, at: datetime, creatinine: float | None, country: str) -> float | None:
@@ -332,7 +332,7 @@ def estimated_gfr_at(patient: Any, at: datetime, context: RenalDoseContext) -> f
 
 
 def _clearance(
-    patient: Any, encounter_id: str, admission_time: datetime, creatinine: float | None, country: str
+    patient: Any, encounter_id: str, admission_datetime: datetime, creatinine: float | None, country: str
 ) -> float | None:
     """The Cockcroft-Gault clearance of ``creatinine`` (mL/min): the age at
     admission in completed years (Issue #4557) and the weight charted on the
@@ -342,14 +342,14 @@ def _clearance(
 
     rules = _load_rules()
     # Completed years (Issue #4557), the age every other part of the record states.
-    age_years = age_in_years(getattr(patient, "date_of_birth", None), admission_time)
+    age_years = age_in_years(getattr(patient, "date_of_birth", None), admission_datetime)
     if age_years is None:
         age_years = int(getattr(patient, "age", 0) or 0)
     if age_years < rules.cockcroft_gault.min_age_years:
         return None
     if creatinine is None:
         return None
-    weight = encounter_weight_kg(patient, encounter_id, admission_time, country)
+    weight = encounter_weight_kg(patient, encounter_id, admission_datetime, country)
     count("renal.creatinine_clearance")
     count("renal.cockcroft_gault.antibiotic")
     cg = rules.cockcroft_gault
@@ -367,7 +367,7 @@ def _clearance(
     )
 
 
-def _written_mg(order: Order, patient: Any, admission_time: datetime, context: RenalDoseContext) -> float | None:
+def _written_mg(order: Order, patient: Any, admission_datetime: datetime, context: RenalDoseContext) -> float | None:
     """The mg of one written dose; a per-kg dose is for the weight charted on
     the encounter, capped at the written maximum. ``None`` for any other unit."""
     from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
@@ -377,7 +377,7 @@ def _written_mg(order: Order, patient: Any, admission_time: datetime, context: R
     if unit in _MG_PER_UNIT:
         return quantity * _MG_PER_UNIT[unit]
     if unit == "mg/kg":
-        mg = quantity * encounter_weight_kg(patient, order.encounter_id, admission_time, context.country)
+        mg = quantity * encounter_weight_kg(patient, order.encounter_id, admission_datetime, context.country)
         return min(mg, float(order.dose_max_quantity)) if order.dose_max_quantity else mg
     return None
 
@@ -452,7 +452,7 @@ def _decidable_rule(order: Order, country: str) -> _CountryRule | None:
 
 
 def apply_renal_dose_at_placement(
-    order: Order, patient: Any, admission_time: datetime, first_dose_at: datetime, context: RenalDoseContext
+    order: Order, patient: Any, admission_datetime: datetime, first_dose_at: datetime, context: RenalDoseContext
 ) -> bool:
     """Decide the renal dose of an antibiotic ``order`` when it is placed
     (Issue #4179), for its first dose at ``first_dose_at``, from what is known
@@ -474,15 +474,15 @@ def apply_renal_dose_at_placement(
     if creatinine is None:
         return False
     count("renal.antibiotic_dose.placement.first_dose_label", when=rule.first_dose_unchanged)
-    crcl = _clearance(patient, order.encounter_id, admission_time, creatinine, context.country)
+    crcl = _clearance(patient, order.encounter_id, admission_datetime, creatinine, context.country)
     if crcl is None:
         return False
-    _apply_band(order, patient, admission_time, crcl, rule, context)
+    _apply_band(order, patient, admission_datetime, crcl, rule, context)
     return True
 
 
 def apply_renal_dose(
-    order: Order, patient: Any, admission_time: datetime, at: datetime, context: RenalDoseContext
+    order: Order, patient: Any, admission_datetime: datetime, at: datetime, context: RenalDoseContext
 ) -> None:
     """Decide the renal dose of an antibiotic ``order`` for a first dose at
     ``at``, in place, from the latest creatinine resulted by then, else the
@@ -495,10 +495,10 @@ def apply_renal_dose(
     rule = _decidable_rule(order, context.country)
     if rule is None:
         return
-    crcl = creatinine_clearance(patient, order.encounter_id, admission_time, at, context)
+    crcl = creatinine_clearance(patient, order.encounter_id, admission_datetime, at, context)
     if crcl is None:
         return
-    _apply_band(order, patient, admission_time, crcl, rule, context)
+    _apply_band(order, patient, admission_datetime, crcl, rule, context)
 
 
 class RenalDoseReview(NamedTuple):
@@ -508,7 +508,7 @@ class RenalDoseReview(NamedTuple):
     for it). ``withhold`` (Issue #4422): the oral band of a drug rules it out
     at that clearance, so the order stops and ``regimen`` is ``None``."""
 
-    resulted_at: datetime
+    result_datetime: datetime
     crcl: float
     regimen: Order | None
     withhold: bool = False
@@ -541,7 +541,7 @@ def _is_oral_band_order(order: Order, country: str) -> bool:
 def review_renal_dose(
     order: Order,
     patient: Any,
-    admission_time: datetime,
+    admission_datetime: datetime,
     context: RenalDoseContext,
     *,
     decided_at: datetime,
@@ -593,16 +593,16 @@ def review_renal_dose(
     if oral:
         resulted_at, creatinine = later[-1]
         return _review_oral_band(
-            order, regimen, patient, admission_time, context, max(resulted_at, decided_at), creatinine, disease_id
+            order, regimen, patient, admission_datetime, context, max(resulted_at, decided_at), creatinine, disease_id
         )
     rule = _decidable_rule(regimen, context.country)
     if rule is None:
         return None
     resulted_at, creatinine = later[-1]
-    crcl = _clearance(patient, order.encounter_id, admission_time, creatinine, context.country)
+    crcl = _clearance(patient, order.encounter_id, admission_datetime, creatinine, context.country)
     if crcl is None:
         return None
-    _apply_band(regimen, patient, admission_time, crcl, rule, context, counted=False)
+    _apply_band(regimen, patient, admission_datetime, crcl, rule, context, counted=False)
     if (regimen.dose_quantity, regimen.dose_unit, regimen.frequency) == (
         order.dose_quantity,
         order.dose_unit,
@@ -646,7 +646,7 @@ def _is_held_by_dwell(
 def _apply_band(
     order: Order,
     patient: Any,
-    admission_time: datetime,
+    admission_datetime: datetime,
     crcl: float,
     rule: _CountryRule,
     context: RenalDoseContext,
@@ -679,7 +679,7 @@ def _apply_band(
     if band.daily_dose_mg is not None:
         # An absolute daily dose (vancomycin): the written dose may be weight
         # based, and a regimen already at or below the label dose is kept.
-        written_mg = _written_mg(order, patient, admission_time, context)
+        written_mg = _written_mg(order, patient, admission_datetime, context)
         if written_mg is None or written_mg * (order.frequency_per_day or 1) <= band.daily_dose_mg:
             return
         mg = band.daily_dose_mg * band.interval_hours / _HOURS_PER_DAY
@@ -887,7 +887,7 @@ def oral_renal_dose_at_placement(
     per_day: int | None,
     patient: Any,
     encounter_id: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     first_dose_at: datetime,
     context: RenalDoseContext,
     disease_id: str = "",
@@ -908,7 +908,7 @@ def oral_renal_dose_at_placement(
         return None
     creatinine, source = _placement_creatinine(context, first_dose_at)
     count(f"renal.home_medication_dose.placement.{source}")
-    crcl = _clearance(patient, encounter_id, admission_time, creatinine, context.country)
+    crcl = _clearance(patient, encounter_id, admission_datetime, creatinine, context.country)
     if crcl is None:
         return None
     vte = treats_venous_thromboembolism(patient, disease_id)
@@ -925,7 +925,7 @@ def _review_oral_band(
     order: Order,
     regimen: Order,
     patient: Any,
-    admission_time: datetime,
+    admission_datetime: datetime,
     context: RenalDoseContext,
     resulted_at: datetime,
     creatinine: float,
@@ -942,7 +942,7 @@ def _review_oral_band(
     Counts each outcome under ``renal.home_medication_dose.review``."""
     drug_id = order.drug_id or drug_ref(order.display_name or "")
     rule = _oral_band_rule(drug_id, context.country)
-    crcl = _clearance(patient, order.encounter_id, admission_time, creatinine, context.country)
+    crcl = _clearance(patient, order.encounter_id, admission_datetime, creatinine, context.country)
     if rule is None or crcl is None or regimen.dose_quantity is None:
         return None
     vte = treats_venous_thromboembolism(patient, disease_id)

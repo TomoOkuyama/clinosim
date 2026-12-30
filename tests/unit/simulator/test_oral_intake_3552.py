@@ -36,7 +36,7 @@ def _stay_and_run(state: PhysiologicalState):
     stay = SimpleNamespace(
         patient=SimpleNamespace(patient_id="POP-1"),
         encounter_id="ENC-1",
-        admission_time=T0,
+        admission_datetime=T0,
         attending_id="DR-1",
         disease_id="pneumonia",
         country="US",

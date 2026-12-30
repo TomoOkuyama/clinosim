@@ -38,7 +38,7 @@ def test_orders_match_current_medications_exactly(patient_factory):
     orders, _monitoring = _generate_home_medication_orders(
         p,
         encounter_id="ENC-1",
-        admission_time=datetime(2026, 1, 1, 8, 0),
+        admission_datetime=datetime(2026, 1, 1, 8, 0),
         attending_id="PR-1",
         rng=np.random.default_rng(0),
         country_key="us",
@@ -55,7 +55,7 @@ def test_empty_current_medications_produces_zero_home_orders(patient_factory):
     orders, _ = _generate_home_medication_orders(
         p,
         encounter_id="ENC-2",
-        admission_time=datetime(2026, 1, 1, 8, 0),
+        admission_datetime=datetime(2026, 1, 1, 8, 0),
         attending_id="PR-1",
         rng=np.random.default_rng(0),
         country_key="us",
@@ -74,7 +74,7 @@ def test_medication_hold_from_protocol_still_applies(patient_factory):
     orders, _ = _generate_home_medication_orders(
         p,
         encounter_id="ENC-3",
-        admission_time=datetime(2026, 1, 1, 8, 0),
+        admission_datetime=datetime(2026, 1, 1, 8, 0),
         attending_id="PR-1",
         rng=np.random.default_rng(0),
         protocol=_Protocol(),
@@ -91,7 +91,7 @@ def test_multiple_home_meds_all_ordered(patient_factory):
     orders, _ = _generate_home_medication_orders(
         p,
         encounter_id="ENC-4",
-        admission_time=datetime(2026, 1, 1, 8, 0),
+        admission_datetime=datetime(2026, 1, 1, 8, 0),
         attending_id="PR-1",
         rng=np.random.default_rng(0),
         country_key="us",
@@ -109,7 +109,7 @@ def test_current_medications_not_in_yaml_still_ordered(patient_factory):
     orders, _ = _generate_home_medication_orders(
         p,
         encounter_id="ENC-5",
-        admission_time=datetime(2026, 1, 1, 8, 0),
+        admission_datetime=datetime(2026, 1, 1, 8, 0),
         attending_id="PR-1",
         rng=np.random.default_rng(0),
         country_key="us",

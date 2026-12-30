@@ -215,7 +215,7 @@ def apply_hai_lab_lift(
     record,
     encounter,
     state_history: list[Any],
-    admission_time: datetime,
+    admission_datetime: datetime,
     country: str,
 ) -> int:
     """Apply HAI WBC + CRP forward-delta to existing lab_results.
@@ -263,7 +263,7 @@ def apply_hai_lab_lift(
         return 0
     sex = getattr(patient, "sex", "M")
     age = getattr(patient, "age", None)
-    admission_date = admission_time.date()
+    admission_date = admission_datetime.date()
 
     # Map OrderResult id -> Order so the WBC circadian uses the ORDER's
     # draw hour (the hour ``derive_lab_values`` was originally called
@@ -317,7 +317,7 @@ def apply_hai_lab_lift(
         # draw time (CRP: its lag before the draw), between the states before
         # and after the day's update; the lift reads the same point of the
         # stay's history.
-        state_snap = state_during_stay(state_history, admission_time, draw_time - lab_state_lag(lab_name))
+        state_snap = state_during_stay(state_history, admission_datetime, draw_time - lab_state_lag(lab_name))
 
         # Issue #2872: a child's WBC is derived on the pediatric scale.
         delta = _hai_lift_delta(state_snap, lab_name, effective_lift, draw_hour)

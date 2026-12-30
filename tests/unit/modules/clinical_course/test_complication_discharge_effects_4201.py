@@ -55,11 +55,11 @@ def _stay_orders() -> list[Order]:
 def test_the_effects_are_the_values_of_the_three_discharge_functions() -> None:
     orders, patient = _stay_orders(), _home_patient("Warfarin")
     effects = complication_discharge_effects(
-        orders, patient, "us", discharge_time=DISCHARGE, weight_kg=70.0, active_drugs=["Warfarin"]
+        orders, patient, "us", discharge_datetime=DISCHARGE, weight_kg=70.0, active_drugs=["Warfarin"]
     )
     excluded, spared = complication_stopped_antibiotic_classes(orders)
     specs = complication_discharge_specs(
-        orders, "us", discharge_time=DISCHARGE, weight_kg=70.0, active_drugs=["Warfarin"]
+        orders, "us", discharge_datetime=DISCHARGE, weight_kg=70.0, active_drugs=["Warfarin"]
     )
     assert specs and excluded and spared  # every field carries a value in this stay
     assert effects == ComplicationDischargeEffects(
@@ -73,7 +73,7 @@ def test_the_effects_are_the_values_of_the_three_discharge_functions() -> None:
 
 def test_a_stay_without_a_complication_drug_has_no_effects() -> None:
     effects = complication_discharge_effects(
-        [], _home_patient("Warfarin"), "us", discharge_time=DISCHARGE, weight_kg=70.0, active_drugs=()
+        [], _home_patient("Warfarin"), "us", discharge_datetime=DISCHARGE, weight_kg=70.0, active_drugs=()
     )
     assert effects == ComplicationDischargeEffects()
 
@@ -102,7 +102,7 @@ def test_each_handler_contributes_in_registry_order(monkeypatch) -> None:
     )
     monkeypatch.setattr(complication_handlers, "COMPLICATION_ACTION_HANDLERS", handlers)
     effects = complication_discharge_effects(
-        [], _home_patient(), "us", discharge_time=DISCHARGE, weight_kg=70.0, active_drugs=()
+        [], _home_patient(), "us", discharge_datetime=DISCHARGE, weight_kg=70.0, active_drugs=()
     )
     assert effects == ComplicationDischargeEffects(
         extra_specs=({"drug_id": "a"}, {"drug_id": "b"}),

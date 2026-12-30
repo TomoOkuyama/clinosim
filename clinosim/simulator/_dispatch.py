@@ -59,7 +59,7 @@ def _find_active_inpatient_record(
     (typically only one for a given moment).
     """
     active: CIFPatientRecord | None = None
-    best_admit: datetime | None = None
+    best_admission_datetime: datetime | None = None
     for record in patient_records:
         if record.patient.patient_id != person_id:
             continue
@@ -72,8 +72,8 @@ def _find_active_inpatient_record(
             continue
         if enc.discharge_datetime is not None and enc.discharge_datetime <= event_time:
             continue
-        if best_admit is None or enc.admission_datetime > best_admit:
-            best_admit = enc.admission_datetime
+        if best_admission_datetime is None or enc.admission_datetime > best_admission_datetime:
+            best_admission_datetime = enc.admission_datetime
             active = record
     return active
 
@@ -148,7 +148,7 @@ def _find_overlapping_inpatient_record(
     """
     est_discharge = event_time + timedelta(days=estimated_los_days)
     best: CIFPatientRecord | None = None
-    best_admit: datetime | None = None
+    best_admission_datetime: datetime | None = None
     for record in patient_records:
         if record.patient.patient_id != person_id:
             continue
@@ -164,8 +164,8 @@ def _find_overlapping_inpatient_record(
             continue
         if enc.admission_datetime >= est_discharge:
             continue
-        if best_admit is None or enc.admission_datetime < best_admit:
-            best_admit = enc.admission_datetime
+        if best_admission_datetime is None or enc.admission_datetime < best_admission_datetime:
+            best_admission_datetime = enc.admission_datetime
             best = record
     return best
 
@@ -219,7 +219,7 @@ def _verify_no_actual_overlap(
     new_dc = new_enc.discharge_datetime if new_enc.discharge_datetime is not None else datetime.max
     person_id = new_record.patient.patient_id
     best: CIFPatientRecord | None = None
-    best_admit: datetime | None = None
+    best_admission_datetime: datetime | None = None
     for record in patient_records:
         if record is new_record:
             continue
@@ -238,8 +238,8 @@ def _verify_no_actual_overlap(
             continue
         if rec_end <= new_admit:
             continue
-        if best_admit is None or rec_start < best_admit:
-            best_admit = rec_start
+        if best_admission_datetime is None or rec_start < best_admission_datetime:
+            best_admission_datetime = rec_start
             best = record
     return best
 

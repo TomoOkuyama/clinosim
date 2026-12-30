@@ -136,8 +136,8 @@ class _TimeRangeBounds(NamedTuple):
     end_m: int
     raw_end_y: int
     raw_end_m: int
-    snapshot_dt: datetime | None
-    start_dt_lb: datetime
+    snapshot_datetime: datetime | None
+    start_lower_bound_datetime: datetime
 
 
 def _activate_cached_person(
@@ -194,10 +194,10 @@ def _derive_time_range_bounds(config: SimulatorConfig) -> _TimeRangeBounds:
     end_y, end_m = int(config.time_range[1][:4]), int(config.time_range[1][5:7])
     raw_end_y, raw_end_m = end_y, end_m
 
-    snapshot_dt: datetime | None = None
+    snapshot_datetime: datetime | None = None
     if config.snapshot_date:
-        snapshot_dt = datetime.strptime(config.snapshot_date, "%Y-%m-%d")
-        snap_y, snap_m = snapshot_dt.year, snapshot_dt.month
+        snapshot_datetime = datetime.strptime(config.snapshot_date, "%Y-%m-%d")
+        snap_y, snap_m = snapshot_datetime.year, snapshot_datetime.month
         if (snap_y, snap_m) < (end_y, end_m):
             end_y, end_m = snap_y, snap_m
 
@@ -209,8 +209,8 @@ def _derive_time_range_bounds(config: SimulatorConfig) -> _TimeRangeBounds:
         end_m=end_m,
         raw_end_y=raw_end_y,
         raw_end_m=raw_end_m,
-        snapshot_dt=snapshot_dt,
-        start_dt_lb=start_dt_lb,
+        snapshot_datetime=snapshot_datetime,
+        start_lower_bound_datetime=start_dt_lb,
     )
 
 

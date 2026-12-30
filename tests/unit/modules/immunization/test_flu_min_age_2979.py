@@ -54,7 +54,7 @@ def test_engine_gives_no_flu_dose_before_six_months() -> None:
 def test_a_three_month_olds_flu_visit_gives_no_dose() -> None:
     dob = date(2023, 8, 15)
     baby = SimpleNamespace(patient_id="B1", age=3, sex="M", date_of_birth=dob, chronic_conditions=["X", "Y"])
-    visit = VaccinationVisit(encounter_id="ENC-FLU", day=date(2023, 11, 15), is_flu=True)
+    visit = VaccinationVisit(encounter_id="ENC-FLU", visit_date=date(2023, 11, 15), is_flu=True)
     out = bind_to_vaccination_visits(
         [],
         [visit],

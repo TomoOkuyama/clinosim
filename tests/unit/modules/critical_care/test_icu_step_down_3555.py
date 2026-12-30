@@ -111,7 +111,7 @@ def _run(**kw) -> SimpleNamespace:
 
 
 def _record(run: SimpleNamespace, day: int) -> bool:
-    dl._record_icu_support(SimpleNamespace(admission_time=_ADMIT), run, day)
+    dl._record_icu_support(SimpleNamespace(admission_datetime=_ADMIT), run, day)
     return run.icu_support[-1]
 
 

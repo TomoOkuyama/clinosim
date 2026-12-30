@@ -78,7 +78,7 @@ def _site_orders(stay, run, day: int) -> list:
 def test_every_archetype_and_escalation_order_of_day_n_lies_before_noon_of_its_date(hour: int, minute: int) -> None:
     admitted = _admitted(hour, minute)
     stay = _stay()
-    stay.admission_time = admitted
+    stay.admission_datetime = admitted
     for day in range(1, 6):
         run = _run(_running("ceftriaxone", "1g IV daily", admitted - timedelta(hours=1)))
         placed = _site_orders(stay, run, day)
@@ -105,7 +105,7 @@ def _dvt_stay(country: str, admitted: datetime):
     stay = _stay(country)
     stay.protocol = load_disease_protocol(_DVT)
     stay.disease_id = _DVT
-    stay.admission_time = admitted
+    stay.admission_datetime = admitted
     return stay
 
 
@@ -138,7 +138,8 @@ def test_a_day_two_major_bleed_leaves_no_heparin_order_after_the_hold(country: s
     onset = hospital_day_start(admitted, 2) + timedelta(hours=12)
     run.active_complications.add("major_bleeding")
     run_complication_handlers(
-        ComplicationActionEvent(entry=_major_bleeding(), onset=onset, day=2), dl._StayComplicationActions(stay, run, 2)
+        ComplicationActionEvent(entry=_major_bleeding(), onset_datetime=onset, day=2),
+        dl._StayComplicationActions(stay, run, 2),
     )
     (hold,) = [o for o in run.orders if is_stop_marker(o) and o.drug_id == "heparin"]
     assert hold.stop_reason == STOP_REASON_COMPLICATION_HOLD

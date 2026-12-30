@@ -133,7 +133,7 @@ from clinosim.modules.order import (
 
 # Order engine (各 simulator が直接 import)
 from clinosim.modules.order.engine import (
-    place_admission_orders,             # (protocol, patient_id, encounter_id, admission_time, country, rng, ordered_by="", patient_age=None, patient_weight_kg=None, id_infix="", ed_period=None, course_time_scale=1.0) -> list[Order]
+    place_admission_orders,             # (protocol, patient_id, encounter_id, admission_datetime, country, rng, ordered_by="", patient_age=None, patient_weight_kg=None, id_infix="", ed_period=None, course_time_scale=1.0) -> list[Order]
     place_daily_lab_orders,             # (protocol, patient_id, encounter_id, day_number, order_time, lab_frequency_multiplier, rng, ordered_by="") -> list[Order]
     place_imaging_orders,               # (disease_protocol, encounter_id, patient_id, admission_dt, day_index, severity, rng, sequence_counter, ed_period=None) -> list[Order]
     drop_legacy_duplicate_imaging,      # (admission_orders, structured_orders) -> list[Order]
@@ -204,26 +204,26 @@ from clinosim.modules.order.placed_order_mar import (
 # MAR の投与時刻枠と初回投与の helper、RNG-free (Issue #4208)
 from clinosim.modules.order.mar_schedule import (
     admin_hours_from_frequency,         # (freq_per_day) -> list[int] — the MAR admin hours of a prescribed frequency
-    first_dose_time,                    # (order, day, admission_time, *, given_from, order_day, admin_hours, patient_id) -> datetime | None
+    first_dose_time,                    # (order, day, admission_datetime, *, given_from, order_day, admin_hours, patient_id) -> datetime | None
     first_dose_delay_min,               # (patient_id, order_id, kind) -> int — hash-based minutes to a first dose
     first_dose_spacing_sec,             # (interval_hours) -> float — seconds the next slot is held back after a first dose
-    start_day,                          # (order, admission_time) -> int — first hospital day of a scheduled order
+    start_day,                          # (order, admission_datetime) -> int — first hospital day of a scheduled order
     given_dose_text,                    # (order, patient, weight_kg=None) -> str — the dose an administration records
     prn_category,                       # (drug_name) -> "opioid" | "non_opioid" | "benzodiazepine" | None
     is_triggered_prn,                   # (order) -> bool
     no_amount_dose_text,                # (order) -> str — 量も速度も無いオーダーの投与記録の用量: 用量指示、無ければ "" (薬剤名にしない、Issue #4291)
-    anchored_dose_times,                # (order, day, admission_time, interval_hours, *, first_dose_at=None) -> list[datetime] | None — 開始時の初回投与のあと、その時刻を保つ投与間隔ごとの投与 (Issue #4440)。腎機能調整の抗菌薬の指示どおりの初回投与のあとも同じ (Issue #4115)
+    anchored_dose_times,                # (order, day, admission_datetime, interval_hours, *, first_dose_at=None) -> list[datetime] | None — 開始時の初回投与のあと、その時刻を保つ投与間隔ごとの投与 (Issue #4440)。腎機能調整の抗菌薬の指示どおりの初回投与のあとも同じ (Issue #4115)
 )
 
 # 発注済み薬剤オーダーの日々の MAR (Issue #4206、simulator の medication pipeline から移動)
-from clinosim.modules.order.mar import generate_mar  # (patient, orders, day, admission_time, *, department="internal_medicine", roster, rng, potassium_hold=None, child=None, aki=None, dose_floor=None, lactate=None, sodium=None) -> list[MedicationAdministration]; draws from rng only for the staff assignment
-from clinosim.modules.order.mar import earliest_dose_time  # (order, admission_time, dose_floor=None) -> datetime — オーダーの最も早い投与時刻。腎機能による用量を決める初回投与 (Issue #4179)
-from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement  # (order, patient, admission_time, context, *, dose_floor=None) -> None — オーダーを出す時点で腎機能による用量を決め、添付文書が固定する初回量を記録する (Issue #4179)
-from clinosim.modules.order.renal_placement import decide_home_medication_renal_dose  # (drug_id, dose, frequency, patient, encounter_id, admission_time, ordered_at, context) -> OralRenalDose または None — 継続する持参薬の入院時オーダーを、退院処方の項目が読む経口区分で決める (Issue #4319)
+from clinosim.modules.order.mar import generate_mar  # (patient, orders, day, admission_datetime, *, department="internal_medicine", roster, rng, potassium_hold=None, child=None, aki=None, dose_floor=None, lactate=None, sodium=None) -> list[MedicationAdministration]; draws from rng only for the staff assignment
+from clinosim.modules.order.mar import earliest_dose_time  # (order, admission_datetime, dose_floor=None) -> datetime — オーダーの最も早い投与時刻。腎機能による用量を決める初回投与 (Issue #4179)
+from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement  # (order, patient, admission_datetime, context, *, dose_floor=None) -> None — オーダーを出す時点で腎機能による用量を決め、添付文書が固定する初回量を記録する (Issue #4179)
+from clinosim.modules.order.renal_placement import decide_home_medication_renal_dose  # (drug_id, dose, frequency, patient, encounter_id, admission_datetime, ordered_at, context) -> OralRenalDose または None — 継続する持参薬の入院時オーダーを、退院処方の項目が読む経口区分で決める (Issue #4319)
 
-from clinosim.modules.order.renal_placement import renal_dose_changes  # (orders, patient, admission_time, context, *, day, not_before, encounter_id, patient_id, ordered_by, dose_floor=None, renal_replacement=False, disease_id="") -> list[Order] — 後のクレアチニンで腎機能の用量区分が変わった実行中の薬剤ごとの中止マーカーと置き換えオーダー (Issue #4316)。経口の区分が投与対象外とする実行中の経口薬の中止マーカー (理由 renal_withhold、Issue #4422)
+from clinosim.modules.order.renal_placement import renal_dose_changes  # (orders, patient, admission_datetime, context, *, day, not_before, encounter_id, patient_id, ordered_by, dose_floor=None, renal_replacement=False, disease_id="") -> list[Order] — 後のクレアチニンで腎機能の用量区分が変わった実行中の薬剤ごとの中止マーカーと置き換えオーダー (Issue #4316)。経口の区分が投与対象外とする実行中の経口薬の中止マーカー (理由 renal_withhold、Issue #4422)
 
-from clinosim.modules.order.dose_placement import decide_dose_at_placement  # (order, patient, admission_time, renal_context, *, child, country, dose_floor=None) -> None — オーダーを出す時点で、未成年は体重換算の用量、成人は腎機能による用量を決める (Issue #4340)
+from clinosim.modules.order.dose_placement import decide_dose_at_placement  # (order, patient, admission_datetime, renal_context, *, child, country, dose_floor=None) -> None — オーダーを出す時点で、未成年は体重換算の用量、成人は腎機能による用量を決める (Issue #4340)
 
 # 持ち帰り処方の更新、FHIR export 時に計算 (Issue #2610)
 from clinosim.modules.order.prescription_supersede import prescription_closures  # (records, run_end) -> {(encounter_id, seq): Closure}
@@ -233,7 +233,7 @@ from clinosim.modules.order.entry_dose import resolve_entry_dose  # (spec, home_
 
 # プロトコルの注射の投与期間のあとの院内の経口への切り替え (Issue #4113)。乱数を引かない
 from clinosim.modules.order.step_down import step_down_entry  # (drugs, country, drug_id) -> `first_line` の項目の `step_down` が指定する `discharge_oral` の項目、無ければ None
-from clinosim.modules.order.step_down import link_step_down  # (course_orders, oral_orders, admission_time) -> None。投与期間は最終日の翌日の経口薬の最初の定時投与まで続き、経口のオーダーはそのときに開始してそれを置き換える
+from clinosim.modules.order.step_down import link_step_down  # (course_orders, oral_orders, admission_datetime) -> None。投与期間は最終日の翌日の経口薬の最初の定時投与まで続き、経口のオーダーはそのときに開始してそれを置き換える
 from clinosim.modules.order.step_down import step_down_days_left  # (orders, administrations) -> {drug_id: 日数}。経口への切り替えの各投与期間の退院時の残り日数
 from clinosim.modules.order.antibiotic_step_down import meets_criteria, step_down_courses, step_down_orders, end_iv_course  # (criteria_key, vitals, day_start, *, oral_intake) -> bool。`step_down_criteria` を持つ `first_line` の項目 (course archetype が開始した投与には `antibiotics_if_infectious` の項目、Issue #4716) の、基準による注射から経口への抗菌薬の切り替え。各病院日の開始時に判定する (Issue #4112)
 from clinosim.modules.order.step_down import continue_parenteral_while_nil_by_mouth  # (orders, on_date, nil_by_mouth_at) -> [新しいオーダー]。その日の MAR の前に、患者が経口薬を服用できない間は注射薬を投与する: 切り替えを 1 日遅らせるか、次の経口投与まで注射薬を再開する (Issue #4466)
@@ -243,7 +243,7 @@ from clinosim.modules.order.pediatric_dose import pediatric_order_name  # (name,
 from clinosim.modules.order.pediatric_dose import redose_order_for_child  # (order, age_months, weight_kg, country, age_days=None) -> None; 未成年の入院オーダーをその場で再計算 (Issue #3004)
 from clinosim.modules.order.pediatric_dose import pediatric_dose_text  # (drug, dose, age_months, weight_kg, country, age_days=None) -> 未成年の処方用量テキスト
 from clinosim.modules.order.pediatric_dose import maintenance_fluid_ml_per_h  # (weight_kg) -> Holliday-Segar の mL/h
-from clinosim.modules.order.pediatric_dose import child_dosing  # (patient, encounter_id, admission_time, country) -> ChildDosing | None (成人は None); 未成年の用量の基準になる入院時の年齢と体重 (Issue #3004, #3999)
+from clinosim.modules.order.pediatric_dose import child_dosing  # (patient, encounter_id, admission_datetime, country) -> ChildDosing | None (成人は None); 未成年の用量の基準になる入院時の年齢と体重 (Issue #3004, #3999)
 from clinosim.modules.order.pediatric_dose import dose_orders_for_child  # (orders, child) -> None; 未成年の投薬オーダーをその場で再計算、None なら何もしない (Issue #3004, #3999)
 
 # 投与経路のヒューリスティック (Issue #2295, #2389, #3999)

@@ -284,7 +284,7 @@ pH の結合 (Issue #4540) は 2 つの規則である。乳酸の項は、一�
 
 ### 時間の扱い
 
-`state_at(pre, post, fraction)` は、2 つの状態のあいだですべての数値変数を線形に補間する。`state_during_stay(day_states, admission_time, when)` は、入院中のある時刻の状態を返す (病日 0 は入院から真夜中まで、以降の日は真夜中から真夜中まで。`day_states[k]` は `k` 日目の開始時の状態)。`lab_state_lag(lab_name)` は、CRP に 24 時間の遅れを与え (`CRP_STATE_LAG_HOURS`: 血清 CRP は約 6 時間で 5 mg/L を超えて上がり、約 48 時間でピークになり、半減期は約 19 時間。Pepys and Hirschfield, J Clin Invest 2003;111:1805-12)、他のすべての検査には与えない。daily loop は、1 日の検査をその採血時刻の状態から、各バイタルの測定をその時刻の状態から導く。
+`state_at(pre, post, fraction)` は、2 つの状態のあいだですべての数値変数を線形に補間する。`state_during_stay(day_states, admission_datetime, when)` は、入院中のある時刻の状態を返す (病日 0 は入院から真夜中まで、以降の日は真夜中から真夜中まで。`day_states[k]` は `k` 日目の開始時の状態)。`lab_state_lag(lab_name)` は、CRP に 24 時間の遅れを与え (`CRP_STATE_LAG_HOURS`: 血清 CRP は約 6 時間で 5 mg/L を超えて上がり、約 48 時間でピークになり、半減期は約 19 時間。Pepys and Hirschfield, J Clin Invest 2003;111:1805-12)、他のすべての検査には与えない。daily loop は、1 日の検査をその採血時刻の状態から、各バイタルの測定をその時刻の状態から導く。
 
 ### モジュール間の注記
 - **observation**: `derive_lab_values` (`true_labs.patient_true_labs` 経由) と `derive_observed_vitals` を呼び、observation のページに書かれた検査ノイズ、フラグ、検体の影響を加える。

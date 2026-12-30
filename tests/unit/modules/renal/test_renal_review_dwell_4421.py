@@ -85,7 +85,7 @@ def _review(order: Order, series: list[tuple[float, float]], last_change_at: dat
 def _replaced(review: RenalDoseReview) -> Order:
     """The replacement order a review gives, as the order module writes it."""
     assert review.regimen is not None
-    review.regimen.ordered_datetime = review.resulted_at
+    review.regimen.ordered_datetime = review.result_datetime
     return review.regimen
 
 
@@ -105,10 +105,10 @@ def test_a_creatinine_oscillating_across_a_boundary_gives_one_change_not_three()
     running = _replaced(first)
     fired_counters.reset()
     # The next day's result is back across the boundary (68 again): held.
-    assert _review(running, [(0, 1.0), (24, 2.0), (48, 1.0)], first.resulted_at) is None
+    assert _review(running, [(0, 1.0), (24, 2.0), (48, 1.0)], first.result_datetime) is None
     assert fired_counters.snapshot().get("renal.antibiotic_dose.review.dwell_held") == 1
     # And on to a further day inside the dwell: still held.
-    assert _review(running, [(0, 1.0), (24, 2.0), (48, 1.0), (60, 2.0)], first.resulted_at) is None
+    assert _review(running, [(0, 1.0), (24, 2.0), (48, 1.0), (60, 2.0)], first.result_datetime) is None
 
 
 def test_a_sustained_change_is_applied_once_the_dwell_is_over() -> None:
@@ -117,7 +117,7 @@ def test_a_sustained_change_is_applied_once_the_dwell_is_over() -> None:
     assert first is not None
     running = _replaced(first)
     # Creatinine back to 1.0 and staying there: applied from the first result after the dwell.
-    after = _review(running, [(24, 2.0), (48, 1.0), (24 + 24 * 3 + 1, 1.0)], first.resulted_at)
+    after = _review(running, [(24, 2.0), (48, 1.0), (24 + 24 * 3 + 1, 1.0)], first.result_datetime)
     assert after is not None and after.regimen is not None
     assert (after.regimen.dose_quantity, after.regimen.frequency) == (1.0, "Q8H")
 
@@ -128,7 +128,7 @@ def test_a_clearance_two_band_edges_away_is_applied_inside_the_dwell() -> None:
     assert first is not None
     running = _replaced(first)
     # Creatinine 9.0 gives a clearance of 7: below the edges 25 and 9 from 34 (two steps).
-    worse = _review(running, [(24, 2.0), (48, 9.0)], first.resulted_at)
+    worse = _review(running, [(24, 2.0), (48, 9.0)], first.result_datetime)
     assert worse is not None and worse.regimen is not None
     assert (worse.regimen.dose_quantity, worse.regimen.frequency) == (500.0, "DAILY")
 

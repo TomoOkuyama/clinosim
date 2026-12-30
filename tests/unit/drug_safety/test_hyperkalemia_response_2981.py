@@ -79,9 +79,9 @@ def test_potassium_hold_starts_at_the_first_result_at_or_above_the_threshold() -
     results = [_k(5.8, datetime(2026, 3, 2, 6, 40)), _k(6.5, datetime(2026, 3, 2, 7, 10))]
     hold = potassium_hold_from_results(results)
     assert hold is not None
-    assert hold.since == datetime(2026, 3, 2, 7, 10)
+    assert hold.hold_start == datetime(2026, 3, 2, 7, 10)
     assert hold.value == 6.5
-    assert PotassiumHold(since=hold.since, value=6.0).reason == "K 6.0 mmol/L"
+    assert PotassiumHold(hold_start=hold.hold_start, value=6.0).reason == "K 6.0 mmol/L"
     assert potassium_hold_from_results([_k(5.9, datetime(2026, 3, 2, 7, 0))]) is None
     # Other analytes never trigger.
     assert potassium_hold_from_results([OrderResult(lab_name="Na", value=160.0)]) is None
@@ -130,7 +130,7 @@ def test_a_hyperkalemia_treatment_order_is_placed(country: str) -> None:
         assert o.order_type == OrderType.MEDICATION
         assert o.status == OrderStatus.PLACED
         assert o.single_dose
-        assert o.ordered_datetime >= hold.since
+        assert o.ordered_datetime >= hold.hold_start
         assert o.order_id.startswith("ORD-ENC-2981-HYPERK-D1-")
         assert "6.5" in o.clinical_intent and "6.5" in o.clinical_intent_ja
         assert o.dose_text_en and o.dose_text_ja

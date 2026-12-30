@@ -159,20 +159,20 @@ def sampled_stay_days(los_cfg: dict[str, Any], rng: np.random.Generator) -> int:
     return int(round(max(los_cfg.get("min", 5), min(los_cfg.get("max", 30), drawn))))
 
 
-def _planned_discharge_datetime(admission_time: datetime, actual_los: int, dc_hour: int) -> datetime:
+def _planned_discharge_datetime(admission_datetime: datetime, actual_los: int, dc_hour: int) -> datetime:
     """Discharge timestamp for a planned (non-death) discharge.
 
     The discharge date is `admission_date + actual_los`, and the hour is set
     absolutely from `dc_hour` (typically clamped to 09-16 for business-hour
-    discharge). The minute is preserved from admission_time so patients do
+    discharge). The minute is preserved from admission_datetime so patients do
     not all land on the same minute.
 
     Extracted from `_simulate_patient` (Issue #468) so the invariant can be
     unit-tested. The pre-fix code added `dc_hour` as an offset to
-    admission_time, which rolled afternoon admissions past midnight and
+    admission_datetime, which rolled afternoon admissions past midnight and
     silently defeated the clamp.
     """
-    return (admission_time + timedelta(days=actual_los)).replace(hour=dc_hour, minute=admission_time.minute)
+    return (admission_datetime + timedelta(days=actual_los)).replace(hour=dc_hour, minute=admission_datetime.minute)
 
 
 def diagnosis_code_for_patient(protocol: Any, patient: Any, code: str) -> str:
@@ -324,7 +324,7 @@ def _attach_implied_chronic_conditions(
     *,
     disease_id: str,
     patient: PatientProfile,
-    admission_time: datetime,
+    admission_datetime: datetime,
 ) -> None:
     """RM-7d: append newly-diagnosed chronic conditions implied by
     the primary admission disease.
@@ -346,7 +346,7 @@ def _attach_implied_chronic_conditions(
         for c in (getattr(patient, "chronic_conditions", []) or [])
     }
     patient_age = int(getattr(patient, "age", 0) or 0)
-    adm_date = getattr(admission_time, "date", lambda: admission_time)()
+    adm_date = getattr(admission_datetime, "date", lambda: admission_datetime)()
     dob = getattr(patient, "date_of_birth", None)
     added: list[ChronicCondition] = []
     for code in implied_chronic_codes_to_add(
@@ -373,7 +373,7 @@ def _attach_implied_chronic_conditions(
         patient.chronic_conditions.append(condition)
         added.append(condition)
     if added:
-        _state_implied_chronic_stages(patient, added, admission_time.year)
+        _state_implied_chronic_stages(patient, added, admission_datetime.year)
         # Issue #5347: a kidney disease the stay states has the kidney function of its stage.
         from clinosim.modules.longitudinal.ckd_stage_reserve import profile_for_ckd_stage
 
@@ -411,20 +411,20 @@ def _stay_cultures(
     disease_id: str,
     orders: list[Order],
     encounter_id: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     config: SimulatorConfig,
-    discharge_time: datetime,
+    discharge_datetime: datetime,
 ) -> StayCultures:
     """What the discharge prescription reads of the stay's cultures: the results ``_derive_microbiology``
     records (each draw has its own seed), without recording anything."""
-    results = derived_culture_results(disease_id, orders, encounter_id, admission_time, config.random_seed)
-    return stay_cultures(results, orders, discharge_time)
+    results = derived_culture_results(disease_id, orders, encounter_id, admission_datetime, config.random_seed)
+    return stay_cultures(results, orders, discharge_datetime)
 
 
 def _derive_microbiology(
     *,
     disease_id: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     encounter: Any,
     config: SimulatorConfig,
     orders: list[Order],
@@ -449,7 +449,7 @@ def _derive_microbiology(
     )
 
     enc_id = encounter.encounter_id
-    draws, unordered = stay_culture_draws(disease_id, orders, enc_id, admission_time, config.random_seed)
+    draws, unordered = stay_culture_draws(disease_id, orders, enc_id, admission_datetime, config.random_seed)
     for spec in unordered:
         name = workup_culture_order(spec)
         orders.append(
@@ -462,7 +462,7 @@ def _derive_microbiology(
                 urgency="stat",
                 clinical_intent=t("encounter_intent.admission_workup", "en", test=name),
                 clinical_intent_ja=t("encounter_intent.admission_workup", "ja", test=order_test_display(name, "ja")),
-                ordered_datetime=admission_time,
+                ordered_datetime=admission_datetime,
                 ordered_by=encounter.attending_physician_id,
                 status=OrderStatus.PLACED,
             )
@@ -493,7 +493,7 @@ def _finalize_discharge(
     disease_id: str,
     protocol: DiseaseProtocol,
     attending_id: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     encounter: Any,
     country_key: str,
     state: Any,
@@ -508,7 +508,7 @@ def _finalize_discharge(
     lactate_high_at_discharge: bool = False,
     hypoperfusion_in_record_at_discharge: bool = True,
     discharge_barthel: int | None = None,
-    discharge_time: datetime | None = None,
+    discharge_datetime: datetime | None = None,
     lab_results: list[OrderResult] | None = None,
     administrations: list[MedicationAdministration] | None = None,
     bleed_hold: StayBleedHold | None = None,
@@ -544,14 +544,14 @@ def _finalize_discharge(
             disease_id,
             protocol,
             attending_id,
-            admission_time,
+            admission_datetime,
             rng,
             encounter_id=encounter.encounter_id,
             country_key=country_key,
             final_renal_function=final_renal,
             aki_active=aki_at_discharge,
             lactate_high=lactate_high_at_discharge,
-            discharge_time=discharge_time,
+            discharge_datetime=discharge_datetime,
             culture=culture,
             # Issue #2992: a discharge hold names only a drug the patient took.
             ordered_drugs=[o.display_name for o in all_orders if o.order_type == OrderType.MEDICATION],
@@ -562,8 +562,8 @@ def _finalize_discharge(
                 all_orders,
                 patient,
                 country_key,
-                discharge_time=discharge_time,
-                weight_kg=float(encounter_weight_kg(patient, encounter.encounter_id, admission_time, country_key)),
+                discharge_datetime=discharge_datetime,
+                weight_kg=float(encounter_weight_kg(patient, encounter.encounter_id, admission_datetime, country_key)),
                 active_drugs=active_medications(
                     patient, [o.display_name for o in all_orders if o.order_type == OrderType.MEDICATION]
                 ),
@@ -573,7 +573,7 @@ def _finalize_discharge(
             # Issue #4176: the stay's results, for the creatinine clearance at discharge.
             renal=RenalDoseContext(lab_results, country_key) if lab_results is not None else None,
             # Issues #4113, #4764: an oral course's days left, and a phase still to start.
-            pending_phases=pending_phase_doses(all_orders, discharge_time),
+            pending_phases=pending_phase_doses(all_orders, discharge_datetime),
             course_days_left=course_days_left_at_discharge(
                 all_orders, administrations or (), protocol.drugs, country_key, encounter
             ),
@@ -611,7 +611,7 @@ def _finalize_discharge(
         # phase of a via-ED admission precedes the admission by the ED stay).
         from clinosim.simulator.stroke_onset import last_known_well
 
-        arrival = ed_arrival(admission_time) if encounter.admit_source == AdmitSource.EMD else admission_time
+        arrival = ed_arrival(admission_datetime) if encounter.admit_source == AdmitSource.EMD else admission_datetime
         encounter.last_known_well = last_known_well(encounter.encounter_id, disease_id, arrival, country_key)
     if not encounter.discharge_disposition:
         # EXP on death (#299), SNF when still unsafe for home at the end of
@@ -647,7 +647,7 @@ def _run_post_encounter_stage(
     disease_id: str,
     encounter: Any,
     state_history: list,
-    admission_time: datetime,
+    admission_datetime: datetime,
 ) -> None:
     """POST_ENCOUNTER stage (AD-55 encounter-bound Modules) — runs
     after the daily loop produces the full clinical course.
@@ -713,7 +713,7 @@ def _run_post_encounter_stage(
         record=record,
         encounter=encounter,
         state_history=state_history,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         country=config.country,
     )
 
@@ -734,7 +734,7 @@ class _Admission:
     state: PhysiologicalState
     symptom_floor: dict[str, float]
     secondary_disease_id: str | None
-    admission_time: datetime
+    admission_datetime: datetime
     encounter: Encounter
     department: str
     attending_id: str
@@ -860,12 +860,14 @@ def _admission_encounter(
         adm_hour = int(rng.normal(stay_values.urgent_admission_hour.mean, stay_values.urgent_admission_hour.sd))
         adm_hour = max(stay_values.urgent_admission_hour.min, min(stay_values.urgent_admission_hour.max, adm_hour))
     adm_minute = int(rng.integers(0, 60))
-    admission_time = datetime(event.timestamp.year, event.timestamp.month, event.timestamp.day, adm_hour, adm_minute)
-    state.timestamp = admission_time
+    admission_datetime = datetime(
+        event.timestamp.year, event.timestamp.month, event.timestamp.day, adm_hour, adm_minute
+    )
+    state.timestamp = admission_datetime
     chief_complaint = disease_chief_complaint(protocol, country=config.country)
     encounter = create_inpatient_encounter(
         patient.patient_id,
-        admission_time,
+        admission_datetime,
         chief_complaint=chief_complaint,
         visit_number=readmission_number + 1,
     )
@@ -915,7 +917,7 @@ def _admission_encounter(
     if step_floor is not None:
         target_los = max(target_los, step_floor)
 
-    return admission_time, encounter, department, attending_id, country_key, los_cfg, target_los
+    return admission_datetime, encounter, department, attending_id, country_key, los_cfg, target_los
 
 
 def _admission_orders(
@@ -926,7 +928,7 @@ def _admission_orders(
     *,
     secondary_protocol: DiseaseProtocol | None,
     severity: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     encounter: Encounter,
     attending_id: str,
     country_key: str,
@@ -943,19 +945,21 @@ def _admission_orders(
     # Admission orders
     from clinosim.modules.order.pediatric_dose import child_dosing
 
-    _child = child_dosing(patient, encounter.encounter_id, admission_time, country_key)
+    _child = child_dosing(patient, encounter.encounter_id, admission_datetime, country_key)
     count("order.child_dosing.inpatient", when=_child is not None)
     # Issue #3434: a patient admitted through the ED has the work-up ordered
     # in the ED, [ED arrival, admission] (``ed_phase_window``).
     ed_period = (
-        ed_phase_window(admission_time) if _admission_route_fields(protocol, disease_id)[0] == AdmitSource.EMD else None
+        ed_phase_window(admission_datetime)
+        if _admission_route_fields(protocol, disease_id)[0] == AdmitSource.EMD
+        else None
     )
     count("admission.via_ed", when=ed_period is not None)
     admission_orders = place_admission_orders(
         protocol.model_dump(),
         patient.patient_id,
         encounter.encounter_id,
-        admission_time,
+        admission_datetime,
         country=country_key,
         rng=rng,
         ordered_by=attending_id,
@@ -981,7 +985,7 @@ def _admission_orders(
         protocol,
         encounter.encounter_id,
         patient.patient_id,
-        admission_time,
+        admission_datetime,
         day_index=0,
         severity=severity,
         rng=rng,
@@ -994,7 +998,7 @@ def _admission_orders(
     admission_orders.extend(adm_imaging)
     # Issue #3957: a negative placement draw does not date a work-up order
     # before the stay (or, through the ED, before the ED arrival).
-    work_up_window = EncounterWindow(ed_period[0] if ed_period else admission_time)
+    work_up_window = EncounterWindow(ed_period[0] if ed_period else admission_datetime)
     for _o in admission_orders:
         _o.ordered_datetime = place_in_window(_o.ordered_datetime, work_up_window)
 
@@ -1010,7 +1014,7 @@ def _admission_orders(
             admission_orders,
             patient_id=patient.patient_id,
             encounter_id=encounter.encounter_id,
-            admission_time=admission_time,
+            admission_datetime=admission_datetime,
             treat_day=co_day,
             country_key=country_key,
             ordered_by=attending_id,
@@ -1036,7 +1040,7 @@ def _admission_home_medications(
     rng: np.random.Generator,
     *,
     state: PhysiologicalState,
-    admission_time: datetime,
+    admission_datetime: datetime,
     encounter: Encounter,
     attending_id: str,
     country_key: str,
@@ -1049,12 +1053,12 @@ def _admission_home_medications(
     # Home medication orders (chronic condition continuation)
     # Issue #2995: the home medications at admission, kept on the record for
     # the admission H&P (later encounters replace patient.current_medications).
-    expire_ended_courses(patient, admission_time)
+    expire_ended_courses(patient, admission_datetime)
     home_medications_at_admission = list(patient.current_medications)
     home_med_orders, chronic_monitoring = _generate_home_medication_orders(
         patient,
         encounter.encounter_id,
-        admission_time,
+        admission_datetime,
         attending_id,
         rng,
         state=state,
@@ -1079,7 +1083,7 @@ def _admission_home_medications(
         admission_orders,
         patient,
         encounter.encounter_id,
-        admission_time,
+        admission_datetime,
         attending_id,
         protocol=protocol,
         country=country_key,
@@ -1096,7 +1100,7 @@ def _admission_home_medications(
         {o.order_id for o in home_med_orders},
         country_key,
         patient=patient,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
     )
 
     return admission_orders, home_medications_at_admission, chronic_monitoring
@@ -1134,7 +1138,7 @@ def _revascularization_procedures(
     config: SimulatorConfig,
     rng: np.random.Generator,
     *,
-    admission_time: datetime,
+    admission_datetime: datetime,
     encounter: Encounter,
     department: str,
     attending_id: str,
@@ -1151,14 +1155,14 @@ def _revascularization_procedures(
         record = build_pci_record(
             patient.patient_id,
             encounter.encounter_id,
-            admission_time + timedelta(hours=plan.pci_delay_hours),
+            admission_datetime + timedelta(hours=plan.pci_delay_hours),
             config.country,
             bedside_count,
             performer_id=encounter.attending_physician_id,
             disease_id=disease_id,
             rng=rng,
         )
-        day = (record.start_datetime.date() - admission_time.date()).days
+        day = (record.start_datetime.date() - admission_datetime.date()).days
         return [record], [], None, None, day + 1
     if plan.strategy != CABG:
         return [], [], None, None, None
@@ -1168,7 +1172,7 @@ def _revascularization_procedures(
         patient,
         disease_id,
         encounter.encounter_id,
-        admission_time,
+        admission_datetime,
         SimpleNamespace(procedure=operation),
         rng,
         config.country,
@@ -1176,7 +1180,7 @@ def _revascularization_procedures(
         anesthesiologist_id=anes_id or attending_id,
         operating_rooms=int((hospital_ops or {}).get("resource_capacity", {}).get("operating_rooms", 2)),
     )
-    day = (record.start_datetime.date() - admission_time.date()).days
+    day = (record.start_datetime.date() - admission_datetime.date()).days
     sessions = generate_rehab_sessions(
         patient.patient_id,
         encounter.encounter_id,
@@ -1200,7 +1204,7 @@ def _admission_procedures(
     *,
     state: PhysiologicalState,
     severity: str,
-    admission_time: datetime,
+    admission_datetime: datetime,
     encounter: Encounter,
     department: str,
     attending_id: str,
@@ -1238,7 +1242,7 @@ def _admission_procedures(
             patient,
             disease_id,
             encounter.encounter_id,
-            admission_time,
+            admission_datetime,
             protocol,
             rng,
             config.country,
@@ -1252,7 +1256,7 @@ def _admission_procedures(
             apply_state_delta(state, var, delta)
         _postop_pain = (protocol.procedure or {}).get("postoperative_pain_level")
         if _postop_pain is not None:
-            surgery_pain = ((proc.start_datetime.date() - admission_time.date()).days, float(_postop_pain))
+            surgery_pain = ((proc.start_datetime.date() - admission_datetime.date()).days, float(_postop_pain))
         rehab_sessions = generate_rehab_sessions(
             patient.patient_id,
             encounter.encounter_id,
@@ -1268,7 +1272,7 @@ def _admission_procedures(
         patient.patient_id,
         encounter.encounter_id,
         disease_id,
-        admission_time,
+        admission_datetime,
         severity,
         rng,
         config.country,
@@ -1285,7 +1289,7 @@ def _admission_procedures(
             roster,
             config,
             rng,
-            admission_time=admission_time,
+            admission_datetime=admission_datetime,
             encounter=encounter,
             department=department,
             attending_id=attending_id,
@@ -1309,7 +1313,7 @@ def _admission_procedures(
     _attach_implied_chronic_conditions(
         disease_id=disease_id,
         patient=patient,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
     )
 
     return procedures, rehab_sessions, surgery_pain, differential, operation_impacts, stay_floor
@@ -1347,7 +1351,7 @@ def _admit(
         secondary_protocol=secondary_protocol,
         country=config.country,
     )
-    admission_time, encounter, department, attending_id, country_key, los_cfg, target_los = _admission_encounter(
+    admission_datetime, encounter, department, attending_id, country_key, los_cfg, target_los = _admission_encounter(
         patient,
         event,
         protocol,
@@ -1367,7 +1371,7 @@ def _admit(
         rng,
         secondary_protocol=secondary_protocol,
         severity=severity,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         encounter=encounter,
         attending_id=attending_id,
         country_key=country_key,
@@ -1382,7 +1386,7 @@ def _admit(
         protocol,
         rng,
         state=state,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         encounter=encounter,
         attending_id=attending_id,
         country_key=country_key,
@@ -1398,7 +1402,7 @@ def _admit(
         rng,
         state=state,
         severity=severity,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         encounter=encounter,
         department=department,
         attending_id=attending_id,
@@ -1412,7 +1416,7 @@ def _admit(
         state=state,
         symptom_floor=symptom_floor,
         secondary_disease_id=secondary_disease_id,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         encounter=encounter,
         department=department,
         attending_id=attending_id,
@@ -1539,7 +1543,7 @@ def _record_discharge(
     stay_values = load_stay_parameters()
     state = admission.state
     symptom_floor = admission.symptom_floor
-    admission_time = admission.admission_time
+    admission_datetime = admission.admission_datetime
     encounter = admission.encounter
     department = admission.department
     attending_id = admission.attending_id
@@ -1566,12 +1570,12 @@ def _record_discharge(
         if not death_occurred
         else 0
     )
-    planned_discharge = _planned_discharge_datetime(admission_time, actual_los, dc_hour)
+    planned_discharge = _planned_discharge_datetime(admission_datetime, actual_los, dc_hour)
     if not death_occurred:
         # Issue #4728: a planned discharge is not earlier than the configured minimum stay, whatever the discharge
         # hour is (an early-hour discharge after a late-hour admission would fall a few hours short of it).
         planned_discharge = max(
-            planned_discharge, admission_time + timedelta(days=int(admission.los_cfg.get("min", 0)))
+            planned_discharge, admission_datetime + timedelta(days=int(admission.los_cfg.get("min", 0)))
         )
 
     from clinosim.simulator.medication_pipeline import doses_before_discharge, missed_single_doses
@@ -1581,7 +1585,7 @@ def _record_discharge(
         disease_id=disease_id,
         protocol=protocol,
         attending_id=attending_id,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         encounter=encounter,
         country_key=country_key,
         state=state,
@@ -1596,14 +1600,14 @@ def _record_discharge(
         lactate_high_at_discharge=loop_result.lactate_high_at_discharge,
         hypoperfusion_in_record_at_discharge=loop_result.hypoperfusion_in_record_at_discharge,
         discharge_barthel=all_adl[-1].barthel_score if all_adl else None,
-        discharge_time=planned_discharge,
+        discharge_datetime=planned_discharge,
         lab_results=all_lab_results,
         # Issue #4716: with the doses of the discharge day, so a course begun in hospital is not prescribed
         # again for a day it was already given on.
         administrations=all_mars + doses_before_discharge(loop_result.discharge_day_mars, planned_discharge),
         bleed_hold=loop_result.bleed_hold,
         culture=_stay_cultures(
-            disease_id, all_orders, encounter.encounter_id, admission_time, config, planned_discharge
+            disease_id, all_orders, encounter.encounter_id, admission_datetime, config, planned_discharge
         ),
     )
 
@@ -1616,7 +1620,7 @@ def _record_discharge(
         patient,
         all_orders,
         all_mars,
-        admission_time,
+        admission_datetime,
         planned_discharge,
         roster=roster,
         ward=encounter.ward_id or "",
@@ -1642,7 +1646,7 @@ def _record_procedures(
     disease_id: str,
     config: SimulatorConfig,
     *,
-    admission_time: datetime,
+    admission_datetime: datetime,
     encounter: Encounter,
     clinical_diagnosis: ClinicalDiagnosis,
     procedures: list[ProcedureRecord],
@@ -1667,7 +1671,7 @@ def _record_procedures(
     align_echo_procedures_to_imaging(procedures, all_orders)
     microbiology = _derive_microbiology(
         disease_id=disease_id,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         encounter=encounter,
         config=config,
         orders=all_orders,
@@ -1781,7 +1785,7 @@ def _assemble_record(
     runs the post-encounter stage.
     """
 
-    admission_time = admission.admission_time
+    admission_datetime = admission.admission_datetime
     encounter = admission.encounter
     home_medications_at_admission = admission.home_medications_at_admission
     procedures = admission.procedures
@@ -1797,7 +1801,7 @@ def _assemble_record(
     _delirium = derive_delirium(
         loop_result.vitals,
         patient.physiological_profile.delirium_susceptibility,
-        admission_time,
+        admission_datetime,
         existing=complication_names(complications_occurred),
     )
     if _delirium is not None:
@@ -1828,8 +1832,8 @@ def _assemble_record(
     # Issue #4662: the hemodialysis session of the discharge day, known once the discharge time is.
     dialysis_procedures, dialysis_doses = discharge_day_records(
         patient,
-        admission_time=admission_time,
-        discharge_time=None if death_occurred else encounter.discharge_datetime,
+        admission_datetime=admission_datetime,
+        discharge_datetime=None if death_occurred else encounter.discharge_datetime,
         encounter_id=encounter.encounter_id,
         country=config.country,
         department=admission.department,
@@ -1849,7 +1853,7 @@ def _assemble_record(
     procedures, rehab_sessions, all_io, microbiology = _record_procedures(
         disease_id,
         config,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
         encounter=encounter,
         clinical_diagnosis=clinical_diagnosis,
         procedures=procedures,
@@ -1900,7 +1904,7 @@ def _assemble_record(
         disease_id=disease_id,
         encounter=encounter,
         state_history=state_history,
-        admission_time=admission_time,
+        admission_datetime=admission_datetime,
     )
     _agree_iv_intake_with_doses(record)
     return record
@@ -1962,7 +1966,7 @@ def _simulate_patient(
     protocol_min_los = int(adm.los_cfg.get("min", 3))
     # Issue #4728: the stay outlasts the day of the first post-operative rehabilitation session.
     rehab_first_day = (
-        min((s.session_date.date() - adm.admission_time.date()).days for s in adm.rehab_sessions)
+        min((s.session_date.date() - adm.admission_datetime.date()).days for s in adm.rehab_sessions)
         if adm.rehab_sessions
         else None
     )
@@ -1977,7 +1981,7 @@ def _simulate_patient(
         adm.archetype,
         adm.differential,
         adm.admission_orders,
-        adm.admission_time,
+        adm.admission_datetime,
         adm.target_los,
         healthcare,
         roster,

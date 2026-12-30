@@ -48,7 +48,7 @@ def _build(patient, disease_id: str, country_key: str, seed: int = 0) -> tuple[s
             country_key=country_key,
             final_renal_function=1.0,
             aki_active=False,
-            discharge_time=DISCHARGE,
+            discharge_datetime=DISCHARGE,
         )
         fired = fired_counters.snapshot().get("discharge.hold.protocol", 0)
     finally:

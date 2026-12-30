@@ -136,7 +136,7 @@ class ForwardResult:
     ctx: ForwardContext
     window: tuple[date, date]
     # None when the run names no snapshot date: it has no end-date view, so no death is hidden.
-    vital_as_of: date | None
+    vital_as_of_date: date | None
     hospital_scale: str
     hospital_ops: dict[str, Any]
     roster: StaffRoster
@@ -161,9 +161,9 @@ class _ConfigSetup:
     beds: int
     bounds: _TimeRangeBounds
     window: tuple[date, date]
-    stop_day: date
+    stop_date: date
     # None when the run names no snapshot date: it has no end-date view, so no death is hidden.
-    vital_as_of: date | None
+    vital_as_of_date: date | None
 
 
 def _setup_from_config(config: SimulatorConfig, hospital_config_path: str | None) -> _ConfigSetup:
@@ -199,7 +199,7 @@ def _setup_from_config(config: SimulatorConfig, hospital_config_path: str | None
     raw_end = _parse_time_range_bound(config.time_range[1]).date()
     if len(str(config.time_range[1])) == 7:
         raw_end = date(raw_end.year, raw_end.month, calendar.monthrange(raw_end.year, raw_end.month)[1])
-    stop_day = bounds.snapshot_dt.date() if bounds.snapshot_dt else raw_end
+    stop_day = bounds.snapshot_datetime.date() if bounds.snapshot_datetime else raw_end
     return _ConfigSetup(
         healthcare=healthcare,
         protocols=protocols,
@@ -211,9 +211,9 @@ def _setup_from_config(config: SimulatorConfig, hospital_config_path: str | None
         pop_size=pop_size,
         beds=beds,
         bounds=bounds,
-        window=(bounds.start_dt_lb.date(), raw_end),
-        stop_day=stop_day,
-        vital_as_of=stop_day if bounds.snapshot_dt else None,
+        window=(bounds.start_lower_bound_datetime.date(), raw_end),
+        stop_date=stop_day,
+        vital_as_of_date=stop_day if bounds.snapshot_datetime else None,
     )
 
 
@@ -409,7 +409,7 @@ def simulate_forward(
     # admissions, readmissions, post-discharge follow-up, the healthcare
     # calendar (deliveries included) and ED visits — advances in one
     # month-by-month forward loop. See ``phases/_forward_loop.py``.
-    _end_day = setup.stop_day
+    _end_day = setup.stop_date
     ctx = ForwardContext(
         config=config,
         master_seed=master_seed,
@@ -428,7 +428,7 @@ def simulate_forward(
         followup_data=load_chronic_followup(),
         country_key=country_slot(config.country, scheme="legacy_japan"),
         window=_window,
-        stop_day=_end_day,
+        stop_date=_end_day,
     )
     months = _months_between((start_y, start_m), (end_y, end_m))
 
@@ -440,12 +440,12 @@ def simulate_forward(
         flush=True,
     )
 
-    _vital_as_of = setup.vital_as_of
+    _vital_as_of = setup.vital_as_of_date
     return ForwardResult(
         config=config,
         ctx=ctx,
         window=_window,
-        vital_as_of=_vital_as_of,
+        vital_as_of_date=_vital_as_of,
         hospital_scale=hospital_scale,
         hospital_ops=hospital_ops,
         roster=roster,
@@ -472,7 +472,7 @@ def finish_run(forward: ForwardResult, patients: Collection[str] | None = None) 
     hospital_ops = forward.hospital_ops
     hospital_scale = forward.hospital_scale
     _window = forward.window
-    _vital_as_of = forward.vital_as_of
+    _vital_as_of = forward.vital_as_of_date
 
     # AD-32: the records are the whole simulated stays; the output is their view at the end date, cut here once.
     snapshot_cutoff = snapshot_end_of_day(config.snapshot_date)

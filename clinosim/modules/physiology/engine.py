@@ -724,12 +724,12 @@ def state_at(pre: PhysiologicalState, post: PhysiologicalState, fraction: float)
 
 
 def state_during_stay(
-    day_states: Sequence[PhysiologicalState], admission_time: datetime, when: datetime
+    day_states: Sequence[PhysiologicalState], admission_datetime: datetime, when: datetime
 ) -> PhysiologicalState:
     """The state at ``when`` during a stay whose state is known at the edges of
     its hospital days (Issue #4546): ``day_states[k]`` is the state at the
     start of hospital day ``k`` and ``day_states[k + 1]`` the state at its end.
-    Hospital day 0 runs from ``admission_time`` to the next midnight, every
+    Hospital day 0 runs from ``admission_datetime`` to the next midnight, every
     later day from midnight to midnight; inside a day the state is
     :func:`state_at` at the share of the day elapsed. A time before the
     admission reads the admission state, one after the last day the last
@@ -737,9 +737,9 @@ def state_during_stay(
     last_day = len(day_states) - 2
     if last_day < 0:
         return deepcopy(day_states[-1])
-    k = min(max((when.date() - admission_time.date()).days, 0), last_day)
-    start = admission_time if k == 0 else datetime.combine(admission_time.date() + timedelta(days=k), time.min)
-    end = datetime.combine(admission_time.date() + timedelta(days=k + 1), time.min)
+    k = min(max((when.date() - admission_datetime.date()).days, 0), last_day)
+    start = admission_datetime if k == 0 else datetime.combine(admission_datetime.date() + timedelta(days=k), time.min)
+    end = datetime.combine(admission_datetime.date() + timedelta(days=k + 1), time.min)
     fraction = (when - start).total_seconds() / max((end - start).total_seconds(), 1.0)
     return state_at(day_states[k], day_states[k + 1], fraction)
 

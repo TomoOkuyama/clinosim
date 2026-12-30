@@ -35,7 +35,7 @@ def _child(dob: date = _DOB) -> SimpleNamespace:
 
 
 def _visit(day: date = _KG_DAY, catch_up: bool = True) -> VaccinationVisit:
-    return VaccinationVisit(encounter_id="ENC-KG", day=day, is_flu=False, catch_up=catch_up)
+    return VaccinationVisit(encounter_id="ENC-KG", visit_date=day, is_flu=False, catch_up=catch_up)
 
 
 def _dose(cvx: str, day: date, number: int, status: str = "completed") -> ImmunizationRecord:

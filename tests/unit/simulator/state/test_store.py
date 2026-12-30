@@ -300,7 +300,7 @@ def test_an_object_in_two_rows_is_refused(tmp_path: Path, where: str) -> None:
         state.hospital_state["new_field"] = shared
     else:
         event = QueuedEvent(datetime(2026, 1, 6), "life", shared)
-        state.queue_heap.append((date(2026, 1, 6), 0, event.when, 9, event))
+        state.queue_heap.append((date(2026, 1, 6), 0, event.due_datetime, 9, event))
         state.queue_next_seq = 10
     with pytest.raises(StateError, match="make two of"):
         save_state(state, tmp_path / "s")

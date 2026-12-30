@@ -102,7 +102,7 @@ def _stay_and_run(state: PhysiologicalState):
     stay = SimpleNamespace(
         patient=SimpleNamespace(patient_id="POP-1", age=78),
         encounter_id="ENC-1",
-        admission_time=T0,
+        admission_datetime=T0,
         attending_id="DR-1",
         disease_id="copd_exacerbation",
         country="JP",
@@ -116,7 +116,7 @@ def test_start_niv_places_order_diet_and_rewrites_readings() -> None:
     run.vitals = [_reading(2), _reading(30)]
     started = T0 + timedelta(days=1, hours=3)
     dl._start_niv(stay, run, 1, started)
-    assert run.oxygen.niv_since == started
+    assert run.oxygen.niv_start == started
     assert run.vitals[0].oxygen_delivery_device == ""
     assert run.vitals[1].oxygen_delivery_device == NIV.device
     procs = [o for o in run.orders if o.order_type == OrderType.PROCEDURE]
@@ -131,7 +131,7 @@ def test_start_niv_places_order_diet_and_rewrites_readings() -> None:
     # Weaned at the start of the next day once the state recovered; the diet can advance after.
     run.state = PhysiologicalState()
     dl._update_niv(stay, run, 2, last_day=False)
-    assert run.oxygen.niv_until == dl.hospital_day_start(T0, 3)
+    assert run.oxygen.niv_end == dl.hospital_day_start(T0, 3)
 
 
 def test_complication_with_the_niv_action_starts_niv() -> None:
@@ -150,7 +150,7 @@ def test_complication_with_the_niv_action_starts_niv() -> None:
     }
     dl._apply_complications(stay, run, 1, [comp])
     assert [c["name"] for c in run.complications] == ["respiratory_failure_requiring_niv"]
-    assert run.oxygen.niv_since is not None
+    assert run.oxygen.niv_start is not None
     assert any(o.display_name == NIV.order_name for o in run.orders)
 
 

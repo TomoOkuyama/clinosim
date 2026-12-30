@@ -83,7 +83,7 @@ def test_first_basal_dose_is_charted_before_the_infusion_stop(country_key: str) 
 def _discharge_day_stay():  # type: ignore[no-untyped-def]
     return SimpleNamespace(
         disease_id="diabetic_ketoacidosis",
-        admission_time=ADMIT,
+        admission_datetime=ADMIT,
         patient=SimpleNamespace(patient_id="P-1", baseline_chronic_medications=[], current_medications=[]),
         protocol=SimpleNamespace(drugs={}),
         country_key="us",

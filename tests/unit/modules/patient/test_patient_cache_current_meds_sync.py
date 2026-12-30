@@ -161,7 +161,7 @@ def test_a_prime_anticoag_from_discharge_appears_as_home_med_next_encounter():
     orders, _monitoring = _generate_home_medication_orders(
         patient_enc2,
         encounter_id="ENC-TEST-APRIME-001-02",
-        admission_time=datetime(2025, 6, 10, 12, 0),
+        admission_datetime=datetime(2025, 6, 10, 12, 0),
         attending_id="ATTEND-01",
         rng=rng,
         country_key="us",

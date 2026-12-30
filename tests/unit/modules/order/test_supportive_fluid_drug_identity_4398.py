@@ -118,7 +118,7 @@ def test_an_administration_records_the_drug_of_its_order() -> None:
         PatientProfile(patient_id="P1"),
         [order],
         day=0,
-        admission_time=datetime(2026, 3, 26, 9, 2),
+        admission_datetime=datetime(2026, 3, 26, 9, 2),
         roster=_Roster(),  # type: ignore[arg-type]
         rng=np.random.default_rng(42),
     )

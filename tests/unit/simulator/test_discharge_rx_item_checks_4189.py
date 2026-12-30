@@ -58,7 +58,7 @@ def _build(patient, protocol, **kw):
             disease_id="t4189",
             protocol=protocol,
             prescriber_id="md",
-            admission_time=datetime(2026, 3, 1, 9, 0),
+            admission_datetime=datetime(2026, 3, 1, 9, 0),
             country_key="us",
             encounter_id="enc-4189",
             **kw,

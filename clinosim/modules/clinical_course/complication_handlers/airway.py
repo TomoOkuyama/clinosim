@@ -28,7 +28,7 @@ def _run(event: ComplicationActionEvent, ctx: ComplicationActionContext) -> None
     # patient has declined intubation (asked only when not intubated).
     if not ctx.is_intubated and ctx.is_airway_escalation_allowed():
         count("complication.airway.secured")
-        ctx.secure_airway(event.onset)
+        ctx.secure_airway(event.onset_datetime)
 
 
 AIRWAY = ComplicationActionHandler(kind="airway", order=40, applies=_applies, run=_run)

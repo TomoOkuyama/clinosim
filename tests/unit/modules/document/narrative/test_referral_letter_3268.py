@@ -113,8 +113,8 @@ def _facts(disposition: str, enc_id: str) -> engine._EncounterFacts:
         encounter={"discharge_disposition": disposition},
         encounter_id=enc_id,
         pid="P1",
-        admission_dt=datetime(2026, 1, 10),
-        discharge_dt=datetime(2026, 1, 18),
+        admission_datetime=datetime(2026, 1, 10),
+        discharge_datetime=datetime(2026, 1, 18),
         los_days=8,
         config=None,
     )

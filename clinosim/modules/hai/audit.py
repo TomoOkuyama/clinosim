@@ -90,7 +90,7 @@ def _build_cauti_proof():
         "record": record,
         "encounter": encounter,
         "state_history": history,
-        "admission_time": admission,
+        "admission_datetime": admission,
         "apply_fn": partial(apply_hai_lab_lift, country=_PROOF_COUNTRY),
         "expected": [(wbc_obs, pre_value, expected_wbc_delta)],
     }

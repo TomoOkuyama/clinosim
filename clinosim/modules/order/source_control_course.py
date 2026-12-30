@@ -76,8 +76,8 @@ def _admission_iv(orders: list[Order], drug_id: str, encounter_id: str) -> Order
     return running if _is_admission_order_of(running, {o.order_id: o for o in orders}, prefix) else None
 
 
-def _start_date(order: Order, admission_time: datetime) -> Any:
-    return max(order.ordered_datetime.date(), admission_time.date())
+def _start_date(order: Order, admission_datetime: datetime) -> Any:
+    return max(order.ordered_datetime.date(), admission_datetime.date())
 
 
 def apply_source_control_courses(
@@ -87,7 +87,7 @@ def apply_source_control_courses(
     encounter_id: str,
     severity: str,
     operation_end: datetime,
-    admission_time: datetime,
+    admission_datetime: datetime,
 ) -> None:
     """Give the admission IV antibiotics that state a course after the source control (see the
     module text) their end for ``severity``: the operation's end (0 days) or the stated course
@@ -104,7 +104,7 @@ def apply_source_control_courses(
             count("order.source_control_course.ended_at_operation")
         else:
             end_date = (operation_end + timedelta(days=days)).date()
-            order.duration_days = max(1, (end_date - _start_date(order, admission_time)).days)
+            order.duration_days = max(1, (end_date - _start_date(order, admission_datetime)).days)
             count("order.source_control_course.days_after_operation")
 
 

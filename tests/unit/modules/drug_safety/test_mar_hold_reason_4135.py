@@ -63,11 +63,11 @@ _APPLIES: dict[str, frozenset[str]] = {
 _VASOACTIVE = {"none": None, "after": _DOSE + timedelta(hours=2), "running": _DOSE - timedelta(hours=2)}
 _POTASSIUM = {
     "none": None,
-    "after": PotassiumHold(since=_DOSE + timedelta(hours=2), value=6.5),
-    "high": PotassiumHold(since=_DOSE - timedelta(hours=4), value=6.5),
+    "after": PotassiumHold(hold_start=_DOSE + timedelta(hours=2), value=6.5),
+    "high": PotassiumHold(hold_start=_DOSE - timedelta(hours=4), value=6.5),
     # Held from the result on; the latest potassium before the dose has fallen.
     "fallen": PotassiumHold(
-        since=_DOSE - timedelta(hours=10),
+        hold_start=_DOSE - timedelta(hours=10),
         value=6.5,
         history=((_DOSE - timedelta(hours=10), 6.5), (_DOSE - timedelta(hours=2), 5.0)),
     ),

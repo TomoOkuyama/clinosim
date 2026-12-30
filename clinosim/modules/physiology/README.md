@@ -65,7 +65,7 @@ from clinosim.modules.physiology.engine import (
     apply_coupling_rules,             # (state) -> None (in place)
     update,                           # (state, directive: StateChangeDirective, time_step: timedelta) -> PhysiologicalState
     state_at,                         # (pre, post, fraction) -> PhysiologicalState — the state at a share of a step, every variable linear between pre and post (Issue #4546)
-    state_during_stay,                # (day_states, admission_time, when) -> PhysiologicalState — the state at a time of a stay from the states at the edges of its hospital days (Issue #4546)
+    state_during_stay,                # (day_states, admission_datetime, when) -> PhysiologicalState — the state at a time of a stay from the states at the edges of its hospital days (Issue #4546)
     lab_state_lag,                    # (lab_name) -> timedelta — how long before its draw a result reads the state (CRP 24 h, others none; Issue #4546)
     canonical_state_vars,             # () -> frozenset[str]
     hba1c_from_glycemic_control,      # (glycemic_control) -> float (HbA1c %)

@@ -219,8 +219,8 @@ class _Plan:
     """One fill of a prescription: when it was prepared, whether and when it was handed over."""
 
     number: int
-    prepared: datetime
-    handed_over: datetime | None
+    preparation_datetime: datetime
+    handover_datetime: datetime | None
 
 
 def _stamp(moment: datetime, tz: str) -> str:
@@ -276,7 +276,7 @@ def _plan_fills(
     if death is not None and planned.date() >= death:
         return []
     picked_up = not select_sha_bernoulli(f"{salt}|0|miss", miss)
-    plans = [_Plan(number=0, prepared=planned - prepare, handed_over=planned if picked_up else None)]
+    plans = [_Plan(number=0, preparation_datetime=planned - prepare, handover_datetime=planned if picked_up else None)]
 
     # Refills: for a chronic course, after a first fill that was picked up, as many as the course authorises. What
     # bounds them is what is known at the end date -- the validity period when the prescription has one, the death,
@@ -308,8 +308,8 @@ def _plan_fills(
         plans.append(
             _Plan(
                 number=k,
-                prepared=moment - prepare,
-                handed_over=None
+                preparation_datetime=moment - prepare,
+                handover_datetime=None
                 if select_sha_bernoulli(f"{salt}|{k}|miss", cfg.refill_not_picked_up_probability)
                 else moment,
             )
@@ -329,9 +329,9 @@ def _dispense(
         "identifier": [
             wrap_as_identifier(f"{mr_id}-{plan.number:02d}", structural_key_system(_DISPENSE_KEY_KIND)),
         ],
-        "status": "completed" if plan.handed_over else "cancelled",
+        "status": "completed" if plan.handover_datetime else "cancelled",
     }
-    if not plan.handed_over:
+    if not plan.handover_datetime:
         resource["statusReasonCodeableConcept"] = {"text": t("medication_dispense_fhir.not_picked_up", lang)}
     resource["medicationCodeableConcept"] = copy.deepcopy(mr["medicationCodeableConcept"])
     resource["subject"] = dict(mr["subject"])
@@ -345,9 +345,9 @@ def _dispense(
         resource["quantity"] = quantity
     if days is not None:
         resource["daysSupply"] = ucum_quantity(days, "d")
-    resource["whenPrepared"] = _stamp(plan.prepared, tz)
-    if plan.handed_over:
-        resource["whenHandedOver"] = _stamp(plan.handed_over, tz)
+    resource["whenPrepared"] = _stamp(plan.preparation_datetime, tz)
+    if plan.handover_datetime:
+        resource["whenHandedOver"] = _stamp(plan.handover_datetime, tz)
     if mr.get("dosageInstruction"):
         resource["dosageInstruction"] = copy.deepcopy(mr["dosageInstruction"])
     return resource
@@ -371,10 +371,10 @@ def _adherence_extension(
     covered: set[date] = set()
     picked_up = 0
     for plan in plans:
-        if plan.handed_over is None:
+        if plan.handover_datetime is None:
             continue
         picked_up += 1
-        first_day = plan.handed_over.date()
+        first_day = plan.handover_datetime.date()
         covered.update(
             first_day + timedelta(days=i) for i in range(days) if start <= first_day + timedelta(days=i) < end
         )

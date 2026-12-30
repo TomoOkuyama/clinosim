@@ -63,7 +63,7 @@ from clinosim.modules.physiology.engine import (
     apply_coupling_rules,             # (state) -> None (in place)
     update,                           # (state, directive: StateChangeDirective, time_step: timedelta) -> PhysiologicalState
     state_at,                         # (pre, post, fraction) -> PhysiologicalState — 1 ステップのうち fraction の時点の状態。各変数を pre と post の間で線形に (Issue #4546)
-    state_during_stay,                # (day_states, admission_time, when) -> PhysiologicalState — 入院日の境目の状態から求める、入院中のある時刻の状態 (Issue #4546)
+    state_during_stay,                # (day_states, admission_datetime, when) -> PhysiologicalState — 入院日の境目の状態から求める、入院中のある時刻の状態 (Issue #4546)
     lab_state_lag,                    # (lab_name) -> timedelta — 結果が採血のどれだけ前の状態を読むか (CRP は 24 時間、他はなし。Issue #4546)
     canonical_state_vars,             # () -> frozenset[str]
     hba1c_from_glycemic_control,      # (glycemic_control) -> float (HbA1c %)

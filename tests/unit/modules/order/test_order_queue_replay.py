@@ -113,7 +113,7 @@ class TestReplayOrderToState:
             "nursing_staff",
             "pharmacy_staff",
             "or_staff",
-            "timestamp",
+            "state_datetime",
         ):
             assert getattr(cold, attr) == getattr(replay, attr), (
                 f"{attr}: cold={getattr(cold, attr)} replay={getattr(replay, attr)}"

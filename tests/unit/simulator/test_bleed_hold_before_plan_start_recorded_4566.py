@@ -55,7 +55,7 @@ def _decline_then_plan(stay, run, day: int) -> None:  # type: ignore[no-untyped-
 @pytest.mark.parametrize("country", ["us", "japan"])
 def test_a_hold_decided_before_the_start_of_the_same_day_is_written_against_the_planned_drug(country: str) -> None:
     stay, run = _stroke_stay(country, datetime(2024, 6, 15, 15, 35)), _run()
-    assert dl._antithrombotic_plan_step(stay.admission_time, 2) is not None
+    assert dl._antithrombotic_plan_step(stay.admission_datetime, 2) is not None
     _decline_then_plan(stay, run, 2)
     assert _plan_starts(run) == [], "the hold rules the start out"
     (marker,) = _hold_markers(run)
@@ -63,7 +63,7 @@ def test_a_hold_decided_before_the_start_of_the_same_day_is_written_against_the_
     assert marker.stop_action == "hold_antithrombotics"
     assert marker.stops_order_id == "", "no order of the drug was ever placed"
     assert stopped_drug(marker).lower().startswith("aspirin")
-    assert marker.ordered_datetime == dl.loop_day_order_time(stay.admission_time, 2)
+    assert marker.ordered_datetime == dl.loop_day_order_time(stay.admission_datetime, 2)
     assert marker.clinical_intent and "{" not in marker.clinical_intent
     assert marker.clinical_intent_ja and "{" not in marker.clinical_intent_ja
 

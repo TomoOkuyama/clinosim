@@ -67,14 +67,14 @@ def step_end_days(schedule: dict[str, Any], course_time_scale: float) -> list[in
 
 
 def link_dose_steps(
-    step_orders: list[list[Order]], schedule: dict[str, Any], admission_time: datetime, scale: float
+    step_orders: list[list[Order]], schedule: dict[str, Any], admission_datetime: datetime, scale: float
 ) -> list[Order]:
     """Join the orders of each step (``step_orders[n]``, the order(s) of step
     ``n``; a step is one order) into the schedule and return the orders of the
     later steps (the first step's order stays as built). Draws nothing."""
     ends = step_end_days(schedule, scale)
     first = step_orders[0][0]
-    first_day = max(first.ordered_datetime.date(), admission_time.date())
+    first_day = max(first.ordered_datetime.date(), admission_datetime.date())
     day_start = lambda n: datetime.combine(first_day + timedelta(days=n), time())  # noqa: E731
     later: list[Order] = []
     previous = first

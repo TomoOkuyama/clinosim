@@ -90,17 +90,17 @@ def step_down_entry(drugs: Mapping[str, Any], country: str, drug_id: str) -> dic
     )
 
 
-def _switch_time(course: Order, oral: Order, admission_time: datetime) -> datetime:
+def _switch_time(course: Order, oral: Order, admission_datetime: datetime) -> datetime:
     """The oral drug's first scheduled dose (the first slot of its frequency)
     on the day after the last day of ``course``: ``duration_days`` calendar
     days from the day it starts, the admission day for an order written in
     the emergency department the evening before (the course the MAR gives)."""
-    first_day = max(course.ordered_datetime.date(), admission_time.date())
+    first_day = max(course.ordered_datetime.date(), admission_datetime.date())
     hours = admin_hours_from_frequency(int(oral.frequency_per_day or 1))
     return datetime.combine(first_day + timedelta(days=course.duration_days or 0), time()) + timedelta(hours=hours[0])
 
 
-def link_step_down(course_orders: list[Order], oral_orders: list[Order], admission_time: datetime) -> None:
+def link_step_down(course_orders: list[Order], oral_orders: list[Order], admission_datetime: datetime) -> None:
     """Join the oral step-down orders to the parenteral course they follow
     (Issue #4113): the course runs until the switch (``administer_until`` on
     every order of it but a one-time dose), and each oral order starts then
@@ -112,7 +112,7 @@ def link_step_down(course_orders: list[Order], oral_orders: list[Order], admissi
         raise ValueError(f"a step-down follows one parenteral course with duration_days: {course_orders}")
     (iv,) = course
     for oral in oral_orders:
-        switch = _switch_time(iv, oral, admission_time)
+        switch = _switch_time(iv, oral, admission_datetime)
         iv.administer_until = switch
         oral.administer_from = switch
         oral.first_dose_at_start = True

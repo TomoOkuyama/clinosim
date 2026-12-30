@@ -22,7 +22,7 @@ def _dose(at: datetime, drug: str = "Potassium Chloride") -> MedicationAdministr
 
 def test_dose_after_late_high_result_is_held() -> None:
     hold = PotassiumHold(
-        since=None, value=5.2, history=((datetime(2024, 6, 16, 7, 36), 3.7), (datetime(2024, 6, 16, 11, 0), 5.2))
+        hold_start=None, value=5.2, history=((datetime(2024, 6, 16, 7, 36), 3.7), (datetime(2024, 6, 16, 11, 0), 5.2))
     )
     before, after = _dose(datetime(2024, 6, 16, 8, 0)), _dose(datetime(2024, 6, 16, 12, 0))
     assert hold_supplement_doses_after_late_results([before, after], hold) == 1
@@ -31,7 +31,7 @@ def test_dose_after_late_high_result_is_held() -> None:
 
 
 def test_other_drugs_and_low_results_untouched() -> None:
-    hold = PotassiumHold(since=None, value=4.1, history=((datetime(2024, 6, 16, 7, 36), 4.1),))
+    hold = PotassiumHold(hold_start=None, value=4.1, history=((datetime(2024, 6, 16, 7, 36), 4.1),))
     dose = _dose(datetime(2024, 6, 16, 12, 0))
     other = _dose(datetime(2024, 6, 16, 12, 0), drug="Normal Saline")
     assert hold_supplement_doses_after_late_results([dose, other], hold) == 0

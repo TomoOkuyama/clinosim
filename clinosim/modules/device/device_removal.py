@@ -239,7 +239,7 @@ def noninvasive_ventilation_dates(record: Any, encounter: Any) -> tuple[date, da
 
     device = load_oxygen_course_rules().niv.device
     enc_id = str(_get(encounter, "encounter_id", "") or "")
-    first: datetime | None = None
+    first_datetime: datetime | None = None
     for v in _get(record, "vital_signs", []) or []:
         if str(_get(v, "oxygen_delivery_device", "") or "") != device:
             continue
@@ -247,9 +247,9 @@ def noninvasive_ventilation_dates(record: Any, encounter: Any) -> tuple[date, da
             continue
         ts = _get(v, "timestamp", None)
         when = ts if isinstance(ts, datetime) else parse_iso_datetime(ts, lenient=True)
-        if when is not None and (first is None or when < first):
-            first = when
-    if first is None:
+        if when is not None and (first_datetime is None or when < first_datetime):
+            first_datetime = when
+    if first_datetime is None:
         return None
     count("device.niv_dates.found")
-    return first.date(), _off_device_date(record, encounter, device)
+    return first_datetime.date(), _off_device_date(record, encounter, device)

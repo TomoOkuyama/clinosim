@@ -40,13 +40,13 @@ def in_force_at(records: list[Any], as_of: datetime | None, key: str = "date") -
     if as_of is None:
         return rows[-1]
     best: Any | None = None
-    best_at: datetime | None = None
+    best_datetime: datetime | None = None
     for row in rows:
         at = parse_iso_datetime(get_attr_or_key(row, key, None), lenient=True)
         if at is None or at > as_of:
             continue
-        if best_at is None or at >= best_at:
-            best, best_at = row, at
+        if best_datetime is None or at >= best_datetime:
+            best, best_datetime = row, at
     return best if best is not None else rows[0]
 
 
@@ -72,14 +72,14 @@ def latest_recorded_by(records: list[Any], as_of: datetime | None, key: str = "t
     a parseable time counts as known (the first such one is used when no timed
     record qualifies); ``None`` when nothing was recorded by ``as_of``."""
     best: Any | None = None
-    best_at: datetime | None = None
+    best_datetime: datetime | None = None
     untimed: Any | None = None
     for row in recorded_by(records, as_of, key):
         at = parse_iso_datetime(get_attr_or_key(row, key, None), lenient=True)
         if at is None:
             untimed = row if untimed is None else untimed
-        elif best_at is None or at >= best_at:
-            best, best_at = row, at
+        elif best_datetime is None or at >= best_datetime:
+            best, best_datetime = row, at
     return best if best is not None else untimed
 
 

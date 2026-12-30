@@ -142,7 +142,7 @@ def apply_vital_holds(
 
 
 def doses_to_judge(
-    mars: Iterable[MedicationAdministration], admission_time: datetime, day: int
+    mars: Iterable[MedicationAdministration], admission_datetime: datetime, day: int
 ) -> list[MedicationAdministration]:
     """The doses of ``mars`` that stay day ``day`` judges on its vital signs: those
     scheduled from the start of the calendar day before it (Issue #5323). The
@@ -150,7 +150,7 @@ def doses_to_judge(
     dose that a late admission placed after midnight, charted on the day before,
     is due after a reading that did not exist when it was charted. Judging a
     dose again changes nothing unless a newer reading precedes it. Draws nothing."""
-    since = datetime.combine(admission_time.date() + timedelta(days=day - 1), datetime.min.time())
+    since = datetime.combine(admission_datetime.date() + timedelta(days=day - 1), datetime.min.time())
     return [m for m in mars if m.scheduled_datetime >= since]
 
 

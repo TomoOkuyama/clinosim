@@ -39,26 +39,30 @@ def supplemental_dose_text(order: Order, dose_mg: float) -> str:
     return f"{dose_mg:g}mg"
 
 
-def _is_running_at(order: Order, session_end: datetime, admission_time: datetime, dose_floor: datetime | None) -> bool:
+def _is_running_at(
+    order: Order, session_end: datetime, admission_datetime: datetime, dose_floor: datetime | None
+) -> bool:
     """Whether the order is a placed medication order that has started by the
     end of the session and is still within its stated course or lead-in."""
     if order.order_type != OrderType.MEDICATION or order.status != OrderStatus.PLACED or is_stop_marker(order):
         return False
-    if earliest_dose_time(order, admission_time, dose_floor) > session_end:
+    if earliest_dose_time(order, admission_datetime, dose_floor) > session_end:
         return False
     if order.administer_until is not None:
         return session_end < order.administer_until
     if order.duration_days:
-        order_day = max(0, (earliest_dose_time(order, admission_time, dose_floor).date() - admission_time.date()).days)
-        day = (session_end.date() - admission_time.date()).days
-        return day - max(order_day, start_day(order, admission_time)) < order.duration_days
+        order_day = max(
+            0, (earliest_dose_time(order, admission_datetime, dose_floor).date() - admission_datetime.date()).days
+        )
+        day = (session_end.date() - admission_datetime.date()).days
+        return day - max(order_day, start_day(order, admission_datetime)) < order.duration_days
     return True
 
 
 def post_dialysis_administrations(
     orders: list[Order],
     session_end: datetime,
-    admission_time: datetime,
+    admission_datetime: datetime,
     *,
     nurse_id: str,
     dose_floor: datetime | None = None,
@@ -69,7 +73,7 @@ def post_dialysis_administrations(
     doses: list[MedicationAdministration] = []
     for order in orders:
         dose_mg = order.hemodialysis_supplemental_dose_mg
-        if dose_mg is None or not _is_running_at(order, session_end, admission_time, dose_floor):
+        if dose_mg is None or not _is_running_at(order, session_end, admission_datetime, dose_floor):
             continue
         count("order.post_dialysis_dose.charted")
         doses.append(
