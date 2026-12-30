@@ -78,14 +78,14 @@ def gs1_check_digit(body: str) -> str:
 
 
 @cache
-def _data() -> dict[str, Any]:
+def _load_data() -> dict[str, Any]:
     return load_data_yaml(_DATA)
 
 
 @cache
 def implant_catalog() -> dict[str, ImplantSpec]:
     """The implantable devices by procedure implant name (``implants_used`` entry)."""
-    data = _data()
+    data = _load_data()
     gs1 = data["gs1"]
     makers = data["manufacturers"]
     out: dict[str, ImplantSpec] = {}
@@ -135,7 +135,7 @@ def implant_devices_of_procedure(proc: dict, procedure_key: str, patient_id: str
     implant_day = parse_iso_date(proc.get("start_datetime"))
     if implant_day is None:
         return []
-    data = _data()
+    data = _load_data()
     lead = data["manufacture_lead_days"]
     lang = lang_for(country)
     out: list[dict] = []

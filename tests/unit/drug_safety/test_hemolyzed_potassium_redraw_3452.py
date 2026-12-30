@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from clinosim.modules.drug_safety.hyperkalemia import potassium_history, potassium_hold_from_results
-from clinosim.modules.observation.hemolysis_redraw import HEMOLYZED_FLAGS, hemolysis_redraw_rules
+from clinosim.modules.observation.hemolysis_redraw import HEMOLYZED_FLAGS, load_hemolysis_redraw_rules
 from clinosim.simulator import daily_loop
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 
@@ -66,7 +66,7 @@ def test_redraw_is_scheduled_and_carries_true_value() -> None:
     redraws = [o for o in run.orders if "-REDRAW-" in o.order_id]
     assert redraws
     first = redraws[0]
-    rules = hemolysis_redraw_rules()
+    rules = load_hemolysis_redraw_rules()
     assert first.ordered_datetime == _AT + timedelta(minutes=rules.delay_minutes)
     assert len(redraws) <= rules.max_redraws
     last = run.orders[-1]
@@ -97,7 +97,7 @@ def test_cap_bounds_the_repeats() -> None:
         base.result = _k(7.5, "H*")
         run = SimpleNamespace(orders=[base], lab_results=[base.result])
         daily_loop._redraw_hemolyzed(stay, run, 0, {"K": 4.0}, [])
-        assert len([o for o in run.orders if "-REDRAW-" in o.order_id]) <= hemolysis_redraw_rules().max_redraws
+        assert len([o for o in run.orders if "-REDRAW-" in o.order_id]) <= load_hemolysis_redraw_rules().max_redraws
 
 
 def test_no_hemolysis_no_redraw() -> None:

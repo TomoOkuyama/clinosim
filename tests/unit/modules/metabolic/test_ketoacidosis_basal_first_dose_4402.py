@@ -23,7 +23,7 @@ import pytest
 
 from clinosim import fired_counters
 from clinosim.modules.disease.protocol import load_disease_protocol
-from clinosim.modules.metabolic.ketoacidosis_resolution import ketoacidosis_resolution_rules
+from clinosim.modules.metabolic.ketoacidosis_resolution import load_ketoacidosis_resolution_rules
 from clinosim.modules.metabolic.ketoacidosis_transition import ketoacidosis_subcutaneous_orders
 from clinosim.modules.order.mar import generate_mar
 from clinosim.simulator import daily_loop as dl
@@ -67,12 +67,12 @@ def test_basal_order_is_first_given_at_its_order_time(country_key: str) -> None:
 @pytest.mark.parametrize("country_key", ["us", "japan"])
 def test_first_basal_dose_is_charted_before_the_infusion_stop(country_key: str) -> None:
     order = _basal(country_key)
-    stop = DAY_START + timedelta(hours=ketoacidosis_resolution_rules().overlap_hours)
+    stop = DAY_START + timedelta(hours=load_ketoacidosis_resolution_rules().overlap_hours)
     doses = _mar(order, DAY)
     # One dose on the transition day: at the order time, the overlap before the
     # infusions end; the 08:00 daily slot is within the spacing after it.
     assert [m.scheduled_datetime for m in doses] == [DAY_START]
-    assert doses[0].scheduled_datetime + timedelta(hours=ketoacidosis_resolution_rules().overlap_hours) == stop
+    assert doses[0].scheduled_datetime + timedelta(hours=load_ketoacidosis_resolution_rules().overlap_hours) == stop
     # The next dose 24 hours after the first, at its clock time (Issue #4440;
     # was the 08:00 slot of the next day, 32 hours after the first).
     assert [m.scheduled_datetime for m in _mar(order, DAY + 1)] == [DAY_START + timedelta(days=1)]

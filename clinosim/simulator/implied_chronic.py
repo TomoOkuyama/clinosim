@@ -30,7 +30,7 @@ class ImpliedChronicPrevalence(BaseModel):
 
 
 @functools.cache
-def _prevalence() -> dict[str, dict[str, float]]:
+def _load_prevalence() -> dict[str, dict[str, float]]:
     from clinosim.datafiles import load_validated_yaml
 
     data = load_validated_yaml(
@@ -71,7 +71,7 @@ def implied_chronic_codes_to_add(
         implied = list(load_disease_protocol(disease_id).implied_chronic_codes)
     except (FileNotFoundError, KeyError, ValueError):
         return []
-    shares = _prevalence().get(disease_id, {})
+    shares = _load_prevalence().get(disease_id, {})
     sex_initial = (sex or "").upper()[:1]
     taken = set(have_bases)
     out: list[str] = []

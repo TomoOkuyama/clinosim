@@ -86,19 +86,19 @@ class MedicationSupersede(BaseModel):
 
 
 @cache
-def _supersede_config() -> dict[str, Any]:
+def _load_supersede_config() -> dict[str, Any]:
     return load_validated_yaml(_REF, MedicationSupersede)
 
 
 @cache
 def _class_switches() -> tuple[tuple[str, frozenset[str]], ...]:
-    rules = (_supersede_config() or {}).get("class_switches") or []
+    rules = (_load_supersede_config() or {}).get("class_switches") or []
     return tuple((str(r["new_class"]), frozenset(str(c) for c in r["stops"])) for r in rules)
 
 
 @cache
 def _prn_markers() -> tuple[str, ...]:
-    return tuple(str(m) for m in (_supersede_config() or {}).get("prn_markers") or ("PRN",))
+    return tuple(str(m) for m in (_load_supersede_config() or {}).get("prn_markers") or ("PRN",))
 
 
 def _drug_id(order: Any) -> str:

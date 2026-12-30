@@ -213,10 +213,10 @@ _V2_0074_DISPLAYS = {"PF": tho.display("v2-0074", "PF")}
 
 
 @lru_cache(maxsize=1)
-def _evaluation_orders() -> dict[str, dict[str, Any]]:
+def _load_evaluation_orders() -> dict[str, dict[str, Any]]:
     """Issue #2789: lab-path orders that are evaluation procedures
     (``reference_data/evaluation_orders.yaml``). Imaging-path bedside
-    examinations are the imaging module's ``bedside_examination_names()``."""
+    examinations are the imaging module's ``load_bedside_examination_names()``."""
     from pathlib import Path
 
     from clinosim.datafiles import load_data_yaml
@@ -732,7 +732,7 @@ def _build_imaging_service_requests(
     lang = lang_for(ctx.country)
     country = ctx.country.lower()
     _issued_map = earliest_dr_issued_by_sr or {}
-    from clinosim.modules.imaging.engine import bedside_examination_names
+    from clinosim.modules.imaging.engine import load_bedside_examination_names
 
     # Issue #2653: the order's status follows its study. CIF imaging orders
     # stay "placed"; a performed study completes the order, and an order of a
@@ -754,7 +754,10 @@ def _build_imaging_service_requests(
         )
         if sr["status"] == "active":
             # Issue #2796: a bedside examination has no study; it is done at the bedside.
-            if _o(o, "order_id", "") in performed or (_o(o, "display_name", "") or "") in bedside_examination_names():
+            if (
+                _o(o, "order_id", "") in performed
+                or (_o(o, "display_name", "") or "") in load_bedside_examination_names()
+            ):
                 sr["status"] = "completed"
             elif _o(o, "encounter_id", "") in discharged:
                 sr["status"] = "revoked"
@@ -863,7 +866,7 @@ def _build_imaging_sr(
         },
     ]
     category_text = snomed_imaging_display
-    from clinosim.modules.imaging.engine import bedside_examination_names
+    from clinosim.modules.imaging.engine import load_bedside_examination_names
 
     if modality == "ECG":
         # Issue #2621: an electrocardiogram is not an imaging study.
@@ -876,7 +879,7 @@ def _build_imaging_sr(
                 "display": ELECTROCARDIAC_V2_0074_DISPLAY,
             },
         ]
-    elif (_o(order, "display_name", "") or "") in bedside_examination_names():
+    elif (_o(order, "display_name", "") or "") in load_bedside_examination_names():
         # Issue #2789: a bedside eye examination is not an imaging study
         # (the list is the imaging module's, Issue #2796).
         category_coding, category_text = _evaluation_category(None, lang)
@@ -1239,7 +1242,7 @@ def _build_sr_skeleton(
         },
     ]
     lab_category_text = snomed_display
-    _eval_lab = _evaluation_orders()["lab_orders"]
+    _eval_lab = _load_evaluation_orders()["lab_orders"]
     _eval_key = next(
         (c for c in (_o(anchor, "order_code", "") or "", _o(anchor, "display_name", "") or "") if c in _eval_lab),
         None,

@@ -151,7 +151,7 @@ class AnticoagulantReversalFile(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def anticoagulant_reversal_rules() -> AnticoagulantReversalFile:
+def load_anticoagulant_reversal_rules() -> AnticoagulantReversalFile:
     """The validated reversal rules (``reference_data/anticoagulant_reversal.yaml``)."""
     return AnticoagulantReversalFile.model_validate(load_validated_yaml(_REF, AnticoagulantReversalFile))
 
@@ -161,7 +161,7 @@ def prothrombin_complex_units_per_kg(inr: float) -> float | None:
     pre-treatment PT-INR (the last band of ``inr_weight_dosing`` the INR
     reaches); ``None`` below the first band, where the labels give no dose."""
     units: float | None = None
-    for band in anticoagulant_reversal_rules().inr_weight_dosing.bands:
+    for band in load_anticoagulant_reversal_rules().inr_weight_dosing.bands:
         if inr > band.inr_above or (band.inclusive and inr == band.inr_above):
             units = band.units_per_kg
     return units
@@ -175,7 +175,7 @@ def factor_xa_reversal_regimen(drug: str, home_dose: str, country: str) -> str:
     the high dose; the time since the last dose is unknown."""
     from clinosim.modules.order.engine import parse_dose_string
 
-    limits = anticoagulant_reversal_rules().factor_xa_regimens.low_dose_max_mg.get(country_code(country), {})
+    limits = load_anticoagulant_reversal_rules().factor_xa_regimens.low_dose_max_mg.get(country_code(country), {})
     limit = limits.get(drug_ref(drug))
     parsed = parse_dose_string(home_dose or "")
     dose_mg = parsed.get("dose_quantity") if str(parsed.get("dose_unit", "")).lower() == "mg" else None
@@ -230,7 +230,7 @@ def anticoagulant_reversal_orders(
     """
     if not reversal_block:
         return []
-    rules = anticoagulant_reversal_rules()
+    rules = load_anticoagulant_reversal_rules()
     code = country_code(country)
     entries = [e for e in reversal_block.get(country_slot(country, scheme="legacy_japan")) or [] if isinstance(e, dict)]
     inr = _latest_inr(results)

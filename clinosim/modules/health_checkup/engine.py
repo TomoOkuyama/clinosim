@@ -239,14 +239,14 @@ _SCHEDULE_YAML = Path(__file__).resolve().parent / "reference_data" / "checkup_s
 
 
 @cache
-def _schedule_file() -> CheckupScheduleFile:
+def _load_schedule() -> CheckupScheduleFile:
     """The checked content of ``reference_data/checkup_schedule.yaml``."""
     return CheckupScheduleFile.model_validate(load_validated_yaml(_SCHEDULE_YAML, CheckupScheduleFile))
 
 
 # Share of the eligible people who attend in one fiscal year, and the youngest age that attends.
-HEALTH_CHECKUP_SUBSET_RATE: float = _schedule_file().participation_rate
-HEALTH_CHECKUP_MIN_AGE: int = _schedule_file().min_age_years
+HEALTH_CHECKUP_SUBSET_RATE: float = _load_schedule().participation_rate
+HEALTH_CHECKUP_MIN_AGE: int = _load_schedule().min_age_years
 
 
 def _at(day: date, clock: str) -> datetime:
@@ -258,7 +258,7 @@ def _at(day: date, clock: str) -> datetime:
 def _schedule() -> tuple[str, str, str]:
     """(fiscal year start, season start, season end) as ``MM-DD`` text
     (``reference_data/checkup_schedule.yaml``)."""
-    schedule = _schedule_file()
+    schedule = _load_schedule()
     return schedule.fiscal_year_start, schedule.season.start, schedule.season.end
 
 
@@ -358,7 +358,7 @@ def _build_checkup_encounter(
     将来 FHIR emit 側でこの表示を Encounter.reasonCode などに含める余地。
     """
     enc_id = f"CHK-{patient_id}-{encounter_seq:03d}"
-    schedule = _schedule_file()
+    schedule = _load_schedule()
     admission_dt = _at(checkup_date, schedule.visit_times.arrival)
     discharge_dt = admission_dt + timedelta(minutes=schedule.visit_minutes)
     cc = t(f"health_checkup.{checkup_type if checkup_type in _CHECKUP_TYPES else 'periodic'}", "ja")
@@ -409,7 +409,7 @@ def _build_checkup_lab_results(
     from clinosim.modules.population.encounter_anthropometry import encounter_anthropometrics
 
     admission = encounter.admission_datetime
-    result_dt = _at(admission.date(), _schedule_file().visit_times.resulted)
+    result_dt = _at(admission.date(), _load_schedule().visit_times.resulted)
     charted = encounter_anthropometrics(patient, encounter.encounter_id, admission, country)
     values = _derive_checkup_values(patient, rng, charted_bmi=charted["bmi"], when=admission.date())
     results: list[OrderResult] = []
@@ -452,7 +452,7 @@ def _build_checkup_document_stub(
     ``checkup_type`` は FHIR emit 時に section code(01011/01021/01031 等)
     を dispatch するために Composition builder が読み取る。
     """
-    authored_dt = _at(checkup_date, _schedule_file().visit_times.reported)
+    authored_dt = _at(checkup_date, _load_schedule().visit_times.reported)
     return ClinicalDocument(
         document_id=f"doc-{encounter_id}-{doc_seq:02d}",
         task_type="health_checkup_report",
@@ -478,7 +478,7 @@ class CheckupStaffingFile(BaseModel):
 
 
 @cache
-def _attending_departments() -> tuple[str, ...]:
+def _load_attending_departments() -> tuple[str, ...]:
     """Departments whose physicians perform checkups
     (``reference_data/checkup_staffing.yaml``, Issue #3153)."""
     raw = load_validated_yaml(
@@ -492,7 +492,7 @@ def checkup_attending(roster: Any, rng: np.random.Generator) -> str:
     first ``attending_departments`` entry that has any, drawn from ``rng`` (the
     patient's checkup generator); "" without a roster."""
     members = list(getattr(roster, "members", None) or [])
-    for dept in _attending_departments():
+    for dept in _load_attending_departments():
         ids = sorted(m.staff_id for m in members if m.role == "physician" and m.department == dept)
         if ids:
             return ids[int(rng.integers(len(ids)))]
@@ -649,7 +649,7 @@ def enrich_health_checkup(ctx: Any) -> None:
         # 拾い、FHIR Observation + ServiceRequest + DiagnosticReport が
         # 出力される(以前は record.lab_results 直接置きで silent-drop)。
         # panel_key="Checkup" を共有し、5 orders → 1 SR + 1 DR + 5 Observation。
-        ordered_dt = _at(checkup_date, _schedule_file().visit_times.ordered)
+        ordered_dt = _at(checkup_date, _load_schedule().visit_times.ordered)
         checkup_orders: list[Order] = []
         for i, res in enumerate(checkup_labs):
             checkup_orders.append(

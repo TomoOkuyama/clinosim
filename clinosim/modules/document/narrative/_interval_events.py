@@ -45,7 +45,7 @@ class IntervalEventsConfig(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def interval_events_config() -> IntervalEventsConfig:
+def load_interval_events_config() -> IntervalEventsConfig:
     """The validated ``interval_events.yaml`` (shared, read-only)."""
     return IntervalEventsConfig.model_validate(load_data_yaml(_REF_FILE))
 
@@ -111,7 +111,7 @@ def interval_events(ctx: Any) -> list[dict[str, Any]]:
     others = list(getattr(ctx, "interval_encounters", None) or [])
     if this_start is None or not others:
         return []
-    cfg = interval_events_config()
+    cfg = load_interval_events_config()
     this_id = str(_o(enc, "encounter_id", "") or "")
     prior_ends = [
         end
@@ -146,7 +146,7 @@ def interval_events(ctx: Any) -> list[dict[str, Any]]:
 def _operation_names(event: dict[str, Any], lang: str) -> list[str]:
     from clinosim.modules.document.narrative.renderers._shared_helpers import procedure_names
 
-    cfg = interval_events_config()
+    cfg = load_interval_events_config()
     ops = [p for p in event["procedures"] if str(p.get("anesthesia_type") or "") not in cfg.non_operative_anesthesia]
     return procedure_names(ops, lang)[: cfg.max_procedures]
 

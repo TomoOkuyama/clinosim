@@ -7,7 +7,7 @@ from datetime import date, datetime
 
 import pytest
 
-from clinosim.modules.device.device_removal import device_removal_rules, removal_date
+from clinosim.modules.device.device_removal import load_device_removal_rules, removal_date
 from clinosim.modules.device.engine import load_devices_config, place_devices_for_encounter
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import Encounter, EncounterType, Order
@@ -54,7 +54,7 @@ def _surgery(when: datetime) -> ProcedureRecord:
 
 def _removal(rule_key: str, states, placed=date(2026, 3, 1), operations=(), discharged=date(2026, 3, 11)):
     return removal_date(
-        device_removal_rules().kinds[rule_key],
+        load_device_removal_rules().kinds[rule_key],
         placed=placed,
         admitted=date(2026, 3, 1),
         discharged=discharged,
@@ -64,7 +64,7 @@ def _removal(rule_key: str, states, placed=date(2026, 3, 1), operations=(), disc
 
 
 def test_rules_cover_the_catheters_and_cite_a_source() -> None:
-    kinds = device_removal_rules().kinds
+    kinds = load_device_removal_rules().kinds
     assert {"indwelling_catheter", "cvc"} <= set(kinds)
     assert kinds["mechanical_ventilator"].indications == {}
 
@@ -89,7 +89,7 @@ def test_postoperative_catheter_removed_the_day_after_surgery() -> None:
 
 def test_open_stay_keeps_its_device_open() -> None:
     got = removal_date(
-        device_removal_rules().kinds["cvc"],
+        load_device_removal_rules().kinds["cvc"],
         placed=date(2026, 3, 1),
         admitted=date(2026, 3, 1),
         discharged=None,

@@ -28,7 +28,7 @@ _NEW_KEYS = [
 
 @pytest.mark.parametrize(("section", "key"), _NEW_KEYS)
 def test_a_missing_key_fails(section: str, key: str) -> None:
-    data = copy.deepcopy(nursing._scores())
+    data = copy.deepcopy(nursing._load_scores())
     del data[section][key]
     with pytest.raises(ValidationError):
         NursingScores.model_validate(data)

@@ -124,7 +124,7 @@ def test_egfr_implementations_match_the_equation_yaml(country: str) -> None:
 def test_implementation_returns_the_registered_callable(country: str) -> None:
     from clinosim.modules.physiology import egfr
 
-    adult = egfr.egfr_equations(country)["adult"]
+    adult = egfr.load_egfr_equations(country)["adult"]
     fn = implementation("egfr_equation", country)
     assert fn(1.0, 60, "M", adult) == egfr._adult(1.0, 60, "M", adult)
 

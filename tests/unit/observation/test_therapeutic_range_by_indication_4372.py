@@ -22,8 +22,8 @@ import yaml
 from clinosim.locale.loader import load_reference_ranges
 from clinosim.modules.observation.engine import (
     anticoagulation_indication,
-    anticoagulation_indications,
     determine_flag,
+    load_anticoagulation_indications,
     record_anticoagulation_indication,
     therapeutic_range,
 )
@@ -138,7 +138,7 @@ def test_every_indication_disease_is_a_disease_protocol_and_no_encounter_conditi
     # A record's first ground-truth disease is a protocol id only for an
     # inpatient stay; an encounter condition of the same name would let an ED
     # visit's record pick the stay rule the simulator did not apply.
-    for indication in anticoagulation_indications():
+    for indication in load_anticoagulation_indications():
         for disease in indication["diseases"]:
             assert (_DISEASE_DIR / f"{disease}.yaml").exists(), disease
             assert not (_ENCOUNTER_DIR / f"{disease}.yaml").exists(), disease
@@ -146,7 +146,7 @@ def test_every_indication_disease_is_a_disease_protocol_and_no_encounter_conditi
 
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_every_therapeutic_row_indication_is_a_known_indication(country: str) -> None:
-    known = {i["id"] for i in anticoagulation_indications()}
+    known = {i["id"] for i in load_anticoagulation_indications()}
     for rows in (load_reference_ranges(country).get("therapeutic_ranges") or {}).values():
         for row in rows:
             if "indication" in row:

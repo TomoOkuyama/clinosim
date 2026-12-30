@@ -9,9 +9,9 @@ import pytest
 
 from clinosim.modules.metabolic.ketoacidosis_resolution import (
     basal_regimen_entry,
-    ketoacidosis_resolution_rules,
     ketoacidosis_resolved,
     ketoacidosis_transition_due,
+    load_ketoacidosis_resolution_rules,
     running_ketoacidosis_infusions,
     stop_ketoacidosis_infusions,
 )
@@ -94,7 +94,7 @@ def test_transition_due_only_with_a_running_insulin_infusion() -> None:
 
 
 def test_cap_forces_the_transition() -> None:
-    cap = ketoacidosis_resolution_rules().max_infusion_days
+    cap = load_ketoacidosis_resolution_rules().max_infusion_days
     acidotic = [_lab("HCO3", 12.0, _day(1))]
     assert not ketoacidosis_transition_due(_infusions(), acidotic, ADMIT.replace(hour=0) + timedelta(days=cap - 1))
     assert ketoacidosis_transition_due(_infusions(), acidotic, ADMIT + timedelta(days=cap))
@@ -104,7 +104,7 @@ def test_stop_ends_infusions_after_the_overlap_and_leaves_others() -> None:
     orders = [*_infusions(), _order("insulin_regular_human", name="bolus", single=True), _order("enoxaparin", "SC")]
     stopped = stop_ketoacidosis_infusions(orders, _day(2))
     assert len(stopped) == 3
-    end = _day(2) + timedelta(hours=ketoacidosis_resolution_rules().overlap_hours)
+    end = _day(2) + timedelta(hours=load_ketoacidosis_resolution_rules().overlap_hours)
     assert all(o.status == OrderStatus.STOPPED and o.end_datetime == end for o in stopped)
     assert orders[3].status == OrderStatus.PLACED and orders[4].status == OrderStatus.PLACED
     assert running_ketoacidosis_infusions(orders) == []

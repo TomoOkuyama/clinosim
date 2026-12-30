@@ -28,7 +28,11 @@ from clinosim.codes.drugs import drug_classes, drug_key
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 from clinosim.modules.disease.localization import archetype_start_entries
-from clinosim.modules.order.antibiotic_step_down import _admission_order_of, antibiotic_step_down_rules, criteria_met
+from clinosim.modules.order.antibiotic_step_down import (
+    _admission_order_of,
+    criteria_met,
+    load_antibiotic_step_down_rules,
+)
 from clinosim.modules.order.medication_course import medication_courses
 from clinosim.modules.order.step_down import is_step_down_order
 from clinosim.modules.order.supersede import class_switch_replacement, drug_supersedes
@@ -36,7 +40,7 @@ from clinosim.types.encounter import Order, OrderStatus, OrderType, VitalSignRec
 
 __all__ = [
     "ArchetypeAntibioticCourseRules",
-    "archetype_antibiotic_course_rules",
+    "load_archetype_antibiotic_course_rules",
     "archetype_changes_course",
     "end_course",
     "escalation_replaces_course",
@@ -55,12 +59,12 @@ class ArchetypeAntibioticCourseRules(BaseModel):
 
 
 @functools.cache
-def archetype_antibiotic_course_rules() -> ArchetypeAntibioticCourseRules:
+def load_archetype_antibiotic_course_rules() -> ArchetypeAntibioticCourseRules:
     """The validated rules; the criteria set must exist in ``antibiotic_step_down.yaml``."""
     rules = ArchetypeAntibioticCourseRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "archetype_antibiotic_course.yaml")
     )
-    if rules.criteria not in antibiotic_step_down_rules().criteria:
+    if rules.criteria not in load_antibiotic_step_down_rules().criteria:
         raise ValueError(f"archetype_antibiotic_course names the unknown criteria set {rules.criteria!r}")
     return rules
 
@@ -80,7 +84,7 @@ def responding_courses(
     started order and keeps the link), not ended, not a stated course, not replaced by a class switch,
     after ``min_course_days`` full days of the course and with every reading of the day before meeting
     the criteria set. Draws nothing."""
-    rules = archetype_antibiotic_course_rules()
+    rules = load_archetype_antibiotic_course_rules()
     orders = list(orders)
     vitals = list(vitals)
     prefix = f"ORD-{encounter_id}{rules.id_marker}"

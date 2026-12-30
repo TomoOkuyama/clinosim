@@ -35,7 +35,7 @@ class _Trigger(BaseModel):
 
 
 @functools.cache
-def _trigger() -> _Trigger:
+def _load_trigger() -> _Trigger:
     path = Path(__file__).resolve().parent / "reference_data" / "prn_bronchodilator_trigger.yaml"
     return _Trigger.model_validate(load_data_yaml(path))
 
@@ -44,7 +44,7 @@ def bronchodilator_due(vs: VitalSignRecord) -> bool:
     """True when the round shows respiratory distress: a saturation below the
     limit or a respiratory rate at or above it (a value not measured does not
     call for a dose)."""
-    trigger = _trigger()
+    trigger = _load_trigger()
     low_spo2 = vs.spo2 is not None and vs.spo2 < trigger.spo2_below_pct
     fast = vs.respiratory_rate is not None and vs.respiratory_rate >= trigger.respiratory_rate_at_least
     return low_spo2 or fast

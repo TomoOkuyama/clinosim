@@ -7,7 +7,7 @@ import re
 from clinosim.modules.output.fhir_r4.post_process.narrative import (
     XHTML_NAMESPACE,
     add_generated_narrative,
-    narrative_countries,
+    load_narrative_countries,
     narrative_summary,
 )
 
@@ -64,4 +64,4 @@ def test_deterministic():
 
 
 def test_only_listed_countries_get_it():
-    assert "US" in narrative_countries()
+    assert "US" in load_narrative_countries()

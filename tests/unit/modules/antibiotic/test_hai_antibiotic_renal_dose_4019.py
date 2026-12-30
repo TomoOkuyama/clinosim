@@ -17,7 +17,7 @@ from clinosim.modules.antibiotic._narrow_dose_defaults import load_narrow_dose_t
 from clinosim.modules.antibiotic.engine import load_hai_empirical
 from clinosim.modules.antibiotic.enricher import enrich_antibiotic
 from clinosim.modules.order.engine import enrich_medication_order, protocol_medication_orders
-from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, _rules
+from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, _load_rules
 from clinosim.types.encounter import Encounter, Order, OrderResult
 from clinosim.types.hai import HAIEvent
 from clinosim.types.microbiology import MicrobiologyResult, SusceptibilityResult
@@ -274,19 +274,19 @@ def test_hai_drug_bands_are_given_within_a_day() -> None:
         load_narrow_dose_table()["narrow_dose"]
     )
     for drug in hai_drugs:
-        for rule in _rules().drugs.get(drug, {}).values():
+        for rule in _load_rules().drugs.get(drug, {}).values():
             bands = [*rule.bands, *(b for column in rule.columns for b in column.bands)]
             assert all(24 % band.interval_hours == 0 for band in bands), drug
 
 
 def test_cefepime_bands_are_loaded_as_the_labels_state() -> None:
     def bands(country: str) -> list[tuple]:
-        rule = _rules().drugs["cefepime"][country]
+        rule = _load_rules().drugs["cefepime"][country]
         return [(b.max_crcl, b.dose_mg, b.interval_hours) for b in rule.bands]
 
     # US label Table 2, the 1 g every 12 hours column; JP package insert 7.1, 一般感染症.
     assert bands("US") == [(10, 250, 24), (29, 500, 24), (60, 1000, 24)]
     assert bands("JP") == [(9, 500, 24), (50, 500, 12)]
-    assert _rules().drugs["cefepime"]["US"].first_dose_unchanged
-    assert not _rules().drugs["cefepime"]["JP"].first_dose_unchanged
-    assert {c: r.reference_dose_mg for c, r in _rules().drugs["cefepime"].items()} == {"US": 1000, "JP": 1000}
+    assert _load_rules().drugs["cefepime"]["US"].first_dose_unchanged
+    assert not _load_rules().drugs["cefepime"]["JP"].first_dose_unchanged
+    assert {c: r.reference_dose_mg for c, r in _load_rules().drugs["cefepime"].items()} == {"US": 1000, "JP": 1000}

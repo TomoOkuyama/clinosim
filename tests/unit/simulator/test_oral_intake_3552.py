@@ -9,14 +9,14 @@ import pytest
 
 from clinosim.locale.loader import hold_reason_display
 from clinosim.simulator import daily_loop as dl
-from clinosim.simulator.oral_intake import apply_oral_intake_holds, oral_intake_rules
+from clinosim.simulator.oral_intake import apply_oral_intake_holds, load_oral_intake_rules
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import MedicationAdministration, OrderStatus, OrderType, VitalSignRecord
 
 pytestmark = pytest.mark.unit
 
 T0 = datetime(2026, 3, 1, 9, 0)
-RULES = oral_intake_rules()
+RULES = load_oral_intake_rules()
 
 
 def _reading(hour: float, level: str) -> VitalSignRecord:

@@ -52,7 +52,7 @@ class E66CodingRates(BaseModel):
 
 
 @functools.cache
-def _rates() -> dict[str, _CountryRates]:
+def _load_rates() -> dict[str, _CountryRates]:
     return E66CodingRates.model_validate(load_data_yaml(_YAML)).countries
 
 
@@ -60,7 +60,7 @@ def e66_coding_rate(bmi: float, country: str) -> float:
     """The probability that an adult of this BMI has an E66 Condition recorded
     (0.0 below the first band). ``country`` is a country key (``"US"``, ``"JP"``)."""
     rate = 0.0
-    for band in _rates()[country_code(country)].bands:
+    for band in _load_rates()[country_code(country)].bands:
         if bmi < band.min_bmi:
             break
         rate = band.rate

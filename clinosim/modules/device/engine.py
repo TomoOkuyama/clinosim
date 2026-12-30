@@ -197,15 +197,15 @@ def place_devices_for_encounter(
     if encounter.encounter_type != EncounterType.INPATIENT:
         return []
     from clinosim.modules.device.device_removal import (
-        device_removal_rules,
         extubation_date,
+        load_device_removal_rules,
         noninvasive_ventilation_dates,
         placing_date,
         removal_date,
         surgery_dates,
     )
 
-    rules = device_removal_rules().kinds
+    rules = load_device_removal_rules().kinds
     admitted = encounter.admission_datetime.date()
     discharged = encounter.discharge_datetime.date() if encounter.discharge_datetime else None
     states = record.physiological_states or []

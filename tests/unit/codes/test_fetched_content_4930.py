@@ -443,10 +443,10 @@ def test_a_us_run_needs_neither_icd10_file(monkeypatch: pytest.MonkeyPatch, tmp_
     from clinosim.simulator import diagnosis_rules
 
     monkeypatch.setenv("CLINOSIM_TERMINOLOGY_DIR", str(tmp_path / "empty"))
-    diagnosis_rules._rules.cache_clear()
+    diagnosis_rules._load_rules.cache_clear()
     try:
-        assert diagnosis_rules._rules() is not None
+        assert diagnosis_rules._load_rules() is not None
     finally:
-        diagnosis_rules._rules.cache_clear()
+        diagnosis_rules._load_rules.cache_clear()
     assert not {_MHLW, _WHO} & {m.source.id for m in fetched.missing_sources("us", cache=tmp_path / "empty")}
     assert _WHO not in {m.source.id for m in fetched.missing_sources("jp", cache=tmp_path / "empty")}

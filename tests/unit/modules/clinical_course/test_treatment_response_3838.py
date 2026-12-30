@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.clinical_course.engine import get_daily_directive, treatment_response_rules
+from clinosim.modules.clinical_course.engine import get_daily_directive, load_treatment_response_rules
 from clinosim.types.patient import PatientPhysiologicalProfile
 
 PROFILE = PatientPhysiologicalProfile(immune_reactivity=0.5, treatment_sensitivity=1.0)
@@ -25,14 +25,14 @@ def _delta(day: int, archetypes: dict, name: str = "gradual_deterioration", age:
 
 
 def test_rules_load_and_name_the_archetypes() -> None:
-    rules = treatment_response_rules()
+    rules = load_treatment_response_rules()
     assert rules.response_delay_days >= 1
     assert rules.resolution_inflammation_delta < 0
     assert {"gradual_deterioration", "treatment_resistant"} <= set(rules.archetypes)
 
 
 def test_course_keeps_deteriorating_until_the_treatment_has_acted() -> None:
-    rules = treatment_response_rules()
+    rules = load_treatment_response_rules()
     arch = _archetypes()
     last_change = 3
     for day in range(0, last_change + rules.response_delay_days):
@@ -40,7 +40,7 @@ def test_course_keeps_deteriorating_until_the_treatment_has_acted() -> None:
 
 
 def test_inflammation_then_falls_every_day_however_open_the_authored_tail_is() -> None:
-    rules = treatment_response_rules()
+    rules = load_treatment_response_rules()
     arch = _archetypes(tail=0.05)  # an authored tail that keeps rising for ever
     first = 3 + rules.response_delay_days
     for day in (first, first + 5, 40, 90):
@@ -58,7 +58,7 @@ def test_a_compressed_course_does_not_turn_before_the_treatment_change_is_ordere
         for day in range(0, 30)
     ]
     turn = next(day for day, delta in enumerate(deltas) if delta < 0)
-    assert 10 < turn <= 10 + treatment_response_rules().response_delay_days
+    assert 10 < turn <= 10 + load_treatment_response_rules().response_delay_days
 
 
 def test_an_authored_recovery_faster_than_the_floor_is_kept() -> None:
@@ -67,7 +67,7 @@ def test_an_authored_recovery_faster_than_the_floor_is_kept() -> None:
 
 
 def test_archetypes_without_treatment_changes_resolve_after_their_last_authored_day() -> None:
-    rules = treatment_response_rules()
+    rules = load_treatment_response_rules()
     arch = {"gradual_deterioration": {"trajectory": {"inflammation_level": {0: 0.04, 7: 0.02}}}}
     assert _delta(7 + rules.response_delay_days - 1, arch) > 0
     assert _delta(7 + rules.response_delay_days, arch) <= rules.resolution_inflammation_delta + 1e-9
@@ -82,7 +82,7 @@ def test_a_complication_inflammation_push_is_held_then_fades_at_the_resolution_r
     from clinosim.modules.clinical_course.sustained_complication import advance_holds, inflammation_push_hold
     from clinosim.types.clinical import PhysiologicalState
 
-    rules = treatment_response_rules()
+    rules = load_treatment_response_rules()
     state = PhysiologicalState(inflammation_level=0.3)
     holds = {("renal_abscess", "inflammation_level"): inflammation_push_hold(0.2)}
     advance_holds(state, holds)

@@ -16,7 +16,7 @@ import pytest
 
 from clinosim import determinism
 from clinosim.modules.physiology.discharge_carry import (
-    _carry_rules,
+    _load_carry_rules,
     carried_offsets,
     carry_discharge_state,
     discharge_state,
@@ -37,7 +37,7 @@ def _chronic(renal: float = 0.8) -> PhysiologicalState:
 
 
 def _renal_half_life() -> float:
-    return _carry_rules()["renal_function"].half_life_days
+    return _load_carry_rules()["renal_function"].half_life_days
 
 
 def test_the_discharge_records_the_worsening_offsets_only() -> None:
@@ -65,7 +65,7 @@ def test_the_offset_decays_with_the_days_since_discharge() -> None:
     week = carried_offsets([ds], DISCHARGE + timedelta(days=7))["renal_function"]
     month = carried_offsets([ds], DISCHARGE + timedelta(days=30))["renal_function"]
     assert -0.3 < week < month < 0.0
-    window = _carry_rules()["renal_function"].window_days
+    window = _load_carry_rules()["renal_function"].window_days
     assert carried_offsets([ds], DISCHARGE + timedelta(days=window + 1)) == {}
 
 

@@ -59,7 +59,7 @@ def test_latent_ldl_event_never_fires_and_keeps_its_single_draw() -> None:
 
 
 def test_rules_name_a_catalog_add_on_and_maximal_doses_per_country() -> None:
-    rules = sm.statin_monitoring_rules()
+    rules = sm.load_statin_monitoring_rules()
     assert rules.add_on == "ezetimibe"
     assert rules.countries["US"].maximal_statin_mg == {"atorvastatin": 40, "rosuvastatin": 20}
     assert rules.countries["JP"].maximal_statin_mg == {"atorvastatin": 20, "rosuvastatin": 10}

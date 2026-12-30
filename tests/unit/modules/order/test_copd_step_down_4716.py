@@ -12,8 +12,8 @@ import pytest
 
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.order.antibiotic_step_down import (
-    antibiotic_step_down_rules,
     criteria_met,
+    load_antibiotic_step_down_rules,
     step_down_courses,
     step_down_orders,
 )
@@ -85,7 +85,7 @@ def test_the_limits_are_the_strict_ones_of_the_review(kw: dict) -> None:
     assert not criteria_met(
         "copd_oral_switch", [VitalSignRecord(timestamp=at, **{**base, **kw})], _DAY3, oral_intake=True
     )
-    assert not antibiotic_step_down_rules().criteria["copd_oral_switch"].room_air
+    assert not load_antibiotic_step_down_rules().criteria["copd_oral_switch"].room_air
 
 
 def test_the_oral_days_given_and_prescribed_add_up_to_the_course() -> None:

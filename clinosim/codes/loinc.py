@@ -34,7 +34,7 @@ __all__ = [
     "loinc_english_display",
     "loinc_external_copyright",
     "loinc_for",
-    "loinc_map",
+    "load_loinc_map",
 ]
 
 SOURCE = "loinc"
@@ -49,7 +49,7 @@ _MAPS = Path(__file__).parent / "data" / "loinc-maps.yaml"
 
 
 @cache
-def loinc_map(kind: str) -> dict[str, str]:
+def load_loinc_map(kind: str) -> dict[str, str]:
     """Internal key → LOINC code for vocabulary ``kind`` (``loinc-maps.yaml``,
     Issue #2392). Raises ``KeyError`` on an unknown kind."""
     data = load_data_yaml(_MAPS)
@@ -61,7 +61,7 @@ def loinc_map(kind: str) -> dict[str, str]:
 def loinc_for(kind: str, key: str) -> str:
     """LOINC code for an internal ``key`` of vocabulary ``kind``. Raises
     ``KeyError`` on an unknown key: every emitted key is mapped."""
-    return loinc_map(kind)[str(key)]
+    return load_loinc_map(kind)[str(key)]
 
 
 def loinc_display(code: str, lang: str) -> str | None:

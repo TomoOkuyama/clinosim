@@ -24,11 +24,11 @@ __all__ = ["load_reference_yaml"]
 
 
 @cache
-def _parsed(path: Path) -> dict[str, Any]:
+def _load_parsed(path: Path) -> dict[str, Any]:
     return load_data_yaml(path)
 
 
 def load_reference_yaml(path: Path) -> dict[str, Any]:
     """Parsed reference-data YAML at ``path`` (a copy, so callers may reshape
     it); ``FileNotFoundError`` when it does not exist."""
-    return copy.deepcopy(_parsed(path))
+    return copy.deepcopy(_load_parsed(path))

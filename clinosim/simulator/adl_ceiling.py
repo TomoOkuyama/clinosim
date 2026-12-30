@@ -104,7 +104,7 @@ class AdlCeilingRules(BaseModel):
 
 
 @functools.lru_cache(maxsize=1)
-def adl_ceiling_rules() -> AdlCeilingRules:
+def load_adl_ceiling_rules() -> AdlCeilingRules:
     """The validated premorbid ADL ceiling rules."""
     return AdlCeilingRules.model_validate(load_data_yaml(_YAML))
 
@@ -113,7 +113,7 @@ def barthel_item_caps(patient: PatientProfile) -> dict[str, int]:
     """Per-item Barthel ceiling for ``patient``: the lowest ceiling of every
     staged chronic condition listed in the rules, else the item maximum."""
     caps = dict(BARTHEL_ITEM_MAX)
-    for rule in adl_ceiling_rules().conditions:
+    for rule in load_adl_ceiling_rules().conditions:
         base = rule.icd_base
         for cc in patient.chronic_conditions:
             if not cc.code.startswith(base):

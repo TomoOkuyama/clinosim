@@ -12,9 +12,9 @@ from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.observation.microbiology import antibiotic_loinc_lookup, organism_snomed_codes
 from clinosim.modules.order.culture_guided_discharge import (
     Isolate,
-    culture_guided_rules,
     is_judged,
     is_supported,
+    load_culture_guided_rules,
     parenteral_days_left,
     reported_isolates,
     stay_intravenous_doses,
@@ -33,7 +33,7 @@ def _isolate(organism: str, specimen: str = "blood", **results: str) -> Isolate:
 
 
 def test_every_grown_organism_is_listed() -> None:
-    assert set(organism_snomed_codes()) <= set(culture_guided_rules().organisms)
+    assert set(organism_snomed_codes()) <= set(load_culture_guided_rules().organisms)
 
 
 def test_every_discharge_antibiotic_is_listed_for_some_organism() -> None:
@@ -41,7 +41,7 @@ def test_every_discharge_antibiotic_is_listed_for_some_organism() -> None:
 
     import clinosim.modules.disease.protocol as protocol_module
 
-    listed = {d for drugs in culture_guided_rules().organisms.values() for d in drugs}
+    listed = {d for drugs in load_culture_guided_rules().organisms.values() for d in drugs}
     for path in (Path(protocol_module.__file__).parent / "reference_data").glob("*.yaml"):
         block = ((yaml.safe_load(path.read_text()) or {}).get("drugs") or {}).get("discharge_oral")
         if not isinstance(block, dict):

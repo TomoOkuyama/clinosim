@@ -121,9 +121,9 @@ def test_the_reduced_discharge_dose_is_rendered_like_any_other_dose() -> None:
 
 
 def test_with_reduced_dose_drops_the_base_dose_text_and_asks_the_weight_only_for_a_drug_with_a_rule() -> None:
-    from clinosim.modules.clinical_course.complication_actions import complication_action_rules, with_reduced_dose
+    from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules, with_reduced_dose
 
-    assert complication_action_rules().dose_reductions["edoxaban"].dose_text == {}
+    assert load_complication_action_rules().dose_reductions["edoxaban"].dose_text == {}
     entry = {"drug_id": "edoxaban", "dose": "60mg PO daily", "dose_text": {"ja": "60mg 1日1回 経口"}, "route": "PO"}
     assert with_reduced_dose(entry, lambda: 55.0, []) == {"drug_id": "edoxaban", "dose": "30mg PO daily", "route": "PO"}
     assert with_reduced_dose(entry, lambda: 80.0, ["Verapamil"])["dose"] == "30mg PO daily"

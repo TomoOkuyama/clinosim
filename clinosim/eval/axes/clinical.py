@@ -732,12 +732,12 @@ def _check_medication_lab_coherence_warfarin(cohort: Cohort, country: str) -> Ev
     """
     from clinosim.modules.observation.engine import (
         anticoagulation_indications_of,
-        medication_effect_onset_days,
+        load_medication_effect_onset_days,
         therapeutic_range,
     )
 
     courses_by_patient = _warfarin_courses(cohort, country)
-    onset = timedelta(days=medication_effect_onset_days().get(_WARFARIN_ID, 0))
+    onset = timedelta(days=load_medication_effect_onset_days().get(_WARFARIN_ID, 0))
     codes_by_patient = _patient_condition_codes(cohort, country)
     births = _patient_birth_dates(cohort, country)
     # The range is the table of the country the cohort was generated for (read from its Patients

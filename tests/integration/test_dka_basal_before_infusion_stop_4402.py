@@ -11,7 +11,7 @@ from datetime import timedelta
 
 import pytest
 
-from clinosim.modules.metabolic.ketoacidosis_resolution import ketoacidosis_resolution_rules
+from clinosim.modules.metabolic.ketoacidosis_resolution import load_ketoacidosis_resolution_rules
 from clinosim.simulator import run_forced
 from clinosim.types.config import ForcedScenario, SimulatorConfig
 
@@ -26,7 +26,7 @@ def test_first_basal_dose_precedes_the_infusion_stop(country: str) -> None:
         ),
         SimulatorConfig(random_seed=42, country=country),
     )
-    overlap = timedelta(hours=ketoacidosis_resolution_rules().overlap_hours)
+    overlap = timedelta(hours=load_ketoacidosis_resolution_rules().overlap_hours)
     switched = 0
     for rec in dataset.patients:
         for enc in rec.encounters:

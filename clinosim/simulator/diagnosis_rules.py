@@ -267,7 +267,7 @@ def _check(rules: _DiagnosisRules) -> None:
 
 
 @cache
-def _rules() -> _DiagnosisRules:
+def _load_rules() -> _DiagnosisRules:
     data = load_validated_yaml(_YAML, DiagnosisRulesFile)
     visit = data["visit_purpose_codes"]
     by_type = visit["by_visit_type"]
@@ -296,36 +296,36 @@ def _rules() -> _DiagnosisRules:
 def visit_purpose_code(visit_type: str, visit_id: str) -> str:
     """The Z-family code of an outpatient visit purpose (``""`` when the visit
     type has none)."""
-    rules = _rules()
+    rules = _load_rules()
     return rules.visit_codes.get((visit_type, visit_id)) or rules.visit_type_default.get(visit_type, "")
 
 
 def post_discharge_visit_code() -> str:
     """The code of a post-discharge follow-up visit without a chronic code."""
-    return _rules().post_discharge
+    return _load_rules().post_discharge
 
 
 def fallback_visit_code() -> str:
     """The code of an outpatient visit nothing else codes."""
-    return _rules().visit_fallback
+    return _load_rules().visit_fallback
 
 
 def unknown_condition_codes(pattern: str) -> UnknownConditionCodes:
     """Admission / discharge codes of the unknown-condition pattern ``pattern``."""
-    rules = _rules()
+    rules = _load_rules()
     return rules.unknown_by_pattern.get(pattern, rules.unknown_default)
 
 
 def lab_finding_rules() -> dict[str, LabFindingRule]:
     """Lab name → the differential finding its value decides."""
-    return _rules().lab_findings
+    return _load_rules().lab_findings
 
 
 def day1_imaging_findings(disease_id: str) -> tuple[str, ...]:
     """Imaging findings that are true on hospital day 1 for ``disease_id``."""
-    return _rules().day1_imaging.get(disease_id, ())
+    return _load_rules().day1_imaging.get(disease_id, ())
 
 
 def sepsis_severity_rules() -> SepsisSeverityRules:
     """The sepsis severity-code rules (Issue #3269)."""
-    return _rules().sepsis_severity
+    return _load_rules().sepsis_severity

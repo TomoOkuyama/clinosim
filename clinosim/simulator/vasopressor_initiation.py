@@ -36,7 +36,7 @@ from clinosim.modules.disease.localization import archetype_start_entries
 from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.order.absolute_dose import is_continuous_infusion
 from clinosim.modules.order.stop_marker import is_stop_marker
-from clinosim.simulator.vasoactive_support import mean_arterial_pressure, vasoactive_weaning_rules
+from clinosim.simulator.vasoactive_support import load_vasoactive_weaning_rules, mean_arterial_pressure
 from clinosim.types.encounter import Order, OrderStatus, OrderType, VitalSignRecord
 
 _DAY_END = timedelta(days=1) - timedelta(minutes=1)
@@ -54,7 +54,7 @@ class VasopressorInitiationRules(BaseModel):
 
 
 @functools.cache
-def vasopressor_initiation_rules() -> VasopressorInitiationRules:
+def load_vasopressor_initiation_rules() -> VasopressorInitiationRules:
     """The validated vasopressor-initiation rules."""
     return VasopressorInitiationRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "vasopressor_initiation.yaml")
@@ -140,14 +140,14 @@ def _low(v: VitalSignRecord) -> bool:
     return (
         v.systolic_bp is not None
         and v.diastolic_bp is not None
-        and mean_arterial_pressure(v.systolic_bp, v.diastolic_bp) < vasoactive_weaning_rules().map_target_mmhg
+        and mean_arterial_pressure(v.systolic_bp, v.diastolic_bp) < load_vasoactive_weaning_rules().map_target_mmhg
     )
 
 
 def fluids_ready_at(orders: Iterable[Order]) -> datetime | None:
     """When the stay's fluid resuscitation window ends: the first IV fluid order
     plus ``fluid_resuscitation_hours``; ``None`` when no fluid was ordered."""
-    rules = vasopressor_initiation_rules()
+    rules = load_vasopressor_initiation_rules()
     times = [
         o.ordered_datetime
         for o in orders
@@ -166,7 +166,7 @@ def vasopressor_start_time(
     orders = list(orders)
     if running_vasopressors(orders):
         return None
-    rules = vasopressor_initiation_rules()
+    rules = load_vasopressor_initiation_rules()
     ready = fluids_ready_at(orders)
     low = sorted(v.timestamp for v in vitals_today if _low(v) and (ready is None or v.timestamp >= ready))
     if len(low) < rules.min_low_readings:

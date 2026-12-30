@@ -36,7 +36,7 @@ from clinosim.modules.document.narrative._narrative_utils import (
     encounter_open,
     is_neonate,
 )
-from clinosim.modules.document.narrative._progress_symptoms import progress_symptom_rules, respiratory_symptom_line
+from clinosim.modules.document.narrative._progress_symptoms import load_progress_symptom_rules, respiratory_symptom_line
 from clinosim.modules.document.narrative._state_change import Transition
 from clinosim.modules.document.narrative._vitals_line import (
     PHYSICAL_EXAM,
@@ -85,7 +85,7 @@ def compose_progress_subjective_from_state(ctx: NarrativeContext) -> str:
     neutral-observation vocabulary radiologists / nurses use for a
     day with no acute change, not a fabricated symptom claim.
     """
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import progress_vitals_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_progress_vitals_rules
 
     lang = ctx.target_lang
     # Issue #3235: the readings of the note's period and of the previous
@@ -98,7 +98,7 @@ def compose_progress_subjective_from_state(ctx: NarrativeContext) -> str:
     if los > 0:
         parts.append(t("progress.hospital_day", lang, day=day_1indexed))
 
-    trend = progress_vitals_rules().trend
+    trend = load_progress_vitals_rules().trend
     abnormal_added = False
     tmax, tmin = _extreme(picks, "temperature_celsius", max), _extreme(picks, "temperature_celsius", min)
     min_spo2 = _extreme(picks, "spo2", min)
@@ -108,11 +108,11 @@ def compose_progress_subjective_from_state(ctx: NarrativeContext) -> str:
     # is written only when the latest reading of the period is itself beyond
     # the threshold, with that reading and the period's peak; a peak the latest
     # reading no longer shows is stated time-qualified.
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
     from clinosim.modules.document.narrative._progress_exam import spo2_low_override
 
     when = (
-        t("progress.period_recent", lang, hours=notable_lab_rules().window_hours)
+        t("progress.period_recent", lang, hours=load_notable_lab_rules().window_hours)
         if getattr(ctx, "authored_datetime", None) is not None
         else t("progress.period_today", lang)
     )
@@ -241,14 +241,14 @@ def _note_period_vitals(ctx: NarrativeContext, *, previous: bool = False) -> lis
     one, those of the note's hospital day. ``previous``: the period before."""
     from datetime import timedelta
 
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
 
     as_of = getattr(ctx, "authored_datetime", None)
     vitals = getattr(ctx, "vitals", None) or []
     if as_of is None:
         day = ctx.day_index - 1 if previous else ctx.day_index
         return _filter_vitals_for_day(vitals, day, getattr(ctx, "encounter", None)) if day >= 0 else []
-    window = timedelta(hours=notable_lab_rules().window_hours)
+    window = timedelta(hours=load_notable_lab_rules().window_hours)
     # Issue #3677: the previous period is the period the previous note covered,
     # ending at that note's authored time; the current one reaches back at
     # least to it, so no reading falls in neither (the first note, or one whose
@@ -325,9 +325,9 @@ def _progress_symptom_phrases(
         levels = [lv for lv in levels if lv in _AVPU_ORDER]
         return max(levels, key=_AVPU_ORDER.__getitem__) if levels else ""
 
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import progress_vitals_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_progress_vitals_rules
 
-    rules = progress_vitals_rules()
+    rules = load_progress_vitals_rules()
     # Issue #3454: how breathing is going, for a respiratory admission, leads
     # the symptoms.
     resp = respiratory_symptom_line(ctx, today, prev)
@@ -374,7 +374,7 @@ def _progress_symptom_phrases(
     disease_id = getattr(getattr(ctx, "disease_protocol", None), "disease_id", "") or ""
     # Issue #4501: the diseases and the heart-rate cut-off of the withdrawal
     # line are ``withdrawal`` of progress_symptoms.yaml.
-    withdrawal = progress_symptom_rules().withdrawal
+    withdrawal = load_progress_symptom_rules().withdrawal
     if disease_id in withdrawal.diseases:
         limit = withdrawal.heart_rate_above_bpm
         hr, prev_hr = _max(today, "heart_rate"), _max(prev, "heart_rate")
@@ -480,7 +480,7 @@ def _complications_known_on_day(
     on the note's clock and is left out (``NarrativeContext.complications_events``)."""
     from datetime import timedelta
 
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
 
     new: list[tuple[str, int]] = []
     ongoing: list[tuple[str, int]] = []
@@ -494,7 +494,7 @@ def _complications_known_on_day(
         if as_of is not None and onset_at is not None:
             if onset_at > as_of:
                 continue
-            is_new = onset_at > as_of - timedelta(hours=notable_lab_rules().window_hours)
+            is_new = onset_at > as_of - timedelta(hours=load_notable_lab_rules().window_hours)
         else:
             is_new = int(onset_day) == ctx.day_index
         seen.add(name)
@@ -619,10 +619,10 @@ def compose_progress_assessment_from_state(ctx: NarrativeContext) -> str:
     parts.extend(lab_course_lines(ctx, as_of))
     # Issues #3230 / #3241: the day's flagged results known at the note's
     # authored time, ranked and one per analyte (lab_timeseries.select_notable_labs).
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
     from clinosim.modules.document.narrative._notable_labs import notable_lab_entries
 
-    rules = notable_lab_rules()
+    rules = load_notable_lab_rules()
     _lab_enc = getattr(ctx, "encounter", None)
     labs = notable_lab_entries(
         list(ctx.lab_results or []),
@@ -677,13 +677,13 @@ def compose_progress_intubation_status_line(ctx: NarrativeContext) -> str:
     note's period (the period since the previous note, as ``_note_period_vitals``)."""
     from datetime import timedelta
 
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
     from clinosim.modules.document.reference_data_loaders import load_death_course
 
     as_of = getattr(ctx, "authored_datetime", None)
     if as_of is None or ctx.code_status not in load_death_course().not_for_resuscitation_codes:
         return ""
-    window = timedelta(hours=notable_lab_rules().window_hours)
+    window = timedelta(hours=load_notable_lab_rules().window_hours)
     for proc in ctx.procedures or []:
         if str(_o(proc, "procedure_type", "") or "") != "intubation":
             continue
@@ -785,14 +785,14 @@ def compose_today_vitals_line(ctx: NarrativeContext) -> str:
     differ from the latest value ("Tmax 38.8°C"). A period without a reading
     says so (never another period's reading)."""
     from clinosim.modules.document.narrative._narrative_interpretation_thresholds import (
-        notable_lab_rules,
-        progress_vitals_rules,
+        load_notable_lab_rules,
+        load_progress_vitals_rules,
     )
 
     lang = ctx.target_lang
     readings = _note_period_vitals(ctx)
     timed = getattr(ctx, "authored_datetime", None) is not None
-    hours = notable_lab_rules().window_hours
+    hours = load_notable_lab_rules().window_hours
     if not readings:
         return t("progress.vitals_none_recent" if timed else "progress.vitals_none_today", lang, hours=hours)
     latest = latest_vitals_set(readings)
@@ -809,7 +809,7 @@ def compose_today_vitals_line(ctx: NarrativeContext) -> str:
     as_of = getattr(ctx, "authored_datetime", None) or _o(getattr(ctx, "encounter", None), "admission_datetime", None)
     months = age_in_completed_months(_o(getattr(ctx, "patient", None), "date_of_birth", None), as_of)
     shown: list[str] = []
-    for name in progress_vitals_rules().extremes:
+    for name in load_progress_vitals_rules().extremes:
         finding = clinical_finding(name)
         side = "max" if finding.side == "high" else "min"
         value = _extreme(readings, finding.vital, max if side == "max" else min)

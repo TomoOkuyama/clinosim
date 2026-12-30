@@ -38,9 +38,9 @@ from clinosim.modules.drug_safety.hyperkalemia import note_discharge_potassium
 from clinosim.modules.order.culture_guided_discharge import (
     DISCHARGE_CULTURE_RULE,
     StayCultures,
-    culture_guided_rules,
     is_judged,
     is_supported,
+    load_culture_guided_rules,
     parenteral_days_left,
     renal_dosed_text,
 )
@@ -70,9 +70,9 @@ def renal_hold_drugs() -> frozenset[str]:
     #2296), each held at discharge by ``drug_safety.renal_list_hold`` (Issue
     #4394: the label's clearance limit, else the renal state rule of a label
     without a clearance, else not held)."""
-    from clinosim.modules.drug_safety.admission_holds import renal_medication_rules
+    from clinosim.modules.drug_safety.admission_holds import load_renal_medication_rules
 
-    return frozenset(renal_medication_rules())  # drug keys (Issue #2377)
+    return frozenset(load_renal_medication_rules())  # drug keys (Issue #2377)
 
 
 def _dedup_key(name: str) -> str:
@@ -264,12 +264,12 @@ def _aki_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool
     as a held medication, not the display text of the reason."""
     from clinosim.locale.loader import hold_reason_display
     from clinosim.modules._shared import DISCHARGE_AKI_HOLD_RULE, DISCHARGE_LACTATE_HOLD_RULE
-    from clinosim.modules.renal.aki_response import aki_response_rules, holds_for_aki, holds_for_lactate
+    from clinosim.modules.renal.aki_response import holds_for_aki, holds_for_lactate, load_aki_response_rules
 
     if state.lactate_high and holds_for_lactate(drug_name):
-        reason, rule_id = aki_response_rules().lactate_hold.reason, DISCHARGE_LACTATE_HOLD_RULE
+        reason, rule_id = load_aki_response_rules().lactate_hold.reason, DISCHARGE_LACTATE_HOLD_RULE
     elif state.aki_active and holds_for_aki(drug_name):
-        reason, rule_id = aki_response_rules().reason, DISCHARGE_AKI_HOLD_RULE
+        reason, rule_id = load_aki_response_rules().reason, DISCHARGE_AKI_HOLD_RULE
     else:
         decision_log.decision(
             "discharge.hold.aki",
@@ -901,7 +901,7 @@ def _append_culture_supported(state: _DischargeDraft, refused: dict, protocol_en
     days = parenteral_days_left(state.culture.isolates, state.discharge_time or state.admission_time)
     if days is not None and days <= 0:
         return
-    rules = culture_guided_rules()
+    rules = load_culture_guided_rules()
     course = refused.get("duration_days", 7)
     oral = [e for e in protocol_entries if isinstance(e, dict)]
     oral += [e.model_dump() for e in rules.oral_alternatives.get(state.country_key, [])]

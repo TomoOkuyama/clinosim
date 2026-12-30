@@ -47,7 +47,7 @@ def _visit(patient: PatientProfile, when: datetime, country: str = "US", code: s
 
 
 def test_rules_load_and_cover_both_countries() -> None:
-    rules = sm.statin_monitoring_rules()
+    rules = sm.load_statin_monitoring_rules()
     assert rules.lipid_panel == _PANEL
     assert set(rules.countries) == {"US", "JP"}
     # The E78 follow-up no longer draws lipid analytes one by one.

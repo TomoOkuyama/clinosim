@@ -27,12 +27,12 @@ from clinosim import fired_counters
 from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold
 from clinosim.modules.drug_safety.mar_holds import MarHoldFlags, MarHolds, mar_hold_flags, mar_hold_reason
 from clinosim.modules.drug_safety.vasoactive_hold import (
+    load_vasoactive_hold_rules,
     vasoactive_hold_reason,
-    vasoactive_hold_rules,
     vasoactive_infusions,
 )
 from clinosim.modules.order.mar import generate_mar
-from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse, aki_response_rules
+from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse, load_aki_response_rules
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
@@ -113,17 +113,17 @@ def _expected(drug: str, vaso: str, k: str, aki: str, lactate: str) -> tuple[str
     reason: str | None = None
     counts: dict[str, int] = {}
     if vaso == "running" and "vasoactive" in applies:
-        reason = vasoactive_hold_rules().reason
+        reason = load_vasoactive_hold_rules().reason
         counts["mar_hold.vasoactive"] = 1
     if ("potassium" in applies and k in ("high", "fallen")) or ("potassium_while_high" in applies and k == "high"):
         # A hold to discharge states its triggering value (Issue #4764).
         reason = "K 6.5 mmol/L"
         counts["mar_hold.potassium"] = 1
     if aki == "active" and "aki" in applies:
-        reason = aki_response_rules().reason
+        reason = load_aki_response_rules().reason
         counts["mar_hold.aki"] = 1
     if lactate == "high" and "lactate" in applies:
-        reason = aki_response_rules().lactate_hold.reason
+        reason = load_aki_response_rules().lactate_hold.reason
         counts["mar_hold.lactate"] = 1
     return reason, counts
 

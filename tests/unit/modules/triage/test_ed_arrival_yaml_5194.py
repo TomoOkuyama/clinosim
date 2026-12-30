@@ -29,15 +29,15 @@ def test_a_malformed_file_fails_at_load(change, monkeypatch: pytest.MonkeyPatch,
     path = tmp_path / "ed_arrival.yaml"
     path.write_text(yaml.safe_dump(table), encoding="utf-8")
     monkeypatch.setattr(triage, "_ED_ARRIVAL_YAML", path)
-    triage._load.cache_clear()
+    triage._load_thresholds.cache_clear()
     with pytest.raises(ValidationError):
-        triage._load()
-    triage._load.cache_clear()
+        triage._load_thresholds()
+    triage._load_thresholds.cache_clear()
 
 
 def test_a_missing_file_fails(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(triage, "_ED_ARRIVAL_YAML", tmp_path / "absent.yaml")
-    triage._load.cache_clear()
+    triage._load_thresholds.cache_clear()
     with pytest.raises(OSError):
-        triage._load()
-    triage._load.cache_clear()
+        triage._load_thresholds()
+    triage._load_thresholds.cache_clear()

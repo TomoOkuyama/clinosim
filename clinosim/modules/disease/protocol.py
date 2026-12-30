@@ -342,7 +342,7 @@ def _validate_criteria_step_down(where: str, entry: dict[str, Any], siblings: li
     """Issue #4112: ``step_down_criteria`` names a criteria set of ``antibiotic_step_down.yaml`` and
     comes with the oral ``step_down``; ``stop_with_step_down`` is the companion of an entry that
     has them (and has no oral drug of its own)."""
-    from clinosim.modules.order.antibiotic_step_down import antibiotic_step_down_rules
+    from clinosim.modules.order.antibiotic_step_down import load_antibiotic_step_down_rules
 
     if entry.get("stop_with_step_down"):
         if entry.get("step_down") or entry.get("step_down_criteria"):
@@ -350,7 +350,7 @@ def _validate_criteria_step_down(where: str, entry: dict[str, Any], siblings: li
         if not any(isinstance(e, dict) and e.get("step_down_criteria") for e in siblings):
             raise ValueError(f"{where}: stop_with_step_down needs a first_line entry with step_down_criteria")
         return
-    if entry["step_down_criteria"] not in antibiotic_step_down_rules().criteria:
+    if entry["step_down_criteria"] not in load_antibiotic_step_down_rules().criteria:
         raise ValueError(f"{where}: unknown step_down_criteria {entry['step_down_criteria']!r}")
     if not entry.get("step_down"):
         raise ValueError(f"{where}: step_down_criteria needs the oral step_down drug")
@@ -510,7 +510,7 @@ def _validate_supportive_drug_identity(disease_id: str, node: Any, path: str = "
     from clinosim.codes.drugs import drug_classes, drugs_named, get_drug
     from clinosim.locale.loader import load_frequency_tokens
     from clinosim.modules.order.engine import supportive_detail_raw
-    from clinosim.modules.order.maintenance_iv_fluid import maintenance_iv_fluid_rules
+    from clinosim.modules.order.maintenance_iv_fluid import load_maintenance_iv_fluid_rules
     from clinosim.modules.order.treatment_classifier import classify_inpatient_supportive
     from clinosim.types.encounter import OrderType
 
@@ -553,11 +553,11 @@ def _validate_supportive_drug_identity(disease_id: str, node: Any, path: str = "
                     )
                 if (
                     item.get("type") == "IV_fluid"
-                    and item.get("regimen") not in maintenance_iv_fluid_rules().fluid_regimens
+                    and item.get("regimen") not in load_maintenance_iv_fluid_rules().fluid_regimens
                 ):
                     raise ValueError(
                         f"disease {disease_id!r}: {where} (IV_fluid: {item.get('detail')!r}) states regimen "
-                        f"{item.get('regimen')!r}, not one of {list(maintenance_iv_fluid_rules().fluid_regimens)} "
+                        f"{item.get('regimen')!r}, not one of {list(load_maintenance_iv_fluid_rules().fluid_regimens)} "
                         "(maintenance_iv_fluid.yaml fluid_regimens); the maintenance-fluid stop rule reads it "
                         "(Issue #4398)."
                     )

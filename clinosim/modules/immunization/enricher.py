@@ -77,7 +77,7 @@ class _VaccinationPrecautions(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def _febrile_celsius() -> float:
+def _load_febrile_celsius() -> float:
     """Temperature at or above which a visit is febrile (Issue #3655), from
     ``reference_data/vaccination_precautions.yaml``."""
     data = load_validated_yaml(_PRECAUTIONS_PATH, _VaccinationPrecautions)
@@ -101,14 +101,14 @@ _FALLBACK_VISIT_MINUTES = 15
 
 
 @lru_cache(maxsize=1)
-def vaccination_visit_minutes() -> int:
+def load_vaccination_visit_minutes() -> int:
     """Length of a synthesised vaccination visit in minutes (Issue #3656)."""
     data = load_validated_yaml(_VISIT_PATH, _VaccinationVisit)
     return int(data.get("duration_minutes", _FALLBACK_VISIT_MINUTES))
 
 
 @lru_cache(maxsize=1)
-def _vaccination_visit_hours() -> tuple[int, int, int]:
+def _load_vaccination_visit_hours() -> tuple[int, int, int]:
     """``(start_hour, clinic_open_hour, clinic_close_hour)`` of the synthesised visit."""
     data = load_validated_yaml(_VISIT_PATH, _VaccinationVisit)
     return int(data.get("start_hour", 10)), int(data.get("clinic_open_hour", 8)), int(data.get("clinic_close_hour", 17))
@@ -133,7 +133,7 @@ def vaccination_visit_start(day: date, minutes: int, others: list[Any]) -> datet
     patient's other encounters; when that would run past the clinic's closing
     hour, the first free slot from its opening hour (and past closing only when
     the day has no slot at all). The patient is in one place at a time. No RNG."""
-    start_hour, open_hour, close_hour = _vaccination_visit_hours()
+    start_hour, open_hour, close_hour = _load_vaccination_visit_hours()
     spans = []
     for enc in others:
         s = _get(enc, "admission_datetime", None)
@@ -166,13 +166,13 @@ _ED_DOSES_PATH = Path(__file__).parent / "reference_data" / "ed_vaccine_doses.ya
 
 
 @lru_cache(maxsize=1)
-def _ed_vaccine_config() -> dict[str, Any]:
+def _load_ed_vaccine_config() -> dict[str, Any]:
     return load_validated_yaml(_ED_DOSES_PATH, _EdVaccineDoses)
 
 
 def ed_vaccine_cvx() -> tuple[str, ...]:
     """CVX of every vaccine an emergency-department order can give (``drug_cvx``)."""
-    return tuple(dict.fromkeys(_ed_vaccine_config()["drug_cvx"].values()))
+    return tuple(dict.fromkeys(_load_ed_vaccine_config()["drug_cvx"].values()))
 
 
 def ed_vaccine_doses(records: list) -> list[ImmunizationRecord]:
@@ -182,7 +182,7 @@ def ed_vaccine_doses(records: list) -> list[ImmunizationRecord]:
     on the administration's date and its order's encounter, with a synthetic
     lot and the administering nurse. A dose appears once however many records
     carry it. Deterministic, no rng."""
-    drug_cvx: dict[str, str] = _ed_vaccine_config().get("drug_cvx", {})
+    drug_cvx: dict[str, str] = _load_ed_vaccine_config().get("drug_cvx", {})
     out: dict[tuple[str, date, str], ImmunizationRecord] = {}
     for rec in records:
         enc_of = {
@@ -212,7 +212,7 @@ def ed_vaccine_doses(records: list) -> list[ImmunizationRecord]:
 def drop_wound_covered_doses(recs: list, ed_doses: list) -> list:
     """``recs`` without the scheduled tetanus-containing doses that fall within
     ``after_wound_dose_days`` after an ED tetanus dose (Issue #3685)."""
-    cfg = _ed_vaccine_config()
+    cfg = _load_ed_vaccine_config()
     tetanus = set(cfg["tetanus_containing_cvx"])
     window = timedelta(days=int(cfg["after_wound_dose_days"]))
     given = [d.occurrence_date for d in ed_doses if str(d.vaccine_cvx) in tetanus]
@@ -232,7 +232,7 @@ def acute_visit_encounter_ids(records: list) -> set[str]:
     any visit of a record whose vital set of the visit day has a temperature
     at or above the febrile threshold. Synthesized vaccination visits are
     never excluded."""
-    febrile = _febrile_celsius()
+    febrile = _load_febrile_celsius()
     out: set[str] = set()
     for rec in records:
         encs = [
@@ -782,7 +782,7 @@ def _synthesize_vaccination_encounter(
     _key = f"{patient_id}|{occ.isoformat()}|synth-vax".encode()
     _suffix = hashlib.sha256(_key).hexdigest()[:12]
     enc_id = f"ENC-VAX-{patient_id}-{_suffix}"
-    adm = vaccination_visit_start(occ, vaccination_visit_minutes(), other_encounters or [])
+    adm = vaccination_visit_start(occ, load_vaccination_visit_minutes(), other_encounters or [])
     chief_en = t("module_text.vaccination_visit", "en")
     chief_ja = t("module_text.vaccination_visit", "ja")
     # Issue #1215: stamp Z23 "Encounter for immunization" as the companion
@@ -801,7 +801,7 @@ def _synthesize_vaccination_encounter(
         department_id="primary_care",
         attending_physician_id=attending_physician_id,
         admission_datetime=adm,
-        discharge_datetime=adm + timedelta(minutes=vaccination_visit_minutes()),
+        discharge_datetime=adm + timedelta(minutes=load_vaccination_visit_minutes()),
         chief_complaint=chief_en,
         # The Encounter record has a Japanese chief-complaint slot that only a
         # Japan-output run fills; turning the slot into a per-language map is a

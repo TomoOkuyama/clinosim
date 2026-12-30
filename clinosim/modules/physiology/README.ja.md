@@ -266,7 +266,7 @@ clinosim/modules/physiology/
   dehydration_thresholds.py          canonical volume_status 閾値 (Issue #561)
   statin_response.py                 statin / ezetimibe による LDL 低下 (Issue #2917, #2947)
   egfr.py                            estimated_gfr — 血清クレアチニン・年齢・性別 (小児は身長も) から国別の式で eGFR を求める (Issue #3019)
-  ckd_anemia.py                      ckd_anemia_rules: CKD stage ごとの貧血の持ち上げ幅と、維持透析中の人のヘモグロビン目標 (Issue #4670, #4674)
+  ckd_anemia.py                      load_ckd_anemia_rules: CKD stage ごとの貧血の持ち上げ幅と、維持透析中の人のヘモグロビン目標 (Issue #4670, #4674)
   chronic_bnp.py                     chronic_bnp_level: 慢性心不全の人の安定時の BNP (NYHA 分類別) (Issue #5327)
   chemo_myelosuppression.py          化学療法サイクル日の骨髄抑制係数 (コースごとの患者感受性から) (Issue #4687)
   neutrophil_count.py                neutrophil_fraction: 白血球数に占める好中球の割合 (絶対好中球数用) (Issue #4688)

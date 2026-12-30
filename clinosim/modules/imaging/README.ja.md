@@ -222,7 +222,7 @@ clinosim/modules/imaging/
     follow_up_consistency.yaml     部位の異常読影が再検査に持続する日数 (Issue #3646)
     cardiac_reports.yaml           ECG・冠動脈造影・心不全心エコーの report 内容
     view_labels.yaml               series description 用の en / ja view 名 (series_view_display、Issue #3030)
-    bedside_examinations.yaml      画像検査ではなくベッドサイド診察である work-up order 名 (bedside_examination_names、Issue #2796)
+    bedside_examinations.yaml      画像検査ではなくベッドサイド診察である work-up order 名 (load_bedside_examination_names、Issue #2796)
     imaging_impression_keywords.yaml  放射線 DiagnosticReport conclusionCode 用の正常 / 異常 impression 語句 (output/fhir_r4/labs/diagnostic_report.py が読む)
 ```
 

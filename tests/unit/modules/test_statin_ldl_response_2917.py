@@ -85,7 +85,9 @@ def test_ldl_falls_by_the_intensity_range_and_tc_follows(dose: str, drug: str, l
 def test_a_patient_keeps_their_responsiveness_and_titration_lowers_ldl() -> None:
     by_intensity = [sr.statin_ldl_reduction("pt-x", [_med("Atorvastatin", dose)]) for dose in ("5mg", "10mg", "40mg")]
     assert by_intensity == sorted(by_intensity)
-    q = [(r - lo) / (hi - lo) for r, (lo, hi) in zip(by_intensity, sr.statin_ldl_response().ldl_reduction.values())]
+    q = [
+        (r - lo) / (hi - lo) for r, (lo, hi) in zip(by_intensity, sr.load_statin_ldl_response().ldl_reduction.values())
+    ]
     assert q == pytest.approx([q[0]] * 3)
     # Responders vary between patients, deterministically.
     spread = {round(sr.statin_ldl_reduction(f"pt-{i}", [_med("Atorvastatin", "10mg")]), 4) for i in range(20)}
@@ -99,7 +101,7 @@ def test_the_most_intense_statin_counts() -> None:
 
 
 def test_the_model_rejects_a_non_statin_and_overlapping_ranges() -> None:
-    raw = sr.statin_ldl_response().model_dump()
+    raw = sr.load_statin_ldl_response().model_dump()
     with pytest.raises(ValidationError):
         sr.StatinLdlResponse.model_validate({**raw, "intensity": {"amlodipine": {"moderate": 5}}})
     with pytest.raises(ValidationError):

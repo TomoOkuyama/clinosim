@@ -17,7 +17,7 @@ from functools import lru_cache
 from typing import Any
 
 from clinosim.codes import display as registry_display
-from clinosim.codes import get_system_uri, slug_to_code, tho
+from clinosim.codes import get_system_uri, load_slug_to_code, tho
 from clinosim.codes.bcp47 import bcp47_display
 from clinosim.codes.loinc import loinc_coding
 from clinosim.codes.ucum import ucum_quantity
@@ -81,8 +81,8 @@ _OMB_RACE_ETHNICITY_SYSTEM = get_system_uri("omb-race")
 # resolved via `code_lookup(<system>, code, lang)` against the same
 # yaml's `codes:` block, so JA + future locale displays emerge from
 # the authority yaml.
-_OMB_RACE_SLUG_TO_CODE: dict[str, str] = slug_to_code("omb-race")
-_OMB_ETHNICITY_SLUG_TO_CODE: dict[str, str] = slug_to_code("omb-ethnicity")
+_OMB_RACE_SLUG_TO_CODE: dict[str, str] = load_slug_to_code("omb-race")
+_OMB_ETHNICITY_SLUG_TO_CODE: dict[str, str] = load_slug_to_code("omb-ethnicity")
 
 
 def _build_us_core_race_extension(race: str, lang: str = "en") -> dict[str, Any] | None:

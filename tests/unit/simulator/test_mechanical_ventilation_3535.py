@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from clinosim.modules.clinical_course.terminal_course import apply_terminal_course
-from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse, load_oxygen_course_rules
 from clinosim.modules.document.narrative._vitals_line import PROGRESS_DAY, format_vitals_line
 from clinosim.simulator import daily_loop as dl
 from clinosim.simulator.vitals_pipeline import put_on_ventilator
@@ -20,7 +20,7 @@ from clinosim.types.patient import BaselineVitals, PatientProfile
 pytestmark = pytest.mark.unit
 
 T0 = datetime(2026, 3, 1, 9, 0)
-VENT = oxygen_course_rules().ventilation
+VENT = load_oxygen_course_rules().ventilation
 
 
 def _gain(r: float, f: float) -> float:

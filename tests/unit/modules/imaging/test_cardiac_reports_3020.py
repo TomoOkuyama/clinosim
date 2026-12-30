@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.codes.snomed import snomed_map
+from clinosim.codes.snomed import load_snomed_map
 from clinosim.locale.i18n import t
 from clinosim.modules.imaging.engine import imaging_enricher
 from clinosim.types.encounter import Order, OrderStatus, OrderType, VitalSignRecord
@@ -50,7 +50,7 @@ def _reports(
         patient=SimpleNamespace(patient_id="pt1", chronic_conditions=[SimpleNamespace(code=c) for c in chronic]),
         orders=orders,
         procedures=[
-            SimpleNamespace(procedure_type=kind, target_vessel=snomed_map("coronary_vessel").get(vessel, ""))
+            SimpleNamespace(procedure_type=kind, target_vessel=load_snomed_map("coronary_vessel").get(vessel, ""))
             for kind, vessel in procedures
         ],
         extensions={"_disease_id": disease},

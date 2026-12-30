@@ -32,7 +32,7 @@ __all__ = [
     "is_listed",
     "japanese_names",
     "listed",
-    "registry_codes",
+    "load_registry_codes",
     "strength_mg",
 ]
 
@@ -52,7 +52,7 @@ def files() -> list[str]:
 
 
 @cache
-def registry_codes() -> frozenset[str]:
+def load_registry_codes() -> frozenset[str]:
     """The YJ codes of ``yj.yaml``: the only rows of the list that clinosim holds."""
     return frozenset(str(code) for code in (load_data_yaml(REGISTRY_FILE).get("codes") or {}))
 
@@ -61,7 +61,7 @@ def registry_codes() -> frozenset[str]:
 def listed() -> dict[str, dict[str, str]]:
     """``{YJ code: row}`` of the list for the codes of ``yj.yaml``, every workbook read once per process. A row is
     ``{column name: cell text}`` as the workbook holds it (full-width characters kept)."""
-    wanted = registry_codes()
+    wanted = load_registry_codes()
     rows: dict[str, dict[str, str]] = {}
     for name in files():
         rows.update(upstream.table(SOURCE, file=name, keys=wanted))

@@ -6,7 +6,7 @@ import pytest
 
 from clinosim.codes import display, get_system_uri
 from clinosim.codes.fetched import FetchedContentMissingError
-from clinosim.locale.procedure_receipt import jp_receipt_code, receipt_code_rows
+from clinosim.locale.procedure_receipt import jp_receipt_code, load_receipt_code_rows
 from clinosim.modules.output.fhir_r4.post_process.snomed_policy import apply_country_snomed_policy
 from clinosim.modules.output.fhir_r4.procedures.procedures import _build_procedure
 from tests.owner_names import ssk_name
@@ -70,7 +70,7 @@ def test_a_section_row_wins_over_the_type_row() -> None:
 
 def test_every_table_code_is_in_the_master_with_a_japanese_name() -> None:
     try:
-        for key, rows in receipt_code_rows("JP").items():
+        for key, rows in load_receipt_code_rows("JP").items():
             for row in rows:
                 assert display("jp-procedure-medical", row.code, "ja"), (key, row.code)
     except FetchedContentMissingError:

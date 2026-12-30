@@ -127,7 +127,7 @@ from clinosim.modules.output.fhir_r4.post_process import (
     _strip_japanese_display_on_english_only_systems,
 )
 from clinosim.modules.output.fhir_r4.post_process.loinc_policy import apply_country_loinc_policy
-from clinosim.modules.output.fhir_r4.post_process.narrative import add_generated_narrative, narrative_countries
+from clinosim.modules.output.fhir_r4.post_process.narrative import add_generated_narrative, load_narrative_countries
 
 # Post-emit helpers (fhir_r4/post_process/).
 # Imported for use inside `_build_bundle` (see finalize pass).
@@ -254,7 +254,7 @@ def convert_cif_to_fhir(
     changed = part.changed if part is not None else None
     written = part.written if part is not None else None
     used_codes = UsedCodesCatalog() if changed is None else None
-    with_narrative = country.upper() in narrative_countries()  # Issue #4836: dom-6
+    with_narrative = country.upper() in load_narrative_countries()  # Issue #4836: dom-6
 
     owner = ""  # the patient whose record is being exported
     record_key = ""  # the CIF record being exported ("": the facility and its staff)

@@ -24,7 +24,7 @@ sys.path.insert(0, {root!r})
 
 from clinosim.modules.device import device_removal
 
-assert device_removal.device_removal_rules().kinds
+assert device_removal.load_device_removal_rules().kinds
 assert device_removal.to_date(datetime(2026, 1, 2, 3)) == date(2026, 1, 2)
 assert device_removal.to_date("2026-01-02") == date(2026, 1, 2)
 assert device_removal.to_date(None) is None

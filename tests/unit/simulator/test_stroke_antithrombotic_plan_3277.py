@@ -280,9 +280,9 @@ def test_af_stroke_takes_the_anticoagulant_path(patient_factory, country):
 def test_af_share_of_stroke_patients_matches_the_yaml_value():
     """The share of ischemic stroke patients who carry I48 is the YAML prevalence
     (an RNG-free per-patient hash draw)."""
-    from clinosim.simulator.implied_chronic import _prevalence, implied_chronic_codes_to_add
+    from clinosim.simulator.implied_chronic import _load_prevalence, implied_chronic_codes_to_add
 
-    target = _prevalence()["cerebral_infarction"]["I48"]
+    target = _load_prevalence()["cerebral_infarction"]["I48"]
     n = 4000
     with_af = sum(
         "I48"

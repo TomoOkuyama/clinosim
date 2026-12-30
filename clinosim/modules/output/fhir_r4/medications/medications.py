@@ -73,7 +73,7 @@ from clinosim.modules.output.fhir_r4.lib.localization import (
 )
 from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
 from clinosim.modules.output.fhir_r4.lib.sig_dose import sig_dose_quantity
-from clinosim.modules.output.fhir_r4.lib.supply import dispensable_unit_codes, supply_quantity
+from clinosim.modules.output.fhir_r4.lib.supply import load_dispensable_unit_codes, supply_quantity
 from clinosim.modules.output.fhir_r4.lib.text_notation import (
     administration_text_notation,
     dose_text_notation,
@@ -1243,7 +1243,7 @@ def _state_supply_quantity(resource: dict) -> None:
         return
     days = (dispense.get("expectedSupplyDuration") or {}).get("value")
     quantity = supply_quantity(resource, int(days) if isinstance(days, (int, float)) and days > 0 else None)
-    if quantity and quantity.get("code") in dispensable_unit_codes():
+    if quantity and quantity.get("code") in load_dispensable_unit_codes():
         dispense["quantity"] = quantity
 
 

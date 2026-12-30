@@ -72,8 +72,8 @@ from clinosim.modules.clinical_course.stay_risk_conditions import (
     STAY_MEDICATION,
     MedicationCondition,
     lab_holds,
+    load_stay_risk_factors,
     stay_lab_comparison,
-    stay_risk_factors,
 )
 
 PATIENT_CONDITIONS: frozenset[str] = patient_condition_names()
@@ -476,7 +476,7 @@ def build_risk_factor_registry(state_vars: frozenset[str]) -> PredicateRegistry[
     registry.add_family("<profile susceptibility> <op> <number>", "profile_threshold", _profile_comparison)
     registry.add_family("<state variable> <op> <number>", "state_threshold", _state_comparison(state_vars))
     registry.add_names("state_alias", STATE_ALIASES, _state_alias)
-    stay = stay_risk_factors()
+    stay = load_stay_risk_factors()
     registry.add_names(
         STAY_LAB,
         stay.labs,

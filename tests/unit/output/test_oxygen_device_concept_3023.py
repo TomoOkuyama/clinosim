@@ -13,7 +13,7 @@ from __future__ import annotations
 import pytest
 
 from clinosim.codes import display
-from clinosim.codes.snomed import snomed_map
+from clinosim.codes.snomed import load_snomed_map
 from clinosim.locale.loader import oxygen_device_label
 from clinosim.modules.document.narrative._replacement_localization import localize_oxygen_device
 from clinosim.modules.output.fhir_r4.labs.observations import _build_vital_observations
@@ -49,12 +49,12 @@ def test_a_nasal_cannula_reading_emits_the_snomed_device(country: str, text: str
 @pytest.mark.parametrize("country", ["JP", "US"])
 def test_no_device_value_is_a_key(device: str, country: str) -> None:
     concept = _device_component(device, country)["valueCodeableConcept"]
-    assert concept["text"] not in snomed_map("oxygen_device")
+    assert concept["text"] not in load_snomed_map("oxygen_device")
     assert "_" not in concept["text"]
 
 
 def test_every_device_key_has_an_english_and_japanese_label() -> None:
-    devices = snomed_map("oxygen_device")
+    devices = load_snomed_map("oxygen_device")
     assert set(_GENERATED) <= set(devices)
     for key, code in devices.items():
         assert display("snomed-ct", code, "en"), key
@@ -62,7 +62,7 @@ def test_every_device_key_has_an_english_and_japanese_label() -> None:
 
 
 def test_every_device_key_has_a_clinical_label() -> None:
-    for key in snomed_map("oxygen_device"):
+    for key in load_snomed_map("oxygen_device"):
         assert oxygen_device_label(key, "en") and oxygen_device_label(key, "ja"), key
 
 
@@ -83,4 +83,4 @@ def test_narratives_and_fhir_use_the_same_clinical_label(device: str, en: str, j
     for country, label in (("US", en), ("JP", ja)):
         concept = _device_component(device, country)["valueCodeableConcept"]
         assert concept["text"] == label
-        assert concept["coding"][0]["display"] == display("snomed-ct", snomed_map("oxygen_device")[device], "en")
+        assert concept["coding"][0]["display"] == display("snomed-ct", load_snomed_map("oxygen_device")[device], "en")

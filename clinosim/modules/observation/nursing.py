@@ -34,14 +34,14 @@ _REF_DIR = _HERE / "reference_data"
 
 
 @lru_cache(maxsize=1)
-def _scores() -> dict:
+def _load_scores() -> dict:
     return load_validated_yaml(_REF_DIR / "nursing_scores.yaml", NursingScores)
 
 
 def barthel_items() -> list[dict]:
     """The ten Barthel Index items: CIF field, item LOINC and the LOINC answer
     per score (Issue #2693)."""
-    return list(_scores().get("barthel_items") or [])
+    return list(_load_scores().get("barthel_items") or [])
 
 
 def _band_points(value, bands) -> int:
@@ -62,7 +62,7 @@ def _clamp(total: int, score_range: list[int]) -> int:
 
 def news2_min_age_years() -> int:
     """The youngest age, in completed years, that gets a NEWS2 score."""
-    return int(_scores()["news2"]["min_age_years"])
+    return int(_load_scores()["news2"]["min_age_years"])
 
 
 def news2_inputs_complete(vs: dict) -> bool:
@@ -72,7 +72,7 @@ def news2_inputs_complete(vs: dict) -> bool:
     recheck or an HR/SpO2 monitor row is not a NEWS2 set (Issue #3644); the
     supplemental-oxygen flag is a measured yes/no on every SpO2 row, so it is
     not listed."""
-    return all(vs.get(name) not in (None, "") for name in _scores()["news2"]["required_inputs"])
+    return all(vs.get(name) not in (None, "") for name in _load_scores()["news2"]["required_inputs"])
 
 
 def compute_news2(vs: dict) -> int:
@@ -80,7 +80,7 @@ def compute_news2(vs: dict) -> int:
     signs by summing the points of each band of the published scale; the band tables are in
     nursing_scores.yaml. Returns the total score.
     """
-    cfg = _scores()["news2"]
+    cfg = _load_scores()["news2"]
     total = 0
     total += _band_points(vs.get("respiratory_rate"), cfg["respiratory_rate"])
     total += _band_points(vs.get("spo2"), cfg["spo2_scale1"])
@@ -96,7 +96,7 @@ def compute_news2(vs: dict) -> int:
 def news2_urgent_response_threshold() -> int:
     """The NEWS2 aggregate at or above which a reading calls for an urgent
     clinical response (Issue #3239)."""
-    return int(_scores()["news2"]["urgent_response_threshold"])
+    return int(_load_scores()["news2"]["urgent_response_threshold"])
 
 
 def compute_gcs(consciousness_level: str, perfusion_status: float, rng: np.random.Generator) -> int:
@@ -104,7 +104,7 @@ def compute_gcs(consciousness_level: str, perfusion_status: float, rng: np.rando
     small downward nudge for poor perfusion. An Alert patient is always 15; other bands get a
     random jitter of one point.
     """
-    cfg = _scores()["gcs"]
+    cfg = _load_scores()["gcs"]
     base = int(cfg["avpu_base"].get(consciousness_level, 15))
     # Poor perfusion (shock/encephalopathy) nudges GCS down slightly, deterministic + small noise.
     decrement = int(round((1.0 - perfusion_status) * GCS_PERFUSION_DECREMENT_SCALE))
@@ -119,7 +119,7 @@ def compute_gcs(consciousness_level: str, perfusion_status: float, rng: np.rando
 
 def gcs_components(total: int) -> tuple[int, int, int]:
     """The (eye, verbal, motor) components of a GCS ``total`` (Issue #2646)."""
-    eye, verbal, motor = _scores()["gcs"]["components"][int(total)]
+    eye, verbal, motor = _load_scores()["gcs"]["components"][int(total)]
     return (int(eye), int(verbal), int(motor))
 
 
@@ -138,7 +138,7 @@ def compute_braden(adl: dict, consciousness_level: str, volume_status: float, rn
     status. Returns the subscales and the total.
     """
     barthel = adl.get("barthel_score", BARTHEL_DEFAULT) if adl else BARTHEL_DEFAULT
-    cfg = _scores()["braden"]
+    cfg = _load_scores()["braden"]
     activity = _barthel_step(barthel, cfg["barthel_to_subscale"])
     mobility = _barthel_step(barthel, cfg["barthel_to_subscale"])
     # Sensory perception subscale tracks AVPU 1:1 (published range 1-4):
@@ -176,7 +176,7 @@ def morse_fall_history(age: int, unit: float) -> bool:
     """Whether the patient fell in the 3 months before the stay (Issue #2692),
     from a stable uniform ``unit`` and the age-banded probability."""
     prob = 0.0
-    for low, p in _scores()["morse"].get("fall_history_probability_by_age") or []:
+    for low, p in _load_scores()["morse"].get("fall_history_probability_by_age") or []:
         if age >= int(low):
             prob = float(p)
     return unit < prob
@@ -191,7 +191,7 @@ def morse_forgets_limitations_from(chronic_conditions: Iterable[Any], complicati
     ``morse.forgets_limitations`` in ``nursing_scores.yaml``."""
     from clinosim.modules.clinical_course.complications import normalized_complications
 
-    rule = _scores()["morse"]["forgets_limitations"]
+    rule = _load_scores()["morse"]["forgets_limitations"]
     stages = rule["chronic_condition_stages"]
     for cc in chronic_conditions:
         code = str(get_attr_or_key(cc, "code", "") or "")
@@ -222,7 +222,7 @@ def compute_morse_fall_risk(
     mental-status item scores an impaired level of consciousness or a
     patient who ``forgets_limitations`` (Issue #3307).
     """
-    cfg = _scores()["morse"]
+    cfg = _load_scores()["morse"]
     barthel = adl.get("barthel_score", BARTHEL_DEFAULT) if adl else BARTHEL_DEFAULT
     items = {
         # ``fell_recently`` comes from the stay (Issue #2692, a fall during the stay); without it the

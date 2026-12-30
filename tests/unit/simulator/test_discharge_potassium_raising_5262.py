@@ -17,7 +17,7 @@ from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.drug_safety.hyperkalemia import (
     holds_outpatient_renewal,
     holds_potassium_raising,
-    hyperkalemia_rules,
+    load_hyperkalemia_rules,
 )
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.simulator.discharge_rx import build_discharge_rx
@@ -51,8 +51,8 @@ def _prescribed(patient, potassium: float | None) -> set[str]:
 
 
 def test_the_rule_reads_the_yaml_level_and_classes() -> None:
-    level = hyperkalemia_rules().potassium_raising_hold.hold_at_or_above_mmol_l
-    assert level < hyperkalemia_rules().treat_threshold_mmol_l
+    level = load_hyperkalemia_rules().potassium_raising_hold.hold_at_or_above_mmol_l
+    assert level < load_hyperkalemia_rules().treat_threshold_mmol_l
     assert "trimethoprim" in drug_classes("Sulfamethoxazole / Trimethoprim")
     assert holds_potassium_raising("Sulfamethoxazole / Trimethoprim DS BID")
     assert not holds_potassium_raising("Cephalexin")
@@ -63,9 +63,9 @@ def test_the_rule_reads_the_yaml_level_and_classes() -> None:
 
 
 def test_the_lower_level_does_not_hold_the_treatment_threshold_classes() -> None:
-    level = hyperkalemia_rules().potassium_raising_hold.hold_at_or_above_mmol_l
+    level = load_hyperkalemia_rules().potassium_raising_hold.hold_at_or_above_mmol_l
     assert not holds_outpatient_renewal("Candesartan", level)
-    assert holds_outpatient_renewal("Candesartan", hyperkalemia_rules().treat_threshold_mmol_l)
+    assert holds_outpatient_renewal("Candesartan", load_hyperkalemia_rules().treat_threshold_mmol_l)
 
 
 def test_a_high_last_potassium_leaves_co_trimoxazole_off_the_discharge_prescription(patient_factory) -> None:

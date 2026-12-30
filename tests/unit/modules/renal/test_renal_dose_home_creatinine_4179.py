@@ -15,7 +15,7 @@ from clinosim.modules.order.engine import enrich_medication_order
 from clinosim.modules.renal.clearance import cockcroft_gault
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalDoseContext,
-    _rules,
+    _load_rules,
     apply_renal_dose_at_placement,
 )
 from tests.unit.modules.renal.test_renal_antibiotic_dose_3638 import (  # noqa: F401
@@ -36,7 +36,7 @@ def _placed(drug: str, dose: str, country: str):
 
 
 def _crcl(creatinine: float) -> float:
-    cg = _rules().cockcroft_gault
+    cg = _load_rules().cockcroft_gault
     return round(
         cockcroft_gault(
             70,

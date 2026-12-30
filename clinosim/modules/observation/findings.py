@@ -70,13 +70,13 @@ class ClinicalFindings(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def _table() -> ClinicalFindings:
+def _load_table() -> ClinicalFindings:
     return ClinicalFindings.model_validate(load_validated_yaml(_PATH, ClinicalFindings))
 
 
 def clinical_finding(name: str) -> ClinicalFinding:
     """The finding ``name`` of the table; ``KeyError`` naming it when unknown."""
-    findings = _table().findings
+    findings = _load_table().findings
     if name not in findings:
         raise KeyError(f"clinical_findings.yaml: unknown finding {name!r}")
     return findings[name]

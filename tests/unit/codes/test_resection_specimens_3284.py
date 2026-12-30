@@ -60,10 +60,10 @@ def test_non_resections_send_no_specimen() -> None:
 
 
 def test_every_catalog_specimen_is_coded_and_labelled() -> None:
-    from clinosim.codes.procedures import _catalog
+    from clinosim.codes.procedures import _load_catalog
 
     labels = load_narrative_labels()["surgical_specimen"]
-    table = _catalog()["specimens"]
+    table = _load_catalog()["specimens"]
     assert set(table) == set(_EXPECTED)
     for proc_type in table:
         assert proc_type in catalog_procedure_types(), proc_type

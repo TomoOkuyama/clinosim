@@ -34,7 +34,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from clinosim.modules._shared import get_attr_or_key as _get
-from clinosim.modules.document.narrative._progress_course import lab_change_rule, progress_course_rules
+from clinosim.modules.document.narrative._progress_course import lab_change_rule, load_progress_course_rules
 from clinosim.modules.document.narrative._state_change import (
     LabFlagTrendRule,
     LabReading,
@@ -141,9 +141,9 @@ def group_draws(rows: list[tuple[datetime, Any]], window: timedelta) -> list[lis
 
 
 def _blood_draw_window() -> timedelta:
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
 
-    return timedelta(minutes=notable_lab_rules().draw_window_minutes)
+    return timedelta(minutes=load_notable_lab_rules().draw_window_minutes)
 
 
 # ---------------------------------------------------------------------------
@@ -170,7 +170,7 @@ _PANIC_FLAGS = frozenset({"critical", "!"})
 
 # The stable band of a same-flag move (``progress_course.yaml`` ``lab_course``
 # ``stable_relative_change``, Issue #4558).
-_STABLE_RELATIVE_DELTA = progress_course_rules().lab_course.stable_relative_change
+_STABLE_RELATIVE_DELTA = load_progress_course_rules().lab_course.stable_relative_change
 
 # The direction rule of ``lab_trend`` (Issue #4503: one named rule in
 # ``_state_change.py``); an unlisted flag counts as an ordinary abnormal one.
@@ -350,9 +350,9 @@ def _meets_kdigo_aki(lab: Any, at: datetime | None, history: list[tuple[datetime
     """KDIGO 2012 AKI (``notable_labs.yaml`` ``aki``) at the shown creatinine:
     a rise by the absolute amount within its window, or to the relative
     multiple of the lowest value of the relative window."""
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
 
-    aki = notable_lab_rules().aki
+    aki = load_notable_lab_rules().aki
     value = _numeric(_get(lab, "value"))
     if at is None or value is None:
         return False
@@ -393,10 +393,10 @@ def select_notable_labs(
     a tier, by first report time. A result
     without a day or a time is kept (it cannot be placed after the note).
     """
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
     from clinosim.modules.observation.engine import canonical_lab_name
 
-    rules = notable_lab_rules()
+    rules = load_notable_lab_rules()
     window_start = as_of - timedelta(hours=rules.window_hours) if as_of is not None and day_index is not None else None
     available: list[tuple[int, datetime | None, Any]] = []
     for idx, lab in enumerate(lab_results or []):

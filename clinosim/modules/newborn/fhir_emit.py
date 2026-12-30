@@ -19,7 +19,7 @@ from typing import Any
 
 from clinosim.codes import display as registry_display
 from clinosim.codes import tho
-from clinosim.codes.loinc import loinc_for, loinc_map
+from clinosim.codes.loinc import load_loinc_map, loinc_for
 from clinosim.codes.snomed import snomed_for
 from clinosim.codes.ucum import ucum_quantity
 from clinosim.locale.loader import narrative_label as _label  # the one label lookup (Issue #2396)
@@ -41,7 +41,7 @@ def _encounter_ref(encounter_id: str) -> dict[str, str]:
 # Apgar LOINC by minute (codes/data/loinc-maps.yaml, Issue #2392). The
 # 10-min score (9271-8) is only ordered for infants who needed
 # resuscitation — out of scope for the well-newborn slice.
-_APGAR_MINUTE_TO_LOINC: dict[int, str] = {int(k): v for k, v in loinc_map("apgar").items()}
+_APGAR_MINUTE_TO_LOINC: dict[int, str] = {int(k): v for k, v in load_loinc_map("apgar").items()}
 
 # Apgar minute display moved to narrative_labels.yaml
 # (``newborn_apgar_minute`` section). Resolved via ``_label()`` +

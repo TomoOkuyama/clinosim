@@ -67,7 +67,7 @@ uppercase + `.` 分割で ICD ベースを抽出する。与えられた `rng` �
 - `clinosim.modules._shared` — `normalize_probabilities` (`fallback="raise"`)、
   `get_attr_or_key` / `set_attr_or_key`。
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`。
-- `clinosim.countries` — `optional_country_yaml` (国別の有病率ファイル)、`clinosim.age_bands` — `lookup_age_band`、`clinosim.datafiles` — `load_data_yaml`。
+- `clinosim.countries` — `load_optional_country_yaml` (国別の有病率ファイル)、`clinosim.age_bands` — `lookup_age_band`、`clinosim.datafiles` — `load_data_yaml`。
 - `clinosim.types.family_history` — `FamilyMemberHistoryRecord`。
 - `clinosim.codes` (間接、FHIR builder 経由) — ICD-10 と
   HL7 v3-RoleCode の表示 lookup。

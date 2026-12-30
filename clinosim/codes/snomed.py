@@ -21,7 +21,7 @@ from pathlib import Path
 from clinosim.codes.loader import display
 from clinosim.datafiles import load_data_yaml
 
-__all__ = ["snomed_display", "snomed_for", "snomed_for_phrase", "snomed_map", "snomed_rows"]
+__all__ = ["snomed_display", "snomed_for", "snomed_for_phrase", "load_snomed_map", "snomed_rows"]
 
 _MAPS = Path(__file__).parent / "data" / "snomed-maps.yaml"
 
@@ -33,7 +33,7 @@ def snomed_display(code: str, lang: str = "en") -> str | None:
 
 
 @cache
-def snomed_map(kind: str) -> dict[str, str]:
+def load_snomed_map(kind: str) -> dict[str, str]:
     """Internal key → SNOMED CT code for vocabulary ``kind`` (``route``,
     ``severity``). Raises ``KeyError`` on an unknown kind."""
     data = load_data_yaml(_MAPS)
@@ -45,20 +45,22 @@ def snomed_map(kind: str) -> dict[str, str]:
 def snomed_rows(kind: str) -> dict[str, dict[str, str]]:
     """``{key: {code, display}}`` for a ``codes/data/snomed-maps.yaml``
     vocabulary, with the English display from ``snomed-ct.yaml`` (Issue #2258)."""
-    return {key: {"code": code, "display": snomed_display(code, "en") or ""} for key, code in snomed_map(kind).items()}
+    return {
+        key: {"code": code, "display": snomed_display(code, "en") or ""} for key, code in load_snomed_map(kind).items()
+    }
 
 
 def snomed_for(kind: str, key: str) -> str | None:
     """SNOMED CT code for an internal ``key`` of vocabulary ``kind``; ``None``
     when the key has no code."""
-    return snomed_map(kind).get(key)
+    return load_snomed_map(kind).get(key)
 
 
 _PHRASES = Path(__file__).parent / "data" / "procedure-phrase-to-snomed.yaml"
 
 
 @cache
-def _phrase_entries() -> tuple[tuple[str, str], ...]:
+def _load_phrase_entries() -> tuple[tuple[str, str], ...]:
     data = load_data_yaml(_PHRASES)
     out = []
     for entry in data.get("entries") or []:
@@ -71,7 +73,7 @@ def _phrase_entries() -> tuple[tuple[str, str], ...]:
 
 def snomed_phrase_codes() -> tuple[str, ...]:
     """Every SNOMED CT code ``snomed_for_phrase`` can return, in table order, without repeats."""
-    return tuple(dict.fromkeys(code for _match, code in _phrase_entries()))
+    return tuple(dict.fromkeys(code for _match, code in _load_phrase_entries()))
 
 
 def snomed_for_phrase(text: str) -> str | None:
@@ -81,4 +83,4 @@ def snomed_for_phrase(text: str) -> str | None:
     needle = (text or "").strip().lower() if isinstance(text, str) else ""
     if not needle:
         return None
-    return next((code for match, code in _phrase_entries() if match in needle), None)
+    return next((code for match, code in _load_phrase_entries() if match in needle), None)

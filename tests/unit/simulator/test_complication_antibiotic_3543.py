@@ -15,8 +15,8 @@ from clinosim.datafiles import load_data_yaml
 from clinosim.modules.clinical_course.complication_actions import (
     antibiotic_actions_of,
     canonical_action,
-    complication_action_rules,
     first_line_antibiotics,
+    load_complication_action_rules,
 )
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse
@@ -52,7 +52,7 @@ def test_aliases_resolve_to_one_canonical_key() -> None:
 
 
 def test_disease_yamls_use_only_known_antibiotic_action_keys() -> None:
-    rules = complication_action_rules()
+    rules = load_complication_action_rules()
     known = (
         set(rules.antibiotic_actions)
         | set(rules.stop_actions)
@@ -67,7 +67,7 @@ def test_disease_yamls_use_only_known_antibiotic_action_keys() -> None:
 
 
 def test_every_executed_antibiotic_complication_has_a_regimen_or_is_listed() -> None:
-    rules = complication_action_rules()
+    rules = load_complication_action_rules()
     for disease, comp in _complications():
         for action in antibiotic_actions_of(comp):
             mapped = comp["name"] in rules.antibiotic_actions[action]

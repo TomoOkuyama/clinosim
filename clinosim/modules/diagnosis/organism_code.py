@@ -51,13 +51,13 @@ _REFERENCE_DIR = Path(__file__).resolve().parent / "reference_data"
 
 
 @functools.cache
-def organism_pneumonia_rules() -> OrganismCodeRules:
+def load_organism_pneumonia_rules() -> OrganismCodeRules:
     """The validated pneumonia organism-code rules."""
     return OrganismCodeRules.model_validate(load_data_yaml(_REFERENCE_DIR / "organism_pneumonia_codes.yaml"))
 
 
 @functools.cache
-def organism_sepsis_rules() -> OrganismCodeRules:
+def load_organism_sepsis_rules() -> OrganismCodeRules:
     """The validated sepsis organism-code rules (Issue #3833)."""
     return OrganismCodeRules.model_validate(load_data_yaml(_REFERENCE_DIR / "organism_sepsis_codes.yaml"))
 
@@ -81,7 +81,7 @@ def isolate_refined_code(disease_id: str, code: str, microbiology: Iterable[Micr
     (specimens in the rules' order, then by collection time) when ``code`` is a
     non-specific code of ``disease_id`` (pneumonia, sepsis) and the organism
     has a code; otherwise ``code`` unchanged."""
-    for rules in (organism_pneumonia_rules(), organism_sepsis_rules()):
+    for rules in (load_organism_pneumonia_rules(), load_organism_sepsis_rules()):
         if disease_id not in rules.disease_ids or code not in rules.refines:
             continue
         order = {spec: i for i, spec in enumerate(rules.specimens)}

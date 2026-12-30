@@ -296,7 +296,7 @@ class _FallbackArchetypes(BaseModel):
 
 
 @cache
-def _fallback_archetypes_raw() -> dict[str, Any]:
+def _load_fallback_archetypes() -> dict[str, Any]:
     path = Path(__file__).resolve().parent / "reference_data" / "fallback_archetypes.yaml"
     data = load_data_yaml(path) or {}
     _FallbackArchetypes.model_validate(data)
@@ -304,7 +304,7 @@ def _fallback_archetypes_raw() -> dict[str, Any]:
 
 
 def _fallback_trajectories_from_yaml() -> dict[str, dict[str, dict[int, float]]]:
-    archetypes = _fallback_archetypes_raw().get("archetypes", {}) or {}
+    archetypes = _load_fallback_archetypes().get("archetypes", {}) or {}
     out: dict[str, dict[str, dict[int, float]]] = {}
     for name, row in archetypes.items():
         if not isinstance(row, dict):
@@ -320,7 +320,7 @@ def _fallback_trajectories_from_yaml() -> dict[str, dict[str, dict[int, float]]]
 
 
 def _fallback_probabilities_from_yaml() -> dict[str, float]:
-    archetypes = _fallback_archetypes_raw().get("archetypes", {}) or {}
+    archetypes = _load_fallback_archetypes().get("archetypes", {}) or {}
     return {
         str(name): float(row["probability"])
         for name, row in archetypes.items()
@@ -652,7 +652,7 @@ class TreatmentResponseRules(BaseModel):
 
 
 @cache
-def treatment_response_rules() -> TreatmentResponseRules:
+def load_treatment_response_rules() -> TreatmentResponseRules:
     """The validated treatment-response rules."""
     path = Path(__file__).resolve().parent / "reference_data" / "treatment_response.yaml"
     return TreatmentResponseRules.model_validate(load_data_yaml(path))
@@ -679,7 +679,7 @@ class CourseTimeScaleRules(BaseModel):
 
 
 @cache
-def course_time_scale_rules() -> CourseTimeScaleRules:
+def load_course_time_scale_rules() -> CourseTimeScaleRules:
     """The validated course-time-scale rules."""
     path = Path(__file__).resolve().parent / "reference_data" / "course_time_scale.yaml"
     return CourseTimeScaleRules.model_validate(load_data_yaml(path))
@@ -690,7 +690,7 @@ def course_time_scale(disease_id: str, severity: str) -> float:
 
     Calibrated once per disease and severity, the same in every country, so that the patient is
     clinically stable around the US target length of stay; 1.0 for a disease or severity not in the table."""
-    return course_time_scale_rules().scales.get(disease_id, {}).get(severity, 1.0)
+    return load_course_time_scale_rules().scales.get(disease_id, {}).get(severity, 1.0)
 
 
 def _apply_treatment_response(
@@ -711,7 +711,7 @@ def _apply_treatment_response(
     number, which a compressed course does not shorten, so it stands at
     ``change day * time_scale`` authored days: the course never turns before the
     change is ordered (Issue #5214)."""
-    rules = treatment_response_rules()
+    rules = load_treatment_response_rules()
     if archetype_name not in rules.archetypes:
         return delta
     change_days = [

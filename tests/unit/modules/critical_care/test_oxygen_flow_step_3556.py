@@ -6,14 +6,14 @@ from datetime import datetime
 
 import pytest
 
-from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse, load_oxygen_course_rules, round_oxygen_flow
 from clinosim.simulator.vitals_pipeline import resolve_oxygen
 
 pytestmark = pytest.mark.unit
 
 
 def test_step_comes_from_yaml() -> None:
-    assert oxygen_course_rules().flow_step_lpm == 0.5
+    assert load_oxygen_course_rules().flow_step_lpm == 0.5
 
 
 @pytest.mark.parametrize("raw,expected", [(2.9, 3.0), (3.2, 3.0), (3.3, 3.5), (6.74, 6.5), (10.0, 10.0)])

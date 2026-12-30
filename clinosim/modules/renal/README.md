@@ -90,7 +90,7 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
 )
 from clinosim.modules.renal.aki_response import (
     AkiResponseRules, LactateHoldRules,   # models of reference_data/aki_response.yaml
-    aki_response_rules,            # () -> AkiResponseRules (cached)
+    load_aki_response_rules,            # () -> AkiResponseRules (cached)
     AkiCourse,                     # per-result AKI course: .active, .active_at(at), .worsening
     aki_course,                    # (results) -> AkiCourse — KDIGO 2012 over the creatinine results
     date_aki_complications,        # (complications, results, admission_time) -> complications with AKI dated by the lab
@@ -112,7 +112,7 @@ from clinosim.modules.renal.aki_response import (
 )
 from clinosim.modules.renal.renal_replacement import (
     RenalReplacementRules,         # model of reference_data/renal_replacement.yaml
-    renal_replacement_rules,       # () -> RenalReplacementRules (cached)
+    load_renal_replacement_rules,       # () -> RenalReplacementRules (cached)
     indication_present,            # (results) -> bool
     renal_replacement_due,         # (day_results, state, *, day, first_indication_day) -> bool
     start_session,                 # (state) -> None — sets state.dialysis_clearance
@@ -147,7 +147,7 @@ seed offset.
   of the rules models).
 - `clinosim.types.clinical` — `PhysiologicalState`;
   `clinosim.types.encounter` — `Order`, `OrderResult`, `VitalSignRecord`.
-- `clinosim.modules.drug_safety.hyperkalemia` — `hyperkalemia_rules` (lazy
+- `clinosim.modules.drug_safety.hyperkalemia` — `load_hyperkalemia_rules` (lazy
   import: the potassium treatment threshold of the dialysis indication and
   of the unresolved-findings gate).
 - `clinosim.modules.population.encounter_anthropometry` —

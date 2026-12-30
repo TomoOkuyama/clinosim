@@ -732,9 +732,9 @@ def _visit_creatinine_result_time(visit_date: datetime, lab_results: Sequence[Or
     ``creatinine_lab``; the latest when there are several): ``visit_date``
     plus the visit's lab turnaround, the earliest time a decision that reads it
     can be made (Issue #4435). ``visit_date`` for a visit without one."""
-    from clinosim.modules.renal.aki_response import aki_response_rules
+    from clinosim.modules.renal.aki_response import load_aki_response_rules
 
-    lab = aki_response_rules().creatinine_lab
+    lab = load_aki_response_rules().creatinine_lab
     times = [
         r.result_datetime
         for r in lab_results

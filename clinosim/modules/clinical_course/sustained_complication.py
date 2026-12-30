@@ -87,9 +87,9 @@ def inflammation_push_hold(level: float) -> SustainedHold:
     full until the treatment of the complication has had time to act, then
     released at the course's resolution rate (``treatment_response.yaml``), so a
     complication's fever does not last for the rest of the stay."""
-    from clinosim.modules.clinical_course.engine import treatment_response_rules
+    from clinosim.modules.clinical_course.engine import load_treatment_response_rules
 
-    rules = treatment_response_rules()
+    rules = load_treatment_response_rules()
     spec = SustainedEffectSpec(
         level=level, fade_per_day=-rules.resolution_inflammation_delta, full_days=rules.response_delay_days
     )

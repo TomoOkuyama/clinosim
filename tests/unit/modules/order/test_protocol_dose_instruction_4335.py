@@ -262,10 +262,10 @@ def test_known_exceptions_are_still_unordered_and_undosed() -> None:
 
 
 def test_every_complication_regimen_entry_states_a_dose_or_an_instruction() -> None:
-    from clinosim.modules.clinical_course.complication_actions import complication_action_rules
+    from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules
 
     entries: list[tuple[str, str, dict]] = []
-    for action, spec in complication_action_rules().treatment_actions.items():
+    for action, spec in load_complication_action_rules().treatment_actions.items():
         tables = [spec.regimen or {}]
         tables += list((spec.regimen_by_severity or {}).values())
         tables += list((spec.regimen_at_recurrence_risk or {}).values())

@@ -111,7 +111,7 @@ def contact_role_code(relationship: str, contact_sex: str) -> str:
     relationship slug resolved by the contact's sex (father or mother, brother
     or sister, son or daughter, husband or wife), the generic code when the
     sex is not recorded, ``""`` for an unknown slug."""
-    from clinosim.codes import slug_sex_to_code, slug_to_code
+    from clinosim.codes import load_slug_to_code, slug_sex_to_code
 
     specific = slug_sex_to_code("hl7-v3-rolecode").get(relationship, {}).get(contact_sex)
-    return str(specific or slug_to_code("hl7-v3-rolecode").get(relationship, ""))
+    return str(specific or load_slug_to_code("hl7-v3-rolecode").get(relationship, ""))

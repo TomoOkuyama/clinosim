@@ -79,7 +79,7 @@ wraps it with the gate + sub-seed derivation described below.
 - `clinosim.codes` — `code_exists` (load-time check that every SNOMED code is
   registered); the FHIR builder (indirect) looks up the display of the emitted
   `Observation.code` + `valueCodeableConcept`.
-- `clinosim.countries` — `optional_country_yaml` (the per-country rate file).
+- `clinosim.countries` — `load_optional_country_yaml` (the per-country rate file).
 - No dependency on any other `clinosim.modules.*`.
 
 ## Constants and configuration

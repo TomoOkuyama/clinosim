@@ -25,7 +25,7 @@ from clinosim.modules.clinical_course.engine import (
     validate_complication_risk_factors,
 )
 from clinosim.modules.clinical_course.predicates import PLANNED, load_retired_condition_names, retired_name_hint
-from clinosim.modules.clinical_course.stay_risk_conditions import STAY_LAB, stay_risk_factors
+from clinosim.modules.clinical_course.stay_risk_conditions import STAY_LAB, load_stay_risk_factors
 from clinosim.modules.disease.protocol_blocks import SeverityModifier
 
 pytestmark = pytest.mark.unit
@@ -53,8 +53,8 @@ def test_no_two_internal_code_groups_have_the_same_members() -> None:
 def test_no_two_names_of_a_vocabulary_table_read_the_same_thing() -> None:
     assert _duplicates(dict(risk.CONTEXT_RESOLVED)) == []
     assert _duplicates(dict(risk.STATE_ALIASES)) == []
-    assert _duplicates({n: spec.model_dump() for n, spec in stay_risk_factors().labs.items()}) == []
-    assert _duplicates({n: spec.model_dump() for n, spec in stay_risk_factors().medications.items()}) == []
+    assert _duplicates({n: spec.model_dump() for n, spec in load_stay_risk_factors().labs.items()}) == []
+    assert _duplicates({n: spec.model_dump() for n, spec in load_stay_risk_factors().medications.items()}) == []
     assert risk.SEVERITY_ALIASES == frozenset()
 
 

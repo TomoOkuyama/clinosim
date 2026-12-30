@@ -56,9 +56,9 @@ class TestBeta:
         restatement itself is covered by the stage_refresh unit tests."""
         from collections import defaultdict
 
-        from clinosim.modules.longitudinal.stage_refresh import stage_from_labs_rules
+        from clinosim.modules.longitudinal.stage_refresh import load_stage_from_labs_rules
 
-        rules = stage_from_labs_rules()
+        rules = load_stage_from_labs_rules()
 
         def lab_restated(code: str, stage: str) -> bool:
             return code.upper().startswith(rules.ckd.icd_base) or str(stage or "").startswith(rules.hba1c.prefix)

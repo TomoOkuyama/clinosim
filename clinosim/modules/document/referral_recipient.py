@@ -46,7 +46,7 @@ class ReferralRecipientsConfig(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def referral_recipients_config() -> ReferralRecipientsConfig:
+def load_referral_recipients_config() -> ReferralRecipientsConfig:
     """The validated ``referral_recipients.yaml`` (shared, read-only)."""
     return ReferralRecipientsConfig.model_validate(load_data_yaml(_REF_FILE))
 
@@ -54,7 +54,9 @@ def referral_recipients_config() -> ReferralRecipientsConfig:
 def is_transfer_disposition(disposition: Any) -> bool:
     """Whether a discharge with this ``discharge_disposition`` moves the
     patient's care to another provider."""
-    return str(getattr(disposition, "value", disposition) or "") in referral_recipients_config().transfer_dispositions
+    return (
+        str(getattr(disposition, "value", disposition) or "") in load_referral_recipients_config().transfer_dispositions
+    )
 
 
 @lru_cache(maxsize=8)
@@ -70,7 +72,7 @@ def select_external_hospital(patient_id: str, encounter_id: str, country: str) -
     ``None`` when the country has no catalog (US today) or no entry of an
     allowed ``recipient_types``; callers state no recipient then.
     """
-    allowed = referral_recipients_config().recipient_types
+    allowed = load_referral_recipients_config().recipient_types
     catalog = [e for e in _catalog(country) if e.get("type") in allowed]
     if not catalog:
         return None

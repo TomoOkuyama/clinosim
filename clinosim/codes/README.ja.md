@@ -39,7 +39,7 @@ from clinosim.codes import (
     get_system_uri,                # (system) -> str
     system_key_for_uri,            # (uri) -> str | None  (get_system_uri の逆引き)
     system_key_for,                # (kind, country) -> str  (例: ("diagnosis","JP")→"icd-10-mhlw")
-    slug_to_code,                  # (system_key) -> dict[str, str]  (yaml の `slug_to_code:` ブロック)
+    load_slug_to_code,                # (system_key) -> dict[str, str]  (yaml の `slug_to_code:` ブロック)
     slug_sex_to_code,              # (system_key) -> dict[str, dict[str, str]]  (yaml の `slug_sex_to_code:` ブロック: slug -> 性別 -> コード)
     withholds_coding_display,      # (system_key_or_uri) -> bool  (そのシステムの Coding に `display` を付けないとき True。例: CPT)
     data_table,                    # (name) -> dict  (codes/data/<name>.yaml のコピー)
@@ -136,7 +136,7 @@ clinosim/codes/
   loader.py                       CodeSystem dataclass、lookup / display /
                                   code_exists / code_system / system_keys /
                                   get_system_uri / system_key_for(_uri) /
-                                  slug_to_code / data_table、
+                                  load_slug_to_code / data_table、
                                   _BUILTIN_URIS、_SYSTEM_DATA_ALIASES
   valuesets.py                    判断ロジック用の共有 value set
                                   (コード群)、has_icd_prefix

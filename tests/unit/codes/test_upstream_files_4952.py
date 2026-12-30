@@ -200,7 +200,7 @@ def test_a_concept_the_gps_lacks_or_lists_inactive_has_no_display(
     for code in absent + inactive:
         assert system.code_exists(code, exact=True), code
         assert system.display(code, "en") is None, code
-    assert set(snomed_gps.gps_displays()) == set(snomed_content.used_ids()) - set(absent) - set(inactive)
+    assert set(snomed_gps.gps_displays()) == set(snomed_content.load_used_ids()) - set(absent) - set(inactive)
 
 
 def test_installed_content_takes_precedence_over_the_gps(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

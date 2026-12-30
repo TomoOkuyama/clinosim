@@ -144,7 +144,7 @@ _JA_CHAR_RE = re.compile(r"[぀-ゟ゠-ヿ一-鿿]")
 
 
 @cache
-def _ja_only_fallback_sections() -> frozenset[str]:
+def _load_ja_only_fallback_sections() -> frozenset[str]:
     """Load the KNOWN_JA_ONLY_FALLBACK_SECTIONS registry from yaml."""
     path = Path(__file__).resolve().parent / "reference_data" / "ja_only_fallback_sections.yaml"
     data = load_validated_yaml(path, JaOnlyFallbackSections) or {}
@@ -152,7 +152,7 @@ def _ja_only_fallback_sections() -> frozenset[str]:
     return frozenset(str(s) for s in sections)
 
 
-KNOWN_JA_ONLY_FALLBACK_SECTIONS: frozenset[str] = _ja_only_fallback_sections()
+KNOWN_JA_ONLY_FALLBACK_SECTIONS: frozenset[str] = _load_ja_only_fallback_sections()
 
 
 def _count_us_hp_ja_chars(cif_dir: str) -> int:

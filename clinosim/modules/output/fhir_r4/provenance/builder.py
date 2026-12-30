@@ -85,7 +85,7 @@ class _AuthorshipTable(BaseModel):
 
 
 @cache
-def _authorship() -> _AuthorshipTable:
+def _load_authorship() -> _AuthorshipTable:
     """The authorship table, shape-checked once at first use."""
     return _AuthorshipTable.model_validate(load_validated_yaml(_AUTHORSHIP_YAML, _AuthorshipTable))
 
@@ -239,7 +239,7 @@ def build_provenance_resources(
     Returns:
         Provenance resources, one per authoring act, sorted by id.
     """
-    table = _authorship()
+    table = _load_authorship()
     tz = tz_suffix_for_country(country)
     ceiling = parse_iso_datetime(f"{snapshot_date}T23:59:59{tz}") if snapshot_date else None
     resources = [e["resource"] for e in entries if isinstance(e, dict) and isinstance(e.get("resource"), dict)]

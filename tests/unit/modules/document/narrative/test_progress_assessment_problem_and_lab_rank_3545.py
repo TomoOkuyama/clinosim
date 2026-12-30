@@ -10,7 +10,7 @@ import pytest
 
 from clinosim.modules.document.narrative._narrative_interpretation_thresholds import (
     NotableLabRules,
-    notable_lab_rules,
+    load_notable_lab_rules,
 )
 from clinosim.modules.document.narrative.lab_timeseries import select_notable_labs
 from clinosim.modules.document.narrative.renderers._composers import compose_progress_assessment_from_state
@@ -42,7 +42,7 @@ def _day1_labs():
 def test_acute_markers_are_named_before_chronic_ones() -> None:
     picks = select_notable_labs(_day1_labs(), ADMIT, 1, as_of=NOTE)
     names = [p.lab["lab_name"] for p in picks]
-    shown = names[: notable_lab_rules().max_items.note]
+    shown = names[: load_notable_lab_rules().max_items.note]
     assert {"Lactate", "CRP", "PCT"} <= set(shown)
     assert names.index("Lactate") < names.index("Glucose")
     assert names.index("CRP") < names.index("LDL")
@@ -60,7 +60,7 @@ def test_chronic_markers_come_last_among_the_rest() -> None:
 
 
 def test_relevance_table_is_validated_against_known_analytes() -> None:
-    data = notable_lab_rules().model_dump()
+    data = load_notable_lab_rules().model_dump()
     data["relevance"]["acute_phase"] = ["NotAnAnalyte"]
     with pytest.raises(ValueError, match="unknown lab analytes"):
         NotableLabRules.model_validate(data)

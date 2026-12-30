@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from clinosim.locale.i18n import t
-from clinosim.modules.document.narrative._nursing_shift_items import ITEM_FUNCTIONS, nursing_shift_items_config
+from clinosim.modules.document.narrative._nursing_shift_items import ITEM_FUNCTIONS, load_nursing_shift_items_config
 from clinosim.modules.document.narrative.renderers.nursing_shift_note import render_nursing_shift_note
 from clinosim.modules.document.narrative.semantic_check import _ALLOWED_FACT_PREFIXES
 from clinosim.modules.observation.nursing import news2_urgent_response_threshold
@@ -53,9 +53,9 @@ def _mar(hhmm: str, name: str) -> dict:
 
 
 def test_registry_matches_functions_and_phrases() -> None:
-    ids = [i.id for i in nursing_shift_items_config().items]
+    ids = [i.id for i in load_nursing_shift_items_config().items]
     assert set(ids) == set(ITEM_FUNCTIONS)
-    for item in nursing_shift_items_config().items:
+    for item in load_nursing_shift_items_config().items:
         assert item.fact.startswith(_ALLOWED_FACT_PREFIXES)
     # Every phrase of every item exists in ja and en.
     for key in (

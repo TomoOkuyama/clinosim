@@ -123,7 +123,7 @@ class StatinMonitoringRules(BaseModel):
 
 
 @functools.cache
-def statin_monitoring_rules() -> StatinMonitoringRules:
+def load_statin_monitoring_rules() -> StatinMonitoringRules:
     """The validated ``statin_monitoring.yaml`` (shared, read-only)."""
     return StatinMonitoringRules.model_validate(load_data_yaml(_YAML))
 
@@ -197,7 +197,7 @@ def ldl_target(patient: Any, country: str) -> tuple[float, LdlTargetTier] | None
     """The LDL target (mg/dL) the patient's note states, with its risk tier:
     the step-up threshold that applies to them, when the country's rules are
     target-based (a rule with a ``tier``); ``None`` otherwise (the US)."""
-    rules = statin_monitoring_rules().countries.get(country.upper())
+    rules = load_statin_monitoring_rules().countries.get(country.upper())
     rule = _first_matching_rule(patient, rules.step_up_ldl) if rules is not None else None
     if rule is None or rule.tier is None:
         return None
@@ -210,7 +210,7 @@ def ldl_risk_threshold(patient: Any, country: str) -> tuple[float, LdlThresholdB
     with its risk group: the step-up threshold that applies to them, when the
     country's rules are threshold-based (a rule with a ``basis``, the US);
     ``None`` otherwise (a country with LDL targets, or without rules)."""
-    rules = statin_monitoring_rules().countries.get(country.upper())
+    rules = load_statin_monitoring_rules().countries.get(country.upper())
     rule = _first_matching_rule(patient, rules.step_up_ldl) if rules is not None else None
     if rule is None or rule.basis is None:
         return None
@@ -221,21 +221,21 @@ def ldl_risk_threshold(patient: Any, country: str) -> tuple[float, LdlThresholdB
 def step_up_ldl(patient: Any, country: str) -> float | None:
     """LDL (mg/dL) at or above which the patient's statin is stepped up;
     ``None`` for a country without rules."""
-    rules = statin_monitoring_rules().countries.get(country.upper())
+    rules = load_statin_monitoring_rules().countries.get(country.upper())
     return _first_matching_ldl(patient, rules.step_up_ldl) if rules is not None else None
 
 
 def add_on_ldl(patient: Any, country: str) -> float | None:
     """LDL (mg/dL) at or above which a patient on maximal statin therapy
     starts the non-statin add-on; ``None`` for a country without rules."""
-    rules = statin_monitoring_rules().countries.get(country.upper())
+    rules = load_statin_monitoring_rules().countries.get(country.upper())
     return _first_matching_ldl(patient, rules.add_on_ldl) if rules is not None else None
 
 
 def on_maximal_statin(patient: Any, country: str) -> bool:
     """Whether the patient's statin is at or above the country's maximal
     statin dose (``maximal_statin_mg``)."""
-    rules = statin_monitoring_rules().countries.get(country.upper())
+    rules = load_statin_monitoring_rules().countries.get(country.upper())
     statin = current_statin(patient)
     if rules is None or statin is None:
         return False
@@ -276,7 +276,7 @@ def titrate_statin(patient: Any, visit_date: datetime | date, country: str) -> S
     threshold = step_up_ldl(patient, country)
     if threshold is None or ldl < threshold:
         return None
-    rules = statin_monitoring_rules().countries[country.upper()]
+    rules = load_statin_monitoring_rules().countries[country.upper()]
     current_mg = _dose_mg(statin.dose)
     next_mg = rules.steps.get(_statin_id(statin), {}).get(current_mg) if current_mg is not None else None
     if next_mg is None:
@@ -311,7 +311,7 @@ def add_lipid_add_on(patient: Any, visit_date: datetime | date, country: str) ->
     ``patient.current_medications`` and the visit ledger."""
     from clinosim.modules import drug_safety
 
-    rules = statin_monitoring_rules()
+    rules = load_statin_monitoring_rules()
     today = _day(visit_date)
     ldl = _last_panel_on_current_statin(patient, today)
     if ldl is None or _takes(patient, rules.add_on) or not on_maximal_statin(patient, country):
@@ -341,7 +341,7 @@ def restore_lipid_add_on(patient: Any) -> None:
 def lipid_panel_due(patient: Any, visit_date: datetime | date) -> bool:
     """Whether this monitoring visit orders the lipid panel (cadence in the
     module docstring)."""
-    rules = statin_monitoring_rules()
+    rules = load_statin_monitoring_rules()
     ledger = patient.visit_ledger
     today = _day(visit_date)
     if ledger.lipid_panel_on is None:
@@ -363,7 +363,7 @@ def lipid_panel_due(patient: Any, visit_date: datetime | date) -> bool:
 def lipid_panel_labs(spec_labs: list[str]) -> list[str]:
     """``spec_labs`` with the lipid panel analytes it lacks appended."""
     count("statin.panel_labs")
-    return [*spec_labs, *(lab for lab in statin_monitoring_rules().lipid_panel if lab not in spec_labs)]
+    return [*spec_labs, *(lab for lab in load_statin_monitoring_rules().lipid_panel if lab not in spec_labs)]
 
 
 def note_lipid_panel(patient: Any, visit_date: datetime | date, lab_results: list[Any]) -> None:

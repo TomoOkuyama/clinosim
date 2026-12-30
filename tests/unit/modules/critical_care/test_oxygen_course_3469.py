@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 import numpy as np
 import pytest
 
-from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse, load_oxygen_course_rules
 from clinosim.modules.critical_care.oxygen_therapy import o2_for, o2_target
 from clinosim.simulator.vitals_pipeline import resolve_oxygen
 
@@ -41,7 +41,7 @@ def test_starts_below_target_and_holds_through_a_noisy_reading() -> None:
 def test_weans_only_after_sustained_satisfactory_readings() -> None:
     c = OxygenCourse()
     _run(c, 90.0, 0, NC)
-    rules = oxygen_course_rules()
+    rules = load_oxygen_course_rules()
     assert _run(c, 95.0, 1, OFF)[0] is True
     assert _run(c, 95.0, 1 + rules.wean_hours - 1, OFF)[0] is True
     assert _run(c, 95.0, 1 + rules.wean_hours, OFF)[0] is False
@@ -54,7 +54,7 @@ def test_a_dip_resets_the_wean_window() -> None:
     _run(c, 95.0, 1, OFF)
     _run(c, 91.0, 8, NC)  # below target again: the window restarts
     assert _run(c, 95.0, 14, OFF)[0] is True
-    assert _run(c, 95.0, 14 + oxygen_course_rules().wean_hours, OFF)[0] is False
+    assert _run(c, 95.0, 14 + load_oxygen_course_rules().wean_hours, OFF)[0] is False
 
 
 def test_restart_after_wean_is_a_new_course() -> None:
@@ -71,7 +71,7 @@ def test_titrates_up_never_down() -> None:
     _run(c, 85.0, 0, NC)
     # On 2 L/min the recorded SpO2 is still below the target: flow goes up one step
     # (Issue #3643), not to the draw's 8 L/min.
-    step = oxygen_course_rules().up_step_lpm
+    step = load_oxygen_course_rules().up_step_lpm
     on, flow, device, _ = _run(c, 80.0, 2, MASK)
     assert (on, flow, device) == (True, 2.0 + step, "nasal_cannula")
     # A later, smaller draw does not lower it.

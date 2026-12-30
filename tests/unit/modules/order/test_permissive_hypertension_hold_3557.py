@@ -10,7 +10,7 @@ import pytest
 
 from clinosim.locale.loader import hold_reason_display
 from clinosim.modules.drug_safety.vital_holds import apply_vital_holds
-from clinosim.modules.order.permissive_hypertension import PermissiveHypertension, permissive_hypertension_rules
+from clinosim.modules.order.permissive_hypertension import PermissiveHypertension, load_permissive_hypertension_rules
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType, VitalSignRecord
 from clinosim.types.patient import BaselineVitals
 
@@ -64,7 +64,7 @@ def _run(drug: str, at: datetime, sbp: int, orders: list[Order]) -> MedicationAd
 def test_antihypertensive_held_below_the_limit() -> None:
     mar = _run("Amlodipine 5mg PO daily", _T0 + timedelta(hours=6), 125, [_bp_order()])
     assert mar.status == "held"
-    assert mar.hold_reason == permissive_hypertension_rules().reason
+    assert mar.hold_reason == load_permissive_hypertension_rules().reason
     assert mar.actual_datetime is None
 
 
@@ -93,7 +93,7 @@ def test_thrombolysis_lowers_the_limit() -> None:
 
 
 def test_reason_in_english_and_japanese() -> None:
-    reason = permissive_hypertension_rules().reason
+    reason = load_permissive_hypertension_rules().reason
     en, ja = hold_reason_display(reason, "en"), hold_reason_display(reason, "ja")
     assert en and ja and en != ja
     assert not any("a" <= ch.lower() <= "z" for ch in ja)

@@ -103,12 +103,12 @@ from clinosim.modules.observation.engine import (
     therapeutic_range,                   # (lab_name, country, *, medications, age, indication=None) -> (low, high, text) | None
     medication_name,                     # (med) -> drug name of a home medication / order
     medications_in_effect,               # (home_medications, medication_orders=None, admission_date=None, current_day=None) -> list
-    medication_effect_washout_days,      # () -> {drug_id: days a drug acts on lab values after its stop} (Issue #4178)
-    medication_effect_onset_days,        # () -> {drug_id: days from a course start to the full effect on lab values} (Issue #4274)
-    medication_effect_reversal_drugs,    # () -> {drug_id: drug ids whose order ends its effect from the next day} (Issue #4306)
+    load_medication_effect_washout_days,      # () -> {drug_id: days a drug acts on lab values after its stop} (Issue #4178)
+    load_medication_effect_onset_days,        # () -> {drug_id: days from a course start to the full effect on lab values} (Issue #4274)
+    load_medication_effect_reversal_drugs,    # () -> {drug_id: drug ids whose order ends its effect from the next day} (Issue #4306)
     medication_effect_share,             # (drug_id, home_medications, medication_orders, admission_date, current_day) -> share 0.0-1.0 of the effect on the day (Issues #4178, #4274)
     medications_being_given,             # (in-effect list) -> its entries still being given (a drug in washout dropped); sets the therapeutic range (Issue #4280)
-    anticoagulation_indications,         # () -> [{id, diseases, chronic_conditions}] in lookup order (Issue #4372)
+    load_anticoagulation_indications,         # () -> [{id, diseases, chronic_conditions}] in lookup order (Issue #4372)
     anticoagulation_indication,          # (diseases=(), chronic_conditions=()) -> indication id | None: the stay's protocol, else the chronic condition (Issue #4372)
     record_anticoagulation_indication,   # (record) -> the same from a CIF record: first ground-truth disease + patient's conditions (Issue #4372)
     anticoagulation_indications_of,      # (chronic_conditions) -> every indication the conditions have, for a FHIR reader without a stay protocol (`clinosim eval`, Issue #4768)

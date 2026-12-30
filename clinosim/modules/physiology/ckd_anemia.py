@@ -23,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
 
-__all__ = ["ckd_anemia_rules"]
+__all__ = ["load_ckd_anemia_rules"]
 
 
 class _CkdAnemia(BaseModel):
@@ -38,6 +38,6 @@ class _CkdAnemia(BaseModel):
 
 
 @cache
-def ckd_anemia_rules() -> _CkdAnemia:
+def load_ckd_anemia_rules() -> _CkdAnemia:
     path = Path(__file__).resolve().parent / "reference_data" / "ckd_anemia.yaml"
     return _CkdAnemia.model_validate(load_data_yaml(path) or {})

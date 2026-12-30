@@ -209,7 +209,7 @@ _REGION_PATTERNS_YAML = Path(__file__).resolve().parent / "reference_data" / "ex
 
 
 @cache
-def _region_patterns() -> tuple[tuple[str, str, str, list[str]], ...]:
+def _load_region_patterns() -> tuple[tuple[str, str, str, list[str]], ...]:
     """The region- and indication-specific studies of
     ``reference_data/exam_region_patterns.yaml`` (Issue #3113), in the
     ``_PATTERNS`` tuple layout: every language's patterns joined into one
@@ -246,7 +246,7 @@ def infer_imaging_metadata(display_name: str) -> dict | None:
 
     # Issue #3113: region- / indication-specific studies first, so a generic
     # CT / US pattern does not claim them.
-    for pattern, modality, body_key, views in (*_region_patterns(), *_PATTERNS):
+    for pattern, modality, body_key, views in (*_load_region_patterns(), *_PATTERNS):
         if re.search(pattern, txt, flags=re.IGNORECASE):
             bs = body_sites.get(body_key)
             if not bs:

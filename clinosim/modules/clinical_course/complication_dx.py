@@ -72,7 +72,7 @@ def validate_protocol_codes(protocol_codes: dict[str, dict[str, Any]], declared_
 
 
 @functools.cache
-def _table() -> ComplicationDiagnosisCodes:
+def _load_table() -> ComplicationDiagnosisCodes:
     raw = load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "complication_diagnosis_codes.yaml")
     table = ComplicationDiagnosisCodes.model_validate(raw)
     if table.protocol_codes:
@@ -88,17 +88,17 @@ def _table() -> ComplicationDiagnosisCodes:
 
 def complication_diagnosis_codes() -> dict[str, str]:
     """Complication token -> internal diagnosis code (the YAML table)."""
-    return dict(_table().codes)
+    return dict(_load_table().codes)
 
 
 def non_diagnosis_tokens() -> frozenset[str]:
     """Tokens that name no disease (events, treatment effects, nonspecific terms)."""
-    return frozenset(_table().non_diagnosis)
+    return frozenset(_load_table().non_diagnosis)
 
 
 def pending_tokens() -> frozenset[str]:
     """Disease-like tokens whose diagnosis code is not chosen and verified yet."""
-    return frozenset(_table().pending)
+    return frozenset(_load_table().pending)
 
 
 def complication_diagnosis_code(token: str, disease_id: str = "", stay_codes: Iterable[str] = ()) -> str:
@@ -111,7 +111,7 @@ def complication_diagnosis_code(token: str, disease_id: str = "", stay_codes: It
     diabetic stay's hypoglycemia) gives that code; a code that depends on the
     stay's diabetes type reads ``stay_codes``. Any other protocol gets the
     token's default code."""
-    override = _table().protocol_codes.get(disease_id, {}).get(token) if disease_id else None
+    override = _load_table().protocol_codes.get(disease_id, {}).get(token) if disease_id else None
     if isinstance(override, CodeByStayDiagnosis):
         by_category = override.by_stay_category
         for code in stay_codes:
@@ -134,7 +134,7 @@ def _category(code: str) -> str:
     category, or the full code for a category whose members are different
     diagnoses (``distinct_code_categories``, e.g. E87 hypo- and hyperkalemia)."""
     category = code.split(".")[0]
-    return code if category in _table().distinct_code_categories else category
+    return code if category in _load_table().distinct_code_categories else category
 
 
 def complication_diagnoses(

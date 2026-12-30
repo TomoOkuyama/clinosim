@@ -26,7 +26,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim import determinism
-from clinosim.codes.snomed import snomed_map
+from clinosim.codes.snomed import load_snomed_map
 from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _o
@@ -79,7 +79,7 @@ class CardiacReports(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def _config() -> CardiacReports:
+def _load_config() -> CardiacReports:
     return CardiacReports.model_validate(load_validated_yaml(_YAML, CardiacReports))
 
 
@@ -133,7 +133,7 @@ def _chronic_codes(record: Any) -> list[str]:
 
 
 def _is_acute_mi(record: Any) -> bool:
-    return _disease_id(record) in _config().acute_mi_diseases or _stay_code(record).upper().startswith("I21")
+    return _disease_id(record) in _load_config().acute_mi_diseases or _stay_code(record).upper().startswith("I21")
 
 
 def _text(parts: list[tuple[str, dict[str, Any]]], lang: str) -> str:
@@ -144,7 +144,7 @@ def _text(parts: list[tuple[str, dict[str, Any]]], lang: str) -> str:
 
 
 def _ecg_report(record: Any, order: Any, report_id: str) -> RadiologyReport:
-    cfg = _config().ecg
+    cfg = _load_config().ecg
     when = _study_time(order)
     hr = _heart_rate(record, when)
     af = _disease_id(record) in cfg.atrial_fibrillation_diseases or any(
@@ -197,8 +197,8 @@ def _angiography_phrases(record: Any) -> tuple[str, str]:
     """The finding and impression of the first angiogram of an acute MI stay, agreeing with the treatment of the
     stay (Issue #4699): the artery of a stent procedure, multivessel disease before a bypass, no lesion to
     revascularise for a stay treated with drugs only."""
-    lesion = _by_code(_config().coronary_angiography.culprit_by_code, _stay_code(record)) or "lad"
-    if _disease_id(record) not in _config().acute_mi_diseases:
+    lesion = _by_code(_load_config().coronary_angiography.culprit_by_code, _stay_code(record)) or "lad"
+    if _disease_id(record) not in _load_config().acute_mi_diseases:
         return f"cag_culprit_{lesion}", "cag_impression_culprit"
     procedures = _o(record, "procedures", []) or []
     types = {str(_o(p, "procedure_type", "")) for p in procedures}
@@ -208,8 +208,8 @@ def _angiography_phrases(record: Any) -> tuple[str, str]:
     if stent is None:
         return "cag_medical", "cag_impression_medical"
     vessel = str(_o(stent, "target_vessel", "") or "")
-    named = {code: key for key, code in snomed_map("coronary_vessel").items()}.get(vessel, "")
-    lesion = _config().coronary_angiography.lesion_by_vessel.get(named, lesion)
+    named = {code: key for key, code in load_snomed_map("coronary_vessel").items()}.get(vessel, "")
+    lesion = _load_config().coronary_angiography.lesion_by_vessel.get(named, lesion)
     return f"cag_culprit_{lesion}", "cag_impression_culprit"
 
 
@@ -234,7 +234,7 @@ def _echo_report(record: Any, order: Any, report_id: str) -> RadiologyReport | N
     """A transthoracic echo of a heart-failure stay (Issue #3451): the LVEF and
     the findings of the stay's phenotype, picked by SHA-seeded quantiles of the
     encounter id. ``None`` for a disease without an echo profile."""
-    phenotypes = _config().echocardiography.diseases.get(_disease_id(record))
+    phenotypes = _load_config().echocardiography.diseases.get(_disease_id(record))
     name = str(_o(order, "display_name", "") or "").lower()
     if not phenotypes or "transesophageal" in name or re.search(r"\btee\b", name):
         return None

@@ -19,7 +19,7 @@ from functools import cache
 
 from clinosim.codes import fetched, upstream
 from clinosim.codes import sources as _sources
-from clinosim.codes.snomed_content import used_ids
+from clinosim.codes.snomed_content import load_used_ids
 
 __all__ = ["GPS_SOURCE", "displays", "edition_label", "gps_displays", "gps_edition"]
 
@@ -31,7 +31,7 @@ _DISPLAY_COLUMN = "USPreferredTerm"
 @cache
 def _wanted() -> frozenset[str]:
     """The concept identifiers clinosim uses (the only rows of the GPS kept in memory)."""
-    return frozenset(used_ids())
+    return frozenset(load_used_ids())
 
 
 def gps_displays() -> dict[str, dict[str, str]]:

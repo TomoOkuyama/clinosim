@@ -30,7 +30,7 @@ from clinosim.modules.document.narrative._state_change import (
 if TYPE_CHECKING:
     from clinosim.types.document import NarrativeContext
 
-__all__ = ["ProgressSymptomRules", "progress_symptom_rules", "respiratory_symptom_line"]
+__all__ = ["ProgressSymptomRules", "load_progress_symptom_rules", "respiratory_symptom_line"]
 
 _YAML = Path(__file__).resolve().parents[1] / "reference_data" / "progress_symptoms.yaml"
 
@@ -75,7 +75,7 @@ class ProgressSymptomRules(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def progress_symptom_rules() -> ProgressSymptomRules:
+def load_progress_symptom_rules() -> ProgressSymptomRules:
     """The respiratory and withdrawal disease groups (``progress_symptoms.yaml``)."""
     return ProgressSymptomRules.model_validate(load_validated_yaml(_YAML, ProgressSymptomRules))
 
@@ -83,9 +83,9 @@ def progress_symptom_rules() -> ProgressSymptomRules:
 def _min_change(vital: str) -> float:
     """The move of ``vital`` that is a change worth stating: the ``min_change``
     of its ``progress_exam.yaml`` course item."""
-    from clinosim.modules.document.narrative._progress_exam import progress_exam_rules
+    from clinosim.modules.document.narrative._progress_exam import load_progress_exam_rules
 
-    for item in progress_exam_rules().course_items:
+    for item in load_progress_exam_rules().course_items:
         if item.vital == vital and item.min_change is not None:
             return item.min_change
     raise ValueError(f"progress_exam.yaml: no min_change for course item {vital!r}")
@@ -150,7 +150,7 @@ def respiratory_symptom_line(ctx: NarrativeContext, today: list, prev: list) -> 
     from clinosim.modules.document.narrative._progress_state import finding_states
     from clinosim.modules.document.narrative._vitals_line import latest_vitals_set
 
-    rules = progress_symptom_rules().respiratory
+    rules = load_progress_symptom_rules().respiratory
     disease_id = getattr(getattr(ctx, "disease_protocol", None), "disease_id", "") or ""
     if disease_id not in rules.diseases or not today:
         return ""

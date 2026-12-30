@@ -33,10 +33,10 @@ from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.document.narrative._as_of import in_force_at
 from clinosim.modules.document.narrative._delivery import delivery_mode
 from clinosim.modules.document.narrative._drug_names import administered_drug_key, administered_drug_name
-from clinosim.modules.document.narrative._narrative_interpretation_thresholds import progress_vitals_rules
+from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_progress_vitals_rules
 from clinosim.modules.document.narrative._narrative_utils import is_neonate
 from clinosim.modules.document.narrative._progress_course import diet_display, diet_order_at
-from clinosim.modules.document.narrative._progress_exam import _limit, progress_exam_rules
+from clinosim.modules.document.narrative._progress_exam import _limit, load_progress_exam_rules
 from clinosim.modules.document.narrative._state_change import Transition
 from clinosim.modules.document.narrative._vitals_line import VENTILATOR_DEVICE, oxygen_text
 from clinosim.modules.observation.findings import has_finding
@@ -44,7 +44,7 @@ from clinosim.modules.observation.nursing import news2_urgent_response_threshold
 from clinosim.timeutil import parse_iso_datetime
 from clinosim.types.document import NarrativeContext
 
-__all__ = ["ITEM_FUNCTIONS", "ShiftData", "nursing_shift_item_lines", "nursing_shift_items_config"]
+__all__ = ["ITEM_FUNCTIONS", "ShiftData", "nursing_shift_item_lines", "load_nursing_shift_items_config"]
 
 _YAML = Path(__file__).resolve().parents[1] / "reference_data" / "nursing_shift_items.yaml"
 _AVPU_ORDER = {"A": 0, "V": 1, "P": 2, "U": 3}
@@ -145,7 +145,7 @@ class NursingShiftItems(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def nursing_shift_items_config() -> NursingShiftItems:
+def load_nursing_shift_items_config() -> NursingShiftItems:
     """The ordered nursing items and the antipyretic drugs (``nursing_shift_items.yaml``)."""
     return NursingShiftItems.model_validate(load_validated_yaml(_YAML, NursingShiftItems))
 
@@ -174,7 +174,7 @@ def _cannot_self_report(level: str) -> bool:
     give a report of their own or act for themselves: any level outside the
     progress note's ``self_report_avpu`` (``progress_vitals.yaml``, one gate for
     both notes). A blank level is not a finding (Issue #3536)."""
-    return bool(level) and level not in progress_vitals_rules().self_report_avpu
+    return bool(level) and level not in load_progress_vitals_rules().self_report_avpu
 
 
 def _impaired(d: ShiftData) -> bool:
@@ -245,7 +245,7 @@ def _item_pain(d: ShiftData) -> str | None:
         return t("nursing_shift_items.pain.none", d.lang)
     # The progress-note label is empty without a named pain source (#3454); a
     # recorded NRS is still a pain report, named generically.
-    pain = _pain_label(d.ctx, progress_vitals_rules(), d.lang) or t("nursing_shift_items.pain.generic", d.lang)
+    pain = _pain_label(d.ctx, load_progress_vitals_rules(), d.lang) or t("nursing_shift_items.pain.generic", d.lang)
     if peak == last:
         return t("nursing_shift_items.pain.single", d.lang, pain=pain, q=last)
     return t("nursing_shift_items.pain.range", d.lang, pain=pain, peak=peak, last=last)
@@ -280,7 +280,7 @@ def _item_fever(d: ShiftData) -> str | None:
 
 
 def _item_desaturation(d: ShiftData) -> str | None:
-    rules = progress_exam_rules()
+    rules = load_progress_exam_rules()
     limit = rules.limits.get("spo2")
     if limit is None:
         return None
@@ -343,7 +343,7 @@ def _reason_text(raw: str, lang: str) -> str:
     YAML patterns, else the shared hold-reason table (as stored when unlisted)."""
     from clinosim.locale.loader import hold_reason_display
 
-    for p in nursing_shift_items_config().hold_reason_patterns:
+    for p in load_nursing_shift_items_config().hold_reason_patterns:
         m = re.match(p.pattern, raw)
         if m:
             return t(f"nursing_shift_items.hold_reason.{p.phrase}", lang, **m.groupdict())
@@ -351,7 +351,7 @@ def _reason_text(raw: str, lang: str) -> str:
 
 
 def _item_doses_not_given(d: ShiftData) -> str | None:
-    cfg = nursing_shift_items_config()
+    cfg = load_nursing_shift_items_config()
     seen: set[tuple[str, str]] = set()
     sentences: list[str] = []
     for m in d.not_given:
@@ -430,7 +430,7 @@ def _item_devices(d: ShiftData) -> str | None:
     in_place = {
         str(_o(x, "kind", "")) for x in getattr(d.ctx, "devices", None) or [] if _device_in_place(x, start, end)
     }
-    for dk in nursing_shift_items_config().device_kinds:
+    for dk in load_nursing_shift_items_config().device_kinds:
         if dk.kind in in_place:
             lines.append(t(f"nursing_shift_items.devices.{dk.kind}", d.lang))
     on_o2 = [v for v in d.readings if _o(v, "on_supplemental_oxygen", None) is not None]
@@ -462,7 +462,7 @@ def _level(item: str, score: Any, lang: str) -> str | None:
     score is not one of the item's levels)."""
     if score is None:
         return None
-    key = nursing_shift_items_config().adl_levels.get(item, {}).get(int(score))
+    key = load_nursing_shift_items_config().adl_levels.get(item, {}).get(int(score))
     return t(f"nursing_shift_items.adl_level.{key}", lang) if key else None
 
 
@@ -526,7 +526,7 @@ def _oral_dose_given_in(ctx: NarrativeContext, window: tuple[datetime, datetime]
 
 
 def _item_skin(d: ShiftData) -> str | None:
-    cfg = nursing_shift_items_config()
+    cfg = load_nursing_shift_items_config()
     rec = in_force_at(list(getattr(d.ctx, "nursing_risk_assessments", None) or []), _as_of(d))
     braden = _o(rec, "braden_total", None) if rec is not None else None
     if braden is None or int(braden) > cfg.braden_report_at_or_below:
@@ -537,7 +537,7 @@ def _item_skin(d: ShiftData) -> str | None:
 
 
 def _item_mobility(d: ShiftData) -> str | None:
-    cfg = nursing_shift_items_config()
+    cfg = load_nursing_shift_items_config()
     adl = in_force_at(list(getattr(d.ctx, "adl_assessments", None) or []), _as_of(d))
     barthel = _o(adl, "barthel_score", None) if adl is not None else None
     if barthel is None:
@@ -575,7 +575,7 @@ def _item_wound(d: ShiftData) -> str | None:
         return None
     from clinosim.codes.procedures import procedure_aftercare
 
-    cfg = nursing_shift_items_config().site_observation
+    cfg = load_nursing_shift_items_config().site_observation
     enc_id = _o(d.ctx.encounter, "encounter_id", "") or ""
     due: list[tuple[datetime, Any, int, str]] = []
     for p in getattr(d.ctx, "procedures", None) or []:
@@ -700,7 +700,7 @@ ITEM_FUNCTIONS: dict[str, Callable[[ShiftData], str | None]] = {
 def _shift_doses(
     ctx: NarrativeContext, window: tuple[datetime, datetime] | None, lang: str
 ) -> list[tuple[datetime, str, str]]:
-    antipyretics = set(nursing_shift_items_config().antipyretic_drug_keys)
+    antipyretics = set(load_nursing_shift_items_config().antipyretic_drug_keys)
     out: list[tuple[datetime, str, str]] = []
     if window is None:
         return out
@@ -753,7 +753,7 @@ def nursing_shift_item_lines(
     data = ShiftData(ctx, lang, readings, prior, window, _shift_doses(ctx, window, lang), _shift_not_given(ctx, window))
     neonate = is_neonate(ctx)
     out: list[tuple[str, str]] = []
-    for item in nursing_shift_items_config().items:
+    for item in load_nursing_shift_items_config().items:
         if (neonate and item.skip_neonate) or (item.only_neonate and not neonate):
             continue
         if item.only_postpartum and delivery_mode(ctx) is None:

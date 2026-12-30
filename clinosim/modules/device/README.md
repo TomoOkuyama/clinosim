@@ -40,7 +40,7 @@ from clinosim.modules.device.engine import place_home_devices  # (record, device
 from clinosim.modules.device.enricher import enrich_device
 from clinosim.modules.device.device_removal import (
     DeviceRemovalRules,              # model of reference_data/device_removal.yaml
-    device_removal_rules,            # () -> DeviceRemovalRules (cached)
+    load_device_removal_rules,            # () -> DeviceRemovalRules (cached)
     to_date,                         # (value) -> date | None — a datetime, a date or ISO text to a date
     placing_date,                    # (rule, record, encounter) -> date | None — earliest insertion procedure or catheter order
     surgery_dates,                   # (record, encounter) -> list[date]
@@ -71,7 +71,7 @@ Internal helpers (in `engine.py`): `_evaluate_indications`,
   must be registered).
 - `clinosim.datafiles` — `load_data_yaml`.
 - `clinosim.fired_counters` — `count` (the refactoring-proof counters).
-- `clinosim.modules.critical_care` — `escalation.icu_escalation_needed` (the removal rule waits for a stay without ICU-level care) and `oxygen_course.oxygen_course_rules` (the ventilator and NIV devices), both lazy imports in `device_removal.py`.
+- `clinosim.modules.critical_care` — `escalation.icu_escalation_needed` (the removal rule waits for a stay without ICU-level care) and `oxygen_course.load_oxygen_course_rules` (the ventilator and NIV devices), both lazy imports in `device_removal.py`.
 - `clinosim.codes.snomed_concepts` — `SURGICAL_PROCEDURE`; `clinosim.timeutil` — `parse_iso_datetime`.
 - `clinosim.types.device` — `DeviceRecord`.
 - `clinosim.types.encounter` — `Encounter`, `EncounterType`.

@@ -81,7 +81,7 @@ def test_ezetimibe_alone_removes_16_to_21_percent(pid: str) -> None:
 
 
 def test_the_add_on_uses_the_statin_responders_position() -> None:
-    data = sr.statin_ldl_response()
+    data = sr.load_statin_ldl_response()
     lo, hi = data.ldl_reduction["moderate"]
     add_lo, add_hi = data.add_on["cholesterol_absorption_inhibitor"].with_statin
     for pid in _IDS:
@@ -107,7 +107,7 @@ def test_an_ezetimibe_dict_order_counts() -> None:
 
 
 def test_the_model_rejects_an_unknown_or_statin_class_and_bad_ranges() -> None:
-    raw = sr.statin_ldl_response().model_dump()
+    raw = sr.load_statin_ldl_response().model_dump()
     good = raw["add_on"]["cholesterol_absorption_inhibitor"]
     with pytest.raises(ValidationError):
         sr.StatinLdlResponse.model_validate({**raw, "add_on": {"no_such_class": good}})

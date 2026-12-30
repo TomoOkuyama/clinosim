@@ -75,11 +75,11 @@ def test_the_infusions_end_at_the_resolving_lab_not_the_next_day(country: str) -
     """Issue #4913: the transition to subcutaneous insulin is dated at the first lab result that meets
     the resolution criteria (plus the protocol's overlap), not at the start of the next day."""
     from clinosim.modules.metabolic.ketoacidosis_resolution import (
-        ketoacidosis_resolution_rules,
         ketoacidosis_resolved,
+        load_ketoacidosis_resolution_rules,
     )
 
-    rules = ketoacidosis_resolution_rules()
+    rules = load_ketoacidosis_resolution_rules()
     checked = 0
     for i in range(6):
         record = _forced_dka_record(country, i)

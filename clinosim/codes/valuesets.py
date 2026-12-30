@@ -69,7 +69,7 @@ class ValueSet:
 
 
 @cache
-def _load() -> dict[str, ValueSet]:
+def _load_valuesets() -> dict[str, ValueSet]:
     raw = load_data_yaml(_DATA_FILE)
     out: dict[str, ValueSet] = {}
     for name, body in (raw.get("groups") or {}).items():
@@ -89,7 +89,7 @@ def _load() -> dict[str, ValueSet]:
 
 def group_names() -> frozenset[str]:
     """Every defined group name."""
-    return frozenset(_load())
+    return frozenset(_load_valuesets())
 
 
 def patient_condition_names() -> frozenset[str]:
@@ -100,13 +100,13 @@ def patient_condition_names() -> frozenset[str]:
     Both evaluators resolve these names through :func:`has_condition`, so a
     name means the same thing wherever it appears.
     """
-    return frozenset(name for name, vs in _load().items() if vs.space == "internal" and vs.patient_condition)
+    return frozenset(name for name, vs in _load_valuesets().items() if vs.space == "internal" and vs.patient_condition)
 
 
 def concept_group(name: str) -> ValueSet:
     """The value set called ``name``; ``KeyError`` when it is not defined."""
     try:
-        return _load()[name]
+        return _load_valuesets()[name]
     except KeyError:
         raise KeyError(f"valuesets.yaml: no group {name!r}") from None
 

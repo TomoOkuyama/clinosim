@@ -161,9 +161,9 @@ def test_a_protocol_override_must_name_a_protocol_that_declares_the_token() -> N
 
 
 def test_the_shipped_table_passes_the_guard() -> None:
-    from clinosim.modules.clinical_course.complication_dx import _table
+    from clinosim.modules.clinical_course.complication_dx import _load_table
 
-    assert _table().protocol_codes  # loading validated every override
+    assert _load_table().protocol_codes  # loading validated every override
 
 
 def test_the_sepsis_cardiomyopathy_label_names_septic_cardiomyopathy_not_takotsubo() -> None:

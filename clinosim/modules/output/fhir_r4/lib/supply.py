@@ -33,7 +33,7 @@ class _DispenseUnits(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def dispensable_unit_codes() -> frozenset[str]:
+def load_dispensable_unit_codes() -> frozenset[str]:
     """The UCUM codes of the doses whose count is an amount a pharmacy hands over."""
     return frozenset(load_validated_yaml(_UNITS_FILE, _DispenseUnits)["dispensable_unit_codes"])
 

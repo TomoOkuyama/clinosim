@@ -10,7 +10,7 @@ from clinosim.locale.loader import load_code_mapping
 from clinosim.modules.encounter.protocol import load_all_encounter_conditions, load_encounter_condition
 from clinosim.modules.observation.engine import canonical_lab_name, is_qualitative_test, lab_panel_components
 from clinosim.modules.observation.microbiology import specimen_for_order
-from clinosim.modules.observation.order_routing import _routing, lab_order_targets
+from clinosim.modules.observation.order_routing import _load_routing, lab_order_targets
 from clinosim.types.encounter import OrderType
 
 pytestmark = pytest.mark.unit
@@ -22,7 +22,7 @@ def _is_known_lab(test: str) -> bool:
     A vital sign or a history item is declared in ``order_routing.yaml`` as deliberately
     not an order (Issue #2583), so it is not a silent drop; an unknown name is.
     """
-    routing = _routing()
+    routing = _load_routing()
     if test in routing["vital_signs"] or test in routing["history"]:
         return True
     targets = lab_order_targets(test)

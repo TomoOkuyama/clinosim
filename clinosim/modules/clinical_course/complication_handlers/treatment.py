@@ -29,7 +29,6 @@ from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER, san
 from clinosim.modules.clinical_course.complication_actions import (
     TreatmentAction,
     classes_held_for_stay,
-    complication_action_rules,
     complication_discharge_specs,
     complication_note_entry,
     complication_stopped_antibiotic_classes,
@@ -41,6 +40,7 @@ from clinosim.modules.clinical_course.complication_actions import (
     held_home_anticoagulants,
     is_intracranial_hemorrhage,
     is_therapeutic_anticoagulant_order,
+    load_complication_action_rules,
     oral_switch_start,
     reduced_dose,
     renal_decision,
@@ -86,13 +86,13 @@ def _run(event: ComplicationActionEvent, ctx: ComplicationActionContext) -> None
     for action in stop_actions_of(comp):
         ctx.orders.extend(complication_stop_orders(ctx, day, comp_name, action, onset_dt))
         # Issue #4457: an intracranial bleed's hold is the stay's, also when nothing ran to hold.
-        ctx.record_bleed_hold(action, onset_dt.replace(hour=complication_action_rules().order_hour))
+        ctx.record_bleed_hold(action, onset_dt.replace(hour=load_complication_action_rules().order_hour))
     for action in treatment_actions_of(comp):
         _start_complication_treatment(ctx, day, comp_name, action, onset_dt)
     # Issue #3972: an anticoagulation the protocol declares but a principal intracranial
     # hemorrhage does not allow is not executed; the notes state that it was withheld.
     if declares_withheld_anticoagulation(comp) and is_intracranial_hemorrhage(ctx.principal_icd_code):
-        rule = complication_action_rules().intracranial_hemorrhage_withhold
+        rule = load_complication_action_rules().intracranial_hemorrhage_withhold
         log_anticoagulation_withhold(
             ctx,
             rule.regimen_action,
@@ -126,8 +126,8 @@ def _start_complication_treatment(
     anticoagulant already runs."""
     from clinosim.modules.order.engine import protocol_medication_orders
 
-    spec = complication_action_rules().treatment_actions[action]
-    when = onset_dt.replace(hour=complication_action_rules().order_hour)
+    spec = load_complication_action_rules().treatment_actions[action]
+    when = onset_dt.replace(hour=load_complication_action_rules().order_hour)
     blocked = set(spec.blocked_by) & ctx.active_complications
     # Issue #4457: the stay's hold for an intracranial bleed (a complication's or the course
     # archetype's stop) rules the class out from its time on.
@@ -144,7 +144,7 @@ def _start_complication_treatment(
         )
     if held_for_stay and spec.drug_class == "anticoagulant" and not anticoagulant_running:
         # The withhold of the intracranial hemorrhage of the stay, stated as for a principal one.
-        rule = complication_action_rules().intracranial_hemorrhage_withhold
+        rule = load_complication_action_rules().intracranial_hemorrhage_withhold
         log_anticoagulation_withhold(ctx, action, onset_dt, rule.reason, comp_name, "intracranial_hemorrhage", None)
     if blocked or held_for_stay or anticoagulant_running:
         return
@@ -291,7 +291,7 @@ def _nsaid_stops_and_active(
     # for the gate (a home NSAID without a running order is not active either).
     nsaid_stops: list[Order] = []
     if spec.stops_interacting:
-        stop_spec = complication_action_rules().stop_actions[spec.stops_interacting]
+        stop_spec = load_complication_action_rules().stop_actions[spec.stops_interacting]
         nsaid_stops = complication_stop_orders(ctx, day, comp_name, spec.stops_interacting, onset_dt)
 
         def _leaves(name: str) -> bool:
@@ -327,7 +327,7 @@ def _stop_nsaids_for_anticoagulant(
                 encounter_id=ctx.encounter_id,
                 drug=name,
                 drug_ja=localize_drug_name(name, "ja"),
-                reason_key=complication_action_rules().stop_actions[spec.stops_interacting or ""].reason or "",
+                reason_key=load_complication_action_rules().stop_actions[spec.stops_interacting or ""].reason or "",
                 complication=complication,
                 stopped_on_day=(marker.ordered_datetime.date() - ctx.admission_time.date()).days + 1,
                 timestamp=marker.ordered_datetime,

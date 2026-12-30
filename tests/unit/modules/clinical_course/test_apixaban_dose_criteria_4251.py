@@ -22,7 +22,7 @@ from pydantic import ValidationError
 from clinosim.modules.clinical_course.complication_actions import (
     CountedCriteria,
     DoseReduction,
-    complication_action_rules,
+    load_complication_action_rules,
     reduced_dose,
     with_reduced_dose,
 )
@@ -57,7 +57,7 @@ def _dose(patient_factory, *, age: int = 70, weight: float = 70.0, creatinine: f
 
 
 def test_the_rule_is_the_label_rule_of_the_atrial_fibrillation_protocols() -> None:
-    rule = complication_action_rules().dose_reductions["apixaban"]
+    rule = load_complication_action_rules().dose_reductions["apixaban"]
     assert rule.protocols == ("atrial_fibrillation_rvr", "cerebral_infarction")
     assert rule.at_least_of == CountedCriteria(
         at_least=2, age_years_at_least=80, weight_kg_at_most=60.0, serum_creatinine_mg_dl_at_least=1.5

@@ -28,7 +28,7 @@ def test_mar_vital_sign_holds_come_from_chronic_medications(
 
 
 def test_admission_and_discharge_share_the_renal_drug_list() -> None:
-    rules = admission_holds.renal_medication_rules()
+    rules = admission_holds.load_renal_medication_rules()
     assert discharge_rx.renal_hold_drugs() == frozenset(rules)
     assert {"celecoxib", "ibuprofen", "enoxaparin"} <= rules and "enalapril" not in rules  # Issue #4431
 

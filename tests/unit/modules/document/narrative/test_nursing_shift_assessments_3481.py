@@ -9,7 +9,7 @@ import pytest
 
 from clinosim.codes.snomed_concepts import SURGICAL_PROCEDURE
 from clinosim.locale.i18n import t
-from clinosim.modules.document.narrative._nursing_shift_items import ITEM_FUNCTIONS, nursing_shift_items_config
+from clinosim.modules.document.narrative._nursing_shift_items import ITEM_FUNCTIONS, load_nursing_shift_items_config
 from clinosim.modules.document.narrative.renderers.nursing_shift_note import render_nursing_shift_note
 
 pytestmark = pytest.mark.unit
@@ -138,7 +138,7 @@ def test_wound_post_operative_day_and_window() -> None:
     assert "創部" not in _note(_ctx("ja", 0, "night", authored_datetime=datetime(2026, 8, 31, 5), procedures=proc))[0]
     assert "創部" not in _note(_ctx("ja", 2, procedures=[{**proc[0], "encounter_id": "E2"}]))[0]
     assert "創部" not in _note(_ctx("ja", 2, procedures=[{**proc[0], "category_code": "1"}]))[0]
-    limit = nursing_shift_items_config().site_observation["surgical_wound"].max_days
+    limit = load_nursing_shift_items_config().site_observation["surgical_wound"].max_days
     assert "創部" not in _note(_ctx("ja", limit + 1, procedures=proc))[0]
 
 
@@ -148,7 +148,7 @@ def _catheter(ptype: str, start: str = "2026-08-31T13:00:00") -> dict:
 
 def test_percutaneous_procedure_gets_access_site_line_not_post_operative_day_3556() -> None:
     pci = [_catheter("coronary_pci")]
-    cfg = nursing_shift_items_config().site_observation
+    cfg = load_nursing_shift_items_config().site_observation
     limit = cfg["vascular_access"].max_days
     for day in range(0, limit + 1):
         ja = _note(_ctx("ja", day, procedures=pci))[0]
@@ -165,7 +165,7 @@ def test_percutaneous_procedure_gets_access_site_line_not_post_operative_day_355
 
 def test_device_implant_gets_pocket_line_with_its_own_limit_3556() -> None:
     pm = [_catheter("pacemaker_implant")]
-    limit = nursing_shift_items_config().site_observation["device_pocket"].max_days
+    limit = load_nursing_shift_items_config().site_observation["device_pocket"].max_days
     ja = _note(_ctx("ja", 1, procedures=pm))[0]
     assert "ポケット" in ja and "術後" not in ja and "創部 (出血" not in ja
     assert "pocket" in _note(_ctx("en", 1, procedures=pm))[0].lower()
@@ -238,7 +238,7 @@ def test_newborn_notes_differ_by_day_and_jaundice_only_when_measured() -> None:
 
 
 def test_every_item_has_a_function_and_phrases_in_ja_and_en() -> None:
-    cfg = nursing_shift_items_config()
+    cfg = load_nursing_shift_items_config()
     assert [i.id for i in cfg.items][-4:-1] == ["newborn_care", "newborn_weight", "newborn_jaundice"] or True
     assert all(i.id in ITEM_FUNCTIONS for i in cfg.items)
     assert cfg.items[-1].id == "newborn_jaundice" and "fall_risk" in [i.id for i in cfg.items]

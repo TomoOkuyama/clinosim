@@ -71,7 +71,7 @@ from clinosim.modules.code_status.engine import airway_declined
 from clinosim.modules.critical_care.discharge_holds import on_ventilator_or_niv
 from clinosim.modules.critical_care.escalation import airway_escalation_needed, icu_escalation_needed, in_shock
 from clinosim.modules.critical_care.icu_step_down import day_has_icu_support, step_down_day
-from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse, load_oxygen_course_rules
 from clinosim.modules.diagnosis.engine import update_differential
 from clinosim.modules.disease.authored_steps import authored_step_los_floor
 from clinosim.modules.disease.localization import archetype_start_entries
@@ -85,8 +85,8 @@ from clinosim.modules.drug_safety.hyperkalemia import (
 from clinosim.modules.drug_safety.sodium_hold import SodiumCourse, hold_doses_after_late_sodium, sodium_course
 from clinosim.modules.drug_safety.vital_holds import apply_vital_holds, doses_to_judge
 from clinosim.modules.metabolic.ketoacidosis_resolution import (
-    ketoacidosis_resolution_rules,
     ketoacidosis_transition_time,
+    load_ketoacidosis_resolution_rules,
     stop_ketoacidosis_infusions,
 )
 from clinosim.modules.metabolic.ketoacidosis_transition import ketoacidosis_subcutaneous_orders
@@ -96,8 +96,8 @@ from clinosim.modules.observation.engine import (
     lab_panel_components,
     medications_in_effect,
 )
-from clinosim.modules.observation.fluid_balance_model import fluid_params, volume_status_shift
-from clinosim.modules.observation.hemolysis_redraw import hemolysis_redraw_rules, is_hemolyzed
+from clinosim.modules.observation.fluid_balance_model import load_fluid_params, volume_status_shift
+from clinosim.modules.observation.hemolysis_redraw import is_hemolyzed, load_hemolysis_redraw_rules
 from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets, placed_lab_analytes
 from clinosim.modules.observation.true_labs import patient_true_labs
 from clinosim.modules.observation.ventricular_rate import (
@@ -106,10 +106,10 @@ from clinosim.modules.observation.ventricular_rate import (
     ventricular_rate_uncontrolled,
 )
 from clinosim.modules.order.antibiotic_step_down import (
-    antibiotic_step_down_rules,
     criteria_met,
     end_companion_course,
     end_iv_course,
+    load_antibiotic_step_down_rules,
     step_down_courses,
     step_down_orders,
 )
@@ -134,7 +134,7 @@ from clinosim.modules.order.engine import (
     repeats_order,
 )
 from clinosim.modules.order.maintenance_iv_fluid import (
-    maintenance_iv_fluid_rules,
+    load_maintenance_iv_fluid_rules,
     maintenance_iv_fluid_stopped,
     stop_maintenance_iv_fluid,
 )
@@ -185,7 +185,7 @@ from clinosim.modules.renal.aki_response import (
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.modules.renal.renal_replacement import (
     decay_dialysis_clearance,
-    renal_replacement_rules,
+    load_renal_replacement_rules,
     renal_replacement_step,
     start_session,
 )
@@ -222,15 +222,15 @@ from clinosim.simulator.mixed_condition import CoDiseaseCourse
 from clinosim.simulator.oral_intake import (
     apply_oral_intake_holds,
     first_npo_readings,
+    load_oral_intake_rules,
     npo_reason_at,
-    oral_intake_rules,
 )
 from clinosim.simulator.vasoactive_support import (
     hospital_day_start,
+    load_vasoactive_weaning_rules,
     stop_weaned_vasoactive_infusions,
     vasoactive_infusion_during,
     vasoactive_support_after,
-    vasoactive_weaning_rules,
 )
 from clinosim.simulator.vasopressor_initiation import (
     add_on_vasopressor_indicated,
@@ -960,7 +960,7 @@ def _redraw_hemolyzed(
     (drawing from the stay's stream);
     a repeat that is hemolyzed or rejected too is repeated again, up to
     ``max_redraws``. Stays without a hemolyzed result are untouched."""
-    rules = hemolysis_redraw_rules()
+    rules = load_hemolysis_redraw_rules()
     by_result = {id(o.result): o for o in run.orders if o.result is not None}
     hemolyzed = [
         r
@@ -1013,7 +1013,7 @@ def _redraw_hemolyzed(
 def _renal_replacement_recent(run: _Run, day: int) -> bool:
     """Issue #3830: a session within the last ``discharge_defer_days`` days."""
     return run.rrt_last_session_day is not None and day - run.rrt_last_session_day < (
-        renal_replacement_rules().discharge_defer_days
+        load_renal_replacement_rules().discharge_defer_days
     )
 
 
@@ -1128,9 +1128,9 @@ def _stop_archetype_medications(stay: _Stay, run: _Run, day: int, mod: dict) -> 
     ordered_at = loop_day_order_time(stay.admission_time, day)  # Issue #4385
     stop_action = str(mod.get("stop_action") or "")
     if stop_action:
-        from clinosim.modules.clinical_course.complication_actions import complication_action_rules
+        from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules
 
-        if stop_action not in complication_action_rules().stop_actions:
+        if stop_action not in load_complication_action_rules().stop_actions:
             raise ValueError(f"an archetype stop names {stop_action!r}, which is not a stop action")
         from clinosim.modules.clinical_course.complication_actions import record_stay_bleed_hold
 
@@ -1291,9 +1291,9 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
     # charts the orders.
     treatment = mod.get("complication_treatment")
     if treatment:
-        from clinosim.modules.clinical_course.complication_actions import complication_action_rules
+        from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules
 
-        unexecuted = sorted(set(treatment["actions"]) - set(complication_action_rules().treatment_actions))
+        unexecuted = sorted(set(treatment["actions"]) - set(load_complication_action_rules().treatment_actions))
         if unexecuted:
             raise ValueError(f"complication_treatment names actions no handler executes: {unexecuted}")
         name = treatment["complication"]
@@ -1701,7 +1701,7 @@ def _start_vasopressor_for_hypotension(stay: _Stay, run: _Run, day: int, vitals_
         return
     drug_name = protocol_drug_name(entry)
     dose = entry.get("dose", "")
-    target = f"{vasoactive_weaning_rules().map_target_mmhg:g}"
+    target = f"{load_vasoactive_weaning_rules().map_target_mmhg:g}"
     order = Order(
         order_id=f"ORD-{stay.encounter_id}-VASO-D{day}-{sanitize_id_token(drug_name, 8)}",
         encounter_id=stay.encounter_id,
@@ -2085,14 +2085,14 @@ def _order_diet(stay: _Stay, run: _Run, day: int) -> None:
     order_time = stay.admission_time + timedelta(days=day, hours=7)
     starts_npo = starts_nil_by_mouth(stay.disease_id, getattr(stay, "surgery", None))
     if run.oxygen.ventilated_at(order_time):
-        diet = oxygen_course_rules().ventilation.diet
+        diet = load_oxygen_course_rules().ventilation.diet
     elif run.oxygen.niv_at(order_time):
-        diet = oxygen_course_rules().niv.diet
+        diet = load_oxygen_course_rules().niv.diet
     elif npo_reason_at(run.vitals, order_time, run.oxygen.ventilated_at, niv_at=run.oxygen.niv_at):
         # Issue #3552: the latest reading is P / U, the patient cannot swallow.
-        diet = oral_intake_rules().npo_diet
+        diet = load_oral_intake_rules().npo_diet
     elif day == 0 and starts_npo:
-        diet = oral_intake_rules().npo_diet
+        diet = load_oral_intake_rules().npo_diet
     elif day == 1 and starts_npo and run.state.inflammation_level > loop_values.diet.clear_liquid_above:
         diet = "clear_liquid"
     elif run.state.inflammation_level > loop_values.diet.soft_above:
@@ -2101,7 +2101,7 @@ def _order_diet(stay: _Stay, run: _Run, day: int) -> None:
         diet = "regular_diet"
     _append_diet_order(stay, run, day, diet, order_time)
     # Issue #3409: the day the diet became oral starts the maintenance IV-fluid stop.
-    if diet not in maintenance_iv_fluid_rules().oral_diets:
+    if diet not in load_maintenance_iv_fluid_rules().oral_diets:
         run.oral_diet_since_day = None
     elif run.oral_diet_since_day is None:
         run.oral_diet_since_day = day
@@ -2156,7 +2156,7 @@ def _step_down_antibiotics(stay: _Stay, run: _Run, day: int) -> None:
     The oral order is placed through the drug-safety gate; only a placed one ends the IV course
     (and its companion antibiotics), at the oral drug's first dose, charted by the day's MAR.
     Draws nothing."""
-    if day < antibiotic_step_down_rules().min_hospital_day:
+    if day < load_antibiotic_step_down_rules().min_hospital_day:
         return
     drugs = stay.protocol.drugs
     day_start = hospital_day_start(stay.admission_time, day)
@@ -2242,7 +2242,7 @@ def _hold_oral_intake(stay: _Stay, run: _Run, day: int) -> None:
     readings are final (complications, the airway escalation and the terminal
     course can change them). Draws nothing."""
     day_start = hospital_day_start(stay.admission_time, day)
-    npo = oral_intake_rules().npo_diet
+    npo = load_oral_intake_rules().npo_diet
     diets = [o for o in run.orders if o.order_type == OrderType.DIET and o.status != OrderStatus.CANCELLED]
     for at in sorted(first_npo_readings(run.vitals, day_start)):
         in_force = max((o for o in diets if o.ordered_datetime <= at), key=lambda o: o.ordered_datetime, default=None)
@@ -2277,7 +2277,7 @@ def _ventricular_rate_uncontrolled(stay: _Stay, run: _Run, day: int) -> bool:
 
 def _loop_diuretic_given(mars: list[MedicationAdministration], day_date: Any) -> bool:
     """True when a loop diuretic dose was given on ``day_date``."""
-    classes = set(fluid_params().loop_diuretic.drug_classes)
+    classes = set(load_fluid_params().loop_diuretic.drug_classes)
     for m in mars:
         if m.status != "given":
             continue
@@ -2600,7 +2600,7 @@ def _start_ventilation(stay: _Stay, run: _Run, day: int, intubated_at: datetime)
     ventilated diet from the intubation. Draws nothing."""
     run.oxygen.start_ventilation(intubated_at)
     put_on_ventilator(run.vitals, intubated_at, run.state, stay.disease_id)
-    _append_diet_order(stay, run, day, oxygen_course_rules().ventilation.diet, intubated_at, suffix="-VENT")
+    _append_diet_order(stay, run, day, load_oxygen_course_rules().ventilation.diet, intubated_at, suffix="-VENT")
     run.oral_diet_since_day = None
 
 
@@ -2614,7 +2614,7 @@ def _start_niv(stay: _Stay, run: _Run, day: int, started_at: datetime) -> None:
     count("complication.niv.started")
     run.oxygen.start_niv(started_at)
     put_on_niv(run.vitals, started_at, run.state, stay.disease_id)
-    niv = oxygen_course_rules().niv
+    niv = load_oxygen_course_rules().niv
     already_ordered = any(
         o.order_type == OrderType.PROCEDURE
         and o.status != OrderStatus.CANCELLED
@@ -2834,7 +2834,7 @@ def _transition_ketoacidosis_to_subcutaneous(stay: _Stay, run: _Run, day: int, *
     dose is given at the switch (Issue #4402); on ``discharge_day`` it is
     charted with the other doses of that day (``_discharge_day_doses``, Issue
     #4430). Draws nothing from the stay's stream."""
-    if day == 0 or stay.disease_id not in ketoacidosis_resolution_rules().disease_ids:
+    if day == 0 or stay.disease_id not in load_ketoacidosis_resolution_rules().disease_ids:
         return
     day_start = hospital_day_start(stay.admission_time, day)
     transition_at = ketoacidosis_transition_time(run.orders, run.lab_results, day_start)
@@ -2877,7 +2877,7 @@ def _on_vasoactive_support(stay: _Stay, run: _Run, day: int) -> bool:
     """Whether a vasopressor / inotrope infusion ran on any of the last
     ``off_support_days_before_discharge`` hospital days up to ``day``
     (Issue #3270)."""
-    off_days = vasoactive_weaning_rules().off_support_days_before_discharge
+    off_days = load_vasoactive_weaning_rules().off_support_days_before_discharge
     return vasoactive_support_after(run.orders, hospital_day_start(stay.admission_time, day + 1 - off_days))
 
 
@@ -2930,7 +2930,7 @@ def _end_crystalloid_challenge(stay: _Stay, run: _Run, day: int) -> None:
     its ends the record gives at the start of hospital ``day`` (Issue #4876,
     ``order.crystalloid_course``): the course length, an anuric day, a potassium at the treatment
     threshold, the start of a dialysis session. Draws nothing."""
-    dialysis_type = renal_replacement_rules().procedure_type
+    dialysis_type = load_renal_replacement_rules().procedure_type
     end_crystalloid_courses(
         run.orders,
         day_start=hospital_day_start(stay.admission_time, day),
@@ -3090,7 +3090,7 @@ def _run_daily_loop(
     actual_los = max(1, target_los)  # a stay whose loop never runs
     on_support = False
     unresolved = False
-    loop_days = max(target_los, max_los or 0) + vasoactive_weaning_rules().max_extension_days
+    loop_days = max(target_los, max_los or 0) + load_vasoactive_weaning_rules().max_extension_days
     if stay.rehab_first_day is not None:
         # Issue #4728: the stay does not end before the post-operative rehabilitation has started (the first
         # session is on hospital date ``rehab_first_day``; the discharge date is the one after it at the earliest).
@@ -3290,7 +3290,7 @@ def _run_daily_loop(
             max_los=max_los,
             ventilated=ventilated,
             on_vasoactive_support=on_support,
-            vasoactive_max_extension_days=vasoactive_weaning_rules().max_extension_days,
+            vasoactive_max_extension_days=load_vasoactive_weaning_rules().max_extension_days,
             ventricular_rate_uncontrolled=rate_uncontrolled,
             findings_unresolved=unresolved,
             aki=run.aki,

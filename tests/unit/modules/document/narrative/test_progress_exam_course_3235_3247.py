@@ -12,12 +12,12 @@ from unittest.mock import patch
 
 import pytest
 
-from clinosim.modules.document.narrative._medication_plan import drug_tier, medication_plan_rules
+from clinosim.modules.document.narrative._medication_plan import drug_tier, load_medication_plan_rules
 from clinosim.modules.document.narrative._progress_exam import (
     agreeing_clauses,
+    load_progress_exam_rules,
     period_states,
     progress_exam_findings,
-    progress_exam_rules,
 )
 from clinosim.modules.document.narrative.registry import load_document_type_specs
 from clinosim.modules.document.narrative.renderers._composers import compose_progress_assessment_from_state
@@ -141,7 +141,7 @@ def test_no_reading_leaves_the_authored_text() -> None:
 
 
 def test_english_terms_exist_for_every_term_and_finding() -> None:
-    rules = progress_exam_rules()
+    rules = load_progress_exam_rules()
     assert all("en" in t.terms for t in rules.extra_terms)
     assert all("en" in f.text for f in rules.state_findings)
     ctx = _ctx([_v(1, 8, temperature_celsius=38.8, heart_rate=118)], lang="en")
@@ -206,7 +206,7 @@ def test_course_improving_worsening_and_persisting() -> None:
 
 
 def test_aspirin_ranks_with_the_antithrombotics_not_the_analgesics() -> None:
-    tiers = [t.name for t in medication_plan_rules().tiers]
+    tiers = [t.name for t in load_medication_plan_rules().tiers]
     assert tiers.index("antithrombotic") < tiers.index("analgesic")
     assert drug_tier("aspirin", "PO") == tiers.index("antithrombotic")
     assert drug_tier("ibuprofen", "PO") == tiers.index("analgesic")

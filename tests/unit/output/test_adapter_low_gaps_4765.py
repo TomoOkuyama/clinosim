@@ -16,7 +16,7 @@ from clinosim.modules.output.fhir_r4.lib.text_notation import dose_text_notation
 from clinosim.modules.output.fhir_r4.medications.medications import _order_end
 from clinosim.modules.output.fhir_r4.procedures.procedures import (
     _build_procedure,
-    _category_table,
+    _load_category_table,
     procedure_category_code,
 )
 
@@ -62,7 +62,7 @@ def test_every_scheduled_procedure_name_has_a_category() -> None:
     for file_name in ("chronic_followup.yaml", "chemo_regimens.yaml"):
         walk(yaml.safe_load((_LOCALE_DIR / "shared" / file_name).read_text(encoding="utf-8")))
     assert {"CPAP therapy", "chemotherapy_administration"} <= names
-    assert names <= set(_category_table()), sorted(names - set(_category_table()))
+    assert names <= set(_load_category_table()), sorted(names - set(_load_category_table()))
 
 
 def test_a_side_without_a_site_states_no_body_site() -> None:

@@ -96,7 +96,7 @@ class RenalMedicationRules(BaseModel):
 
 
 @functools.cache
-def renal_medication_rules() -> frozenset[str]:
+def load_renal_medication_rules() -> frozenset[str]:
     """The drug keys (catalog drug_id, ``codes.drugs.drug_key``) of the renal
     drug list of ``renal_medication_rules.yaml`` (Issue #2296; keyed by
     identity, #2377; a set since Issue #4623)."""
@@ -123,7 +123,7 @@ Cockcroft-Gault creatinine clearance (mL/min)."""
 
 
 @functools.cache
-def _renal_hold_rules() -> dict[tuple[str, str], tuple[RenalMeasure, int, str]]:
+def _load_renal_hold_rules() -> dict[tuple[str, str], tuple[RenalMeasure, int, str]]:
     """(drug key, country) -> (measure, limit, counter suffix) from
     ``renal_medication_rules.yaml``: the label's eGFR limit, its clearance
     limit, or the clearance read as severe renal impairment for a label that
@@ -157,7 +157,7 @@ def renal_hold_limit(drug: str, country: str) -> tuple[RenalMeasure, int] | None
     withhold (Issues #4394, #4548)."""
     from clinosim.countries import country_code
 
-    rule = _renal_hold_rules().get((drug, country_code(country)))
+    rule = _load_renal_hold_rules().get((drug, country_code(country)))
     return None if rule is None else (rule[0], rule[1])
 
 
@@ -175,7 +175,7 @@ def renal_list_hold(drug: str, country: str, value_of: Callable[[RenalMeasure], 
     an input. Draws nothing."""
     from clinosim.countries import country_code
 
-    rule = _renal_hold_rules().get((drug, country_code(country)))
+    rule = _load_renal_hold_rules().get((drug, country_code(country)))
     if rule is None:
         count("drug_safety.renal_hold.no_label_rule")
         return False

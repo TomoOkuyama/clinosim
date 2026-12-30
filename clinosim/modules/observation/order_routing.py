@@ -69,7 +69,7 @@ class OrderRouting(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def _routing() -> dict[str, Any]:
+def _load_routing() -> dict[str, Any]:
     return load_validated_yaml(_REF_DIR / "order_routing.yaml", OrderRouting)
 
 
@@ -77,7 +77,7 @@ def lab_order_targets(name: str) -> tuple[OrderTarget, ...]:
     """The orders a protocol lab-list entry ``name`` places, in order: none for
     a vital sign or a history item, one imaging order for an imaging study, the component labs
     of a named group, else ``name`` itself as one lab order."""
-    routing = _routing()
+    routing = _load_routing()
     if name in routing["vital_signs"] or name in routing["history"]:
         return ()
     if name in routing["imaging"]:

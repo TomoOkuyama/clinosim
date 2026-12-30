@@ -42,7 +42,7 @@ class DeliriumRules(BaseModel):
 
 
 @functools.cache
-def delirium_rules() -> DeliriumRules:
+def load_delirium_rules() -> DeliriumRules:
     """The validated delirium-derivation rules."""
     return DeliriumRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "delirium_derivation.yaml")
@@ -51,18 +51,18 @@ def delirium_rules() -> DeliriumRules:
 
 def delirium_code() -> str:
     """The ICD-10-CM / ICD-10 code of a delirium episode."""
-    return delirium_rules().icd_code
+    return load_delirium_rules().icd_code
 
 
 def delirium_token_code(token: str) -> str:
     """``icd_code`` for a complication token that names a delirium, else ``""``."""
-    rules = delirium_rules()
+    rules = load_delirium_rules()
     return rules.icd_code if token in rules.existing_names else ""
 
 
 def has_delirium(complication_names: Iterable[str]) -> bool:
     """Whether any of ``complication_names`` names a delirium."""
-    return bool(set(complication_names) & set(delirium_rules().existing_names))
+    return bool(set(complication_names) & set(load_delirium_rules().existing_names))
 
 
 def derive_delirium(
@@ -76,7 +76,7 @@ def derive_delirium(
     ``vitals`` are the stay's vital-sign records (``timestamp`` and
     ``consciousness_level``); the first episode that qualifies is returned.
     """
-    rules = delirium_rules()
+    rules = load_delirium_rules()
     if susceptibility < rules.min_susceptibility or has_delirium(existing):
         return None
     adm_date = admission_time.date()

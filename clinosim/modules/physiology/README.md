@@ -277,7 +277,7 @@ clinosim/modules/physiology/
   dehydration_thresholds.py          canonical volume_status cutoffs (Issue #561)
   statin_response.py                 statin / ezetimibe LDL reduction (Issues #2917, #2947)
   egfr.py                            estimated_gfr — eGFR from serum creatinine, age, sex (and height for children) by the country's equation (Issue #3019)
-  ckd_anemia.py                      ckd_anemia_rules: the anemia lift of a CKD stage and the hemoglobin target of a person on maintenance dialysis (Issues #4670, #4674)
+  ckd_anemia.py                      load_ckd_anemia_rules: the anemia lift of a CKD stage and the hemoglobin target of a person on maintenance dialysis (Issues #4670, #4674)
   chronic_bnp.py                     chronic_bnp_level: the stable BNP of a person with chronic heart failure, by NYHA class (Issue #5327)
   chemo_myelosuppression.py          marrow-suppression factors of a chemotherapy cycle day from a per-course patient sensitivity (Issue #4687)
   neutrophil_count.py                neutrophil_fraction: the neutrophil share of the white-cell count, for the absolute neutrophil count (Issue #4688)

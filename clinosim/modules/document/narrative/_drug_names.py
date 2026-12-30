@@ -47,7 +47,7 @@ class _Config(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def _cuts() -> tuple[re.Pattern[str], ...]:
+def _load_cuts() -> tuple[re.Pattern[str], ...]:
     data = load_validated_yaml(_YAML, _Config)
     return tuple(re.compile(p, re.IGNORECASE) for p in data["order_detail_cuts"])
 
@@ -62,7 +62,7 @@ def order_drug_text(raw: str) -> str:
         # The prefix is the drug only when the detail names none ("lactulose:
         # 30mL PO TID"); "IV_insulin: Regular insulin 0.1 U/kg/h" is a label.
         text = text.replace(":", " ", 1) if drug_ref(prefix.replace("_", " ").strip()) and not drug_ref(rest) else rest
-    for cut in _cuts():
+    for cut in _load_cuts():
         text = cut.sub("", text)
     return " ".join(text.split())
 

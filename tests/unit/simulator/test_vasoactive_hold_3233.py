@@ -13,8 +13,8 @@ import pytest
 
 from clinosim.locale.loader import hold_reason_display
 from clinosim.modules.drug_safety.vasoactive_hold import (
+    load_vasoactive_hold_rules,
     vasoactive_hold_reason,
-    vasoactive_hold_rules,
     vasoactive_infusions,
 )
 from clinosim.modules.drug_safety.vital_holds import apply_vital_holds
@@ -77,7 +77,7 @@ def _home_orders() -> list[Order]:
 
 
 def test_doses_during_a_norepinephrine_infusion_are_held_with_the_reason() -> None:
-    reason = vasoactive_hold_rules().reason
+    reason = load_vasoactive_hold_rules().reason
     mars = _mar([*_home_orders(), _norepinephrine()], 2)
     held = {m.order_id for m in mars if m.status == "held"}
     assert held >= set(_HELD_DRUGS)
@@ -126,11 +126,11 @@ def test_drugs_outside_the_held_classes_are_given() -> None:
     at = _NE_START + timedelta(hours=2)
     assert vasoactive_hold_reason("Atorvastatin 40mg", at, infusions) is None
     assert vasoactive_hold_reason("Amiodarone 150mg IV", at, infusions) is None
-    assert vasoactive_hold_reason("Furosemide 40mg IV", at, infusions) == vasoactive_hold_rules().reason
+    assert vasoactive_hold_reason("Furosemide 40mg IV", at, infusions) == load_vasoactive_hold_rules().reason
 
 
 def test_the_reason_has_an_english_and_a_japanese_display() -> None:
-    reason = vasoactive_hold_rules().reason
+    reason = load_vasoactive_hold_rules().reason
     en, ja = hold_reason_display(reason, "en"), hold_reason_display(reason, "ja")
     assert en and ja and en != ja
     assert not any("぀" <= ch <= "ヿ" or "一" <= ch <= "鿿" for ch in en)
@@ -191,7 +191,7 @@ def test_refused_and_other_held_doses_are_left_as_recorded() -> None:
 def test_progress_plan_lists_the_held_drug_with_the_localized_reason(lang: str, expected: str) -> None:
     from clinosim.modules.document.narrative.renderers._composers import compose_progress_plan_from_state
 
-    reason = vasoactive_hold_rules().reason
+    reason = load_vasoactive_hold_rules().reason
     ctx = SimpleNamespace(
         target_lang=lang,
         day_index=2,

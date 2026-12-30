@@ -22,7 +22,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from clinosim.codes.snomed import snomed_map
+from clinosim.codes.snomed import load_snomed_map
 from clinosim.datafiles import load_data_yaml
 
 __all__ = ["ProcedureDetails", "procedure_details"]
@@ -82,7 +82,7 @@ class _TypeDetails(BaseModel):
             if not options:
                 continue
             _check_weights(options, group)
-            known = snomed_map(_MAP_OF[group])
+            known = load_snomed_map(_MAP_OF[group])
             unknown = sorted(set(options) - set(known))
             if unknown:
                 raise ValueError(
@@ -99,7 +99,7 @@ class _Config(BaseModel):
 
 
 @cache
-def _config() -> _Config:
+def _load_config() -> _Config:
     return _Config.model_validate(load_data_yaml(_FILE))
 
 
@@ -126,7 +126,7 @@ def _weighted_key(rng: Any, weights: dict[str, float]) -> str:
 
 
 def _side(proc_type: str, encounter_id: str, disease_id: str, rng: Any) -> str:
-    cfg = _config().laterality
+    cfg = _load_config().laterality
     rule = cfg.types.get(proc_type)
     if rule is None:
         return ""
@@ -151,7 +151,7 @@ def procedure_details(proc_type: str, encounter_id: str, rng: Any, disease_id: s
     ``disease_id``. A type with no configured detail returns the empty value
     and draws nothing. Draws from ``rng`` (the stay's stream) in a fixed order
     (side, then options)."""
-    cfg = _config()
+    cfg = _load_config()
     typed = cfg.details.get(proc_type)
     if proc_type not in cfg.laterality.types and typed is None:
         return ProcedureDetails()
@@ -159,11 +159,11 @@ def procedure_details(proc_type: str, encounter_id: str, rng: Any, disease_id: s
     vessel = access = site = ""
     if typed is not None:
         if typed.target_vessel:
-            vessel = snomed_map("coronary_vessel")[_weighted_key(rng, typed.target_vessel)]
+            vessel = load_snomed_map("coronary_vessel")[_weighted_key(rng, typed.target_vessel)]
         if typed.access_site:
-            access = snomed_map("arterial_access_site")[_weighted_key(rng, typed.access_site)]
+            access = load_snomed_map("arterial_access_site")[_weighted_key(rng, typed.access_site)]
         if typed.central_vein:
-            site = snomed_map("central_vein")[_weighted_key(rng, typed.central_vein)]
+            site = load_snomed_map("central_vein")[_weighted_key(rng, typed.central_vein)]
     return ProcedureDetails(
         laterality=side if side in ("left", "right") else "",
         access_site=access,

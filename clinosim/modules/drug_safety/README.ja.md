@@ -90,7 +90,7 @@ rule engine によって 0 件に低減する。薬剤 × 疾患状態
   `mar_hold_flags(drug, holds)` (その薬を保留しうるチェック) はオーダーごとに
   1 回評価する。昇圧薬の規則はここが持ち (`vasoactive_hold.py`、Issue #4209:
   `vasoactive_infusions`、`vasoactive_hold_reason`、`is_vasoactive_infusion`、
-  `vasoactive_hold_rules`。YAML は `reference_data/vasoactive_hold.yaml`、
+  `load_vasoactive_hold_rules`。YAML は `reference_data/vasoactive_hold.yaml`、
   model は `VasoactiveHoldRules`)、呼び出し側が引数で渡す
   (`MarHolds.vasoactive_rule`)。RNG は消費しない。
 - 代替薬 substitution: Issue #437 の dead-data `alternative_*` block
@@ -212,11 +212,11 @@ mar_hold_flags, mar_hold_reason`。ほかに `MarHoldFlags`)。
 is_vasoactive_infusion, vasoactive_hold_reason, vasoactive_infusions` も同様。
 入院時の腎機能による保留とバイタルによる投与保留 (Issue #4207) も同じく
 サブモジュールから import する: `from clinosim.modules.drug_safety.admission_holds
-import renal_medication_rules, renal_admission_hold_reason, renal_list_hold,
+import load_renal_medication_rules, renal_admission_hold_reason, renal_list_hold,
 renal_hold_limit` (ほかに `RenalMedicationRules`、`RenalMeasure`)、`from
 clinosim.modules.drug_safety.vital_holds import apply_vital_holds,
 apply_arrival_vital_holds, doses_to_judge, latest_vitals_at, mar_vital_hold_reason,
-low_pressure_hold_rules` (ほかに `LowPressureHoldRules`)、`from
+load_low_pressure_hold_rules` (ほかに `LowPressureHoldRules`)、`from
 clinosim.modules.drug_safety.hold_conditions import hold_conditions`
 (`locale/shared/chronic_medications.yaml` の `hold_conditions`)。
 シミュレータは入院時に在宅薬へ腎機能による保留を適用し
@@ -287,9 +287,9 @@ HyperkalemiaResponse` (`hold`, `last_day`, `orders`)。`_run_daily_loop`
 - `clinosim.modules.observation` — `is_hemolyzed`。
 - `clinosim.modules.order` — `is_stop_marker`。
 - `clinosim.modules.renal.aki_response` — `AkiCourse`, `LactateCourse`,
-  `aki_response_rules`, `holds_for_aki`, `holds_for_lactate` (`mar_holds.py`
+  `load_aki_response_rules`, `holds_for_aki`, `holds_for_lactate` (`mar_holds.py`
   の関数内の遅延 import と `TYPE_CHECKING` import。`renal` も
-  `hyperkalemia_rules` を遅延 import するので、どちらも import 時には相手を
+  `load_hyperkalemia_rules` を遅延 import するので、どちらも import 時には相手を
   import しない)。
 - `clinosim.fired_counters` — `count` (`mar_hold.<kind>` カウンタ)。
 - `clinosim.modules.order.permissive_hypertension` — `permissive_hold_reason`、
@@ -420,7 +420,7 @@ clinosim/modules/drug_safety/
 ├── daily_maximum.py       # 連続 24 時間の添付文書上の 1 日最大用量: limit_to_daily_maximum (Issue #4907)
 ├── vasoactive_hold.py     # 昇圧薬・強心薬の投与保留: 規則 model、持続静注、理由 (Issue #4209)
 ├── hold_conditions.py     # chronic_medications.yaml の hold_conditions の読み込み (Issue #4207)
-├── admission_holds.py     # 入院時の腎機能による保留: RenalMedicationRules、renal_medication_rules、メトホルミン閾値 (Issue #4207)
+├── admission_holds.py     # 入院時の腎機能による保留: RenalMedicationRules、load_renal_medication_rules、メトホルミン閾値 (Issue #4207)
 ├── vital_holds.py         # バイタルによる投与保留: apply_vital_holds、apply_arrival_vital_holds、latest_vitals_at、mar_vital_hold_reason、LowPressureHoldRules (Issue #4207, #5323)
 ├── _hyperkalemia_thresholds.py  # オーダー時刻のオフセット
 ├── _models.py             # reference YAML 6 種の Pydantic model

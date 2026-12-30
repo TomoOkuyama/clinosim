@@ -24,7 +24,7 @@ from clinosim.modules.clinical_course.complication_dx import (
     complication_diagnosis_codes,
 )
 from clinosim.modules.clinical_course.complications import build_complication
-from clinosim.modules.clinical_course.delirium import delirium_rules
+from clinosim.modules.clinical_course.delirium import load_delirium_rules
 from clinosim.modules.output.fhir_r4.conditions.conditions import _build_conditions
 
 pytestmark = pytest.mark.unit
@@ -174,7 +174,7 @@ def test_agrees_with_the_death_cause_chain() -> None:
 
 
 def test_delirium_tokens_resolve_through_the_delirium_rule() -> None:
-    for token in delirium_rules().existing_names:
+    for token in load_delirium_rules().existing_names:
         assert complication_diagnosis_code(token) == "F05"
 
 

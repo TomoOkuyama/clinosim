@@ -29,15 +29,15 @@ def test_a_malformed_file_fails_at_load(change, monkeypatch: pytest.MonkeyPatch,
     path = tmp_path / "oxygen_therapy.yaml"
     path.write_text(yaml.safe_dump(table), encoding="utf-8")
     monkeypatch.setattr(oxygen, "_OXYGEN_YAML", path)
-    oxygen._load.cache_clear()
+    oxygen._load_thresholds.cache_clear()
     with pytest.raises(ValidationError):
-        oxygen._load()
-    oxygen._load.cache_clear()
+        oxygen._load_thresholds()
+    oxygen._load_thresholds.cache_clear()
 
 
 def test_a_missing_file_fails(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(oxygen, "_OXYGEN_YAML", tmp_path / "absent.yaml")
-    oxygen._load.cache_clear()
+    oxygen._load_thresholds.cache_clear()
     with pytest.raises(OSError):
-        oxygen._load()
-    oxygen._load.cache_clear()
+        oxygen._load_thresholds()
+    oxygen._load_thresholds.cache_clear()

@@ -38,7 +38,7 @@ from clinosim.modules.clinical_course._clinical_course_thresholds import (
     TERMINAL_VOLUME_MAX,
     TERMINAL_WINDOW_HOURS,
 )
-from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse, load_oxygen_course_rules, round_oxygen_flow
 from clinosim.modules.critical_care.oxygen_therapy import o2_for, o2_target, spo2_on_oxygen
 from clinosim.modules.observation.avpu import avpu_from_state
 from clinosim.modules.observation.microbiology import specimen_for_order
@@ -161,8 +161,8 @@ def apply_terminal_course(
     if stay_oxygen is not None:
         course.ventilated_since, course.ventilated_until = stay_oxygen.ventilated_since, stay_oxygen.ventilated_until
         course.niv_since, course.niv_until = stay_oxygen.niv_since, stay_oxygen.niv_until
-    vent_device = oxygen_course_rules().ventilation.device
-    niv_device = oxygen_course_rules().niv.device
+    vent_device = load_oxygen_course_rules().ventilation.device
+    niv_device = load_oxygen_course_rules().niv.device
     before = [v for v in vitals if v.timestamp < start and v.spo2 is not None]
     if before:
         last = max(before, key=lambda v: v.timestamp)

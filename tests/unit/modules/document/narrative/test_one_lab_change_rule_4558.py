@@ -86,5 +86,5 @@ def test_a_same_flag_move_inside_the_band_stays_stable() -> None:
 
 
 def test_the_stable_band_is_the_yaml() -> None:
-    rules = _progress_course.progress_course_rules().lab_course
+    rules = _progress_course.load_progress_course_rules().lab_course
     assert lab_timeseries.LAB_FLAG_TREND.stable_relative_delta == rules.stable_relative_change

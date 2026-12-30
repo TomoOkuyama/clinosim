@@ -16,7 +16,7 @@ from clinosim.modules.order.renal_placement import decide_renal_dose_at_placemen
 from clinosim.modules.renal.clearance import cockcroft_gault
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalDoseContext,
-    _rules,
+    _load_rules,
     apply_renal_dose,
 )
 from clinosim.types.encounter import Order, OrderResult
@@ -84,7 +84,7 @@ def _adjust(order: Order, creatinine: float, country: str, patient: SimpleNamesp
 def test_cockcroft_gault_matches_the_issue_example() -> None:
     # 70-year-old man, 66.7 kg, creatinine 3.96: about 16 mL/min (the
     # antibiotic coefficients and the guarded edge policy, Issue #4136).
-    cg = _rules().cockcroft_gault
+    cg = _load_rules().cockcroft_gault
     terms = {"age_base": cg.age_base, "denominator": cg.denominator, "female_factor": cg.female_factor}
     assert cockcroft_gault(70, 66.7, 3.96, "M", **terms, guard=True) == pytest.approx(16.4, abs=0.1)
     assert cockcroft_gault(70, 66.7, 3.96, "F", **terms, guard=True) == pytest.approx(16.4 * 0.85, abs=0.1)

@@ -236,7 +236,7 @@ clinosim/modules/imaging/
     follow_up_consistency.yaml     days an abnormal read of a site persists for repeat studies (Issue #3646)
     cardiac_reports.yaml           ECG, coronary angiogram and HF-echo report content
     view_labels.yaml               en / ja view names for series descriptions (series_view_display, Issue #3030)
-    bedside_examinations.yaml      work-up order names that are bedside examinations, not imaging (bedside_examination_names, Issue #2796)
+    bedside_examinations.yaml      work-up order names that are bedside examinations, not imaging (load_bedside_examination_names, Issue #2796)
     imaging_impression_keywords.yaml  normal / abnormal impression phrases for the radiology DiagnosticReport conclusionCode (read by output/fhir_r4/labs/diagnostic_report.py)
 ```
 

@@ -126,7 +126,7 @@ codes:
 - Systems without code data, used only for their URI, are registered in `_BUILTIN_URIS` (`codes/loader.py`) under a key. Two mechanisms let several keys share data:
   - **Data aliases.** `_SYSTEM_DATA_ALIASES`: the same data under another URI, for example `icd-10-mhlw` → `icd-10`.
   - **Lookup siblings.** `_SYSTEM_LOOKUP_SIBLINGS`: display lookups that fall back to another system, for example `yj` → `hot7`, and `icd-10` / `icd-10-mhlw` falling back to `icd-10-cm` (a WHO code that ICD-10-CM shares takes its CDC English text). There is no sibling from `icd-10-cm` to `icd-10`: WHO and MHLW text never reach US output (Issue #4930).
-- A system the generator addresses by slug rather than by code (OMB race and ethnicity) keeps a `slug_to_code` block in the same file, read through `slug_to_code`.
+- A system the generator addresses by slug rather than by code (OMB race and ethnicity) keeps a `slug_to_code:` block in the same file, read through `load_slug_to_code`.
 - `metadata.version` names the edition of the snapshot in `codes/authoritative/`, or of the file bundled under `codes/upstream/`, that the file is verified against or reads, as that file records it (for example `FY2027` for `icd-10-cm.yaml` against the bundled CDC file, or `2.83` for `loinc.yaml` against the bundled LOINC files). It is not emitted. `tests/unit/codes/test_code_file_versions_4027.py` lists the pairs and fails when a version and its snapshot disagree; a file without a snapshot keeps the version its source states.
 
 ### 3.4 Country code mapping
@@ -278,7 +278,7 @@ Consumers resolve names only through these functions.
 | `system_key_for(kind, country)` | system key for a domain and country | raises on an unknown kind |
 | `is_english_only_system(key_or_uri)` | whether displays are English-only (§5.3) | — |
 | `withholds_coding_display(key_or_uri)` | whether a Coding of the system carries no `display`: the registry's labels are clinosim's own, not the authority's text (§5.4) | `False` |
-| `slug_to_code(system)` | a system's `slug_to_code` block | `{}` |
+| `load_slug_to_code(system)` | a system's `slug_to_code:` block | `{}` |
 | `code_system(system)` / `system_keys()` | the system's `CodeSystem` instance (§2.3) / every system key, for tests that iterate all systems | `None` / — |
 | `jp_clins_lab_system(kind)` / `jlac10_display(code, lang)` | JP lab CodeSystem URI / JLAC10 display | raises / `None` |
 | `codes.loinc`: `loinc_display`, `loinc_coding` | LOINC display / Coding | `None` / coding without display |
@@ -300,7 +300,7 @@ Consumers resolve names only through these functions.
 | `modules.observation.engine.reported_lab_value(lab_name, value, unit, country)`, `reported_lab_results(lab_results, country)` | a lab value in the unit the country reports it in (Issue #3011): `locale/<cc>/reference_range_lab.yaml` `reporting_units` (`{unit, from, factor, decimals}`, e.g. JP CRP mg/L → mg/dL) converts the internal value; that analyte's `ranges` are stated in the reported unit. CIF, flags and thresholds keep the internal unit; the FHIR Observation, the narrative context and the hospital-course summary report the converted value | value and unit unchanged |
 | `codes.prefectures.prefecture_code(name)` | JIS X 0401 code | `""` |
 | `codes.snomed_concepts` | named SNOMED concepts used in logic | — |
-| `codes.snomed`: `snomed_display(code, lang)`, `snomed_for(kind, key)`, `snomed_map(kind)`, `snomed_for_phrase(text)` | SNOMED display; internal key → code (`route`, `severity`, `abo`, `rh`, `antibody_screen`, `cchd_site`, `encounter_type`, `oxygen_device`, `consciousness_level`, `stage`, `procedure_category`, `order_category`, `specimen_type`, `newborn_screen`, `laterality`, `coronary_vessel`, `arterial_access_site`, `central_vein`; `codes/data/snomed-maps.yaml`); free-text procedure / order name → code (first matching phrase in `codes/data/procedure-phrase-to-snomed.yaml`) | `None` / `None` / `KeyError` / `None` |
+| `codes.snomed`: `snomed_display(code, lang)`, `snomed_for(kind, key)`, `load_snomed_map(kind)`, `snomed_for_phrase(text)` | SNOMED display; internal key → code (`route`, `severity`, `abo`, `rh`, `antibody_screen`, `cchd_site`, `encounter_type`, `oxygen_device`, `consciousness_level`, `stage`, `procedure_category`, `order_category`, `specimen_type`, `newborn_screen`, `laterality`, `coronary_vessel`, `arterial_access_site`, `central_vein`; `codes/data/snomed-maps.yaml`); free-text procedure / order name → code (first matching phrase in `codes/data/procedure-phrase-to-snomed.yaml`) | `None` / `None` / `KeyError` / `None` |
 
 `lookup(system, code, lang)` is `display(...)` with `""` on a miss; it never returns the code itself. New code uses `display(...) or <explicit fallback>`.
 

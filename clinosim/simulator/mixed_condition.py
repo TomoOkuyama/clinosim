@@ -67,7 +67,7 @@ class MixedConditionRules(BaseModel):
 
 
 @functools.cache
-def mixed_condition_rules() -> MixedConditionRules:
+def load_mixed_condition_rules() -> MixedConditionRules:
     """The validated mixed-condition rules."""
     rules = MixedConditionRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "mixed_condition.yaml")
@@ -82,7 +82,7 @@ def co_disease_recognised_late(encounter_id: str) -> bool:
     secondary diagnosis of the stay). A SHA of the encounter id decides, with
     ``delayed_recognition_probability``."""
     return determinism.sha_bernoulli(
-        f"{encounter_id}|co_disease_recognised_late", mixed_condition_rules().delayed_recognition_probability
+        f"{encounter_id}|co_disease_recognised_late", load_mixed_condition_rules().delayed_recognition_probability
     )
 
 
@@ -92,7 +92,7 @@ def co_disease_recognition_day(encounter_id: str) -> int:
     ``max_recognition_day`` when it is recognised late."""
     if not co_disease_recognised_late(encounter_id):
         return 0
-    rules = mixed_condition_rules()
+    rules = load_mixed_condition_rules()
     span = rules.max_recognition_day - rules.min_recognition_day + 1
     return rules.min_recognition_day + determinism.sha_index(f"{encounter_id}|co_disease_recognition_day", span)
 
@@ -126,7 +126,7 @@ class CoDiseaseCourse:
 
 def co_disease_course(protocol: Any, treat_day: int, deferred_orders: list[Order]) -> CoDiseaseCourse:
     """The course of a treated co-disease (see :class:`CoDiseaseCourse`)."""
-    rules = mixed_condition_rules()
+    rules = load_mixed_condition_rules()
     onset = (getattr(protocol, "initial_state_impact", None) or {}).get(CO_DISEASE_SEVERITY) or {}
     changes = {
         axis: -float(onset[axis]) / rules.recovery_days
@@ -159,7 +159,7 @@ def merge_co_disease_orders(existing: list[Order], co_orders: list[Order], co_im
     enricher would stop one of two beta-lactams, leaving an order that is
     never given). The drug-safety gate checks the rest against the stay's.
     """
-    skipped = set(mixed_condition_rules().always_skipped_supportive_types)
+    skipped = set(load_mixed_condition_rules().always_skipped_supportive_types)
     lab_names = {o.display_name for o in existing if o.order_type == OrderType.LAB}
     supportive_types = {_supportive_type(o) for o in existing if o.supportive_type or ":" in (o.display_name or "")}
     covered = imaging_study_keys(existing)

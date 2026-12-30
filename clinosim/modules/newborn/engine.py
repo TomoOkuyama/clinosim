@@ -34,7 +34,7 @@ from pydantic import BaseModel, ConfigDict, Field, NonNegativeFloat, PositiveInt
 from clinosim.codes import code_exists, tho
 from clinosim.codes.loinc import loinc_for
 from clinosim.codes.procedures import procedure_anesthesia
-from clinosim.codes.snomed import snomed_for, snomed_map
+from clinosim.codes.snomed import load_snomed_map, snomed_for
 from clinosim.countries import country_slot
 from clinosim.datafiles import load_data_yaml
 from clinosim.locale.i18n import t
@@ -244,7 +244,7 @@ _PERINATAL_BASELINE_EMITTED: dict[str, set[str]] = {}
 # gates: AABR hearing screen (413083006) + tandem-MS neonatal metabolic
 # screen (428447008). Any future CCHD pulse-ox Procedure code would join
 # this set.
-PERINATAL_BASELINE_SNOMEDS: frozenset[str] = frozenset(snomed_map("newborn_screen").values())
+PERINATAL_BASELINE_SNOMEDS: frozenset[str] = frozenset(load_snomed_map("newborn_screen").values())
 
 
 def has_perinatal_baseline_emitted(patient_id: str, snomed: str) -> bool:

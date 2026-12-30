@@ -234,8 +234,8 @@ _SNOMED_PREFERRED_TERMS = {
 @pytest.mark.parametrize("map_name", ["abo", "rh"])
 def test_blood_group_codes_carry_their_snomed_preferred_term(map_name: str) -> None:
     from clinosim.codes import display as registry_display
-    from clinosim.codes.snomed import snomed_map
+    from clinosim.codes.snomed import load_snomed_map
 
-    for value, code in snomed_map(map_name).items():
+    for value, code in load_snomed_map(map_name).items():
         assert code in _SNOMED_PREFERRED_TERMS, (map_name, value, code)
         assert registry_display("snomed-ct", code, "en") == _SNOMED_PREFERRED_TERMS[code], (map_name, value)

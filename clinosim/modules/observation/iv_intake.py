@@ -31,7 +31,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinosim.datafiles import load_data_yaml
 from clinosim.types.encounter import IntakeOutputRecord, MedicationAdministration, Order
 
-__all__ = ["IvIntakeRules", "iv_intake_ml", "iv_intake_rules", "reconcile_iv_intake"]
+__all__ = ["IvIntakeRules", "iv_intake_ml", "load_iv_intake_rules", "reconcile_iv_intake"]
 
 
 class IvIntakeRules(BaseModel):
@@ -48,7 +48,7 @@ class IvIntakeRules(BaseModel):
 
 
 @functools.cache
-def iv_intake_rules() -> IvIntakeRules:
+def load_iv_intake_rules() -> IvIntakeRules:
     """The validated IV intake rules."""
     return IvIntakeRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "iv_intake.yaml")
@@ -71,7 +71,7 @@ def _ml(amount: float, unit: str) -> float:
 
 def _dose_volume_ml(m: MedicationAdministration) -> float:
     """The volume of a dose that is not a running rate."""
-    rules = iv_intake_rules()
+    rules = load_iv_intake_rules()
     match = _VOLUME.match(m.dose or "")
     if match:
         return _ml(float(match.group(1)), match.group(2))
@@ -89,7 +89,7 @@ def _rate_ml_per_hour(dose: str, weight_kg: float) -> float | None:
         rate = _ml(float(fluid.group(1)), fluid.group(2))
         return rate * weight_kg if fluid.group(3) else rate
     if _DRUG_RATE.match(dose or ""):
-        return iv_intake_rules().drug_infusion_ml_per_hour
+        return load_iv_intake_rules().drug_infusion_ml_per_hour
     return None
 
 
@@ -102,7 +102,7 @@ def iv_intake_ml(
 ) -> int | None:
     """The IV volume (mL, rounded) of the doses given on ``on_date``, or ``None`` when the day has no
     given IV dose (the caller then keeps the patient-state value)."""
-    rules = iv_intake_rules()
+    rules = load_iv_intake_rules()
     ends = {o.order_id: o.administer_until for o in orders if o.administer_until is not None}
     day_start = datetime.combine(on_date, time())
     day_end = day_start + timedelta(days=1)

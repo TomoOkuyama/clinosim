@@ -19,7 +19,7 @@ from types import SimpleNamespace
 import pytest
 
 import clinosim
-from clinosim.modules.clinical_course.complication_actions import complication_action_rules
+from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules
 from clinosim.modules.clinical_course.complication_handlers.stop_orders import complication_stop_orders
 from clinosim.modules.order import stop_marker as sm
 from clinosim.modules.output.cif_writer import cif_record_dict
@@ -227,7 +227,7 @@ def test_a_complication_stop_names_the_running_order(action: str, name: str, dru
 
 
 def test_every_stop_action_declares_a_complication_reason() -> None:
-    reasons = {name: spec.stop_reason for name, spec in complication_action_rules().stop_actions.items()}
+    reasons = {name: spec.stop_reason for name, spec in load_complication_action_rules().stop_actions.items()}
     assert reasons == {
         "hold_anticoagulation": "complication_hold",
         "hold_antithrombotics": "complication_hold",  # Issue #4295: an intracranial bleed

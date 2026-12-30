@@ -15,8 +15,8 @@ from clinosim.locale.i18n import t
 from clinosim.modules._shared import sanitize_id_token
 from clinosim.modules.clinical_course.complication_actions import (
     antibiotic_actions_of,
-    complication_action_rules,
     first_line_antibiotics,
+    load_complication_action_rules,
     regimen_protocol_id,
 )
 from clinosim.modules.clinical_course.complication_handlers.context import (
@@ -63,7 +63,7 @@ def _start_complication_antibiotic(
     if protocol_id is None:
         return
     drugs = load_disease_protocol(protocol_id).drugs
-    when = event.onset.replace(hour=complication_action_rules().order_hour)
+    when = event.onset.replace(hour=load_complication_action_rules().order_hour)
     count(
         "stop_marker.complication_antibiotic.accepted_filter",
         when=any(is_stop_marker(o) for o in ctx.orders),

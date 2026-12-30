@@ -23,7 +23,7 @@ import pytest
 from clinosim.locale.loader import hold_reason_display
 from clinosim.modules._shared import DISCHARGE_AKI_HOLD_RULE
 from clinosim.modules.physiology.engine import baseline_creatinine
-from clinosim.modules.renal.aki_response import aki_response_rules
+from clinosim.modules.renal.aki_response import load_aki_response_rules
 from clinosim.simulator.discharge_rx import _log_discharge_hold
 from clinosim.simulator.helpers import _deactivate_to_layer1
 from clinosim.types.encounter import Encounter, EncounterType, OrderResult, PrescriptionRecord
@@ -76,7 +76,7 @@ def _write_back(
         patient = PatientProfile(
             patient_id=person.person_id, age=person.age, sex=person.sex, current_medications=list(home)
         )
-    reason = aki_response_rules().reason
+    reason = load_aki_response_rules().reason
     for med in log_aki:
         _log_discharge_hold(
             patient,

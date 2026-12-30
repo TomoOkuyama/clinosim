@@ -30,7 +30,7 @@ from clinosim.modules.metabolic import (
 
 ```python
 from clinosim.modules.metabolic.statin_monitoring import (
-    statin_monitoring_rules,     # 検証済み reference_data/statin_monitoring.yaml
+    load_statin_monitoring_rules,     # 検証済み reference_data/statin_monitoring.yaml
     is_statin_monitoring_visit,  # スタチン服用中の脂質異常症患者の慢性疾患フォローアップ処方更新受診
     titrate_statin,              # 国の段階表でスタチンを 1 段階増量
     add_lipid_add_on,            # 最大スタチン療法中にエゼチミブを開始
@@ -45,7 +45,7 @@ from clinosim.modules.metabolic.statin_monitoring import (
     on_maximal_statin,           # スタチンが国の最大量以上か
 )
 from clinosim.modules.metabolic.ketoacidosis_resolution import (
-    ketoacidosis_resolution_rules,   # 検証済み reference_data/ketoacidosis_resolution.yaml
+    load_ketoacidosis_resolution_rules,   # 検証済み reference_data/ketoacidosis_resolution.yaml
     ketoacidosis_resolved,           # 検査が改善基準を満たすか
     ketoacidosis_transition_due,     # インスリン持続静注中で、DKA 改善または日数上限に達したか
     ketoacidosis_transition_time,    # 切り替えの時刻: その日の改善を示した検査の結果時刻 (Issue #4913)

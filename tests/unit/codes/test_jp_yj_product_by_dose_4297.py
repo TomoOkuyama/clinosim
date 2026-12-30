@@ -19,7 +19,7 @@ import yaml
 
 from clinosim.codes import lookup
 from clinosim.codes.drugs import (
-    _yj_strength_table,
+    _load_yj_strength_table,
     jp_drug_code,
     jp_product_for_dose,
     resolve_drug,
@@ -190,7 +190,7 @@ def test_us_medications_are_not_touched() -> None:
 def _products() -> list[tuple[str, str, str, float]]:
     return [
         (drug_id, rc, p.yj, p.strength)
-        for drug_id, routes in _yj_strength_table().items()
+        for drug_id, routes in _load_yj_strength_table().items()
         for rc, products in routes.items()
         for p in products
     ]
@@ -204,7 +204,7 @@ def test_every_product_of_the_table_is_a_verified_yj_code_of_the_registry() -> N
 
 
 def test_the_catalog_product_of_every_listed_drug_is_in_its_list() -> None:
-    for drug_id, routes in _yj_strength_table().items():
+    for drug_id, routes in _load_yj_strength_table().items():
         for rc, products in routes.items():
             assert resolve_drug(drug_id).yj_by_route[rc] in {p.yj for p in products}
 
@@ -225,9 +225,9 @@ def test_a_strength_agrees_with_the_strength_in_the_product_name() -> None:
 
 def test_a_dose_of_dozens_of_tablets_has_no_product() -> None:
     """The unit limit is a modelling choice (``yj_strength_selection.max_units``)."""
-    from clinosim.codes.drugs import raw_drug_catalog
+    from clinosim.codes.drugs import load_drug_catalog
 
-    limit = raw_drug_catalog()["yj_strength_selection"]["max_units"]
+    limit = load_drug_catalog()["yj_strength_selection"]["max_units"]
     assert limit == 10
     prednisolone_5 = "2456001F1345"  # プレドニゾロン錠５ｍｇ（旭化成）; the table also lists the 1 mg tablet
     assert jp_product_for_dose(prednisolone_5, 30, "mg") == prednisolone_5  # six 5 mg tablets
@@ -254,8 +254,8 @@ def test_a_selection_does_not_reparse_the_drug_catalog(monkeypatch: pytest.Monke
 
     jp_product_for_dose(_EDOXABAN_60, 60, "mg")  # warm every cache
     calls: list[int] = []
-    real = drugs.raw_drug_catalog
-    monkeypatch.setattr(drugs, "raw_drug_catalog", lambda: calls.append(1) or real())
+    real = drugs.load_drug_catalog
+    monkeypatch.setattr(drugs, "load_drug_catalog", lambda: calls.append(1) or real())
     for _ in range(50):
         jp_product_for_dose(_EDOXABAN_60, 30, "mg")
         jp_product_for_dose("3339002F1020", 60, "mg")

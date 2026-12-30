@@ -75,7 +75,7 @@ from clinosim.modules.code_status.enricher import enrich_code_status
 - `clinosim.codes` — `code_exists` (load 時に全 SNOMED コードの登録を検証)。
   出力する `Observation.code` および `valueCodeableConcept` の表示 lookup は
   FHIR builder (間接) が行う。
-- `clinosim.countries` — `optional_country_yaml` (国別レートファイル)。
+- `clinosim.countries` — `load_optional_country_yaml` (国別レートファイル)。
 - 他の `clinosim.modules.*` には依存しない。
 
 ## 定数と設定

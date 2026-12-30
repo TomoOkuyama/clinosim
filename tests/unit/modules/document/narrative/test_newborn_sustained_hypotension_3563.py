@@ -9,9 +9,9 @@ import pytest
 from clinosim.modules.document.narrative._progress_exam import (
     course_line,
     current_states,
+    load_progress_exam_rules,
     period_states,
     progress_exam_findings,
-    progress_exam_rules,
 )
 from clinosim.modules.document.narrative._progress_state import finding_states
 from tests.unit.modules.document.narrative.test_progress_exam_course_3235_3247 import _ctx, _v
@@ -91,5 +91,5 @@ def test_adult_single_low_reading_still_counts() -> None:
 
 
 def test_sustained_low_yaml_names_known_vitals() -> None:
-    rules = progress_exam_rules()
+    rules = load_progress_exam_rules()
     assert rules.sustained_low["systolic_bp"].min_readings >= 2

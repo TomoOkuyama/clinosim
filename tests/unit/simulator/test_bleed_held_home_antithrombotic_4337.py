@@ -25,8 +25,8 @@ from clinosim import fired_counters
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import DISCHARGE_BLEED_WITHHOLD_RULE
 from clinosim.modules.clinical_course.complication_actions import (
-    complication_action_rules,
     discharge_held_antithrombotics,
+    load_complication_action_rules,
     stop_action_of_marker,
 )
 from clinosim.modules.clinical_course.complication_handlers.stop_orders import complication_stop_orders
@@ -75,7 +75,7 @@ def _markers(orders: list[Order], action: str) -> list[Order]:
 
 
 def test_only_the_intracranial_hold_declares_a_discharge_hold() -> None:
-    stops = complication_action_rules().stop_actions
+    stops = load_complication_action_rules().stop_actions
     assert stops["hold_antithrombotics"].discharge_hold == _REASON_KEY
     assert stops["hold_anticoagulation"].discharge_hold is None, "the other bleeds keep 'resumed' (Issue #3896)"
     assert [name for name, spec in stops.items() if spec.discharge_hold] == ["hold_antithrombotics"]

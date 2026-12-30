@@ -147,7 +147,7 @@ class _Config(BaseModel):
 
 
 @cache
-def _config() -> _Config:
+def _load_config() -> _Config:
     """The dispense settings, shape-checked once at first use."""
     return _Config.model_validate(load_validated_yaml(_CONFIG_YAML, _Config))
 
@@ -158,12 +158,12 @@ def authorized_refills() -> int:
     The pharmacy hands over that many fills beyond the first, and the prescription stays valid for them, so the
     closure pass reads the same number (Issue #5288).
     """
-    return _config().fill.refills_authorized
+    return _load_config().fill.refills_authorized
 
 
 def pharmacy_organizations() -> list[tuple[str, str]]:
     """``(Organization id, name)`` of every synthetic pharmacy, in file order."""
-    return [(f"pharmacy-{p.key}", p.name) for p in _config().pharmacies]
+    return [(f"pharmacy-{p.key}", p.name) for p in _load_config().pharmacies]
 
 
 def pharmacy_contacts() -> dict[str, dict[str, str]]:
@@ -176,7 +176,7 @@ def pharmacy_contacts() -> dict[str, dict[str, str]]:
             "state": p.state,
             "postal_code": p.postal_code,
         }
-        for p in _config().pharmacies
+        for p in _load_config().pharmacies
     }
 
 
@@ -197,7 +197,7 @@ def adherence_code(*, covered_days: int, period_days: int, picked_up: int) -> st
     """
     if picked_up <= 0:
         return _ADHERENCE_NONE
-    if period_days > 0 and covered_days / period_days >= _config().adherence.pdc_threshold:
+    if period_days > 0 and covered_days / period_days >= _load_config().adherence.pdc_threshold:
         return _ADHERENCE_GOOD
     return _ADHERENCE_POOR
 
@@ -238,7 +238,7 @@ def _plan_fills(
     patient_key: str = "",
 ) -> list[_Plan]:
     """The fills of one prescription, first fill first (see the module docstring)."""
-    cfg = _config().fill
+    cfg = _load_config().fill
     days = _supply_days(mr)
     end = parse_iso_date(((mr.get("dispenseRequest") or {}).get("validityPeriod") or {}).get("end"))
     salt = f"medication-dispense|{mr_id}"

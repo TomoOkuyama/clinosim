@@ -50,12 +50,12 @@ class _EdArrivalFile(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def _load() -> _EdArrivalFile:
+def _load_thresholds() -> _EdArrivalFile:
     """The checked content of ``ed_arrival.yaml``."""
     return _EdArrivalFile.model_validate(load_validated_yaml(_ED_ARRIVAL_YAML, _EdArrivalFile))
 
 
-ED_VITALS_OFFSET_MIN: int = _load().vital_signs_offset_minutes
+ED_VITALS_OFFSET_MIN: int = _load_thresholds().vital_signs_offset_minutes
 """Fixed minutes from ``visit_time`` at which ED vitals are captured (``ed_arrival.yaml``)."""
 
 

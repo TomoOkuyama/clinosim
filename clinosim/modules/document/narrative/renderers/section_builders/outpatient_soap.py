@@ -64,7 +64,7 @@ from clinosim.modules.document.narrative._narrative_utils import _age_at
 from clinosim.modules.document.narrative._outpatient_results import (
     ckd_g_stage,
     known_labs,
-    outpatient_results,
+    load_outpatient_results,
     pending_lab_names,
     prior_lab_values,
     screening_scores,
@@ -99,7 +99,7 @@ from clinosim.modules.document.narrative.renderers.section_builders.patient_hist
 from clinosim.modules.document.reference_data_loaders import AsthmaControlInstruments, ChronicMedClassHints
 from clinosim.modules.metabolic.statin_monitoring import ldl_risk_threshold as statin_ldl_risk_threshold
 from clinosim.modules.metabolic.statin_monitoring import ldl_target as statin_ldl_target
-from clinosim.modules.metabolic.statin_monitoring import on_maximal_statin, statin_monitoring_rules
+from clinosim.modules.metabolic.statin_monitoring import load_statin_monitoring_rules, on_maximal_statin
 from clinosim.modules.observation.findings import has_finding
 from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
 from clinosim.reference_data import load_reference_yaml
@@ -1237,17 +1237,17 @@ def _result_lab_entries(ctx: NarrativeContext, *, uncited_only: bool) -> list[st
     (``_notable_labs``), at most ``max_items.note`` and a count of the rest;
     with ``uncited_only`` the analytes the chronic-problem items already cite
     are left out (Issue #3231)."""
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
     from clinosim.modules.document.narrative._notable_labs import notable_lab_entries
 
     # A screening score is reported as a score with its follow-up, not as an
     # abnormal result to recheck (Issue #3751).
-    scored = outpatient_results().screening_scores
+    scored = load_outpatient_results().screening_scores
     labs = [lab for lab in known_labs(ctx) if str(_o(lab, "lab_name", "") or "") not in scored]
     if uncited_only:
         cited = _chronic_assessment(ctx).cited
         labs = [lab for lab in labs if str(_o(lab, "lab_name", "") or "").lower() not in cited]
-    return notable_lab_entries(labs, None, None, ctx.target_lang, limit=notable_lab_rules().max_items.note)
+    return notable_lab_entries(labs, None, None, ctx.target_lang, limit=load_notable_lab_rules().max_items.note)
 
 
 def _score_text(name: str, value: float, positive: bool, lang: str) -> str:
@@ -1301,7 +1301,7 @@ def _pending_labs_text(ctx: NarrativeContext) -> str:
     was authored, worded as pending (Issue #3396); empty when none."""
     lang = ctx.target_lang
     names = pending_lab_names(ctx)
-    limit = outpatient_results().pending_lab_limit
+    limit = load_outpatient_results().pending_lab_limit
     shown = [*names[:limit]]
     if len(names) > limit:
         shown.append(t("outpatient_results.pending_more", lang, count=len(names) - limit))
@@ -1352,7 +1352,7 @@ def _statin_action_recorded(ctx: NarrativeContext) -> bool:
     (Issue #2877) or the non-statin add-on started (Issue #2942)."""
     if _compose_statin_titration_line(ctx):
         return True
-    add_on = statin_monitoring_rules().add_on
+    add_on = load_statin_monitoring_rules().add_on
     at_start = {_med_key(m) for m in home_medications_at_admission(ctx)[0]}
     return any(
         medication_matches(m, drugs=(add_on,)) and _med_key(m) not in at_start
@@ -1370,7 +1370,7 @@ def _ldl_threshold_variant(ctx: NarrativeContext, cur_meds: list[Any]) -> str:
     )
     acted = _statin_action_recorded(ctx)
     if on_maximal_statin(patient, ctx.locale):
-        if any(medication_matches(m, drugs=(statin_monitoring_rules().add_on,)) for m in cur_meds):
+        if any(medication_matches(m, drugs=(load_statin_monitoring_rules().add_on,)) for m in cur_meds):
             return "_maximal_on_add_on"
         return "_maximal" if acted else "_maximal_review"
     return "" if acted else "_review"
@@ -1715,14 +1715,14 @@ def _compose_safety_hold_lines(ctx: NarrativeContext) -> list[str]:
     from datetime import date as _date
 
     from clinosim.locale.free_text import localize_drug_name
-    from clinosim.modules.document.narrative._outpatient_results import note_time, outpatient_results
+    from clinosim.modules.document.narrative._outpatient_results import load_outpatient_results, note_time
 
     holds = list(getattr(ctx, "prior_safety_holds", None) or [])
     if not holds:
         return []
     lang = ctx.target_lang
     when = note_time(ctx)
-    window = outpatient_results().hold_followup_days
+    window = load_outpatient_results().hold_followup_days
     prescribed = {_med_key(m) for m in (getattr(ctx, "discharge_medications", None) or [])}
     at_start = {_med_key(m) for m in home_medications_at_admission(ctx)[0]}
     still_held = _open_held_medication_keys(ctx, when)
@@ -1804,13 +1804,13 @@ def _renal_recovery_basis(ctx: NarrativeContext, hold: Any, day: Any, lang: str)
     decided on renal recovery. Issue #4433: the baseline is named as the
     patient's usual value when the hold says so (``baseline_creatinine_source``
     ``BASELINE_CREATININE_USUAL``), else as the lowest value of the admission."""
-    from clinosim.modules.renal.aki_response import aki_response_rules
+    from clinosim.modules.renal.aki_response import load_aki_response_rules
     from clinosim.types.patient import BASELINE_CREATININE_USUAL
 
     value, baseline = _o(hold, "resumed_creatinine", None), _o(hold, "baseline_creatinine", None)
     if value is None or baseline is None or str(_o(hold, "ended_on", "") or "")[:10] != day.isoformat():
         return ""
-    rules = aki_response_rules()
+    rules = load_aki_response_rules()
     lab = rules.creatinine_lab.lower()
     known = any(str(_o(r, "lab_name", "") or "").lower() == lab for r in known_labs(ctx))
     usual = _o(hold, "baseline_creatinine_source", "") == BASELINE_CREATININE_USUAL

@@ -230,7 +230,7 @@ class RenalDoseContext(NamedTuple):
 
 
 @functools.cache
-def _rules() -> RenalAntibioticDosing:
+def _load_rules() -> RenalAntibioticDosing:
     return RenalAntibioticDosing.model_validate(load_validated_yaml(_REF, RenalAntibioticDosing))
 
 
@@ -258,9 +258,9 @@ def creatinine_resulted_by(results: Sequence[OrderResult], at: datetime) -> floa
     first result is a rule written for the placement of an order in a stay, no
     later result stands in: a decision made at ``at`` reads only what exists by
     then."""
-    from clinosim.modules.renal.aki_response import aki_response_rules
+    from clinosim.modules.renal.aki_response import load_aki_response_rules
 
-    before = [v for when, v in _creatinine_series(results, aki_response_rules().creatinine_lab) if when <= at]
+    before = [v for when, v in _creatinine_series(results, load_aki_response_rules().creatinine_lab) if when <= at]
     return before[-1] if before else None
 
 
@@ -282,9 +282,9 @@ def creatinine_clearance(
     (under ``min_age_years``) or when no creatinine or weight gives one. Shared
     by the renal dosing of antibiotics and of the anticoagulants a complication
     starts (Issue #3864)."""
-    from clinosim.modules.renal.aki_response import aki_response_rules
+    from clinosim.modules.renal.aki_response import load_aki_response_rules
 
-    creatinine = _creatinine_at(context.results, at, aki_response_rules().creatinine_lab)
+    creatinine = _creatinine_at(context.results, at, load_aki_response_rules().creatinine_lab)
     return _clearance(patient, encounter_id, admission_time, creatinine, context.country)
 
 
@@ -325,9 +325,9 @@ def estimated_gfr_at(patient: Any, at: datetime, context: RenalDoseContext) -> f
     """The eGFR (mL/min/1.73 m2) of a patient at ``at`` from the creatinine
     :func:`creatinine_clearance` reads (the latest resulted by then, else the
     stay's first), by :func:`estimated_gfr_of_creatinine` (Issue #4548)."""
-    from clinosim.modules.renal.aki_response import aki_response_rules
+    from clinosim.modules.renal.aki_response import load_aki_response_rules
 
-    creatinine = _creatinine_at(context.results, at, aki_response_rules().creatinine_lab)
+    creatinine = _creatinine_at(context.results, at, load_aki_response_rules().creatinine_lab)
     return estimated_gfr_of_creatinine(patient, at, creatinine, context.country)
 
 
@@ -340,7 +340,7 @@ def _clearance(
     from clinosim.age_bands import age_in_years
     from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
 
-    rules = _rules()
+    rules = _load_rules()
     # Completed years (Issue #4557), the age every other part of the record states.
     age_years = age_in_years(getattr(patient, "date_of_birth", None), admission_time)
     if age_years is None:
@@ -422,7 +422,7 @@ def on_maintenance_dialysis(patient: Any) -> bool:
 def _rule(order: Order, country: str) -> _CountryRule | None:
     """The renal dose rule of ``order``'s drug in ``country``; ``None`` when
     its label was not read for that country."""
-    return _rules().drugs.get(order.drug_id or drug_ref(order.display_name or ""), {}).get(country_code(country))
+    return _load_rules().drugs.get(order.drug_id or drug_ref(order.display_name or ""), {}).get(country_code(country))
 
 
 def has_renal_dose_rule(order: Order, country: str) -> bool:
@@ -568,14 +568,14 @@ def review_renal_dose(
     edges from the one the order was decided at, is not returned (counted
     ``renal.antibiotic_dose.review.dwell_held``): a modelling choice of
     clinosim (see the YAML). Draws nothing."""
-    from clinosim.modules.renal.aki_response import aki_response_rules
+    from clinosim.modules.renal.aki_response import load_aki_response_rules
 
     if order.renal_crcl_ml_min is None:
         return None
     oral = _oral_band_order(order, context.country)
     later = [
         (when, value)
-        for when, value in _creatinine_series(context.results, aki_response_rules().creatinine_lab)
+        for when, value in _creatinine_series(context.results, load_aki_response_rules().creatinine_lab)
         if oral or when > decided_at
     ]
     if not later:
@@ -635,7 +635,7 @@ def _held_by_dwell(rule: _CountryRule, order: Order, decided_crcl: float, crcl: 
     ``dwell_days``, and the clearance ``crcl`` is fewer than
     ``min_band_steps`` band edges from ``decided_crcl``, the one the running
     order was decided at."""
-    stability = _rules().review_stability
+    stability = _load_rules().review_stability
     return since_change < timedelta(days=stability.dwell_days) and (
         _band_steps(rule, order, decided_crcl, crcl) < stability.min_band_steps
     )
@@ -743,13 +743,13 @@ class OralBandDecision(NamedTuple):
 
 
 def _oral_band_rule(drug_id: str, country: str) -> _CountryRule | None:
-    return _rules().oral_bands.get(drug_id, {}).get(country_code(country))
+    return _load_rules().oral_bands.get(drug_id, {}).get(country_code(country))
 
 
 def oral_withhold_reason() -> str:
     """The reason logged when the admission order of a continued home drug
     is withheld by its oral band (Issue #4319)."""
-    return _rules().oral_withhold_reason
+    return _load_rules().oral_withhold_reason
 
 
 def treats_venous_thromboembolism(patient: Any, disease_id: str = "") -> bool:
@@ -759,7 +759,7 @@ def treats_venous_thromboembolism(patient: Any, disease_id: str = "") -> bool:
     thromboembolism code (``venous_thromboembolism`` of
     ``renal_antibiotic_dosing.yaml``). The labels' stricter clearance limit of
     that indication (``vte_withhold_max_crcl``) then applies."""
-    vte = _rules().venous_thromboembolism
+    vte = _load_rules().venous_thromboembolism
     if disease_id in vte.disease_ids:
         return True
     prefixes = tuple(vte.icd_prefixes)
@@ -865,11 +865,11 @@ def _placement_creatinine(context: RenalDoseContext, first_dose_at: datetime) ->
     decided from, and its source: the latest creatinine resulted by then
     (``decided``), else the patient's home creatinine (``home_creatinine``),
     else none (``no_creatinine``)."""
-    from clinosim.modules.renal.aki_response import aki_response_rules
+    from clinosim.modules.renal.aki_response import load_aki_response_rules
 
     resulted = [
         value
-        for when, value in _creatinine_series(context.results, aki_response_rules().creatinine_lab)
+        for when, value in _creatinine_series(context.results, load_aki_response_rules().creatinine_lab)
         if when <= first_dose_at
     ]
     if resulted:

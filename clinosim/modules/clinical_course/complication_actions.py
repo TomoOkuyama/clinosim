@@ -342,7 +342,7 @@ class ComplicationActionRules(BaseModel):
 
 
 @functools.cache
-def complication_action_rules() -> ComplicationActionRules:
+def load_complication_action_rules() -> ComplicationActionRules:
     """The validated complication-action rules."""
     return ComplicationActionRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "complication_actions.yaml")
@@ -351,13 +351,13 @@ def complication_action_rules() -> ComplicationActionRules:
 
 def canonical_action(action: str) -> str:
     """The canonical spelling of a complication action."""
-    return complication_action_rules().aliases.get(action, action)
+    return load_complication_action_rules().aliases.get(action, action)
 
 
 def antibiotic_actions_of(complication: dict[str, Any]) -> list[str]:
     """The canonical executed antibiotic actions a complication declares, in
     order and without repeats."""
-    rules = complication_action_rules()
+    rules = load_complication_action_rules()
     out: dict[str, None] = {}
     for action in complication.get("actions", []) or []:
         if isinstance(action, str) and canonical_action(action) in rules.antibiotic_actions:
@@ -368,7 +368,7 @@ def antibiotic_actions_of(complication: dict[str, Any]) -> list[str]:
 def airway_actions_of(complication: dict[str, Any]) -> list[str]:
     """The canonical executed airway actions a complication declares (``intubate``
     for intubation / mechanical ventilation), in order and without repeats."""
-    rules = complication_action_rules()
+    rules = load_complication_action_rules()
     out: dict[str, None] = {}
     for action in complication.get("actions", []) or []:
         if isinstance(action, str) and canonical_action(action) in rules.airway_actions:
@@ -380,7 +380,7 @@ def regimen_protocol_id(action: str, complication_name: str) -> str | None:
     """The disease protocol whose first-line antibiotics are the empirical
     regimen of ``complication_name`` for ``action``, ``None`` when none is
     named."""
-    return complication_action_rules().antibiotic_actions.get(action, {}).get(complication_name)
+    return load_complication_action_rules().antibiotic_actions.get(action, {}).get(complication_name)
 
 
 def first_line_antibiotics(first_line_block: Any, country_key: str) -> list[dict[str, Any]]:
@@ -408,7 +408,7 @@ def treatment_actions_of(complication: dict[str, Any]) -> list[str]:
     """The canonical executed anticoagulation / PPI actions a complication
     declares (``start_anticoagulation``, ``IV_PPI``), in order and without
     repeats (Issue #3864)."""
-    rules = complication_action_rules()
+    rules = load_complication_action_rules()
     out: dict[str, None] = {}
     for action in complication.get("actions", []) or []:
         if isinstance(action, str) and canonical_action(action) in rules.treatment_actions:
@@ -420,7 +420,7 @@ def stop_actions_of(complication: dict[str, Any]) -> list[str]:
     """The canonical executed stop actions a complication declares
     (``hold_anticoagulation``, ``stop_offending_antibiotic``), in order and
     without repeats (Issue #3864)."""
-    rules = complication_action_rules()
+    rules = load_complication_action_rules()
     out: dict[str, None] = {}
     for action in complication.get("actions", []) or []:
         if isinstance(action, str) and canonical_action(action) in rules.stop_actions:
@@ -473,7 +473,7 @@ def treatment_severity(action: str, results: Iterable[Any], at: datetime) -> str
     any criterion's lab, its latest result at or before ``at``, meets the
     limit; a lab with no result by then does not count. ``None`` for an action
     without a rule. Draws nothing."""
-    spec = complication_action_rules().treatment_actions[action]
+    spec = load_complication_action_rules().treatment_actions[action]
     if spec.severity is None:
         return None
     latest = _latest_lab_values(results, at)
@@ -497,7 +497,7 @@ def has_recurrence_risk(action: str, patient: Any, admission_time: datetime, act
     from clinosim.age_bands import age_in_years
     from clinosim.codes.valuesets import has_condition
 
-    rule = complication_action_rules().treatment_actions[action].recurrence_risk
+    rule = load_complication_action_rules().treatment_actions[action].recurrence_risk
     if rule is None:
         return False
     age = age_in_years(getattr(patient, "date_of_birth", None), admission_time)
@@ -524,7 +524,7 @@ def treatment_candidates(
     and country."""
     from clinosim.modules.disease.protocol import load_disease_protocol
 
-    spec = complication_action_rules().treatment_actions[action]
+    spec = load_complication_action_rules().treatment_actions[action]
     if spec.regimen_by_severity is not None:
         level = severity or "non_severe"
         entries: Any = list(spec.regimen_by_severity[level].get(country_key, ()))
@@ -551,7 +551,7 @@ def treatment_candidates(
 def dose_reduction_rule(drug_id: str) -> DoseReduction | None:
     """The reduced-dose rule of a catalog drug (``dose_reductions``), ``None``
     when it has none (Issue #3896)."""
-    return complication_action_rules().dose_reductions.get(drug_id)
+    return load_complication_action_rules().dose_reductions.get(drug_id)
 
 
 def _age_years_at_admission(patient: Any, admission_time: datetime | None) -> int | None:
@@ -605,9 +605,9 @@ def reduced_dose(
     if weight_kg is not None and rule.weight_kg_at_most is not None and weight_kg <= rule.weight_kg_at_most:
         return rule.dose
     if rule.at_least_of is not None:
-        from clinosim.modules.renal.aki_response import aki_response_rules
+        from clinosim.modules.renal.aki_response import load_aki_response_rules
 
-        creatinine = _latest_lab_values(results, at).get(aki_response_rules().creatinine_lab)
+        creatinine = _latest_lab_values(results, at).get(load_aki_response_rules().creatinine_lab)
         met = rule.at_least_of.met(
             _age_years_at_admission(patient, admission_time),
             weight_kg,
@@ -716,7 +716,7 @@ def step_down_candidates(action: str, country_key: str) -> list[dict[str, Any]]:
     entry."""
     from clinosim.modules.disease.protocol import load_disease_protocol
 
-    spec = complication_action_rules().treatment_actions[action]
+    spec = load_complication_action_rules().treatment_actions[action]
     if spec.step_down is None or spec.protocol is None or spec.block is None:
         return []
     entries = candidates_in(load_disease_protocol(spec.protocol).drugs.get(spec.block), country_key)
@@ -883,7 +883,7 @@ def held_antithrombotics(orders: Iterable[Order]) -> list[str]:
     from clinosim.codes.drugs import drug_key
 
     orders = list(orders)
-    classes = set(complication_action_rules().stop_actions["hold_antithrombotics"].classes)
+    classes = set(load_complication_action_rules().stop_actions["hold_antithrombotics"].classes)
     running_ids = _running_order_ids(orders)
     running = {drug_key(o.drug_id or o.display_name or "") for o in orders if o.order_id in running_ids}
     readable = {
@@ -913,7 +913,7 @@ def stop_action_of_marker(order: Order) -> str | None:
     ``Order.stop_action``, which ``complication_stop_orders`` writes on each
     marker; ``None`` for an order that is not the marker of a stop action.
     Draws nothing."""
-    if not is_stop_marker(order) or order.stop_action not in complication_action_rules().stop_actions:
+    if not is_stop_marker(order) or order.stop_action not in load_complication_action_rules().stop_actions:
         return None
     return order.stop_action
 
@@ -929,7 +929,7 @@ def is_hold_marker(order: Order) -> bool:
     if order.stop_reason == STOP_REASON_COMPLICATION_HOLD:
         return True
     action = stop_action_of_marker(order)
-    return action is not None and complication_action_rules().stop_actions[action].stop_reason == (
+    return action is not None and load_complication_action_rules().stop_actions[action].stop_reason == (
         STOP_REASON_COMPLICATION_HOLD
     )
 
@@ -946,7 +946,7 @@ def complication_held_classes(marker: Order) -> tuple[frozenset[str], frozenset[
         STOP_REASON_COMPLICATION_STOP,
     ):
         return frozenset(), frozenset()
-    stops = complication_action_rules().stop_actions
+    stops = load_complication_action_rules().stop_actions
     classes = set(drug_classes(marker.drug_id or stopped_drug(marker)))
     named = stop_action_of_marker(marker)
     candidates = [stops[named]] if named is not None else list(stops.values())
@@ -998,7 +998,7 @@ def discharge_held_antithrombotics(orders: Iterable[Order]) -> list[tuple[str, s
     from clinosim.codes.drugs import drug_key
 
     orders = list(orders)
-    stops = complication_action_rules().stop_actions
+    stops = load_complication_action_rules().stop_actions
     reasons: dict[str, str] = {}
     for o in orders:
         if o.order_type != OrderType.MEDICATION or not is_hold_marker(o):
@@ -1023,7 +1023,7 @@ def record_stay_bleed_hold(current: StayBleedHold | None, stop_action: str, at: 
     its writers. Draws nothing."""
     if current is not None:
         return current
-    spec = complication_action_rules().stop_actions.get(stop_action)
+    spec = load_complication_action_rules().stop_actions.get(stop_action)
     if spec is None or not spec.discharge_hold:
         return None
     count("complication.stay_bleed_hold.recorded")
@@ -1061,7 +1061,7 @@ def complication_stopped_antibiotic_classes(orders: Iterable[Order]) -> tuple[fr
             and is_stop_marker(o)
             and "antibiotic" in drug_classes(stopped_drug(o))
         ):
-            spec = complication_action_rules().stop_actions["stop_offending_antibiotic"]
+            spec = load_complication_action_rules().stop_actions["stop_offending_antibiotic"]
             count("stop_marker.complication_stopped_antibiotic_classes.found")
             return frozenset(spec.classes), frozenset(spec.spared_classes)
     return frozenset(), frozenset()
@@ -1081,7 +1081,7 @@ def _anticoagulant_discharge_specs(
     marker ended (a bleed's hold, Issue #4294). Draws nothing."""
     from clinosim.modules.disease.protocol import load_disease_protocol
 
-    spec = complication_action_rules().treatment_actions["start_anticoagulation"]
+    spec = load_complication_action_rules().treatment_actions["start_anticoagulation"]
     running = _running_order_ids(orders)
     started = [
         o
@@ -1128,14 +1128,16 @@ def candidates_in(block: Any, country_key: str) -> list[dict[str, Any]]:
 def declares_withheld_anticoagulation(complication: dict[str, Any]) -> bool:
     """Issue #3972: whether the complication declares an anticoagulation action that
     is not executed and that a principal intracranial hemorrhage withholds. Pure."""
-    rule = complication_action_rules().intracranial_hemorrhage_withhold
+    rule = load_complication_action_rules().intracranial_hemorrhage_withhold
     return any(isinstance(a, str) and canonical_action(a) in rule.actions for a in complication.get("actions") or [])
 
 
 def is_intracranial_hemorrhage(principal_icd: str) -> bool:
     """Issue #3972: whether the stay's principal diagnosis code is an intracranial
     hemorrhage (``intracranial_hemorrhage_withhold.principal_icd_prefixes``)."""
-    return principal_icd.startswith(complication_action_rules().intracranial_hemorrhage_withhold.principal_icd_prefixes)
+    return principal_icd.startswith(
+        load_complication_action_rules().intracranial_hemorrhage_withhold.principal_icd_prefixes
+    )
 
 
 def complication_note_entry(

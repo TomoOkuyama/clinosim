@@ -497,7 +497,7 @@ def build_admission_results(generator: TemplateNarrativeGenerator, ctx: Narrativ
     The labs are worded as the progress-note Assessment words them (flag,
     previous value, the abnormality a result names); a stay with lab orders
     but no result back yet says the results are pending."""
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
     from clinosim.modules.document.narrative._notable_labs import notable_lab_entries
     from clinosim.modules.imaging.display import imaging_exam_display
 
@@ -515,7 +515,7 @@ def build_admission_results(generator: TemplateNarrativeGenerator, ctx: Narrativ
             _o(ctx.encounter, "admission_datetime", None),
             None,
             lang,
-            limit=notable_lab_rules().max_items.note,
+            limit=load_notable_lab_rules().max_items.note,
             as_of=as_of,
         )
         if entries:

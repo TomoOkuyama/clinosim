@@ -18,7 +18,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from clinosim.modules.clinical_course.complication_actions import complication_action_rules
+from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules
 from clinosim.modules.clinical_course.complication_handlers.stop_orders import complication_stop_orders
 from clinosim.modules.order.stop_marker import STOP_REASON_COMPLICATION_HOLD, is_stop_marker, stopped_drug
 from clinosim.types.encounter import Order, OrderStatus, OrderType
@@ -44,7 +44,7 @@ def _order(name: str, drug_id: str, order_id: str, at: datetime, frequency: str 
 
 
 def test_the_intracranial_bleed_hold_covers_the_planned_prophylaxis() -> None:
-    assert complication_action_rules().stop_actions["hold_antithrombotics"].planned_prophylaxis is True
+    assert load_complication_action_rules().stop_actions["hold_antithrombotics"].planned_prophylaxis is True
 
 
 @pytest.mark.parametrize(("country", "drug"), [("us", "Enoxaparin"), ("japan", "Heparin")])
@@ -55,7 +55,7 @@ def test_a_day_one_bleed_holds_the_planned_prophylaxis(country: str, drug: str) 
     assert [stopped_drug(m) for m in markers] == ["Aspirin", drug]
     held = markers[-1]
     assert held.stop_reason == STOP_REASON_COMPLICATION_HOLD
-    assert held.ordered_datetime == _ONSET.replace(hour=complication_action_rules().order_hour)
+    assert held.ordered_datetime == _ONSET.replace(hour=load_complication_action_rules().order_hour)
     # The prophylaxis order is placed after the loop: the enricher names it (Issue #4299).
     assert held.stops_order_id == ""
 

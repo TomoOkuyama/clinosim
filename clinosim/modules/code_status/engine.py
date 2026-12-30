@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from clinosim.age_bands import find_age_band_or_last, parse_closed_age_band
 from clinosim.codes import code_exists
-from clinosim.countries import optional_country_yaml
+from clinosim.countries import load_optional_country_yaml
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules._shared import normalize_probabilities
 
@@ -83,7 +83,7 @@ def load_reference() -> dict:
 def load_rates(country: str) -> dict:
     """Load code-status rates for ``country``. Returns ``{}`` for a country
     without the file or without a profile, rather than silently falling back to US data."""
-    return optional_country_yaml(country, "code_status_rates.yaml").get("weights", {})
+    return load_optional_country_yaml(country, "code_status_rates.yaml").get("weights", {})
 
 
 def _tier_weights(age: int, context: str, rates: dict, ref: dict) -> list[float]:

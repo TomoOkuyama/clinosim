@@ -40,7 +40,7 @@ class _LosBenchmarksFile(RootModel[dict[str, _CountryLosBenchmarks]]):
 
 
 @cache
-def _los_table() -> dict[str, Any]:
+def _load_los_table() -> dict[str, Any]:
     return load_validated_yaml(_LOS_BENCHMARKS, _LosBenchmarksFile)
 
 
@@ -49,7 +49,7 @@ def los_benchmarks(country: str) -> dict[str, Any]:
     ``expected`` and ``range``) from ``reference_data/los_benchmarks.yaml``
     (Issue #3184). A country without a profile or an entry raises
     ``KeyError``."""
-    return dict(_los_table()[country_slot(country)])
+    return dict(_load_los_table()[country_slot(country)])
 
 
 @dataclass

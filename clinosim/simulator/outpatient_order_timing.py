@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinosim.datafiles import load_data_yaml
 from clinosim.simulator._parameters import load_outpatient_visit
 
-__all__ = ["OutpatientOrderTiming", "outpatient_order_time", "outpatient_order_timing"]
+__all__ = ["OutpatientOrderTiming", "outpatient_order_time", "load_outpatient_order_timing"]
 
 
 class OutpatientOrderTiming(BaseModel):
@@ -26,7 +26,7 @@ class OutpatientOrderTiming(BaseModel):
 
 
 @functools.cache
-def outpatient_order_timing() -> OutpatientOrderTiming:
+def load_outpatient_order_timing() -> OutpatientOrderTiming:
     """The validated outpatient order-timing rules."""
     return OutpatientOrderTiming.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "outpatient_order_timing.yaml")
@@ -43,5 +43,5 @@ def outpatient_order_time(visit_start: datetime, visit_end: datetime | None) -> 
     offset = timedelta(minutes=load_outpatient_visit().lab_order_offset_minutes)
     if not isinstance(visit_end, datetime) or visit_end <= visit_start:
         return visit_start + offset
-    capped = (visit_end - visit_start) * outpatient_order_timing().max_fraction_of_visit
+    capped = (visit_end - visit_start) * load_outpatient_order_timing().max_fraction_of_visit
     return (visit_start + min(offset, capped)).replace(microsecond=0)

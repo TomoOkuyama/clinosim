@@ -77,7 +77,7 @@ def strip_groups(name: str, count: int) -> str:
 
 
 @cache
-def _selectors() -> dict[str, tuple[str, int]]:
+def _load_selectors() -> dict[str, tuple[str, int]]:
     """``{fee code: (receipt code of the master row that names it, parenthetical groups to strip)}`` from the registry
     file's ``master_names``: clinosim's own choice of row, written once per code."""
     raw = load_data_yaml(REGISTRY_FILE).get("master_names") or {}
@@ -105,7 +105,7 @@ def japanese_names(codes: Iterable[str], *, cache: str | os.PathLike[str] | None
     """``{code: {"ja": name}}`` for those of ``codes`` whose name is read from the installed master. Raises
     :class:`clinosim.codes.fetched.FetchedContentMissingError` when the master is not installed and
     :class:`MasterNameError` when it no longer holds a row clinosim reads (fetch the current edition, or import it)."""
-    chosen = {c: _selectors()[c] for c in {str(c) for c in codes} if c in _selectors()}
+    chosen = {c: _load_selectors()[c] for c in {str(c) for c in codes} if c in _load_selectors()}
     if not chosen:
         return {}
     where = None if cache is None else Path(cache)
@@ -132,7 +132,7 @@ def check_master(path: str | os.PathLike[str], edition: str) -> None:
     if not rows:
         raise ValueError("the master has no rows")
     problems = []
-    for code, (row, strip) in _selectors().items():
+    for code, (row, strip) in _load_selectors().items():
         try:
             _name(rows, code, row, strip)
         except (MasterNameError, ValueError) as exc:

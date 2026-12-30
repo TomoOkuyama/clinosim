@@ -24,7 +24,7 @@ import numpy as np
 
 from clinosim import determinism
 from clinosim.age_bands import age_in_years, lookup_age_band
-from clinosim.countries import optional_country_yaml
+from clinosim.countries import load_optional_country_yaml
 from clinosim.country_profile import country_profile
 from clinosim.modules._shared import get_attr_or_key as _get
 from clinosim.modules._shared import set_attr_or_key as _set
@@ -184,7 +184,7 @@ def load_schedule(country: str) -> dict:
     """Load the immunization schedule for ``country``. Returns ``{}`` for a
     country without the file or without a profile, rather than silently
     falling back to US data."""
-    vaccines = optional_country_yaml(country, "immunization_schedule.yaml").get("vaccines", {})
+    vaccines = load_optional_country_yaml(country, "immunization_schedule.yaml").get("vaccines", {})
     _check_programs(vaccines)
     return vaccines
 
@@ -226,7 +226,7 @@ def _vaccine_yj_table(country: str) -> dict[str, str] | None:
     """The ``vaccine_yj`` table of ``country``'s schedule (CVX -> YJ code), or
     ``None`` when the schedule has none. Cached: the schedule YAML is parsed
     once per country, not once per vaccine dose (Issue #4978)."""
-    schedule = optional_country_yaml(country, "immunization_schedule.yaml")
+    schedule = load_optional_country_yaml(country, "immunization_schedule.yaml")
     if "vaccine_yj" not in schedule:
         return None
     return {str(k): str(v) for k, v in (schedule["vaccine_yj"] or {}).items()}
@@ -247,7 +247,7 @@ def vaccine_yj(country: str, cvx: str) -> str:
 @lru_cache(maxsize=2)
 def _administration_sites(country: str) -> dict[str, list[dict]]:
     """Route key -> age-banded SNOMED sites of ``country``'s schedule (Issue #3005)."""
-    return optional_country_yaml(country, "immunization_schedule.yaml").get("administration_sites", {}) or {}
+    return load_optional_country_yaml(country, "immunization_schedule.yaml").get("administration_sites", {}) or {}
 
 
 @dataclass(frozen=True)

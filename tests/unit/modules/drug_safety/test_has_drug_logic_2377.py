@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from clinosim.codes.drugs import drug_key, same_drug
-from clinosim.modules.drug_safety.admission_holds import renal_medication_rules
+from clinosim.modules.drug_safety.admission_holds import load_renal_medication_rules
 from clinosim.modules.drug_safety.vital_holds import mar_vital_hold_reason
 from clinosim.simulator.discharge_rx import _dedup_key, renal_hold_drugs
 
@@ -25,7 +25,7 @@ def test_uncatalogued_names_compare_whole_names_only() -> None:
 
 
 def test_renal_rules_are_keyed_by_drug_id() -> None:
-    rules = renal_medication_rules()
+    rules = load_renal_medication_rules()
     assert "metformin" in rules
     assert "ibuprofen" in renal_hold_drugs()
     assert drug_key("イブプロフェン") in rules

@@ -15,7 +15,7 @@ import pytest
 from clinosim.locale.loader import load_chronic_followup
 from clinosim.modules.staff.engine import StaffRoster
 from clinosim.simulator.outpatient import _simulate_outpatient_visit
-from clinosim.simulator.sleep_study import sleep_study_ahi, sleep_study_rules
+from clinosim.simulator.sleep_study import load_sleep_study_rules, sleep_study_ahi
 from clinosim.types.patient import ChronicCondition, PatientProfile
 
 pytestmark = pytest.mark.unit
@@ -66,7 +66,7 @@ def test_ahi_is_one_draw_of_the_generator_passed_in() -> None:
 
 
 def test_rules_carry_a_source() -> None:
-    assert sleep_study_rules().analyte == "AHI"
+    assert load_sleep_study_rules().analyte == "AHI"
 
 
 def test_first_visit_records_the_ahi_with_the_study() -> None:

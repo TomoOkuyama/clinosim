@@ -16,7 +16,7 @@ from clinosim.modules.order.engine import enrich_medication_order, protocol_medi
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalAntibioticDosing,
     RenalDoseContext,
-    _rules,
+    _load_rules,
     apply_renal_dose,
 )
 from clinosim.types.encounter import Order, OrderResult
@@ -255,7 +255,7 @@ def test_us_aztreonam_keeps_the_initial_dose_then_half_the_dose_every_8_hours() 
 
 
 def test_the_bands_are_loaded_as_the_labels_state() -> None:
-    drugs = _rules().drugs
+    drugs = _load_rules().drugs
 
     def bands(drug: str, country: str) -> list[tuple[int, float | None, float | None, int]]:
         return [(b.max_crcl, b.dose_factor, b.dose_mg, b.interval_hours) for b in drugs[drug][country].bands]
@@ -279,10 +279,10 @@ def test_the_bands_are_loaded_as_the_labels_state() -> None:
 
 def test_a_band_gives_exactly_one_dose_rule() -> None:
     base = {
-        "cockcroft_gault": _rules().cockcroft_gault.model_dump(),
-        "review_stability": _rules().review_stability.model_dump(),
-        "oral_withhold_reason": _rules().oral_withhold_reason,
-        "venous_thromboembolism": _rules().venous_thromboembolism.model_dump(),
+        "cockcroft_gault": _load_rules().cockcroft_gault.model_dump(),
+        "review_stability": _load_rules().review_stability.model_dump(),
+        "oral_withhold_reason": _load_rules().oral_withhold_reason,
+        "venous_thromboembolism": _load_rules().venous_thromboembolism.model_dump(),
     }
     with pytest.raises(ValidationError):
         RenalAntibioticDosing.model_validate(

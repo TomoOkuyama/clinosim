@@ -20,7 +20,7 @@ import pytest
 
 from clinosim import determinism
 from clinosim.modules.order.mar import generate_mar
-from clinosim.modules.renal.aki_response import AkiCourse, aki_response_rules
+from clinosim.modules.renal.aki_response import AkiCourse, load_aki_response_rules
 from clinosim.simulator import daily_loop as dl
 from clinosim.simulator.medication_pipeline import doses_before_discharge
 from clinosim.types.clinical import PhysiologicalState
@@ -129,7 +129,7 @@ def test_the_discharge_day_doses_are_held_by_the_stay_state(monkeypatch: pytest.
     aki = AkiCourse(((DISCHARGE_DAY_START - timedelta(hours=10), 2.4, True),))
     day_doses = dl._discharge_day_doses(_discharge_stay(), _loop_run([_q6h("Ibuprofen 400mg PO q6h")], aki=aki), LOS)
     assert day_doses and [(m.status, m.hold_reason) for m in day_doses] == [
-        ("held", aki_response_rules().reason)
+        ("held", load_aki_response_rules().reason)
     ] * len(day_doses)
     assert vital_holds == [day_doses]
 
@@ -148,7 +148,7 @@ def test_an_order_stopped_at_the_start_of_the_discharge_day_is_not_charted() -> 
     """The discharge day starts like any day: the maintenance IV fluid whose
     oral-diet grace period ends that day is stopped at its start, so none of its
     doses is charted (Issue #3409's rule)."""
-    from clinosim.modules.order.maintenance_iv_fluid import maintenance_iv_fluid_rules
+    from clinosim.modules.order.maintenance_iv_fluid import load_maintenance_iv_fluid_rules
 
     fluid = Order(
         order_id="ORD-4430-FLUID",
@@ -165,6 +165,6 @@ def test_an_order_stopped_at_the_start_of_the_discharge_day_is_not_charted() -> 
     from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid
 
     assert is_maintenance_iv_fluid(fluid)
-    run = _loop_run([fluid], oral_diet_since_day=LOS - maintenance_iv_fluid_rules().grace_days)
+    run = _loop_run([fluid], oral_diet_since_day=LOS - load_maintenance_iv_fluid_rules().grace_days)
     assert dl._discharge_day_doses(_discharge_stay(), run, LOS) == []
     assert fluid.status == OrderStatus.STOPPED and fluid.end_datetime == DISCHARGE_DAY_START

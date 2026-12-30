@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 
-from clinosim.modules.observation.iv_intake import iv_intake_ml, iv_intake_rules, reconcile_iv_intake
+from clinosim.modules.observation.iv_intake import iv_intake_ml, load_iv_intake_rules, reconcile_iv_intake
 from clinosim.types.encounter import IntakeOutputRecord, MedicationAdministration, Order
 
 DAY = date(2026, 1, 10)
@@ -56,7 +56,7 @@ def test_infusion_continuing_from_the_day_before_is_counted_from_midnight():
 
 
 def test_volume_dose_counts_its_volume_and_a_drug_dose_its_diluent():
-    rules = iv_intake_rules()
+    rules = load_iv_intake_rules()
     mars = [
         _dose("B", datetime(2026, 1, 10, 9, 0), "238.0mL ONCE", "normal_saline"),
         _dose("A", datetime(2026, 1, 10, 10, 0), "4.5g Q6H", "piperacillin_tazobactam"),

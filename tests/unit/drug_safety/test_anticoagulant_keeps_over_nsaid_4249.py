@@ -19,7 +19,7 @@ import pytest
 from clinosim.codes.drugs import drug_classes
 from clinosim.locale.i18n import t
 from clinosim.modules import drug_safety
-from clinosim.modules.clinical_course.complication_actions import complication_action_rules
+from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules
 from clinosim.modules.order.route import determine_route
 
 pytestmark = pytest.mark.unit
@@ -84,7 +84,7 @@ def test_the_stop_is_stated_with_its_reason() -> None:
 def test_the_complication_stop_action_is_the_rules_leaving_side() -> None:
     """The complication treatment stops the NSAID before it gates the anticoagulant
     (Issue #3960); its stop action must stop exactly the side the rule lets go."""
-    rules = complication_action_rules()
+    rules = load_complication_action_rules()
     spec = rules.treatment_actions["start_anticoagulation"]
     stop = rules.stop_actions[spec.stops_interacting or ""]
     kept = drug_safety.rule_keeps()["anticoagulant-plus-nsaid"]

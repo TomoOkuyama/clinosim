@@ -18,8 +18,8 @@ from clinosim.modules.clinical_course.stay_risk_conditions import (
     STAY_LAB,
     STAY_MEDICATION,
     expected_risk_multiplier,
+    load_stay_risk_factors,
     stay_lab_comparison,
-    stay_risk_factors,
 )
 from clinosim.modules.disease.reference_ids import disease_yaml_path, known_disease_ids
 from clinosim.types.clinical import PhysiologicalState
@@ -39,7 +39,7 @@ def _ev(cond: str, ctx: ComplicationContext | None) -> bool:
 
 
 def test_every_name_is_registered_as_its_kind_and_not_planned() -> None:
-    rf = stay_risk_factors()
+    rf = load_stay_risk_factors()
     for name in rf.labs:
         assert RISK_FACTOR_PREDICATES.resolve(name).kind == STAY_LAB, name
     for name in rf.medications:
@@ -138,11 +138,11 @@ def test_rescaling_keeps_the_cohort_rate_and_raises_the_stay_with_the_factor() -
 
 
 def test_expectation_table_names_only_known_complications_with_stay_names() -> None:
-    from clinosim.modules.clinical_course.stay_risk_conditions import _expectation
+    from clinosim.modules.clinical_course.stay_risk_conditions import _load_expectation
 
-    rf = stay_risk_factors()
+    rf = load_stay_risk_factors()
     names = set(rf.labs) | set(rf.medications)
-    for disease, table in _expectation().expected_multiplier.items():
+    for disease, table in _load_expectation().expected_multiplier.items():
         assert disease in known_disease_ids()
         comps = {c["name"]: c for c in (load_data_yaml(disease_yaml_path(disease)).get("complications") or [])}
         for comp, factor in table.items():

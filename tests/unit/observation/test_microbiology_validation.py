@@ -35,12 +35,12 @@ def test_healthy_yaml_loads_without_raising(monkeypatch, tmp_path):
     """
     yaml_path = _write_yaml(tmp_path, healthy)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
-    micro_mod._load.cache_clear()  # noqa: SLF001
+    micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
     try:
-        data = micro_mod._load()
+        data = micro_mod._load_microbiology()
         assert "antibiotics" in data
     finally:
-        micro_mod._load.cache_clear()  # noqa: SLF001
+        micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
 
 
 @pytest.mark.unit
@@ -64,12 +64,12 @@ def test_organism_antibiogram_with_typo_raises_at_load_time(monkeypatch, tmp_pat
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
-    micro_mod._load.cache_clear()  # noqa: SLF001
+    micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
     try:
         with pytest.raises(ValueError, match="unknown antibiotic key 'vancomicin'"):
-            micro_mod._load()
+            micro_mod._load_microbiology()
     finally:
-        micro_mod._load.cache_clear()  # noqa: SLF001
+        micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
 
 
 @pytest.mark.unit
@@ -93,12 +93,12 @@ def test_disease_references_unknown_organism_raises(monkeypatch, tmp_path):
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
-    micro_mod._load.cache_clear()  # noqa: SLF001
+    micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
     try:
         with pytest.raises(ValueError, match="unknown organism 'stapph'"):
-            micro_mod._load()
+            micro_mod._load_microbiology()
     finally:
-        micro_mod._load.cache_clear()  # noqa: SLF001
+        micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
 
 
 @pytest.mark.unit
@@ -122,12 +122,12 @@ def test_disease_culture_references_unknown_specimen_raises(monkeypatch, tmp_pat
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
-    micro_mod._load.cache_clear()  # noqa: SLF001
+    micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
     try:
         with pytest.raises(ValueError, match="unknown specimen 'blod'"):
-            micro_mod._load()
+            micro_mod._load_microbiology()
     finally:
-        micro_mod._load.cache_clear()  # noqa: SLF001
+        micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
 
 
 @pytest.mark.unit
@@ -151,12 +151,12 @@ def test_specimen_missing_snomed_raises(monkeypatch, tmp_path):
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
-    micro_mod._load.cache_clear()  # noqa: SLF001
+    micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
     try:
         with pytest.raises(ValueError, match="invalid SNOMED"):
-            micro_mod._load()
+            micro_mod._load_microbiology()
     finally:
-        micro_mod._load.cache_clear()  # noqa: SLF001
+        micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
 
 
 @pytest.mark.unit
@@ -180,12 +180,12 @@ def test_specimen_missing_test_loinc_raises(monkeypatch, tmp_path):
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
-    micro_mod._load.cache_clear()  # noqa: SLF001
+    micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
     try:
         with pytest.raises(ValueError, match="invalid test_loinc"):
-            micro_mod._load()
+            micro_mod._load_microbiology()
     finally:
-        micro_mod._load.cache_clear()  # noqa: SLF001
+        micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
 
 
 @pytest.mark.unit
@@ -210,12 +210,12 @@ def test_disease_organisms_as_list_raises_valueerror(monkeypatch, tmp_path):
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
-    micro_mod._load.cache_clear()  # noqa: SLF001
+    micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
     try:
         with pytest.raises(ValueError, match="'organisms' must be a mapping"):
-            micro_mod._load()
+            micro_mod._load_microbiology()
     finally:
-        micro_mod._load.cache_clear()  # noqa: SLF001
+        micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
 
 
 @pytest.mark.unit
@@ -239,12 +239,12 @@ def test_organism_missing_snomed_raises(monkeypatch, tmp_path):
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
-    micro_mod._load.cache_clear()  # noqa: SLF001
+    micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
     try:
         with pytest.raises(ValueError, match="invalid SNOMED"):
-            micro_mod._load()
+            micro_mod._load_microbiology()
     finally:
-        micro_mod._load.cache_clear()  # noqa: SLF001
+        micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
 
 
 @pytest.mark.unit
@@ -268,12 +268,12 @@ def test_organism_antibiogram_sir_triple_wrong_length_raises(monkeypatch, tmp_pa
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
-    micro_mod._load.cache_clear()  # noqa: SLF001
+    micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
     try:
         with pytest.raises(ValueError, match="3-element \\[S, I, R\\] list"):
-            micro_mod._load()
+            micro_mod._load_microbiology()
     finally:
-        micro_mod._load.cache_clear()  # noqa: SLF001
+        micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
 
 
 @pytest.mark.unit
@@ -297,12 +297,12 @@ def test_organism_antibiogram_sir_triple_zero_sum_raises(monkeypatch, tmp_path):
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
-    micro_mod._load.cache_clear()  # noqa: SLF001
+    micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
     try:
         with pytest.raises(ValueError, match="SIR triple sums to zero"):
-            micro_mod._load()
+            micro_mod._load_microbiology()
     finally:
-        micro_mod._load.cache_clear()  # noqa: SLF001
+        micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
 
 
 @pytest.mark.unit
@@ -326,12 +326,12 @@ def test_antibiotic_empty_loinc_raises(monkeypatch, tmp_path):
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
-    micro_mod._load.cache_clear()  # noqa: SLF001
+    micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
     try:
         with pytest.raises(ValueError, match="invalid LOINC value"):
-            micro_mod._load()
+            micro_mod._load_microbiology()
     finally:
-        micro_mod._load.cache_clear()  # noqa: SLF001
+        micro_mod._load_microbiology.cache_clear()  # noqa: SLF001
 
 
 def _shipped() -> dict:

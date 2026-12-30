@@ -7,12 +7,12 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from clinosim.modules.order.antibiotic_step_down import antibiotic_step_down_rules
+from clinosim.modules.order.antibiotic_step_down import load_antibiotic_step_down_rules
 from clinosim.modules.order.archetype_antibiotic_course import (
-    archetype_antibiotic_course_rules,
     archetype_changes_course,
     end_course,
     escalation_replaces_course,
+    load_archetype_antibiotic_course_rules,
     responding_courses,
 )
 from clinosim.types.encounter import Order, OrderStatus, OrderType, VitalSignRecord
@@ -56,8 +56,8 @@ def _day(n: int) -> datetime:
 
 
 def test_the_rules_name_an_existing_criteria_set_and_the_minimum_days() -> None:
-    rules = archetype_antibiotic_course_rules()
-    assert rules.criteria in antibiotic_step_down_rules().criteria
+    rules = load_archetype_antibiotic_course_rules()
+    assert rules.criteria in load_antibiotic_step_down_rules().criteria
     assert rules.min_course_days == 4
 
 

@@ -42,7 +42,7 @@ from clinosim.datafiles import load_data_yaml
 # add a new token here + a per-token pin test in
 # tests/unit/output/test_ucum_code_canonicalization.py.
 @cache
-def _ucum_aliases() -> dict[str, str]:
+def _load_ucum_aliases() -> dict[str, str]:
     """The clinosim-emitted token → UCUM canonical code map. Rationale,
     extension policy, and authority source live in the yaml header; see
     codes/data/ucum-aliases.yaml."""
@@ -64,7 +64,7 @@ def ucum_code(unit: str) -> str:
     """
     if not unit:
         return unit
-    aliases = _ucum_aliases()
+    aliases = _load_ucum_aliases()
     if "/" not in unit:
         return aliases.get(unit, unit)
     return "/".join(aliases.get(p, p) for p in unit.split("/"))

@@ -176,7 +176,7 @@ class PediatricReferenceRanges(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def _table() -> dict[str, Any]:
+def _load_table() -> dict[str, Any]:
     return load_validated_yaml(_PATH, PediatricReferenceRanges)
 
 
@@ -208,7 +208,7 @@ def pediatric_vital_range(vital: str, age_months: int | None) -> PediatricVitalR
     """The pediatric range of ``vital`` at ``age_months``, or ``None`` (adult range applies)."""
     if age_months is None:
         return None
-    bands = (_table().get("vital_signs") or {}).get(vital) or {}
+    bands = (_load_table().get("vital_signs") or {}).get(vital) or {}
     key = find_age_band(bands, age_months)
     if key is None:
         return None
@@ -245,7 +245,7 @@ def pediatric_vital_max(vital: str, age_months: int | None) -> float | None:
     (Issue #2926), or ``None`` when no band covers the age (adult clamp applies)."""
     if age_months is None:
         return None
-    ceilings = (_table().get("physiological_max") or {}).get(vital) or {}
+    ceilings = (_load_table().get("physiological_max") or {}).get(vital) or {}
     key = find_age_band(ceilings, age_months)
     return None if key is None else float(ceilings[key])
 
@@ -255,7 +255,7 @@ def age_independent_vital_range_text(vital: str, age_months: int | None, lang: s
     sign whose range does not depend on age (temperature, SpO2), else ``None``."""
     if age_months is None or age_months >= pediatric_upper_age_months():
         return None
-    if vital not in (_table().get("age_independent_vital_signs") or ()):
+    if vital not in (_load_table().get("age_independent_vital_signs") or ()):
         return None
     return t("fhir_obs_text.normal_range_all_ages", lang)
 
@@ -285,7 +285,7 @@ def pediatric_lab_band(lab_name: str, age_years: int | None) -> tuple[str, dict[
     """``(band key, band row)`` of ``lab_name`` at ``age_years``, or ``None``."""
     if age_years is None:
         return None
-    analyte = (_table().get("labs") or {}).get(lab_name)
+    analyte = (_load_table().get("labs") or {}).get(lab_name)
     if not analyte:
         return None
     bands = analyte.get("bands") or {}
@@ -309,7 +309,7 @@ def pediatric_lab_range(lab_name: str, age_years: int | None, sex: str) -> tuple
         return None
     band, row = found
     low, high = _band_range(row, sex)
-    unit = str((_table()["labs"][lab_name]).get("unit") or "")
+    unit = str((_load_table()["labs"][lab_name]).get("unit") or "")
     return low, high, unit, band
 
 

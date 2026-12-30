@@ -20,7 +20,7 @@ from typing import Any
 
 from clinosim.codes.drugs import drug_classes
 from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER
-from clinosim.modules.clinical_course.complication_actions import complication_action_rules
+from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules
 from tests.invariants.cif import RecordView, is_stop_marker, iso, parse_time
 from tests.invariants.registry import Invariant, Violation, register_invariant
 
@@ -33,7 +33,7 @@ def _held(marker: dict[str, Any]) -> tuple[set[str], set[str]]:
     if not is_stop_marker(marker) or marker.get("stop_reason") not in _REASONS:
         return set(), set()
     classes = set(drug_classes(str(marker.get("drug_id") or "")))
-    for spec in complication_action_rules().stop_actions.values():
+    for spec in load_complication_action_rules().stop_actions.values():
         if spec.stop_reason == marker.get("stop_reason") and set(spec.classes) & classes:
             return set(spec.classes) & classes, set(spec.spared_classes)
     return set(), set()

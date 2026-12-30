@@ -72,7 +72,7 @@ _ALLOWED = SafetyVerdict(
 
 
 @lru_cache(maxsize=1)
-def _contraindications_file() -> dict[str, Any]:
+def _load_contraindications() -> dict[str, Any]:
     """``contraindications.yaml``, validated by ``ContraindicationsFile``."""
     return load_validated_yaml(_CONTRAINDICATIONS_YAML, ContraindicationsFile)
 
@@ -80,7 +80,7 @@ def _contraindications_file() -> dict[str, Any]:
 @lru_cache(maxsize=1)
 def discharge_reconciliation_rules() -> frozenset[str]:
     """Rule ids the discharge prescription reconciles (Issue #2713)."""
-    return frozenset(str(r) for r in _contraindications_file().get("discharge_reconciliation_rules") or [])
+    return frozenset(str(r) for r in _load_contraindications().get("discharge_reconciliation_rules") or [])
 
 
 @lru_cache(maxsize=1)
@@ -184,7 +184,7 @@ def discharge_reconciliation_keeps_taken() -> frozenset[str]:
     """Rule ids of the reconciled rules whose discharge reconciliation keeps the agent the patient
     takes over the one only the protocol plans (``discharge_reconciliation_keeps_taken``, Issue
     #4284: two DOACs)."""
-    return frozenset(str(r) for r in _contraindications_file().get("discharge_reconciliation_keeps_taken") or [])
+    return frozenset(str(r) for r in _load_contraindications().get("discharge_reconciliation_keeps_taken") or [])
 
 
 def reconciliation_keeps_taken(verdict: SafetyVerdict) -> bool:
@@ -204,7 +204,7 @@ def reconciliation_drops_candidate(verdict: SafetyVerdict, candidate: str) -> bo
 def triple_therapy_after_acs_plan() -> dict[str, Any]:
     """The antithrombotic plan for a patient on an anticoagulant who leaves on
     DAPT after ACS (``contraindications.yaml`` ``triple_therapy_after_acs``)."""
-    return dict(_contraindications_file()["triple_therapy_after_acs"])
+    return dict(_load_contraindications()["triple_therapy_after_acs"])
 
 
 def acs_plan_p2y12_names() -> dict[str, str]:
@@ -317,7 +317,7 @@ def aspirin_beside_doac(name: str, taken: list[str], home: list[str] | None = No
 
 @lru_cache(maxsize=1)
 def _load_rules() -> list[dict[str, Any]]:
-    return list(_contraindications_file().get("rules", []))
+    return list(_load_contraindications().get("rules", []))
 
 
 def _exempt(rule: dict[str, Any], lhs_side: set[str], rhs_side: set[str]) -> bool:

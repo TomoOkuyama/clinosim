@@ -19,7 +19,7 @@ import pytest
 from clinosim.locale.loader import hold_reason_display
 from clinosim.modules._shared import DISCHARGE_AKI_HOLD_RULE, DISCHARGE_LACTATE_HOLD_RULE
 from clinosim.modules.disease.discharge_holds import resume_rule
-from clinosim.modules.renal.aki_response import aki_response_rules
+from clinosim.modules.renal.aki_response import load_aki_response_rules
 from clinosim.simulator.discharge_rx import _log_discharge_hold
 from clinosim.simulator.helpers import _deactivate_to_layer1
 from clinosim.types.encounter import Encounter, EncounterType, OrderResult, PrescriptionRecord
@@ -96,7 +96,7 @@ def _write_back(logged: list[tuple[HomeMedication, str, str]]) -> tuple[PersonRe
 
 
 def test_a_lactate_hold_at_discharge_is_written_back_as_a_held_medication() -> None:
-    lactate = aki_response_rules().lactate_hold.reason
+    lactate = load_aki_response_rules().lactate_hold.reason
     person, _ = _write_back([(METFORMIN, lactate, DISCHARGE_LACTATE_HOLD_RULE)])
     held = {h.medication.drug_name: h for h in person.held_medications}
     assert sorted(held) == ["Metformin"]
@@ -116,7 +116,7 @@ def test_a_lactate_hold_at_discharge_is_written_back_as_a_held_medication() -> N
 def test_the_selection_reads_the_rule_id_not_the_display_text() -> None:
     """The lactate text logged under the acute kidney injury rule id is an AKI
     hold, and the AKI text logged under the lactate rule id is a lactate hold."""
-    rules = aki_response_rules()
+    rules = load_aki_response_rules()
     person, _ = _write_back(
         [
             (METFORMIN, rules.reason, DISCHARGE_LACTATE_HOLD_RULE),
@@ -128,7 +128,7 @@ def test_the_selection_reads_the_rule_id_not_the_display_text() -> None:
 
 
 def test_a_hold_logged_under_neither_rule_is_not_written_back() -> None:
-    lactate = aki_response_rules().lactate_hold.reason
+    lactate = load_aki_response_rules().lactate_hold.reason
     person, _ = _write_back([(METFORMIN, lactate, "discharge-medication-hold")])
     assert person.held_medications == []
 
@@ -141,7 +141,7 @@ def test_the_lactate_hold_follows_its_restart_rule() -> None:
         reason=LACTATE_HOLD_REASON,
     )
     rule = resume_rule(hold)
-    assert rule is not None and rule.when == aki_response_rules().lactate_hold.resume_when
+    assert rule is not None and rule.when == load_aki_response_rules().lactate_hold.resume_when
     assert rule.when == RESUME_WHEN_RENAL_RECOVERED
 
 

@@ -24,7 +24,7 @@ from clinosim.modules.clinical_course.complication_dx import (
     pending_tokens,
 )
 from clinosim.modules.clinical_course.complications import build_complication
-from clinosim.modules.clinical_course.delirium import delirium_rules
+from clinosim.modules.clinical_course.delirium import load_delirium_rules
 
 pytestmark = pytest.mark.unit
 
@@ -198,7 +198,7 @@ def _declared_tokens() -> set[str]:
 
 
 def test_every_declared_token_is_coded_or_explicitly_classified() -> None:
-    delirium = set(delirium_rules().existing_names)
+    delirium = set(load_delirium_rules().existing_names)
     unclassified = sorted(
         t
         for t in _declared_tokens()
@@ -212,7 +212,7 @@ def test_every_declared_token_is_coded_or_explicitly_classified() -> None:
 
 def test_the_classes_do_not_overlap_and_name_real_tokens() -> None:
     declared = _declared_tokens()
-    coded = {t for t in declared if complication_diagnosis_code(t) and t not in delirium_rules().existing_names}
+    coded = {t for t in declared if complication_diagnosis_code(t) and t not in load_delirium_rules().existing_names}
     assert not coded & non_diagnosis_tokens()
     assert not coded & pending_tokens()
     assert not non_diagnosis_tokens() & pending_tokens()

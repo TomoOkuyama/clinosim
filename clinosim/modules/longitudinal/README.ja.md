@@ -52,7 +52,7 @@ from clinosim.modules.longitudinal import (
 - `numpy` — RNG + math。
 - `clinosim.modules.observation` — `canonical_lab_name`（関数内の遅延 import）。
 - `clinosim.modules.physiology` — `estimated_gfr`（関数内の遅延 import）。
-- `clinosim.modules.renal` — `aki_course`, `aki_response_rules` (`aki_response.py`、関数内の遅延 import): CKD stage の再記述は、その record の AKI 経過が活動中に採取した eGFR 結果を除く (Issue #4549)。
+- `clinosim.modules.renal` — `aki_course`, `load_aki_response_rules` (`aki_response.py`、関数内の遅延 import): CKD stage の再記述は、その record の AKI 経過が活動中に採取した eGFR 結果を除く (Issue #4549)。
 
 ## データファイル
 

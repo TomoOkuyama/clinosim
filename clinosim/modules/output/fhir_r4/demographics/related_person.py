@@ -22,7 +22,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Any
 
-from clinosim.codes import slug_to_code
+from clinosim.codes import load_slug_to_code
 from clinosim.countries import lang_for
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.lib.common import english_display_concept
@@ -52,7 +52,7 @@ _EMERGENCY_CONTACT_ROLE = "C"
 @lru_cache(maxsize=1)
 def _role_code_by_slug() -> dict[str, str]:
     """CIF emergency-contact relationship slug → v3-RoleCode code."""
-    return {str(k): str(v) for k, v in slug_to_code("hl7-v3-rolecode").items()}
+    return {str(k): str(v) for k, v in load_slug_to_code("hl7-v3-rolecode").items()}
 
 
 def _build_emergency_contact_related_person(p: dict, country: str) -> dict[str, Any] | None:

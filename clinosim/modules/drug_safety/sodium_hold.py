@@ -32,7 +32,7 @@ __all__ = [
     "SodiumCourse",
     "hold_doses_after_late_sodium",
     "holds_for_low_sodium",
-    "low_sodium_rules",
+    "load_low_sodium_rules",
     "sodium_course",
 ]
 
@@ -54,14 +54,14 @@ class LowSodiumHoldFile(BaseModel):
 
 
 @functools.cache
-def low_sodium_rules() -> LowSodiumHoldFile:
+def load_low_sodium_rules() -> LowSodiumHoldFile:
     """The validated low-sodium hold rule."""
     return LowSodiumHoldFile.model_validate(load_data_yaml(_RULES_YAML))
 
 
 def holds_for_low_sodium(drug: str) -> bool:
     """True when the drug (catalog id, name or order string) is held while the sodium is low."""
-    return bool(set(drug_classes(drug)) & set(low_sodium_rules().classes))
+    return bool(set(drug_classes(drug)) & set(load_low_sodium_rules().classes))
 
 
 @dataclass(frozen=True)
@@ -79,20 +79,20 @@ class SodiumCourse:
             if when > at:
                 break
             latest = value
-        if latest is None or latest >= low_sodium_rules().hold_below_mmol_l:
+        if latest is None or latest >= load_low_sodium_rules().hold_below_mmol_l:
             return None
         return f"Na {latest:.0f} mmol/L"
 
     @property
     def ever_low(self) -> bool:
         """True when a sodium of the stay is below the level."""
-        level = low_sodium_rules().hold_below_mmol_l
+        level = load_low_sodium_rules().hold_below_mmol_l
         return any(value < level for _, value in self.points)
 
 
 def sodium_course(results: Iterable[OrderResult]) -> SodiumCourse:
     """The stay's sodium results as a ``SodiumCourse``."""
-    lab = low_sodium_rules().lab
+    lab = load_low_sodium_rules().lab
     return SodiumCourse(
         tuple(
             sorted(

@@ -70,6 +70,6 @@ def test_differential_findings() -> None:
     ],
 )
 def test_load_time_validation_rejects_unknown_codes_and_ids(change: dict, message: str) -> None:
-    broken = dataclasses.replace(diagnosis_rules._rules(), **change)
+    broken = dataclasses.replace(diagnosis_rules._load_rules(), **change)
     with pytest.raises(ValueError, match=message):
         diagnosis_rules._check(broken)

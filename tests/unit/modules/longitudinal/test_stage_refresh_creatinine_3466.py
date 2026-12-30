@@ -11,7 +11,7 @@ from clinosim.modules.longitudinal.stage_refresh import (
     creatinine_egfr,
     refresh_stages_from_labs,
 )
-from clinosim.modules.physiology.egfr import egfr_equations
+from clinosim.modules.physiology.egfr import load_egfr_equations
 from clinosim.types.patient import ChronicCondition, PatientProfile
 
 
@@ -44,7 +44,7 @@ def _stage(record):
 
 
 def test_jp_creatinine_gives_g3b_from_the_jsn_equation():
-    eq = egfr_equations("JP")["adult"]
+    eq = load_egfr_equations("JP")["adult"]
     expected = eq["coefficient"] * 1.63 ** eq["creatinine_exponent"] * 77 ** eq["age_exponent"]
     assert 30 <= expected < 45
     got = creatinine_egfr(_patient(), 1.63, datetime(2026, 5, 2, 10, 0))
@@ -58,7 +58,7 @@ def test_jp_creatinine_gives_g3b_from_the_jsn_equation():
 
 
 def test_us_creatinine_uses_ckd_epi_2021():
-    eq = egfr_equations("US")["adult"]
+    eq = load_egfr_equations("US")["adult"]
     ratio = 1.63 / eq["kappa"]["M"]
     expected = eq["coefficient"] * ratio ** eq["upper_exponent"] * eq["age_base"] ** 77
     got = creatinine_egfr(_patient("US"), 1.63, datetime(2026, 5, 2, 10, 0))

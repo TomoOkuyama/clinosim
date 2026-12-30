@@ -24,7 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinosim.countries import country_code, country_slot
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
-from clinosim.modules.observation.fluid_balance_model import fluid_params
+from clinosim.modules.observation.fluid_balance_model import load_fluid_params
 from clinosim.types.encounter import Order, OrderStatus
 
 __all__ = [
@@ -32,7 +32,7 @@ __all__ = [
     "end_resolved_overload_courses",
     "fluid_overloaded",
     "rounds_time",
-    "volume_gate_rules",
+    "load_volume_gate_rules",
     "volume_gated_order_ids",
     "volume_gated_orders",
 ]
@@ -51,7 +51,7 @@ class VolumeGatedOrderRules(BaseModel):
 
 
 @functools.cache
-def volume_gate_rules() -> VolumeGatedOrderRules:
+def load_volume_gate_rules() -> VolumeGatedOrderRules:
     """The validated volume-gate rules."""
     return VolumeGatedOrderRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "volume_gated_orders.yaml")
@@ -61,7 +61,7 @@ def volume_gate_rules() -> VolumeGatedOrderRules:
 def fluid_overloaded(state: Any) -> bool:
     """Whether the patient is fluid overloaded: the volume status is at or above the level from which
     the fluid model restricts intake (``fluid_balance.yaml``)."""
-    return bool(state.volume_status >= fluid_params().intake.restrict_if_volume_status_at_or_above)
+    return bool(state.volume_status >= load_fluid_params().intake.restrict_if_volume_status_at_or_above)
 
 
 def _gated_entries(drugs: dict[str, Any] | None, country_key: str) -> list[tuple[int, dict[str, Any]]]:
@@ -130,7 +130,7 @@ def end_resolved_overload_courses(
     when the patient's volume status is below ``course_ends_below_volume_status``; return the orders
     whose end was set."""
     ids = set(gated_ids)
-    limit = volume_gate_rules().course_ends_below_volume_status
+    limit = load_volume_gate_rules().course_ends_below_volume_status
     if state.volume_status >= limit:
         return []
     ended: list[Order] = []
@@ -147,4 +147,4 @@ def end_resolved_overload_courses(
 
 def rounds_time(day_start: datetime, not_before: datetime) -> datetime:
     """The time a gated order is written: the morning round of the day, not before ``not_before``."""
-    return max(day_start + timedelta(hours=volume_gate_rules().rounds_hour), not_before)
+    return max(day_start + timedelta(hours=load_volume_gate_rules().rounds_hour), not_before)

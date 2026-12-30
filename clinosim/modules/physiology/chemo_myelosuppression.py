@@ -68,14 +68,14 @@ class _Myelosuppression(BaseModel):
 
 
 @cache
-def _profiles() -> dict[str, _Profile]:
+def _load_profiles() -> dict[str, _Profile]:
     path = Path(__file__).resolve().parent / "reference_data" / "chemo_myelosuppression.yaml"
     return _Myelosuppression.model_validate(load_data_yaml(path) or {}).profiles
 
 
 def marrow_profile_known(profile: str) -> bool:
     """Whether ``profile`` is a profile of ``chemo_myelosuppression.yaml``."""
-    return profile in _profiles()
+    return profile in _load_profiles()
 
 
 def _depth(profile: _Profile, cycle: int, day: int, waited_days: int) -> float:
@@ -98,7 +98,7 @@ def marrow_suppression(
     platelet sensitivity scores (standard normal) are ``scores``; ``waited_days`` is how long a
     delayed Day 1 has waited. The factor of a count is ``exp(-sensitivity * depth)``, the
     sensitivity ``exp(mu + sigma * score)``."""
-    p = _profiles()[profile]
+    p = _load_profiles()[profile]
     depth = _depth(p, cycle, day, waited_days)
     neutrophil = math.exp(-math.exp(p.neutrophil.mu + p.neutrophil.sigma * scores[0]) * depth)
     platelet = math.exp(-math.exp(p.platelet.mu + p.platelet.sigma * scores[1]) * depth)

@@ -205,9 +205,9 @@ def _first_abnormal_onset(ctx: NarrativeContext, event_onset: datetime | None) -
     window. A first stay result that already meets the criterion against an
     earlier result dates the onset to the admission. ``event_onset`` when no
     result meets the criterion earlier."""
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
 
-    rule = notable_lab_rules().aki
+    rule = load_notable_lab_rules().aki
     stay = _creatinine_rows(ctx.lab_results, rule.analyte)
     if not stay:
         return event_onset

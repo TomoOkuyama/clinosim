@@ -53,7 +53,7 @@ class StrokeOnsetRules(BaseModel):
 
 
 @functools.cache
-def stroke_onset_rules() -> StrokeOnsetRules:
+def load_stroke_onset_rules() -> StrokeOnsetRules:
     """The validated onset-to-arrival rules."""
     path = Path(__file__).resolve().parent / "reference_data" / "stroke_onset_to_arrival.yaml"
     return StrokeOnsetRules.model_validate(load_validated_yaml(path, StrokeOnsetRules))
@@ -63,7 +63,7 @@ def last_known_well(encounter_id: str, disease_id: str, arrival: datetime, count
     """The last-known-well time of an acute stroke admission arriving at
     ``arrival``; ``None`` for a disease that is not an acute stroke. ``country`` is the
     disease-YAML country key (``"us"`` / ``"japan"``)."""
-    rules = stroke_onset_rules()
+    rules = load_stroke_onset_rules()
     if disease_id not in rules.disease_ids:
         return None
     interval = rules.countries.get(country.lower()) or rules.countries[rules.default]

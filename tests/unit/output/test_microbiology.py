@@ -11,7 +11,7 @@ import clinosim.modules.output.fhir_r4 as fhir
 from clinosim.codes import get_system_uri
 from clinosim.codes import lookup as code_lookup
 from clinosim.modules.observation.microbiology import (
-    _load,
+    _load_microbiology,
     culture_results,
     has_microbiology,
     workup_culture_specimens,
@@ -60,7 +60,7 @@ class TestGenerator:
         assert mb[0].test_loinc and mb[0].specimen_snomed
 
     def test_growth_has_valid_organism_and_susceptibilities(self):
-        data = _load()
+        data = _load_microbiology()
         valid_org = {o["snomed"] for o in data["organisms"].values()}
         valid_abx = set(data["antibiotics"].values())
         seen_growth = False
@@ -82,7 +82,7 @@ class TestGenerator:
 @pytest.mark.unit
 class TestCodesResolve:
     def test_all_reference_codes_have_display(self):
-        data = _load()
+        data = _load_microbiology()
         for o in data["organisms"].values():
             assert code_lookup("snomed-ct", o["snomed"], "en") != o["snomed"]
             assert code_lookup("snomed-ct", o["snomed"], "ja") != o["snomed"]

@@ -13,7 +13,7 @@ import pytest
 
 from clinosim.modules.drug_safety.hyperkalemia import (
     holds_outpatient_renewal,
-    hyperkalemia_rules,
+    load_hyperkalemia_rules,
     note_potassium,
     potassium_recheck_due,
 )
@@ -64,7 +64,7 @@ def _renew(patient) -> list[str]:
 
 
 def test_the_rule_is_the_inpatient_threshold_and_classes() -> None:
-    threshold = hyperkalemia_rules().treat_threshold_mmol_l
+    threshold = load_hyperkalemia_rules().treat_threshold_mmol_l
     assert holds_outpatient_renewal("Spironolactone", threshold)
     assert holds_outpatient_renewal("Candesartan", threshold)
     assert not holds_outpatient_renewal("Candesartan", threshold - 0.1)

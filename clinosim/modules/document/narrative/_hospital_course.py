@@ -70,7 +70,7 @@ __all__ = [
     "discharge_condition_sentence",
     "held_home_medications_at_discharge",
     "home_anticoagulant_kept_sentence",
-    "hospital_course_rules",
+    "load_hospital_course_rules",
     "medication_changes_sentence",
     "notable_labs_sentence",
     "procedures_sentence",
@@ -141,7 +141,7 @@ class HospitalCourseRules(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def hospital_course_rules() -> HospitalCourseRules:
+def load_hospital_course_rules() -> HospitalCourseRules:
     """The limits and abnormality treatments of the hospital course."""
     return HospitalCourseRules.model_validate(load_validated_yaml(_RULES_YAML, HospitalCourseRules))
 
@@ -235,11 +235,11 @@ def treatments_sentence(ctx: NarrativeContext) -> tuple[str, str]:
     """The drugs given during the stay by tier of ``drug_plan_priority.yaml``
     (vasoactive, antimicrobial, ...), first given first within a tier."""
     from clinosim.codes.drugs import drug_classes
-    from clinosim.modules.document.narrative._medication_plan import drug_tier, medication_plan_rules
+    from clinosim.modules.document.narrative._medication_plan import drug_tier, load_medication_plan_rules
 
     lang = ctx.target_lang
-    rules = hospital_course_rules().treatments
-    tiers = medication_plan_rules().tiers
+    rules = load_hospital_course_rules().treatments
+    tiers = load_medication_plan_rules().tiers
     excluded = set(rules.excluded_classes)
     by_tier: dict[int, list[str]] = {}
     seen: set[str] = set()
@@ -371,7 +371,7 @@ def _response_drugs(ctx: NarrativeContext, lab: Any, side: str | None) -> list[s
     from clinosim.modules.document.narrative.lab_timeseries import _lab_name
     from clinosim.modules.observation.engine import canonical_lab_name
 
-    rules = hospital_course_rules().notable_labs
+    rules = load_hospital_course_rules().notable_labs
     sides = rules.responses.get(canonical_lab_name(_lab_name(lab)))
     response = getattr(sides, side) if sides is not None and side in ("high", "low") else None
     at = parse_iso_datetime(_o(lab, "result_datetime", None), lenient=True)
@@ -431,7 +431,7 @@ def notable_labs_sentence(ctx: NarrativeContext) -> tuple[str, str]:
             picked[key] = (day, item)
     if not picked:
         return "", ""
-    rules = hospital_course_rules().notable_labs
+    rules = load_hospital_course_rules().notable_labs
     items: list[str] = []
     for day, item in sorted(picked.values(), key=lambda p: p[0])[: rules.max_listed]:
         text = t("hospital_course.lab_on_day", lang, entry=notable_lab_entry(item, lang), day=day + 1)
@@ -506,7 +506,7 @@ def medication_changes_sentence(ctx: NarrativeContext) -> tuple[str, str]:
         for k, m in after.items()
         if k in before and _o(m, "reconciliation", "") == "resumed"
     ]
-    cap = hospital_course_rules().medication_changes.max_listed
+    cap = load_hospital_course_rules().medication_changes.max_listed
     groups = [
         t(phrase, lang, list=_capped([n for n in names if n], cap, lang))
         for phrase, names in (
@@ -778,7 +778,7 @@ def discharge_vitals_sentence(ctx: NarrativeContext) -> tuple[str, str]:
     (the encounter's discharge time without one), SpO2 with its oxygen device
     and flow or room air. Omitted when no reading was taken in that period."""
     from clinosim.modules.document.narrative._as_of import recorded_by
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
+    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
     from clinosim.modules.document.narrative._vitals_line import PROGRESS_DAY, format_vitals_line, latest_vitals_set
 
     lang = ctx.target_lang
@@ -788,7 +788,7 @@ def discharge_vitals_sentence(ctx: NarrativeContext) -> tuple[str, str]:
         as_of = parse_iso_datetime(_o(enc, "discharge_datetime", None), lenient=True)
     if as_of is None:
         return "", ""
-    start = as_of - timedelta(hours=notable_lab_rules().window_hours)
+    start = as_of - timedelta(hours=load_notable_lab_rules().window_hours)
     readings = []
     for v in recorded_by(list(getattr(ctx, "vitals", None) or []), as_of):
         when = parse_iso_datetime(_o(v, "timestamp", None), lenient=True)

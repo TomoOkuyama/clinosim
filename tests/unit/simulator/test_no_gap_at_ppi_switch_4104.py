@@ -22,7 +22,7 @@ import numpy as np
 import pytest
 
 from clinosim.modules.clinical_course.complication_actions import (
-    complication_action_rules,
+    load_complication_action_rules,
     oral_switch_start,
     stop_parenteral_course_at,
     treatment_candidates,
@@ -116,7 +116,7 @@ def test_every_parenteral_course_with_a_step_down_is_a_continuous_infusion() -> 
     infusion only (the oral drug is due when it stops); an intermittent IV
     course before a step-down would need its own rule (``oral_switch_start``
     raises)."""
-    for action, spec in complication_action_rules().treatment_actions.items():
+    for action, spec in load_complication_action_rules().treatment_actions.items():
         if spec.step_down is None:
             continue
         for country in ("us", "japan"):

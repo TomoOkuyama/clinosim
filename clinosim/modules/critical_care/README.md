@@ -55,13 +55,13 @@ from clinosim.modules.critical_care.oxygen_course import (
     OxygenCourseRules,         # model of reference_data/oxygen_course.yaml
     VentilationRules,          # its ventilation block
     NivRules,                  # its non-invasive ventilation block
-    oxygen_course_rules,       # () -> OxygenCourseRules (cached)
+    load_oxygen_course_rules,       # () -> OxygenCourseRules (cached)
     round_oxygen_flow,         # (flow) -> the flow as set on a flowmeter, or None
     device_for_flow,           # (flow) -> "nasal_cannula" | "simple_mask" | "non-rebreather"
 )
 from clinosim.modules.critical_care.icu_step_down import (
     IcuStepDownRules,          # model of reference_data/icu_step_down.yaml
-    icu_step_down_rules,       # () -> IcuStepDownRules (cached)
+    load_icu_step_down_rules,       # () -> IcuStepDownRules (cached)
     day_has_icu_support,       # (*, physiology_needs_icu, ventilated, vasoactive_infusion, consciousness_levels, oxygen_flows_lpm, icu_complication) -> bool
     step_down_day,             # (transfer_day, support, actual_los, *, died) -> (day or None, basis)
 )

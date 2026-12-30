@@ -100,14 +100,14 @@ class StageFromLabs(BaseModel):
 
 
 @functools.cache
-def stage_from_labs_rules() -> StageFromLabs:
+def load_stage_from_labs_rules() -> StageFromLabs:
     """The validated ``stage_from_labs.yaml`` (shared, read-only)."""
     return StageFromLabs.model_validate(load_data_yaml(_YAML))
 
 
 def ckd_g_category(egfr: float) -> str:
     """The KDIGO CKD G category ("G3a") of an eGFR (mL/min/1.73 m2)."""
-    stages = stage_from_labs_rules().ckd.stages
+    stages = load_stage_from_labs_rules().ckd.stages
     for row in stages:
         if egfr >= row.min_egfr:
             return row.stage
@@ -116,7 +116,7 @@ def ckd_g_category(egfr: float) -> str:
 
 def ckd_stage_label(egfr: float) -> str:
     """The stored stage label ("CKD G3a") of an eGFR."""
-    return stage_from_labs_rules().ckd.format.format(stage=ckd_g_category(egfr))
+    return load_stage_from_labs_rules().ckd.format.format(stage=ckd_g_category(egfr))
 
 
 def _age_at(patient: Any, at: datetime) -> int | None:
@@ -137,7 +137,7 @@ def creatinine_egfr(patient: Any, creatinine: Any, at: datetime, unit: Any = Non
     is outside what the equation covers."""
     from clinosim.modules.physiology.egfr import estimated_gfr
 
-    rules = stage_from_labs_rules().ckd
+    rules = load_stage_from_labs_rules().ckd
     if isinstance(creatinine, bool) or not isinstance(creatinine, (int, float)):
         return None
     if unit and str(unit).strip().lower() != rules.creatinine_unit.lower():
@@ -183,7 +183,7 @@ def chronic_ckd_stage(egfr: list[tuple[datetime, float]], end: datetime, stored:
     lowest eGFR); a stored stage between the two stays. An unstaged problem
     takes the category of the window's highest eGFR. The caller passes only
     results drawn outside an active acute kidney injury."""
-    rules = stage_from_labs_rules().ckd
+    rules = load_stage_from_labs_rules().ckd
     rows = sorted(r for r in egfr if r[0] <= end)
     if not rows:
         return None
@@ -207,7 +207,7 @@ def restated_stage(condition: Any, latest: dict[str, float], *, ckd_stage: str |
     it (the stored stage stays): ``ckd_stage`` (from :func:`chronic_ckd_stage`)
     for an N18 problem, the latest HbA1c (``latest``: ``{lab name: value}``)
     for a problem whose stored stage is an HbA1c."""
-    rules = stage_from_labs_rules()
+    rules = load_stage_from_labs_rules()
     code = str(get_attr_or_key(condition, "code", "") or "")
     stored = str(get_attr_or_key(condition, "stage", "") or "")
     if code.upper().startswith(rules.ckd.icd_base):
@@ -222,9 +222,9 @@ def _aki_course(record: Any, creatinine_lab: str) -> Any:
     record's creatinine results (Issue #4549); a result drawn at a time the
     course calls active was drawn during an acute kidney injury."""
     from clinosim.modules.observation.engine import canonical_lab_name
-    from clinosim.modules.renal.aki_response import aki_course, aki_response_rules
+    from clinosim.modules.renal.aki_response import aki_course, load_aki_response_rules
 
-    lab_name = aki_response_rules().creatinine_lab
+    lab_name = load_aki_response_rules().creatinine_lab
     results = []
     for lab in get_attr_or_key(record, "lab_results", []) or []:
         value = get_attr_or_key(lab, "value", None)
@@ -275,7 +275,7 @@ def refresh_stages_from_labs(ctx: Any) -> None:
     be shared)."""
     from clinosim.modules.observation.engine import canonical_lab_name
 
-    rules = stage_from_labs_rules()
+    rules = load_stage_from_labs_rules()
     by_patient: dict[str, list[Any]] = {}
     for record in ctx.records:
         patient = get_attr_or_key(record, "patient", None)

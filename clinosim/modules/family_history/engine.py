@@ -16,7 +16,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from clinosim.age_bands import lookup_age_band
-from clinosim.countries import optional_country_yaml
+from clinosim.countries import load_optional_country_yaml
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules._shared import normalize_probabilities
 from clinosim.types.family_history import FamilyMemberHistoryRecord
@@ -97,7 +97,7 @@ def load_prevalence(country: str) -> dict:
     """Load family-history prevalence for ``country``. Returns ``{}`` for
     a country without the file or without a profile, rather than silently
     falling back to US data."""
-    return optional_country_yaml(country, "family_history_prevalence.yaml").get("prevalence", {})
+    return load_optional_country_yaml(country, "family_history_prevalence.yaml").get("prevalence", {})
 
 
 def _condition_code(c) -> str:

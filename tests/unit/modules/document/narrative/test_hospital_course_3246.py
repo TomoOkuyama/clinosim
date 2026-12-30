@@ -18,7 +18,7 @@ import pytest
 from clinosim.locale.i18n import t
 from clinosim.modules.clinical_course.complication_labels import complication_label
 from clinosim.modules.document.narrative import _hospital_course as hc
-from clinosim.modules.document.narrative._medication_plan import medication_plan_rules
+from clinosim.modules.document.narrative._medication_plan import load_medication_plan_rules
 from clinosim.modules.document.narrative.context import build_narrative_context
 from clinosim.modules.document.narrative.renderers._shared_helpers import procedure_prose_name
 from clinosim.modules.document.narrative.renderers.section_builders.discharge_summary import (
@@ -232,13 +232,13 @@ def test_context_projects_readmission() -> None:
 
 @pytest.mark.parametrize("lang", ["en", "ja"])
 def test_every_treatment_tier_has_a_label(lang: str) -> None:
-    for tier in medication_plan_rules().tiers:
+    for tier in load_medication_plan_rules().tiers:
         label = t(f"hospital_course.treatment_tier.{tier.name}", lang)
         assert label and not label.startswith("hospital_course."), tier.name
 
 
 def test_rules_load() -> None:
-    rules = hc.hospital_course_rules()
+    rules = hc.load_hospital_course_rules()
     assert rules.notable_labs.responses["K"].high is not None
 
 

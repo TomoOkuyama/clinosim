@@ -23,7 +23,7 @@ from clinosim.modules.critical_care.discharge_holds import on_ventilator_or_niv
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.observation.ventricular_rate import VentricularRateCourse, ventricular_rate_uncontrolled
-from clinosim.modules.renal.aki_response import AkiCourse, aki_course, aki_response_rules
+from clinosim.modules.renal.aki_response import AkiCourse, aki_course, load_aki_response_rules
 from clinosim.types.encounter import OrderResult, VitalSignRecord
 
 pytestmark = pytest.mark.unit
@@ -117,7 +117,7 @@ def _temp(hours: float, celsius: float) -> VitalSignRecord:
 
 
 def test_unresolved_findings_keep_up_to_the_fever_or_the_kidney_cap() -> None:
-    rules = aki_response_rules()
+    rules = load_aki_response_rules()
     keeps = _criterion("findings_unresolved").keeps_at_ceiling
     febrile = _inputs(findings_unresolved=True, vitals=(_temp(0, 39.5),))
     assert keeps(febrile, TARGET_LOS + rules.fever_max_extension_days - 1)

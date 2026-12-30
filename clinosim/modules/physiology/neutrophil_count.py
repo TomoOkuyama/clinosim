@@ -34,7 +34,7 @@ class _NeutrophilFraction(BaseModel):
 
 
 @cache
-def _rules() -> _NeutrophilFraction:
+def _load_rules() -> _NeutrophilFraction:
     path = Path(__file__).resolve().parent / "reference_data" / "neutrophil_fraction.yaml"
     return _NeutrophilFraction.model_validate(load_data_yaml(path) or {})
 
@@ -43,5 +43,5 @@ def neutrophil_fraction(inflammation: float) -> float:
     """The share of the white cells that are neutrophils at ``inflammation``
     (0 to 1): the baseline plus the slope times the inflammation, at most the
     maximum."""
-    rules = _rules()
+    rules = _load_rules()
     return min(rules.maximum, rules.baseline + rules.inflammation_slope * max(0.0, inflammation))

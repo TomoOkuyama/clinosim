@@ -39,7 +39,7 @@ class _NarrativeCountries(BaseModel):
 
 
 @cache
-def narrative_countries() -> frozenset[str]:
+def load_narrative_countries() -> frozenset[str]:
     """Upper-case codes of the countries whose resources get a generated narrative."""
     table = _NarrativeCountries.model_validate(load_validated_yaml(_COUNTRIES_YAML, _NarrativeCountries))
     return frozenset(c.upper() for c in table.countries)

@@ -10,8 +10,8 @@ from clinosim import determinism
 from clinosim.modules.clinical_course.complications import normalized_complications
 from clinosim.modules.clinical_course.delirium import (
     delirium_code,
-    delirium_rules,
     derive_delirium,
+    load_delirium_rules,
 )
 from clinosim.modules.observation.avpu import avpu_from_state
 from clinosim.types.clinical import PhysiologicalState
@@ -31,7 +31,7 @@ def _vitals(levels: list[str]) -> list[VitalSignRecord]:
 
 
 def test_rules_load_and_name_f05() -> None:
-    rules = delirium_rules()
+    rules = load_delirium_rules()
     assert rules.icd_code == "F05"
     assert rules.complication_name == "delirium"
     assert delirium_code() == "F05"
@@ -69,7 +69,7 @@ def test_unresponsive_days_are_not_delirium() -> None:
 
 def test_existing_delirium_complication_is_not_duplicated() -> None:
     assert derive_delirium(_vitals(["V", "V", "V"]), 0.9, _ADM, existing=["icu_delirium"]) is None
-    assert "icu_delirium" in delirium_rules().existing_names
+    assert "icu_delirium" in load_delirium_rules().existing_names
 
 
 def test_entry_round_trips_resolution_fields() -> None:

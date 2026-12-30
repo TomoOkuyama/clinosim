@@ -13,8 +13,8 @@ from functools import lru_cache
 from typing import Any
 
 from clinosim.modules.document.narrative._interval_events import PROCEDURE_KEYS
-from clinosim.modules.document.narrative._narrative_interpretation_thresholds import notable_lab_rules
-from clinosim.modules.document.narrative._outpatient_results import outpatient_results
+from clinosim.modules.document.narrative._narrative_interpretation_thresholds import load_notable_lab_rules
+from clinosim.modules.document.narrative._outpatient_results import load_outpatient_results
 from clinosim.modules.observation.engine import canonical_lab_name
 
 _EVENT_VALUES = ("visit_type", "visit_condition_id")
@@ -34,7 +34,8 @@ def stated(source: Mapping[str, Any] | None, names: Iterable[str]) -> dict[str, 
 def _cited_labs() -> frozenset[str]:
     """The canonical names, in lower case, of the results a later note may cite."""
     return frozenset(
-        {a.lower() for a in outpatient_results().prior_lab_analytes} | {notable_lab_rules().aki.analyte.lower()}
+        {a.lower() for a in load_outpatient_results().prior_lab_analytes}
+        | {load_notable_lab_rules().aki.analyte.lower()}
     )
 
 

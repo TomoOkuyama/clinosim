@@ -13,7 +13,7 @@ from __future__ import annotations
 import pytest
 
 from clinosim.codes.drugs import all_drug_ids, drug_classes
-from clinosim.modules.drug_safety.admission_holds import renal_hold_limit, renal_medication_rules
+from clinosim.modules.drug_safety.admission_holds import load_renal_medication_rules, renal_hold_limit
 from clinosim.modules.renal.aki_response import holds_for_aki
 
 pytestmark = pytest.mark.unit
@@ -28,10 +28,10 @@ def _acei_arb() -> list[str]:
 def test_no_acei_or_arb_without_a_label_limit_is_on_the_renal_list() -> None:
     drugs = _acei_arb()
     assert {"lisinopril", "candesartan"} <= set(drugs), "the catalog's ACE inhibitors and ARBs are found"
-    listed = {d for d in drugs if d in renal_medication_rules()}
+    listed = {d for d in drugs if d in load_renal_medication_rules()}
     assert listed <= _WITH_A_LABEL_LIMIT, listed
     for drug in _WITH_A_LABEL_LIMIT:
-        assert drug in renal_medication_rules() and renal_hold_limit(drug, "US") is not None
+        assert drug in load_renal_medication_rules() and renal_hold_limit(drug, "US") is not None
 
 
 def test_the_acute_kidney_injury_hold_still_holds_every_acei_and_arb() -> None:

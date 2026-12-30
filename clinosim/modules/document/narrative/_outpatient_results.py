@@ -67,7 +67,7 @@ class OutpatientResults(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def outpatient_results() -> OutpatientResults:
+def load_outpatient_results() -> OutpatientResults:
     """The validated ``outpatient_results.yaml`` (shared, read-only)."""
     return OutpatientResults.model_validate(load_data_yaml(_REF_FILE))
 
@@ -93,7 +93,7 @@ def known_labs(ctx: Any) -> list[Any]:
 
 def _is_screening_score(ctx: Any, lab: Any) -> bool:
     """Whether ``lab`` is a screening-score result of the note's own encounter."""
-    if str(_o(lab, "lab_name", "") or "") not in outpatient_results().screening_scores:
+    if str(_o(lab, "lab_name", "") or "") not in load_outpatient_results().screening_scores:
         return False
     enc = getattr(ctx, "encounter", None)
     enc_id = str(_o(enc, "encounter_id", "") or "") if enc is not None else ""
@@ -132,10 +132,10 @@ def stage_from_pending_lab(ctx: Any, code: str, stored: str) -> bool:
     ``longitudinal.stage_refresh`` from the latest result of the record, which
     includes the labs of this visit reported after the note was authored."""
     from clinosim.modules.document.narrative._as_of import results_after
-    from clinosim.modules.longitudinal.stage_refresh import stage_from_labs_rules
+    from clinosim.modules.longitudinal.stage_refresh import load_stage_from_labs_rules
     from clinosim.modules.observation.engine import canonical_lab_name
 
-    rules = stage_from_labs_rules()
+    rules = load_stage_from_labs_rules()
     code_u = str(code).upper()
     if code_u.startswith(rules.ckd.icd_base):
         # Issue #3466: a pending creatinine restates the stage as well.
@@ -201,7 +201,7 @@ def _walk_prior_lab_values(labs: list[Any], cutoff: datetime | None) -> dict[str
     """The body of :func:`prior_lab_values` for one list of results."""
     from clinosim.modules.observation.engine import canonical_lab_name
 
-    wanted = {a.lower() for a in outpatient_results().prior_lab_analytes}
+    wanted = {a.lower() for a in load_outpatient_results().prior_lab_analytes}
     best: dict[str, tuple[datetime, Any]] = {}
     for lab in labs:
         name = str(_o(lab, "lab_name", "") or "")
@@ -240,7 +240,7 @@ def latest_lab_stage(code: str, stored: str, labs: dict[str, tuple[Any, str | No
 
 def _latest_egfr(labs: dict[str, tuple[Any, str | None, str]], patient: Any) -> tuple[float, str] | None:
     """``(eGFR, YYYY-MM-DD)`` of the latest renal function in ``labs``."""
-    from clinosim.modules.longitudinal.stage_refresh import creatinine_egfr, stage_from_labs_rules
+    from clinosim.modules.longitudinal.stage_refresh import creatinine_egfr, load_stage_from_labs_rules
 
     candidates: list[tuple[str, int, float]] = []
     egfr = labs.get("egfr")
@@ -249,7 +249,7 @@ def _latest_egfr(labs: dict[str, tuple[Any, str | None, str]], patient: Any) -> 
             candidates.append((egfr[2], 1, float(egfr[0])))
         except (TypeError, ValueError):
             pass
-    cr = labs.get(stage_from_labs_rules().ckd.creatinine_lab.lower())
+    cr = labs.get(load_stage_from_labs_rules().ckd.creatinine_lab.lower())
     if cr is not None and patient is not None:
         at = parse_iso_datetime(cr[2], lenient=True)
         derived = creatinine_egfr(patient, cr[0], at, cr[1]) if at is not None else None
@@ -265,7 +265,7 @@ def screening_scores(lab_results: list[Any]) -> list[tuple[str, float, str | Non
     """The visit's screening scores as ``(lab name, value, follow-up key)``;
     the follow-up key is set for a positive screen. Lab order, one entry per
     score (the last draw)."""
-    spec = outpatient_results().screening_scores
+    spec = load_outpatient_results().screening_scores
     seen: dict[str, tuple[str, float, str | None]] = {}
     for lab in lab_results or []:
         name = str(_o(lab, "lab_name", "") or "")

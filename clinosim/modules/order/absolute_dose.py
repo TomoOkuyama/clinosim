@@ -145,7 +145,7 @@ class CalvertDosing(BaseModel):
 
 
 @cache
-def _calvert() -> CalvertDosing:
+def _load_calvert() -> CalvertDosing:
     return CalvertDosing.model_validate(load_validated_yaml(_CALVERT_REF, CalvertDosing))
 
 
@@ -161,7 +161,7 @@ def calvert_dose(auc: float, gfr_ml_min: float) -> float:
     label): ``auc x (GFR + 25)``, the estimated GFR capped at the FDA's 125
     mL/min (``calvert_dosing.yaml``), rounded as dispensed. Pure and RNG-free
     (Issue #4292)."""
-    ref = _calvert()
+    ref = _load_calvert()
     gfr = min(max(float(gfr_ml_min), 0.0), ref.gfr_cap_ml_per_minute)
     return _rounded(float(auc) * (gfr + ref.nonrenal_clearance_ml_per_minute))
 

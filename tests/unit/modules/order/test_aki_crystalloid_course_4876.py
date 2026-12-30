@@ -18,12 +18,12 @@ import yaml
 
 import clinosim
 from clinosim.modules.order.crystalloid_course import (
-    crystalloid_course_rules,
     end_crystalloid_courses,
     is_crystalloid_challenge,
+    load_crystalloid_course_rules,
 )
 from clinosim.modules.order.engine import place_admission_orders
-from clinosim.modules.order.maintenance_iv_fluid import maintenance_iv_fluid_rules
+from clinosim.modules.order.maintenance_iv_fluid import load_maintenance_iv_fluid_rules
 from clinosim.types.encounter import IntakeOutputRecord, Order, OrderStatus, OrderType
 
 pytestmark = pytest.mark.unit
@@ -62,15 +62,15 @@ def test_the_aki_crystalloid_is_placed_as_a_challenge(country: str) -> None:
     )
     fluids = [o for o in placed if o.drug_id in {"normal_saline", "lactated_ringer_solution"}]
     assert len(fluids) == 1
-    assert fluids[0].fluid_regimen == "challenge" == crystalloid_course_rules().challenge_regimen
+    assert fluids[0].fluid_regimen == "challenge" == load_crystalloid_course_rules().challenge_regimen
     assert is_crystalloid_challenge(fluids[0])
-    assert "challenge" in maintenance_iv_fluid_rules().fluid_regimens
+    assert "challenge" in load_maintenance_iv_fluid_rules().fluid_regimens
 
 
 def test_the_course_ends_after_its_hours_when_nothing_else_ends_it() -> None:
     order = _challenge()
     assert _end(order) == [order]
-    assert order.administer_until == _START + timedelta(hours=crystalloid_course_rules().course_hours)
+    assert order.administer_until == _START + timedelta(hours=load_crystalloid_course_rules().course_hours)
 
 
 def test_a_second_pass_changes_nothing() -> None:
@@ -83,7 +83,7 @@ def test_a_second_pass_changes_nothing() -> None:
 
 def test_an_anuric_day_ends_the_course_at_the_next_midnight() -> None:
     order = _challenge()
-    anuric = crystalloid_course_rules().anuria_ml_per_day - 1
+    anuric = load_crystalloid_course_rules().anuria_ml_per_day - 1
     _end(order, day_start=datetime(2025, 10, 11), io_records=[_io(date(2025, 10, 10), anuric)])
     # The midnight is earlier than the course length from 05:27.
     assert order.administer_until <= datetime(2025, 10, 11)
@@ -91,9 +91,9 @@ def test_an_anuric_day_ends_the_course_at_the_next_midnight() -> None:
 
 def test_a_day_with_urine_does_not_end_the_course() -> None:
     order = _challenge()
-    enough = crystalloid_course_rules().anuria_ml_per_day
+    enough = load_crystalloid_course_rules().anuria_ml_per_day
     _end(order, day_start=datetime(2025, 10, 11), io_records=[_io(date(2025, 10, 10), enough)])
-    assert order.administer_until == _START + timedelta(hours=crystalloid_course_rules().course_hours)
+    assert order.administer_until == _START + timedelta(hours=load_crystalloid_course_rules().course_hours)
 
 
 def test_a_potassium_at_the_treatment_threshold_ends_the_course_at_its_result() -> None:
@@ -106,7 +106,7 @@ def test_a_potassium_at_the_treatment_threshold_ends_the_course_at_its_result() 
 def test_a_potassium_below_the_threshold_does_not_end_the_course() -> None:
     order = _challenge()
     _end(order, potassium=[(_START + timedelta(hours=1), 5.9)])
-    assert order.administer_until == _START + timedelta(hours=crystalloid_course_rules().course_hours)
+    assert order.administer_until == _START + timedelta(hours=load_crystalloid_course_rules().course_hours)
 
 
 def test_the_start_of_dialysis_ends_the_course_at_the_session() -> None:
@@ -142,7 +142,7 @@ def test_only_challenge_orders_are_read() -> None:
 
 
 def test_the_rules_are_data() -> None:
-    rules = crystalloid_course_rules()
+    rules = load_crystalloid_course_rules()
     assert 0 < rules.course_hours <= 24
     assert rules.anuria_ml_per_day > 0
 
@@ -206,6 +206,6 @@ def test_the_daily_loop_step_and_the_mar_give_no_fluid_after_the_first_end() -> 
 
 
 def crystalloid_course_rules_procedure() -> str:
-    from clinosim.modules.renal.renal_replacement import renal_replacement_rules
+    from clinosim.modules.renal.renal_replacement import load_renal_replacement_rules
 
-    return renal_replacement_rules().procedure_type
+    return load_renal_replacement_rules().procedure_type

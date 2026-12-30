@@ -29,7 +29,7 @@ _RESOLVERS = {
         "jp_clins_lab_system",
         "jlac10_display",
         "lookup",
-        "slug_to_code",
+        "load_slug_to_code",
         "code_system",
         "system_keys",
         "CodeSystem",

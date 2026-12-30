@@ -15,7 +15,7 @@ from datetime import datetime
 import pytest
 
 from clinosim import fired_counters
-from clinosim.modules.clinical_course.complication_actions import complication_action_rules, stop_actions_of
+from clinosim.modules.clinical_course.complication_actions import load_complication_action_rules, stop_actions_of
 from clinosim.modules.clinical_course.complication_handlers.stop_orders import complication_stop_orders
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.order.stop_marker import STOP_REASON_COMPLICATION_HOLD
@@ -49,7 +49,7 @@ def _hemorrhagic_transformation() -> dict:
 
 def test_the_hemorrhagic_transformation_declares_an_executed_hold_of_every_antithrombotic() -> None:
     assert stop_actions_of(_hemorrhagic_transformation()) == ["hold_antithrombotics"]
-    spec = complication_action_rules().stop_actions["hold_antithrombotics"]
+    spec = load_complication_action_rules().stop_actions["hold_antithrombotics"]
     assert set(spec.classes) == {"anticoagulant", "antiplatelet"}
     assert spec.stop_reason == STOP_REASON_COMPLICATION_HOLD
     assert spec.planned_prophylaxis is True  # Issue #4384

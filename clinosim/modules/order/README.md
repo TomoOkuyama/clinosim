@@ -495,7 +495,7 @@ from clinosim.modules.order.stop_marker import (
   outpatient chemotherapy cycle passes the Cockcroft-Gault clearance from the
   cycle's pre-treatment creatinine.
 - **Admission order sets** ([`reference_data/admission_order_sets.yaml`](reference_data/admission_order_sets.yaml),
-  read by `engine.admission_care_supportive_types`, validated by
+  read by `engine.load_admission_care_supportive_types`, validated by
   `_AdmissionOrderSets`, `extra="forbid"`; Issue #3242): every order
   `place_admission_orders` writes, and the admission day's
   `place_imaging_orders` orders, carry `Order.order_set`
