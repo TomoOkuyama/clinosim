@@ -4244,7 +4244,8 @@
 </tr>
 </tbody>
 </table>
-<p>Flags such as <code>causes_vte</code> and <code>causes_myocardial_injury</code> raise lab values at generation time; they are explained in <a href="https://github.com/TomoOkuyama/clinosim/blob/master/SCENARIO_FLAGS.md"><code>SCENARIO_FLAGS.md</code></a>. The condition names used inside a file (<code>age_over_75</code>, <code>CKD</code>, <code>coagulation_status &gt; 0.3</code>) come from a closed list described in <a href="../../design-guides/condition-vocabulary-spec/"><code>docs/design-guides/condition-vocabulary-spec.md</code></a>; an unknown name stops the load.</p>
+<p>Flags such as <code>causes_vte</code> and <code>causes_myocardial_injury</code> raise lab values at generation time; they are explained in <a href="https://github.com/TomoOkuyama/clinosim/blob/master/SCENARIO_FLAGS.md"><code>SCENARIO_FLAGS.md</code></a>. The condition names used inside a file (<code>age &gt;= 75</code>, <code>ckd</code>, <code>coagulation_status &gt; 0.3</code>) come from a closed list described in <a href="../../design-guides/condition-vocabulary-spec/"><code>docs/design-guides/condition-vocabulary-spec.md</code></a>; an unknown name stops the load.</p>
+<p>A limit on a number is always written as a comparison, never inside a name: <code>age &gt;= 75</code>, <code>bun &gt; 80</code> (the latest BUN of the stay), <code>icu_days &gt; 7</code> (more than seven days in the ICU). The words you may compare are a closed list too; a comparison on an unknown word stops the load. A comparison such as <code>age &gt;= 75</code> is typed with half-width characters: switch the Japanese input method off, then type <code>&gt;</code> (Shift + <code>.</code>) and <code>=</code> as two keys (<code>&lt;</code> is Shift + <code>,</code>). Some editor fonts draw the two characters <code>&gt;=</code> as one <code>≥</code> sign (a ligature); the file still holds two characters and is correct. If a comparison was typed with full-width characters or with the single character <code>≥</code> / <code>≧</code>, the load stops and the message shows the text to write, which you can copy into the file: <code>unknown severity modifier condition 'age ≧ 75'; write 'age &gt;= 75'</code>.</p>
 <p>An ED or outpatient condition file, for example <code>clinosim/modules/encounter/reference_data/renal_colic.yaml</code>, is shorter:</p>
 <table>
 <thead>
@@ -4526,7 +4527,7 @@
 <td>Every coefficient that turns the hidden state into a lab or a vital sign, and how states influence each other. These are kept as named constants on purpose; a clinician steers them through the course of a disease in its file</td>
 </tr>
 <tr>
-<td>Which condition names a disease file may use (<code>CKD</code>, <code>immunosuppressed</code>, <code>age_over_75</code>) and how each is decided</td>
+<td>Which condition names a disease file may use (<code>ckd</code>, <code>immunosuppressed</code>, <code>age &gt;= 75</code>) and how each is decided</td>
 <td><code>clinosim/modules/clinical_course/complication_risk_conditions.py</code>, <code>modifier_conditions.py</code></td>
 <td>The cut-offs and drug classes behind the names are data in <code>clinosim/modules/clinical_course/reference_data/condition_thresholds.yaml</code></td>
 </tr>

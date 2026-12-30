@@ -4091,9 +4091,9 @@
 </span></code></pre></div>
 <p>The line under the model name is the key that is not allowed. This message does not print the file name; the disease you ran (<code>sepsis</code>) tells you which file, and the key name tells you which line to look for. Fix the spelling, or remove the key if you meant to add something new (a new key needs a developer, see <a href="../editing-and-checking/#what-lives-in-code-and-how-to-request-a-change">what lives in code</a>).</p>
 <ul>
-<li><strong>An unknown condition name</strong> (here <code>age_over_75</code> written as <code>age_over_75x</code>). The message names the file, the place inside it and the name:</li>
+<li><strong>An unknown condition name</strong> (here <code>ckd</code> written as <code>CKD</code>). The message names the file, the place inside it and the name, and, for a name that was replaced, the name to write:</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ValueError: sepsis.yaml: severity.modifiers[0].condition: unknown severity modifier condition 'age_over_75x' (register it in clinical_course/modifier_conditions.py, ...)
+<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ValueError: sepsis.yaml: severity.modifiers[0].condition: unknown severity modifier condition 'CKD'; write 'ckd' (docs/design-guides/naming-spec.md section 4) (register it in clinical_course/modifier_conditions.py, ...)
 </span></code></pre></div>
 <p>Condition names come from a closed list (<a href="../../design-guides/condition-vocabulary-spec/"><code>docs/design-guides/condition-vocabulary-spec.md</code></a>). Use a name from the list. If the condition you need is not on it, open a correction issue: adding a name is a developer task.</p>
 <p>On GitHub the same failure appears as a red unit-test job. Open the job log and search for <code>validation error</code> or <code>unknown</code>. You can also reproduce it locally with the command above (installation is in the <a href="https://github.com/TomoOkuyama/clinosim/blob/master/README.md">README</a>).</p>

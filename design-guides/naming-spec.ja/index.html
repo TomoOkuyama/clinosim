@@ -4108,10 +4108,10 @@
 <td>Issue #5359 の値集合ガード</td>
 </tr>
 <tr>
-<td>数値の閾値は比較式 <code>&lt;変数&gt; &lt;演算子&gt; &lt;数値&gt;</code>(演算子は <code>&lt;</code>、<code>&lt;=</code>、<code>&gt;</code>、<code>&gt;=</code>)で書く。限界を含むかどうかが読め、小数と負の数も書ける。限界を名前に埋め込んだ名前は使わない。</td>
-<td><code>age &gt;= 75</code></td>
-<td><code>age_over_75</code> / <code>BUN_above_80</code> / <code>GCS_below_10</code> は不可</td>
-<td><code>condition_name</code></td>
+<td>数値の閾値は比較式 <code>&lt;変数&gt; &lt;演算子&gt; &lt;数値&gt;</code>(演算子は <code>&lt;</code>、<code>&lt;=</code>、<code>&gt;</code>、<code>&gt;=</code>)で書く。限界を含むかどうかが読め、小数と負の数も書ける。演算子・数字・空白は半角 (ASCII) で書く。<code>&gt;=</code> は <code>&gt;</code> と <code>=</code> の 2 つのキーである。全角や 1 文字の形 (<code>＞＝</code>、<code>≥</code>、<code>≧</code>、<code>７５</code>) と逆順の演算子 (<code>=&gt;</code>) は、書くべき文字列を示して読み込みを止める。限界を名前に埋め込んだ名前は使わない。変数は語彙が宣言したものに限る: <code>age</code>、生理状態変数、<code>stay_risk_factors.yaml</code> の入院中の検査値 (<code>bun</code>、<code>inr</code>)、入院中の日数 (<code>icu_days</code>)、過去の入院の回数、まだ読まれていないと宣言した変数 (<code>ejection_fraction</code>。この比較式は受け付けられ、planned として報告される)。二つの限界を同時に持つ条件 (ある値未満、または別の値超) は、限界を表に持つ名前にする (<code>potassium_derangement</code>)。</td>
+<td><code>age &gt;= 75</code>、<code>bun &gt; 80</code>、<code>icu_days &gt; 7</code></td>
+<td><code>age_over_75</code> / <code>bun_above_80</code> / <code>icu_stay_over_7_days</code> は不可</td>
+<td><code>condition_name</code> (基準値 0)</td>
 </tr>
 <tr>
 <td>属性の水準は <code>&lt;属性&gt;_&lt;水準&gt;</code>、入院前の出来事は <code>prior_&lt;出来事&gt;</code>、現在の慢性疾患は疾患名、薬効群の服用は <code>&lt;薬効群&gt;_use</code>。</td>
@@ -4123,7 +4123,7 @@
 <td>キー <code>condition</code> には評価される名前だけを書く。読み手向けの文(監視トリガー)は <code>description</code> に書く。</td>
 <td>—</td>
 <td>—</td>
-<td>移行(Issue #5359)まではレビュー</td>
+<td>移行(Issue #5361)まではレビュー</td>
 </tr>
 </tbody>
 </table>
@@ -4170,8 +4170,8 @@
 </thead>
 <tbody>
 <tr>
-<td>同義の条件名と、文を持つ <code>condition</code> キー</td>
-<td>#5359</td>
+<td>疾患プロトコルの <code>triggers</code> のリストとオーダー規則の <code>condition</code> キーは、どのコードも評価しない文を持つ (178 件)。判定点のレジストリの導入時に、判定点の評価される名前にするか <code>description</code> に移す</td>
+<td>#5361</td>
 </tr>
 <tr>
 <td>一つのキーに決める前にすべての用例を読む必要があるキーの系統: <code>drug</code> / <code>drug_id</code>、<code>icd</code> / <code>icd_code</code> / <code>icd_codes</code>、<code>min</code> / <code>max</code> と <code>low</code> / <code>high</code>、<code>note</code> / <code>notes</code>、<code>enabled</code> / <code>active</code>、ハイフン入りの <code>kind</code> の値</td>

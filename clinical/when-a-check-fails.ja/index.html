@@ -3924,9 +3924,9 @@
 </span></code></pre></div>
 <p>モデル名の下の行が、許可されていないキーです。このメッセージにはファイル名が出ません。実行した疾患 (<code>sepsis</code>) からファイルが分かり、キー名からどの行かが分かります。綴りを直してください。新しい項目を足すつもりだった場合は、キーを消します (新しいキーの追加は開発者の作業です。<a href="../editing-and-checking.ja/#コードにあるものと変更の依頼方法">コードにあるもの</a> を参照)。</p>
 <ul>
-<li><strong>未知の条件名</strong> (ここでは <code>age_over_75</code> を <code>age_over_75x</code> にした場合)。メッセージにファイル名、ファイル内の位置、名前が出ます。</li>
+<li><strong>未知の条件名</strong> (ここでは <code>ckd</code> を <code>CKD</code> と書いた場合)。メッセージにファイル名、ファイル内の位置、名前が出ます。置き換えられた名前の場合は、書くべき名前も出ます。</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ValueError: sepsis.yaml: severity.modifiers[0].condition: unknown severity modifier condition 'age_over_75x' (register it in clinical_course/modifier_conditions.py, ...)
+<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ValueError: sepsis.yaml: severity.modifiers[0].condition: unknown severity modifier condition 'CKD'; write 'ckd' (docs/design-guides/naming-spec.md section 4) (register it in clinical_course/modifier_conditions.py, ...)
 </span></code></pre></div>
 <p>条件名は閉じた一覧から選びます (<a href="../../design-guides/condition-vocabulary-spec.ja/"><code>docs/design-guides/condition-vocabulary-spec.ja.md</code></a>)。一覧にある名前を使ってください。必要な条件が一覧になければ、訂正 issue を起こしてください。名前の追加は開発者の作業です。</p>
 <p>GitHub 上では、同じ失敗が赤いユニットテストのジョブとして表示されます。ジョブのログを開き、<code>validation error</code> か <code>unknown</code> を検索してください。上のコマンドでローカルでも再現できます (インストールは <a href="https://github.com/TomoOkuyama/clinosim/blob/master/README.ja.md">README</a>)。</p>

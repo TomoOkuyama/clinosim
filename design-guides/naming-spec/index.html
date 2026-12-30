@@ -4255,10 +4255,10 @@
 <td>value-set guard of Issue #5359</td>
 </tr>
 <tr>
-<td>A threshold on a number is the comparison <code>&lt;variable&gt; &lt;operator&gt; &lt;number&gt;</code> with <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>; it says whether the limit is included, and takes decimals and negative numbers. A name that encodes the limit is not used.</td>
-<td><code>age &gt;= 75</code></td>
-<td>not <code>age_over_75</code> / <code>BUN_above_80</code> / <code>GCS_below_10</code></td>
-<td><code>condition_name</code></td>
+<td>A threshold on a number is the comparison <code>&lt;variable&gt; &lt;operator&gt; &lt;number&gt;</code> with <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>; it says whether the limit is included, and takes decimals and negative numbers. The operator, the digits and the blanks are half-width (ASCII) characters: <code>&gt;=</code> is the two keys <code>&gt;</code> and <code>=</code>. A full-width or one-character form (<code>＞＝</code>, <code>≥</code>, <code>≧</code>, <code>７５</code>) and a reversed operator (<code>=&gt;</code>) stop the load with the text to write. A name that encodes the limit is not used. The variable is one a vocabulary declares: <code>age</code>, a physiology state variable, a stay lab reading of <code>stay_risk_factors.yaml</code> (<code>bun</code>, <code>inr</code>), a stay duration (<code>icu_days</code>), an earlier-stay count, or a variable declared as not read yet (<code>ejection_fraction</code>; such a comparison is accepted and reported as planned). Two limits at once (below one or above another) are a name whose limits are in a table (<code>potassium_derangement</code>).</td>
+<td><code>age &gt;= 75</code>, <code>bun &gt; 80</code>, <code>icu_days &gt; 7</code></td>
+<td>not <code>age_over_75</code> / <code>bun_above_80</code> / <code>icu_stay_over_7_days</code></td>
+<td><code>condition_name</code> (baseline 0)</td>
 </tr>
 <tr>
 <td>A level of an attribute is <code>&lt;attribute&gt;_&lt;level&gt;</code>; an event before the stay is <code>prior_&lt;event&gt;</code>; a current chronic disease is the disease name; taking a drug class is <code>&lt;class&gt;_use</code>.</td>
@@ -4270,7 +4270,7 @@
 <td>The key <code>condition</code> holds an evaluated name only. A sentence for a reader (a monitoring trigger) is under <code>description</code>.</td>
 <td>—</td>
 <td>—</td>
-<td>review until migrated (Issue #5359)</td>
+<td>review until migrated (Issue #5361)</td>
 </tr>
 </tbody>
 </table>
@@ -4317,8 +4317,8 @@
 </thead>
 <tbody>
 <tr>
-<td>Synonymous condition names and the <code>condition</code> key that holds sentences</td>
-<td>#5359</td>
+<td>The <code>condition</code> key of the <code>triggers</code> lists and of the order rules of a disease protocol holds sentences no code evaluates (178 entries). They become evaluated names of a decision point, or move to <code>description</code>, with the decision-point registry</td>
+<td>#5361</td>
 </tr>
 <tr>
 <td>Key families whose every use must be read before one key is fixed: <code>drug</code> / <code>drug_id</code>, <code>icd</code> / <code>icd_code</code> / <code>icd_codes</code>, <code>min</code> / <code>max</code> against <code>low</code> / <code>high</code>, <code>note</code> / <code>notes</code>, <code>enabled</code> / <code>active</code>; hyphenated <code>kind</code> values</td>

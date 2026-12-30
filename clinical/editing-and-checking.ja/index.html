@@ -4044,7 +4044,8 @@
 </tr>
 </tbody>
 </table>
-<p><code>causes_vte</code> や <code>causes_myocardial_injury</code> のようなフラグは、生成時に検査値を上げます。説明は <a href="https://github.com/TomoOkuyama/clinosim/blob/master/SCENARIO_FLAGS.ja.md"><code>SCENARIO_FLAGS.ja.md</code></a> にあります。ファイル内で使う条件名 (<code>age_over_75</code>、<code>CKD</code>、<code>coagulation_status &gt; 0.3</code>) は固定の一覧から選びます。<a href="../../design-guides/condition-vocabulary-spec.ja/"><code>docs/design-guides/condition-vocabulary-spec.ja.md</code></a> を参照してください。未知の名前は読み込みを止めます。</p>
+<p><code>causes_vte</code> や <code>causes_myocardial_injury</code> のようなフラグは、生成時に検査値を上げます。説明は <a href="https://github.com/TomoOkuyama/clinosim/blob/master/SCENARIO_FLAGS.ja.md"><code>SCENARIO_FLAGS.ja.md</code></a> にあります。ファイル内で使う条件名 (<code>age &gt;= 75</code>、<code>ckd</code>、<code>coagulation_status &gt; 0.3</code>) は固定の一覧から選びます。<a href="../../design-guides/condition-vocabulary-spec.ja/"><code>docs/design-guides/condition-vocabulary-spec.ja.md</code></a> を参照してください。未知の名前は読み込みを止めます。</p>
+<p>数値の限界は必ず比較式で書き、名前の中には入れません: <code>age &gt;= 75</code>、<code>bun &gt; 80</code> (入院中の最新の BUN)、<code>icu_days &gt; 7</code> (ICU 在室が 7 日を超える)。比較できる語も固定の一覧で、一覧にない語の比較式は読み込みを止めます。<code>age &gt;= 75</code> のような比較式は半角文字で打ちます。日本語入力をオフにして (「英数」キー)、<code>&gt;</code> (Shift + <code>.</code>) と <code>=</code> を 2 つのキーとして続けて打ちます (<code>&lt;</code> は Shift + <code>,</code>)。エディタのフォントによっては、2 文字の <code>&gt;=</code> が 1 つの <code>≥</code> の形に描かれます (合字)。その場合もファイルの中身は 2 文字で、正しい書き方です。全角文字や 1 文字の <code>≥</code> / <code>≧</code> で打ってしまった場合は、読み込みが止まり、書くべき文字列がメッセージに出ます。そのままファイルにコピーできます: <code>unknown severity modifier condition 'age ≧ 75'; write 'age &gt;= 75'</code>。</p>
 <p>救急・外来の病態ファイル (例 <code>clinosim/modules/encounter/reference_data/renal_colic.yaml</code>) はより短い構成です。</p>
 <table>
 <thead>
@@ -4326,7 +4327,7 @@
 <td>隠れた状態を検査値やバイタルサインに変えるすべての係数と、状態どうしの影響。意図的に名前つきの定数として保たれている。臨床の方は、疾患ファイルの疾患の経過を通じてこれを動かす</td>
 </tr>
 <tr>
-<td>疾患ファイルで使える条件名 (<code>CKD</code>、<code>immunosuppressed</code>、<code>age_over_75</code>) とその判定方法</td>
+<td>疾患ファイルで使える条件名 (<code>ckd</code>、<code>immunosuppressed</code>、<code>age &gt;= 75</code>) とその判定方法</td>
 <td><code>clinosim/modules/clinical_course/complication_risk_conditions.py</code>、<code>modifier_conditions.py</code></td>
 <td>条件名の背後にあるカットオフと薬効分類は <code>clinosim/modules/clinical_course/reference_data/condition_thresholds.yaml</code> のデータ</td>
 </tr>
