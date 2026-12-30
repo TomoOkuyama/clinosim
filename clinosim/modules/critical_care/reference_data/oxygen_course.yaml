@@ -90,7 +90,7 @@ min_flow_lpm: 1.0
 #
 # Source: none of the values below comes from a guideline; they are modelling choices of this simulator.
 # oxygenation_impairment_below and consciousness_impairment_below are set well under the intubation
-# thresholds (AIRWAY_OXYGENATION_MIN 0.6 and AIRWAY_CONSCIOUSNESS_MIN 0.62 in
+# thresholds (MIN_AIRWAY_OXYGENATION 0.6 and MIN_AIRWAY_CONSCIOUSNESS 0.62 in
 # clinosim/modules/critical_care/_critical_care_thresholds.py) so that an extubated patient no longer meets
 # the airway criteria; the day counts and equivalent_flow_lpm are plain choices (a ventilated patient is
 # oxygenated at least as well as on a 10 L/min mask). A reviewer with a weaning guideline should replace them.

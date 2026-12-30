@@ -11,15 +11,15 @@ __all__ = [
     "VITALS_ACUITY_PERFUSION_UNSTABLE_THRESHOLD",
     "VITALS_ACUITY_INFLAMMATION_UNSTABLE_THRESHOLD",
     "VITALS_ACUITY_PERFUSION_CRITICAL_THRESHOLD",
-    "VITALS_BID_STABLE_INFLAMMATION_MAX",
+    "MAX_VITALS_BID_STABLE_INFLAMMATION",
     "VITALS_FULL_JITTER_MIN_SD",
     "VITALS_MONITOR_JITTER_MIN_SD",
     "VITALS_PAIN_INFLAMMATION_SCALE",
     "VITALS_PAIN_EARLY_DAY_LIFT",
     "VITALS_PAIN_NOISE_SD",
-    "VITALS_PAIN_MIN",
-    "VITALS_PAIN_MAX",
-    "VITALS_IMPROVING_NOTE_INFLAMMATION_MAX",
+    "MIN_VITALS_PAIN",
+    "MAX_VITALS_PAIN",
+    "MAX_VITALS_IMPROVING_NOTE_INFLAMMATION",
     "VITALS_ACUITY_CONSCIOUSNESS_UNSTABLE",
     "VITALS_ACUITY_CONSCIOUSNESS_CRITICAL",
     "VITALS_ACUITY_OXYGENATION_UNSTABLE",
@@ -49,7 +49,7 @@ multiplier trigger (``MORTALITY_LOW_PERFUSION_THRESHOLD`` in
 ``_discharge_gate_thresholds.py``) — the two constants intentionally
 share the same threshold since both mark "critically hypoperfused"."""
 
-VITALS_BID_STABLE_INFLAMMATION_MAX: float = 0.1
+MAX_VITALS_BID_STABLE_INFLAMMATION: float = 0.1
 """``inflammation_level`` strictly below which a late-stay patient can
 drop to bid vitals — combined with ``days.late_stable_min_day`` of ``vitals_schedule.yaml``.
 
@@ -84,19 +84,19 @@ VITALS_PAIN_NOISE_SD: float = 1.5
 Same convention as :data:`REHAB_PAIN_STD` (post-op rehab): NRS pain
 carries meaningful patient-to-patient reporting variability."""
 
-VITALS_PAIN_MIN: int = 0
+MIN_VITALS_PAIN: int = 0
 """Lower bound (integer) of the 0-10 NRS pain scale."""
 
-VITALS_PAIN_MAX: int = 10
+MAX_VITALS_PAIN: int = 10
 """Upper bound (integer) of the 0-10 NRS pain scale."""
 
-VITALS_IMPROVING_NOTE_INFLAMMATION_MAX: float = 0.1
+MAX_VITALS_IMPROVING_NOTE_INFLAMMATION: float = 0.1
 """``inflammation_level`` strictly below which the nursing note flags
 "improving, appetite good" (combined with
 ``nursing_note.improving_min_day``).
 
 0.1 approximates near-resolved inflammation — same cutoff as
-:data:`VITALS_BID_STABLE_INFLAMMATION_MAX` for logical consistency."""
+:data:`MAX_VITALS_BID_STABLE_INFLAMMATION` for logical consistency."""
 
 # Issue #2092: monitoring intensity from the state axes.
 VITALS_ACUITY_CONSCIOUSNESS_UNSTABLE: float = 0.25

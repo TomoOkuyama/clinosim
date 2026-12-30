@@ -34,19 +34,19 @@ __all__ = [
     "ADL_ACUITY_FULL_AT",
     "ADL_MAX_GAIN_PER_ASSESSMENT",
     "ADL_ASSESSMENT_INTERVAL_DAYS",
-    "ADL_BARTHEL_MAX",
-    "ADL_BARTHEL_MIN",
+    "MAX_ADL_BARTHEL",
+    "MIN_ADL_BARTHEL",
     "ADL_BARTHEL_NOISE_SD",
-    "ADL_COMP_BATHING_MAX",
-    "ADL_COMP_BOWEL_MAX",
-    "ADL_COMP_BLADDER_MAX",
-    "ADL_COMP_DRESSING_MAX",
-    "ADL_COMP_FEEDING_MAX",
-    "ADL_COMP_GROOMING_MAX",
-    "ADL_COMP_MOBILITY_MAX",
-    "ADL_COMP_STAIRS_MAX",
-    "ADL_COMP_TOILET_MAX",
-    "ADL_COMP_TRANSFERS_MAX",
+    "MAX_ADL_COMP_BATHING",
+    "MAX_ADL_COMP_BOWEL",
+    "MAX_ADL_COMP_BLADDER",
+    "MAX_ADL_COMP_DRESSING",
+    "MAX_ADL_COMP_FEEDING",
+    "MAX_ADL_COMP_GROOMING",
+    "MAX_ADL_COMP_MOBILITY",
+    "MAX_ADL_COMP_STAIRS",
+    "MAX_ADL_COMP_TOILET",
+    "MAX_ADL_COMP_TRANSFERS",
     "ADL_DAY0_ACUTE_PENALTY",
     "ADL_INFLAMMATION_PENALTY_SCALE",
     "ADL_OLDEST_AGE_PENALTY",
@@ -79,10 +79,10 @@ weekly (day 7, 14, ...), plus at discharge — matches JP 回復期
 # Barthel base score + age adjustments
 # ---------------------------------------------------------------------------
 
-ADL_BARTHEL_MAX: int = 100
+MAX_ADL_BARTHEL: int = 100
 """Maximum Barthel Index score (100 = fully independent)."""
 
-ADL_BARTHEL_MIN: int = 0
+MIN_ADL_BARTHEL: int = 0
 """Minimum Barthel Index score (0 = totally dependent)."""
 
 ADL_OLDEST_AGE_THRESHOLD: int = 85
@@ -176,34 +176,34 @@ trajectory, and this noise adds day-level scoring variability."""
 # ---------------------------------------------------------------------------
 # Sum: 10+5+5+10+10+10+10+15+15+10 = 100 (Barthel max)
 
-ADL_COMP_FEEDING_MAX: int = 10
+MAX_ADL_COMP_FEEDING: int = 10
 """Max Barthel points for feeding (standard Barthel)."""
 
-ADL_COMP_BATHING_MAX: int = 5
+MAX_ADL_COMP_BATHING: int = 5
 """Max Barthel points for bathing (standard Barthel)."""
 
-ADL_COMP_GROOMING_MAX: int = 5
+MAX_ADL_COMP_GROOMING: int = 5
 """Max Barthel points for grooming (standard Barthel)."""
 
-ADL_COMP_DRESSING_MAX: int = 10
+MAX_ADL_COMP_DRESSING: int = 10
 """Max Barthel points for dressing (standard Barthel)."""
 
-ADL_COMP_BOWEL_MAX: int = 10
+MAX_ADL_COMP_BOWEL: int = 10
 """Max Barthel points for bowel control (standard Barthel)."""
 
-ADL_COMP_BLADDER_MAX: int = 10
+MAX_ADL_COMP_BLADDER: int = 10
 """Max Barthel points for bladder control (standard Barthel)."""
 
-ADL_COMP_TOILET_MAX: int = 10
+MAX_ADL_COMP_TOILET: int = 10
 """Max Barthel points for toilet use (standard Barthel)."""
 
-ADL_COMP_TRANSFERS_MAX: int = 15
+MAX_ADL_COMP_TRANSFERS: int = 15
 """Max Barthel points for transfers (standard Barthel)."""
 
-ADL_COMP_MOBILITY_MAX: int = 15
+MAX_ADL_COMP_MOBILITY: int = 15
 """Max Barthel points for mobility (standard Barthel)."""
 
-ADL_COMP_STAIRS_MAX: int = 10
+MAX_ADL_COMP_STAIRS: int = 10
 """Max Barthel points for stairs (standard Barthel)."""
 
 

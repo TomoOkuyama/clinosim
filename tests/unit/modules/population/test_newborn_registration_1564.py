@@ -214,9 +214,9 @@ def test_register_newborn_with_config_attaches_nka_allergy_and_death_date() -> N
     # which is the adult-generator mean.
     assert record.care_seeking_threshold != 0.3
     # And it lands inside the operational clamp band.
-    from clinosim.modules.population.engine import CARE_SEEKING_CLAMP_MAX, CARE_SEEKING_CLAMP_MIN
+    from clinosim.modules.population.engine import MAX_CARE_SEEKING_CLAMP, MIN_CARE_SEEKING_CLAMP
 
-    assert CARE_SEEKING_CLAMP_MIN <= record.care_seeking_threshold <= CARE_SEEKING_CLAMP_MAX
+    assert MIN_CARE_SEEKING_CLAMP <= record.care_seeking_threshold <= MAX_CARE_SEEKING_CLAMP
 
 
 def test_newborn_affected_when_both_parents_cf_carriers() -> None:

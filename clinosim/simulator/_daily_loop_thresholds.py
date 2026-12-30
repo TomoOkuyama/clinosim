@@ -9,14 +9,14 @@ from __future__ import annotations
 
 __all__ = [
     "TREATMENT_ESCALATION_DAY",
-    "TREATMENT_ESCALATION_INFLAMMATION_MIN",
+    "MIN_TREATMENT_ESCALATION_INFLAMMATION",
 ]
 
 TREATMENT_ESCALATION_DAY: int = 3
 """Post-admission day on which the "not improving → escalate" gate
 fires."""
 
-TREATMENT_ESCALATION_INFLAMMATION_MIN: float = 0.3
+MIN_TREATMENT_ESCALATION_INFLAMMATION: float = 0.3
 """``inflammation_level`` strictly above which day-3 treatment
 escalation is triggered.
 

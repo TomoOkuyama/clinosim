@@ -23,7 +23,7 @@ from clinosim.modules.longitudinal.stage_refresh import load_stage_from_labs_rul
 
 __all__ = ["ckd_stage_egfr_target", "profile_for_ckd_stage", "renal_reserve_for_ckd_stage"]
 
-_RESERVE_MIN = 0.01
+_MIN_RESERVE = 0.01
 _STEPS = 40  # bisection steps: the reserve is found to about 1e-12
 
 
@@ -84,7 +84,7 @@ def renal_reserve_for_ckd_stage(
         creatinine = chronic_creatinine(dataclasses.replace(profile, renal_reserve=reserve), conditions, sex, age)
         return estimated_gfr(creatinine, age, sex, height_cm, country)
 
-    low, high = _RESERVE_MIN, 1.0
+    low, high = _MIN_RESERVE, 1.0
     at_high = egfr(high)
     if at_high is None:
         return drawn

@@ -6,7 +6,7 @@ bounds. They set the arrival vitals and pain scores of ED patients.
 The arrival vital-sign set of an ED patient (``arrival_vitals.ed_arrival_vitals``)
 is recorded at a fixed offset from the arrival and carries a pain score from the
 ED pain model. ED presentations are acute → pain skews higher than baseline.
-The score is ``clamp(ED_PAIN_MIN, ED_PAIN_MAX, rng.normal(inflammation * scale +
+The score is ``clamp(MIN_ED_PAIN, MAX_ED_PAIN, rng.normal(inflammation * scale +
 baseline, noise))`` where the coefficients are the ones in this module. The ED
 simulator (``clinosim/simulator/emergency.py``, ``ed_procedures.py``) reads the
 same offset and pain bounds through this module.
@@ -31,10 +31,10 @@ from clinosim.datafiles import load_validated_yaml
 __all__ = [
     "ED_PAIN_BASELINE",
     "ED_PAIN_INFLAMMATION_SCALE",
-    "ED_PAIN_MAX",
-    "ED_PAIN_MIN",
+    "MAX_ED_PAIN",
+    "MIN_ED_PAIN",
     "ED_PAIN_NOISE_STD",
-    "ED_VITALS_OFFSET_MIN",
+    "ED_VITALS_OFFSET_MINUTES",
 ]
 
 
@@ -55,7 +55,7 @@ def _load_thresholds() -> _EdArrivalFile:
     return _EdArrivalFile.model_validate(load_validated_yaml(_ED_ARRIVAL_YAML, _EdArrivalFile))
 
 
-ED_VITALS_OFFSET_MIN: int = _load_thresholds().vital_signs_offset_minutes
+ED_VITALS_OFFSET_MINUTES: int = _load_thresholds().vital_signs_offset_minutes
 """Fixed minutes from ``visit_time`` at which ED vitals are captured (``ed_arrival.yaml``)."""
 
 
@@ -63,11 +63,11 @@ ED_VITALS_OFFSET_MIN: int = _load_thresholds().vital_signs_offset_minutes
 # ED pain-score model
 # ---------------------------------------------------------------------------
 
-ED_PAIN_MIN: int = 0
+MIN_ED_PAIN: int = 0
 """Lower bound of the 0-10 pain scale. Values below 0 (rare via the
 noise draw) are clamped up to 0."""
 
-ED_PAIN_MAX: int = 10
+MAX_ED_PAIN: int = 10
 """Upper bound of the 0-10 pain scale (standard 0-10 NRS). Values
 above 10 (also rare) are clamped down to 10."""
 

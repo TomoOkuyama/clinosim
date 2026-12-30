@@ -11,8 +11,8 @@ Clinical citations:
 - ``HIGH_FEVER_RECHECK_C`` (38.5 °C) — commonly used cutoff for provider
   notification and short-interval recheck (JCS / AHA analgesic and antipyretic
   protocol). At or above, nursing protocol pulls a recheck vitals reading
-  within :data:`FEBRILE_RECHECK_WINDOW_MIN` minutes with probability
-  :data:`FEBRILE_RECHECK_PROB` (models real-world documentation gaps —
+  within :data:`FEBRILE_RECHECK_WINDOW_MINUTES` minutes with probability
+  :data:`FEBRILE_RECHECK_PROBABILITY` (models real-world documentation gaps —
   every-time recheck would over-state adherence).
 
 All values would otherwise be bare literals inside
@@ -25,20 +25,20 @@ See Issue #561.
 from __future__ import annotations
 
 __all__ = [
-    "FEBRILE_RECHECK_PROB",
-    "FEBRILE_RECHECK_WINDOW_MIN",
+    "FEBRILE_RECHECK_PROBABILITY",
+    "FEBRILE_RECHECK_WINDOW_MINUTES",
     "HIGH_FEVER_RECHECK_C",
 ]
 
 HIGH_FEVER_RECHECK_C: float = 38.5
 """High-fever cutoff (°C) — triggers short-interval recheck at
-:data:`FEBRILE_RECHECK_PROB` probability."""
+:data:`FEBRILE_RECHECK_PROBABILITY` probability."""
 
-FEBRILE_RECHECK_PROB: float = 0.7
+FEBRILE_RECHECK_PROBABILITY: float = 0.7
 """Probability that a febrile recheck actually happens (models documentation
 gap — 30% of high-fever patients do NOT get a recorded recheck in the
 30–60-min window)."""
 
-FEBRILE_RECHECK_WINDOW_MIN: tuple[int, int] = (30, 60)
+FEBRILE_RECHECK_WINDOW_MINUTES: tuple[int, int] = (30, 60)
 """Recheck window (min, max) in minutes when a recheck DOES fire — matches
 standard nursing protocol for post-antipyretic monitoring."""

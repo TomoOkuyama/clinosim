@@ -37,16 +37,16 @@ def _init_newborn_care_seeking_threshold(person: Any, config: Any, rng: np.rando
     config layout: ``age_conditional["0-14"]`` or
     ``threshold_mean`` fallback, with ``threshold_sd`` from the same
     block or the module-level default. Clamped to the locale's
-    operational band ``[CARE_SEEKING_CLAMP_MIN, CARE_SEEKING_CLAMP_MAX]``.
+    operational band ``[MIN_CARE_SEEKING_CLAMP, MAX_CARE_SEEKING_CLAMP]``.
 
     The sample is drawn from ``rng``, the generator of the delivery that
     registers the newborn.
     """
     from clinosim.locale.loader import load_demographics
     from clinosim.modules.population.engine import (
-        CARE_SEEKING_CLAMP_MAX,
-        CARE_SEEKING_CLAMP_MIN,
         CARE_SEEKING_THRESHOLD_SD_DEFAULT,
+        MAX_CARE_SEEKING_CLAMP,
+        MIN_CARE_SEEKING_CLAMP,
         _care_seeking_threshold_mean,
     )
 
@@ -60,7 +60,7 @@ def _init_newborn_care_seeking_threshold(person: Any, config: Any, rng: np.rando
     sd = float(cs.get("threshold_sd", CARE_SEEKING_THRESHOLD_SD_DEFAULT))
 
     threshold = float(rng.normal(mean, sd))
-    threshold = max(CARE_SEEKING_CLAMP_MIN, min(CARE_SEEKING_CLAMP_MAX, threshold))
+    threshold = max(MIN_CARE_SEEKING_CLAMP, min(MAX_CARE_SEEKING_CLAMP, threshold))
     person.care_seeking_threshold = threshold
 
 

@@ -27,14 +27,14 @@ See Issue #637.
 from __future__ import annotations
 
 __all__ = [
-    "NONRESULT_ORDER_TRIVIAL_OFFSET_MIN",
-    "STATE_DELAY_FLOOR_MIN",
+    "NONRESULT_ORDER_TRIVIAL_OFFSET_MINUTES",
+    "STATE_DELAY_FLOOR_MINUTES",
     "STATE_DELAY_JITTER_MEAN",
     "STATE_DELAY_JITTER_STD",
 ]
 
 
-NONRESULT_ORDER_TRIVIAL_OFFSET_MIN: int = 5
+NONRESULT_ORDER_TRIVIAL_OFFSET_MINUTES: int = 5
 """Fixed minutes added to ``ordered_datetime`` when the order type
 neither ``lab`` nor ``imaging`` (medication, diet, etc.) — such orders
 have no lab-turnaround workflow, so the "result time" is a
@@ -64,7 +64,7 @@ hospital lab / imaging queues where two identical orders placed
 minutes apart return within roughly 20% of each other's turnaround."""
 
 
-STATE_DELAY_FLOOR_MIN: float = 10.0
+STATE_DELAY_FLOOR_MINUTES: float = 10.0
 """Minimum result-return delay (minutes) after jitter is applied.
 
 Empirical tuning for the synthetic simulator: 10 minutes prevents the

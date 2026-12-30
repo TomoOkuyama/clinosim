@@ -27,30 +27,30 @@ See Issue #637.
 from __future__ import annotations
 
 __all__ = [
-    "DELAY_MAX_DELAY_ROUTINE_MIN",
-    "DELAY_MAX_DELAY_STAT_MIN",
+    "DELAY_MAX_DELAY_ROUTINE_MINUTES",
+    "DELAY_MAX_DELAY_STAT_MINUTES",
     "DELAY_CONGESTION_CAP",
     "DELAY_CONGESTION_UTILIZATION_FLOOR",
     "DELAY_QUEUE_UTILIZATION_CEILING",
     "DELAY_QUEUE_UTILIZATION_FLOOR",
     "DELAY_STAFF_CAP",
     "DELAY_STAFF_FLOOR",
-    "FALLBACK_BASE_ROUTINE_MIN",
-    "FALLBACK_BASE_STAT_MIN",
+    "FALLBACK_BASE_ROUTINE_MINUTES",
+    "FALLBACK_BASE_STAT_MINUTES",
     "FALLBACK_LAB_STAFF",
     "FALLBACK_NURSING_STAFF",
     "FALLBACK_OR_STAFF",
     "FALLBACK_PHARMACY_STAFF",
     "FALLBACK_QUEUE_UTILIZATION",
     "FALLBACK_RADIOLOGY_STAFF",
-    "FALLBACK_REPORTING_ROUTINE_MIN",
-    "FALLBACK_REPORTING_STAT_MIN",
+    "FALLBACK_REPORTING_ROUTINE_MINUTES",
+    "FALLBACK_REPORTING_STAT_MINUTES",
     "FALLBACK_RESOURCE_CAPACITY",
     "FALLBACK_WEEKEND_MODIFIER",
     "SHIFT_DAY_END_HOUR_EXCLUSIVE",
     "SHIFT_DAY_START_HOUR",
     "SHIFT_EVENING_START_HOUR",
-    "WEEKEND_WEEKDAY_MIN",
+    "MIN_WEEKEND_WEEKDAY",
 ]
 
 
@@ -78,7 +78,7 @@ uses ``hour >= SHIFT_EVENING_START_HOUR`` while the day-shift check
 uses ``hour < SHIFT_DAY_END_HOUR_EXCLUSIVE`` — same numeric value,
 distinct semantic role."""
 
-WEEKEND_WEEKDAY_MIN: int = 5
+MIN_WEEKEND_WEEKDAY: int = 5
 """Minimum ``weekday()`` value that flags a weekend day.
 
 ``datetime.weekday()`` returns 0=Monday .. 6=Sunday; 5 = Saturday
@@ -185,7 +185,7 @@ Empirical tuning for the synthetic simulator: 4× matches the observed
 night-shift reality — even skeleton crews rarely produce more than
 a 4× slowdown compared to full weekday staffing."""
 
-DELAY_MAX_DELAY_STAT_MIN: float = 240.0
+DELAY_MAX_DELAY_STAT_MINUTES: float = 240.0
 """Hard delay ceiling for STAT orders (minutes) — 4 hours.
 
 Empirical tuning for the synthetic simulator: STAT orders that
@@ -193,24 +193,24 @@ would otherwise exceed 4 hours are capped, matching the clinical
 convention that a STAT order sitting past 4 hours would be re-
 prioritized / expedited manually."""
 
-DELAY_MAX_DELAY_ROUTINE_MIN: float = 720.0
+DELAY_MAX_DELAY_ROUTINE_MINUTES: float = 720.0
 """Hard delay ceiling for routine orders (minutes) — 12 hours.
 
 Empirical tuning for the synthetic simulator: routine orders that
 would exceed 12 hours are capped, matching the convention that
 same-day routine turnaround is the outer clinical expectation."""
 
-FALLBACK_BASE_STAT_MIN: int = 20
+FALLBACK_BASE_STAT_MINUTES: int = 20
 """Fallback base processing time (minutes) for STAT orders when the
 YAML entry is missing."""
 
-FALLBACK_BASE_ROUTINE_MIN: int = 45
+FALLBACK_BASE_ROUTINE_MINUTES: int = 45
 """Fallback base processing time (minutes) for routine orders."""
 
-FALLBACK_REPORTING_STAT_MIN: int = 15
+FALLBACK_REPORTING_STAT_MINUTES: int = 15
 """Fallback reporting time (minutes) for STAT imaging reads."""
 
-FALLBACK_REPORTING_ROUTINE_MIN: int = 120
+FALLBACK_REPORTING_ROUTINE_MINUTES: int = 120
 """Fallback reporting time (minutes) for routine imaging reads —
 2 hours matches the routine core-radiology turnaround."""
 

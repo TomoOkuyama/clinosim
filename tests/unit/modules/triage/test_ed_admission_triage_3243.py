@@ -15,7 +15,7 @@ import pytest
 
 from clinosim.modules._shared import ED_TRIAGE_DATA_SOURCE, ORDER_SET_ADMISSION_INITIAL
 from clinosim.modules.observation.nursing_enricher import enrich_nursing
-from clinosim.modules.triage._triage_thresholds import ED_VITALS_OFFSET_MIN
+from clinosim.modules.triage._triage_thresholds import ED_VITALS_OFFSET_MINUTES
 from clinosim.modules.triage.engine import admitted_ed_stay, triage_enricher, triage_level
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import VitalSignRecord
@@ -84,7 +84,7 @@ def test_via_ed_admission_gets_one_physiology_derived_arrival_vital_set() -> Non
     arrival = [v for v in record.vital_signs if v.data_source == ED_TRIAGE_DATA_SOURCE]
     assert len(arrival) == 1
     vs = arrival[0]
-    assert vs.timestamp == _ADMISSION - admitted_ed_stay() + timedelta(minutes=ED_VITALS_OFFSET_MIN)
+    assert vs.timestamp == _ADMISSION - admitted_ed_stay() + timedelta(minutes=ED_VITALS_OFFSET_MINUTES)
     assert vs.timestamp < _ADMISSION
     for field in ("temperature_celsius", "heart_rate", "systolic_bp", "diastolic_bp", "respiratory_rate", "spo2"):
         assert getattr(vs, field) is not None, field

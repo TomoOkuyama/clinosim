@@ -33,8 +33,8 @@ from clinosim.modules.drug_safety.mar_holds import MarHolds, mar_hold_flags, mar
 from clinosim.modules.drug_safety.sodium_hold import SodiumCourse
 from clinosim.modules.drug_safety.vasoactive_hold import vasoactive_hold_reason, vasoactive_infusions
 from clinosim.modules.order._mar_thresholds import (
-    MAR_JITTER_MEAN_MIN,
-    MAR_JITTER_STD_MIN,
+    MAR_JITTER_MEAN_MINUTES,
+    MAR_JITTER_STD_MINUTES,
     MAR_PATIENT_REFUSAL_PROBABILITY,
     MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC,
 )
@@ -433,7 +433,9 @@ def generate_mar(
                     given_from,
                     scheduled
                     + timedelta(
-                        minutes=determinism.sha_normal(f"{_mar_salt}|jitter", MAR_JITTER_MEAN_MIN, MAR_JITTER_STD_MIN)
+                        minutes=determinism.sha_normal(
+                            f"{_mar_salt}|jitter", MAR_JITTER_MEAN_MINUTES, MAR_JITTER_STD_MINUTES
+                        )
                     ),
                 )
                 if status == "given"

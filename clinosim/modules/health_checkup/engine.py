@@ -43,26 +43,26 @@ from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.document.narrative.registry import document_loinc
 from clinosim.modules.health_checkup._checkup_thresholds import (
-    CHECKUP_TYPE_REGIONAL_UNION_AGE_MIN,
-    CHECKUP_TYPE_SPECIFIC_AGE_MIN,
     DBP_MEASUREMENT_NOISE_SD,
-    DBP_PHYSIOLOGIC_MAX,
-    DBP_PHYSIOLOGIC_MIN,
     DBP_VITALS_FALLBACK,
     HBA1C_DM_MEASUREMENT_NOISE_SD,
-    HBA1C_DM_PHYSIOLOGIC_MAX,
-    HBA1C_DM_PHYSIOLOGIC_MIN,
     HBA1C_GC_FALLBACK,
     HBA1C_NONDM_AGE_SCALE,
     HBA1C_NONDM_MEASUREMENT_NOISE_SD,
-    HBA1C_NONDM_PHYSIOLOGIC_MAX,
-    HBA1C_NONDM_PHYSIOLOGIC_MIN,
     LDL_MEASUREMENT_NOISE_SD,
-    LDL_PHYSIOLOGIC_MAX,
-    LDL_PHYSIOLOGIC_MIN,
+    MAX_DBP_PHYSIOLOGIC,
+    MAX_HBA1C_DM_PHYSIOLOGIC,
+    MAX_HBA1C_NONDM_PHYSIOLOGIC,
+    MAX_LDL_PHYSIOLOGIC,
+    MAX_SBP_PHYSIOLOGIC,
+    MIN_CHECKUP_TYPE_REGIONAL_UNION_AGE,
+    MIN_CHECKUP_TYPE_SPECIFIC_AGE,
+    MIN_DBP_PHYSIOLOGIC,
+    MIN_HBA1C_DM_PHYSIOLOGIC,
+    MIN_HBA1C_NONDM_PHYSIOLOGIC,
+    MIN_LDL_PHYSIOLOGIC,
+    MIN_SBP_PHYSIOLOGIC,
     SBP_MEASUREMENT_NOISE_SD,
-    SBP_PHYSIOLOGIC_MAX,
-    SBP_PHYSIOLOGIC_MIN,
     SBP_VITALS_FALLBACK,
 )
 from clinosim.modules.immunization.visits import VAX_ENCOUNTER_PREFIX
@@ -90,9 +90,9 @@ from clinosim.types.encounter import (
 # 年齢帯単一 dispatch で単純化する。将来 sub-PR で保険種別 / 就業状態を
 # 参照した精緻化余地あり。
 def _select_checkup_type(age: int) -> str:
-    if age >= CHECKUP_TYPE_REGIONAL_UNION_AGE_MIN:
+    if age >= MIN_CHECKUP_TYPE_REGIONAL_UNION_AGE:
         return "regional_union"
-    if age >= CHECKUP_TYPE_SPECIFIC_AGE_MIN:
+    if age >= MIN_CHECKUP_TYPE_SPECIFIC_AGE:
         return "specific"
     return "occupational"
 
@@ -147,8 +147,8 @@ def _derive_checkup_values(
     bv = _o(patient, "baseline_vitals", None)
     sbp_base = float(_o(bv, "systolic_bp", SBP_VITALS_FALLBACK) if bv is not None else SBP_VITALS_FALLBACK)
     dbp_base = float(_o(bv, "diastolic_bp", DBP_VITALS_FALLBACK) if bv is not None else DBP_VITALS_FALLBACK)
-    sbp = float(np.clip(sbp_base + rng.normal(0.0, SBP_MEASUREMENT_NOISE_SD), SBP_PHYSIOLOGIC_MIN, SBP_PHYSIOLOGIC_MAX))
-    dbp = float(np.clip(dbp_base + rng.normal(0.0, DBP_MEASUREMENT_NOISE_SD), DBP_PHYSIOLOGIC_MIN, DBP_PHYSIOLOGIC_MAX))
+    sbp = float(np.clip(sbp_base + rng.normal(0.0, SBP_MEASUREMENT_NOISE_SD), MIN_SBP_PHYSIOLOGIC, MAX_SBP_PHYSIOLOGIC))
+    dbp = float(np.clip(dbp_base + rng.normal(0.0, DBP_MEASUREMENT_NOISE_SD), MIN_DBP_PHYSIOLOGIC, MAX_DBP_PHYSIOLOGIC))
 
     # HbA1c:DM 有無で分岐
     dm_condition = None
@@ -176,8 +176,8 @@ def _derive_checkup_values(
         hba1c = float(
             np.clip(
                 hba1c_true + rng.normal(0.0, HBA1C_DM_MEASUREMENT_NOISE_SD),
-                HBA1C_DM_PHYSIOLOGIC_MIN,
-                HBA1C_DM_PHYSIOLOGIC_MAX,
+                MIN_HBA1C_DM_PHYSIOLOGIC,
+                MAX_HBA1C_DM_PHYSIOLOGIC,
             )
         )
     else:
@@ -185,8 +185,8 @@ def _derive_checkup_values(
         hba1c = float(
             np.clip(
                 hba1c_base + rng.normal(0.0, HBA1C_NONDM_MEASUREMENT_NOISE_SD),
-                HBA1C_NONDM_PHYSIOLOGIC_MIN,
-                HBA1C_NONDM_PHYSIOLOGIC_MAX,
+                MIN_HBA1C_NONDM_PHYSIOLOGIC,
+                MAX_HBA1C_NONDM_PHYSIOLOGIC,
             )
         )
 
@@ -195,7 +195,7 @@ def _derive_checkup_values(
     # 健診だけの年齢/性別モデルは同じ患者の外来 LDL と系統的にずれていた
     # (Issue #2941)。
     ldl_base = patient_lipid_panel(patient, when)["LDL"]
-    ldl = float(np.clip(ldl_base + rng.normal(0.0, LDL_MEASUREMENT_NOISE_SD), LDL_PHYSIOLOGIC_MIN, LDL_PHYSIOLOGIC_MAX))
+    ldl = float(np.clip(ldl_base + rng.normal(0.0, LDL_MEASUREMENT_NOISE_SD), MIN_LDL_PHYSIOLOGIC, MAX_LDL_PHYSIOLOGIC))
 
     return {"BMI": bmi, "SBP": sbp, "DBP": dbp, "HbA1c": hba1c, "LDL": ldl}
 

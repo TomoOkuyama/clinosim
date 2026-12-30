@@ -38,7 +38,7 @@ from clinosim.locale.free_text import localize_drug_name
 from clinosim.locale.i18n import t
 from clinosim.modules.order._mar_thresholds import (
     MAR_STAT_FIRST_DOSE_DELAY_MAX_EXCLUSIVE,
-    MAR_STAT_FIRST_DOSE_DELAY_MIN,
+    MAR_STAT_FIRST_DOSE_DELAY_MINUTES,
 )
 from clinosim.types.encounter import Order, OrderResult
 
@@ -289,7 +289,7 @@ def anticoagulant_reversal_orders(
                 # The follow-on infusion is written one first-dose delay span after
                 # the bolus, so its dose is always charted after the bolus.
                 infusion.ordered_datetime = at + timedelta(
-                    minutes=MAR_STAT_FIRST_DOSE_DELAY_MAX_EXCLUSIVE - MAR_STAT_FIRST_DOSE_DELAY_MIN
+                    minutes=MAR_STAT_FIRST_DOSE_DELAY_MAX_EXCLUSIVE - MAR_STAT_FIRST_DOSE_DELAY_MINUTES
                 )
                 minutes = {"minutes": regimen.infusion_minutes}
                 placed = [

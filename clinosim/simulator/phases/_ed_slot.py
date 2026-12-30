@@ -23,8 +23,8 @@ from clinosim.seeding import PHASE_ED_VISIT, derive_phase_rng, id_hashes, rendez
 from clinosim.simulator._scheduling_thresholds import (
     ED_FAVORED_HOURS,
     ED_MINUTE_JITTER_MAX_EXCLUSIVE,
-    ED_MINUTE_JITTER_MIN,
     ED_OCCUPATION_MISMATCH_FALLBACK,
+    MIN_ED_MINUTE_JITTER,
 )
 from clinosim.simulator._setup import _activate_cached_person
 from clinosim.simulator.emergency import _simulate_ed_visit
@@ -127,7 +127,7 @@ class EDSlotSampler:
                 month,
                 day,
                 int(rng.choice(ED_FAVORED_HOURS)),
-                int(rng.integers(ED_MINUTE_JITTER_MIN, ED_MINUTE_JITTER_MAX_EXCLUSIVE)),
+                int(rng.integers(MIN_ED_MINUTE_JITTER, ED_MINUTE_JITTER_MAX_EXCLUSIVE)),
             )
             slots.append(EDSlot(when, person.person_id, cond_idx, rng))
         for idx in self.per_birth:
@@ -255,8 +255,8 @@ def neonatal_ed_onsets(
         if not first <= day <= last:
             continue
         hour = int(ED_FAVORED_HOURS[determinism.sha_index(f"{salt}|hour", len(ED_FAVORED_HOURS))])
-        minute = ED_MINUTE_JITTER_MIN + determinism.sha_index(
-            f"{salt}|minute", ED_MINUTE_JITTER_MAX_EXCLUSIVE - ED_MINUTE_JITTER_MIN
+        minute = MIN_ED_MINUTE_JITTER + determinism.sha_index(
+            f"{salt}|minute", ED_MINUTE_JITTER_MAX_EXCLUSIVE - MIN_ED_MINUTE_JITTER
         )
         onsets.append((str(person.person_id), datetime(day.year, day.month, day.day, hour, minute)))
     return onsets

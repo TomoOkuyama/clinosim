@@ -18,8 +18,8 @@ from clinosim.modules.diagnosis._diagnosis_thresholds import (
     DEFAULT_CONFIRMATION_THRESHOLD,
     ELDERLY_HF_PRIOR_AGE_THRESHOLD,
     ELDERLY_HF_PRIOR_MULTIPLIER,
+    MIN_WORKING_DIAGNOSIS_PROBABILITY,
     NEUTRAL_LIKELIHOOD_RATIO,
-    WORKING_DIAGNOSIS_MIN_PROB,
 )
 from clinosim.modules.diagnosis.nonspecific_codes import UNRESOLVED_DIAGNOSIS_ICD
 from clinosim.types.diagnosis import DiagnosisCandidate, DifferentialDiagnosis
@@ -147,7 +147,7 @@ def initialize_differential(
     candidates.sort(key=lambda c: -c.probability)
 
     diff = DifferentialDiagnosis(candidates=candidates)
-    if candidates[0].probability > WORKING_DIAGNOSIS_MIN_PROB:
+    if candidates[0].probability > MIN_WORKING_DIAGNOSIS_PROBABILITY:
         diff.working_diagnosis = candidates[0].disease_code
     return diff
 
@@ -206,7 +206,7 @@ def update_differential(
     if top.probability >= confirmation_threshold:
         diff.confirmed = True
         diff.working_diagnosis = top.disease_code
-    elif top.probability >= WORKING_DIAGNOSIS_MIN_PROB:
+    elif top.probability >= MIN_WORKING_DIAGNOSIS_PROBABILITY:
         diff.working_diagnosis = top.disease_code
 
     return diff

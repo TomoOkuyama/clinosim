@@ -225,7 +225,7 @@ def resource_level(orders: list[Any]) -> int:
 
 # Issue #2082: physiological floor on top of the severity-based draw (ESI /
 # JTAS share the 1-5 numbering). Thresholds follow ESI v4 danger-zone vitals.
-TRIAGE_DANGER_ZONE_HR: int = 100
+TRIAGE_DANGER_ZONE_HEART_RATE: int = 100
 TRIAGE_DANGER_ZONE_RR: int = 20
 TRIAGE_DANGER_ZONE_SPO2: float = 92.0
 TRIAGE_CRITICAL_SPO2: float = 90.0
@@ -252,7 +252,7 @@ def triage_level_cap(vitals: Any) -> int:
     ):
         return 2
     if (
-        (hr is not None and hr > TRIAGE_DANGER_ZONE_HR)
+        (hr is not None and hr > TRIAGE_DANGER_ZONE_HEART_RATE)
         or (rr is not None and rr > TRIAGE_DANGER_ZONE_RR)
         or (spo2 is not None and spo2 < TRIAGE_DANGER_ZONE_SPO2)
         or (pain is not None and pain > TRIAGE_SEVERE_PAIN - 1)
@@ -407,7 +407,7 @@ def _record_ed_arrival_vitals(ctx: Any, record: Any, enc: Any, arrival: datetime
     from clinosim.modules.drug_safety.vital_holds import apply_arrival_vital_holds
     from clinosim.modules.observation.nursing import compute_gcs
     from clinosim.modules.staff.engine import assign_staff
-    from clinosim.modules.triage._triage_thresholds import ED_VITALS_OFFSET_MIN
+    from clinosim.modules.triage._triage_thresholds import ED_VITALS_OFFSET_MINUTES
     from clinosim.modules.triage.arrival_vitals import ed_arrival_vitals
 
     states = _o(record, "physiological_states", []) or []
@@ -427,7 +427,7 @@ def _record_ed_arrival_vitals(ctx: Any, record: Any, enc: Any, arrival: datetime
     vitals = ed_arrival_vitals(
         states[0],
         _o(record, "patient", None),
-        arrival + timedelta(minutes=ED_VITALS_OFFSET_MIN),
+        arrival + timedelta(minutes=ED_VITALS_OFFSET_MINUTES),
         rng,
         measured_by=nurse,
         data_source=ED_TRIAGE_DATA_SOURCE,

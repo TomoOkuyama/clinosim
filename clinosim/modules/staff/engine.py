@@ -29,13 +29,14 @@ from clinosim.modules.staff._staff_thresholds import (
     MIN_BEDS_PER_WARD,
     MIN_ED_PHYSICIANS,
     MIN_INTERNAL_MED_PHYSICIANS,
+    MIN_NURSES_PER_WARD,
+    MIN_STAFF_ID_FALLBACK,
     MIN_SURGERY_PHYSICIANS,
     NURSE_FEMALE_RATIO,
     NURSE_QUALIFICATION_YEAR_END_EXCLUSIVE,
     NURSE_QUALIFICATION_YEAR_START,
     NURSES_PER_BED_BUFFER,
     NURSES_PER_BED_DIVISOR,
-    NURSES_PER_WARD_MIN,
     PHARMACIST_COUNT,
     PHARMACIST_QUALIFICATION_YEAR_END_EXCLUSIVE,
     PHARMACIST_QUALIFICATION_YEAR_START,
@@ -46,7 +47,6 @@ from clinosim.modules.staff._staff_thresholds import (
     RADIOLOGIST_QUALIFICATION_YEAR_END_EXCLUSIVE,
     RADIOLOGIST_QUALIFICATION_YEAR_START,
     STAFF_ID_FALLBACK_MAX_EXCLUSIVE,
-    STAFF_ID_FALLBACK_MIN,
     SURGICAL_DEPARTMENTS,
     TECH_QUALIFICATION_YEAR_END_EXCLUSIVE,
     TECH_QUALIFICATION_YEAR_START,
@@ -234,7 +234,7 @@ def generate_roster(
         if inpatient_wards
         else FALLBACK_BEDS_PER_WARD
     )
-    nurses_per_ward = max(NURSES_PER_WARD_MIN, beds_per_ward // NURSES_PER_BED_DIVISOR + NURSES_PER_BED_BUFFER)
+    nurses_per_ward = max(MIN_NURSES_PER_WARD, beds_per_ward // NURSES_PER_BED_DIVISOR + NURSES_PER_BED_BUFFER)
     for dept, ward in inpatient_wards:
         nurse_counters.setdefault(dept, 0)
         for _ in range(nurses_per_ward):
@@ -519,7 +519,7 @@ def _generate_name_pair(sex: str, country: str, rng: np.random.Generator) -> tup
     givens = names_data.get(given_key, [])
 
     if not surnames or not givens:
-        return f"Staff-{rng.integers(STAFF_ID_FALLBACK_MIN, STAFF_ID_FALLBACK_MAX_EXCLUSIVE)}", ""
+        return f"Staff-{rng.integers(MIN_STAFF_ID_FALLBACK, STAFF_ID_FALLBACK_MAX_EXCLUSIVE)}", ""
 
     # Preserve existing RNG stream ordering: rng.choice on the kanji list
     # (as before), then look up the kana column via the same index. Keeping

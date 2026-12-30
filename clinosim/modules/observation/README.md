@@ -333,7 +333,7 @@ from clinosim.modules.observation.true_labs import (
     on; the daily loop orders a repeat draw and treatment follows it.
   - [`vitals_thresholds.py`](vitals_thresholds.py) (Issue #561) —
     febrile-recheck cadence (`HIGH_FEVER_RECHECK_C = 38.5`,
-    `FEBRILE_RECHECK_PROB`, `FEBRILE_RECHECK_WINDOW_MIN`).
+    `FEBRILE_RECHECK_PROBABILITY`, `FEBRILE_RECHECK_WINDOW_MINUTES`).
   - [`_nursing_score_thresholds.py`](_nursing_score_thresholds.py)
     — coefficients of the GCS and Braden formulas; score ranges and item
     cut-points are in `nursing_scores.yaml`.

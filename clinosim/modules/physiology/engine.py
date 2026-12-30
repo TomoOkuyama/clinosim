@@ -64,8 +64,6 @@ from clinosim.modules.physiology._lab_derivation_thresholds import (
     BUN_RENAL_FLOOR,
     BUN_VOLUME_LIFT_SCALE,
     CA_BASELINE_MG_DL,
-    CA_CLAMP_MAX,
-    CA_CLAMP_MIN,
     CA_HEPATIC_SCALE,
     CA_INFLAMMATION_SCALE,
     CA_RENAL_SCALE,
@@ -75,10 +73,7 @@ from clinosim.modules.physiology._lab_derivation_thresholds import (
     CK_MB_TYPE2_CAP,
     CK_MB_TYPE2_INJURY_CUBE_SCALE,
     CL_BASELINE_MEQ_L,
-    CL_CLAMP_MAX,
-    CL_CLAMP_MIN,
     CL_HCO3_DEFICIT_REFERENCE,
-    CL_NON_AG_FRACTION_MAX,
     CL_SODIUM_LINKAGE_SCALE,
     CO2_DISSOLVED_PER_MMHG,
     CREATININE_BASE_FEMALE,
@@ -93,42 +88,27 @@ from clinosim.modules.physiology._lab_derivation_thresholds import (
     D_DIMER_BASELINE,
     D_DIMER_COAGULATION_SCALE,
     D_DIMER_INFLAMMATION_SCALE,
-    D_DIMER_PHYSIOLOGIC_MAX,
-    D_DIMER_PHYSIOLOGIC_MIN,
     D_DIMER_VTE_LIFT,
     EGFR_RENAL_SCALE,
     FIBRINOGEN_BASELINE_MG_DL,
     FIBRINOGEN_COAGULATION_CONSUMPTION_SCALE,
     FIBRINOGEN_INFLAMMATION_SCALE,
-    FIBRINOGEN_PHYSIOLOGIC_MAX,
-    FIBRINOGEN_PHYSIOLOGIC_MIN,
     GGT_BASELINE_FEMALE_U_L,
     GGT_BASELINE_MALE_U_L,
     GGT_HEPATIC_SCALE,
-    GLU_CLAMP_MAX,
-    GLU_CLAMP_MIN,
     GLU_HYPERGLYCEMIA_SCALE,
     GLU_HYPOGLYCEMIA_SCALE,
     GLU_NONDM_BASELINE_MG_DL,
-    GLU_POSTPRANDIAL_BREAKFAST_HOUR_MAX,
-    GLU_POSTPRANDIAL_BREAKFAST_HOUR_MIN,
     GLU_POSTPRANDIAL_BREAKFAST_LIFT,
-    GLU_POSTPRANDIAL_DINNER_HOUR_MAX,
-    GLU_POSTPRANDIAL_DINNER_HOUR_MIN,
     GLU_POSTPRANDIAL_DINNER_LIFT,
-    GLU_POSTPRANDIAL_LUNCH_HOUR_MAX,
-    GLU_POSTPRANDIAL_LUNCH_HOUR_MIN,
     GLU_POSTPRANDIAL_LUNCH_LIFT,
     GLU_STRESS_INFLAMMATION_LIFT,
     HB_ANEMIA_SCALE,
     HB_BASELINE_FEMALE_G_DL,
     HB_BASELINE_MALE_G_DL,
     HB_FLOOR_G_DL,
-    HBA1C_NONDM_AGE_MIN,
     HBA1C_NONDM_AGE_SCALE_LAB,
     HCO3_BASELINE_MEQ_L,
-    HCO3_CLAMP_MAX,
-    HCO3_CLAMP_MIN,
     HCO3_METABOLIC_GAIN,
     HCO3_RENAL_COMPENSATION_RATIO,
     HCT_HB_RATIO,
@@ -143,12 +123,36 @@ from clinosim.modules.physiology._lab_derivation_thresholds import (
     LDH_HEPATIC_SCALE,
     LDL_BASELINE_MG_DL,
     LDL_DYSLIPIDEMIA_SCALE,
+    MAX_CA_CLAMP,
+    MAX_CL_CLAMP,
+    MAX_CL_NON_AG_RATIO,
+    MAX_D_DIMER_PHYSIOLOGIC,
+    MAX_FIBRINOGEN_PHYSIOLOGIC,
+    MAX_GLU_CLAMP,
+    MAX_GLU_POSTPRANDIAL_BREAKFAST_HOUR,
+    MAX_GLU_POSTPRANDIAL_DINNER_HOUR,
+    MAX_GLU_POSTPRANDIAL_LUNCH_HOUR,
+    MAX_HCO3_CLAMP,
+    MAX_PCO2_CLAMP,
+    MAX_PH_CLAMP,
+    MAX_PO2_CLAMP,
     MG_BASELINE_MG_DL,
     MG_CLAMP,
     MG_RENAL_SCALE,
+    MIN_CA_CLAMP,
+    MIN_CL_CLAMP,
+    MIN_D_DIMER_PHYSIOLOGIC,
+    MIN_FIBRINOGEN_PHYSIOLOGIC,
+    MIN_GLU_CLAMP,
+    MIN_GLU_POSTPRANDIAL_BREAKFAST_HOUR,
+    MIN_GLU_POSTPRANDIAL_DINNER_HOUR,
+    MIN_GLU_POSTPRANDIAL_LUNCH_HOUR,
+    MIN_HBA1C_NONDM_AGE,
+    MIN_HCO3_CLAMP,
+    MIN_PCO2_CLAMP,
+    MIN_PH_CLAMP,
+    MIN_PO2_CLAMP,
     PCO2_BASELINE_MMHG,
-    PCO2_CLAMP_MAX,
-    PCO2_CLAMP_MIN,
     PCO2_HYPOXIC_HYPERVENTILATION_MMHG,
     PCO2_RESPIRATORY_GAIN,
     PCO2_WINTERS_COMPENSATION_RATIO,
@@ -157,8 +161,6 @@ from clinosim.modules.physiology._lab_derivation_thresholds import (
     PCT_BASE_NG_ML,
     PCT_INFLAMMATION_EXPONENT_SCALE,
     PEDIATRIC_LAB_ADULT_CENTERS,
-    PH_CLAMP_MAX,
-    PH_CLAMP_MIN,
     PH_HENDERSON_HASSELBALCH_CONSTANT,
     PH_HENDERSON_PCO2_COEFF,
     PHOSPHATE_BASELINE_MG_DL,
@@ -167,8 +169,6 @@ from clinosim.modules.physiology._lab_derivation_thresholds import (
     PLT_BASELINE,
     PLT_COAGULATION_SCALE,
     PLT_FLOOR,
-    PO2_CLAMP_MAX,
-    PO2_CLAMP_MIN,
     POTASSIUM_ACIDOSIS_SCALE,
     POTASSIUM_BASE_MEQ_L,
     POTASSIUM_MAX_MEQ_L,
@@ -219,13 +219,13 @@ from clinosim.modules.physiology._state_coupling_thresholds import (
     COAG_DIC_INFLAMMATION_THRESHOLD,
     COAG_HEPATIC_DYSFUNCTION_SCALE,
     COAG_HEPATIC_DYSFUNCTION_THRESHOLD,
-    COUPLING_ANEMIA_ACTIVE_MIN,
     COUPLING_ANEMIA_INFLAMMATION_RESOLVING_THRESHOLD,
     COUPLING_ANEMIA_INFLAMMATION_SCALE,
     COUPLING_ANEMIA_INFLAMMATION_THRESHOLD,
     COUPLING_ANEMIA_RECOVERY_RATE,
     HEPATIC_FUNCTION_FLOOR,
     HYPERNATREMIA_SODIUM_SCALE,
+    MIN_COUPLING_ANEMIA_ACTIVE,
     PERFUSION_CARDIAC_BASE_OFFSET,
     PERFUSION_CARDIAC_SCALE,
     PH_COMBINED_ACID_SCALE,
@@ -235,7 +235,7 @@ from clinosim.modules.physiology._state_coupling_thresholds import (
     PH_RENAL_ACID_RENAL_THRESHOLD,
     PRERENAL_HIT_PERFUSION_SCALE,
     PRERENAL_HIT_PERFUSION_THRESHOLD,
-    PRERENAL_RECOVERY_FRACTION,
+    PRERENAL_RECOVERY_SHARE,
     RENAL_FUNCTION_FLOOR,
     VOLUME_HYPERVOLEMIA_CARDIAC_DYSFUNCTION_THRESHOLD,
     VOLUME_HYPERVOLEMIA_PERFUSION_PENALTY,
@@ -244,14 +244,10 @@ from clinosim.modules.physiology._state_coupling_thresholds import (
     VOLUME_HYPOVOLEMIA_THRESHOLD,
 )
 from clinosim.modules.physiology._vital_signs_thresholds import (
-    BP_DBP_CLAMP_MAX,
-    BP_DBP_CLAMP_MIN,
     BP_DBP_DISTRIBUTIVE_RATIO,
     BP_DBP_PERFUSION_SCALE,
     BP_DBP_SHOCK_PERFUSION_SCALE,
     BP_DBP_VOLUME_SCALE,
-    BP_SBP_CLAMP_MAX,
-    BP_SBP_CLAMP_MIN,
     BP_SBP_PERFUSION_SCALE,
     BP_SBP_SHOCK_PERFUSION_KNEE,
     BP_SBP_SHOCK_PERFUSION_SCALE,
@@ -259,14 +255,24 @@ from clinosim.modules.physiology._vital_signs_thresholds import (
     DISTRIBUTIVE_SBP_COEFF,
     DISTRIBUTIVE_THRESHOLD,
     HR_ANEMIA_SCALE,
-    HR_CLAMP_MAX,
-    HR_CLAMP_MIN,
     HR_FEVER_REFERENCE_TEMP_C,
     HR_HYPOVOLEMIA_SCALE,
     HR_PERFUSION_SCALE,
     HR_TEMPERATURE_SCALE,
-    OBSERVED_SPO2_CLAMP_MAX,
-    OBSERVED_SPO2_CLAMP_MIN,
+    MAX_BP_DBP_CLAMP,
+    MAX_BP_SBP_CLAMP,
+    MAX_HR_CLAMP,
+    MAX_OBSERVED_SPO2_CLAMP,
+    MAX_RR_CLAMP,
+    MAX_SPO2_CLAMP,
+    MAX_TEMPERATURE_CLAMP,
+    MIN_BP_DBP_CLAMP,
+    MIN_BP_SBP_CLAMP,
+    MIN_HR_CLAMP,
+    MIN_OBSERVED_SPO2_CLAMP,
+    MIN_RR_CLAMP,
+    MIN_SPO2_CLAMP,
+    MIN_TEMPERATURE_CLAMP,
     OBSERVED_TEMPERATURE_NOISE_SD,
     OBSERVED_VITALS_NOISE_SD_DEFAULT,
     OXYGENATION_HR_SCALE,
@@ -275,14 +281,10 @@ from clinosim.modules.physiology._vital_signs_thresholds import (
     PAIN_SYMPATHETIC_THRESHOLD,
     PAIN_SYMPATHETIC_WEIGHT,
     RESPIRATORY_DEPRESSION_RR_SCALE,
-    RR_CLAMP_MAX,
-    RR_CLAMP_MIN,
     RR_INFLAMMATION_SCALE,
     RR_PH_ACIDOSIS_SCALE,
     RR_VOLUME_OVERLOAD_SCALE,
     RR_VOLUME_OVERLOAD_THRESHOLD,
-    SPO2_CLAMP_MAX,
-    SPO2_CLAMP_MIN,
     SPO2_INFLAMMATION_SCALE,
     SPO2_INFLAMMATION_THRESHOLD,
     SPO2_VOLUME_OVERLOAD_SCALE,
@@ -295,8 +297,6 @@ from clinosim.modules.physiology._vital_signs_thresholds import (
     TEMPERATURE_CIRCADIAN_HOUR_OFFSET,
     TEMPERATURE_CIRCADIAN_HOUR_PERIOD,
     TEMPERATURE_CIRCADIAN_SCALE,
-    TEMPERATURE_CLAMP_MAX,
-    TEMPERATURE_CLAMP_MIN,
     TEMPERATURE_INFLAMMATION_KNEE,
     TEMPERATURE_INFLAMMATION_SCALE,
 )
@@ -518,8 +518,8 @@ HBA1C_NONDM_BASE: float = float(_HBA1C_YAML["nondm_base"])
 HBA1C_BEST: float = float(_HBA1C_YAML["best"])
 HBA1C_SPAN: float = float(_HBA1C_YAML["span"])
 HBA1C_MEASUREMENT_NOISE_SD: float = float(_HBA1C_YAML["measurement_noise_sd"])
-HBA1C_CLAMP_MIN: float = float(_HBA1C_YAML["min_clamp"])
-HBA1C_CLAMP_MAX: float = float(_HBA1C_YAML["max_clamp"])
+MIN_HBA1C_CLAMP: float = float(_HBA1C_YAML["min_clamp"])
+MAX_HBA1C_CLAMP: float = float(_HBA1C_YAML["max_clamp"])
 
 
 def hba1c_latent_at(patient: Any, when: Any) -> float | None:
@@ -834,7 +834,7 @@ def apply_coupling_rules(state: PhysiologicalState) -> None:
     # changes nothing.
     deficit_loss = max(0.0, PRERENAL_HIT_PERFUSION_THRESHOLD - state.perfusion_status) * PRERENAL_HIT_PERFUSION_SCALE
     held = state.prerenal_loss
-    new_loss = deficit_loss if deficit_loss >= held else held - (held - deficit_loss) * PRERENAL_RECOVERY_FRACTION
+    new_loss = deficit_loss if deficit_loss >= held else held - (held - deficit_loss) * PRERENAL_RECOVERY_SHARE
     if new_loss != held:
         before = state.renal_function
         state.renal_function = clamp(before + held - new_loss, RENAL_FUNCTION_FLOOR, 1.0)
@@ -884,7 +884,7 @@ def apply_coupling_rules(state: PhysiologicalState) -> None:
     # down to the patient's chronic anemia (Issue #4543).
     elif (
         state.inflammation_level < COUPLING_ANEMIA_INFLAMMATION_RESOLVING_THRESHOLD
-        and state.anemia_level > COUPLING_ANEMIA_ACTIVE_MIN
+        and state.anemia_level > MIN_COUPLING_ANEMIA_ACTIVE
     ):
         state.anemia_level = _stop_recovery_at_target(
             state,
@@ -1031,7 +1031,7 @@ def room_air_saturation(
         spo2 -= (vol - SPO2_VOLUME_OVERLOAD_THRESHOLD) * SPO2_VOLUME_OVERLOAD_SCALE
     if oxy:
         spo2 -= oxy * OXYGENATION_SPO2_SCALE
-    return clamp(spo2, SPO2_CLAMP_MIN, SPO2_CLAMP_MAX)
+    return clamp(spo2, MIN_SPO2_CLAMP, MAX_SPO2_CLAMP)
 
 
 def po2_from_saturation(saturation_pct: float) -> float:
@@ -1414,8 +1414,8 @@ def _add_coagulation_labs(labs: dict[str, float], state: PhysiologicalState, age
         FIBRINOGEN_BASELINE_MG_DL
         + infl * FIBRINOGEN_INFLAMMATION_SCALE
         - state.coagulation_status * FIBRINOGEN_COAGULATION_CONSUMPTION_SCALE,
-        FIBRINOGEN_PHYSIOLOGIC_MIN,
-        FIBRINOGEN_PHYSIOLOGIC_MAX,
+        MIN_FIBRINOGEN_PHYSIOLOGIC,
+        MAX_FIBRINOGEN_PHYSIOLOGIC,
     )
 
     # D-dimer (ug/mL FEU). Baseline 0.3 + age-adjustment (well-documented
@@ -1434,7 +1434,7 @@ def _add_coagulation_labs(labs: dict[str, float], state: PhysiologicalState, age
         + state.coagulation_status * D_DIMER_COAGULATION_SCALE
         + (D_DIMER_VTE_LIFT if causes_vte else 0.0)
     )
-    labs["D_dimer"] = clamp(d_dimer, D_DIMER_PHYSIOLOGIC_MIN, D_DIMER_PHYSIOLOGIC_MAX)
+    labs["D_dimer"] = clamp(d_dimer, MIN_D_DIMER_PHYSIOLOGIC, MAX_D_DIMER_PHYSIOLOGIC)
 
 
 def _add_perfusion_labs(labs: dict[str, float], state: PhysiologicalState) -> None:
@@ -1480,21 +1480,21 @@ def _add_blood_gas_labs(labs: dict[str, float], state: PhysiologicalState, sao2_
         hco3 += HCO3_RENAL_COMPENSATION_RATIO * (pco2 - PCO2_BASELINE_MMHG)
     # Hypoxic hyperventilation lowers pCO2 except in CO2 retainers (Issue #2088).
     pco2 -= state.oxygenation_impairment * mf * PCO2_HYPOXIC_HYPERVENTILATION_MMHG
-    pco2 = clamp(pco2, PCO2_CLAMP_MIN, PCO2_CLAMP_MAX)
-    hco3 = clamp(hco3, HCO3_CLAMP_MIN, HCO3_CLAMP_MAX)
+    pco2 = clamp(pco2, MIN_PCO2_CLAMP, MAX_PCO2_CLAMP)
+    hco3 = clamp(hco3, MIN_HCO3_CLAMP, MAX_HCO3_CLAMP)
     labs["HCO3"] = hco3
     labs["pCO2"] = pco2
     labs["pH"] = clamp(
         PH_HENDERSON_HASSELBALCH_CONSTANT + math.log10(hco3 / (PH_HENDERSON_PCO2_COEFF * pco2)),
-        PH_CLAMP_MIN,
-        PH_CLAMP_MAX,
+        MIN_PH_CLAMP,
+        MAX_PH_CLAMP,
     )
     # pO2 from the same room-air saturation the SpO2 vital uses, inverted through
     # the oxyhemoglobin dissociation curve, so SpO2 and pO2 agree (Issue #2088).
     # On supplemental oxygen the caller passes the saturation the oxygen state
     # gives, so the blood gas and the oximeter describe the same patient (Issue #3649).
     saturation = sao2_pct if sao2_pct is not None else room_air_saturation(state, LAB_REFERENCE_SAO2_PCT)
-    labs["pO2"] = clamp(po2_from_saturation(saturation), PO2_CLAMP_MIN, PO2_CLAMP_MAX)  # mm[Hg]
+    labs["pO2"] = clamp(po2_from_saturation(saturation), MIN_PO2_CLAMP, MAX_PO2_CLAMP)  # mm[Hg]
 
 
 def _add_electrolyte_labs(labs: dict[str, float], state: PhysiologicalState) -> None:
@@ -1507,8 +1507,8 @@ def _add_electrolyte_labs(labs: dict[str, float], state: PhysiologicalState) -> 
     # axis does NOT mutate ph/HCO3/pCO2 or feed back into any state variable.
     base_cl = CL_BASELINE_MEQ_L + state.sodium_status * CL_SODIUM_LINKAGE_SCALE
     hco3_deficit = max(0.0, CL_HCO3_DEFICIT_REFERENCE - labs["HCO3"])
-    non_ag_fraction = clamp(1.0 - state.anion_gap_status, 0.0, CL_NON_AG_FRACTION_MAX)
-    labs["Cl"] = clamp(base_cl + hco3_deficit * non_ag_fraction, CL_CLAMP_MIN, CL_CLAMP_MAX)
+    non_ag_fraction = clamp(1.0 - state.anion_gap_status, 0.0, MAX_CL_NON_AG_RATIO)
+    labs["Cl"] = clamp(base_cl + hco3_deficit * non_ag_fraction, MIN_CL_CLAMP, MAX_CL_CLAMP)
     # Total Ca — the lab-standard report (JLAC10 3H030 / LOINC 17861-6).
     # Corrected Ca and ionized Ca (iCa) are physician-side computations from a
     # second sample and not modelled here. Multi-axis linear coupling:
@@ -1521,7 +1521,7 @@ def _add_electrolyte_labs(labs: dict[str, float], state: PhysiologicalState) -> 
         - (1.0 - state.hepatic_function) * CA_HEPATIC_SCALE
         + state.sodium_status * CA_SODIUM_LIFT
     )
-    labs["Ca"] = clamp(ca, CA_CLAMP_MIN, CA_CLAMP_MAX)
+    labs["Ca"] = clamp(ca, MIN_CA_CLAMP, MAX_CA_CLAMP)
     # Issue #2687: total CO2 is bicarbonate plus dissolved CO2; phosphate and
     # magnesium accumulate as renal excretion falls.
     labs["CO2"] = labs["HCO3"] + CO2_DISSOLVED_PER_MMHG * labs["pCO2"]
@@ -1567,14 +1567,14 @@ def _add_glucose(
     # Postprandial rise: meals ~8h, 12h, 18h → peak 1-2h after
     # Fasting (early morning 04-07): lowest
     postprandial = 0.0
-    if GLU_POSTPRANDIAL_BREAKFAST_HOUR_MIN <= hour <= GLU_POSTPRANDIAL_BREAKFAST_HOUR_MAX:  # post-breakfast
+    if MIN_GLU_POSTPRANDIAL_BREAKFAST_HOUR <= hour <= MAX_GLU_POSTPRANDIAL_BREAKFAST_HOUR:  # post-breakfast
         postprandial = GLU_POSTPRANDIAL_BREAKFAST_LIFT
-    elif GLU_POSTPRANDIAL_LUNCH_HOUR_MIN <= hour <= GLU_POSTPRANDIAL_LUNCH_HOUR_MAX:  # post-lunch
+    elif MIN_GLU_POSTPRANDIAL_LUNCH_HOUR <= hour <= MAX_GLU_POSTPRANDIAL_LUNCH_HOUR:  # post-lunch
         postprandial = GLU_POSTPRANDIAL_LUNCH_LIFT
-    elif GLU_POSTPRANDIAL_DINNER_HOUR_MIN <= hour <= GLU_POSTPRANDIAL_DINNER_HOUR_MAX:  # post-dinner
+    elif MIN_GLU_POSTPRANDIAL_DINNER_HOUR <= hour <= MAX_GLU_POSTPRANDIAL_DINNER_HOUR:  # post-dinner
         postprandial = GLU_POSTPRANDIAL_DINNER_LIFT
     labs["Glucose"] += postprandial
-    labs["Glucose"] = clamp(labs["Glucose"], GLU_CLAMP_MIN, GLU_CLAMP_MAX)  # physiological bounds
+    labs["Glucose"] = clamp(labs["Glucose"], MIN_GLU_CLAMP, MAX_GLU_CLAMP)  # physiological bounds
 
 
 def _add_hba1c(
@@ -1593,14 +1593,14 @@ def _add_hba1c(
         # measurement-noise overlay (sigma 0.20 % per hba1c_trajectory.yaml).
         # Overrides any state.glycemic_control contribution.
         noise = float(rng.standard_normal()) * HBA1C_MEASUREMENT_NOISE_SD if rng is not None else 0.0
-        labs["HbA1c"] = clamp(hba1c_latent + noise, HBA1C_CLAMP_MIN, HBA1C_CLAMP_MAX)
+        labs["HbA1c"] = clamp(hba1c_latent + noise, MIN_HBA1C_CLAMP, MAX_HBA1C_CLAMP)
     elif is_diabetic:
         # Protocol override path (state.glycemic_control set by
         # inpatient.py from protocol.chronic_glycemic_control) or
         # legacy fallback when no longitudinal latent is available.
         labs["HbA1c"] = hba1c_from_glycemic_control(gc)
     else:
-        labs["HbA1c"] = HBA1C_NONDM_BASE + max(0, age - HBA1C_NONDM_AGE_MIN) * HBA1C_NONDM_AGE_SCALE_LAB
+        labs["HbA1c"] = HBA1C_NONDM_BASE + max(0, age - MIN_HBA1C_NONDM_AGE) * HBA1C_NONDM_AGE_SCALE_LAB
 
 
 def _apply_wbc_circadian(labs: dict[str, float], hour: int) -> None:
@@ -1739,11 +1739,11 @@ def _apply_pediatric_scaling(labs: dict[str, float], age: int, sex: str) -> None
 def rr_clamp_max(age_months: int | None) -> float:
     """Highest respiratory rate the generator allows at ``age_months``
     (Issue #2926): the pediatric ceiling for a young child, else the adult
-    ``RR_CLAMP_MAX`` (also when the age is unknown)."""
+    ``MAX_RR_CLAMP`` (also when the age is unknown)."""
     from clinosim.modules.observation.pediatric_ranges import pediatric_vital_max
 
     ceiling = pediatric_vital_max("respiratory_rate", age_months)
-    return RR_CLAMP_MAX if ceiling is None else ceiling
+    return MAX_RR_CLAMP if ceiling is None else ceiling
 
 
 def _baseline_at_age(baseline: BaselineVitals, vital: str, age_months: int | None) -> float:
@@ -1796,7 +1796,7 @@ def derive_vital_signs(
     temperature = baseline.temperature + lift_infl * TEMPERATURE_INFLAMMATION_SCALE + circadian
     if symp:
         temperature += symp * SYMPATHETIC_TEMPERATURE_SCALE
-    temperature = clamp(temperature, TEMPERATURE_CLAMP_MIN, TEMPERATURE_CLAMP_MAX)
+    temperature = clamp(temperature, MIN_TEMPERATURE_CLAMP, MAX_TEMPERATURE_CLAMP)
 
     # Heart rate
     temp_effect = max(0, (temperature - HR_FEVER_REFERENCE_TEMP_C)) * HR_TEMPERATURE_SCALE
@@ -1816,7 +1816,7 @@ def derive_vital_signs(
         hr += oxy * OXYGENATION_HR_SCALE
     if ventricular_rate is not None:
         hr = max(hr, ventricular_rate)
-    hr = clamp(hr, HR_CLAMP_MIN, HR_CLAMP_MAX)
+    hr = clamp(hr, MIN_HR_CLAMP, MAX_HR_CLAMP)
 
     # Blood pressure
     # Distributive (vasodilatory) hypotension: severe systemic inflammation lowers
@@ -1836,7 +1836,7 @@ def derive_vital_signs(
     )
     if symp:
         sbp += symp * SYMPATHETIC_SBP_SCALE
-    sbp = clamp(sbp, BP_SBP_CLAMP_MIN, BP_SBP_CLAMP_MAX)
+    sbp = clamp(sbp, MIN_BP_SBP_CLAMP, MAX_BP_SBP_CLAMP)
     dbp: float = (
         baseline.diastolic_bp
         + vol * BP_DBP_VOLUME_SCALE
@@ -1846,7 +1846,7 @@ def derive_vital_signs(
     )
     if symp:
         dbp += symp * SYMPATHETIC_DBP_SCALE
-    dbp = clamp(dbp, BP_DBP_CLAMP_MIN, BP_DBP_CLAMP_MAX)
+    dbp = clamp(dbp, MIN_BP_DBP_CLAMP, MAX_BP_DBP_CLAMP)
 
     # Respiratory rate
     rr: float = _baseline_at_age(baseline, "respiratory_rate", age_months)
@@ -1860,7 +1860,7 @@ def derive_vital_signs(
         rr += oxy * OXYGENATION_RR_SCALE
     if state.respiratory_depression:
         rr -= state.respiratory_depression * RESPIRATORY_DEPRESSION_RR_SCALE
-    rr = clamp(rr, RR_CLAMP_MIN, rr_clamp_max(age_months))
+    rr = clamp(rr, MIN_RR_CLAMP, rr_clamp_max(age_months))
 
     # SpO2
     spo2 = room_air_saturation(state, baseline.spo2, pulmonary_inflammation=pulmonary_inflammation)
@@ -1876,12 +1876,12 @@ def derive_vital_signs(
 
 
 _OBSERVED_VITAL_CLAMPS: dict[str, tuple[float, float]] = {
-    "temperature": (TEMPERATURE_CLAMP_MIN, TEMPERATURE_CLAMP_MAX),
-    "heart_rate": (HR_CLAMP_MIN, HR_CLAMP_MAX),
-    "systolic_bp": (BP_SBP_CLAMP_MIN, BP_SBP_CLAMP_MAX),
-    "diastolic_bp": (BP_DBP_CLAMP_MIN, BP_DBP_CLAMP_MAX),
-    "respiratory_rate": (RR_CLAMP_MIN, RR_CLAMP_MAX),
-    "spo2": (OBSERVED_SPO2_CLAMP_MIN, OBSERVED_SPO2_CLAMP_MAX),
+    "temperature": (MIN_TEMPERATURE_CLAMP, MAX_TEMPERATURE_CLAMP),
+    "heart_rate": (MIN_HR_CLAMP, MAX_HR_CLAMP),
+    "systolic_bp": (MIN_BP_SBP_CLAMP, MAX_BP_SBP_CLAMP),
+    "diastolic_bp": (MIN_BP_DBP_CLAMP, MAX_BP_DBP_CLAMP),
+    "respiratory_rate": (MIN_RR_CLAMP, MAX_RR_CLAMP),
+    "spo2": (MIN_OBSERVED_SPO2_CLAMP, MAX_OBSERVED_SPO2_CLAMP),
 }
 
 

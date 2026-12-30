@@ -32,22 +32,22 @@ See Issue #637.
 from __future__ import annotations
 
 __all__ = [
-    "CONGESTION_EXTRA_MEAN_MIN",
+    "CONGESTION_EXTRA_MEAN_MINUTES",
     "CONGESTION_PROBABILITY",
     "EVENING_HOUR_END",
     "EVENING_HOUR_START",
     "EVENING_STAFFING_MULTIPLIER",
-    "LAB_RESULT_MIN_DELAY_MIN",
+    "LAB_RESULT_MIN_DELAY_MINUTES",
     "NIGHT_HOUR_END",
     "NIGHT_HOUR_START",
     "NIGHT_MORNING_START_HOUR",
     "NIGHT_MORNING_START_MINUTE",
-    "POST_NIGHT_ADDITIONAL_MEAN_MIN",
-    "POST_NIGHT_ADDITIONAL_STD_MIN",
-    "ROUTINE_LAB_BASE_MEAN_MIN",
-    "ROUTINE_LAB_BASE_STD_MIN",
-    "STAT_LAB_BASE_MEAN_MIN",
-    "STAT_LAB_BASE_STD_MIN",
+    "POST_NIGHT_ADDITIONAL_MEAN_MINUTES",
+    "POST_NIGHT_ADDITIONAL_STD_MINUTES",
+    "ROUTINE_LAB_BASE_MEAN_MINUTES",
+    "ROUTINE_LAB_BASE_STD_MINUTES",
+    "STAT_LAB_BASE_MEAN_MINUTES",
+    "STAT_LAB_BASE_STD_MINUTES",
     "WEEKEND_NON_URGENT_ADDITIONAL_MULTIPLIER",
     "WEEKEND_STAFFING_MULTIPLIER",
 ]
@@ -57,21 +57,21 @@ __all__ = [
 # Family 1: base delay distributions (minutes)
 # ---------------------------------------------------------------------------
 
-STAT_LAB_BASE_MEAN_MIN: float = 45.0
+STAT_LAB_BASE_MEAN_MINUTES: float = 45.0
 """Mean base delay (minutes) for a STAT lab result. 45 min matches the
 published core-lab turnaround for STAT chemistry / hematology at an
 average hospital — the "45-minute rule" quality target."""
 
-STAT_LAB_BASE_STD_MIN: float = 15.0
+STAT_LAB_BASE_STD_MINUTES: float = 15.0
 """Standard deviation of the STAT base-delay draw."""
 
-ROUTINE_LAB_BASE_MEAN_MIN: float = 120.0
+ROUTINE_LAB_BASE_MEAN_MINUTES: float = 120.0
 """Mean base delay (minutes) for a routine lab result. 2 hours matches
 the standard "routine chemistry" batch processing interval — the
 result flows into the next available batch, so a routine order placed
 mid-batch waits ~2 h on average."""
 
-ROUTINE_LAB_BASE_STD_MIN: float = 30.0
+ROUTINE_LAB_BASE_STD_MINUTES: float = 30.0
 """Standard deviation of the routine base-delay draw."""
 
 
@@ -98,12 +98,12 @@ NIGHT_MORNING_START_MINUTE: int = 30
 starts. 6:30 AM is the standard shift-change + first-batch time in
 most hospital core labs."""
 
-POST_NIGHT_ADDITIONAL_MEAN_MIN: float = 90.0
+POST_NIGHT_ADDITIONAL_MEAN_MINUTES: float = 90.0
 """Mean additional delay (minutes) after the morning batch starts
 before a deferred night order actually resolves. Captures the queue
 depth from the accumulated overnight orders."""
 
-POST_NIGHT_ADDITIONAL_STD_MIN: float = 30.0
+POST_NIGHT_ADDITIONAL_STD_MINUTES: float = 30.0
 """Standard deviation of the post-night additional-delay draw."""
 
 
@@ -144,12 +144,12 @@ CONGESTION_PROBABILITY: float = 0.15
 """Probability that a given lab order hits a batch / equipment
 congestion event and receives an extra exponential delay."""
 
-CONGESTION_EXTRA_MEAN_MIN: float = 30.0
+CONGESTION_EXTRA_MEAN_MINUTES: float = 30.0
 """Mean of the exponential-distribution extra delay (minutes) when the
 :data:`CONGESTION_PROBABILITY` draw fires. Exponential mean 30 min
 implies a long tail — 5 % of congested orders wait 90+ min extra."""
 
-LAB_RESULT_MIN_DELAY_MIN: float = 15.0
+LAB_RESULT_MIN_DELAY_MINUTES: float = 15.0
 """Minimum lab-result delay floor (minutes) after all multipliers and
 extras are applied. 15 min is the physical lower bound of specimen
 handling + instrument processing — even a STAT order in a perfectly-

@@ -20,7 +20,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from clinosim.fired_counters import count
-from clinosim.modules.triage._triage_thresholds import ED_VITALS_OFFSET_MIN
+from clinosim.modules.triage._triage_thresholds import ED_VITALS_OFFSET_MINUTES
 from clinosim.simulator._parameters import load_ed_workflow
 from clinosim.simulator.encounter_setup import align_echo_procedures_to_imaging, fit_procedures_in_stay
 from clinosim.types.encounter import Encounter, Order, OrderType
@@ -38,7 +38,7 @@ def time_ed_procedures(procedures: list[ProcedureRecord], orders: list[Order], e
     ed_values = load_ed_workflow()
     arrival = encounter.admission_datetime
     count("ed.procedures.rooming_offset")
-    rooming = arrival + timedelta(minutes=ED_VITALS_OFFSET_MIN)
+    rooming = arrival + timedelta(minutes=ED_VITALS_OFFSET_MINUTES)
     iv_orders = [o.ordered_datetime for o in orders if _is_iv(o)]
     imaging = [o.ordered_datetime for o in orders if o.order_type == OrderType.IMAGING]
     after_treatment = arrival + timedelta(minutes=ed_values.treatment_order_offset_minutes.mean)

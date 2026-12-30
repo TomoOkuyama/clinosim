@@ -847,10 +847,10 @@ def _place_chronic_monitoring_orders(
     return orders
 
 
-PRN_PAIN_NON_OPIOID_MIN: int = 4
-PRN_PAIN_OPIOID_MIN: int = 7
-PRN_SYMPATHETIC_MIN: float = 0.25
-PRN_ADMIN_DELAY_MIN: int = 10
+MIN_PRN_PAIN_NON_OPIOID: int = 4
+MIN_PRN_PAIN_OPIOID: int = 7
+MIN_PRN_SYMPATHETIC: float = 0.25
+PRN_ADMIN_DELAY_MINUTES: int = 10
 
 
 def generate_prn_administrations(
@@ -884,13 +884,13 @@ def generate_prn_administrations(
         for order in prn_orders:
             cat = prn_category(order.display_name)
             if cat == "non_opioid":
-                due = pain is not None and pain >= PRN_PAIN_NON_OPIOID_MIN
+                due = pain is not None and pain >= MIN_PRN_PAIN_NON_OPIOID
             elif cat == "opioid":
-                due = pain is not None and pain >= PRN_PAIN_OPIOID_MIN
+                due = pain is not None and pain >= MIN_PRN_PAIN_OPIOID
             elif cat == "bronchodilator":
                 due = is_bronchodilator_due(vs)
             else:
-                due = state.sympathetic_activation >= PRN_SYMPATHETIC_MIN
+                due = state.sympathetic_activation >= MIN_PRN_SYMPATHETIC
             if not due:
                 continue
             # Issue #4048: an order of a stated window is given within it only.
@@ -904,7 +904,7 @@ def generate_prn_administrations(
             per_day = int(getattr(order, "frequency_per_day", None) or 4)
             interval = timedelta(hours=24 / max(per_day, 1))
             prev = last_given.get(order.order_id)
-            given_at = vs.timestamp + timedelta(minutes=PRN_ADMIN_DELAY_MIN)
+            given_at = vs.timestamp + timedelta(minutes=PRN_ADMIN_DELAY_MINUTES)
             if prev is not None and given_at - prev < interval:
                 continue
             last_given[order.order_id] = given_at

@@ -19,16 +19,16 @@ import pytest
 from clinosim import determinism
 from clinosim.modules.facility.hospital_state import HospitalState, load_hospital_operations
 from clinosim.modules.order._lab_result_timing import (
-    CONGESTION_EXTRA_MEAN_MIN,
+    CONGESTION_EXTRA_MEAN_MINUTES,
     CONGESTION_PROBABILITY,
     NIGHT_MORNING_START_HOUR,
     NIGHT_MORNING_START_MINUTE,
-    POST_NIGHT_ADDITIONAL_MEAN_MIN,
-    POST_NIGHT_ADDITIONAL_STD_MIN,
-    ROUTINE_LAB_BASE_MEAN_MIN,
-    ROUTINE_LAB_BASE_STD_MIN,
-    STAT_LAB_BASE_MEAN_MIN,
-    STAT_LAB_BASE_STD_MIN,
+    POST_NIGHT_ADDITIONAL_MEAN_MINUTES,
+    POST_NIGHT_ADDITIONAL_STD_MINUTES,
+    ROUTINE_LAB_BASE_MEAN_MINUTES,
+    ROUTINE_LAB_BASE_STD_MINUTES,
+    STAT_LAB_BASE_MEAN_MINUTES,
+    STAT_LAB_BASE_STD_MINUTES,
 )
 from clinosim.modules.order._state_delay_thresholds import STATE_DELAY_JITTER_MEAN, STATE_DELAY_JITTER_STD
 from clinosim.modules.order.engine import calculate_result_time_from_state
@@ -153,13 +153,13 @@ def test_stand_alone_path_draws_the_documented_sequence(urgency: str, at: dateti
     for s in range(100):
         ref = determinism.default_rng(s)
         if urgency == "stat":
-            ref.normal(STAT_LAB_BASE_MEAN_MIN, STAT_LAB_BASE_STD_MIN)
+            ref.normal(STAT_LAB_BASE_MEAN_MINUTES, STAT_LAB_BASE_STD_MINUTES)
         else:
-            ref.normal(ROUTINE_LAB_BASE_MEAN_MIN, ROUTINE_LAB_BASE_STD_MIN)
+            ref.normal(ROUTINE_LAB_BASE_MEAN_MINUTES, ROUTINE_LAB_BASE_STD_MINUTES)
         if at in _NIGHT and urgency == "routine":
-            ref.normal(POST_NIGHT_ADDITIONAL_MEAN_MIN, POST_NIGHT_ADDITIONAL_STD_MIN)
+            ref.normal(POST_NIGHT_ADDITIONAL_MEAN_MINUTES, POST_NIGHT_ADDITIONAL_STD_MINUTES)
         elif ref.random() < CONGESTION_PROBABILITY:
-            ref.exponential(CONGESTION_EXTRA_MEAN_MIN)
+            ref.exponential(CONGESTION_EXTRA_MEAN_MINUTES)
         assert _next_draw_after(_order(urgency, at), None, {}, s) == float(ref.random())
 
 

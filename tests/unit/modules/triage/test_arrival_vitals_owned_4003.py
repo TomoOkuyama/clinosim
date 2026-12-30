@@ -30,11 +30,11 @@ from clinosim.modules.triage.arrival_vitals import ed_arrival_vitals
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.patient import BaselineVitals
 
-assert _triage_thresholds.ED_VITALS_OFFSET_MIN == 5
+assert _triage_thresholds.ED_VITALS_OFFSET_MINUTES == 5
 patient = SimpleNamespace(baseline_vitals=BaselineVitals(), date_of_birth=date(1970, 1, 1))
 vitals = ed_arrival_vitals(PhysiologicalState(), patient, datetime(2026, 1, 1, 10, 0), np.random.default_rng(1))
 assert vitals.consciousness_level == "A"
-assert _triage_thresholds.ED_PAIN_MIN <= vitals.pain_score <= _triage_thresholds.ED_PAIN_MAX
+assert _triage_thresholds.MIN_ED_PAIN <= vitals.pain_score <= _triage_thresholds.MAX_ED_PAIN
 leaked = sorted(m for m in sys.modules if m == "clinosim.simulator" or m.startswith("clinosim.simulator."))
 assert not leaked, leaked
 """
@@ -58,9 +58,9 @@ def test_the_simulator_no_longer_holds_the_ed_arrival_vitals_or_their_constants(
     for name in (
         "ED_PAIN_BASELINE",
         "ED_PAIN_INFLAMMATION_SCALE",
-        "ED_PAIN_MAX",
-        "ED_PAIN_MIN",
+        "MAX_ED_PAIN",
+        "MIN_ED_PAIN",
         "ED_PAIN_NOISE_STD",
-        "ED_VITALS_OFFSET_MIN",
+        "ED_VITALS_OFFSET_MINUTES",
     ):
         assert not hasattr(_ed_thresholds, name), name

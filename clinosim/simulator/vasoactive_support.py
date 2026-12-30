@@ -27,7 +27,7 @@ from clinosim.codes.drugs import drug_ref
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules.drug_safety.vasoactive_hold import is_vasoactive_infusion
 from clinosim.modules.order.stop_marker import STOP_REASON_HEMODYNAMICS_STABLE, stop_order
-from clinosim.simulator._discharge_gate_thresholds import MAP_PULSE_PRESSURE_FRACTION
+from clinosim.simulator._discharge_gate_thresholds import MAP_PULSE_PRESSURE_SHARE
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, VitalSignRecord
 
 
@@ -54,7 +54,7 @@ def load_vasoactive_weaning_rules() -> VasoactiveWeaningRules:
 def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
     """Mean arterial pressure from a cuff reading: diastolic plus a third of
     the pulse pressure."""
-    return diastolic + (systolic - diastolic) * MAP_PULSE_PRESSURE_FRACTION
+    return diastolic + (systolic - diastolic) * MAP_PULSE_PRESSURE_SHARE
 
 
 def hospital_day_start(admission_time: datetime, day: int) -> datetime:

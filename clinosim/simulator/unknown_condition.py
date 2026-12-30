@@ -66,10 +66,11 @@ from clinosim.modules.staff.engine import (
     assign_staff,
 )
 from clinosim.simulator._unknown_condition_thresholds import (
+    MAX_UNK_ADMISSION_INFLAMMATION_LIFT,
+    MIN_UNK_ADMISSION_HOUR,
+    MIN_UNK_ADMISSION_INFLAMMATION_LIFT,
+    MIN_UNK_TARGET_LOS,
     UNK_ADMISSION_HOUR_MAX_EXCLUSIVE,
-    UNK_ADMISSION_HOUR_MIN,
-    UNK_ADMISSION_INFLAMMATION_LIFT_MAX,
-    UNK_ADMISSION_INFLAMMATION_LIFT_MIN,
     UNK_AUTOIMMUNE_WORKUP_DAY,
     UNK_DAILY_INFLAMMATION_WALK_SD,
     UNK_DAILY_LAB_HOUR,
@@ -77,9 +78,8 @@ from clinosim.simulator._unknown_condition_thresholds import (
     UNK_EXPANDED_IMAGING_HOUR,
     UNK_INFECTION_TUMOR_WORKUP_DAY,
     UNK_PARTIAL_RESOLUTION_PROBABILITY,
-    UNK_SUPPORTIVE_MED_PLACEMENT_MIN,
+    UNK_SUPPORTIVE_MED_PLACEMENT_MINUTES,
     UNK_TARGET_LOS_MAX_EXCLUSIVE,
-    UNK_TARGET_LOS_MIN,
     UNK_WARD_CAPACITY_DEFAULT,
 )
 from clinosim.simulator.diagnosis_rules import unknown_condition_codes
@@ -134,14 +134,14 @@ def _simulate_unknown_condition(
     # The acute offsets left from the patient's last discharge, decayed (Issue #4544).
     carry_discharge_state(state, patient, event.timestamp)
     state.inflammation_level += float(
-        rng.uniform(UNK_ADMISSION_INFLAMMATION_LIFT_MIN, UNK_ADMISSION_INFLAMMATION_LIFT_MAX)
+        rng.uniform(MIN_UNK_ADMISSION_INFLAMMATION_LIFT, MAX_UNK_ADMISSION_INFLAMMATION_LIFT)
     )
 
     admission_time = datetime(
         event.timestamp.year,
         event.timestamp.month,
         event.timestamp.day,
-        int(rng.integers(UNK_ADMISSION_HOUR_MIN, UNK_ADMISSION_HOUR_MAX_EXCLUSIVE)),
+        int(rng.integers(MIN_UNK_ADMISSION_HOUR, UNK_ADMISSION_HOUR_MAX_EXCLUSIVE)),
         0,
     )
     state.timestamp = admission_time
@@ -170,7 +170,7 @@ def _simulate_unknown_condition(
     encounter.bed_number = f"{encounter.ward_id}-{bed_idx:02d}"
 
     target_los = int(
-        rng.integers(UNK_TARGET_LOS_MIN, UNK_TARGET_LOS_MAX_EXCLUSIVE)
+        rng.integers(MIN_UNK_TARGET_LOS, UNK_TARGET_LOS_MAX_EXCLUSIVE)
     )  # unknown conditions: longer workup
     all_vitals: list[VitalSignRecord] = []
     oxygen_course = OxygenCourse()  # Issue #3469: oxygen state across the stay's days
@@ -269,7 +269,7 @@ def _simulate_unknown_condition(
                 clinical_intent_ja=t(
                     "encounter_intent.unknown_treatment", "ja", complaint=complaint, intent=med["intent"]
                 ),
-                ordered_datetime=admission_time + timedelta(minutes=UNK_SUPPORTIVE_MED_PLACEMENT_MIN),
+                ordered_datetime=admission_time + timedelta(minutes=UNK_SUPPORTIVE_MED_PLACEMENT_MINUTES),
                 ordered_by=attending_id,
                 status=OrderStatus.PLACED,
             )

@@ -57,11 +57,11 @@ def test_the_simulator_no_longer_holds_the_critical_care_code() -> None:
         assert f"def {name}(" not in daily_loop, name
     thresholds = (simulator / "_daily_loop_thresholds.py").read_text(encoding="utf-8")
     for name in (
-        "AIRWAY_CONSCIOUSNESS_MIN",
-        "AIRWAY_OXYGENATION_MIN",
-        "ICU_SHOCK_PERFUSION_MAX",
+        "MIN_AIRWAY_CONSCIOUSNESS",
+        "MIN_AIRWAY_OXYGENATION",
+        "MAX_ICU_SHOCK_PERFUSION",
         "ICU_DISTRIBUTIVE_SHOCK_INFLAMMATION",
-        "ICU_DISTRIBUTIVE_SHOCK_PERFUSION_MAX",
+        "MAX_ICU_DISTRIBUTIVE_SHOCK_PERFUSION",
         "ICU_HIGH_FLOW_OXYGENATION",
     ):
         assert f"{name}:" not in thresholds, name

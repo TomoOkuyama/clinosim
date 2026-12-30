@@ -51,7 +51,7 @@ __all__ = [
     "DIAGNOSIS_CONFIDENCE_THRESHOLD_BASE",
     "DIAGNOSIS_CONFIDENCE_THRESHOLD_DIFFICULTY_SCALE",
     "DIAGNOSIS_DIFFICULTY_DEFAULT",
-    "DIAGNOSIS_EFFECTIVENESS_MAX",
+    "MAX_DIAGNOSIS_EFFECTIVENESS",
     "DIAGNOSIS_EMPIRIC_BASE",
     "DIAGNOSIS_EMPIRIC_DIFFICULTY_SCALE",
     "DIAGNOSIS_EMPIRIC_FLOOR",
@@ -70,13 +70,13 @@ __all__ = [
     "NATURAL_RECOVERY_SEVERITY_SEVERE",
     "VOLUME_RECOVERY_RATE_PER_UNIT_SEVERITY",
     "SYMPTOM_AXIS_DAILY_RECOVERY",
-    "SYMPTOM_AXIS_SPONTANEOUS_FRACTION",
-    "TERMINAL_CONSCIOUSNESS_MIN",
+    "SYMPTOM_AXIS_SPONTANEOUS_SHARE",
+    "MIN_TERMINAL_CONSCIOUSNESS",
     "TERMINAL_OBSERVATION_GAP_HOURS",
     "TERMINAL_OBSERVATION_MINUTES_BEFORE_DEATH",
-    "TERMINAL_OXYGENATION_MIN",
-    "TERMINAL_PERFUSION_MAX",
-    "TERMINAL_VOLUME_MAX",
+    "MIN_TERMINAL_OXYGENATION",
+    "MAX_TERMINAL_PERFUSION",
+    "MAX_TERMINAL_VOLUME",
     "TERMINAL_WINDOW_HOURS",
 ]
 
@@ -178,7 +178,7 @@ Effectiveness = ``min(1.0, 0.4 + confidence * 0.5)``, so at
 confidence just below the threshold the low-conf branch still gives a
 non-trivial 0.5-0.6 range."""
 
-DIAGNOSIS_EFFECTIVENESS_MAX: float = 1.0
+MAX_DIAGNOSIS_EFFECTIVENESS: float = 1.0
 """Ceiling on the diagnosis-effectiveness score (fully-effective
 treatment)."""
 
@@ -371,7 +371,7 @@ oxygen / bronchodilator therapy, neurological recovery. Conditions with a
 sustained course override this with positive trajectory deltas. Axes at 0
 stay at 0 (clamped), so conditions that do not set them are unaffected."""
 
-SYMPTOM_AXIS_SPONTANEOUS_FRACTION: float = 0.4
+SYMPTOM_AXIS_SPONTANEOUS_SHARE: float = 0.4
 """Share of ``SYMPTOM_AXIS_DAILY_RECOVERY`` that happens without effective
 treatment (spontaneous resolution); the rest scales with the day's
 diagnosis / treatment effectiveness (Issue #2097), so a missed diagnosis
@@ -386,19 +386,19 @@ TERMINAL_WINDOW_HOURS: int = 12
 """Hours before an in-hospital death over which the state moves from the
 day's state to the terminal state; vitals charted in them follow it."""
 
-TERMINAL_PERFUSION_MAX: float = 0.1
+MAX_TERMINAL_PERFUSION: float = 0.1
 """``perfusion_status`` at death (at most): circulatory failure. With the
 volume below, a baseline SBP of 125 mmHg reads about 85 mmHg and the HR
 about 140/min (physiology engine)."""
 
-TERMINAL_VOLUME_MAX: float = -0.3
+MAX_TERMINAL_VOLUME: float = -0.3
 """``volume_status`` at death (at most): effective hypovolaemia of the
 failing circulation."""
 
-TERMINAL_OXYGENATION_MIN: float = 0.5
+MIN_TERMINAL_OXYGENATION: float = 0.5
 """``oxygenation_impairment`` at death (at least): room-air SpO2 about 85 %."""
 
-TERMINAL_CONSCIOUSNESS_MIN: float = 0.75
+MIN_TERMINAL_CONSCIOUSNESS: float = 0.75
 """``consciousness_impairment`` at death (at least): unresponsive (AVPU U)."""
 
 TERMINAL_OBSERVATION_GAP_HOURS: int = 2

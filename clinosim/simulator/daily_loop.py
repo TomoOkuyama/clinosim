@@ -195,8 +195,8 @@ from clinosim.modules.staff.engine import (
     assign_staff,
 )
 from clinosim.simulator._daily_loop_thresholds import (
+    MIN_TREATMENT_ESCALATION_INFLAMMATION,
     TREATMENT_ESCALATION_DAY,
-    TREATMENT_ESCALATION_INFLAMMATION_MIN,
 )
 from clinosim.simulator._parameters import load_daily_loop
 from clinosim.simulator._stay_thresholds import (
@@ -2171,7 +2171,7 @@ def _step_down_antibiotics(stay: _Stay, run: _Run, day: int) -> None:
     treatment_mods = archetype_data.get("treatment_modifications") or {}
     escalation = drugs.get("escalation", {}).get(stay.country_key, [])
     escalation_due = (
-        day == TREATMENT_ESCALATION_DAY and run.state.inflammation_level > TREATMENT_ESCALATION_INFLAMMATION_MIN
+        day == TREATMENT_ESCALATION_DAY and run.state.inflammation_level > MIN_TREATMENT_ESCALATION_INFLAMMATION
     )
     for course, entry in courses:
         # Issue #4717: not on a day the course archetype stops this antibiotic or starts one that replaces it,
@@ -3202,7 +3202,7 @@ def _run_daily_loop(
             _update_diagnosis(stay, run, day, day_results_start)
         _apply_archetype_modifications(stay, run, day)
         _apply_antithrombotic_plan(stay, run, day)
-        if day == TREATMENT_ESCALATION_DAY and run.state.inflammation_level > TREATMENT_ESCALATION_INFLAMMATION_MIN:
+        if day == TREATMENT_ESCALATION_DAY and run.state.inflammation_level > MIN_TREATMENT_ESCALATION_INFLAMMATION:
             _escalate_treatment(stay, run, day)
         _wean_vasoactive_support(stay, run, day)
         _transition_ketoacidosis_to_subcutaneous(stay, run, day)

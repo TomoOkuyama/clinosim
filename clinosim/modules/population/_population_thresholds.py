@@ -31,8 +31,8 @@ __all__ = [
     "BMI_OBESE_THRESHOLD",
     "BMI_OVERWEIGHT_THRESHOLD",
     "BMI_STD_DEFAULT",
-    "CARE_SEEKING_CLAMP_MAX",
-    "CARE_SEEKING_CLAMP_MIN",
+    "MAX_CARE_SEEKING_CLAMP",
+    "MIN_CARE_SEEKING_CLAMP",
     "CARE_SEEKING_THRESHOLD_MEAN_DEFAULT",
     "CARE_SEEKING_THRESHOLD_SD_DEFAULT",
     "HEIGHT_MEAN_FEMALE_CM_DEFAULT",
@@ -213,7 +213,7 @@ threshold when demographics YAML does not provide
 a plausible spread of "avoiders" and "eager seekers" around either
 locale mean."""
 
-CARE_SEEKING_CLAMP_MIN: float = 0.05
+MIN_CARE_SEEKING_CLAMP: float = 0.05
 """Minimum allowed value for a sampled care-seeking threshold.
 
 Empirical tuning for the synthetic simulator: 0.05 prevents the
@@ -221,7 +221,7 @@ distribution's left tail from producing patients who hospitalize for
 essentially any severity (which would produce implausible ED
 volumes)."""
 
-CARE_SEEKING_CLAMP_MAX: float = 0.90
+MAX_CARE_SEEKING_CLAMP: float = 0.90
 """Maximum allowed value for a sampled care-seeking threshold.
 
 Empirical tuning for the synthetic simulator: 0.90 prevents the

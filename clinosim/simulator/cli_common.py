@@ -15,7 +15,7 @@ from collections.abc import Callable, Collection
 from typing import Any
 
 from clinosim.modules.output.adapter import PartialExport
-from clinosim.seeding import SEED_MAX, SEED_MIN, validate_seed
+from clinosim.seeding import MAX_SEED, MIN_SEED, validate_seed
 from clinosim.types.encounter import EncounterType
 from clinosim.types.output import CIFDataset, CIFPatientRecord
 
@@ -29,7 +29,7 @@ def seed_arg(text: str) -> int:
         return validate_seed(int(text))
     except ValueError as exc:
         raise argparse.ArgumentTypeError(
-            f"invalid seed {text!r}: must be an integer in [{SEED_MIN}, {SEED_MAX}]"
+            f"invalid seed {text!r}: must be an integer in [{MIN_SEED}, {MAX_SEED}]"
         ) from exc
 
 

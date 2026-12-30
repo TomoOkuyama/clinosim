@@ -6,9 +6,9 @@ The pass prevents duplicate and overlapping doses of the same drug (Issue #2983)
 
 from __future__ import annotations
 
-__all__ = ["SWITCH_SLOT_WINDOW_MIN"]
+__all__ = ["SWITCH_SLOT_WINDOW_MINUTES"]
 
-SWITCH_SLOT_WINDOW_MIN: int = 60
+SWITCH_SLOT_WINDOW_MINUTES: int = 60
 """Minutes before the replacing order's switch time within which a dose of
 the replaced order counts as the same administration slot, so the new drug's
 dose stands in for it and the old one is not charted. Unit: minutes.

@@ -34,7 +34,7 @@ __all__ = [
     "COAG_DIC_INFLAMMATION_THRESHOLD",
     "COAG_HEPATIC_DYSFUNCTION_SCALE",
     "COAG_HEPATIC_DYSFUNCTION_THRESHOLD",
-    "COUPLING_ANEMIA_ACTIVE_MIN",
+    "MIN_COUPLING_ANEMIA_ACTIVE",
     "COUPLING_ANEMIA_INFLAMMATION_RESOLVING_THRESHOLD",
     "COUPLING_ANEMIA_INFLAMMATION_THRESHOLD",
     "COUPLING_ANEMIA_INFLAMMATION_SCALE",
@@ -48,7 +48,7 @@ __all__ = [
     "PERFUSION_CARDIAC_BASE_OFFSET",
     "PERFUSION_CARDIAC_SCALE",
     "PRERENAL_HIT_PERFUSION_SCALE",
-    "PRERENAL_RECOVERY_FRACTION",
+    "PRERENAL_RECOVERY_SHARE",
     "PRERENAL_HIT_PERFUSION_THRESHOLD",
     "RENAL_FUNCTION_FLOOR",
     "VOLUME_HYPERVOLEMIA_CARDIAC_DYSFUNCTION_THRESHOLD",
@@ -121,7 +121,7 @@ PRERENAL_HIT_PERFUSION_SCALE: float = 0.3
 ``loss = (0.5 - perfusion) * scale`` — a function of the current perfusion
 deficit, not a per-call decrement (Issue #3355)."""
 
-PRERENAL_RECOVERY_FRACTION: float = 0.4
+PRERENAL_RECOVERY_SHARE: float = 0.4
 """Fraction of the gap between the pre-renal loss held in
 ``PhysiologicalState.prerenal_loss`` and the loss the current perfusion
 deficit implies that closes at each coupling step (one hospital day) once
@@ -236,7 +236,7 @@ COUPLING_ANEMIA_INFLAMMATION_RESOLVING_THRESHOLD: float = 0.2
 allows bone-marrow anemia to recover (paired with the active-anemia
 guard below)."""
 
-COUPLING_ANEMIA_ACTIVE_MIN: float = 0.05
+MIN_COUPLING_ANEMIA_ACTIVE: float = 0.05
 """``anemia_level`` strictly above which the recovery branch fires —
 skips the recovery step when anemia is already at its baseline."""
 

@@ -38,54 +38,54 @@ from __future__ import annotations
 __all__ = [
     "PEDIATRIC_LAB_ADULT_CENTERS",
     "CA_BASELINE_MG_DL",
-    "CA_CLAMP_MAX",
-    "CA_CLAMP_MIN",
+    "MAX_CA_CLAMP",
+    "MIN_CA_CLAMP",
     "CA_HEPATIC_SCALE",
     "CA_INFLAMMATION_SCALE",
     "CA_RENAL_SCALE",
     "CA_SODIUM_LIFT",
     "CL_BASELINE_MEQ_L",
-    "CL_CLAMP_MAX",
-    "CL_CLAMP_MIN",
+    "MAX_CL_CLAMP",
+    "MIN_CL_CLAMP",
     "CL_HCO3_DEFICIT_REFERENCE",
-    "CL_NON_AG_FRACTION_MAX",
+    "MAX_CL_NON_AG_RATIO",
     "CL_SODIUM_LINKAGE_SCALE",
-    "GLU_CLAMP_MAX",
-    "GLU_CLAMP_MIN",
+    "MAX_GLU_CLAMP",
+    "MIN_GLU_CLAMP",
     "GLU_HYPERGLYCEMIA_SCALE",
     "GLU_HYPOGLYCEMIA_SCALE",
     "GLU_NONDM_BASELINE_MG_DL",
-    "GLU_POSTPRANDIAL_BREAKFAST_HOUR_MAX",
-    "GLU_POSTPRANDIAL_BREAKFAST_HOUR_MIN",
+    "MAX_GLU_POSTPRANDIAL_BREAKFAST_HOUR",
+    "MIN_GLU_POSTPRANDIAL_BREAKFAST_HOUR",
     "GLU_POSTPRANDIAL_BREAKFAST_LIFT",
-    "GLU_POSTPRANDIAL_DINNER_HOUR_MAX",
-    "GLU_POSTPRANDIAL_DINNER_HOUR_MIN",
+    "MAX_GLU_POSTPRANDIAL_DINNER_HOUR",
+    "MIN_GLU_POSTPRANDIAL_DINNER_HOUR",
     "GLU_POSTPRANDIAL_DINNER_LIFT",
-    "GLU_POSTPRANDIAL_LUNCH_HOUR_MAX",
-    "GLU_POSTPRANDIAL_LUNCH_HOUR_MIN",
+    "MAX_GLU_POSTPRANDIAL_LUNCH_HOUR",
+    "MIN_GLU_POSTPRANDIAL_LUNCH_HOUR",
     "GLU_POSTPRANDIAL_LUNCH_LIFT",
     "GLU_STRESS_INFLAMMATION_LIFT",
-    "HBA1C_NONDM_AGE_MIN",
+    "MIN_HBA1C_NONDM_AGE",
     "HBA1C_NONDM_AGE_SCALE_LAB",
     "HCO3_BASELINE_MEQ_L",
-    "HCO3_CLAMP_MAX",
-    "HCO3_CLAMP_MIN",
+    "MAX_HCO3_CLAMP",
+    "MIN_HCO3_CLAMP",
     "HCO3_METABOLIC_GAIN",
     "HCO3_RENAL_COMPENSATION_RATIO",
     "PCO2_BASELINE_MMHG",
-    "PCO2_CLAMP_MAX",
-    "PCO2_CLAMP_MIN",
+    "MAX_PCO2_CLAMP",
+    "MIN_PCO2_CLAMP",
     "PCO2_RESPIRATORY_GAIN",
     "PCO2_WINTERS_COMPENSATION_RATIO",
     "PCO2_WINTERS_HCO3_COEFF",
     "PCO2_WINTERS_INTERCEPT",
-    "PH_CLAMP_MAX",
-    "PH_CLAMP_MIN",
+    "MAX_PH_CLAMP",
+    "MIN_PH_CLAMP",
     "PH_HENDERSON_HASSELBALCH_CONSTANT",
     "PH_HENDERSON_PCO2_COEFF",
     "PO2_BASELINE_MMHG",
-    "PO2_CLAMP_MAX",
-    "PO2_CLAMP_MIN",
+    "MAX_PO2_CLAMP",
+    "MIN_PO2_CLAMP",
     "LAB_REFERENCE_SAO2_PCT",
     "PCO2_HYPOXIC_HYPERVENTILATION_MMHG",
     "WBC_CIRCADIAN_AMPLITUDE",
@@ -100,14 +100,14 @@ __all__ = [
     "D_DIMER_BASELINE",
     "D_DIMER_COAGULATION_SCALE",
     "D_DIMER_INFLAMMATION_SCALE",
-    "D_DIMER_PHYSIOLOGIC_MAX",
-    "D_DIMER_PHYSIOLOGIC_MIN",
+    "MAX_D_DIMER_PHYSIOLOGIC",
+    "MIN_D_DIMER_PHYSIOLOGIC",
     "D_DIMER_VTE_LIFT",
     "FIBRINOGEN_BASELINE_MG_DL",
     "FIBRINOGEN_COAGULATION_CONSUMPTION_SCALE",
     "FIBRINOGEN_INFLAMMATION_SCALE",
-    "FIBRINOGEN_PHYSIOLOGIC_MAX",
-    "FIBRINOGEN_PHYSIOLOGIC_MIN",
+    "MAX_FIBRINOGEN_PHYSIOLOGIC",
+    "MIN_FIBRINOGEN_PHYSIOLOGIC",
     "HB_ANEMIA_SCALE",
     "HB_BASELINE_FEMALE_G_DL",
     "HB_BASELINE_MALE_G_DL",
@@ -717,11 +717,11 @@ Empirical tuning for the synthetic simulator: at full inflammation
 DIC-trending 350 mg/dL clinical alarm), matching the clinical
 "fibrinogen falling despite acute-phase surge" DIC signal."""
 
-FIBRINOGEN_PHYSIOLOGIC_MIN: float = 50.0
+MIN_FIBRINOGEN_PHYSIOLOGIC: float = 50.0
 """Physiologic minimum fibrinogen (mg/dL) — laboratory detection
 floor; clinically < 100 indicates severe consumptive coagulopathy."""
 
-FIBRINOGEN_PHYSIOLOGIC_MAX: float = 800.0
+MAX_FIBRINOGEN_PHYSIOLOGIC: float = 800.0
 """Physiologic maximum fibrinogen (mg/dL) — beyond acute-phase
 expectations in severe inflammation."""
 
@@ -758,10 +758,10 @@ Empirical tuning for the synthetic simulator: 4.0 ug/mL pushes
 D-dimer to the clinically-positive 5-20 ug/mL band for VTE cases
 after inflammation + coagulation contributions."""
 
-D_DIMER_PHYSIOLOGIC_MIN: float = 0.15
+MIN_D_DIMER_PHYSIOLOGIC: float = 0.15
 """Physiologic minimum D-dimer (ug/mL) — laboratory detection floor."""
 
-D_DIMER_PHYSIOLOGIC_MAX: float = 20.0
+MAX_D_DIMER_PHYSIOLOGIC: float = 20.0
 """Physiologic maximum D-dimer (ug/mL) — assay upper limit; values
 higher are typically reported as ">20"."""
 
@@ -802,11 +802,11 @@ BNP-pattern surgical calibration (2026-06-22): 31 lands moderate DKA
 at <10; CKD chronic (ph_status~-0.10) drops only from 21.6 to 20.9.
 Prior gain 24 left DKA-moderate at HCO3 ~15.6, outside the ADA band."""
 
-HCO3_CLAMP_MIN: float = 5.0
+MIN_HCO3_CLAMP: float = 5.0
 """Physiologic minimum HCO3 (mEq/L) — matches severe DKA / uremic
 acidosis floor."""
 
-HCO3_CLAMP_MAX: float = 45.0
+MAX_HCO3_CLAMP: float = 45.0
 """Physiologic maximum HCO3 (mEq/L) — matches severe chronic-respiratory
 compensation ceiling (COPD retainer)."""
 
@@ -844,11 +844,11 @@ HCO3 += 0.35 * (pCO2 - 40).
 Standard clinical value (~0.35 mEq/mmHg for chronic respiratory
 disturbance)."""
 
-PCO2_CLAMP_MIN: float = 15.0
+MIN_PCO2_CLAMP: float = 15.0
 """Physiologic minimum pCO2 (mmHg) — matches severe hyperventilation
 floor (compensated metabolic acidosis)."""
 
-PCO2_CLAMP_MAX: float = 90.0
+MAX_PCO2_CLAMP: float = 90.0
 """Physiologic maximum pCO2 (mmHg) — matches severe hypoventilation
 ceiling."""
 
@@ -860,10 +860,10 @@ PH_HENDERSON_PCO2_COEFF: float = 0.03
 """Henderson-Hasselbalch pCO2 coefficient (converts pCO2 mmHg to
 carbonic acid mEq/L via the CO2 solubility factor)."""
 
-PH_CLAMP_MIN: float = 6.80
+MIN_PH_CLAMP: float = 6.80
 """Physiologic minimum pH — matches severe acidemia lower bound."""
 
-PH_CLAMP_MAX: float = 7.70
+MAX_PH_CLAMP: float = 7.70
 """Physiologic maximum pH — matches severe alkalemia upper bound."""
 
 PO2_BASELINE_MMHG: float = 95.0
@@ -881,11 +881,11 @@ hyperventilation, scaled by the metabolic fraction so CO2 retainers
 (COPD / severe asthma, respiratory_fraction 1) do not hyperventilate.
 PE with impairment 0.44 → pCO2 ~32 mmHg (Issue #2088)."""
 
-PO2_CLAMP_MIN: float = 45.0
+MIN_PO2_CLAMP: float = 45.0
 """Physiologic minimum pO2 (mmHg) — matches severe hypoxemia floor
 before mechanical ventilation is initiated."""
 
-PO2_CLAMP_MAX: float = 105.0
+MAX_PO2_CLAMP: float = 105.0
 """Physiologic maximum pO2 (mmHg) — matches supplemental-O2-boosted
 ceiling in ambient conditions."""
 
@@ -906,7 +906,7 @@ CL_HCO3_DEFICIT_REFERENCE: float = 24.0
 ``hco3_deficit = max(0, 24 - labs["HCO3"])`` — matches
 :data:`HCO3_BASELINE_MEQ_L`."""
 
-CL_NON_AG_FRACTION_MAX: float = 1.5
+MAX_CL_NON_AG_RATIO: float = 1.5
 """Maximum non-anion-gap fraction clamp: ``clamp(1 - anion_gap_status,
 0, 1.5)``.
 
@@ -914,10 +914,10 @@ The 1.5 upper bound allows the non-AG absorption to slightly exceed
 the ideal 1:1 for cases where the axis dips below zero (hypochloremic
 alkalosis compensation)."""
 
-CL_CLAMP_MIN: float = 80.0
+MIN_CL_CLAMP: float = 80.0
 """Physiologic minimum serum Cl (mEq/L)."""
 
-CL_CLAMP_MAX: float = 125.0
+MAX_CL_CLAMP: float = 125.0
 """Physiologic maximum serum Cl (mEq/L) — hyperchloremic acidosis
 ceiling."""
 
@@ -942,11 +942,11 @@ CA_SODIUM_LIFT: float = 0.3
 """Ca lift (mg/dL per unit ``sodium_status``) — mild dehydration
 concentrates serum Ca."""
 
-CA_CLAMP_MIN: float = 5.5
+MIN_CA_CLAMP: float = 5.5
 """Physiologic minimum serum Ca (mg/dL) — matches severe symptomatic
 hypocalcemia floor (tetany, seizures)."""
 
-CA_CLAMP_MAX: float = 13.0
+MAX_CA_CLAMP: float = 13.0
 """Physiologic maximum serum Ca (mg/dL) — matches severe hypercalcemia
 ceiling."""
 
@@ -1010,29 +1010,29 @@ GLU_POSTPRANDIAL_LUNCH_LIFT: float = 20.0
 GLU_POSTPRANDIAL_DINNER_LIFT: float = 20.0
 """Post-dinner glucose lift (mg/dL) — same magnitude as lunch."""
 
-GLU_POSTPRANDIAL_BREAKFAST_HOUR_MIN: int = 9
+MIN_GLU_POSTPRANDIAL_BREAKFAST_HOUR: int = 9
 """First hour of the post-breakfast peak window (inclusive)."""
 
-GLU_POSTPRANDIAL_BREAKFAST_HOUR_MAX: int = 10
+MAX_GLU_POSTPRANDIAL_BREAKFAST_HOUR: int = 10
 """Last hour of the post-breakfast peak window (inclusive)."""
 
-GLU_POSTPRANDIAL_LUNCH_HOUR_MIN: int = 13
+MIN_GLU_POSTPRANDIAL_LUNCH_HOUR: int = 13
 """First hour of the post-lunch peak window (inclusive)."""
 
-GLU_POSTPRANDIAL_LUNCH_HOUR_MAX: int = 14
+MAX_GLU_POSTPRANDIAL_LUNCH_HOUR: int = 14
 """Last hour of the post-lunch peak window (inclusive)."""
 
-GLU_POSTPRANDIAL_DINNER_HOUR_MIN: int = 19
+MIN_GLU_POSTPRANDIAL_DINNER_HOUR: int = 19
 """First hour of the post-dinner peak window (inclusive)."""
 
-GLU_POSTPRANDIAL_DINNER_HOUR_MAX: int = 20
+MAX_GLU_POSTPRANDIAL_DINNER_HOUR: int = 20
 """Last hour of the post-dinner peak window (inclusive)."""
 
-GLU_CLAMP_MIN: float = 40.0
+MIN_GLU_CLAMP: float = 40.0
 """Physiologic minimum serum glucose (mg/dL) — matches severe
 hypoglycemia floor requiring urgent D50 infusion."""
 
-GLU_CLAMP_MAX: float = 1200.0
+MAX_GLU_CLAMP: float = 1200.0
 """Physiologic maximum serum glucose (mg/dL) — matches severe HHS /
 DKA ceiling before hyperosmolar coma."""
 
@@ -1041,12 +1041,12 @@ DKA ceiling before hyperosmolar coma."""
 # HbA1c non-diabetic age term
 # ---------------------------------------------------------------------------
 
-HBA1C_NONDM_AGE_MIN: int = 40
+MIN_HBA1C_NONDM_AGE: int = 40
 """Age (years) above which the age-dependent non-DM HbA1c drift
 begins."""
 
 HBA1C_NONDM_AGE_SCALE_LAB: float = 0.003
-"""HbA1c drift (%/year) past :data:`HBA1C_NONDM_AGE_MIN` for
+"""HbA1c drift (%/year) past :data:`MIN_HBA1C_NONDM_AGE` for
 non-diabetic patients.
 
 Consistent with the age-dependent HbA1c drift documented in

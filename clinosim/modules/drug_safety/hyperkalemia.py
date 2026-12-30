@@ -42,7 +42,7 @@ from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import sanitize_id_token
-from clinosim.modules.drug_safety._hyperkalemia_thresholds import TREATMENT_ORDER_DELAY_MIN
+from clinosim.modules.drug_safety._hyperkalemia_thresholds import TREATMENT_ORDER_DELAY_MINUTES
 from clinosim.modules.drug_safety._models import HyperkalemiaResponseFile
 from clinosim.modules.observation.hemolysis_redraw import is_hemolyzed
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
@@ -305,7 +305,7 @@ def hyperkalemia_treatment_orders(
     ``parse_dose_string``), applied to the entry's ``dose`` so a drug name
     that carries a strength ("Dextrose 50%") is not read as the dose."""
     assert hold.since is not None  # the order set answers a result at or above the threshold
-    ordered = (hold.since + timedelta(minutes=TREATMENT_ORDER_DELAY_MIN)).replace(second=0, microsecond=0)
+    ordered = (hold.since + timedelta(minutes=TREATMENT_ORDER_DELAY_MINUTES)).replace(second=0, microsecond=0)
     value = f"{hold.value:.1f}"
     orders: list[Order] = []
     for entry in load_hyperkalemia_rules().treatment.get(country_code(country), []):

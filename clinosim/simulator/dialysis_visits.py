@@ -27,9 +27,9 @@ from clinosim.modules.encounter.protocol import load_encounter_condition, protoc
 from clinosim.modules.patient.dialysis_marker import mark_from_stage_history
 from clinosim.seeding import PHASE_OUTPATIENT_CAL, derive_phase_rng
 from clinosim.simulator._scheduling_thresholds import (
+    MIN_OUTPATIENT_MINUTE_JITTER,
     OUTPATIENT_CALENDAR_VISIT_HOUR,
     OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE,
-    OUTPATIENT_MINUTE_JITTER_MIN,
 )
 from clinosim.types.population import LifeEvent
 
@@ -95,7 +95,7 @@ def outpatient_session_start(master_seed: int, person_id: str, day: date) -> dat
     stream of its own, so no stream moves."""
     key = f"{person_id}|{day.isoformat()}|{DIALYSIS_VISIT_EVENT}|{DIALYSIS_PROTOCOL}"
     rng = derive_phase_rng(master_seed, PHASE_OUTPATIENT_CAL, key)
-    minute = int(rng.integers(OUTPATIENT_MINUTE_JITTER_MIN, OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE))
+    minute = int(rng.integers(MIN_OUTPATIENT_MINUTE_JITTER, OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE))
     return datetime(day.year, day.month, day.day, OUTPATIENT_CALENDAR_VISIT_HOUR, minute)
 
 

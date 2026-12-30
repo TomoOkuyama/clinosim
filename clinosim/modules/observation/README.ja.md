@@ -302,8 +302,8 @@ from clinosim.modules.observation.true_labs import (
     `max_redraws`)。溶血した K は治療・hold の根拠にせず、daily loop が再採血
     orderを出し、治療は再採血値に従う。
   - [`vitals_thresholds.py`](vitals_thresholds.py) (Issue #561) —
-    発熱時再検 cadence (`HIGH_FEVER_RECHECK_C = 38.5`、`FEBRILE_RECHECK_PROB`、
-    `FEBRILE_RECHECK_WINDOW_MIN`)。
+    発熱時再検 cadence (`HIGH_FEVER_RECHECK_C = 38.5`、`FEBRILE_RECHECK_PROBABILITY`、
+    `FEBRILE_RECHECK_WINDOW_MINUTES`)。
   - [`_nursing_score_thresholds.py`](_nursing_score_thresholds.py)
     — GCS と Braden の計算式の係数。スコアの範囲と項目の区切り値は
     `nursing_scores.yaml` にある。

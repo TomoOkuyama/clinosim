@@ -111,9 +111,9 @@ reading below the target, none otherwise; the caller passes the result to
 - [`reference_data/icu_step_down.yaml`](reference_data/icu_step_down.yaml) — the
   minimum ICU days and the criteria of ICU-level support (Issue #3555).
 - [`_critical_care_thresholds.py`](_critical_care_thresholds.py) — the six
-  constants of the escalation predicates (`AIRWAY_CONSCIOUSNESS_MIN`,
-  `AIRWAY_OXYGENATION_MIN`, `ICU_SHOCK_PERFUSION_MAX`,
-  `ICU_DISTRIBUTIVE_SHOCK_INFLAMMATION`, `ICU_DISTRIBUTIVE_SHOCK_PERFUSION_MAX`,
+  constants of the escalation predicates (`MIN_AIRWAY_CONSCIOUSNESS`,
+  `MIN_AIRWAY_OXYGENATION`, `MAX_ICU_SHOCK_PERFUSION`,
+  `ICU_DISTRIBUTIVE_SHOCK_INFLAMMATION`, `MAX_ICU_DISTRIBUTIVE_SHOCK_PERFUSION`,
   `ICU_HIGH_FLOW_OXYGENATION`), moved unchanged from
   `simulator/_daily_loop_thresholds.py`. `airway_escalation_hour` of `simulator/reference_data/daily_loop.yaml` (the hour at
   which the daily loop records an escalation) stays with the loop.

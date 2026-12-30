@@ -51,12 +51,12 @@ __all__ = [
     "BASELINE_TEMPERATURE_SD",
     "CHRONIC_CONTROLLED_PROBABILITY",
     "CHRONIC_ONSET_DAY_MAX_EXCLUSIVE",
-    "CHRONIC_ONSET_DAY_MIN",
+    "MIN_CHRONIC_ONSET_DAY",
     "CHRONIC_ONSET_MONTH_MAX_EXCLUSIVE",
-    "CHRONIC_ONSET_MONTH_MIN",
+    "MIN_CHRONIC_ONSET_MONTH",
     "CHRONIC_ONSET_YEAR_FLOOR",
     "CHRONIC_ONSET_YEAR_MAX_EXCLUSIVE",
-    "CHRONIC_ONSET_YEAR_MIN",
+    "MIN_CHRONIC_ONSET_YEAR",
     "CHRONIC_ONSET_YEAR_REFERENCE",
     "CHRONIC_SEVERITY_MILD_PROBABILITY",
     "DELIRIUM_BETA_PARAMS",
@@ -68,12 +68,12 @@ __all__ = [
     "DVT_ELDERLY_AGE_THRESHOLD",
     "DVT_ELDERLY_PREMIUM",
     "E03_HR_REDUCTION_MAX_EXCLUSIVE",
-    "E03_HR_REDUCTION_MIN",
+    "MIN_E03_HR_REDUCTION",
     "EMPLOYMENT_NOT_STATED_BELOW_AGE",
-    "EMPLOYMENT_RETIREMENT_AGE_MIN",
+    "MIN_EMPLOYMENT_RETIREMENT_AGE",
     "EMPLOYMENT_STUDENT_MAX_AGE",
-    "GENERIC_SEVERITY_UNIFORM_MAX",
-    "GENERIC_SEVERITY_UNIFORM_MIN",
+    "MAX_GENERIC_SEVERITY_UNIFORM",
+    "MIN_GENERIC_SEVERITY_UNIFORM",
     "HEALTH_LITERACY_MEAN",
     "HEALTH_LITERACY_ROUND_DIGITS",
     "HEALTH_LITERACY_SD",
@@ -83,13 +83,13 @@ __all__ = [
     "I10_SBP_BASE_LIFT",
     "I10_SBP_SEVERITY_SCALE",
     "I48_HR_LIFT_MAX_EXCLUSIVE",
-    "I48_HR_LIFT_MIN",
+    "MIN_I48_HR_LIFT",
     "IMMUNE_REACTIVITY_BETA_PARAMS",
     "J44_SPO2_LIMIT_MEAN",
     "J44_SPO2_LIMIT_SD",
     "J45_RR_LIFT_MAX_EXCLUSIVE",
-    "J45_RR_LIFT_MIN",
-    "MARITAL_STATUS_ADULT_AGE_MIN",
+    "MIN_J45_RR_LIFT",
+    "MIN_MARITAL_STATUS_ADULT_AGE",
     "RESERVE_FLOOR",
     "SYMPTOM_REPORTING_BIAS_MEAN",
     "SYMPTOM_REPORTING_BIAS_SD",
@@ -238,7 +238,7 @@ anchored to the first simulated year instead (Issue #2867), so a
 condition on the problem list at the start of the window has its onset
 before the window."""
 
-CHRONIC_ONSET_YEAR_MIN: int = 1
+MIN_CHRONIC_ONSET_YEAR: int = 1
 """Inclusive lower bound of the random years-ago offset."""
 
 CHRONIC_ONSET_YEAR_MAX_EXCLUSIVE: int = 15
@@ -249,13 +249,13 @@ Empirical tuning for the synthetic simulator: 1-14 years ago covers
 the typical chronic-condition onset timespan for currently-active
 diseases (older onsets are unusual for still-active management)."""
 
-CHRONIC_ONSET_MONTH_MIN: int = 1
+MIN_CHRONIC_ONSET_MONTH: int = 1
 """Inclusive lower bound of the onset month (January)."""
 
 CHRONIC_ONSET_MONTH_MAX_EXCLUSIVE: int = 13
 """Exclusive upper bound of the onset month (samples 1-12)."""
 
-CHRONIC_ONSET_DAY_MIN: int = 1
+MIN_CHRONIC_ONSET_DAY: int = 1
 """Inclusive lower bound of the onset day."""
 
 CHRONIC_ONSET_DAY_MAX_EXCLUSIVE: int = 29
@@ -281,11 +281,11 @@ CHRONIC_CONTROLLED_PROBABILITY: float = 0.7
 """Probability that a chronic condition is flagged as ``controlled``
 (medication + lifestyle-adherent, well-managed)."""
 
-GENERIC_SEVERITY_UNIFORM_MIN: float = 0.1
+MIN_GENERIC_SEVERITY_UNIFORM: float = 0.1
 """Inclusive lower bound of the generic severity uniform sample used
 for chronic conditions without stage-mapped severity."""
 
-GENERIC_SEVERITY_UNIFORM_MAX: float = 0.4
+MAX_GENERIC_SEVERITY_UNIFORM: float = 0.4
 """Exclusive upper bound of the generic severity uniform sample."""
 
 
@@ -430,7 +430,7 @@ I10_DBP_SEVERITY_SCALE: int = 10
 """DBP lift scale (mmHg per unit I10 severity_score) — half the SBP
 scale, matching the observed narrower DBP staging."""
 
-I48_HR_LIFT_MIN: int = 5
+MIN_I48_HR_LIFT: int = 5
 """Inclusive lower bound of the HR lift for atrial fibrillation
 (I48) patients — "irregularly irregular" tachycardia."""
 
@@ -444,14 +444,14 @@ hypoxemia baseline lower than the healthy 97.5% baseline."""
 J44_SPO2_LIMIT_SD: float = 1.5
 """Standard deviation (%) of the J44 SpO2 limit draw."""
 
-J45_RR_LIFT_MIN: int = 0
+MIN_J45_RR_LIFT: int = 0
 """Inclusive lower bound of the RR lift for asthma (J45) patients."""
 
 J45_RR_LIFT_MAX_EXCLUSIVE: int = 3
 """Exclusive upper bound of the RR lift for J45 patients (0-2 breaths/
 min extra baseline RR)."""
 
-E03_HR_REDUCTION_MIN: int = 3
+MIN_E03_HR_REDUCTION: int = 3
 """Inclusive lower bound of the HR reduction for hypothyroidism (E03)
 patients — bradycardia tendency."""
 
@@ -469,7 +469,7 @@ E03_HR_REDUCTION_MAX_EXCLUSIVE: int = 8
 # ``clinosim.locale.loader.load_marital_status`` and
 # ``clinosim/modules/patient/_marital.py``.
 
-MARITAL_STATUS_ADULT_AGE_MIN: int = 18
+MIN_MARITAL_STATUS_ADULT_AGE: int = 18
 """Fallback for a country without ``marital_status.yaml``: the age at or
 above which marital status is drawn and an adult emergency contact is named
 (the table's ``adult_min_age``)."""
@@ -479,7 +479,7 @@ above which marital status is drawn and an adult emergency contact is named
 # Employment + health-literacy demographics
 # ---------------------------------------------------------------------------
 
-EMPLOYMENT_RETIREMENT_AGE_MIN: int = 65
+MIN_EMPLOYMENT_RETIREMENT_AGE: int = 65
 """Age at or above which ``employment_status`` is coded as
 ``"retired"`` in the synthetic simulator. Matches the standard
 retirement age used in both US Social Security and JP national

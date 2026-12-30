@@ -185,10 +185,10 @@ def test_the_andexanet_infusion_dose_is_charted_after_its_bolus() -> None:
     # Every first-dose delay of the bolus ends before the infusion's earliest dose.
     from clinosim.modules.order._mar_thresholds import (
         MAR_STAT_FIRST_DOSE_DELAY_MAX_EXCLUSIVE,
-        MAR_STAT_FIRST_DOSE_DELAY_MIN,
+        MAR_STAT_FIRST_DOSE_DELAY_MINUTES,
     )
 
     bolus, infusion = _orders([HomeMedication(drug_name="Apixaban", dose="5mg")], "US")
     latest_bolus = bolus.ordered_datetime + timedelta(minutes=MAR_STAT_FIRST_DOSE_DELAY_MAX_EXCLUSIVE)
-    earliest_infusion = infusion.ordered_datetime + timedelta(minutes=MAR_STAT_FIRST_DOSE_DELAY_MIN)
+    earliest_infusion = infusion.ordered_datetime + timedelta(minutes=MAR_STAT_FIRST_DOSE_DELAY_MINUTES)
     assert earliest_infusion >= latest_bolus

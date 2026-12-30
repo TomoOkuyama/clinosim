@@ -23,26 +23,26 @@ See Issue #637.
 from __future__ import annotations
 
 __all__ = [
-    "CHECKUP_TYPE_REGIONAL_UNION_AGE_MIN",
-    "CHECKUP_TYPE_SPECIFIC_AGE_MIN",
+    "MIN_CHECKUP_TYPE_REGIONAL_UNION_AGE",
+    "MIN_CHECKUP_TYPE_SPECIFIC_AGE",
     "DBP_MEASUREMENT_NOISE_SD",
-    "DBP_PHYSIOLOGIC_MAX",
-    "DBP_PHYSIOLOGIC_MIN",
+    "MAX_DBP_PHYSIOLOGIC",
+    "MIN_DBP_PHYSIOLOGIC",
     "DBP_VITALS_FALLBACK",
     "HBA1C_DM_MEASUREMENT_NOISE_SD",
-    "HBA1C_DM_PHYSIOLOGIC_MAX",
-    "HBA1C_DM_PHYSIOLOGIC_MIN",
+    "MAX_HBA1C_DM_PHYSIOLOGIC",
+    "MIN_HBA1C_DM_PHYSIOLOGIC",
     "HBA1C_GC_FALLBACK",
     "HBA1C_NONDM_AGE_SCALE",
     "HBA1C_NONDM_MEASUREMENT_NOISE_SD",
-    "HBA1C_NONDM_PHYSIOLOGIC_MAX",
-    "HBA1C_NONDM_PHYSIOLOGIC_MIN",
+    "MAX_HBA1C_NONDM_PHYSIOLOGIC",
+    "MIN_HBA1C_NONDM_PHYSIOLOGIC",
     "LDL_MEASUREMENT_NOISE_SD",
-    "LDL_PHYSIOLOGIC_MAX",
-    "LDL_PHYSIOLOGIC_MIN",
+    "MAX_LDL_PHYSIOLOGIC",
+    "MIN_LDL_PHYSIOLOGIC",
     "SBP_MEASUREMENT_NOISE_SD",
-    "SBP_PHYSIOLOGIC_MAX",
-    "SBP_PHYSIOLOGIC_MIN",
+    "MAX_SBP_PHYSIOLOGIC",
+    "MIN_SBP_PHYSIOLOGIC",
     "SBP_VITALS_FALLBACK",
 ]
 
@@ -59,10 +59,10 @@ SBP_MEASUREMENT_NOISE_SD: float = 5.0
 """Measurement-day SBP noise SD (mmHg) applied on top of the vitals
 baseline — reflects visit-to-visit BP variability."""
 
-SBP_PHYSIOLOGIC_MIN: float = 80.0
+MIN_SBP_PHYSIOLOGIC: float = 80.0
 """Physiologic SBP lower clamp (mmHg) — hypotension floor."""
 
-SBP_PHYSIOLOGIC_MAX: float = 220.0
+MAX_SBP_PHYSIOLOGIC: float = 220.0
 """Physiologic SBP upper clamp (mmHg) — severe hypertensive urgency
 ceiling."""
 
@@ -75,10 +75,10 @@ DBP_MEASUREMENT_NOISE_SD: float = 3.5
 """Measurement-day DBP noise SD (mmHg) — smaller than SBP because
 DBP is more stable across measurements."""
 
-DBP_PHYSIOLOGIC_MIN: float = 40.0
+MIN_DBP_PHYSIOLOGIC: float = 40.0
 """Physiologic DBP lower clamp (mmHg)."""
 
-DBP_PHYSIOLOGIC_MAX: float = 140.0
+MAX_DBP_PHYSIOLOGIC: float = 140.0
 """Physiologic DBP upper clamp (mmHg)."""
 
 
@@ -95,10 +95,10 @@ HBA1C_DM_MEASUREMENT_NOISE_SD: float = 0.15
 """Measurement-day HbA1c noise SD (%) for diabetic patients — reflects
 observed within-patient HbA1c variability."""
 
-HBA1C_DM_PHYSIOLOGIC_MIN: float = 4.0
+MIN_HBA1C_DM_PHYSIOLOGIC: float = 4.0
 """Physiologic HbA1c lower clamp (%) for diabetic patients."""
 
-HBA1C_DM_PHYSIOLOGIC_MAX: float = 15.0
+MAX_HBA1C_DM_PHYSIOLOGIC: float = 15.0
 """Physiologic HbA1c upper clamp (%) for diabetic patients — matches
 the top of the poorly-controlled diabetes clinical range."""
 
@@ -111,10 +111,10 @@ HBA1C_NONDM_MEASUREMENT_NOISE_SD: float = 0.12
 """Measurement-day HbA1c noise SD (%) for non-diabetic patients —
 smaller than the DM branch because non-DM HbA1c is more stable."""
 
-HBA1C_NONDM_PHYSIOLOGIC_MIN: float = 4.0
+MIN_HBA1C_NONDM_PHYSIOLOGIC: float = 4.0
 """Physiologic HbA1c lower clamp (%) for non-diabetic patients."""
 
-HBA1C_NONDM_PHYSIOLOGIC_MAX: float = 7.0
+MAX_HBA1C_NONDM_PHYSIOLOGIC: float = 7.0
 """Physiologic HbA1c upper clamp (%) for non-diabetic patients — a
 non-DM patient with HbA1c > 7 should be re-classified as diabetic;
 the clamp prevents narrative inconsistency."""
@@ -129,11 +129,11 @@ LDL_MEASUREMENT_NOISE_SD: float = 10.0
 """Measurement-day LDL noise SD (mg/dL) — reflects assay + biological
 variability."""
 
-LDL_PHYSIOLOGIC_MIN: float = 40.0
+MIN_LDL_PHYSIOLOGIC: float = 40.0
 """Physiologic LDL lower clamp (mg/dL) — matches severe familial
 hypocholesterolemia floor / very-aggressive-statin achievable minimum."""
 
-LDL_PHYSIOLOGIC_MAX: float = 300.0
+MAX_LDL_PHYSIOLOGIC: float = 300.0
 """Physiologic LDL upper clamp (mg/dL) — matches severe familial
 hypercholesterolemia ceiling."""
 
@@ -142,12 +142,12 @@ hypercholesterolemia ceiling."""
 # Checkup-type dispatch — JP legal 健診 age boundaries
 # ---------------------------------------------------------------------------
 
-CHECKUP_TYPE_REGIONAL_UNION_AGE_MIN: int = 75
+MIN_CHECKUP_TYPE_REGIONAL_UNION_AGE: int = 75
 """Age at or above which the checkup type is 広域連合健診
 (regional_union) — 後期高齢者医療制度 (JP Late-Elderly Health Care
 System, established 2008 with the 75+ eligibility gate)."""
 
-CHECKUP_TYPE_SPECIFIC_AGE_MIN: int = 65
+MIN_CHECKUP_TYPE_SPECIFIC_AGE: int = 65
 """Age at or above which the checkup type is 特定健診 (specific) —
 metabolic-syndrome-focused checkup mandated by the JP national
 health-insurance system for the 40-74 population. The 65 cutoff

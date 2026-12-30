@@ -11,7 +11,7 @@ from pydantic import ValidationError
 
 from clinosim.modules.longitudinal.loader import load_attribute_specs
 from clinosim.simulator.adl_ceiling import (
-    BARTHEL_ITEM_MAX,
+    MAX_BARTHEL_ITEM,
     AdlCeilingRules,
     barthel_item_caps,
     load_adl_ceiling_rules,
@@ -35,7 +35,7 @@ def _dementia(stage: str) -> ChronicCondition:
 
 
 def _items(adl) -> dict[str, int]:
-    return {k: getattr(adl, k) for k in BARTHEL_ITEM_MAX}
+    return {k: getattr(adl, k) for k in MAX_BARTHEL_ITEM}
 
 
 @pytest.mark.parametrize("stage", ["CDR 1", "CDR 2", "CDR 3"])

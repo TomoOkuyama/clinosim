@@ -46,7 +46,7 @@ def test_checkup_ldl_equals_encounter_ldl(
     patient = _patient(age, sex, codes, statin)
     encounter = _encounter_labs(patient)
     checkup_ldl = checkup._derive_checkup_values(patient, np.random.default_rng(0), charted_bmi=22.5)["LDL"]
-    expected = float(np.clip(encounter["LDL"], checkup.LDL_PHYSIOLOGIC_MIN, checkup.LDL_PHYSIOLOGIC_MAX))
+    expected = float(np.clip(encounter["LDL"], checkup.MIN_LDL_PHYSIOLOGIC, checkup.MAX_LDL_PHYSIOLOGIC))
     assert checkup_ldl == pytest.approx(expected, abs=1e-9)
     # The shared helper returns the whole encounter lipid panel.
     panel = patient_lipid_panel(patient)

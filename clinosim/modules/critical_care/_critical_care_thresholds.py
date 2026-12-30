@@ -15,29 +15,29 @@ See Issue #637, #2091, #2110.
 from __future__ import annotations
 
 __all__ = [
-    "AIRWAY_CONSCIOUSNESS_MIN",
-    "AIRWAY_OXYGENATION_MIN",
+    "MIN_AIRWAY_CONSCIOUSNESS",
+    "MIN_AIRWAY_OXYGENATION",
     "ICU_DISTRIBUTIVE_SHOCK_INFLAMMATION",
-    "ICU_DISTRIBUTIVE_SHOCK_PERFUSION_MAX",
+    "MAX_ICU_DISTRIBUTIVE_SHOCK_PERFUSION",
     "ICU_HIGH_FLOW_OXYGENATION",
-    "ICU_SHOCK_PERFUSION_MAX",
+    "MAX_ICU_SHOCK_PERFUSION",
 ]
 
 # ---------------------------------------------------------------------------
 # State-driven airway / ICU escalation (Issue #2091)
 # ---------------------------------------------------------------------------
 
-AIRWAY_CONSCIOUSNESS_MIN: float = 0.62
+MIN_AIRWAY_CONSCIOUSNESS: float = 0.62
 """``consciousness_impairment`` at or above which the airway is secured
 (deep P / U range, GCS <= 8): intubation + ICU transfer. Just above the
 severe hemorrhagic-stroke presentation (0.60), so severe cases are intubated
 when they deteriorate (hematoma expansion, edema, herniation)."""
 
-AIRWAY_OXYGENATION_MIN: float = 0.6
+MIN_AIRWAY_OXYGENATION: float = 0.6
 """``oxygenation_impairment`` at or above which hypoxemia is refractory
 (room-air SpO2 ~80%, poor response to oxygen): intubation + ICU transfer."""
 
-ICU_SHOCK_PERFUSION_MAX: float = 0.3
+MAX_ICU_SHOCK_PERFUSION: float = 0.3
 """``perfusion_status`` below which the patient is in shock and is
 transferred to the ICU (vasopressor-level care)."""
 
@@ -52,7 +52,7 @@ ICU_HIGH_FLOW_OXYGENATION: float = 0.5
 high-flow / non-invasive ventilation in an ICU or step-down setting
 (room-air SpO2 below ~85%), short of intubation (Issue #2110)."""
 
-ICU_DISTRIBUTIVE_SHOCK_PERFUSION_MAX: float = 0.8
+MAX_ICU_DISTRIBUTIVE_SHOCK_PERFUSION: float = 0.8
 """Distributive shock also requires some hypoperfusion (``perfusion_status``
 below 0.8, lactate rising): maximal inflammation with preserved perfusion
 is treated on the ward (Issue #2110)."""

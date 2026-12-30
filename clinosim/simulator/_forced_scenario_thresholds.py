@@ -28,7 +28,7 @@ from datetime import date
 
 __all__ = [
     "FORCED_SCENARIO_AGE_MAX_EXCLUSIVE",
-    "FORCED_SCENARIO_AGE_MIN",
+    "MIN_FORCED_SCENARIO_AGE",
     "FORCED_SCENARIO_DEFAULT_AGE",
     "FORCED_SCENARIO_DEFAULT_SEVERITY",
     "FORCED_SCENARIO_DEFAULT_SEX",
@@ -43,7 +43,7 @@ __all__ = [
 # Patient synthesis when scenario.patient_overrides is empty
 # ---------------------------------------------------------------------------
 
-FORCED_SCENARIO_AGE_MIN: int = 55
+MIN_FORCED_SCENARIO_AGE: int = 55
 """Inclusive lower bound of the uniform-random age draw used when the
 scenario does not pin an age.
 
@@ -54,7 +54,7 @@ older-adult population where clinosim's modeled diseases predominate
 FORCED_SCENARIO_AGE_MAX_EXCLUSIVE: int = 95
 """Exclusive upper bound of the uniform-random age draw (``np.random.
 Generator.integers`` treats ``high`` as exclusive). Combined with
-:data:`FORCED_SCENARIO_AGE_MIN` this yields ages in ``[55, 94]``."""
+:data:`MIN_FORCED_SCENARIO_AGE` this yields ages in ``[55, 94]``."""
 
 FORCED_SCENARIO_DEFAULT_AGE: int = 72
 """Fallback age used when ``scenario.patient_overrides`` is provided

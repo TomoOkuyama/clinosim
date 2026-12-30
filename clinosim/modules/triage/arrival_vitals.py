@@ -25,9 +25,9 @@ from clinosim.modules.physiology.engine import derive_observed_vitals
 from clinosim.modules.triage._triage_thresholds import (
     ED_PAIN_BASELINE,
     ED_PAIN_INFLAMMATION_SCALE,
-    ED_PAIN_MAX,
-    ED_PAIN_MIN,
     ED_PAIN_NOISE_STD,
+    MAX_ED_PAIN,
+    MIN_ED_PAIN,
 )
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import VitalSignRecord
@@ -69,9 +69,9 @@ def ed_arrival_vitals(
     if temperature is not None:
         raw["temperature"] = temperature
     pain_mean = state.inflammation_level * ED_PAIN_INFLAMMATION_SCALE + ED_PAIN_BASELINE
-    pain = int(max(ED_PAIN_MIN, min(ED_PAIN_MAX, rng.normal(pain_mean, ED_PAIN_NOISE_STD))))
+    pain = int(max(MIN_ED_PAIN, min(MAX_ED_PAIN, rng.normal(pain_mean, ED_PAIN_NOISE_STD))))
     if state.pain_level:
-        pain = max(pain, int(min(ED_PAIN_MAX, round(state.pain_level * PAIN_SCORE_SCALE))))
+        pain = max(pain, int(min(MAX_ED_PAIN, round(state.pain_level * PAIN_SCORE_SCALE))))
         count("ed_arrival_vitals.pain_axis_floor")
     count("ed_arrival_vitals.recorded")
     count("avpu.caller.ed_arrival", when=assess_avpu)

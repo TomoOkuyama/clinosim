@@ -18,14 +18,14 @@ from __future__ import annotations
 
 from clinosim.fired_counters import count
 from clinosim.modules.critical_care._oxygen_therapy_thresholds import (
+    MAX_O2_MODERATE_FLOW_LPM,
+    MAX_O2_SEVERE_FLOW_LPM,
+    MIN_O2_MODERATE_FLOW_LPM,
+    MIN_O2_SEVERE_FLOW_LPM,
     O2_COPD_SPO2_CAP,
-    O2_MODERATE_FLOW_LPM_MAX,
-    O2_MODERATE_FLOW_LPM_MIN,
     O2_NASAL_CANNULA_FLOW_MAX_LPM,
     O2_NON_REBREATHER_FLOW_MIN_LPM,
     O2_REFRACTORY_SHUNT_FACTOR,
-    O2_SEVERE_FLOW_LPM_MAX,
-    O2_SEVERE_FLOW_LPM_MIN,
     O2_SPO2_CAP,
     O2_SPO2_GAIN_PER_LPM,
     SPO2_TARGET_COPD,
@@ -61,10 +61,10 @@ def o2_for(spo2, disease_id, rng):
     if spo2 >= target:
         return False, None, ""
     if spo2 < SPO2_SEVERE_HYPOXEMIA and not _has_hypercapnic_risk(disease_id):
-        flow = float(rng.uniform(O2_SEVERE_FLOW_LPM_MIN, O2_SEVERE_FLOW_LPM_MAX))
+        flow = float(rng.uniform(MIN_O2_SEVERE_FLOW_LPM, MAX_O2_SEVERE_FLOW_LPM))
         device = "non-rebreather" if flow >= O2_NON_REBREATHER_FLOW_MIN_LPM else "simple_mask"
     else:
-        flow = float(rng.uniform(O2_MODERATE_FLOW_LPM_MIN, O2_MODERATE_FLOW_LPM_MAX))
+        flow = float(rng.uniform(MIN_O2_MODERATE_FLOW_LPM, MAX_O2_MODERATE_FLOW_LPM))
         device = "nasal_cannula" if flow <= O2_NASAL_CANNULA_FLOW_MAX_LPM else "simple_mask"
     return True, flow, device
 
