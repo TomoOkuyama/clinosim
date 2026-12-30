@@ -4696,7 +4696,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/drug_safety/mar_holds.py</code> <code>mar_hold_reason(drug, scheduled, holds, flags=None)</code> / <code>mar_hold_flags(drug, holds)</code> / <code>MarHolds</code></td>
-<td>Whether a scheduled inpatient dose is held (vasoactive infusion, potassium, AKI, lactate; the last applying check gives the reason) — the MAR asks this, never the four checks inline (Issue #4135).</td>
+<td>Whether a scheduled inpatient dose is held (vasoactive infusion, sodium, potassium, AKI, lactate; the last applying check gives the reason) — the MAR asks this, never the checks inline (Issue #4135).</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/drug_safety/vasoactive_hold.py</code> <code>vasoactive_infusions(orders)</code> / <code>vasoactive_hold_reason(drug, at, infusions)</code> / <code>is_vasoactive_infusion(order)</code></td>
