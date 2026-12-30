@@ -23,12 +23,12 @@ from clinosim.modules.population.condition_follow_up import FOLLOW_UP_CONDITION_
 from clinosim.modules.population.engine import LifeEvent, generate_healthcare_calendar
 from clinosim.seeding import PHASE_OUTPATIENT_CAL, derive_phase_rng
 from clinosim.simulator._scheduling_thresholds import (
+    MIN_OUTPATIENT_MINUTE_JITTER,
     OUTPATIENT_CALENDAR_VISIT_HOUR,
     OUTPATIENT_LABS_ANNUAL_PROBABILITY,
     OUTPATIENT_LABS_QUARTERLY_PROBABILITY,
     OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE,
-    OUTPATIENT_MINUTE_JITTER_MIN,
-    OUTPATIENT_SAME_DAY_GAP_MIN,
+    OUTPATIENT_SAME_DAY_GAP_MINUTES,
 )
 from clinosim.simulator._setup import (
     _HEALTH_SCREENING_VISIT_REASON,
@@ -78,7 +78,7 @@ def specialty_departments_to_visit(primary_dept: str, specialties: list[_Special
 
 def next_visit_start(previous_end: datetime) -> datetime:
     """Start of the patient's next same-day visit after one ending at ``previous_end``."""
-    return previous_end + timedelta(minutes=OUTPATIENT_SAME_DAY_GAP_MIN)
+    return previous_end + timedelta(minutes=OUTPATIENT_SAME_DAY_GAP_MINUTES)
 
 
 def place_outpatient_visit(day_spans: dict, patient_id: str, start: datetime) -> datetime:
@@ -307,7 +307,7 @@ def dispatch_calendar_event(
         day.month,
         day.day,
         OUTPATIENT_CALENDAR_VISIT_HOUR,
-        int(ev_rng.integers(OUTPATIENT_MINUTE_JITTER_MIN, OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE)),
+        int(ev_rng.integers(MIN_OUTPATIENT_MINUTE_JITTER, OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE)),
     )
     # Issue #4645: an inpatient stay replaces the sessions it covers (the
     # patient is dialysed in hospital); they are not moved to another day.

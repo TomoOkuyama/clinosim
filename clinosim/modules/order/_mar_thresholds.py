@@ -17,12 +17,12 @@ from __future__ import annotations
 
 __all__ = [
     "MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL",
-    "MAR_JITTER_MEAN_MIN",
-    "MAR_JITTER_STD_MIN",
+    "MAR_JITTER_MEAN_MINUTES",
+    "MAR_JITTER_STD_MINUTES",
     "MAR_PATIENT_REFUSAL_PROBABILITY",
     "MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC",
     "MAR_STAT_FIRST_DOSE_DELAY_MAX_EXCLUSIVE",
-    "MAR_STAT_FIRST_DOSE_DELAY_MIN",
+    "MAR_STAT_FIRST_DOSE_DELAY_MINUTES",
 ]
 
 
@@ -31,7 +31,7 @@ __all__ = [
 # anaphylaxis epinephrine — bypasses the scheduled q6/8h grid on Day 0)
 # ---------------------------------------------------------------------------
 
-MAR_STAT_FIRST_DOSE_DELAY_MIN: int = 30
+MAR_STAT_FIRST_DOSE_DELAY_MINUTES: int = 30
 """Inclusive lower bound of the STAT first-dose minute-delay draw
 after admission (``rng.integers``). Chosen so the empirical-response
 window for the Surviving Sepsis 3h antibiotic bundle target is met —
@@ -40,7 +40,7 @@ bundle window."""
 
 MAR_STAT_FIRST_DOSE_DELAY_MAX_EXCLUSIVE: int = 61
 """Exclusive upper bound of the STAT first-dose delay draw. Combined
-with :data:`MAR_STAT_FIRST_DOSE_DELAY_MIN` yields 30-60 minutes."""
+with :data:`MAR_STAT_FIRST_DOSE_DELAY_MINUTES` yields 30-60 minutes."""
 
 MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC: int = 5400
 """Time window (seconds) around the STAT ad-hoc dose within which a
@@ -78,12 +78,12 @@ MAR_PATIENT_REFUSAL_PROBABILITY: float = 0.015
 the ~0.5% "held" rate but lower than the ~5% dose-skip-and-
 reschedule rate)."""
 
-MAR_JITTER_MEAN_MIN: float = 5.0
+MAR_JITTER_MEAN_MINUTES: float = 5.0
 """Mean minute-offset of actual vs scheduled MAR administration time
 (``rng.normal``). +5 min mean captures the typical "few minutes late"
 nurse-administered dose pattern."""
 
-MAR_JITTER_STD_MIN: float = 10.0
+MAR_JITTER_STD_MINUTES: float = 10.0
 """Standard deviation of the actual-vs-scheduled administration time
 jitter. 10 min σ keeps most doses within ±20 min of scheduled while
 allowing occasional larger deviations (rounding delays, patient off

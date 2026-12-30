@@ -16,12 +16,12 @@ from __future__ import annotations
 
 from clinosim.fired_counters import count
 from clinosim.modules.critical_care._critical_care_thresholds import (
-    AIRWAY_CONSCIOUSNESS_MIN,
-    AIRWAY_OXYGENATION_MIN,
     ICU_DISTRIBUTIVE_SHOCK_INFLAMMATION,
-    ICU_DISTRIBUTIVE_SHOCK_PERFUSION_MAX,
     ICU_HIGH_FLOW_OXYGENATION,
-    ICU_SHOCK_PERFUSION_MAX,
+    MAX_ICU_DISTRIBUTIVE_SHOCK_PERFUSION,
+    MAX_ICU_SHOCK_PERFUSION,
+    MIN_AIRWAY_CONSCIOUSNESS,
+    MIN_AIRWAY_OXYGENATION,
 )
 from clinosim.modules.physiology.engine import perfusion_relative_to_baseline
 from clinosim.types.clinical import PhysiologicalState
@@ -30,8 +30,8 @@ from clinosim.types.clinical import PhysiologicalState
 def is_airway_escalation_needed(state: PhysiologicalState) -> bool:
     """GCS <= 8 range or refractory hypoxemia: secure the airway (Issue #2091)."""
     needed = (
-        state.consciousness_impairment >= AIRWAY_CONSCIOUSNESS_MIN
-        or state.oxygenation_impairment >= AIRWAY_OXYGENATION_MIN
+        state.consciousness_impairment >= MIN_AIRWAY_CONSCIOUSNESS
+        or state.oxygenation_impairment >= MIN_AIRWAY_OXYGENATION
     )
     count("critical_care.airway_escalation_needed", when=needed)
     return needed
@@ -43,9 +43,9 @@ def is_in_shock(state: PhysiologicalState) -> bool:
     patient's chronic baseline (Issue #3962), as the lactate does: a chronic
     reduction alone is not shock."""
     perfusion = perfusion_relative_to_baseline(state)
-    shock = perfusion < ICU_SHOCK_PERFUSION_MAX or (
+    shock = perfusion < MAX_ICU_SHOCK_PERFUSION or (
         state.inflammation_level >= ICU_DISTRIBUTIVE_SHOCK_INFLAMMATION
-        and perfusion < ICU_DISTRIBUTIVE_SHOCK_PERFUSION_MAX
+        and perfusion < MAX_ICU_DISTRIBUTIVE_SHOCK_PERFUSION
     )
     count("critical_care.in_shock", when=shock)
     return shock

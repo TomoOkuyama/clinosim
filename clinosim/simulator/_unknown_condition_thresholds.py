@@ -27,9 +27,9 @@ from __future__ import annotations
 
 __all__ = [
     "UNK_ADMISSION_HOUR_MAX_EXCLUSIVE",
-    "UNK_ADMISSION_HOUR_MIN",
-    "UNK_ADMISSION_INFLAMMATION_LIFT_MAX",
-    "UNK_ADMISSION_INFLAMMATION_LIFT_MIN",
+    "MIN_UNK_ADMISSION_HOUR",
+    "MAX_UNK_ADMISSION_INFLAMMATION_LIFT",
+    "MIN_UNK_ADMISSION_INFLAMMATION_LIFT",
     "UNK_AUTOIMMUNE_WORKUP_DAY",
     "UNK_DAILY_INFLAMMATION_WALK_SD",
     "UNK_DAILY_LAB_HOUR",
@@ -37,9 +37,9 @@ __all__ = [
     "UNK_EXPANDED_IMAGING_HOUR",
     "UNK_INFECTION_TUMOR_WORKUP_DAY",
     "UNK_PARTIAL_RESOLUTION_PROBABILITY",
-    "UNK_SUPPORTIVE_MED_PLACEMENT_MIN",
+    "UNK_SUPPORTIVE_MED_PLACEMENT_MINUTES",
     "UNK_TARGET_LOS_MAX_EXCLUSIVE",
-    "UNK_TARGET_LOS_MIN",
+    "MIN_UNK_TARGET_LOS",
     "UNK_WARD_CAPACITY_DEFAULT",
 ]
 
@@ -48,7 +48,7 @@ __all__ = [
 # Admission-time state + timing
 # ---------------------------------------------------------------------------
 
-UNK_ADMISSION_INFLAMMATION_LIFT_MIN: float = 0.10
+MIN_UNK_ADMISSION_INFLAMMATION_LIFT: float = 0.10
 """Inclusive lower bound of the additive inflammation lift applied at
 admission (unknown-condition patients arrive already sick).
 
@@ -56,16 +56,16 @@ Empirical tuning for the synthetic simulator: 10-30% CRP / WBC
 elevation matches the observed workup-worthy presentation without
 crossing into overt-infection territory."""
 
-UNK_ADMISSION_INFLAMMATION_LIFT_MAX: float = 0.30
+MAX_UNK_ADMISSION_INFLAMMATION_LIFT: float = 0.30
 """Exclusive upper bound of the admission inflammation lift."""
 
-UNK_ADMISSION_HOUR_MIN: int = 8
+MIN_UNK_ADMISSION_HOUR: int = 8
 """Inclusive lower bound of the admission-hour draw (8 AM). Unknown-
 condition workups are typically initiated during business hours."""
 
 UNK_ADMISSION_HOUR_MAX_EXCLUSIVE: int = 22
 """Exclusive upper bound of the admission-hour draw (10 PM). Combined
-with :data:`UNK_ADMISSION_HOUR_MIN` yields hours 8-21."""
+with :data:`MIN_UNK_ADMISSION_HOUR` yields hours 8-21."""
 
 
 # ---------------------------------------------------------------------------
@@ -77,7 +77,7 @@ UNK_WARD_CAPACITY_DEFAULT: int = 10
 list the assigned ward. Used only for bed-number generation, does not
 affect the actual bed allocation."""
 
-UNK_TARGET_LOS_MIN: int = 7
+MIN_UNK_TARGET_LOS: int = 7
 """Inclusive lower bound of the target-LOS draw for unknown-condition
 patients. Longer than typical known-disease admissions because the
 workup is broader and non-conclusive."""
@@ -92,7 +92,7 @@ admissions."""
 # Order placement offsets
 # ---------------------------------------------------------------------------
 
-UNK_SUPPORTIVE_MED_PLACEMENT_MIN: int = 30
+UNK_SUPPORTIVE_MED_PLACEMENT_MINUTES: int = 30
 """Fixed 30-minute offset from admission_time for supportive
 medication orders (acetaminophen, IV fluids, empiric antibiotics).
 Not RNG-driven — the unknown-condition path uses fixed offsets to

@@ -10,9 +10,9 @@ from __future__ import annotations
 
 __all__ = [
     "READMISSION_ORIGINAL_SEVERITY_FALLBACK",
-    "READMISSION_SEVERITY_LIFT_MIN",
-    "READMISSION_SEVERITY_LIFT_MAX",
-    "MAP_PULSE_PRESSURE_FRACTION",
+    "MIN_READMISSION_SEVERITY_LIFT",
+    "MAX_READMISSION_SEVERITY_LIFT",
+    "MAP_PULSE_PRESSURE_SHARE",
     "MORTALITY_DEFAULT_AGE",
     "MORTALITY_LOW_PERFUSION_THRESHOLD",
     "MORTALITY_LOW_PERFUSION_MULTIPLIER",
@@ -27,12 +27,12 @@ Empirical tuning for the synthetic simulator: 0.5 is the mid-point of
 the [0, 1] severity scale — a moderate baseline that avoids either
 extreme when the source data is missing."""
 
-READMISSION_SEVERITY_LIFT_MIN: float = 0.05
+MIN_READMISSION_SEVERITY_LIFT: float = 0.05
 """Minimum incremental severity (inclusive lower bound of ``rng.uniform``)
 added to the original inflammation level when constructing the
 readmission event."""
 
-READMISSION_SEVERITY_LIFT_MAX: float = 0.15
+MAX_READMISSION_SEVERITY_LIFT: float = 0.15
 """Maximum incremental severity (exclusive upper bound of ``rng.uniform``)
 added to the original inflammation level when constructing the
 readmission event.
@@ -42,7 +42,7 @@ typically a modest escalation from the discharge baseline (patients
 return with worsening but not catastrophic symptoms). The 0.05-0.15
 range plus a 1.0 ceiling captures this trajectory."""
 
-MAP_PULSE_PRESSURE_FRACTION: float = 1 / 3
+MAP_PULSE_PRESSURE_SHARE: float = 1 / 3
 """Fraction of the pulse pressure (systolic minus diastolic) added to the
 diastolic pressure to estimate the mean arterial pressure from a cuff reading
 (MAP = DBP + (SBP - DBP) / 3), the standard bedside formula. Used by the

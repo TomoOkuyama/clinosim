@@ -25,7 +25,7 @@ from clinosim.modules.order._mar_thresholds import (
     MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL,
     MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC,
     MAR_STAT_FIRST_DOSE_DELAY_MAX_EXCLUSIVE,
-    MAR_STAT_FIRST_DOSE_DELAY_MIN,
+    MAR_STAT_FIRST_DOSE_DELAY_MINUTES,
 )
 from clinosim.types.encounter import Order
 from clinosim.types.patient import PatientProfile
@@ -168,12 +168,12 @@ def start_day(order: Order, admission_time: datetime) -> int:
 def first_dose_delay_min(patient_id: str, order_id: str, kind: str) -> int:
     """Minutes from the order (or admission) to a first dose: a hash of the
     patient, the order and the kind of dose (``single`` / ``stat`` / ``day0``)
-    in ``[MAR_STAT_FIRST_DOSE_DELAY_MIN, MAR_STAT_FIRST_DOSE_DELAY_MAX_EXCLUSIVE)``.
+    in ``[MAR_STAT_FIRST_DOSE_DELAY_MINUTES, MAR_STAT_FIRST_DOSE_DELAY_MAX_EXCLUSIVE)``.
     Draws nothing from the stay's stream, so an order's frequency shifts no
     other draw (Issue #2817; determinism spec §4)."""
-    span = MAR_STAT_FIRST_DOSE_DELAY_MAX_EXCLUSIVE - MAR_STAT_FIRST_DOSE_DELAY_MIN
+    span = MAR_STAT_FIRST_DOSE_DELAY_MAX_EXCLUSIVE - MAR_STAT_FIRST_DOSE_DELAY_MINUTES
     q = determinism.sha_quantile(f"mar-first-dose|{patient_id}|{order_id}|{kind}")
-    return MAR_STAT_FIRST_DOSE_DELAY_MIN + min(int(q * span), span - 1)
+    return MAR_STAT_FIRST_DOSE_DELAY_MINUTES + min(int(q * span), span - 1)
 
 
 def first_dose_time(

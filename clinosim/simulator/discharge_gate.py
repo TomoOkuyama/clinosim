@@ -24,13 +24,13 @@ from clinosim.modules.disease.severity import SEVERITY_SCORE_RANGES
 from clinosim.modules.physiology.engine import perfusion_acute_reading
 from clinosim.modules.population.engine import LifeEvent
 from clinosim.simulator._discharge_gate_thresholds import (
+    MAX_READMISSION_SEVERITY_LIFT,
+    MIN_READMISSION_SEVERITY_LIFT,
     MORTALITY_DAILY_RATE_FALLBACK,
     MORTALITY_DEFAULT_AGE,
     MORTALITY_LOW_PERFUSION_MULTIPLIER,
     MORTALITY_LOW_PERFUSION_THRESHOLD,
     READMISSION_ORIGINAL_SEVERITY_FALLBACK,
-    READMISSION_SEVERITY_LIFT_MAX,
-    READMISSION_SEVERITY_LIFT_MIN,
 )
 from clinosim.simulator._parameters import load_discharge_gate
 from clinosim.types.clinical import PhysiologicalState
@@ -104,7 +104,7 @@ def _evaluate_readmission(
     if record.physiological_states:
         original_severity = record.physiological_states[0].inflammation_level
     readmit_severity = min(
-        1.0, original_severity + float(rng.uniform(READMISSION_SEVERITY_LIFT_MIN, READMISSION_SEVERITY_LIFT_MAX))
+        1.0, original_severity + float(rng.uniform(MIN_READMISSION_SEVERITY_LIFT, MAX_READMISSION_SEVERITY_LIFT))
     )
     # Issue #2132: the inflammation proxy is ~0 for non-inflammatory admissions
     # (depression, alcohol withdrawal); never below the disease's minimum.

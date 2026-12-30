@@ -27,7 +27,7 @@ from clinosim.types.output import CIFDataset, CIFMetadata, CIFPatientRecord, dis
 # every rerun and break the CLI's smoke-test golden-comparison contract.
 # ---------------------------------------------------------------------------
 
-TEST_ENCOUNTER_AGE_MIN: int = 30
+MIN_TEST_ENCOUNTER_AGE: int = 30
 """Inclusive lower bound of the ``--age``-fallback random age draw for
 ``clinosim test-encounter``. 30 skips pediatric edge cases (which the
 simulator does not model) while keeping the young-adult presentation
@@ -49,7 +49,7 @@ TEST_ENCOUNTER_REFERENCE_DAY: int = 15
 — places the timestamp far from any month/quarter/year boundary that
 could interact with seasonal or calendar-based enrichers."""
 
-TEST_ENCOUNTER_VISIT_HOUR_MIN: int = 8
+MIN_TEST_ENCOUNTER_VISIT_HOUR: int = 8
 """Inclusive lower bound of the visit-hour draw (8 AM). Matches
 typical clinic opening / ED daytime peak."""
 
@@ -101,7 +101,7 @@ def _run_test_encounter_debug(args: Any) -> None:
     _demo = _ld(args.country)
     for i in range(args.count):
         # Create patient
-        age = args.age or int(rng.integers(TEST_ENCOUNTER_AGE_MIN, TEST_ENCOUNTER_AGE_MAX_EXCLUSIVE))
+        age = args.age or int(rng.integers(MIN_TEST_ENCOUNTER_AGE, TEST_ENCOUNTER_AGE_MAX_EXCLUSIVE))
         sex = args.sex or str(rng.choice(["M", "F"]))
         person = PersonRecord(
             person_id=f"TEST-{i + 1:04d}",
@@ -116,7 +116,7 @@ def _run_test_encounter_debug(args: Any) -> None:
             TEST_ENCOUNTER_REFERENCE_YEAR,
             TEST_ENCOUNTER_REFERENCE_MONTH,
             TEST_ENCOUNTER_REFERENCE_DAY,
-            int(rng.integers(TEST_ENCOUNTER_VISIT_HOUR_MIN, TEST_ENCOUNTER_VISIT_HOUR_MAX_EXCLUSIVE)),
+            int(rng.integers(MIN_TEST_ENCOUNTER_VISIT_HOUR, TEST_ENCOUNTER_VISIT_HOUR_MAX_EXCLUSIVE)),
             int(rng.integers(0, 60)),
         )
         record = _simulate_ed_visit(patient, protocol, visit_time, roster, rng, country=args.country)
@@ -183,7 +183,7 @@ def _run_test_encounter_generate(args: Any) -> None:
     records: list[CIFPatientRecord] = []
     for i in range(args.count):
         # Create patient
-        age = args.age or int(rng.integers(TEST_ENCOUNTER_AGE_MIN, TEST_ENCOUNTER_AGE_MAX_EXCLUSIVE))
+        age = args.age or int(rng.integers(MIN_TEST_ENCOUNTER_AGE, TEST_ENCOUNTER_AGE_MAX_EXCLUSIVE))
         sex = args.sex or str(rng.choice(["M", "F"]))
         person = PersonRecord(
             person_id=f"TEST-{i + 1:04d}",
@@ -198,7 +198,7 @@ def _run_test_encounter_generate(args: Any) -> None:
             TEST_ENCOUNTER_REFERENCE_YEAR,
             TEST_ENCOUNTER_REFERENCE_MONTH,
             TEST_ENCOUNTER_REFERENCE_DAY,
-            int(rng.integers(TEST_ENCOUNTER_VISIT_HOUR_MIN, TEST_ENCOUNTER_VISIT_HOUR_MAX_EXCLUSIVE)),
+            int(rng.integers(MIN_TEST_ENCOUNTER_VISIT_HOUR, TEST_ENCOUNTER_VISIT_HOUR_MAX_EXCLUSIVE)),
             int(rng.integers(0, 60)),
         )
         record = _simulate_ed_visit(

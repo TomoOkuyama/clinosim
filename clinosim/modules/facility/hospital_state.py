@@ -17,28 +17,28 @@ from clinosim.datafiles import load_validated_yaml
 from clinosim.modules.facility._hospital_state_thresholds import (
     DELAY_CONGESTION_CAP,
     DELAY_CONGESTION_UTILIZATION_FLOOR,
-    DELAY_MAX_DELAY_ROUTINE_MIN,
-    DELAY_MAX_DELAY_STAT_MIN,
+    DELAY_MAX_DELAY_ROUTINE_MINUTES,
+    DELAY_MAX_DELAY_STAT_MINUTES,
     DELAY_QUEUE_UTILIZATION_CEILING,
     DELAY_QUEUE_UTILIZATION_FLOOR,
     DELAY_STAFF_CAP,
     DELAY_STAFF_FLOOR,
-    FALLBACK_BASE_ROUTINE_MIN,
-    FALLBACK_BASE_STAT_MIN,
+    FALLBACK_BASE_ROUTINE_MINUTES,
+    FALLBACK_BASE_STAT_MINUTES,
     FALLBACK_LAB_STAFF,
     FALLBACK_NURSING_STAFF,
     FALLBACK_OR_STAFF,
     FALLBACK_PHARMACY_STAFF,
     FALLBACK_QUEUE_UTILIZATION,
     FALLBACK_RADIOLOGY_STAFF,
-    FALLBACK_REPORTING_ROUTINE_MIN,
-    FALLBACK_REPORTING_STAT_MIN,
+    FALLBACK_REPORTING_ROUTINE_MINUTES,
+    FALLBACK_REPORTING_STAT_MINUTES,
     FALLBACK_RESOURCE_CAPACITY,
     FALLBACK_WEEKEND_MODIFIER,
+    MIN_WEEKEND_WEEKDAY,
     SHIFT_DAY_END_HOUR_EXCLUSIVE,
     SHIFT_DAY_START_HOUR,
     SHIFT_EVENING_START_HOUR,
-    WEEKEND_WEEKDAY_MIN,
 )
 from clinosim.modules.facility.hospital_config import HospitalConfig
 
@@ -144,7 +144,7 @@ class HospitalState:
         self.or_staff = shift.get("or_staff", FALLBACK_OR_STAFF)
 
         # Weekend modifier
-        if weekday >= WEEKEND_WEEKDAY_MIN:
+        if weekday >= MIN_WEEKEND_WEEKDAY:
             modifier = staffing.get("weekend_modifier", FALLBACK_WEEKEND_MODIFIER)
             self.lab_staff *= modifier
             self.radiology_staff *= modifier
@@ -210,9 +210,9 @@ class HospitalState:
 
         # Base processing time
         if urgency == "stat":
-            base = float(base_times.get(f"{resource}_stat", base_times.get(resource, FALLBACK_BASE_STAT_MIN)))
+            base = float(base_times.get(f"{resource}_stat", base_times.get(resource, FALLBACK_BASE_STAT_MINUTES)))
         else:
-            base = float(base_times.get(f"{resource}_routine", base_times.get(resource, FALLBACK_BASE_ROUTINE_MIN)))
+            base = float(base_times.get(f"{resource}_routine", base_times.get(resource, FALLBACK_BASE_ROUTINE_MINUTES)))
 
         # Queue utilization
         queue_attr = f"{resource}_queue"
@@ -249,9 +249,9 @@ class HospitalState:
         reporting = 0.0
         if resource in ("ct", "mri", "xray", "ultrasound"):
             if urgency == "stat":
-                reporting = float(report_times.get("stat", FALLBACK_REPORTING_STAT_MIN))
+                reporting = float(report_times.get("stat", FALLBACK_REPORTING_STAT_MINUTES))
             else:
-                reporting = float(report_times.get("routine", FALLBACK_REPORTING_ROUTINE_MIN))
+                reporting = float(report_times.get("routine", FALLBACK_REPORTING_ROUTINE_MINUTES))
             reporting *= staff_factor  # less staff → slower reporting
 
         if "max_load_factor" in limits:
@@ -259,7 +259,7 @@ class HospitalState:
         else:
             delay = base * congestion_factor * staff_factor + reporting
 
-        generic_max = DELAY_MAX_DELAY_STAT_MIN if urgency == "stat" else DELAY_MAX_DELAY_ROUTINE_MIN
+        generic_max = DELAY_MAX_DELAY_STAT_MINUTES if urgency == "stat" else DELAY_MAX_DELAY_ROUTINE_MINUTES
         configured_max = delay_cap_min(resource, urgency, hospital_ops)
         max_delay = generic_max if configured_max is None else configured_max
         return min(delay, max_delay)
@@ -283,7 +283,7 @@ class HospitalState:
         self._occupancy[resource] = self._occupancy.get(resource, 0.0) + units
         if until is None:
             base = hospital_ops.get("base_processing_time", {})
-            minutes = float(base.get(f"{resource}_routine", base.get(resource, FALLBACK_BASE_ROUTINE_MIN)))
+            minutes = float(base.get(f"{resource}_routine", base.get(resource, FALLBACK_BASE_ROUTINE_MINUTES)))
             until = self.timestamp + timedelta(minutes=minutes)
         self._seq += 1
         heapq.heappush(self._pending, (until, self._seq, resource, units))

@@ -140,11 +140,11 @@ def test_admission_orders_are_not_before_the_encounter_start_for_a_negative_draw
     from clinosim.modules.triage.engine import admitted_ed_stay
 
     for name in (
-        "ADMISSION_LAB_PLACEMENT_MEAN_MIN",
-        "ADMISSION_IMAGING_PLACEMENT_MEAN_MIN",
-        "ADMISSION_MED_PLACEMENT_MEAN_MIN",
-        "ADMISSION_SUPPORTIVE_PLACEMENT_MEAN_MIN",
-        "DAILY_IMAGING_PLACEMENT_MEAN_MIN",
+        "ADMISSION_LAB_PLACEMENT_MEAN_MINUTES",
+        "ADMISSION_IMAGING_PLACEMENT_MEAN_MINUTES",
+        "ADMISSION_MED_PLACEMENT_MEAN_MINUTES",
+        "ADMISSION_SUPPORTIVE_PLACEMENT_MEAN_MINUTES",
+        "DAILY_IMAGING_PLACEMENT_MEAN_MINUTES",
     ):
         monkeypatch.setattr(engine, name, -600.0)
     record = _stay(disease)

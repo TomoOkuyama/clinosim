@@ -15,9 +15,9 @@ import pytest
 from clinosim.modules.renal.renal_replacement import load_renal_replacement_rules
 from clinosim.seeding import PHASE_OUTPATIENT_CAL, derive_phase_rng
 from clinosim.simulator._scheduling_thresholds import (
+    MIN_OUTPATIENT_MINUTE_JITTER,
     OUTPATIENT_CALENDAR_VISIT_HOUR,
     OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE,
-    OUTPATIENT_MINUTE_JITTER_MIN,
 )
 from clinosim.simulator.dialysis_visits import (
     DIALYSIS_PROTOCOL,
@@ -52,7 +52,7 @@ def test_the_outpatient_start_is_the_calendars_own_draw() -> None:
     key = f"{_PID}|{day.isoformat()}|{DIALYSIS_VISIT_EVENT}|{DIALYSIS_PROTOCOL}"
     minute = int(
         derive_phase_rng(_SEED, PHASE_OUTPATIENT_CAL, key).integers(
-            OUTPATIENT_MINUTE_JITTER_MIN, OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE
+            MIN_OUTPATIENT_MINUTE_JITTER, OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE
         )
     )
     assert outpatient_session_start(_SEED, _PID, day) == datetime(

@@ -24,33 +24,33 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from clinosim.datafiles import load_data_yaml
 from clinosim.simulator._adl_thresholds import (
-    ADL_COMP_BATHING_MAX,
-    ADL_COMP_BLADDER_MAX,
-    ADL_COMP_BOWEL_MAX,
-    ADL_COMP_DRESSING_MAX,
-    ADL_COMP_FEEDING_MAX,
-    ADL_COMP_GROOMING_MAX,
-    ADL_COMP_MOBILITY_MAX,
-    ADL_COMP_STAIRS_MAX,
-    ADL_COMP_TOILET_MAX,
-    ADL_COMP_TRANSFERS_MAX,
+    MAX_ADL_COMP_BATHING,
+    MAX_ADL_COMP_BLADDER,
+    MAX_ADL_COMP_BOWEL,
+    MAX_ADL_COMP_DRESSING,
+    MAX_ADL_COMP_FEEDING,
+    MAX_ADL_COMP_GROOMING,
+    MAX_ADL_COMP_MOBILITY,
+    MAX_ADL_COMP_STAIRS,
+    MAX_ADL_COMP_TOILET,
+    MAX_ADL_COMP_TRANSFERS,
 )
 from clinosim.types.patient import PatientProfile
 
 _YAML = Path(__file__).resolve().parent / "reference_data" / "adl_functional_ceilings.yaml"
 
-BARTHEL_ITEM_MAX: Mapping[str, int] = MappingProxyType(
+MAX_BARTHEL_ITEM: Mapping[str, int] = MappingProxyType(
     {
-        "feeding": ADL_COMP_FEEDING_MAX,
-        "bathing": ADL_COMP_BATHING_MAX,
-        "grooming": ADL_COMP_GROOMING_MAX,
-        "dressing": ADL_COMP_DRESSING_MAX,
-        "bowel_control": ADL_COMP_BOWEL_MAX,
-        "bladder_control": ADL_COMP_BLADDER_MAX,
-        "toilet_use": ADL_COMP_TOILET_MAX,
-        "transfers": ADL_COMP_TRANSFERS_MAX,
-        "mobility": ADL_COMP_MOBILITY_MAX,
-        "stairs": ADL_COMP_STAIRS_MAX,
+        "feeding": MAX_ADL_COMP_FEEDING,
+        "bathing": MAX_ADL_COMP_BATHING,
+        "grooming": MAX_ADL_COMP_GROOMING,
+        "dressing": MAX_ADL_COMP_DRESSING,
+        "bowel_control": MAX_ADL_COMP_BOWEL,
+        "bladder_control": MAX_ADL_COMP_BLADDER,
+        "toilet_use": MAX_ADL_COMP_TOILET,
+        "transfers": MAX_ADL_COMP_TRANSFERS,
+        "mobility": MAX_ADL_COMP_MOBILITY,
+        "stairs": MAX_ADL_COMP_STAIRS,
     }
 )
 """The ten Barthel items (``ADLAssessment`` field names) and their maxima."""
@@ -69,9 +69,9 @@ class _ConditionCeiling(BaseModel):
     def _items_on_the_barthel_scale(cls, v: dict[str, dict[str, int]]) -> dict[str, dict[str, int]]:
         for stage, caps in v.items():
             for item, cap in caps.items():
-                if item not in BARTHEL_ITEM_MAX:
+                if item not in MAX_BARTHEL_ITEM:
                     raise ValueError(f"{stage!r}: {item!r} is not a Barthel item")
-                if not 0 <= cap <= BARTHEL_ITEM_MAX[item] or cap % _BARTHEL_STEP:
+                if not 0 <= cap <= MAX_BARTHEL_ITEM[item] or cap % _BARTHEL_STEP:
                     raise ValueError(f"{stage!r}: {item} ceiling {cap} is not a level of the item")
         return v
 
@@ -112,7 +112,7 @@ def load_adl_ceiling_rules() -> AdlCeilingRules:
 def barthel_item_caps(patient: PatientProfile) -> dict[str, int]:
     """Per-item Barthel ceiling for ``patient``: the lowest ceiling of every
     staged chronic condition listed in the rules, else the item maximum."""
-    caps = dict(BARTHEL_ITEM_MAX)
+    caps = dict(MAX_BARTHEL_ITEM)
     for rule in load_adl_ceiling_rules().conditions:
         base = rule.icd_base
         for cc in patient.chronic_conditions:

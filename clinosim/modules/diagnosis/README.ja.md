@@ -84,7 +84,7 @@ from clinosim.modules.diagnosis.lab_derived_dx import (
     enrich_lab_derived_dx,           # POST_ENCOUNTER enricher (Issue #1326)
 )
 from clinosim.modules.diagnosis._diagnosis_thresholds import (
-    WORKING_DIAGNOSIS_MIN_PROB,      # 0.5 — "more likely than not" cutoff
+    MIN_WORKING_DIAGNOSIS_PROBABILITY,      # 0.5 — "more likely than not" cutoff
     # …DEFAULT_CONFIRMATION_THRESHOLD (0.90)、ELDERLY_HF_PRIOR_AGE_THRESHOLD (75)、
     # ELDERLY_HF_PRIOR_MULTIPLIER (1.5)、NEUTRAL_LIKELIHOOD_RATIO (1.0)…
 )
@@ -130,7 +130,7 @@ seed offset 無し)。
 - **Threshold** ([`_diagnosis_thresholds.py`](_diagnosis_thresholds.py)、
   Issue #637 sweep):
   - Family 1 — working / confirmed cutoff
-    (`WORKING_DIAGNOSIS_MIN_PROB = 0.5` — "more likely than not"、
+    (`MIN_WORKING_DIAGNOSIS_PROBABILITY = 0.5` — "more likely than not"、
     `DEFAULT_CONFIRMATION_THRESHOLD = 0.90` — 最上位候補がこれ以上で
     `diff.confirmed = True`)。
   - Family 2 — 年齢別 prior 調整 (年齢 >=

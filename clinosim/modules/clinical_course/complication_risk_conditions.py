@@ -86,7 +86,7 @@ _THRESHOLDS = load_condition_thresholds()
 IMMOBILITY_DEFAULT_DAYS: int = _THRESHOLDS.immobility_default_days
 """Bare ``immobility``: bed-bound beyond this many hospital days (``condition_thresholds.yaml``)."""
 
-MALNUTRITION_BMI_MAX: float = _THRESHOLDS.malnutrition_bmi_below
+MAX_MALNUTRITION_BMI: float = _THRESHOLDS.malnutrition_bmi_below
 """``malnutrition`` / ``malnutrition``: BMI below this (``condition_thresholds.yaml``)."""
 
 STATE_ALIASES: dict[str, tuple[str, str, float]] = {
@@ -492,7 +492,7 @@ def build_risk_factor_registry(state_vars: frozenset[str]) -> PredicateRegistry[
     registry.add_names(
         "malnutrition",
         ["malnutrition"],
-        lambda _n: lambda f: 0 < float(getattr(f.patient, "bmi", 0.0) or 0.0) < MALNUTRITION_BMI_MAX,
+        lambda _n: lambda f: 0 < float(getattr(f.patient, "bmi", 0.0) or 0.0) < MAX_MALNUTRITION_BMI,
     )
     registry.add_names(
         "person", PERSON_CONDITIONS, lambda n: lambda f: evaluate_person_condition(n, _person_view(f.patient))

@@ -53,7 +53,6 @@ from clinosim.simulator._dispatch import (
 )
 from clinosim.simulator._forced_scenario_thresholds import (
     FORCED_SCENARIO_AGE_MAX_EXCLUSIVE,
-    FORCED_SCENARIO_AGE_MIN,
     FORCED_SCENARIO_DEFAULT_AGE,
     FORCED_SCENARIO_DEFAULT_SEVERITY,
     FORCED_SCENARIO_DEFAULT_SEX,
@@ -61,6 +60,7 @@ from clinosim.simulator._forced_scenario_thresholds import (
     FORCED_SCENARIO_REFERENCE_YEAR,
     FORCED_SCENARIO_SEVERITY_FRACTION_FALLBACK,
     FORCED_SCENARIO_SEVERITY_FRACTIONS,
+    MIN_FORCED_SCENARIO_AGE,
 )
 from clinosim.simulator._setup import (
     _HEALTH_SCREENING_VISIT_REASON as _HEALTH_SCREENING_VISIT_REASON,
@@ -612,7 +612,7 @@ def run_forced(scenario: ForcedScenario, config: SimulatorConfig | None = None) 
             age = scenario.patient_overrides.get("age", FORCED_SCENARIO_DEFAULT_AGE)
             sex = scenario.patient_overrides.get("sex", FORCED_SCENARIO_DEFAULT_SEX)
         else:
-            age = int(rng.integers(FORCED_SCENARIO_AGE_MIN, FORCED_SCENARIO_AGE_MAX_EXCLUSIVE))
+            age = int(rng.integers(MIN_FORCED_SCENARIO_AGE, FORCED_SCENARIO_AGE_MAX_EXCLUSIVE))
             sex = str(rng.choice(["M", "F"]))
 
         # Create a minimal PersonRecord for activation

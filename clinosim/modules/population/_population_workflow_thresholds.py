@@ -40,7 +40,7 @@ __all__ = [
     "EVENT_MID_OF_MONTH_DAY",
     "FLU_VAX_ADULT_AGE_THRESHOLD",
     "LEGAL_ADULT_AGE",
-    "FLU_VAX_COMORBIDITY_MIN",
+    "MIN_FLU_VAX_COMORBIDITY",
     "FLU_VAX_MONTHS",
     "FLU_VAX_PROBABILITY",
     "HEALTH_SCREENING_MAX_AGE",
@@ -53,7 +53,7 @@ __all__ = [
     "OCCUPATION_MISMATCH_FALLBACK_MULTIPLIER",
     "PRIOR_HOSPITALIZATION_RECURRENCE_MULTIPLIER",
     "RANDOM_MONTH_MAX_EXCLUSIVE",
-    "RANDOM_MONTH_MIN",
+    "MIN_RANDOM_MONTH",
     "UNKNOWN_CONDITION_AGE_FACTOR_DEFAULT",
     "UNKNOWN_CONDITION_BASE_RATE_DEFAULT",
     "UNKNOWN_CONDITION_MIN_AGE_DEFAULT",
@@ -246,7 +246,7 @@ screening is scheduled — passed as the upper bound of
 FLU_VAX_ADULT_AGE_THRESHOLD: int = 65
 """Age at or above which a person is eligible for flu vaccination
 based on age alone (younger adults must also carry chronic
-conditions — see :data:`FLU_VAX_COMORBIDITY_MIN`).
+conditions — see :data:`MIN_FLU_VAX_COMORBIDITY`).
 
 65 matches the CDC and JP MHLW routine-flu-vaccination age floor."""
 
@@ -266,7 +266,7 @@ and matches the `occupation` gate used elsewhere in the population
 enricher (adolescents get `"high_school_student"` occupation, not
 adult occupations)."""
 
-FLU_VAX_COMORBIDITY_MIN: int = 2
+MIN_FLU_VAX_COMORBIDITY: int = 2
 """Minimum number of chronic conditions at which a person below the
 adult age threshold becomes eligible for flu vaccination.
 
@@ -296,7 +296,7 @@ def is_flu_vaccination_candidate(age: int, chronic_condition_count: int) -> bool
     The single definition shared by the calendar and the immunization
     enricher, which lets these visits decide the season's flu dose for the
     people they are offered to (Issue #2868)."""
-    return age >= FLU_VAX_ADULT_AGE_THRESHOLD or chronic_condition_count >= FLU_VAX_COMORBIDITY_MIN
+    return age >= FLU_VAX_ADULT_AGE_THRESHOLD or chronic_condition_count >= MIN_FLU_VAX_COMORBIDITY
 
 
 # ---------------------------------------------------------------------------
@@ -327,15 +327,15 @@ around 50-70%)."""
 # + vaccination + DOB paths)
 # ---------------------------------------------------------------------------
 
-RANDOM_MONTH_MIN: int = 1
+MIN_RANDOM_MONTH: int = 1
 """Inclusive lower bound of the random-month draw
-(``rng.integers(RANDOM_MONTH_MIN, RANDOM_MONTH_MAX_EXCLUSIVE)``).
+(``rng.integers(MIN_RANDOM_MONTH, RANDOM_MONTH_MAX_EXCLUSIVE)``).
 Also used by :func:`clinosim.modules.population.engine.generate_population`
 to sample a random birth-month for each synthetic person."""
 
 RANDOM_MONTH_MAX_EXCLUSIVE: int = 13
 """Exclusive upper bound of the random-month draw. Combined with
-:data:`RANDOM_MONTH_MIN` yields months 1-12."""
+:data:`MIN_RANDOM_MONTH` yields months 1-12."""
 
 CHRONIC_VISIT_INITIAL_MONTH_CAP_EXCLUSIVE: int = 4
 """Exclusive upper bound of the initial-visit month draw for chronic

@@ -21,7 +21,7 @@ from clinosim import determinism
 from clinosim.age_bands import find_age_band_or_last
 from clinosim.locale.loader import load_marital_status
 from clinosim.modules._shared import normalize_probabilities
-from clinosim.modules.patient._patient_activator_thresholds import MARITAL_STATUS_ADULT_AGE_MIN
+from clinosim.modules.patient._patient_activator_thresholds import MIN_MARITAL_STATUS_ADULT_AGE
 from clinosim.types.population import PersonRecord
 
 __all__ = [
@@ -38,7 +38,7 @@ __all__ = [
 def adult_min_age(country: str) -> int:
     """Age at or above which marital status is drawn and an adult emergency
     contact is named (the table's ``adult_min_age``)."""
-    return int(load_marital_status(country).get("adult_min_age", MARITAL_STATUS_ADULT_AGE_MIN))
+    return int(load_marital_status(country).get("adult_min_age", MIN_MARITAL_STATUS_ADULT_AGE))
 
 
 def minor_marital_status(country: str) -> str:

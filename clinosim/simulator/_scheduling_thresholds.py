@@ -31,14 +31,14 @@ from __future__ import annotations
 __all__ = [
     "ED_FAVORED_HOURS",
     "ED_MINUTE_JITTER_MAX_EXCLUSIVE",
-    "ED_MINUTE_JITTER_MIN",
+    "MIN_ED_MINUTE_JITTER",
     "ED_OCCUPATION_MISMATCH_FALLBACK",
     "OUTPATIENT_CALENDAR_VISIT_HOUR",
     "OUTPATIENT_LABS_ANNUAL_PROBABILITY",
     "OUTPATIENT_LABS_QUARTERLY_PROBABILITY",
     "OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE",
-    "OUTPATIENT_MINUTE_JITTER_MIN",
-    "OUTPATIENT_SAME_DAY_GAP_MIN",
+    "MIN_OUTPATIENT_MINUTE_JITTER",
+    "OUTPATIENT_SAME_DAY_GAP_MINUTES",
 ]
 
 
@@ -53,7 +53,7 @@ placed (before minute jitter).
 10 AM matches the typical mid-morning outpatient clinic slot after
 the early appointments have cleared."""
 
-OUTPATIENT_MINUTE_JITTER_MIN: int = 0
+MIN_OUTPATIENT_MINUTE_JITTER: int = 0
 """Inclusive lower bound of the outpatient minute jitter passed to
 ``rng.integers``."""
 
@@ -64,7 +64,7 @@ OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE: int = 45
 45 minutes keeps visits within the mid-morning-to-just-before-lunch
 window, matching a realistic outpatient scheduling grid."""
 
-OUTPATIENT_SAME_DAY_GAP_MIN: int = 15
+OUTPATIENT_SAME_DAY_GAP_MINUTES: int = 15
 """Minutes between the end of one clinic visit and the start of the patient's
 next same-day visit in another department (Issue #2645): walking to the next
 clinic and checking in."""
@@ -121,7 +121,7 @@ Matches the well-documented US/JP ED-arrival bimodal distribution
 (mid-morning post-primary-care-referral peak + evening peak when
 outpatient clinics have closed)."""
 
-ED_MINUTE_JITTER_MIN: int = 0
+MIN_ED_MINUTE_JITTER: int = 0
 """Inclusive lower bound of the ED-visit minute jitter (within the
 sampled hour)."""
 

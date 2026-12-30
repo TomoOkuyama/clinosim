@@ -103,8 +103,8 @@ seed を導出せず、seed offset も登録しない。乱数を引くのは `o
 - [`reference_data/icu_step_down.yaml`](reference_data/icu_step_down.yaml) — 最小 ICU 日数と
   ICU 水準の支持の基準 (Issue #3555)。
 - [`_critical_care_thresholds.py`](_critical_care_thresholds.py) — 判定述語の 6 定数
-  (`AIRWAY_CONSCIOUSNESS_MIN`, `AIRWAY_OXYGENATION_MIN`, `ICU_SHOCK_PERFUSION_MAX`,
-  `ICU_DISTRIBUTIVE_SHOCK_INFLAMMATION`, `ICU_DISTRIBUTIVE_SHOCK_PERFUSION_MAX`,
+  (`MIN_AIRWAY_CONSCIOUSNESS`, `MIN_AIRWAY_OXYGENATION`, `MAX_ICU_SHOCK_PERFUSION`,
+  `ICU_DISTRIBUTIVE_SHOCK_INFLAMMATION`, `MAX_ICU_DISTRIBUTIVE_SHOCK_PERFUSION`,
   `ICU_HIGH_FLOW_OXYGENATION`)。`simulator/_daily_loop_thresholds.py` から値を変えずに移した。
   `simulator/reference_data/daily_loop.yaml` の `airway_escalation_hour` (日次ループが判定を記録する時刻) はループ側に残る。
 - [`reference_data/oxygen_therapy.yaml`](reference_data/oxygen_therapy.yaml) — 1 測定ごとの酸素

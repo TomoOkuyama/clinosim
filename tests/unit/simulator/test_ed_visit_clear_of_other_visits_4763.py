@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from clinosim.simulator._scheduling_thresholds import OUTPATIENT_SAME_DAY_GAP_MIN
+from clinosim.simulator._scheduling_thresholds import OUTPATIENT_SAME_DAY_GAP_MINUTES
 from clinosim.simulator.phases import _ed_slot
 from clinosim.simulator.phases._healthcare_calendar import (
     note_visit_span,
@@ -19,7 +19,7 @@ from clinosim.simulator.phases._healthcare_calendar import (
 pytestmark = pytest.mark.unit
 
 _DAY = datetime(2025, 12, 13)
-_GAP = timedelta(minutes=OUTPATIENT_SAME_DAY_GAP_MIN)
+_GAP = timedelta(minutes=OUTPATIENT_SAME_DAY_GAP_MINUTES)
 
 
 def _visit_of(start: datetime, end: datetime) -> SimpleNamespace:

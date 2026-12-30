@@ -55,7 +55,6 @@ from clinosim.modules.clinical_course._clinical_course_thresholds import (
     DIAGNOSIS_CORRECT_LOW_CONF_BASE,
     DIAGNOSIS_CORRECT_LOW_CONF_SCALE,
     DIAGNOSIS_DIFFICULTY_DEFAULT,
-    DIAGNOSIS_EFFECTIVENESS_MAX,
     DIAGNOSIS_EMPIRIC_BASE,
     DIAGNOSIS_EMPIRIC_DIFFICULTY_SCALE,
     DIAGNOSIS_EMPIRIC_FLOOR,
@@ -63,6 +62,7 @@ from clinosim.modules.clinical_course._clinical_course_thresholds import (
     DIAGNOSIS_WRONG_BASE,
     DIAGNOSIS_WRONG_DIFFICULTY_SCALE,
     DIAGNOSIS_WRONG_FLOOR,
+    MAX_DIAGNOSIS_EFFECTIVENESS,
     NATURAL_RECOVERY_BASE_RATE,
     NATURAL_RECOVERY_LATE_DECAY_FACTOR,
     NATURAL_RECOVERY_LATE_MIN_DAY,
@@ -73,7 +73,7 @@ from clinosim.modules.clinical_course._clinical_course_thresholds import (
     NATURAL_RECOVERY_SEVERITY_MULT_FALLBACK,
     NATURAL_RECOVERY_SEVERITY_SEVERE,
     SYMPTOM_AXIS_DAILY_RECOVERY,
-    SYMPTOM_AXIS_SPONTANEOUS_FRACTION,
+    SYMPTOM_AXIS_SPONTANEOUS_SHARE,
     VOLUME_RECOVERY_RATE_PER_UNIT_SEVERITY,
 )
 from clinosim.modules.clinical_course.complication_risk_conditions import (
@@ -822,11 +822,11 @@ def compute_diagnosis_effectiveness(
         )
         if diagnosis_confidence >= confidence_threshold:
             return min(
-                DIAGNOSIS_EFFECTIVENESS_MAX,
+                MAX_DIAGNOSIS_EFFECTIVENESS,
                 DIAGNOSIS_CORRECT_HIGH_CONF_BASE + diagnosis_confidence * DIAGNOSIS_CORRECT_HIGH_CONF_SCALE,
             )
         return min(
-            DIAGNOSIS_EFFECTIVENESS_MAX,
+            MAX_DIAGNOSIS_EFFECTIVENESS,
             DIAGNOSIS_CORRECT_LOW_CONF_BASE + diagnosis_confidence * DIAGNOSIS_CORRECT_LOW_CONF_SCALE,
         )
 
@@ -983,7 +983,7 @@ def natural_recovery_directive(
     volume_recovery = -math.copysign(min(volume_rate, abs(current_volume)), current_volume)
 
     effectiveness = min(1.0, max(0.0, treatment_effectiveness))
-    symptom_scale = SYMPTOM_AXIS_SPONTANEOUS_FRACTION + (1.0 - SYMPTOM_AXIS_SPONTANEOUS_FRACTION) * effectiveness
+    symptom_scale = SYMPTOM_AXIS_SPONTANEOUS_SHARE + (1.0 - SYMPTOM_AXIS_SPONTANEOUS_SHARE) * effectiveness
     return StateChangeDirective(
         source="natural_recovery",
         changes={

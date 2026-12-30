@@ -54,7 +54,7 @@ __all__ = [
     "NURSE_QUALIFICATION_YEAR_START",
     "NURSES_PER_BED_BUFFER",
     "NURSES_PER_BED_DIVISOR",
-    "NURSES_PER_WARD_MIN",
+    "MIN_NURSES_PER_WARD",
     "PHARMACIST_COUNT",
     "PHARMACIST_QUALIFICATION_YEAR_END_EXCLUSIVE",
     "PHARMACIST_QUALIFICATION_YEAR_START",
@@ -65,7 +65,7 @@ __all__ = [
     "RADIOLOGIST_QUALIFICATION_YEAR_END_EXCLUSIVE",
     "RADIOLOGIST_QUALIFICATION_YEAR_START",
     "STAFF_ID_FALLBACK_MAX_EXCLUSIVE",
-    "STAFF_ID_FALLBACK_MIN",
+    "MIN_STAFF_ID_FALLBACK",
     "TECH_QUALIFICATION_YEAR_END_EXCLUSIVE",
     "TECH_QUALIFICATION_YEAR_START",
 ]
@@ -247,7 +247,7 @@ FALLBACK_BEDS_PER_WARD: int = 10
 """Beds-per-ward fallback when the hospital has no inpatient wards
 declared (edge case for outpatient-only fixtures)."""
 
-NURSES_PER_WARD_MIN: int = 6
+MIN_NURSES_PER_WARD: int = 6
 """Minimum nurses per inpatient ward — every ward needs a minimum
 skeleton crew for 24/7 shift coverage."""
 
@@ -309,7 +309,7 @@ workforce norms (PT/OT/ST/RD ~65% female; MSW ~70%; dietitians
 # Fallback staff-ID synthesis when locale name data is missing
 # ---------------------------------------------------------------------------
 
-STAFF_ID_FALLBACK_MIN: int = 1000
+MIN_STAFF_ID_FALLBACK: int = 1000
 """Inclusive lower bound of the fallback staff-ID numeric range
 (``Staff-<4 digits>``). Used only when locale name data returns no
 surnames or given names — smoke-test paths."""

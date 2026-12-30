@@ -70,8 +70,8 @@ patient who died before the checkup date — read from
 `PersonRecord.is_in_population_at` when the population registry is
 present, else from the profile's `date_of_death`).
 The minimum age is `min_age_years` of `reference_data/checkup_schedule.yaml`; the age-tier
-thresholds (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
-`CHECKUP_TYPE_REGIONAL_UNION_AGE_MIN = 75`) live in
+thresholds (`MIN_CHECKUP_TYPE_SPECIFIC_AGE = 65`,
+`MIN_CHECKUP_TYPE_REGIONAL_UNION_AGE = 75`) live in
 [`_checkup_thresholds.py`](_checkup_thresholds.py).
 
 ## Determinism

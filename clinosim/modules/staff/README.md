@@ -125,7 +125,7 @@ the first block; the `engine` names are imported from the submodule.
     `DEFAULT_INPATIENT_BEDS` when `inpatient_beds` is absent.
   - Anesthesiology: `SURGICAL_DEPARTMENTS`, `MIN_ANESTHESIOLOGISTS`.
   - Nursing scaling: `NURSES_PER_BED_DIVISOR`, `NURSES_PER_BED_BUFFER`,
-    `NURSES_PER_WARD_MIN`, `MIN_BEDS_PER_WARD`, `FALLBACK_BEDS_PER_WARD`,
+    `MIN_NURSES_PER_WARD`, `MIN_BEDS_PER_WARD`, `FALLBACK_BEDS_PER_WARD`,
     `ED_OPD_NURSES_PER_AREA`.
   - Ancillary role counts: `LAB_TECH_COUNT`, `RADIOLOGIST_COUNT`,
     `PHARMACIST_COUNT`.

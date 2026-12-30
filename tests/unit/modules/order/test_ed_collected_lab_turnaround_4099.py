@@ -17,7 +17,7 @@ import pytest
 
 from clinosim import determinism
 from clinosim.modules.facility.hospital_state import HospitalState, load_hospital_operations
-from clinosim.modules.order._lab_result_timing import LAB_RESULT_MIN_DELAY_MIN
+from clinosim.modules.order._lab_result_timing import LAB_RESULT_MIN_DELAY_MINUTES
 from clinosim.modules.order.engine import calculate_result_time_from_state, lab_result_time, morning_run_start
 from clinosim.types.encounter import Order, OrderType
 
@@ -71,7 +71,7 @@ def test_stand_alone_ed_night_order_is_resulted_within_the_cap_of_its_collection
     assert run is not None
     for s in _SEEDS:
         result = calculate_result_time_from_state(_order(at), None, {}, determinism.default_rng(s), ed_collected=True)
-        assert LAB_RESULT_MIN_DELAY_MIN <= _minutes(at, result) <= cap
+        assert LAB_RESULT_MIN_DELAY_MINUTES <= _minutes(at, result) <= cap
         assert result < run
 
 

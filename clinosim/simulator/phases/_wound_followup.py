@@ -40,9 +40,9 @@ from clinosim.modules.encounter.protocol import (
 )
 from clinosim.seeding import PHASE_OUTPATIENT_CAL, derive_phase_rng
 from clinosim.simulator._scheduling_thresholds import (
+    MIN_OUTPATIENT_MINUTE_JITTER,
     OUTPATIENT_CALENDAR_VISIT_HOUR,
     OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE,
-    OUTPATIENT_MINUTE_JITTER_MIN,
 )
 from clinosim.simulator._setup import _activate_cached_person
 from clinosim.simulator.outpatient import _simulate_outpatient_visit
@@ -118,7 +118,7 @@ def _schedule(
         return None
     first, last = int(days[0]), int(days[1])
     gap = int(rng.integers(first, last + 1))
-    minute = int(rng.integers(OUTPATIENT_MINUTE_JITTER_MIN, OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE))
+    minute = int(rng.integers(MIN_OUTPATIENT_MINUTE_JITTER, OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE))
     advised: date = encounter.admission_datetime.date() + timedelta(days=gap)
     held = clinic_visit_day(advised, ctx.config.country, keep_year=False)
     when = datetime(held.year, held.month, held.day, OUTPATIENT_CALENDAR_VISIT_HOUR, minute)

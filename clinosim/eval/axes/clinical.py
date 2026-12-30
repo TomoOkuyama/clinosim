@@ -208,8 +208,8 @@ _THERAPEUTIC_RANGE_MEANING = "therapeutic"
 # See P1-9 plan: PASS ≤ 5%, WARN 5-25%, FAIL > 25%. Rates below the PASS
 # threshold reflect the natural biological variability + acquisition
 # window mismatch; anything higher is a real defect worth flagging.
-_COHERENCE_PASS_MAX = 0.05
-_COHERENCE_WARN_MAX = 0.25
+_MAX_COHERENCE_PASS = 0.05
+_MAX_COHERENCE_WARN = 0.25
 
 
 # Age bounds used by ``_check_age_condition_consistency``. Empirical
@@ -642,7 +642,7 @@ def _check_condition_lab_coherence(cohort: Cohort, country: str) -> EvalCheck:
         severity=Severity.MAJOR,
         message=(
             f"{total_violations}/{total_eligible} condition-lab pairs violate the expected clinical band "
-            f"({overall_rate:.1%} overall; PASS ≤ {_COHERENCE_PASS_MAX:.0%}, WARN ≤ {_COHERENCE_WARN_MAX:.0%})"
+            f"({overall_rate:.1%} overall; PASS ≤ {_MAX_COHERENCE_PASS:.0%}, WARN ≤ {_MAX_COHERENCE_WARN:.0%})"
         ),
         detail={
             "overall_violation_rate": round(overall_rate, 4),
@@ -889,8 +889,8 @@ def _is_value_in_band(value: float, band: tuple[float, float], direction: str) -
 
 
 def _outcome_from_rate(rate: float) -> Outcome:
-    if rate <= _COHERENCE_PASS_MAX:
+    if rate <= _MAX_COHERENCE_PASS:
         return Outcome.PASS
-    if rate <= _COHERENCE_WARN_MAX:
+    if rate <= _MAX_COHERENCE_WARN:
         return Outcome.WARN
     return Outcome.FAIL

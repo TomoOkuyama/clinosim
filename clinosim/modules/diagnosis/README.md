@@ -90,7 +90,7 @@ from clinosim.modules.diagnosis.sex_gating import (
     SexRestrictionRules,             # Pydantic model of icd10_sex_restrictions.yaml (Issue #2956)
 )
 from clinosim.modules.diagnosis._diagnosis_thresholds import (
-    WORKING_DIAGNOSIS_MIN_PROB,      # 0.5 — "more likely than not" cutoff
+    MIN_WORKING_DIAGNOSIS_PROBABILITY,      # 0.5 — "more likely than not" cutoff
     # …plus DEFAULT_CONFIRMATION_THRESHOLD (0.90), ELDERLY_HF_PRIOR_AGE_THRESHOLD (75),
     # ELDERLY_HF_PRIOR_MULTIPLIER (1.5), NEUTRAL_LIKELIHOOD_RATIO (1.0)…
 )
@@ -138,7 +138,7 @@ offset).
 - **Thresholds** ([`_diagnosis_thresholds.py`](_diagnosis_thresholds.py),
   Issue #637 sweep):
   - Family 1 — working / confirmed cutoffs
-    (`WORKING_DIAGNOSIS_MIN_PROB = 0.5` — "more likely than not";
+    (`MIN_WORKING_DIAGNOSIS_PROBABILITY = 0.5` — "more likely than not";
     `DEFAULT_CONFIRMATION_THRESHOLD = 0.90` — top candidate at or
     above it sets `diff.confirmed = True`).
   - Family 2 — age-based prior adjustment (age >=

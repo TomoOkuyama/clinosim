@@ -18,12 +18,12 @@ __all__ = [
     "O2_REFRACTORY_SHUNT_FACTOR",
     "O2_SPO2_CAP",
     "O2_SPO2_GAIN_PER_LPM",
-    "O2_MODERATE_FLOW_LPM_MAX",
-    "O2_MODERATE_FLOW_LPM_MIN",
+    "MAX_O2_MODERATE_FLOW_LPM",
+    "MIN_O2_MODERATE_FLOW_LPM",
     "O2_NASAL_CANNULA_FLOW_MAX_LPM",
     "O2_NON_REBREATHER_FLOW_MIN_LPM",
-    "O2_SEVERE_FLOW_LPM_MAX",
-    "O2_SEVERE_FLOW_LPM_MIN",
+    "MAX_O2_SEVERE_FLOW_LPM",
+    "MIN_O2_SEVERE_FLOW_LPM",
     "SPO2_TARGET_COPD",
 ]
 
@@ -76,11 +76,11 @@ def _load_thresholds() -> _OxygenTherapyFile:
     return _OxygenTherapyFile.model_validate(load_validated_yaml(_OXYGEN_YAML, _OxygenTherapyFile))
 
 
-O2_SEVERE_FLOW_LPM_MIN: float = _load_thresholds().severe.flow_lpm[0]
-O2_SEVERE_FLOW_LPM_MAX: float = _load_thresholds().severe.flow_lpm[1]
+MIN_O2_SEVERE_FLOW_LPM: float = _load_thresholds().severe.flow_lpm[0]
+MAX_O2_SEVERE_FLOW_LPM: float = _load_thresholds().severe.flow_lpm[1]
 O2_NON_REBREATHER_FLOW_MIN_LPM: float = _load_thresholds().severe.non_rebreather_from_lpm
-O2_MODERATE_FLOW_LPM_MIN: float = _load_thresholds().moderate.flow_lpm[0]
-O2_MODERATE_FLOW_LPM_MAX: float = _load_thresholds().moderate.flow_lpm[1]
+MIN_O2_MODERATE_FLOW_LPM: float = _load_thresholds().moderate.flow_lpm[0]
+MAX_O2_MODERATE_FLOW_LPM: float = _load_thresholds().moderate.flow_lpm[1]
 O2_NASAL_CANNULA_FLOW_MAX_LPM: float = _load_thresholds().moderate.nasal_cannula_up_to_lpm
 SPO2_TARGET_COPD: float = _load_thresholds().copd_start_below_spo2
 O2_SPO2_CAP: float = _load_thresholds().spo2_cap

@@ -36,28 +36,28 @@ See Issue #637.
 from __future__ import annotations
 
 __all__ = [
-    "IMAGING_MIN_TOTAL_DELAY_MIN",
+    "IMAGING_MIN_TOTAL_DELAY_MINUTES",
     "IMAGING_NIGHT_HOUR_END",
     "IMAGING_NIGHT_HOUR_START",
     "IMAGING_NIGHT_MORNING_TARGET_HOUR",
-    "IMAGING_WEEKEND_MRI_MONDAY_DEFER_MIN",
+    "IMAGING_WEEKEND_MRI_MONDAY_DEFER_MINUTES",
     "IMAGING_WEEKEND_MULTIPLIER",
-    "ROUTINE_CT_SCHEDULE_MEAN_MIN",
-    "ROUTINE_CT_SCHEDULE_STD_MIN",
-    "ROUTINE_ECHO_US_SCHEDULE_MEAN_MIN",
-    "ROUTINE_ECHO_US_SCHEDULE_STD_MIN",
-    "ROUTINE_MRI_SCHEDULE_MEAN_MIN",
-    "ROUTINE_MRI_SCHEDULE_STD_MIN",
-    "ROUTINE_REPORT_MEAN_MIN",
-    "ROUTINE_REPORT_STD_MIN",
-    "ROUTINE_XRAY_SCHEDULE_MEAN_MIN",
-    "ROUTINE_XRAY_SCHEDULE_STD_MIN",
-    "STAT_CT_MRI_SCHEDULE_MEAN_MIN",
-    "STAT_CT_MRI_SCHEDULE_STD_MIN",
-    "STAT_REPORT_MEAN_MIN",
-    "STAT_REPORT_STD_MIN",
-    "STAT_XRAY_SCHEDULE_MEAN_MIN",
-    "STAT_XRAY_SCHEDULE_STD_MIN",
+    "ROUTINE_CT_SCHEDULE_MEAN_MINUTES",
+    "ROUTINE_CT_SCHEDULE_STD_MINUTES",
+    "ROUTINE_ECHO_US_SCHEDULE_MEAN_MINUTES",
+    "ROUTINE_ECHO_US_SCHEDULE_STD_MINUTES",
+    "ROUTINE_MRI_SCHEDULE_MEAN_MINUTES",
+    "ROUTINE_MRI_SCHEDULE_STD_MINUTES",
+    "ROUTINE_REPORT_MEAN_MINUTES",
+    "ROUTINE_REPORT_STD_MINUTES",
+    "ROUTINE_XRAY_SCHEDULE_MEAN_MINUTES",
+    "ROUTINE_XRAY_SCHEDULE_STD_MINUTES",
+    "STAT_CT_MRI_SCHEDULE_MEAN_MINUTES",
+    "STAT_CT_MRI_SCHEDULE_STD_MINUTES",
+    "STAT_REPORT_MEAN_MINUTES",
+    "STAT_REPORT_STD_MINUTES",
+    "STAT_XRAY_SCHEDULE_MEAN_MINUTES",
+    "STAT_XRAY_SCHEDULE_STD_MINUTES",
 ]
 
 
@@ -65,21 +65,21 @@ __all__ = [
 # Family 1: STAT scheduling delays (order → exam start)
 # ---------------------------------------------------------------------------
 
-STAT_CT_MRI_SCHEDULE_MEAN_MIN: float = 60.0
+STAT_CT_MRI_SCHEDULE_MEAN_MINUTES: float = 60.0
 """Mean scheduling delay (minutes) for a STAT CT or MRI. ~1 h reflects
 the typical STAT CT workflow (patient transport + scanner queue) at a
 tertiary-care hospital; STAT MRI is faster in principle but shares
 the same STAT-priority queue for modeling simplicity."""
 
-STAT_CT_MRI_SCHEDULE_STD_MIN: float = 20.0
+STAT_CT_MRI_SCHEDULE_STD_MINUTES: float = 20.0
 """Standard deviation of the STAT CT / MRI scheduling delay."""
 
-STAT_XRAY_SCHEDULE_MEAN_MIN: float = 30.0
+STAT_XRAY_SCHEDULE_MEAN_MINUTES: float = 30.0
 """Mean scheduling delay (minutes) for a STAT plain film / X-ray.
 Portable X-ray in a monitored bed or an ED bay resolves faster than
 scanner exams because the equipment comes to the patient."""
 
-STAT_XRAY_SCHEDULE_STD_MIN: float = 10.0
+STAT_XRAY_SCHEDULE_STD_MINUTES: float = 10.0
 """Standard deviation of the STAT X-ray scheduling delay."""
 
 
@@ -87,37 +87,37 @@ STAT_XRAY_SCHEDULE_STD_MIN: float = 10.0
 # Family 2: routine scheduling delays (order → exam start)
 # ---------------------------------------------------------------------------
 
-ROUTINE_MRI_SCHEDULE_MEAN_MIN: float = 24 * 60.0
+ROUTINE_MRI_SCHEDULE_MEAN_MINUTES: float = 24 * 60.0
 """Mean scheduling delay (minutes) for a routine MRI — 24 h (1 day).
 MRI scanner-time is the scarcest imaging resource at most hospitals;
 routine outpatient MRI slots regularly book 1-2 days out."""
 
-ROUTINE_MRI_SCHEDULE_STD_MIN: float = 8 * 60.0
+ROUTINE_MRI_SCHEDULE_STD_MINUTES: float = 8 * 60.0
 """Standard deviation of the routine MRI scheduling delay — 8 h. Wide
 spread reflects the day-of-week and time-of-day variability in MRI
 slot availability."""
 
-ROUTINE_CT_SCHEDULE_MEAN_MIN: float = 4 * 60.0
+ROUTINE_CT_SCHEDULE_MEAN_MINUTES: float = 4 * 60.0
 """Mean scheduling delay (minutes) for a routine CT — 4 h. CT has
 higher throughput than MRI and can be batch-scanned; routine CT
 typically resolves the same day."""
 
-ROUTINE_CT_SCHEDULE_STD_MIN: float = 2 * 60.0
+ROUTINE_CT_SCHEDULE_STD_MINUTES: float = 2 * 60.0
 """Standard deviation of the routine CT scheduling delay — 2 h."""
 
-ROUTINE_ECHO_US_SCHEDULE_MEAN_MIN: float = 3 * 60.0
+ROUTINE_ECHO_US_SCHEDULE_MEAN_MINUTES: float = 3 * 60.0
 """Mean scheduling delay (minutes) for a routine echocardiogram or
 ultrasound — 3 h. Ultrasound is portable and cardiac sonographers
 usually maintain a same-day queue."""
 
-ROUTINE_ECHO_US_SCHEDULE_STD_MIN: float = 60.0
+ROUTINE_ECHO_US_SCHEDULE_STD_MINUTES: float = 60.0
 """Standard deviation of the routine echo / ultrasound scheduling
 delay — 1 h."""
 
-ROUTINE_XRAY_SCHEDULE_MEAN_MIN: float = 60.0
+ROUTINE_XRAY_SCHEDULE_MEAN_MINUTES: float = 60.0
 """Mean scheduling delay (minutes) for a routine X-ray — 1 h."""
 
-ROUTINE_XRAY_SCHEDULE_STD_MIN: float = 30.0
+ROUTINE_XRAY_SCHEDULE_STD_MINUTES: float = 30.0
 """Standard deviation of the routine X-ray scheduling delay."""
 
 
@@ -130,7 +130,7 @@ IMAGING_WEEKEND_MULTIPLIER: float = 1.5
 Reflects reduced radiology staffing — every modality's queue moves
 ~50 % slower on non-weekdays."""
 
-IMAGING_WEEKEND_MRI_MONDAY_DEFER_MIN: float = 24 * 60.0
+IMAGING_WEEKEND_MRI_MONDAY_DEFER_MINUTES: float = 24 * 60.0
 """Extra minutes added to routine (non-STAT) MRI scheduling delay
 when the order is placed on a weekend. Most non-STAT MRI slots are
 weekday-only, so a Saturday order effectively defers to Monday —
@@ -165,20 +165,20 @@ the next 6 AM."""
 # Family 5: reporting delays (exam done → radiologist report available)
 # ---------------------------------------------------------------------------
 
-STAT_REPORT_MEAN_MIN: float = 30.0
+STAT_REPORT_MEAN_MINUTES: float = 30.0
 """Mean radiologist reporting delay (minutes) for a STAT read. Real
 STAT reads at trauma / stroke / PE-workup priorities land in the
 20-40 min band."""
 
-STAT_REPORT_STD_MIN: float = 10.0
+STAT_REPORT_STD_MINUTES: float = 10.0
 """Standard deviation of the STAT reporting delay."""
 
-ROUTINE_REPORT_MEAN_MIN: float = 4 * 60.0
+ROUTINE_REPORT_MEAN_MINUTES: float = 4 * 60.0
 """Mean radiologist reporting delay (minutes) for a routine read —
 4 h. Routine reads batch through a radiologist's daily worklist;
 same-day turnaround is the target with a 2-6 h band."""
 
-ROUTINE_REPORT_STD_MIN: float = 2 * 60.0
+ROUTINE_REPORT_STD_MINUTES: float = 2 * 60.0
 """Standard deviation of the routine reporting delay."""
 
 
@@ -186,7 +186,7 @@ ROUTINE_REPORT_STD_MIN: float = 2 * 60.0
 # Minimum floor
 # ---------------------------------------------------------------------------
 
-IMAGING_MIN_TOTAL_DELAY_MIN: int = 15
+IMAGING_MIN_TOTAL_DELAY_MINUTES: int = 15
 """Minimum total imaging delay (minutes) after schedule + report + all
 modifiers. 15 min is the physical lower bound of order-to-result
 even in the fastest STAT X-ray + immediate read case."""

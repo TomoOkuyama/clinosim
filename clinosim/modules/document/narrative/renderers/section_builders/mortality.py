@@ -62,11 +62,11 @@ if TYPE_CHECKING:
 # ─────────────────────────────────────────────────────────────────────
 
 
-TERMINAL_HYPOTENSION_SBP_MAX = 90
+MAX_TERMINAL_HYPOTENSION_SBP = 90
 """Last recorded SBP (mmHg) below which the terminal course reads as
 circulatory failure (Issue #2985; the NEWS2 3-point band starts at 90)."""
 
-TERMINAL_HYPOXAEMIA_SPO2_MAX = 90.0
+MAX_TERMINAL_HYPOXAEMIA_SPO2 = 90.0
 """Last recorded SpO2 (%) below which it reads as respiratory failure."""
 
 _UNRESPONSIVE_AVPU = frozenset({"P", "U"})
@@ -111,9 +111,9 @@ def _terminal_phrase_key(last: object) -> str | None:
     """The terminal-course phrase the last recorded vitals show, or ``None``.
     Used only when the record has no cause chain (Issue #3470)."""
     sbp = _o(last, "systolic_bp", None)
-    if sbp is not None and sbp < TERMINAL_HYPOTENSION_SBP_MAX:
+    if sbp is not None and sbp < MAX_TERMINAL_HYPOTENSION_SBP:
         return "dds_terminal_course.phrase_acute"
-    if _o(last, "spo2", 100.0) < TERMINAL_HYPOXAEMIA_SPO2_MAX:
+    if _o(last, "spo2", 100.0) < MAX_TERMINAL_HYPOXAEMIA_SPO2:
         return "dds_terminal_course.phrase_respiratory"
     if str(_o(last, "consciousness_level", "") or "") in _UNRESPONSIVE_AVPU:
         return "dds_terminal_course.phrase_consciousness"

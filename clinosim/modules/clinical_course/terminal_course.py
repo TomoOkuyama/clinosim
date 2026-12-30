@@ -30,12 +30,12 @@ import numpy as np
 from clinosim.fired_counters import count
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.clinical_course._clinical_course_thresholds import (
-    TERMINAL_CONSCIOUSNESS_MIN,
+    MAX_TERMINAL_PERFUSION,
+    MAX_TERMINAL_VOLUME,
+    MIN_TERMINAL_CONSCIOUSNESS,
+    MIN_TERMINAL_OXYGENATION,
     TERMINAL_OBSERVATION_GAP_HOURS,
     TERMINAL_OBSERVATION_MINUTES_BEFORE_DEATH,
-    TERMINAL_OXYGENATION_MIN,
-    TERMINAL_PERFUSION_MAX,
-    TERMINAL_VOLUME_MAX,
     TERMINAL_WINDOW_HOURS,
 )
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse, load_oxygen_course_rules, round_oxygen_flow
@@ -57,10 +57,10 @@ def terminal_state(state: PhysiologicalState) -> PhysiologicalState:
     """``state`` at death: no axis is better than the terminal bounds (an
     already worse axis is kept)."""
     out = deepcopy(state)
-    out.perfusion_status = min(out.perfusion_status, TERMINAL_PERFUSION_MAX)
-    out.volume_status = min(out.volume_status, TERMINAL_VOLUME_MAX)
-    out.oxygenation_impairment = max(out.oxygenation_impairment, TERMINAL_OXYGENATION_MIN)
-    out.consciousness_impairment = max(out.consciousness_impairment, TERMINAL_CONSCIOUSNESS_MIN)
+    out.perfusion_status = min(out.perfusion_status, MAX_TERMINAL_PERFUSION)
+    out.volume_status = min(out.volume_status, MAX_TERMINAL_VOLUME)
+    out.oxygenation_impairment = max(out.oxygenation_impairment, MIN_TERMINAL_OXYGENATION)
+    out.consciousness_impairment = max(out.consciousness_impairment, MIN_TERMINAL_CONSCIOUSNESS)
     return out
 
 

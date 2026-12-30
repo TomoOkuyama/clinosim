@@ -17,7 +17,7 @@ from clinosim.locale.loader import load_code_mapping
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 
 # Minutes from the order to its result (a stat blood draw reported within the hour).
-_RESULT_DELAY_MIN = 60
+_RESULT_DELAY_MINUTES = 60
 
 
 def effects_for(cfg: dict[str, Any], codes: list[str]) -> list[tuple[str, dict[str, Any]]]:
@@ -86,7 +86,7 @@ def lab_orders(
                 status=OrderStatus.RESULTED,
             )
             order.result = OrderResult(
-                result_datetime=ordered + timedelta(minutes=_RESULT_DELAY_MIN),
+                result_datetime=ordered + timedelta(minutes=_RESULT_DELAY_MINUTES),
                 performed_by="",
                 lab_name=lab,
                 value=value,

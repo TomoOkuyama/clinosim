@@ -11,7 +11,7 @@ diagnostic-reasoning tuning surface is grep-able.
 
 Family 1 — **Working- and confirmed-diagnosis probability cutoffs**.
 The engine sets ``diff.working_diagnosis`` when the top candidate's
-posterior exceeds :data:`WORKING_DIAGNOSIS_MIN_PROB`, and elevates
+posterior exceeds :data:`MIN_WORKING_DIAGNOSIS_PROBABILITY`, and elevates
 that to ``diff.confirmed`` when it exceeds
 :data:`DEFAULT_CONFIRMATION_THRESHOLD` (also the default for the
 ``confirmation_threshold`` parameter of ``update_differential``).
@@ -46,7 +46,7 @@ __all__ = [
     "ELDERLY_HF_PRIOR_AGE_THRESHOLD",
     "ELDERLY_HF_PRIOR_MULTIPLIER",
     "NEUTRAL_LIKELIHOOD_RATIO",
-    "WORKING_DIAGNOSIS_MIN_PROB",
+    "MIN_WORKING_DIAGNOSIS_PROBABILITY",
 ]
 
 
@@ -54,7 +54,7 @@ __all__ = [
 # Working- and confirmed-diagnosis probability cutoffs
 # ---------------------------------------------------------------------------
 
-WORKING_DIAGNOSIS_MIN_PROB: float = 0.5
+MIN_WORKING_DIAGNOSIS_PROBABILITY: float = 0.5
 """Minimum posterior probability for the top candidate to become the
 ``diff.working_diagnosis`` (the "presumptive" diagnosis the treatment
 pathway acts on, distinct from the confirmed one).

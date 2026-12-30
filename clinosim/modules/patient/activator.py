@@ -52,12 +52,9 @@ from clinosim.modules.patient._patient_activator_thresholds import (
     BASELINE_TEMPERATURE_SD,
     CHRONIC_CONTROLLED_PROBABILITY,
     CHRONIC_ONSET_DAY_MAX_EXCLUSIVE,
-    CHRONIC_ONSET_DAY_MIN,
     CHRONIC_ONSET_MONTH_MAX_EXCLUSIVE,
-    CHRONIC_ONSET_MONTH_MIN,
     CHRONIC_ONSET_YEAR_FLOOR,
     CHRONIC_ONSET_YEAR_MAX_EXCLUSIVE,
-    CHRONIC_ONSET_YEAR_MIN,
     CHRONIC_ONSET_YEAR_REFERENCE,
     CHRONIC_SEVERITY_MILD_PROBABILITY,
     DELIRIUM_BETA_PARAMS,
@@ -69,12 +66,8 @@ from clinosim.modules.patient._patient_activator_thresholds import (
     DVT_ELDERLY_AGE_THRESHOLD,
     DVT_ELDERLY_PREMIUM,
     E03_HR_REDUCTION_MAX_EXCLUSIVE,
-    E03_HR_REDUCTION_MIN,
     EMPLOYMENT_NOT_STATED_BELOW_AGE,
-    EMPLOYMENT_RETIREMENT_AGE_MIN,
     EMPLOYMENT_STUDENT_MAX_AGE,
-    GENERIC_SEVERITY_UNIFORM_MAX,
-    GENERIC_SEVERITY_UNIFORM_MIN,
     HEALTH_LITERACY_MEAN,
     HEALTH_LITERACY_ROUND_DIGITS,
     HEALTH_LITERACY_SD,
@@ -84,12 +77,19 @@ from clinosim.modules.patient._patient_activator_thresholds import (
     I10_SBP_BASE_LIFT,
     I10_SBP_SEVERITY_SCALE,
     I48_HR_LIFT_MAX_EXCLUSIVE,
-    I48_HR_LIFT_MIN,
     IMMUNE_REACTIVITY_BETA_PARAMS,
     J44_SPO2_LIMIT_MEAN,
     J44_SPO2_LIMIT_SD,
     J45_RR_LIFT_MAX_EXCLUSIVE,
-    J45_RR_LIFT_MIN,
+    MAX_GENERIC_SEVERITY_UNIFORM,
+    MIN_CHRONIC_ONSET_DAY,
+    MIN_CHRONIC_ONSET_MONTH,
+    MIN_CHRONIC_ONSET_YEAR,
+    MIN_E03_HR_REDUCTION,
+    MIN_EMPLOYMENT_RETIREMENT_AGE,
+    MIN_GENERIC_SEVERITY_UNIFORM,
+    MIN_I48_HR_LIFT,
+    MIN_J45_RR_LIFT,
     PEDIATRIC_BASELINE_MID_YEAR_MONTHS,
     PEDIATRIC_BASELINE_PRESSURE_LIMIT_Z,
     PEDIATRIC_BASELINE_SPO2_CEILING,
@@ -298,7 +298,7 @@ def derive_implied_chronic_onset(
         16,
     )
     # 1-14 years back plus 0-364 additional days (matches the activator's
-    # 1..14 exclusive sampling window CHRONIC_ONSET_YEAR_MIN..MAX_EXCLUSIVE).
+    # 1..14 exclusive sampling window MIN_CHRONIC_ONSET_YEAR..MAX_EXCLUSIVE).
     years_back = 1 + (seed % 14)
     extra_days = (seed >> 16) % 365
     sampled = reference_date - timedelta(days=years_back * 365 + extra_days)
@@ -488,10 +488,10 @@ def _derive_chronic_conditions(
     conditions: list[ChronicCondition] = []
     for code in person.chronic_conditions:
         # Random onset year (1-14 yrs before the anchor) and random month/day
-        years_back = int(rng.integers(CHRONIC_ONSET_YEAR_MIN, CHRONIC_ONSET_YEAR_MAX_EXCLUSIVE))
+        years_back = int(rng.integers(MIN_CHRONIC_ONSET_YEAR, CHRONIC_ONSET_YEAR_MAX_EXCLUSIVE))
         onset_year, ceiling_year = _chronic_onset_year(person, code, years_back)
-        onset_month = int(rng.integers(CHRONIC_ONSET_MONTH_MIN, CHRONIC_ONSET_MONTH_MAX_EXCLUSIVE))
-        onset_day = int(rng.integers(CHRONIC_ONSET_DAY_MIN, CHRONIC_ONSET_DAY_MAX_EXCLUSIVE))
+        onset_month = int(rng.integers(MIN_CHRONIC_ONSET_MONTH, CHRONIC_ONSET_MONTH_MAX_EXCLUSIVE))
+        onset_day = int(rng.integers(MIN_CHRONIC_ONSET_DAY, CHRONIC_ONSET_DAY_MAX_EXCLUSIVE))
         sev = "mild" if rng.random() < CHRONIC_SEVERITY_MILD_PROBABILITY else "moderate"
         # Stage by ICD code. For diabetes (E11/E10) the stage HbA1c, the lab HbA1c, and the
         # Glucose baseline all derive from one continuous glycemic_control axis. We reuse the
@@ -542,7 +542,7 @@ def _derive_chronic_conditions(
         if code_base in STAGE_SEVERITY and stage in STAGE_SEVERITY[code_base]:
             severity_score = STAGE_SEVERITY[code_base][stage]
         else:
-            severity_score = float(rng.uniform(GENERIC_SEVERITY_UNIFORM_MIN, GENERIC_SEVERITY_UNIFORM_MAX))
+            severity_score = float(rng.uniform(MIN_GENERIC_SEVERITY_UNIFORM, MAX_GENERIC_SEVERITY_UNIFORM))
         # Issue #968: clamp the sampled onset so it never precedes the
         # patient's date_of_birth + per-disease minimum onset age. Prior
         # to this fix pediatric patients could receive chronic conditions
@@ -675,7 +675,7 @@ def _employment_status(age: int, demo: dict) -> str:
     """The employment status coded for ``age``: a minor below the table's
     ``not_stated_below_age`` has none (""), a school-age minor is a "student"
     (Issue #3658, ``employment_status.minor`` of demographics.yaml); an adult
-    is "retired" from ``EMPLOYMENT_RETIREMENT_AGE_MIN``, else "employed"."""
+    is "retired" from ``MIN_EMPLOYMENT_RETIREMENT_AGE``, else "employed"."""
     minor = (demo.get("employment_status") or {}).get("minor") or {}
     not_stated_below = int(minor.get("not_stated_below_age", EMPLOYMENT_NOT_STATED_BELOW_AGE))
     student_max = int(minor.get("student_max_age", EMPLOYMENT_STUDENT_MAX_AGE))
@@ -683,7 +683,7 @@ def _employment_status(age: int, demo: dict) -> str:
         return ""
     if age <= student_max:
         return "student"
-    return "retired" if age >= EMPLOYMENT_RETIREMENT_AGE_MIN else "employed"
+    return "retired" if age >= MIN_EMPLOYMENT_RETIREMENT_AGE else "employed"
 
 
 def _without_open_holds(current_meds: list[Any], held: list[Any]) -> list[Any]:
@@ -888,17 +888,17 @@ def activate_patient(
     vitals.diastolic_bp = min(vitals.diastolic_bp, _highest_diastolic(vitals.systolic_bp))
     if "I48" in person.chronic_conditions:
         # irregularly irregular
-        vitals.heart_rate += int(vitals_rng.integers(I48_HR_LIFT_MIN, I48_HR_LIFT_MAX_EXCLUSIVE))
-        rng.integers(I48_HR_LIFT_MIN, I48_HR_LIFT_MAX_EXCLUSIVE)
+        vitals.heart_rate += int(vitals_rng.integers(MIN_I48_HR_LIFT, I48_HR_LIFT_MAX_EXCLUSIVE))
+        rng.integers(MIN_I48_HR_LIFT, I48_HR_LIFT_MAX_EXCLUSIVE)
     if "J44" in person.chronic_conditions:
         vitals.spo2 = round(min(vitals.spo2, float(vitals_rng.normal(J44_SPO2_LIMIT_MEAN, J44_SPO2_LIMIT_SD))), 1)
         rng.normal(J44_SPO2_LIMIT_MEAN, J44_SPO2_LIMIT_SD)
     if "J45" in person.chronic_conditions:
-        vitals.respiratory_rate += int(vitals_rng.integers(J45_RR_LIFT_MIN, J45_RR_LIFT_MAX_EXCLUSIVE))
-        rng.integers(J45_RR_LIFT_MIN, J45_RR_LIFT_MAX_EXCLUSIVE)
+        vitals.respiratory_rate += int(vitals_rng.integers(MIN_J45_RR_LIFT, J45_RR_LIFT_MAX_EXCLUSIVE))
+        rng.integers(MIN_J45_RR_LIFT, J45_RR_LIFT_MAX_EXCLUSIVE)
     if "E03" in person.chronic_conditions:
-        vitals.heart_rate -= int(vitals_rng.integers(E03_HR_REDUCTION_MIN, E03_HR_REDUCTION_MAX_EXCLUSIVE))
-        rng.integers(E03_HR_REDUCTION_MIN, E03_HR_REDUCTION_MAX_EXCLUSIVE)
+        vitals.heart_rate -= int(vitals_rng.integers(MIN_E03_HR_REDUCTION, E03_HR_REDUCTION_MAX_EXCLUSIVE))
+        rng.integers(MIN_E03_HR_REDUCTION, E03_HR_REDUCTION_MAX_EXCLUSIVE)
 
     # Build PersonName from Layer 1 data
     # Issue #3141: written name order from the country profile.

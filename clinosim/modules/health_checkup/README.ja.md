@@ -66,8 +66,8 @@ from clinosim.modules.health_checkup import (
 前に死亡した患者をスキップ — population registry があれば
 `PersonRecord.is_in_population_at`、無ければ profile の `date_of_death`
 で判定)。最低年齢は `reference_data/checkup_schedule.yaml` の `min_age_years`、年齢
-tier 閾値 (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
-`CHECKUP_TYPE_REGIONAL_UNION_AGE_MIN = 75`) は
+tier 閾値 (`MIN_CHECKUP_TYPE_SPECIFIC_AGE = 65`,
+`MIN_CHECKUP_TYPE_REGIONAL_UNION_AGE = 75`) は
 [`_checkup_thresholds.py`](_checkup_thresholds.py) に定義。
 
 ## 決定論

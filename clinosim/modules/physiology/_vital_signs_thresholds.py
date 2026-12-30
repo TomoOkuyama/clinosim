@@ -38,13 +38,13 @@ __all__ = [
     "SYMPATHETIC_RR_SCALE",
     "SYMPATHETIC_SBP_SCALE",
     "SYMPATHETIC_TEMPERATURE_SCALE",
-    "BP_DBP_CLAMP_MAX",
-    "BP_DBP_CLAMP_MIN",
+    "MAX_BP_DBP_CLAMP",
+    "MIN_BP_DBP_CLAMP",
     "BP_DBP_DISTRIBUTIVE_RATIO",
     "BP_DBP_PERFUSION_SCALE",
     "BP_DBP_VOLUME_SCALE",
-    "BP_SBP_CLAMP_MAX",
-    "BP_SBP_CLAMP_MIN",
+    "MAX_BP_SBP_CLAMP",
+    "MIN_BP_SBP_CLAMP",
     "BP_SBP_PERFUSION_SCALE",
     "BP_DBP_SHOCK_PERFUSION_SCALE",
     "BP_SBP_SHOCK_PERFUSION_KNEE",
@@ -54,23 +54,23 @@ __all__ = [
     "DISTRIBUTIVE_THRESHOLD",
     "HR_ANEMIA_SCALE",
     "HR_HYPOVOLEMIA_SCALE",
-    "HR_CLAMP_MAX",
-    "HR_CLAMP_MIN",
+    "MAX_HR_CLAMP",
+    "MIN_HR_CLAMP",
     "HR_FEVER_REFERENCE_TEMP_C",
     "HR_PERFUSION_SCALE",
     "HR_TEMPERATURE_SCALE",
-    "OBSERVED_SPO2_CLAMP_MAX",
-    "OBSERVED_SPO2_CLAMP_MIN",
+    "MAX_OBSERVED_SPO2_CLAMP",
+    "MIN_OBSERVED_SPO2_CLAMP",
     "OBSERVED_TEMPERATURE_NOISE_SD",
     "OBSERVED_VITALS_NOISE_SD_DEFAULT",
-    "RR_CLAMP_MAX",
-    "RR_CLAMP_MIN",
+    "MAX_RR_CLAMP",
+    "MIN_RR_CLAMP",
     "RR_INFLAMMATION_SCALE",
     "RR_PH_ACIDOSIS_SCALE",
     "RR_VOLUME_OVERLOAD_SCALE",
     "RR_VOLUME_OVERLOAD_THRESHOLD",
-    "SPO2_CLAMP_MAX",
-    "SPO2_CLAMP_MIN",
+    "MAX_SPO2_CLAMP",
+    "MIN_SPO2_CLAMP",
     "SPO2_INFLAMMATION_SCALE",
     "SPO2_INFLAMMATION_THRESHOLD",
     "SPO2_VOLUME_OVERLOAD_SCALE",
@@ -78,8 +78,8 @@ __all__ = [
     "TEMPERATURE_CIRCADIAN_HOUR_OFFSET",
     "TEMPERATURE_CIRCADIAN_HOUR_PERIOD",
     "TEMPERATURE_CIRCADIAN_SCALE",
-    "TEMPERATURE_CLAMP_MAX",
-    "TEMPERATURE_CLAMP_MIN",
+    "MAX_TEMPERATURE_CLAMP",
+    "MIN_TEMPERATURE_CLAMP",
     "TEMPERATURE_INFLAMMATION_KNEE",
     "TEMPERATURE_INFLAMMATION_SCALE",
 ]
@@ -119,11 +119,11 @@ TEMPERATURE_CIRCADIAN_HOUR_PERIOD: int = 12
 (``(hour - offset) * π / period``) — 12-hour period matches the
 diurnal cycle."""
 
-TEMPERATURE_CLAMP_MIN: float = 35.0
+MIN_TEMPERATURE_CLAMP: float = 35.0
 """Physiologic minimum core temperature (°C) — matches severe
 hypothermia floor."""
 
-TEMPERATURE_CLAMP_MAX: float = 42.0
+MAX_TEMPERATURE_CLAMP: float = 42.0
 """Physiologic maximum core temperature (°C) — matches severe
 hyperthermia ceiling (heat stroke)."""
 
@@ -161,10 +161,10 @@ baroreflex compensatory tachycardia. -0.25 adds ~14 bpm, -0.4 ~22 bpm,
 -0.6 ~33 bpm, so moderate DKA / class II hemorrhage reach ~100-110 and
 severe depletion ~120. Volume overload does not raise heart rate."""
 
-HR_CLAMP_MIN: int = 40
+MIN_HR_CLAMP: int = 40
 """Physiologic minimum HR (bpm) — matches severe bradycardia floor."""
 
-HR_CLAMP_MAX: int = 180
+MAX_HR_CLAMP: int = 180
 """Physiologic maximum HR (bpm) — matches SVT / severe compensatory-
 tachycardia ceiling."""
 
@@ -200,11 +200,11 @@ BP_DBP_SHOCK_PERFUSION_SCALE: int = 120
 pressure falls with the systolic one, so the mean arterial pressure drops
 below 65 mmHg (the second criterion of the shock definitions)."""
 
-BP_SBP_CLAMP_MIN: int = 60
+MIN_BP_SBP_CLAMP: int = 60
 """Physiologic minimum SBP (mmHg) — matches severe hypotension floor
 where cardiac output is grossly inadequate."""
 
-BP_SBP_CLAMP_MAX: int = 220
+MAX_BP_SBP_CLAMP: int = 220
 """Physiologic maximum SBP (mmHg) — matches hypertensive-urgency
 ceiling."""
 
@@ -224,10 +224,10 @@ Empirical tuning for the synthetic simulator: 0.6 matches the
 well-documented observation that vasodilatory shock lowers DBP
 proportionally less than SBP (wide pulse pressure of early sepsis)."""
 
-BP_DBP_CLAMP_MIN: int = 30
+MIN_BP_DBP_CLAMP: int = 30
 """Physiologic minimum DBP (mmHg)."""
 
-BP_DBP_CLAMP_MAX: int = 130
+MAX_BP_DBP_CLAMP: int = 130
 """Physiologic maximum DBP (mmHg)."""
 
 DISTRIBUTIVE_THRESHOLD: float = 0.7
@@ -272,11 +272,11 @@ RR_VOLUME_OVERLOAD_SCALE: int = 8
 :data:`RR_VOLUME_OVERLOAD_THRESHOLD`) — matches CHF-associated
 tachypnea."""
 
-RR_CLAMP_MIN: int = 8
+MIN_RR_CLAMP: int = 8
 """Physiologic minimum RR (breaths/min) — matches severe respiratory
 depression floor."""
 
-RR_CLAMP_MAX: int = 45
+MAX_RR_CLAMP: int = 45
 """Physiologic maximum RR (breaths/min) — matches severe
 distress ceiling before mechanical ventilation is initiated. Adults and
 children from 12 years; younger children get the higher age-banded ceiling
@@ -305,11 +305,11 @@ SPO2_VOLUME_OVERLOAD_SCALE: int = 5
 """SpO2 drop (percentage points per unit volume above
 :data:`SPO2_VOLUME_OVERLOAD_THRESHOLD`)."""
 
-SPO2_CLAMP_MIN: int = 60
+MIN_SPO2_CLAMP: int = 60
 """Physiologic minimum SpO2 (%) — matches severe hypoxemia floor
 requiring immediate intervention."""
 
-SPO2_CLAMP_MAX: int = 100
+MAX_SPO2_CLAMP: int = 100
 """Physiologic maximum SpO2 (%) — saturation cannot exceed 100%."""
 
 
@@ -334,12 +334,12 @@ counted RR carry more observer-driven variance.
 Units are per-vital: mmHg for BP, bpm for HR, breaths/min for RR,
 % for SpO2. Empirical tuning for the synthetic simulator."""
 
-OBSERVED_SPO2_CLAMP_MIN: float = 60.0
+MIN_OBSERVED_SPO2_CLAMP: float = 60.0
 """Physiologic SpO2 (%) lower re-clamp applied AFTER the observation
 noise draw — real pulse oximeters saturate around 60% (values below
 are non-clinical / device-artifact territory)."""
 
-OBSERVED_SPO2_CLAMP_MAX: float = 100.0
+MAX_OBSERVED_SPO2_CLAMP: float = 100.0
 """Physiologic SpO2 (%) upper re-clamp applied AFTER the observation
 noise draw — SpO2 cannot exceed 100% by definition."""
 

@@ -24,7 +24,7 @@ from pydantic import (
 
 _NonNegFloat = Annotated[StrictFloat, Field(ge=0)]
 _NonNegInt = Annotated[StrictInt, Field(ge=0)]
-_Prob = Annotated[StrictFloat, Field(ge=0, le=1)]
+_Probability = Annotated[StrictFloat, Field(ge=0, le=1)]
 _Name = Annotated[StrictStr, Field(min_length=1)]
 
 
@@ -224,7 +224,7 @@ class _Morse(BaseModel):
     mental_status_forgets_limits: _NonNegInt
     history_age_without_stay_answer: _NonNegInt
     score_range: _ScoreRange
-    fall_history_probability_by_age: list[tuple[_NonNegInt, _Prob]] = Field(min_length=1)
+    fall_history_probability_by_age: list[tuple[_NonNegInt, _Probability]] = Field(min_length=1)
     secondary_diagnosis: _NonNegInt
     ambulatory_aid_by_barthel_mobility: dict[_NonNegInt, _NonNegInt] = Field(min_length=1)
     forgets_limitations: _MorseForgetsLimitations

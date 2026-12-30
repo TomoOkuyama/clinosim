@@ -14,7 +14,7 @@ import pytest
 
 from clinosim.determinism import default_rng
 from clinosim.modules.observation.pediatric_ranges import pediatric_vital_max, pediatric_vital_range
-from clinosim.modules.physiology._vital_signs_thresholds import RR_CLAMP_MAX
+from clinosim.modules.physiology._vital_signs_thresholds import MAX_RR_CLAMP
 from clinosim.modules.physiology.engine import derive_observed_vitals, derive_vital_signs, rr_clamp_max
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.patient import BaselineVitals
@@ -41,14 +41,14 @@ def _infant_baseline() -> BaselineVitals:
 
 @pytest.mark.parametrize(
     ("age_months", "expected"),
-    [(0, 80.0), (11, 80.0), (12, 60.0), (71, 60.0), (72, 50.0), (143, 50.0), (144, RR_CLAMP_MAX), (600, RR_CLAMP_MAX)],
+    [(0, 80.0), (11, 80.0), (12, 60.0), (71, 60.0), (72, 50.0), (143, 50.0), (144, MAX_RR_CLAMP), (600, MAX_RR_CLAMP)],
 )
 def test_ceiling_by_age(age_months: int, expected: float) -> None:
     assert rr_clamp_max(age_months) == expected
 
 
 def test_unknown_age_keeps_adult_ceiling() -> None:
-    assert rr_clamp_max(None) == RR_CLAMP_MAX
+    assert rr_clamp_max(None) == MAX_RR_CLAMP
 
 
 def test_ceiling_above_normal_99th_centile() -> None:
@@ -67,7 +67,7 @@ def test_distressed_infant_exceeds_45() -> None:
 
 def test_distressed_adult_capped_at_45() -> None:
     adult = derive_vital_signs(_distressed(), BaselineVitals(), _TS, age_months=40 * 12)["respiratory_rate"]
-    assert adult == RR_CLAMP_MAX
+    assert adult == MAX_RR_CLAMP
     # Same patient through the infant baseline but an adult age: still capped.
     assert derive_vital_signs(_distressed(), _infant_baseline(), _TS, age_months=None)["respiratory_rate"] == 45
 
@@ -76,7 +76,7 @@ def test_observed_infant_exceeds_45_adult_capped() -> None:
     infant = derive_observed_vitals(_distressed(), _infant_baseline(), _TS, default_rng(7), age_months=4)
     adult = derive_observed_vitals(_distressed(), _infant_baseline(), _TS, default_rng(7), age_months=40 * 12)
     assert infant["respiratory_rate"] > 45
-    assert adult["respiratory_rate"] <= RR_CLAMP_MAX
+    assert adult["respiratory_rate"] <= MAX_RR_CLAMP
 
 
 def test_same_draws_whatever_the_age() -> None:

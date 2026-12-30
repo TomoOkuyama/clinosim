@@ -9,7 +9,7 @@ that already has an active order (or a class switch listed in
 new order's time, drops the earlier order's administrations from then on, and
 links the new order to it (``Order.prior_order_id`` →
 ``MedicationRequest.priorPrescription``). A dose of the earlier order in the
-switch's administration slot (``SWITCH_SLOT_WINDOW_MIN`` before the switch)
+switch's administration slot (``SWITCH_SLOT_WINDOW_MINUTES`` before the switch)
 is replaced by the new drug's dose. An order that would supersede one placed
 at the same time is a duplicate of it: it is cancelled and its
 administrations dropped (Issue #2983), unless their stated administration
@@ -35,7 +35,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from clinosim.codes.drugs import all_drug_ids, drug_classes, drug_ref, get_drug
 from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
-from clinosim.modules.order._supersede_thresholds import SWITCH_SLOT_WINDOW_MIN
+from clinosim.modules.order._supersede_thresholds import SWITCH_SLOT_WINDOW_MINUTES
 from clinosim.modules.order.stop_marker import (
     STOP_REASON_RENAL_DOSE_CHANGE,
     STOP_REASON_SUPERSEDED,
@@ -441,7 +441,7 @@ def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]
             cut_olds[old.order_id] = old
             ended_at[old.order_id] = min(ended_at.get(old.order_id, switch), switch)
             # Issue #2983: the old drug's dose in the switch's slot is replaced.
-            switch -= timedelta(minutes=SWITCH_SLOT_WINDOW_MIN)
+            switch -= timedelta(minutes=SWITCH_SLOT_WINDOW_MINUTES)
             stopped_at[old.order_id] = min(stopped_at.get(old.order_id, switch), switch)
             # Issue #4041: the prior order is the latest order of the drug the
             # new one replaces (the olds are walked oldest first); a prior

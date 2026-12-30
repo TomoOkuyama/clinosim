@@ -44,7 +44,7 @@ from clinosim.modules.staff.engine import (
     StaffRoster,
     assign_staff,
 )
-from clinosim.modules.triage._triage_thresholds import ED_PAIN_MAX, ED_PAIN_MIN, ED_VITALS_OFFSET_MIN
+from clinosim.modules.triage._triage_thresholds import ED_VITALS_OFFSET_MINUTES, MAX_ED_PAIN, MIN_ED_PAIN
 from clinosim.modules.triage.arrival_vitals import ed_arrival_vitals
 from clinosim.simulator._ed_thresholds import (
     ED_TREATMENT_RESPONSE_FACTOR,
@@ -718,7 +718,7 @@ def _simulate_ed_visit(
         "administering_nurse", ""
     )  # noqa: E501
     encounter.triage_nurse_id = ed_nurse_id  # Issue #3703: authors the triage note
-    vit_time = visit_time + timedelta(minutes=ED_VITALS_OFFSET_MIN)
+    vit_time = visit_time + timedelta(minutes=ED_VITALS_OFFSET_MINUTES)
     # Issue #3063: a presentation defined by a fever charts a triage
     # temperature in the protocol's band.
     _band = ((protocol or {}).get("triage_temperature_c") or {}).get(severity)
@@ -760,7 +760,7 @@ def _simulate_ed_visit(
                 rng,
                 age_months=age_in_completed_months(patient.date_of_birth, _t),
             )
-            _pain = int(min(ED_PAIN_MAX, max(ED_PAIN_MIN, round(_reassess.pain_level * PAIN_SCORE_SCALE))))
+            _pain = int(min(MAX_ED_PAIN, max(MIN_ED_PAIN, round(_reassess.pain_level * PAIN_SCORE_SCALE))))
             _avpu = avpu_from_state(_reassess, "", 0, rng)
             count("avpu.caller.ed_reassessment")
             count("ed.reassessment.recorded")

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.simulator._scheduling_thresholds import OUTPATIENT_SAME_DAY_GAP_MIN
+from clinosim.simulator._scheduling_thresholds import OUTPATIENT_SAME_DAY_GAP_MINUTES
 from clinosim.simulator.phases._healthcare_calendar import note_visit_span, place_outpatient_visit
 
 pytestmark = pytest.mark.unit
@@ -21,7 +21,7 @@ def test_a_second_visit_starts_after_the_first_ends() -> None:
     ends: dict = {}
     note_visit_span(ends, "P1", _record(datetime(2025, 3, 1, 10, 11), datetime(2025, 3, 1, 10, 54)))
     start = place_outpatient_visit(ends, "P1", datetime(2025, 3, 1, 10, 23))
-    assert start == datetime(2025, 3, 1, 10, 54) + timedelta(minutes=OUTPATIENT_SAME_DAY_GAP_MIN)
+    assert start == datetime(2025, 3, 1, 10, 54) + timedelta(minutes=OUTPATIENT_SAME_DAY_GAP_MINUTES)
 
 
 def test_a_visit_after_the_first_keeps_its_time() -> None:

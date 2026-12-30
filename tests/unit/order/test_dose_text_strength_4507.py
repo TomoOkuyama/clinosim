@@ -180,7 +180,7 @@ def test_variant_equals_former_pattern_on_shipped_texts(variant: StrengthVariant
 # moved to ``ML_PER_KG_BOLUS`` (Issue #4509).
 ALLOWED = {
     ("modules/order/absolute_dose.py", "_PER_UNIT"),
-    ("modules/order/absolute_dose.py", "_MAX"),
+    ("modules/order/absolute_dose.py", "_WRITTEN_MAXIMUM"),
     ("modules/order/absolute_dose.py", "_PER_KG_RATE"),
     ("modules/output/fhir_r4/medications/medications.py", "_GIVEN_RATE"),
     ("modules/encounter/protocol.py", "DOSE_IN_NAME"),

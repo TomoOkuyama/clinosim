@@ -76,13 +76,13 @@ _PER_UNIT = re.compile(r"^\s*(mg|g|mcg|ug|µg|U|IU|units?)\s*/\s*(kg|m2|m²)\s*$
 
 
 # A written maximum: "max 90mg", "max. 40 mg".
-_MAX = re.compile(r"\bmax\.?\s*(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|µg|U|IU|units?)\b", re.IGNORECASE)
+_WRITTEN_MAXIMUM = re.compile(r"\bmax\.?\s*(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|µg|U|IU|units?)\b", re.IGNORECASE)
 
 
 def written_maximum(text: str) -> float | None:
     """The maximum amount written with a dose ("max 4000U" -> 4000.0; Issue
     #3865), in the unit of the dose's mass or activity; ``None`` when none."""
-    cap = _MAX.search(text or "")
+    cap = _WRITTEN_MAXIMUM.search(text or "")
     return float(cap.group(1)) if cap else None
 
 
@@ -123,7 +123,7 @@ def absolute_dose(
     if factor <= 0:
         return None
     amount = _rounded(float(value) * factor)
-    cap = _MAX.search(text or "")
+    cap = _WRITTEN_MAXIMUM.search(text or "")
     if cap and cap.group(2).lower() == base.lower():
         amount = min(amount, float(cap.group(1)))
     if cap_quantity is not None:

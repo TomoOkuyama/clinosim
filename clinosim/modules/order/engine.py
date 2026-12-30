@@ -35,64 +35,64 @@ from clinosim.modules.imaging.engine import (
     resolve_imaging_procedure_code_key,
 )
 from clinosim.modules.order._imaging_result_timing import (
-    IMAGING_MIN_TOTAL_DELAY_MIN,
+    IMAGING_MIN_TOTAL_DELAY_MINUTES,
     IMAGING_NIGHT_HOUR_END,
     IMAGING_NIGHT_HOUR_START,
     IMAGING_NIGHT_MORNING_TARGET_HOUR,
-    IMAGING_WEEKEND_MRI_MONDAY_DEFER_MIN,
+    IMAGING_WEEKEND_MRI_MONDAY_DEFER_MINUTES,
     IMAGING_WEEKEND_MULTIPLIER,
-    ROUTINE_CT_SCHEDULE_MEAN_MIN,
-    ROUTINE_CT_SCHEDULE_STD_MIN,
-    ROUTINE_ECHO_US_SCHEDULE_MEAN_MIN,
-    ROUTINE_ECHO_US_SCHEDULE_STD_MIN,
-    ROUTINE_MRI_SCHEDULE_MEAN_MIN,
-    ROUTINE_MRI_SCHEDULE_STD_MIN,
-    ROUTINE_REPORT_MEAN_MIN,
-    ROUTINE_REPORT_STD_MIN,
-    ROUTINE_XRAY_SCHEDULE_MEAN_MIN,
-    ROUTINE_XRAY_SCHEDULE_STD_MIN,
-    STAT_CT_MRI_SCHEDULE_MEAN_MIN,
-    STAT_CT_MRI_SCHEDULE_STD_MIN,
-    STAT_REPORT_MEAN_MIN,
-    STAT_REPORT_STD_MIN,
-    STAT_XRAY_SCHEDULE_MEAN_MIN,
-    STAT_XRAY_SCHEDULE_STD_MIN,
+    ROUTINE_CT_SCHEDULE_MEAN_MINUTES,
+    ROUTINE_CT_SCHEDULE_STD_MINUTES,
+    ROUTINE_ECHO_US_SCHEDULE_MEAN_MINUTES,
+    ROUTINE_ECHO_US_SCHEDULE_STD_MINUTES,
+    ROUTINE_MRI_SCHEDULE_MEAN_MINUTES,
+    ROUTINE_MRI_SCHEDULE_STD_MINUTES,
+    ROUTINE_REPORT_MEAN_MINUTES,
+    ROUTINE_REPORT_STD_MINUTES,
+    ROUTINE_XRAY_SCHEDULE_MEAN_MINUTES,
+    ROUTINE_XRAY_SCHEDULE_STD_MINUTES,
+    STAT_CT_MRI_SCHEDULE_MEAN_MINUTES,
+    STAT_CT_MRI_SCHEDULE_STD_MINUTES,
+    STAT_REPORT_MEAN_MINUTES,
+    STAT_REPORT_STD_MINUTES,
+    STAT_XRAY_SCHEDULE_MEAN_MINUTES,
+    STAT_XRAY_SCHEDULE_STD_MINUTES,
 )
 from clinosim.modules.order._lab_result_timing import (
-    CONGESTION_EXTRA_MEAN_MIN,
+    CONGESTION_EXTRA_MEAN_MINUTES,
     CONGESTION_PROBABILITY,
     EVENING_HOUR_END,
     EVENING_HOUR_START,
     EVENING_STAFFING_MULTIPLIER,
-    LAB_RESULT_MIN_DELAY_MIN,
+    LAB_RESULT_MIN_DELAY_MINUTES,
     NIGHT_HOUR_END,
     NIGHT_HOUR_START,
     NIGHT_MORNING_START_HOUR,
     NIGHT_MORNING_START_MINUTE,
-    POST_NIGHT_ADDITIONAL_MEAN_MIN,
-    POST_NIGHT_ADDITIONAL_STD_MIN,
-    ROUTINE_LAB_BASE_MEAN_MIN,
-    ROUTINE_LAB_BASE_STD_MIN,
-    STAT_LAB_BASE_MEAN_MIN,
-    STAT_LAB_BASE_STD_MIN,
+    POST_NIGHT_ADDITIONAL_MEAN_MINUTES,
+    POST_NIGHT_ADDITIONAL_STD_MINUTES,
+    ROUTINE_LAB_BASE_MEAN_MINUTES,
+    ROUTINE_LAB_BASE_STD_MINUTES,
+    STAT_LAB_BASE_MEAN_MINUTES,
+    STAT_LAB_BASE_STD_MINUTES,
     WEEKEND_NON_URGENT_ADDITIONAL_MULTIPLIER,
     WEEKEND_STAFFING_MULTIPLIER,
 )
 from clinosim.modules.order._order_placement_timing import (
-    ADMISSION_IMAGING_PLACEMENT_MEAN_MIN,
-    ADMISSION_IMAGING_PLACEMENT_STD_MIN,
-    ADMISSION_LAB_PLACEMENT_MEAN_MIN,
-    ADMISSION_LAB_PLACEMENT_STD_MIN,
-    ADMISSION_MED_PLACEMENT_MEAN_MIN,
-    ADMISSION_MED_PLACEMENT_STD_MIN,
-    ADMISSION_SUPPORTIVE_PLACEMENT_MEAN_MIN,
-    ADMISSION_SUPPORTIVE_PLACEMENT_STD_MIN,
-    DAILY_IMAGING_PLACEMENT_MEAN_MIN,
-    DAILY_IMAGING_PLACEMENT_STD_MIN,
+    ADMISSION_IMAGING_PLACEMENT_MEAN_MINUTES,
+    ADMISSION_IMAGING_PLACEMENT_STD_MINUTES,
+    ADMISSION_LAB_PLACEMENT_MEAN_MINUTES,
+    ADMISSION_LAB_PLACEMENT_STD_MINUTES,
+    ADMISSION_MED_PLACEMENT_MEAN_MINUTES,
+    ADMISSION_MED_PLACEMENT_STD_MINUTES,
+    ADMISSION_SUPPORTIVE_PLACEMENT_MEAN_MINUTES,
+    ADMISSION_SUPPORTIVE_PLACEMENT_STD_MINUTES,
+    DAILY_IMAGING_PLACEMENT_MEAN_MINUTES,
+    DAILY_IMAGING_PLACEMENT_STD_MINUTES,
 )
 from clinosim.modules.order._state_delay_thresholds import (
-    NONRESULT_ORDER_TRIVIAL_OFFSET_MIN,
-    STATE_DELAY_FLOOR_MIN,
+    NONRESULT_ORDER_TRIVIAL_OFFSET_MINUTES,
+    STATE_DELAY_FLOOR_MINUTES,
     STATE_DELAY_JITTER_MEAN,
     STATE_DELAY_JITTER_STD,
 )
@@ -231,7 +231,7 @@ def place_imaging_orders(
             raise ValueError(f"body_sites.yaml[{body_site_key}].procedure_codes['{code_key}'] not found")
 
         sequence_counter["I"] = sequence_counter.get("I", 0) + 1
-        _offset_min = int(rng.normal(DAILY_IMAGING_PLACEMENT_MEAN_MIN, DAILY_IMAGING_PLACEMENT_STD_MIN))
+        _offset_min = int(rng.normal(DAILY_IMAGING_PLACEMENT_MEAN_MINUTES, DAILY_IMAGING_PLACEMENT_STD_MINUTES))
         if ed_period is not None and day_index == 0:
             ordered_dt = workup_order_time(ed_period, _offset_min)
         else:
@@ -1162,7 +1162,9 @@ def place_admission_orders(
     order_seq = 0
     for panel_name in sorted(panel_groups.keys()):
         members = panel_groups[panel_name]
-        panel_time = _workup_time(int(rng.normal(ADMISSION_LAB_PLACEMENT_MEAN_MIN, ADMISSION_LAB_PLACEMENT_STD_MIN)))
+        panel_time = _workup_time(
+            int(rng.normal(ADMISSION_LAB_PLACEMENT_MEAN_MINUTES, ADMISSION_LAB_PLACEMENT_STD_MINUTES))
+        )
         for lab_spec in members:
             orders.append(
                 _build_lab_order(
@@ -1192,7 +1194,7 @@ def place_admission_orders(
                 patient_id=patient_id,
                 lab_spec=lab_spec,
                 ordered_datetime=_workup_time(
-                    int(rng.normal(ADMISSION_LAB_PLACEMENT_MEAN_MIN, ADMISSION_LAB_PLACEMENT_STD_MIN))
+                    int(rng.normal(ADMISSION_LAB_PLACEMENT_MEAN_MINUTES, ADMISSION_LAB_PLACEMENT_STD_MINUTES))
                 ),
                 ordered_by=ordered_by,
                 panel_key="",
@@ -1221,7 +1223,7 @@ def place_admission_orders(
         if med_spec.get("only_if"):
             # Issue #4887: ordered by the day loop on the first day the record shows its condition
             # (``volume_gated_orders``). The placement-time draw is still made: the stay's stream is unchanged.
-            rng.normal(ADMISSION_MED_PLACEMENT_MEAN_MIN, ADMISSION_MED_PLACEMENT_STD_MIN)
+            rng.normal(ADMISSION_MED_PLACEMENT_MEAN_MINUTES, ADMISSION_MED_PLACEMENT_STD_MINUTES)
             continue
         course = protocol_medication_orders(
             {**med_spec, "dose": schedule["steps"][0]["dose"]} if schedule else med_spec,
@@ -1230,7 +1232,7 @@ def place_admission_orders(
             patient_id=patient_id,
             country=country,
             ordered_datetime=_workup_time(
-                int(rng.normal(ADMISSION_MED_PLACEMENT_MEAN_MIN, ADMISSION_MED_PLACEMENT_STD_MIN))
+                int(rng.normal(ADMISSION_MED_PLACEMENT_MEAN_MINUTES, ADMISSION_MED_PLACEMENT_STD_MINUTES))
             ),
             ordered_by=ordered_by,
         )
@@ -1343,7 +1345,9 @@ def place_admission_orders(
             # Issue #3107: the order category's Japanese name (med_terms).
             clinical_intent_ja=t("encounter_intent.supportive", "ja", type=_category_name(sup["type"], "ja")),
             ordered_datetime=_supportive_time(
-                int(rng.normal(ADMISSION_SUPPORTIVE_PLACEMENT_MEAN_MIN, ADMISSION_SUPPORTIVE_PLACEMENT_STD_MIN)),
+                int(
+                    rng.normal(ADMISSION_SUPPORTIVE_PLACEMENT_MEAN_MINUTES, ADMISSION_SUPPORTIVE_PLACEMENT_STD_MINUTES)
+                ),
                 ward_order=sup_type in load_admission_care_supportive_types()
                 or (named_by_fluid and regimen == maintenance_regimen),
             ),
@@ -1427,7 +1431,7 @@ def place_admission_orders(
                 "encounter_intent.admission_imaging", "ja", test=order_test_display(img_spec.get("test", ""), "ja")
             ),
             ordered_datetime=_workup_time(
-                int(rng.normal(ADMISSION_IMAGING_PLACEMENT_MEAN_MIN, ADMISSION_IMAGING_PLACEMENT_STD_MIN))
+                int(rng.normal(ADMISSION_IMAGING_PLACEMENT_MEAN_MINUTES, ADMISSION_IMAGING_PLACEMENT_STD_MINUTES))
             ),
             ordered_by=ordered_by,
             status=OrderStatus.PLACED,
@@ -1659,9 +1663,9 @@ def calculate_lab_result_time(
     """
     base_delay_minutes: float
     if order.urgency == "stat":
-        base_delay_minutes = float(rng.normal(STAT_LAB_BASE_MEAN_MIN, STAT_LAB_BASE_STD_MIN))
+        base_delay_minutes = float(rng.normal(STAT_LAB_BASE_MEAN_MINUTES, STAT_LAB_BASE_STD_MINUTES))
     else:
-        base_delay_minutes = float(rng.normal(ROUTINE_LAB_BASE_MEAN_MIN, ROUTINE_LAB_BASE_STD_MIN))
+        base_delay_minutes = float(rng.normal(ROUTINE_LAB_BASE_MEAN_MINUTES, ROUTINE_LAB_BASE_STD_MINUTES))
 
     cap = lab_turnaround_cap_min(order.urgency, hospital_ops)
     hour = order.ordered_datetime.hour
@@ -1673,9 +1677,9 @@ def calculate_lab_result_time(
     # the run it waits for.
     night = morning_run_start(order) is not None
     if night:
-        after_run = float(rng.normal(POST_NIGHT_ADDITIONAL_MEAN_MIN, POST_NIGHT_ADDITIONAL_STD_MIN))
+        after_run = float(rng.normal(POST_NIGHT_ADDITIONAL_MEAN_MINUTES, POST_NIGHT_ADDITIONAL_STD_MINUTES))
         if not ed_collected:
-            return lab_result_time(order, 0.0, cap, after_run_min=max(LAB_RESULT_MIN_DELAY_MIN, after_run))
+            return lab_result_time(order, 0.0, cap, after_run_min=max(LAB_RESULT_MIN_DELAY_MINUTES, after_run))
         # Issue #4099: the ED laboratory runs at night; the after-run draw is
         # taken and not used, and the congestion draw below is not taken, so
         # the draws match the deferred night order.
@@ -1688,14 +1692,14 @@ def calculate_lab_result_time(
 
     # Random congestion: ~15% chance of significant delay (equipment busy, batch processing)
     if not night and rng.random() < CONGESTION_PROBABILITY:
-        congestion_extra = float(rng.exponential(CONGESTION_EXTRA_MEAN_MIN))
+        congestion_extra = float(rng.exponential(CONGESTION_EXTRA_MEAN_MINUTES))
         base_delay_minutes += congestion_extra
 
     # Evening: reduced staff, slight delay
     if EVENING_HOUR_START <= hour < EVENING_HOUR_END:
         base_delay_minutes *= EVENING_STAFFING_MULTIPLIER
 
-    delay = max(LAB_RESULT_MIN_DELAY_MIN, base_delay_minutes)
+    delay = max(LAB_RESULT_MIN_DELAY_MINUTES, base_delay_minutes)
     return lab_result_time(order, delay, cap, ed_collected=ed_collected)
 
 
@@ -1717,24 +1721,26 @@ def calculate_imaging_result_time(
     # Scheduling delay (time from order to exam start)
     if order.urgency == "stat":
         if "CT" in imaging_name or "MRI" in imaging_name:
-            schedule_delay = float(rng.normal(STAT_CT_MRI_SCHEDULE_MEAN_MIN, STAT_CT_MRI_SCHEDULE_STD_MIN))
+            schedule_delay = float(rng.normal(STAT_CT_MRI_SCHEDULE_MEAN_MINUTES, STAT_CT_MRI_SCHEDULE_STD_MINUTES))
         else:
-            schedule_delay = float(rng.normal(STAT_XRAY_SCHEDULE_MEAN_MIN, STAT_XRAY_SCHEDULE_STD_MIN))
+            schedule_delay = float(rng.normal(STAT_XRAY_SCHEDULE_MEAN_MINUTES, STAT_XRAY_SCHEDULE_STD_MINUTES))
     else:
         if "MRI" in imaging_name:
-            schedule_delay = float(rng.normal(ROUTINE_MRI_SCHEDULE_MEAN_MIN, ROUTINE_MRI_SCHEDULE_STD_MIN))
+            schedule_delay = float(rng.normal(ROUTINE_MRI_SCHEDULE_MEAN_MINUTES, ROUTINE_MRI_SCHEDULE_STD_MINUTES))
         elif "CT" in imaging_name:
-            schedule_delay = float(rng.normal(ROUTINE_CT_SCHEDULE_MEAN_MIN, ROUTINE_CT_SCHEDULE_STD_MIN))
+            schedule_delay = float(rng.normal(ROUTINE_CT_SCHEDULE_MEAN_MINUTES, ROUTINE_CT_SCHEDULE_STD_MINUTES))
         elif "ECHO" in imaging_name or "ULTRASOUND" in imaging_name:
-            schedule_delay = float(rng.normal(ROUTINE_ECHO_US_SCHEDULE_MEAN_MIN, ROUTINE_ECHO_US_SCHEDULE_STD_MIN))
+            schedule_delay = float(
+                rng.normal(ROUTINE_ECHO_US_SCHEDULE_MEAN_MINUTES, ROUTINE_ECHO_US_SCHEDULE_STD_MINUTES)
+            )
         else:
-            schedule_delay = float(rng.normal(ROUTINE_XRAY_SCHEDULE_MEAN_MIN, ROUTINE_XRAY_SCHEDULE_STD_MIN))
+            schedule_delay = float(rng.normal(ROUTINE_XRAY_SCHEDULE_MEAN_MINUTES, ROUTINE_XRAY_SCHEDULE_STD_MINUTES))
 
     # Weekend: scheduling takes longer
     if weekday >= 5:
         schedule_delay *= IMAGING_WEEKEND_MULTIPLIER
         if "MRI" in imaging_name and order.urgency != "stat":
-            schedule_delay += IMAGING_WEEKEND_MRI_MONDAY_DEFER_MIN
+            schedule_delay += IMAGING_WEEKEND_MRI_MONDAY_DEFER_MINUTES
 
     # Night: non-urgent deferred to morning
     if (hour >= IMAGING_NIGHT_HOUR_START or hour < IMAGING_NIGHT_HOUR_END) and order.urgency != "stat":
@@ -1745,11 +1751,11 @@ def calculate_imaging_result_time(
 
     # Reporting delay (radiologist reads and writes report)
     if order.urgency == "stat":
-        report_delay = float(rng.normal(STAT_REPORT_MEAN_MIN, STAT_REPORT_STD_MIN))
+        report_delay = float(rng.normal(STAT_REPORT_MEAN_MINUTES, STAT_REPORT_STD_MINUTES))
     else:
-        report_delay = float(rng.normal(ROUTINE_REPORT_MEAN_MIN, ROUTINE_REPORT_STD_MIN))
+        report_delay = float(rng.normal(ROUTINE_REPORT_MEAN_MINUTES, ROUTINE_REPORT_STD_MINUTES))
 
-    total_delay = max(IMAGING_MIN_TOTAL_DELAY_MIN, schedule_delay + report_delay)
+    total_delay = max(IMAGING_MIN_TOTAL_DELAY_MINUTES, schedule_delay + report_delay)
     return ordered + timedelta(minutes=total_delay)
 
 
@@ -1837,7 +1843,7 @@ def calculate_result_time_from_state(
     resource = order_resource_type(order)
     if resource is None:
         # Medication, diet, etc. — no result time needed
-        return ordered + timedelta(minutes=NONRESULT_ORDER_TRIVIAL_OFFSET_MIN)
+        return ordered + timedelta(minutes=NONRESULT_ORDER_TRIVIAL_OFFSET_MINUTES)
 
     # Update hospital state for current time
     hospital_state.update_for_time(ordered, hospital_ops)
@@ -1848,7 +1854,7 @@ def calculate_result_time_from_state(
     # Add randomness (±20%) before the cap: the jitter spreads the delay, the
     # configured cap still bounds it (Issue #4082).
     delay *= float(1.0 + rng.normal(STATE_DELAY_JITTER_MEAN, STATE_DELAY_JITTER_STD))
-    delay = max(STATE_DELAY_FLOOR_MIN, delay)
+    delay = max(STATE_DELAY_FLOOR_MINUTES, delay)
 
     # Cap, then the night deferral of a routine order to the morning run.
     result_time = lab_result_time(

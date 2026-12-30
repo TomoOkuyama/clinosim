@@ -470,7 +470,7 @@ class _ProcedureRulesConfig(BaseModel):
 
 _TRANSFUSION_TRIGGERS: dict[str, float] = {}
 _TRANSFUSION_SHOCK_INDEX: dict[str, tuple[float, float]] = {}
-_TRANSFUSION_DELAY_MIN: int = 0
+_TRANSFUSION_DELAY_MINUTES: int = 0
 
 
 def transfusion_shock_index_trigger(disease_id: str) -> tuple[float, float] | None:
@@ -488,7 +488,7 @@ def transfusion_hemoglobin_trigger(disease_id: str) -> float | None:
 
 def transfusion_delay_minutes() -> int:
     """Minutes from the low hemoglobin result to the start of the transfusion (``transfusion_rules``)."""
-    return _TRANSFUSION_DELAY_MIN
+    return _TRANSFUSION_DELAY_MINUTES
 
 
 def _load_procedure_rules() -> tuple[_ProcedureRules, _ProcedureRules]:
@@ -502,8 +502,8 @@ def _load_procedure_rules() -> tuple[_ProcedureRules, _ProcedureRules]:
             _TRANSFUSION_TRIGGERS[disease] = t_rule.hemoglobin_below_g_dl
             if t_rule.shock_index_at_or_above is not None:
                 _TRANSFUSION_SHOCK_INDEX[disease] = (t_rule.shock_index_at_or_above, t_rule.shock_window_hours or 0.0)
-    global _TRANSFUSION_DELAY_MIN
-    _TRANSFUSION_DELAY_MIN = config.transfusion_rules.delay_minutes
+    global _TRANSFUSION_DELAY_MINUTES
+    _TRANSFUSION_DELAY_MINUTES = config.transfusion_rules.delay_minutes
     return (
         [(list(r.diseases), list(r.procedures.items())) for r in config.bedside_rules],
         [(list(r.diseases), list(r.procedures.items())) for r in config.isolated_rules],

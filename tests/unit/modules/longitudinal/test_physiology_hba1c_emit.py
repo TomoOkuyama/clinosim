@@ -15,9 +15,9 @@ import pytest
 from clinosim.modules.longitudinal.loader import load_attribute_specs
 from clinosim.modules.physiology import engine as physio
 from clinosim.modules.physiology.engine import (
-    HBA1C_CLAMP_MAX,
-    HBA1C_CLAMP_MIN,
     HBA1C_MEASUREMENT_NOISE_SD,
+    MAX_HBA1C_CLAMP,
+    MIN_HBA1C_CLAMP,
     derive_lab_values,
     initialize_state,
 )
@@ -104,7 +104,7 @@ def test_hba1c_emit_latent_clamped_to_physiologic_range() -> None:
         rng=np.random.default_rng(0),
         hba1c_latent=20.0,
     )
-    assert labs["HbA1c"] <= HBA1C_CLAMP_MAX
+    assert labs["HbA1c"] <= MAX_HBA1C_CLAMP
 
 
 @pytest.mark.unit
@@ -118,7 +118,7 @@ def test_hba1c_emit_latent_clamped_below_floor() -> None:
         rng=np.random.default_rng(0),
         hba1c_latent=2.0,
     )
-    assert labs["HbA1c"] >= HBA1C_CLAMP_MIN
+    assert labs["HbA1c"] >= MIN_HBA1C_CLAMP
 
 
 @pytest.mark.unit
@@ -140,7 +140,7 @@ def test_physio_hba1c_constants_match_longitudinal_yaml() -> None:
     per_encounter_noise and clamp. Any yaml edit should trip this
     test and remind the maintainer to update the mirror."""
     specs = load_attribute_specs()
-    assert specs["hba1c"].body.clamp == [HBA1C_CLAMP_MIN, HBA1C_CLAMP_MAX]
+    assert specs["hba1c"].body.clamp == [MIN_HBA1C_CLAMP, MAX_HBA1C_CLAMP]
     # The per_encounter_noise.sigma lives on AttributeSpec's
     # auxiliary dict (set via object.__setattr__ in loader._load_one).
     noise = getattr(specs["hba1c"], "_per_encounter_noise", {})

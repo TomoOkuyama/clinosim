@@ -93,9 +93,9 @@ from clinosim.modules.population._population_thresholds import (
     BMI_OBESE_THRESHOLD,
     BMI_OVERWEIGHT_THRESHOLD,
     BMI_STD_DEFAULT,
-    CARE_SEEKING_CLAMP_MAX,
-    CARE_SEEKING_CLAMP_MIN,
     CARE_SEEKING_THRESHOLD_SD_DEFAULT,
+    MAX_CARE_SEEKING_CLAMP,
+    MIN_CARE_SEEKING_CLAMP,
     MOBILE_PHONE_MIN_AGE,
     SMOKING_FALLBACK_LABELS,
     SMOKING_FALLBACK_PROBS,
@@ -113,13 +113,13 @@ from clinosim.modules.population._population_workflow_thresholds import (
     HEALTH_SCREENING_MONTH_END_EXCLUSIVE,
     HEALTH_SCREENING_MONTH_START,
     LEGAL_ADULT_AGE,
+    MIN_RANDOM_MONTH,
     MIXED_CONDITIONS_MIN_AGE_DEFAULT,
     MIXED_CONDITIONS_MIN_CHRONIC_DEFAULT,
     MIXED_CONDITIONS_PROBABILITY_DEFAULT,
     OCCUPATION_MISMATCH_FALLBACK_MULTIPLIER,
     PRIOR_HOSPITALIZATION_RECURRENCE_MULTIPLIER,
     RANDOM_MONTH_MAX_EXCLUSIVE,
-    RANDOM_MONTH_MIN,
     UNKNOWN_CONDITION_AGE_FACTOR_DEFAULT,
     UNKNOWN_CONDITION_BASE_RATE_DEFAULT,
     UNKNOWN_CONDITION_MIN_AGE_DEFAULT,
@@ -171,8 +171,8 @@ from clinosim.types.population import (
 )
 
 __all__ = [
-    "CARE_SEEKING_CLAMP_MAX",
-    "CARE_SEEKING_CLAMP_MIN",
+    "MAX_CARE_SEEKING_CLAMP",
+    "MIN_CARE_SEEKING_CLAMP",
     "CARE_SEEKING_THRESHOLD_SD_DEFAULT",
     "HospitalizationSummary",
     "LifeEvent",
@@ -316,7 +316,7 @@ def _sample_age_sex_dob(src: _PopulationSources, rng: np.random.Generator) -> tu
     # months before the start, so is already born when the simulation begins
     # (Issue #1774), and a 29 February birthday in a year without one is
     # 28 February.
-    dob_month = int(rng.integers(RANDOM_MONTH_MIN, RANDOM_MONTH_MAX_EXCLUSIVE))
+    dob_month = int(rng.integers(MIN_RANDOM_MONTH, RANDOM_MONTH_MAX_EXCLUSIVE))
     dob_day = random_day_of_month(rng, start.year - age, dob_month)
     dob_year = _birthday_year(start, age, dob_month, dob_day)
     if dob_day > calendar.monthrange(dob_year, dob_month)[1]:
@@ -554,7 +554,7 @@ def _sample_care_seeking_threshold(src: _PopulationSources, age: int, rng: np.ra
     cs_mean = _care_seeking_threshold_mean(src.demo, age)
     cs_sd = float(cs.get("threshold_sd", CARE_SEEKING_THRESHOLD_SD_DEFAULT))
     threshold = float(rng.normal(cs_mean, cs_sd))
-    return max(CARE_SEEKING_CLAMP_MIN, min(CARE_SEEKING_CLAMP_MAX, threshold))
+    return max(MIN_CARE_SEEKING_CLAMP, min(MAX_CARE_SEEKING_CLAMP, threshold))
 
 
 def _seed_person_extras(person: PersonRecord, country: str, start_year: int, rng: np.random.Generator) -> None:
@@ -725,7 +725,7 @@ def generate_population(
 
 def _random_date_in_year(rng: np.random.Generator, year: int) -> date:
     """A uniform month, then a uniform day of that month (two draws)."""
-    month = int(rng.integers(RANDOM_MONTH_MIN, RANDOM_MONTH_MAX_EXCLUSIVE))
+    month = int(rng.integers(MIN_RANDOM_MONTH, RANDOM_MONTH_MAX_EXCLUSIVE))
     return date(year, month, random_day_of_month(rng, year, month))
 
 

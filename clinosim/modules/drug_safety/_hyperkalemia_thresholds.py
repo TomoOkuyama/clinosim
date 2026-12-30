@@ -11,9 +11,9 @@ See Issue #2981.
 
 from __future__ import annotations
 
-__all__ = ["TREATMENT_ORDER_DELAY_MIN"]
+__all__ = ["TREATMENT_ORDER_DELAY_MINUTES"]
 
-TREATMENT_ORDER_DELAY_MIN: int = 15
+TREATMENT_ORDER_DELAY_MINUTES: int = 15
 """Minutes from the potassium result to the hyperkalemia treatment orders.
 Unit: minutes. Rationale: clinosim modelling choice — a critical potassium is
 phoned to the ward and acted on promptly, so the orders follow the result by

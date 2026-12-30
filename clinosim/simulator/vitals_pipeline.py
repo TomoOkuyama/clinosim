@@ -79,8 +79,8 @@ from clinosim.modules.observation.fluid_balance_model import (
 from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
 from clinosim.modules.observation.ventricular_rate import VentricularRateCourse
 from clinosim.modules.observation.vitals_thresholds import (
-    FEBRILE_RECHECK_PROB,
-    FEBRILE_RECHECK_WINDOW_MIN,
+    FEBRILE_RECHECK_PROBABILITY,
+    FEBRILE_RECHECK_WINDOW_MINUTES,
     HIGH_FEVER_RECHECK_C,
 )
 from clinosim.modules.order.maintenance_iv_fluid import load_maintenance_iv_fluid_rules
@@ -92,19 +92,7 @@ from clinosim.modules.physiology.engine import derive_observed_vitals, perfusion
 from clinosim.simulator._adl_thresholds import (
     ADL_ACUITY_FULL_AT,
     ADL_ASSESSMENT_INTERVAL_DAYS,
-    ADL_BARTHEL_MAX,
-    ADL_BARTHEL_MIN,
     ADL_BARTHEL_NOISE_SD,
-    ADL_COMP_BATHING_MAX,
-    ADL_COMP_BLADDER_MAX,
-    ADL_COMP_BOWEL_MAX,
-    ADL_COMP_DRESSING_MAX,
-    ADL_COMP_FEEDING_MAX,
-    ADL_COMP_GROOMING_MAX,
-    ADL_COMP_MOBILITY_MAX,
-    ADL_COMP_STAIRS_MAX,
-    ADL_COMP_TOILET_MAX,
-    ADL_COMP_TRANSFERS_MAX,
     ADL_DAY0_ACUTE_PENALTY,
     ADL_INFLAMMATION_PENALTY_SCALE,
     ADL_MAX_GAIN_PER_ASSESSMENT,
@@ -119,6 +107,18 @@ from clinosim.simulator._adl_thresholds import (
     ADL_RATIO_OFFSET_GROOMING,
     ADL_RATIO_OFFSET_STAIRS_DEFICIT,
     ADL_RENAL_PENALTY_SCALE,
+    MAX_ADL_BARTHEL,
+    MAX_ADL_COMP_BATHING,
+    MAX_ADL_COMP_BLADDER,
+    MAX_ADL_COMP_BOWEL,
+    MAX_ADL_COMP_DRESSING,
+    MAX_ADL_COMP_FEEDING,
+    MAX_ADL_COMP_GROOMING,
+    MAX_ADL_COMP_MOBILITY,
+    MAX_ADL_COMP_STAIRS,
+    MAX_ADL_COMP_TOILET,
+    MAX_ADL_COMP_TRANSFERS,
+    MIN_ADL_BARTHEL,
 )
 from clinosim.simulator._daily_io_thresholds import (
     IO_EARLY_DAY_THRESHOLD,
@@ -139,6 +139,10 @@ from clinosim.simulator._daily_io_thresholds import (
 )
 from clinosim.simulator._parameters import load_vitals_schedule
 from clinosim.simulator._vitals_schedule_thresholds import (
+    MAX_VITALS_BID_STABLE_INFLAMMATION,
+    MAX_VITALS_IMPROVING_NOTE_INFLAMMATION,
+    MAX_VITALS_PAIN,
+    MIN_VITALS_PAIN,
     VITALS_ACUITY_CONSCIOUSNESS_CRITICAL,
     VITALS_ACUITY_CONSCIOUSNESS_UNSTABLE,
     VITALS_ACUITY_INFLAMMATION_UNSTABLE_THRESHOLD,
@@ -147,14 +151,10 @@ from clinosim.simulator._vitals_schedule_thresholds import (
     VITALS_ACUITY_PERFUSION_CRITICAL_THRESHOLD,
     VITALS_ACUITY_PERFUSION_UNSTABLE_THRESHOLD,
     VITALS_ACUITY_SYMPATHETIC_UNSTABLE,
-    VITALS_BID_STABLE_INFLAMMATION_MAX,
     VITALS_FULL_JITTER_MIN_SD,
-    VITALS_IMPROVING_NOTE_INFLAMMATION_MAX,
     VITALS_MONITOR_JITTER_MIN_SD,
     VITALS_PAIN_EARLY_DAY_LIFT,
     VITALS_PAIN_INFLAMMATION_SCALE,
-    VITALS_PAIN_MAX,
-    VITALS_PAIN_MIN,
     VITALS_PAIN_NOISE_SD,
 )
 from clinosim.simulator.adl_ceiling import barthel_item_caps
@@ -205,7 +205,7 @@ def _barthel_expected(
     oxygenation impairment above the stay's chronic floor (``symptom_floor``).
     Draws nothing."""
     age = patient.age
-    base = ADL_BARTHEL_MAX
+    base = MAX_ADL_BARTHEL
     if age >= ADL_OLDEST_AGE_THRESHOLD:
         base -= ADL_OLDEST_AGE_PENALTY
     elif age >= ADL_OLDER_AGE_THRESHOLD:
@@ -231,7 +231,7 @@ def _barthel_expected(
         )
         acuity = max(0.0, min(1.0, worst / ADL_ACUITY_FULL_AT))
     acute_penalty = int(round(ADL_DAY0_ACUTE_PENALTY * acuity))
-    total = max(ADL_BARTHEL_MIN, min(ceiling, base - infl_penalty - perf_penalty - renal_penalty - acute_penalty))
+    total = max(MIN_ADL_BARTHEL, min(ceiling, base - infl_penalty - perf_penalty - renal_penalty - acute_penalty))
     return total, ceiling
 
 
@@ -259,7 +259,7 @@ def _generate_adl_assessment(
     total = int(rng.normal(total, ADL_BARTHEL_NOISE_SD))
     if previous_score is not None:
         total = min(total, previous_score + ADL_MAX_GAIN_PER_ASSESSMENT)
-    total = max(ADL_BARTHEL_MIN, min(ceiling, total))
+    total = max(MIN_ADL_BARTHEL, min(ceiling, total))
 
     return barthel_assessment(total, caps, (admission_time + timedelta(days=day)).date())
 
@@ -271,18 +271,18 @@ def barthel_assessment(total: int, caps: dict[str, int], on_date: date) -> ADLAs
     # takes a score on its published scale (0/5/10[/15]; 0/5 for bathing and
     # grooming), apportioned by largest remainder so the items sum to the
     # target total rounded to 5. The total is that sum.
-    ratio = total / ADL_BARTHEL_MAX
+    ratio = total / MAX_ADL_BARTHEL
     raw = {
-        "feeding": (ADL_COMP_FEEDING_MAX * min(1, ratio + ADL_RATIO_OFFSET_FEEDING), caps["feeding"]),
-        "bathing": (ADL_COMP_BATHING_MAX * ratio, caps["bathing"]),
-        "grooming": (ADL_COMP_GROOMING_MAX * min(1, ratio + ADL_RATIO_OFFSET_GROOMING), caps["grooming"]),
-        "dressing": (ADL_COMP_DRESSING_MAX * ratio, caps["dressing"]),
-        "bowel_control": (ADL_COMP_BOWEL_MAX * min(1, ratio + ADL_RATIO_OFFSET_BOWEL), caps["bowel_control"]),
-        "bladder_control": (ADL_COMP_BLADDER_MAX * min(1, ratio + ADL_RATIO_OFFSET_BLADDER), caps["bladder_control"]),
-        "toilet_use": (ADL_COMP_TOILET_MAX * ratio, caps["toilet_use"]),
-        "transfers": (ADL_COMP_TRANSFERS_MAX * ratio, caps["transfers"]),
-        "mobility": (ADL_COMP_MOBILITY_MAX * ratio, caps["mobility"]),
-        "stairs": (ADL_COMP_STAIRS_MAX * max(0, ratio - ADL_RATIO_OFFSET_STAIRS_DEFICIT), caps["stairs"]),
+        "feeding": (MAX_ADL_COMP_FEEDING * min(1, ratio + ADL_RATIO_OFFSET_FEEDING), caps["feeding"]),
+        "bathing": (MAX_ADL_COMP_BATHING * ratio, caps["bathing"]),
+        "grooming": (MAX_ADL_COMP_GROOMING * min(1, ratio + ADL_RATIO_OFFSET_GROOMING), caps["grooming"]),
+        "dressing": (MAX_ADL_COMP_DRESSING * ratio, caps["dressing"]),
+        "bowel_control": (MAX_ADL_COMP_BOWEL * min(1, ratio + ADL_RATIO_OFFSET_BOWEL), caps["bowel_control"]),
+        "bladder_control": (MAX_ADL_COMP_BLADDER * min(1, ratio + ADL_RATIO_OFFSET_BLADDER), caps["bladder_control"]),
+        "toilet_use": (MAX_ADL_COMP_TOILET * ratio, caps["toilet_use"]),
+        "transfers": (MAX_ADL_COMP_TRANSFERS * ratio, caps["transfers"]),
+        "mobility": (MAX_ADL_COMP_MOBILITY * ratio, caps["mobility"]),
+        "stairs": (MAX_ADL_COMP_STAIRS * max(0, ratio - ADL_RATIO_OFFSET_STAIRS_DEFICIT), caps["stairs"]),
     }
     items = _barthel_items(raw, 5 * round(total / 5))
     return ADLAssessment(date=on_date, barthel_score=sum(items.values()), **items)
@@ -510,10 +510,10 @@ def _pain_score(state, day, rng) -> int:
     base_pain = state.inflammation_level * VITALS_PAIN_INFLAMMATION_SCALE
     if day <= load_vitals_schedule().days.max_early_day:
         base_pain += VITALS_PAIN_EARLY_DAY_LIFT
-    pain = int(max(VITALS_PAIN_MIN, min(VITALS_PAIN_MAX, rng.normal(base_pain, VITALS_PAIN_NOISE_SD))))
+    pain = int(max(MIN_VITALS_PAIN, min(MAX_VITALS_PAIN, rng.normal(base_pain, VITALS_PAIN_NOISE_SD))))
     level = getattr(state, "pain_level", 0.0)
     if level:
-        pain = max(pain, int(min(VITALS_PAIN_MAX, round(level * PAIN_SCORE_SCALE))))
+        pain = max(pain, int(min(MAX_VITALS_PAIN, round(level * PAIN_SCORE_SCALE))))
     return pain
 
 
@@ -628,7 +628,7 @@ def _generate_vitals(
     elif day <= vitals_values.days.max_early_day:
         full_hours = list(vitals_values.charting_hours.early_stable)
     elif (
-        state.inflammation_level < VITALS_BID_STABLE_INFLAMMATION_MAX and day >= vitals_values.days.late_stable_min_day
+        state.inflammation_level < MAX_VITALS_BID_STABLE_INFLAMMATION and day >= vitals_values.days.late_stable_min_day
     ):
         full_hours = list(vitals_values.charting_hours.late_stable)
     else:
@@ -695,7 +695,7 @@ def _generate_vitals(
         if raw["spo2"] < vitals_values.nursing_note.spo2_low_below:
             note_parts.append("SpO2 low, O2 adjusted")
         if (
-            at.inflammation_level < VITALS_IMPROVING_NOTE_INFLAMMATION_MAX
+            at.inflammation_level < MAX_VITALS_IMPROVING_NOTE_INFLAMMATION
             and day >= vitals_values.nursing_note.improving_min_day
         ):
             note_parts.append("improving, appetite good")
@@ -706,8 +706,8 @@ def _generate_vitals(
         _emit(actual_time, fields={"temp", "hr", "bp", "rr", "spo2", "pain", "loc"}, raw=raw, note=note, at=at)
 
         # 1a. Febrile re-check: re-measure temperature 30-60 min later
-        if raw["temperature"] >= HIGH_FEVER_RECHECK_C and rng.random() < FEBRILE_RECHECK_PROB:
-            recheck_time = actual_time + timedelta(minutes=int(rng.uniform(*FEBRILE_RECHECK_WINDOW_MIN)))
+        if raw["temperature"] >= HIGH_FEVER_RECHECK_C and rng.random() < FEBRILE_RECHECK_PROBABILITY:
+            recheck_time = actual_time + timedelta(minutes=int(rng.uniform(*FEBRILE_RECHECK_WINDOW_MINUTES)))
             recheck_raw = _make_raw(_state(recheck_time), patient, recheck_time, rng, ventricular_rate)
             _emit(
                 recheck_time,
