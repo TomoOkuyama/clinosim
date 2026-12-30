@@ -66,6 +66,7 @@ __all__ = [
     "RADIOLOGIST_QUALIFICATION_YEAR_START",
     "STAFF_ID_FALLBACK_MAX_EXCLUSIVE",
     "MIN_STAFF_ID_FALLBACK",
+    "STAFF_NAME_FALLBACK_PREFIX",
     "TECH_QUALIFICATION_YEAR_END_EXCLUSIVE",
     "TECH_QUALIFICATION_YEAR_START",
 ]
@@ -308,6 +309,9 @@ workforce norms (PT/OT/ST/RD ~65% female; MSW ~70%; dietitians
 # ---------------------------------------------------------------------------
 # Fallback staff-ID synthesis when locale name data is missing
 # ---------------------------------------------------------------------------
+
+STAFF_NAME_FALLBACK_PREFIX: str = "Staff-"
+"""First part of the family name written when the country has no name data (``Staff-<number>``)."""
 
 MIN_STAFF_ID_FALLBACK: int = 1000
 """Inclusive lower bound of the fallback staff-ID numeric range

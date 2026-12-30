@@ -65,6 +65,7 @@ import yaml
 from clinosim.modules.document.audit import _JA_CHAR_RE, KNOWN_JA_ONLY_FALLBACK_SECTIONS
 from clinosim.modules.document.narrative.registry import load_document_type_specs
 from clinosim.types.document import (
+    LLM_GENERATOR_PREFIX,
     DocumentTypeSpec,
     FormatType,
     SemanticCheckFinding,
@@ -75,7 +76,7 @@ __all__ = ["check_narratives", "load_expectations"]
 
 #: Manifest generator value written by `narrate --provider mock` — the only
 #: generator for which mock-marker text is expected (see module docstring).
-MOCK_GENERATOR = "llm-mock"
+MOCK_GENERATOR = LLM_GENERATOR_PREFIX + "mock"
 
 #: Special expectations section key: the whole document body (free_text
 #: `narrative.text`, or all composition sections joined for composition docs).
@@ -330,7 +331,7 @@ def check_narratives(
 
     _check_orphans(report, narrative_dir, seen_files)
 
-    if generator.startswith("llm-"):
+    if generator.startswith(LLM_GENERATOR_PREFIX):
         fallback = generator_counts.get("template_fallback", 0)
         if fallback:
             report.findings.append(

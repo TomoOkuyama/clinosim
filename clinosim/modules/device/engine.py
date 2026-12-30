@@ -37,6 +37,9 @@ _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
 
 
+# First part of ``DeviceRecord.device_id``.
+DEVICE_ID_PREFIX = "dev-"
+
 # Indication tokens ``_evaluate_indications`` can return; placement criteria
 # in devices.yaml may name only these (Issue #2760). The names are the
 # device-placement entries of the condition-name registry (Issue #4490).
@@ -229,7 +232,7 @@ def place_devices_for_encounter(
         _device_type_id = device_type.replace("_", "-")
         out.append(
             DeviceRecord(
-                device_id=f"dev-{enc_id}-{_device_type_id}-{len(out)}",
+                device_id=f"{DEVICE_ID_PREFIX}{enc_id}-{_device_type_id}-{len(out)}",
                 encounter_id=enc_id,
                 device_type=device_type,
                 snomed_code=devices_config["devices"][device_type]["snomed_code"],
@@ -308,7 +311,7 @@ def place_home_devices(record: Any, devices_config: dict[str, Any]) -> list[Devi
         count("device.home_device.placed")
         out.append(
             DeviceRecord(
-                device_id=f"dev-{pid}-{device_type.replace('_', '-')}",
+                device_id=f"{DEVICE_ID_PREFIX}{pid}-{device_type.replace('_', '-')}",
                 encounter_id=therapy[0][1] if therapy else "",
                 device_type=device_type,
                 snomed_code=cfg["snomed_code"],

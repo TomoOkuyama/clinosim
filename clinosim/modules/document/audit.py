@@ -387,7 +387,7 @@ def _write_nursing_author_fixture(
     structural_dir = os.path.join(tmp, "structural", "patients")
     os.makedirs(structural_dir, exist_ok=True)
 
-    with open(os.path.join(structural_dir, f"pt-{encounter_id}.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(structural_dir, f"{encounter_id}.json"), "w", encoding="utf-8") as f:
         json.dump(
             {
                 "encounters": [
@@ -399,14 +399,14 @@ def _write_nursing_author_fixture(
                 ],
                 "documents": [
                     {
-                        "document_id": f"doc-{encounter_id}-01",
+                        "document_id": f"{DOC_REFERENCE_ID_PREFIX}{encounter_id}-01",
                         "task_type": "admission_nursing_assessment",
                         "loinc_code": document_loinc("admission_nursing_assessment"),
                         "encounter_id": encounter_id,
                         "author_practitioner_id": nurse_id,
                     },
                     {
-                        "document_id": f"doc-{encounter_id}-02",
+                        "document_id": f"{DOC_REFERENCE_ID_PREFIX}{encounter_id}-02",
                         "task_type": "progress_note",
                         "loinc_code": document_loinc("progress_note"),
                         "encounter_id": encounter_id,

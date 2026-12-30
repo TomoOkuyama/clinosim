@@ -24,7 +24,7 @@ from clinosim.fired_counters import count
 from clinosim.modules._shared import get_attr_or_key as _get
 from clinosim.modules._shared import get_or_create_container, normalize_probabilities
 from clinosim.modules.antibiotic import ANTIBIOTIC_LOINC_LOOKUP
-from clinosim.modules.hai import HAI_TYPES
+from clinosim.modules.hai import HAI_EVENT_ID_PREFIX, HAI_TYPES
 from clinosim.modules.hai.engine import (
     _add_days,
     _sample_organism,
@@ -178,7 +178,7 @@ def enrich_hai(ctx) -> None:
                 organism = _sample_organism(organisms_cfg[hai_type], rng)
             enc_id = _get(device, "encounter_id", "")
             placement_date = _get(device, "placement_date", "")
-            hai_id = f"hai-{enc_id}-{hai_type}-{len(hai_events)}"
+            hai_id = f"{HAI_EVENT_ID_PREFIX}{enc_id}-{hai_type}-{len(hai_events)}"
             assert onset_offset is not None  # gated above (either forced branch or `continue` on None)
             onset_date = _add_days(placement_date, onset_offset)
             ev = HAIEvent(

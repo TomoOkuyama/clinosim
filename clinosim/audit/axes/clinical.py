@@ -35,6 +35,7 @@ from clinosim.codes.snomed_concepts import NO_GROWTH
 from clinosim.locale.icd10_form import mhlw_icd10_code
 from clinosim.locale.loader import lab_codes
 from clinosim.modules.antibiotic.engine import ABX_ORDER_ID_PREFIX
+from clinosim.modules.hai import HAI_EVENT_ID_PREFIX
 from clinosim.modules.output.fhir_r4.labs.microbiology import (
     HAI_EVENT_ID_SYSTEM,
     MB_ORG_ID_PREFIX,
@@ -238,7 +239,8 @@ def _hai_specimens(cohort: Cohort, country: str) -> set[str]:
             continue
         identifiers = row.get("identifier") or []
         is_hai = any(
-            i.get("system") == HAI_EVENT_ID_SYSTEM and (i.get("value") or "").startswith("hai-") for i in identifiers
+            i.get("system") == HAI_EVENT_ID_SYSTEM and (i.get("value") or "").startswith(HAI_EVENT_ID_PREFIX)
+            for i in identifiers
         )
         if not is_hai:
             continue

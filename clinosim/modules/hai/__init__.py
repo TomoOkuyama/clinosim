@@ -26,6 +26,8 @@ from clinosim.datafiles import load_validated_yaml
 # Defined BEFORE submodule imports so enricher can import it without circular
 # dependency.
 HAI_TYPES: tuple[str, ...] = ("clabsi", "cauti", "vap")
+# First part of ``HAIEvent.hai_id``; the id is also the id of the FHIR Condition.
+HAI_EVENT_ID_PREFIX = "hai-"
 
 from clinosim.modules.hai.engine import (  # noqa: E402
     hai_culture_order_id,
