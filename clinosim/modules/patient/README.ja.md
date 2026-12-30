@@ -26,7 +26,9 @@ v3-RoleCode (FTH/MTH, BRO/SIS, SON/DAU, HUSB/WIFE。続柄 slug と性別から�
 - **In scope**: `activate_patient(person, rng, demo, as_of_year=None)` orchestrator、
   身長 + 体重 (60 歳超の年齢別 shrinkage 込)、
   `PatientPhysiologicalProfile` field (immune / metabolism / renal /
-  cardiac / hepatic reserve、`AGE_PENALTY_*` スケーリング付)、
+  cardiac / hepatic reserve、`AGE_PENALTY_*` スケーリング付。病期のついた
+  慢性腎臓病を持つ人の renal reserve は、その後 `longitudinal.ckd_stage_reserve`
+  が病期から設定する、Issue #5347)、
   年齢 + 性別スケールの baseline vitals (BP 4 種 / HR / RR / SpO₂ /
   体温)、delirium-risk beta parameter (高齢 + dementia premium 付)、
   `_generate_stage` の重み付き stage サンプリングと

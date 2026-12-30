@@ -32,7 +32,9 @@ simulator consumes.
 - **In scope**: `activate_patient(person, rng, demo, as_of_year=None)` orchestrator,
   height + weight (with age-based shrinkage past 60),
   `PatientPhysiologicalProfile` fields (immune / metabolism / renal /
-  cardiac / hepatic reserves with `AGE_PENALTY_*` scaling),
+  cardiac / hepatic reserves with `AGE_PENALTY_*` scaling; the renal
+  reserve of a person with a staged chronic kidney disease is then set
+  from the stage by `longitudinal.ckd_stage_reserve`, Issue #5347),
   age-and-sex scaled baseline vitals (all four BP / HR / RR / SpO₂
   / temperature), delirium-risk beta parameters (with elderly +
   dementia premium), chronic-condition activation with `_generate_stage`
