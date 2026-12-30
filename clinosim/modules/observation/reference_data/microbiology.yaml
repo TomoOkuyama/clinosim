@@ -73,7 +73,7 @@ specimen_transport_minutes: 45
 # repeat draws after a negative culture are no growth. Persistent
 # bacteraemia at 48-72 h: ~10-20% of positive blood cultures (S. aureus
 # higher), e.g. Canzoneri, Clin Infect Dis 2017;65:1776.
-repeat_culture_persistence_prob: 0.15
+repeat_culture_persistence_probability: 0.15
 
 # Issue #2640: a profile culture the protocol did not order is placed by the
 # admission workup within this many hours of admission (the first order name
@@ -173,8 +173,8 @@ organisms:
 diseases:
   bacterial_pneumonia:
     cultures:
-      - { specimen: blood,  order_prob: 1.0, growth_prob: 0.15 }   # order_prob = chance the culture is ordered; growth_prob = chance it grows bacteria
-      - { specimen: sputum, order_prob: 0.6, growth_prob: 0.50 }
+      - { specimen: blood,  order_probability: 1.0, growth_probability: 0.15 }   # order_probability = chance the culture is ordered; growth_probability = chance it grows bacteria
+      - { specimen: sputum, order_probability: 0.6, growth_probability: 0.50 }
     organisms:   # relative shares of the organism, given growth
       streptococcus_pneumoniae: 0.40
       haemophilus_influenzae: 0.18
@@ -183,8 +183,8 @@ diseases:
       escherichia_coli: 0.15
   aspiration_pneumonia:
     cultures:
-      - { specimen: blood,  order_prob: 1.0, growth_prob: 0.15 }
-      - { specimen: sputum, order_prob: 0.7, growth_prob: 0.55 }
+      - { specimen: blood,  order_probability: 1.0, growth_probability: 0.15 }
+      - { specimen: sputum, order_probability: 0.7, growth_probability: 0.55 }
     organisms:
       klebsiella_pneumoniae: 0.30
       staphylococcus_aureus: 0.25
@@ -193,7 +193,7 @@ diseases:
       streptococcus_pneumoniae: 0.10
   sepsis:
     cultures:
-      - { specimen: blood, order_prob: 1.0, growth_prob: 0.60 }
+      - { specimen: blood, order_probability: 1.0, growth_probability: 0.60 }
     organisms:
       escherichia_coli: 0.30
       staphylococcus_aureus: 0.22
@@ -203,7 +203,7 @@ diseases:
       enterococcus_faecalis: 0.10
   urinary_tract_infection:
     cultures:
-      - { specimen: urine, order_prob: 1.0, growth_prob: 0.80, quantitation: ">100,000 CFU/mL" }
+      - { specimen: urine, order_probability: 1.0, growth_probability: 0.80, quantitation: ">100,000 CFU/mL" }
     organisms:
       escherichia_coli: 0.70
       klebsiella_pneumoniae: 0.12
@@ -215,13 +215,13 @@ diseases:
   # is reported without an identified pathogen (no growth here).
   uti_uncomplicated:
     cultures:
-      - { specimen: urine, order_prob: 1.0, growth_prob: 0.75, quantitation: ">100,000 CFU/mL" }
+      - { specimen: urine, order_probability: 1.0, growth_probability: 0.75, quantitation: ">100,000 CFU/mL" }
     organisms:
       escherichia_coli: 0.87
       klebsiella_pneumoniae: 0.13
   cellulitis:
     cultures:
-      - { specimen: wound, order_prob: 0.5, growth_prob: 0.45 }
+      - { specimen: wound, order_probability: 0.5, growth_probability: 0.45 }
     organisms:
       staphylococcus_aureus: 0.55
       streptococcus_pyogenes: 0.45

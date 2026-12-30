@@ -497,10 +497,10 @@ def _conform_checkup_report_observation(resource: dict, country: str) -> None:
         return
     for element in table["forbidden_elements"]:
         resource.pop(element, None)
-    # Issue #3167: the profile allows ``category_max`` categories; the JP
+    # Issue #3167: the profile allows ``max_category`` categories; the JP
     # category elements stay (a vital sign also gets an HL7 element for the
     # HL7 vital-signs profiles, which a checkup measurement does not claim).
-    limit = table["category_max"]
+    limit = table["max_category"]
     cats = resource.get("category") or []
     if limit and len(cats) > limit:
         jp = [

@@ -42,7 +42,7 @@ def test_overdose_protocol() -> None:
     assert spec["requires_chronic_prefix"] == ["F11"]
     assert spec["icd10_code"] == "T40.411A"
     assert "fentanyl" in lookup("icd-10-cm", "T40.411A", "en")
-    assert (spec["triage_level_min"], spec["triage_level_max"]) == (1, 2)
+    assert (spec["min_triage_level"], spec["max_triage_level"]) == (1, 2)
     assert set(spec["severity_distribution"]) == {"mild", "moderate"}  # severe overdoses are admitted
     assert all(v["respiratory_depression"] > 0 for v in spec["initial_state_impact"].values())
     names = [t["name"] for t in spec["treatment"]]

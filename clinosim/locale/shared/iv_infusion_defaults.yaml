@@ -7,10 +7,10 @@
 #   emit code.
 # How to edit: Text edit only; keep the YAML structure and quoting. Each drug has a mode
 #   (continuous, bolus or push); continuous needs rate_value and rate_unit, bolus needs
-#   duration_min. Lookup tries the full name, then the longest matching prefix, the first word, the
+#   duration_minutes. Lookup tries the full name, then the longest matching prefix, the first word, the
 #   aliases block and finally the default block.
 # Units: rate_value with rate_unit (mL/h, mcg/min, U/kg/h and so on, UCUM unit strings);
-#   duration_min in minutes.
+#   duration_minutes in minutes.
 # Source: Modelling choice of this simulator, each entry with a rationale in its note: key (typical
 #   product-label and practice ranges).
 # Terms: Continuous = a drip; bolus = a short infusion; push = a very fast injection (under 5
@@ -44,14 +44,14 @@
 #     <normalized name (lowercase; spaces + underscores + parens as authored)>:
 #       mode: continuous | bolus | push
 #       # continuous → emit rateQuantity {value: <rate_value>, unit: <rate_unit>}
-#       # bolus      → emit timing.repeat.duration = <duration_min>, durationUnit = 'min'
+#       # bolus      → emit timing.repeat.duration = <duration_minutes>, durationUnit = 'min'
 #       # push       → emit NEITHER (drug is legitimately given as a fast
 #       #              IV push < 5 min; a rate would be a fabrication)
 #       one_off_mode: push         # optional (continuous drugs): the mode when the order is
 #                                  # ONCE / STAT, instead of the default bolus (Issue #3483)
 #       rate_value: <number>       # required for continuous
 #       rate_unit: <UCUM string>   # required for continuous; e.g. mL/h, mcg/min, U/kg/h
-#       duration_min: <int>        # required for bolus; typical 15 / 30 / 60 / 120
+#       duration_minutes: <int>        # required for bolus; typical 15 / 30 / 60 / 120
 #       note: "..."                # human-readable rationale (SoT for maintenance)
 #
 #   Lookup semantics (see resolve_iv_infusion_default):
@@ -113,60 +113,60 @@ drugs:
     note: "safety cap: max 10 mEq/h peripheral (higher via central line ≤ 20 mEq/h)."
   "sodium bicarbonate":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
     note: "50-150 mEq over 30 min for metabolic acidosis correction."
   "sodium_bicarbonate":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
   "calcium_gluconate":
     mode: bolus
-    duration_min: 10
+    duration_minutes: 10
     note: "1 g over 10 min for hyperkalemia cardioprotection."
   "magnesium sulfate":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
     note: "1-2 g over 15-30 min for hypomagnesemia; 4 g over 20 min for pre-eclampsia."
 
   # ── antibiotics (intermittent bolus) ────────────────────────────────
   "ceftriaxone":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
   "cefazolin":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
   "cefotaxime":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
   "cefmetazole":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
   "ampicillin/sulbactam":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
   "piperacillin/tazobactam":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
     note: "extended-infusion protocols use 4 h; 30 min is the standard default."
   "meropenem":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
   "vancomycin":
     mode: bolus
-    duration_min: 60
+    duration_minutes: 60
     note: "≥ 60 min mandatory (max 10 mg/min; longer for doses > 1 g to avoid red-man)."
   "azithromycin":
     mode: bolus
-    duration_min: 60
+    duration_minutes: 60
     note: "60 min at 1 mg/mL to reduce infusion-site pain."
   "metronidazole":
     mode: bolus
-    duration_min: 60
+    duration_minutes: 60
   "ciprofloxacin":
     mode: bolus
-    duration_min: 60
+    duration_minutes: 60
   "peramivir":
     mode: bolus
-    duration_min: 15
+    duration_minutes: 15
     note: "IV neuraminidase inhibitor for influenza."
 
   # ── cardiac / vasoactive continuous drips ──────────────────────────
@@ -221,26 +221,26 @@ drugs:
     rate_unit: "U/kg/h"
   "alteplase (tpa)":
     mode: bolus
-    duration_min: 60
+    duration_minutes: 60
     note: "0.9 mg/kg total; 10% as IV bolus + 90% over 60 min (ischemic stroke)."
   "4-factor pcc (kcentra)":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
     note: "25-50 U/kg at ≤ 100 U/min (60-90 min for 3-5000 U); 30 min for typical dose."
   "prothrombin complex concentrate (4f-pcc)":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
   "idarucizumab":
     mode: bolus
-    duration_min: 10
+    duration_minutes: 10
     note: "5 g IV as two 2.5 g vials, each over ≤ 10 min."
   "andexanet alfa":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
     note: "IV bolus 15-30 min + 120 min continuous infusion; bolus phase shown."
   "vitamin k":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
     note: "phytonadione 10 mg IV over 30 min (max rate 1 mg/min)."
 
   # ── endocrine / metabolic ──────────────────────────────────────────
@@ -257,7 +257,7 @@ drugs:
   # ── diuretics ──────────────────────────────────────────────────────
   "furosemide":
     mode: bolus
-    duration_min: 5
+    duration_minutes: 5
     note: "20-40 mg IV over 1-2 min (> 200 mg → infuse ≤ 4 mg/min); 5 min default."
   "mannitol":
     mode: continuous
@@ -268,11 +268,11 @@ drugs:
   # ── blood products ─────────────────────────────────────────────────
   "packed_red_blood_cells":
     mode: bolus
-    duration_min: 120
+    duration_minutes: 120
     note: "1 unit PRBC over 2-4 h; 120 min default for stable adults."
   "fresh_frozen_plasma":
     mode: bolus
-    duration_min: 60
+    duration_minutes: 60
     note: "1 unit FFP over 30-60 min."
   "albumin":
     mode: continuous
@@ -295,23 +295,23 @@ drugs:
     note: "15-30 mg IV push over ≥ 15 sec; treated as push for rate purposes."
   "acetaminophen":
     mode: bolus
-    duration_min: 15
+    duration_minutes: 15
     note: "1 g IV over 15 min (Ofirmev / Acelio)."
 
   # ── steroids ───────────────────────────────────────────────────────
   "methylprednisolone":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
     note: "high-dose pulses (500-1000 mg) infused over ≥ 30 min."
 
   # ── GI / other ─────────────────────────────────────────────────────
   "omeprazole":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
     note: "PPI 40 mg IV over 20-30 min; or 8 mg/h drip after 80 mg bolus for UGIB."
   "pantoprazole":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
   "octreotide":
     mode: continuous
     rate_value: 50
@@ -319,7 +319,7 @@ drugs:
     note: "50 mcg/h continuous after 50 mcg IV bolus (variceal / GI bleed)."
   "terlipressin":
     mode: bolus
-    duration_min: 5
+    duration_minutes: 5
     note: "1-2 mg IV q4-6h as slow push over ≥ 5 min."
   "metoclopramide":
     mode: push
@@ -331,11 +331,11 @@ drugs:
     note: "loading 5-6 mg/kg over 30 min, then 0.5 mg/kg/h maintenance."
   "ondansetron":
     mode: bolus
-    duration_min: 5
+    duration_minutes: 5
     note: "4-8 mg IV over 2-5 min (slow push acceptable, 5 min for infusion admin)."
   "micafungin":
     mode: bolus
-    duration_min: 60
+    duration_minutes: 60
     note: "100-150 mg IV over ≥ 60 min to avoid histamine-mediated reactions."
   "norepinephrine":
     mode: continuous
@@ -376,35 +376,35 @@ drugs:
   # ``administer_until``, ``dosage.apply_timed_infusion``, Issue #4348).
   "oxaliplatin":
     mode: bolus
-    duration_min: 120
+    duration_minutes: 120
     note: "85-100 mg/m² IV over 2 h (peripheral neuropathy risk if faster)."
   "leucovorin":
     mode: bolus
-    duration_min: 120
+    duration_minutes: 120
     note: "FOLFOX: IV over 120 minutes, at the same time as oxaliplatin in a separate bag (oxaliplatin label 2.1)."
   "fluorouracil":
     mode: bolus
-    duration_min: 3
+    duration_minutes: 3
     note: "FOLFOX: IV bolus over 2-4 minutes after oxaliplatin and leucovorin (oxaliplatin label 2.1)."
   "carboplatin":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
     note: "AUC 5-6 IV over 30 min."
   "pemetrexed":
     mode: bolus
-    duration_min: 10
+    duration_minutes: 10
     note: "500 mg/m² IV over 10 min."
   "paclitaxel":
     mode: bolus
-    duration_min: 180
+    duration_minutes: 180
     note: "175 mg/m² IV over 3 h with premedication."
   "docetaxel":
     mode: bolus
-    duration_min: 60
+    duration_minutes: 60
     note: "75-100 mg/m² IV over 1 h."
   "cisplatin":
     mode: bolus
-    duration_min: 120
+    duration_minutes: 120
     note: "50-100 mg/m² IV over 1-2 h with vigorous hydration."
   # Issue #4437: chemotherapy drugs of the regimens whose label gives a time.
   # Herceptin (openFDA set id 492dbdb2-077e-4064-bff3-372d6af0a7a2, effective
@@ -415,7 +415,7 @@ drugs:
   # 短縮できる」.
   "trastuzumab":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
     note: "6 mg/kg every 3 weeks (maintenance) IV over 30-90 min; the 8 mg/kg loading dose runs 90 min (not modelled)."
   # Gemcitabine (Mylan, openFDA set id 06dd9d40-74fc-4409-93b1-a46be7126331,
   # effective 2024-11-11), 2.4: "1000 mg/m 2 intravenously over 30 minutes". Japan:
@@ -423,7 +423,7 @@ drugs:
   # 点滴静注し」.
   "gemcitabine":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
     note: "1000 mg/m² IV over 30 min."
   # Nab-paclitaxel is keyed by its display name (its regimen entry has no catalog
   # id), so it does not resolve to ``paclitaxel`` (180 minutes). ABRAXANE
@@ -433,7 +433,7 @@ drugs:
   # （体表面積）を30分かけて点滴静注し」.
   "nab-paclitaxel":
     mode: bolus
-    duration_min: 30
+    duration_minutes: 30
     note: "125 mg/m² IV over 30-40 min (albumin-bound; not the 180-min paclitaxel)."
 
 # Common inpatient shorthand aliases → catalog keys above. Applied AFTER
@@ -459,5 +459,5 @@ aliases:
 # separate block so consumers can distinguish "catalogued" from "defaulted".
 default:
   mode: bolus
-  duration_min: 30
+  duration_minutes: 30
   note: "generic IV infusion fallback: 30-min intermittent bolus."

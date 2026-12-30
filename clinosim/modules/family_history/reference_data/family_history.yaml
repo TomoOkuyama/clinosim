@@ -40,7 +40,7 @@ sibling_age_offset: {min: -12, max: 12}
 # Probability a parent of derived age `a` is deceased: clamp((a-60)/40, 0, 0.9).
 parent_deceased_base_age: 60
 parent_deceased_span: 40
-parent_deceased_max: 0.9
+max_parent_deceased: 0.9
 
 # Conditions: heritability multiplier (applied to a relative's prevalence when the
 # PATIENT carries the same base code) + optional sex restriction.

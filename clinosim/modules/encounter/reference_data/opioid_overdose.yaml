@@ -52,8 +52,8 @@ encounter_type: emergency
 department: emergency_medicine
 disposition: discharge_home
 # Depressed consciousness / hypoventilation needing naloxone is ESI 1-2.
-triage_level_min: 1
-triage_level_max: 2
+min_triage_level: 1
+max_triage_level: 2
 min_age: 18
 requires_chronic_prefix: ["F11"]
 

@@ -233,7 +233,7 @@ def load_checkup_report_items(country: str) -> dict[str, Any]:
         "observation_profile": str(data["observation_profile"]),
         "identifier_system": str(data.get("identifier_system") or ""),
         "forbidden_elements": [str(e) for e in data.get("forbidden_elements") or []],
-        "category_max": int(data.get("category_max") or 0),
+        "max_category": int(data.get("max_category") or 0),
         "code_system": str(data["code_system"]),
         "items": {str(k): str(v) for k, v in data["items"].items()},
         "measurement_items": {str(k): str(v) for k, v in (data.get("measurement_items") or {}).items()},

@@ -82,8 +82,8 @@ admitted_with_inpatient_unit:
   severities: [mild, moderate, severe]
 # ESI: a febrile infant of 28 days or less is ESI 2 (ESI Implementation
 # Handbook v4); an ill-appearing one is ESI 1.
-triage_level_min: 1
-triage_level_max: 2
+min_triage_level: 1
+max_triage_level: 2
 
 # Drawn per birth, never from the ED visit mix (probability 0).
 probability: 0.0

@@ -176,10 +176,10 @@ def unsafe_for_home(
         on_vasoactive_support
         or state.sympathetic_activation >= gate_values.discharge.sympathetic_below
         or state.oxygenation_impairment - floor.get("oxygenation_impairment", 0.0)
-        > gate_values.discharge.oxygenation_excess_max
+        > gate_values.discharge.max_oxygenation_excess
         or state.consciousness_impairment - floor.get("consciousness_impairment", 0.0)
         >= gate_values.discharge.consciousness_excess_below
-        or (hypoperfusion_in_record and perfusion_acute_reading(state) < gate_values.discharge.perfusion_safe_min)
+        or (hypoperfusion_in_record and perfusion_acute_reading(state) < gate_values.discharge.min_perfusion_safe)
         or state.inflammation_level >= gate_values.discharge.inflammation_unsafe_at
     )
 
@@ -274,11 +274,11 @@ def _check_discharge_ready(
     # Issue #3142: the country's criteria (locale/<cc>/care_practice.yaml).
     criteria = load_care_practice(country_key).discharge_criteria
     return (
-        state.inflammation_level < criteria.inflammation_max
-        and perfusion_acute_reading(state) > criteria.perfusion_min
-        and state.renal_function > criteria.renal_min
-        and abs(state.volume_status) < criteria.volume_abs_max
-        and abs(state.ph_status) < criteria.ph_abs_max
+        state.inflammation_level < criteria.max_inflammation
+        and perfusion_acute_reading(state) > criteria.min_perfusion
+        and state.renal_function > criteria.min_renal
+        and abs(state.volume_status) < criteria.max_volume_abs
+        and abs(state.ph_status) < criteria.max_ph_abs
         and anemia_ok
         and symptoms_ok
     )

@@ -31,7 +31,7 @@ def test_healthy_yaml_loads_without_raising(monkeypatch, tmp_path):
       sepsis:
         organisms: {staph: 1.0}
         cultures:
-          - {specimen: blood, order_prob: 1.0, growth_prob: 0.5}
+          - {specimen: blood, order_probability: 1.0, growth_probability: 0.5}
     """
     yaml_path = _write_yaml(tmp_path, healthy)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
@@ -60,7 +60,7 @@ def test_organism_antibiogram_with_typo_raises_at_load_time(monkeypatch, tmp_pat
       sepsis:
         organisms: {staph: 1.0}
         cultures:
-          - {specimen: blood, order_prob: 1.0, growth_prob: 0.5}
+          - {specimen: blood, order_probability: 1.0, growth_probability: 0.5}
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
@@ -89,7 +89,7 @@ def test_disease_references_unknown_organism_raises(monkeypatch, tmp_path):
       sepsis:
         organisms: {stapph: 1.0}
         cultures:
-          - {specimen: blood, order_prob: 1.0, growth_prob: 0.5}
+          - {specimen: blood, order_probability: 1.0, growth_probability: 0.5}
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
@@ -118,7 +118,7 @@ def test_disease_culture_references_unknown_specimen_raises(monkeypatch, tmp_pat
       sepsis:
         organisms: {staph: 1.0}
         cultures:
-          - {specimen: blod, order_prob: 1.0, growth_prob: 0.5}
+          - {specimen: blod, order_probability: 1.0, growth_probability: 0.5}
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
@@ -147,7 +147,7 @@ def test_specimen_missing_snomed_raises(monkeypatch, tmp_path):
       sepsis:
         organisms: {staph: 1.0}
         cultures:
-          - {specimen: blood, order_prob: 1.0, growth_prob: 0.5}
+          - {specimen: blood, order_probability: 1.0, growth_probability: 0.5}
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
@@ -176,7 +176,7 @@ def test_specimen_missing_test_loinc_raises(monkeypatch, tmp_path):
       sepsis:
         organisms: {staph: 1.0}
         cultures:
-          - {specimen: blood, order_prob: 1.0, growth_prob: 0.5}
+          - {specimen: blood, order_probability: 1.0, growth_probability: 0.5}
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
@@ -206,7 +206,7 @@ def test_disease_organisms_as_list_raises_valueerror(monkeypatch, tmp_path):
         organisms:
           - staph
         cultures:
-          - {specimen: blood, order_prob: 1.0, growth_prob: 0.5}
+          - {specimen: blood, order_probability: 1.0, growth_probability: 0.5}
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
@@ -235,7 +235,7 @@ def test_organism_missing_snomed_raises(monkeypatch, tmp_path):
       sepsis:
         organisms: {staph: 1.0}
         cultures:
-          - {specimen: blood, order_prob: 1.0, growth_prob: 0.5}
+          - {specimen: blood, order_probability: 1.0, growth_probability: 0.5}
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
@@ -264,7 +264,7 @@ def test_organism_antibiogram_sir_triple_wrong_length_raises(monkeypatch, tmp_pa
       sepsis:
         organisms: {staph: 1.0}
         cultures:
-          - {specimen: blood, order_prob: 1.0, growth_prob: 0.5}
+          - {specimen: blood, order_probability: 1.0, growth_probability: 0.5}
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
@@ -293,7 +293,7 @@ def test_organism_antibiogram_sir_triple_zero_sum_raises(monkeypatch, tmp_path):
       sepsis:
         organisms: {staph: 1.0}
         cultures:
-          - {specimen: blood, order_prob: 1.0, growth_prob: 0.5}
+          - {specimen: blood, order_probability: 1.0, growth_probability: 0.5}
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)
@@ -322,7 +322,7 @@ def test_antibiotic_empty_loinc_raises(monkeypatch, tmp_path):
       sepsis:
         organisms: {staph: 1.0}
         cultures:
-          - {specimen: blood, order_prob: 1.0, growth_prob: 0.5}
+          - {specimen: blood, order_probability: 1.0, growth_probability: 0.5}
     """
     yaml_path = _write_yaml(tmp_path, bad)
     monkeypatch.setattr(micro_mod, "_REF_DIR", yaml_path.parent)

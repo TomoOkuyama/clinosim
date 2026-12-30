@@ -2,7 +2,7 @@
 # Affects: Whether a hospital stay gets a delirium complication and the secondary diagnosis F05, its onset and its resolution, in the generated record and notes.
 # Read by: The delirium module of the clinical-course engine, applied once per inpatient stay after the daily loop.
 # How to edit: Edit as text only (never load and re-dump the file: comments would be lost). The thresholds are modelling choices; keep `qualifying_levels` within the AVPU letters and `existing_names` equal to the delirium complication names that disease files use.
-# Units: `susceptibility_min` is a fraction from 0 to 1; `min_reduced_days` is a number of days; the other values are text.
+# Units: `min_susceptibility` is a fraction from 0 to 1; `min_reduced_days` is a number of days; the other values are text.
 # Source: Clinical frame: Inouye SK et al., Lancet 2014;383:911-22 (read for this rule, see the notes); the thresholds are modelling choices of this simulator; the code F05 was checked in the sources named in the notes.
 # Terms: See docs/reference/glossary.md. Used here: delirium (an acute confused state), AVPU (a four-level scale of alertness: A alert, V responds to voice, P responds to pain, U unresponsive), delirium susceptibility (a per-patient number from 0 to 1 that is higher with old age or dementia), episode (a run of days with reduced alertness).
 #
@@ -17,7 +17,7 @@
 # premiums for age >= 75, dementia and Parkinson disease).
 #
 #   - Eligibility. A patient whose `delirium_susceptibility` is at least
-#     `susceptibility_min`. 0.3 is the cut the disease protocols already use in
+#     `min_susceptibility`. 0.3 is the cut the disease protocols already use in
 #     their complication risk factors ("delirium_susceptibility > 0.3").
 #   - Episode. A run of consecutive hospital days with an AVPU below Alert on
 #     the assessments of the day. The run is an episode when at least
@@ -35,7 +35,7 @@
 #     carries a complication named in `existing_names` is not given a second
 #     entry; its diagnosis is still coded.
 #
-# Model choices, not guideline figures: `susceptibility_min`,
+# Model choices, not guideline figures: `min_susceptibility`,
 # `min_reduced_days`, `qualifying_levels` and the day-level reading of the
 # course. The clinical frame is Inouye SK, Westendorp RGJ, Saczynski JS.
 # Delirium in elderly people. Lancet 2014;383:911-22 (PMC4120864, read for this
@@ -62,7 +62,7 @@ metadata:
 
 complication_name: delirium   # name of the complication entry written into the stay
 icd_code: F05   # ICD-10 code recorded as a secondary diagnosis (delirium due to a known physiological condition)
-susceptibility_min: 0.3   # smallest per-patient delirium susceptibility (0 to 1) that can be given delirium
+min_susceptibility: 0.3   # smallest per-patient delirium susceptibility (0 to 1) that can be given delirium
 min_reduced_days: 2   # days of reduced alertness (at a qualifying level) needed to call a run an episode
 qualifying_levels: [V, P]   # AVPU levels that count: V responds to voice, P responds to pain (U unresponsive is excluded)
 existing_names: [delirium, icu_delirium, postoperative_delirium]   # a stay that already has one of these complications gets no second entry

@@ -64,7 +64,7 @@ def _sample_occupation(demo: dict, age: int, sex: str, rng: np.random.Generator)
     student_max = int(thresholds.get("student_max_age", 14))
     high_school_max = int(thresholds.get("high_school_max_age", 17))
     young_max = int(thresholds.get("young_adult_max_age", 21))
-    young_prob = float(thresholds.get("young_adult_student_prob", 0.70))
+    young_prob = float(thresholds.get("young_adult_student_probability", 0.70))
     retirement = int(thresholds.get("retirement_min_age", 65))
 
     if age <= student_max:

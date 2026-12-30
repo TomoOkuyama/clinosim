@@ -28,7 +28,7 @@ metadata:
 # Fraction of the population that is RhD positive (about 85% in the US
 # population); drives the person Rh factor and, through Hardy-Weinberg, the
 # d-allele frequency of an unidentified father in newborn inheritance.
-rh_positive_fraction: 0.85
+rh_positive_share: 0.85
 
 # ABO allele frequencies for the father-side draw in newborn inheritance when
 # no household father is identified. Derived from the phenotype distribution

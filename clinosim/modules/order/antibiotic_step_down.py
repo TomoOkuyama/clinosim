@@ -58,17 +58,17 @@ class StepDownCriteria(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     temperature_max_celsius: float | None = Field(default=None, gt=30)
-    heart_rate_max: int | None = Field(default=None, gt=0)
-    respiratory_rate_max: int | None = Field(default=None, gt=0)
-    systolic_bp_min: int | None = Field(default=None, gt=0)
-    spo2_min: float | None = Field(default=None, gt=0, le=100)
+    max_heart_rate: int | None = Field(default=None, gt=0)
+    max_respiratory_rate: int | None = Field(default=None, gt=0)
+    min_systolic_bp: int | None = Field(default=None, gt=0)
+    min_spo2: float | None = Field(default=None, gt=0, le=100)
     room_air: bool = False
     alert_required: bool = True
 
     @model_validator(mode="after")
     def _room_air_needs_saturation(self) -> StepDownCriteria:
-        if self.room_air and self.spo2_min is None:
-            raise ValueError("room_air qualifies the oxygen saturation criterion: spo2_min is missing")
+        if self.room_air and self.min_spo2 is None:
+            raise ValueError("room_air qualifies the oxygen saturation criterion: min_spo2 is missing")
         return self
 
 
@@ -94,10 +94,10 @@ def _reading_meets(v: VitalSignRecord, c: StepDownCriteria) -> bool:
     """Whether one reading meets the criteria; a value not measured does not fail a limit."""
     checks = (
         (c.temperature_max_celsius, v.temperature_celsius, lambda x, lim: x <= lim),
-        (c.heart_rate_max, v.heart_rate, lambda x, lim: x <= lim),
-        (c.respiratory_rate_max, v.respiratory_rate, lambda x, lim: x <= lim),
-        (c.systolic_bp_min, v.systolic_bp, lambda x, lim: x >= lim),
-        (c.spo2_min, v.spo2, lambda x, lim: x >= lim),
+        (c.max_heart_rate, v.heart_rate, lambda x, lim: x <= lim),
+        (c.max_respiratory_rate, v.respiratory_rate, lambda x, lim: x <= lim),
+        (c.min_systolic_bp, v.systolic_bp, lambda x, lim: x >= lim),
+        (c.min_spo2, v.spo2, lambda x, lim: x >= lim),
     )
     if any(limit is not None and value is not None and not ok(value, limit) for limit, value, ok in checks):
         return False

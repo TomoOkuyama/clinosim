@@ -63,8 +63,8 @@ class _Bilirubin(_Strict):
     std_by_day: dict[int, float]
     level_correlation: float = Field(ge=0, lt=1)
     documentation_threshold_mg_dl: float = Field(gt=0)
-    clamp_min: float
-    clamp_max: float
+    min_clamp: float
+    max_clamp: float
 
 
 class _PulseOx(_Strict):
@@ -73,8 +73,8 @@ class _PulseOx(_Strict):
     right_hand_spo2_std: float = Field(ge=0)
     foot_spo2_mean: float
     foot_spo2_std: float = Field(ge=0)
-    clamp_min: float
-    clamp_max: float = Field(le=100)
+    min_clamp: float
+    max_clamp: float = Field(le=100)
 
 
 class _Dose(_Strict):
@@ -887,8 +887,8 @@ def build_bilirubin_observations(record: Any, rng: np.random.Generator) -> list[
     hour_of_day = int(cfg.get("hour_of_day", 10) or 10)
     mean_by_day = cfg.get("mean_by_day") or {}
     std_by_day = cfg.get("std_by_day") or {}
-    clamp_min = float(cfg.get("clamp_min", 2.0) or 2.0)
-    clamp_max = float(cfg.get("clamp_max", 20.0) or 20.0)
+    min_clamp = float(cfg.get("min_clamp", 2.0) or 2.0)
+    max_clamp = float(cfg.get("max_clamp", 20.0) or 20.0)
     loinc = loinc_for("newborn_screen", "bilirubin_transcutaneous")
 
     # Issue #3668: one trajectory per baby. One generator gives the baby's
@@ -917,7 +917,7 @@ def build_bilirubin_observations(record: Any, rng: np.random.Generator) -> list[
         std = float((std_by_day or {}).get(d) or (std_by_day or {}).get(str(d)) or 2.0)
         z = rho * level + (1.0 - rho * rho) ** 0.5 * variation[str(day)]
         value = mean + std * z
-        value = max(clamp_min, min(clamp_max, value))
+        value = max(min_clamp, min(max_clamp, value))
         out.append({"day": d, "timestamp": ts, "value_mg_dl": round(value, 1), "loinc": loinc})
     return out
 
@@ -956,12 +956,12 @@ def build_cchd_pulse_ox(record: Any, rng: np.random.Generator) -> list[dict[str,
     if isinstance(discharge_dt, datetime) and sched > discharge_dt:
         return []
     loinc = loinc_for("newborn_screen", "pulse_oximetry")
-    clamp_min = int(cfg.get("clamp_min", 90) or 90)
-    clamp_max = int(cfg.get("clamp_max", 100) or 100)
+    min_clamp = int(cfg.get("min_clamp", 90) or 90)
+    max_clamp = int(cfg.get("max_clamp", 100) or 100)
 
     def _sample(mean: float, std: float) -> int:
         v = int(round(float(rng.normal(mean, std))))
-        return max(clamp_min, min(clamp_max, v))
+        return max(min_clamp, min(max_clamp, v))
 
     rh_mean = float(cfg.get("right_hand_spo2_mean", 97) or 97)
     rh_std = float(cfg.get("right_hand_spo2_std", 1) or 1)

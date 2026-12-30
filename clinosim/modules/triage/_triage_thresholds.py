@@ -46,7 +46,7 @@ class _EdArrivalFile(BaseModel):
 
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
-    vital_signs_offset_min: int = Field(ge=0)
+    vital_signs_offset_minutes: int = Field(ge=0)
 
 
 @lru_cache(maxsize=1)
@@ -55,7 +55,7 @@ def _load() -> _EdArrivalFile:
     return _EdArrivalFile.model_validate(load_validated_yaml(_ED_ARRIVAL_YAML, _EdArrivalFile))
 
 
-ED_VITALS_OFFSET_MIN: int = _load().vital_signs_offset_min
+ED_VITALS_OFFSET_MIN: int = _load().vital_signs_offset_minutes
 """Fixed minutes from ``visit_time`` at which ED vitals are captured (``ed_arrival.yaml``)."""
 
 

@@ -68,7 +68,7 @@ def test_iv_bolus_drug_gets_an_infusion_period_not_a_timing() -> None:
     from clinosim.modules.output.fhir_r4.lib.dosage import resolve_iv_infusion_default
 
     # Ceftriaxone is a bolus-mode antibiotic in iv_infusion_defaults.yaml
-    duration = resolve_iv_infusion_default("Ceftriaxone", "")["duration_min"]
+    duration = resolve_iv_infusion_default("Ceftriaxone", "")["duration_minutes"]
     r = _build_medication_admin(_mar("Ceftriaxone", "IV", dose=""), "PT-1", 0, country="US")
     assert "timing" not in r.get("dosage", {})
     assert "effectiveDateTime" not in r

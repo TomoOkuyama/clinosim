@@ -111,8 +111,8 @@ def simulate_abortion_encounter(
     # AMB (outpatient day-surgery) — LOS < 1 day.
     encounter.encounter_type = EncounterType.OUTPATIENT
     encounter.status = EncounterStatus.COMPLETED
-    duration_min = int(proc_cfg.get("duration_minutes") or 90)
-    encounter.discharge_datetime = visit_date + timedelta(minutes=duration_min)
+    duration_minutes = int(proc_cfg.get("duration_minutes") or 90)
+    encounter.discharge_datetime = visit_date + timedelta(minutes=duration_minutes)
 
     staff = assign_staff("rounds", dept, roster, rng)
     encounter.attending_physician_id = staff.get("attending_physician", FALLBACK_PHYSICIAN_ID)
@@ -142,7 +142,7 @@ def simulate_abortion_encounter(
         procedure_code_jp=proc_code_jp,
         procedure_code_us=proc_code_us,
         start_datetime=visit_date,
-        end_datetime=visit_date + timedelta(minutes=duration_min),
+        end_datetime=visit_date + timedelta(minutes=duration_minutes),
         primary_surgeon_id=encounter.attending_physician_id,
     )
     procedure.sync_duration()  # Issue #4622: the length of the period, not the 90-minute default

@@ -82,7 +82,7 @@ def test_the_folfox_drugs_find_their_infusion_time_by_catalog_id(name: str, drug
     from clinosim.modules.output.fhir_r4.lib.dosage import iv_administration_minutes
 
     entry = resolve_iv_infusion_default(name, drug_id)
-    assert entry is not None and entry.get("mode") == "bolus" and entry.get("duration_min") == minutes
+    assert entry is not None and entry.get("mode") == "bolus" and entry.get("duration_minutes") == minutes
     assert iv_administration_minutes(name, route="IV", drug_id=drug_id, frequency="once") == minutes
 
 

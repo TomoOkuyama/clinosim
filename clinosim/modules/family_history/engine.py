@@ -71,7 +71,7 @@ class _FamilyHistoryConfig(BaseModel):
     sibling_age_offset: _Offset
     parent_deceased_base_age: int = Field(ge=0)
     parent_deceased_span: int = Field(gt=0)
-    parent_deceased_max: float = Field(ge=0, le=1)
+    max_parent_deceased: float = Field(ge=0, le=1)
     conditions: dict[str, _Heritable] = Field(min_length=1)
 
     @field_validator("sibling_count_weights")
@@ -154,7 +154,7 @@ def generate_family_history(
     for rel, sex in (("MTH", "female"), ("FTH", "male")):
         age = patient_age + int(rng.integers(po["min"], po["max"] + 1))
         dp = min(
-            ref["parent_deceased_max"], max(0.0, (age - ref["parent_deceased_base_age"]) / ref["parent_deceased_span"])
+            ref["max_parent_deceased"], max(0.0, (age - ref["parent_deceased_base_age"]) / ref["parent_deceased_span"])
         )
         deceased = rng.random() < dp
         out.append(_relative(prev, conditions, patient_codes, rel, sex, age, deceased, rng))

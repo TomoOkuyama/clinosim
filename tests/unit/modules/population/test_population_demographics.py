@@ -52,7 +52,7 @@ def _us_demo_minimal() -> dict:
             "age_thresholds": {
                 "student_max_age": 14,
                 "young_adult_max_age": 21,
-                "young_adult_student_prob": 0.70,
+                "young_adult_student_probability": 0.70,
                 "retirement_min_age": 65,
             },
             "working_age": {"office": 1.0},

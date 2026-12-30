@@ -49,8 +49,8 @@ encounter_type: emergency
 department: emergency_medicine
 disposition: discharge_home
 # Distressed but stable: ESI 3-4.
-triage_level_min: 3
-triage_level_max: 4
+min_triage_level: 3
+max_triage_level: 4
 min_age: 18
 requires_chronic_prefix: ["F11"]
 

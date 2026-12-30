@@ -58,7 +58,7 @@ modules/encounter/
 
 `reference_data/<condition_id>.yaml` が、短時間の救急・外来の状態ごとに 1 つのプロトコルを持つ。48 ファイルで、`encounter_type: emergency` が 35、`outpatient` が 13 (外来にはスクリーニングと予定受診のプロトコルを含む)。`EncounterConditionProtocol` は `condition_id`、`chief_complaint` (文字列または `{en, ja}` の対応)、`encounter_type`、`department`、そして `icd10_code` と `diagnosis_variants` (受診ごとに変わる診断の、国別の重み付きコード。`site` と SNOMED CT の部位を持てる) のうちちょうど 1 つを必須とする。受け付けるほかのキーはすべて宣言されており、未知のキーは検証に失敗する (`extra="forbid"`)。宣言されているグループは次のとおり。
 
-- 救急の抽選: `probability` (基準の重み。既定 0.05)、`min_age` / `max_age`、`age_distribution`、月ごとの倍率 `seasonal`、`severity_distribution`、`requires_chronic_prefix`、`triage_level_min` / `triage_level_max`、`triage_temperature_c`、新生児のフィールド (`min_age_days`、`max_age_days`、`incidence_per_1000_births`、`procedures_by_age_days`)、`admitted_with_inpatient_unit`。
+- 救急の抽選: `probability` (基準の重み。既定 0.05)、`min_age` / `max_age`、`age_distribution`、月ごとの倍率 `seasonal`、`severity_distribution`、`requires_chronic_prefix`、`min_triage_level` / `max_triage_level`、`triage_temperature_c`、新生児のフィールド (`min_age_days`、`max_age_days`、`incidence_per_1000_births`、`procedures_by_age_days`)、`admitted_with_inpatient_unit`。
 - 受診の内容: `ed_stay_hours`、`initial_state_impact`、`acid_base_type`、`workup` (`probability`、重症度別の異常率、国と部位の絞り込み、`required_if` の危険徴候をもつ検査と画像)、`treatment`、`discharge_prescriptions` (それぞれ用量つき)、`disposition` と `disposition_by_severity`、`by_chronic_prefix`。
 - 退院時の文面: `discharge_instructions`、`follow_up`、`follow_up_by_closure`。
 - 予定の受診: `screening_schedule`、`screening_labs`、`procedures`、`recurring_schedule`、`condition_schedule`、`preadmission_schedule`、`scheduled_after`。
@@ -82,7 +82,7 @@ modules/encounter/
 
 ### 7. 退院可能の判定 (シミュレータ側)
 
-参考として、入院の状態に基づく退院の判定は `simulator/discharge_gate.py::_check_discharge_ready` にある。炎症レベルが `inflammation_max` 未満、灌流が `perfusion_min` 超、腎機能が `renal_min` 超、体液の状態の絶対値が `volume_abs_max` 未満、pH の状態の絶対値が `ph_abs_max` 未満、貧血が輸血の閾値未満で、状態が自宅に帰れる安全な範囲にあれば退院可能となる。閾値は国ごとに `clinosim/locale/<cc>/care_practice.yaml` にあり、JP は 0.05 / 0.8 / 0.6 / 0.2 / 0.15 (より厳しく、日本の在院を長くする)、US は 0.10 / 0.7 / 0.5 / 0.3 / 0.2。状態によらず患者を留める理由 (血管作動薬の使用、未解決の AKI や発熱、人工呼吸、コントロールされていない心室レート) は `modules/clinical_course/discharge_criteria.py` の基準である。
+参考として、入院の状態に基づく退院の判定は `simulator/discharge_gate.py::_check_discharge_ready` にある。炎症レベルが `max_inflammation` 未満、灌流が `min_perfusion` 超、腎機能が `min_renal` 超、体液の状態の絶対値が `max_volume_abs` 未満、pH の状態の絶対値が `max_ph_abs` 未満、貧血が輸血の閾値未満で、状態が自宅に帰れる安全な範囲にあれば退院可能となる。閾値は国ごとに `clinosim/locale/<cc>/care_practice.yaml` にあり、JP は 0.05 / 0.8 / 0.6 / 0.2 / 0.15 (より厳しく、日本の在院を長くする)、US は 0.10 / 0.7 / 0.5 / 0.3 / 0.2。状態によらず患者を留める理由 (血管作動薬の使用、未解決の AKI や発熱、人工呼吸、コントロールされていない心室レート) は `modules/clinical_course/discharge_criteria.py` の基準である。
 
 ## 未実装
 

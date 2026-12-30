@@ -942,7 +942,7 @@ class DiseaseProtocol(BaseModel):
     # ``planned.outcome_benchmarks`` (Issue #4483).
     outcome_benchmarks: dict[str, Any] = {}
     # Issue #4764: the least urgent ED triage level of the presentation (1-5); read by modules/triage.
-    triage_level_max: int | None = Field(default=None, ge=1, le=5)
+    max_triage_level: int | None = Field(default=None, ge=1, le=5)
     # Issue #3274: the ventricular rate of an arrhythmia presentation (AF
     # with rapid ventricular response), read by observation.ventricular_rate.
     ventricular_rate: VentricularRateSpec | None = None

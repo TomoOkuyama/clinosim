@@ -68,8 +68,8 @@ bilirubin:
   # not be read for this project); a level at which a reading is charted as
   # jaundice. About a quarter of simulated babies reach it.
   documentation_threshold_mg_dl: 12.0
-  clamp_min: 2.0
-  clamp_max: 20.0
+  min_clamp: 2.0
+  max_clamp: 20.0
 
 # CCHD (Critical Congenital Heart Disease) pulse-oximetry screening
 # (#1252 N7). US-mandated per state since 2011; JP AAP-recommended
@@ -84,8 +84,8 @@ cchd_pulse_ox:
   right_hand_spo2_std: 1
   foot_spo2_mean: 97
   foot_spo2_std: 1
-  clamp_min: 90
-  clamp_max: 100
+  min_clamp: 90
+  max_clamp: 100
 
 # US ophthalmic prophylaxis at birth — erythromycin ophthalmic
 # ointment 0.5 % applied within 1 h of birth to both eyes,

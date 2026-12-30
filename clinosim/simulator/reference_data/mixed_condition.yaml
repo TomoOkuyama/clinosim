@@ -6,9 +6,9 @@
 #   fever and inflammation settle gradually after treatment.
 # Read by: clinosim/simulator/mixed_condition.py, applied in the inpatient simulator
 #   (clinosim/simulator/inpatient.py) and the daily loop (clinosim/simulator/daily_loop.py).
-# How to edit: Text edit only. Keep recognition_day_min at 1 or more and not above recognition_day_max (the file will
+# How to edit: Text edit only. Keep min_recognition_day at 1 or more and not above max_recognition_day (the file will
 #   not load otherwise); recovery_days is at least 1; the probability is between 0 and 1.
-# Units: delayed_recognition_probability is a fraction (0-1); recognition_day_min and recognition_day_max are
+# Units: delayed_recognition_probability is a fraction (0-1); min_recognition_day and max_recognition_day are
 #   hospital days (1 = admission day); recovery_days is a number of days.
 # Source: Modelling choice of this simulator: no source was read for these values. The 30 percent is the value the
 #   simulator's missed-secondary-diagnosis rate has always had; the days are the first days of an acute
@@ -23,7 +23,7 @@
 #     diagnosis and always worked up and treated by its own protocol's admission orders.
 #   Delayed recognition: `delayed_recognition_probability` of the co-diseases are recognised late (the
 #     findings of the main disease hide them): their work-up and treatment start on a hospital day between
-#     `recognition_day_min` and `recognition_day_max` instead of at admission. The decision and the day
+#     `min_recognition_day` and `max_recognition_day` instead of at admission. The decision and the day
 #     are taken from a hash of the encounter id, so no random stream of the stay is used. A
 #     late-recognised co-disease counts as the missed diagnosis of the stay, which raises the readmission
 #     rate as before.
@@ -44,8 +44,8 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 delayed_recognition_probability: 0.30  # share of co-diseases that are recognised late
-recognition_day_min: 1   # earliest hospital day of late recognition
-recognition_day_max: 3   # latest hospital day of late recognition
+min_recognition_day: 1   # earliest hospital day of late recognition
+max_recognition_day: 3   # latest hospital day of late recognition
 recovery_days: 7   # days over which the raised axes return to baseline after treatment starts
 recovered_axes:   # body-state axes raised by the co-disease's onset that recover after treatment
   - inflammation_level

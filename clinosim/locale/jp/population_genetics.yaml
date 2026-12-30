@@ -26,7 +26,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Fraction of the population that is RhD positive (about 99.5% in Japan).
-rh_positive_fraction: 0.995
+rh_positive_share: 0.995
 
 # ABO allele frequencies for the father-side draw in newborn inheritance when
 # no household father is identified. Derived from the phenotype distribution

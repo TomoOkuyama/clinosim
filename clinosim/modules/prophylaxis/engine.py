@@ -52,7 +52,7 @@ class _SkipRule(BaseModel):
 class _RenalAdjustment(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    crcl_below_ml_min: float = Field(gt=0)
+    crcl_below_ml_per_minute: float = Field(gt=0)
     dose_quantity: float = Field(gt=0)
 
 
@@ -553,7 +553,7 @@ def build_dvt_prophylaxis_orders(
                 start=ordered_dt,
                 end=discharge,
                 crcl_of=crcl_of,
-                crcl_below=float(renal["crcl_below_ml_min"]),
+                crcl_below=float(renal["crcl_below_ml_per_minute"]),
             )
 
     if therapeutic_start is not None:

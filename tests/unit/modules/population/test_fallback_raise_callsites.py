@@ -69,7 +69,7 @@ def test_a5_population_sample_occupation_raises_on_zero_sum():
             "age_thresholds": {
                 "student_max_age": 14,
                 "young_adult_max_age": 21,
-                "young_adult_student_prob": 0.0,
+                "young_adult_student_probability": 0.0,
                 "retirement_min_age": 65,
             },
             "working_age": {"office": 0.0, "manual": 0.0},

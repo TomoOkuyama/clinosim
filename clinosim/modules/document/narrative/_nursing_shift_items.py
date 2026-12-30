@@ -291,12 +291,12 @@ def _item_desaturation(d: ShiftData) -> str | None:
     sats = [(i, float(x)) for i, v in enumerate(d.readings) if (x := _o(v, "spo2", None)) is not None]
     if not sats:
         return None
-    low_i, spo2_min = min(sats, key=lambda p: (p[1], -p[0]))
-    if spo2_min >= low:
+    low_i, min_spo2 = min(sats, key=lambda p: (p[1], -p[0]))
+    if min_spo2 >= low:
         return None
     lang = d.lang
     r = d.readings[low_i]
-    base = {"min": f"{spo2_min:.0f}", "time": _hhmm(r)}
+    base = {"min": f"{min_spo2:.0f}", "time": _hhmm(r)}
     if _o(r, "on_supplemental_oxygen", False) and _o(r, "oxygen_delivery_device", None) == VENTILATOR_DEVICE:
         return t("nursing_shift_items.desaturation.on_ventilator", lang, **base)
     if _o(r, "on_supplemental_oxygen", False):

@@ -431,14 +431,14 @@ class _HbA1c(BaseModel):
     best: float
     span: float = Field(gt=0)
     measurement_noise_sd: float = Field(ge=0)
-    clamp_min: float
-    clamp_max: float
+    min_clamp: float
+    max_clamp: float
 
     @model_validator(mode="after")
     def _ordered(self) -> _HbA1c:
-        if not self.clamp_min <= self.nondm_base <= self.best <= self.clamp_max:
+        if not self.min_clamp <= self.nondm_base <= self.best <= self.max_clamp:
             raise ValueError(
-                "chronic_glycemic_thresholds.yaml hba1c: expected clamp_min <= nondm_base <= best <= clamp_max"
+                "chronic_glycemic_thresholds.yaml hba1c: expected min_clamp <= nondm_base <= best <= max_clamp"
             )
         return self
 
@@ -518,8 +518,8 @@ HBA1C_NONDM_BASE: float = float(_HBA1C_YAML["nondm_base"])
 HBA1C_BEST: float = float(_HBA1C_YAML["best"])
 HBA1C_SPAN: float = float(_HBA1C_YAML["span"])
 HBA1C_MEASUREMENT_NOISE_SD: float = float(_HBA1C_YAML["measurement_noise_sd"])
-HBA1C_CLAMP_MIN: float = float(_HBA1C_YAML["clamp_min"])
-HBA1C_CLAMP_MAX: float = float(_HBA1C_YAML["clamp_max"])
+HBA1C_CLAMP_MIN: float = float(_HBA1C_YAML["min_clamp"])
+HBA1C_CLAMP_MAX: float = float(_HBA1C_YAML["max_clamp"])
 
 
 def hba1c_latent_at(patient: Any, when: Any) -> float | None:

@@ -39,11 +39,11 @@ discharge:
   # Autonomic (withdrawal) symptoms must be below this (a heart-rate rise of about 9 beats a minute).
   sympathetic_below: 0.25
   # Oxygenation may be this much worse than the patient's usual value (about 3 points of SpO2), not more.
-  oxygenation_excess_max: 0.12
+  max_oxygenation_excess: 0.12
   # Consciousness worse than usual by this much or more keeps the patient (the AVPU "V" cut-off).
   consciousness_excess_below: 0.25
   # Perfusion below this, with hypoperfusion in the record, keeps the patient.
-  perfusion_safe_min: 0.5
+  min_perfusion_safe: 0.5
 
 # What shows hypoperfusion in the record of a stay.
 hypoperfusion:

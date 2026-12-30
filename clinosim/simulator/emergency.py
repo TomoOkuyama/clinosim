@@ -109,12 +109,12 @@ def ed_treatment_response(state: PhysiologicalState) -> PhysiologicalState:
 def ed_release_safe(*, spo2: float, sbp: int, avpu: str, pain: int, copd: bool) -> bool:
     """Treat-and-release criteria on the reassessment vitals (Issue #2090)."""
     ed_values = load_ed_workflow()
-    spo2_min = ed_values.release.spo2_min_copd if copd else ed_values.release.spo2_min
+    min_spo2 = ed_values.release.spo2_min_copd if copd else ed_values.release.min_spo2
     return (
-        spo2 >= spo2_min
-        and sbp >= ed_values.release.sbp_min
+        spo2 >= min_spo2
+        and sbp >= ed_values.release.min_sbp
         and avpu in ("A", "")
-        and pain <= ed_values.release.pain_max
+        and pain <= ed_values.release.max_pain
     )
 
 

@@ -303,7 +303,7 @@ def _triage_template(spec: dict[str, Any]) -> dict[str, Any]:
 
 
 def _disease_triage_level_max(record: Any) -> int | None:
-    """The least urgent level the disease protocol of an admitted presentation allows (``triage_level_max``,
+    """The least urgent level the disease protocol of an admitted presentation allows (``max_triage_level``,
     Issue #4764: an acute stroke is an ESI 1 or 2)."""
     from clinosim.modules.disease.protocol import load_disease_protocol
 
@@ -311,7 +311,7 @@ def _disease_triage_level_max(record: Any) -> int | None:
     if not names:
         return None
     try:
-        return load_disease_protocol(str(names[0])).triage_level_max
+        return load_disease_protocol(str(names[0])).max_triage_level
     except FileNotFoundError:
         return None
 
@@ -319,15 +319,15 @@ def _disease_triage_level_max(record: Any) -> int | None:
 def condition_triage_bounds(record: Any) -> tuple[int, int]:
     """(most, least) urgent level the ED condition allows: the range of the
     encounter YAML's ``narrative.ed_triage_template.common_triage_levels``
-    (Issue #2864), narrowed by ``triage_level_min`` / ``triage_level_max``
+    (Issue #2864), narrowed by ``min_triage_level`` / ``max_triage_level``
     (Issue #2124: suicidal ideation is an ESI v4 high-risk situation, level 2
     but not 1 without unstable vitals); (1, 5) when unset or the condition is
     unknown."""
-    spec = _condition_spec(record) or {"triage_level_max": _disease_triage_level_max(record)}
+    spec = _condition_spec(record) or {"max_triage_level": _disease_triage_level_max(record)}
     common = [int(lv) for lv in _triage_template(spec).get("common_triage_levels") or []]
     lo, hi = (min(common), max(common)) if common else (1, 5)
-    lo = max(lo, int(spec.get("triage_level_min") or 1))
-    hi = min(hi, int(spec.get("triage_level_max") or 5))
+    lo = max(lo, int(spec.get("min_triage_level") or 1))
+    hi = min(hi, int(spec.get("max_triage_level") or 5))
     return (lo, hi) if lo <= hi else (hi, hi)
 
 

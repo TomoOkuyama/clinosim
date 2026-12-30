@@ -102,7 +102,7 @@ class AkiResponseRules(BaseModel):
     abs_rise_mg_dl: float = Field(gt=0)
     abs_rise_window_hours: int = Field(gt=0)
     ratio: float = Field(gt=1)
-    recovery_fall_fraction: float = Field(gt=0, lt=1)
+    recovery_fall_share: float = Field(gt=0, lt=1)
     hold_classes: tuple[str, ...] = ()
     hold_drugs: tuple[str, ...] = ()
     reason: str = Field(min_length=1)
@@ -205,7 +205,7 @@ class AkiCourse:
     """The stay's creatinine results ``(resulted at, mg/dL, AKI active)`` in
     time order. The injury is sticky (Issue #3538): it is active from the first
     result that meets the definition until a result falls by
-    ``recovery_fall_fraction`` from the peak since the injury began, and it is
+    ``recovery_fall_share`` from the peak since the injury began, and it is
     active again when a later result is back within that fraction of the peak."""
 
     points: tuple[tuple[datetime, float, bool], ...] = ()
@@ -233,7 +233,7 @@ class AkiCourse:
         still be active (its drugs stay held) but no longer keeps the patient in
         hospital; a rebound that stays below the peak (between hemodialysis
         sessions, or a small rise of a recovering value) is not worsening.
-        Before, a creatinine within ``recovery_fall_fraction`` of its peak kept
+        Before, a creatinine within ``recovery_fall_share`` of its peak kept
         the patient, an amount no source fixes."""
         if not self.active or len(self.points) < 2:
             return False
@@ -248,7 +248,7 @@ def aki_course(results: Iterable[OrderResult]) -> AkiCourse:
     the preceding ``abs_rise_window_hours``, or ``ratio`` times the lowest
     result of the stay so far. A plateau does not end the injury: after the
     first result that meets the definition, a result stays active while it is
-    above ``(1 - recovery_fall_fraction)`` of the peak since then (Issue
+    above ``(1 - recovery_fall_share)`` of the peak since then (Issue
     #3538)."""
     rules = aki_response_rules()
     series = sorted(
@@ -270,7 +270,7 @@ def aki_course(results: Iterable[OrderResult]) -> AkiCourse:
             peak = value if peak is None else max(peak, value)
         elif peak is not None:
             peak = max(peak, value)
-        active = meets or (peak is not None and value > (1 - rules.recovery_fall_fraction) * peak)
+        active = meets or (peak is not None and value > (1 - rules.recovery_fall_share) * peak)
         points.append((when, value, active))
     count("aki.course.evaluated")
     count("aki.course.active", when=any(p[2] for p in points))

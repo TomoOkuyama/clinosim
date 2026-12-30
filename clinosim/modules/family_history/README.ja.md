@@ -91,7 +91,7 @@ uppercase + `.` 分割で ICD ベースを抽出する。与えられた `rng` �
   - `parent_age_offset` / `sibling_age_offset` — `{min, max}` 範囲
     (`rng.integers` に渡す)。
   - `parent_deceased_base_age` / `parent_deceased_span` /
-    `parent_deceased_max` — 親の死亡確率式。
+    `max_parent_deceased` — 親の死亡確率式。
 - [`clinosim/locale/us/family_history_prevalence.yaml`](../../locale/us/family_history_prevalence.yaml)
   および
   [`clinosim/locale/jp/family_history_prevalence.yaml`](../../locale/jp/family_history_prevalence.yaml)

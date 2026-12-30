@@ -87,8 +87,8 @@ class _Culture(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     specimen: str | None = None
-    order_prob: float = Field(default=1.0, ge=0.0, le=1.0)
-    growth_prob: float = Field(default=0.0, ge=0.0, le=1.0)
+    order_probability: float = Field(default=1.0, ge=0.0, le=1.0)
+    growth_probability: float = Field(default=0.0, ge=0.0, le=1.0)
     quantitation: str | None = None
 
 
@@ -119,7 +119,7 @@ class MicrobiologyConfig(BaseModel):
     specimens: dict[str, _Specimen] = Field(default_factory=dict)
     culture_order_match_window_hours: float = 6.0
     specimen_transport_minutes: int = Field(default=45, ge=0)
-    repeat_culture_persistence_prob: float = Field(default=0.0, ge=0.0, le=1.0)
+    repeat_culture_persistence_probability: float = Field(default=0.0, ge=0.0, le=1.0)
     workup_culture_window_hours: float = 24.0
     diseases: dict[str, _DiseaseProfile] = Field(default_factory=dict)
 
@@ -264,7 +264,7 @@ def culture_draws(orders: list[Any], encounter_id: str) -> list[tuple[str, datet
 
 
 def workup_culture_specimens(disease_id: str, encounter_id: str, master_seed: int) -> list[str]:
-    """The specimens the disease's admission workup cultures (``order_prob``)."""
+    """The specimens the disease's admission workup cultures (``order_probability``)."""
     disease = (_load().get("diseases") or {}).get(disease_id) or {}
     rng = determinism.default_rng(
         derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS["microbiology"], f"{encounter_id}:workup")
@@ -272,7 +272,7 @@ def workup_culture_specimens(disease_id: str, encounter_id: str, master_seed: in
     return [
         str(c.get("specimen", ""))
         for c in disease.get("cultures") or []
-        if rng.random() <= float(c.get("order_prob", 1.0))
+        if rng.random() <= float(c.get("order_probability", 1.0))
     ]
 
 
@@ -309,8 +309,8 @@ def culture_results(
     """One culture result per draw (Issue #2640).
 
     The first draw of a specimen the disease's profile cultures grows with
-    the profile's ``growth_prob``; a later draw of that specimen grows the
-    same organism again with ``repeat_culture_persistence_prob`` when an
+    the profile's ``growth_probability``; a later draw of that specimen grows the
+    same organism again with ``repeat_culture_persistence_probability`` when an
     earlier one grew, and is no growth otherwise. A specimen the profile does
     not culture (or a disease with no profile) is no growth.
     """
@@ -319,7 +319,7 @@ def culture_results(
     specimens = data.get("specimens") or {}
     antibiotics = data.get("antibiotics") or {}
     organisms = data.get("organisms") or {}
-    persistence = float(data.get("repeat_culture_persistence_prob", 0.0))
+    persistence = float(data.get("repeat_culture_persistence_probability", 0.0))
     profile = {str(c.get("specimen", "")): c for c in disease.get("cultures") or []}
 
     org_dist = disease.get("organisms") or {}
@@ -361,7 +361,7 @@ def culture_results(
             results.append(result)
             continue
         first_of[spec_key] = result
-        if culture is not None and rng.random() < float(culture.get("growth_prob", 0.0)) and org_ids:
+        if culture is not None and rng.random() < float(culture.get("growth_probability", 0.0)) and org_ids:
             result.growth = True
             org_id = str(rng.choice(org_ids, p=org_probs))
             org = organisms.get(org_id, {})

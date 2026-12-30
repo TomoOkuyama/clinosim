@@ -102,7 +102,7 @@ the ICD base by uppercase-splitting on `.`. Deterministic for a given
   - `parent_age_offset` / `sibling_age_offset` — `{min, max}` ranges
     used with `rng.integers`.
   - `parent_deceased_base_age` / `parent_deceased_span` /
-    `parent_deceased_max` — parent-deceased probability formula.
+    `max_parent_deceased` — parent-deceased probability formula.
 - [`clinosim/locale/us/family_history_prevalence.yaml`](../../locale/us/family_history_prevalence.yaml)
   and [`clinosim/locale/jp/family_history_prevalence.yaml`](../../locale/jp/family_history_prevalence.yaml)
   — `{icd_code: {age_band: {female: rate, male: rate}}}`. `load_prevalence`
