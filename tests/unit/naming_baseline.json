@@ -406,8 +406,7 @@
       "error_message::resolve_imaging_procedure_code_key::Unsupported imaging combination: modality={} body_site={} vi": 1,
       "error_message::validate_complications_state_impact::Disease {} complications[].state_impact declares deltas on n": 1,
       "error_message::validate_course_archetypes::Disease {} course_archetypes[].trajectory declares trajector": 1,
-      "error_message::validate_initial_state_impact::Disease {} initial_state_impact declares deltas on non-canon": 1,
-      "error_message::validate_yaml_route_value::{}: unknown route value {} (normalized {}). Add to ROUTE_SNO": 1
+      "error_message::validate_initial_state_impact::Disease {} initial_state_impact declares deltas on non-canon": 1
     },
     "id_prefix": {
       "id_prefix::LLMNarrativePass._generator_name::llm": 1,
@@ -1294,7 +1293,7 @@
     "counter_path": 0,
     "draw_verb": 51,
     "enum_value": 12,
-    "error_message": 68,
+    "error_message": 67,
     "id_prefix": 14,
     "loader_prefix": 177,
     "predicate_prefix": 370,
