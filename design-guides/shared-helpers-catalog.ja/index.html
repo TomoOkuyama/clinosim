@@ -4460,7 +4460,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/order/crystalloid_course.py</code> <code>end_crystalloid_courses(orders, day_start=, io_records=, potassium=, dialysis_starts=)</code></td>
-<td>輸液負荷 (<code>regimen: challenge</code> のプロトコル輸液) を、コース時間・無尿の日・治療閾値のカリウム・透析開始のうち最も早い時点で終了する (<code>administer_until</code>)。</td>
+<td>輸液負荷 (<code>regimen: challenge</code> のプロトコル輸液) を、コース時間・無尿の日・治療閾値のカリウム・透析開始のうち最も早い時点で終了する (<code>administration_end</code>)。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/order/volume_gated_orders.py</code> <code>volume_gated_orders(drugs, *, state=, ..., ordered_at=, existing=)</code>、<code>end_resolved_overload_courses(orders, state, at, gated_ids)</code>、<code>is_fluid_overloaded(state)</code></td>
@@ -4787,7 +4787,7 @@
 <td>急性の判断が読む灌流 (値に、基準値が年齢の健常参照値を下回る慢性の不足分を加えたもの)、乳酸と pH の乳酸項が読む低下、およびその健常参照値。<code>perfusion_status</code> の新しい読み手はこれらか値そのものを使い、physiology SPEC の「Readers of <code>perfusion_status</code>」に区分とともに載せる (Issues #4539, #4540)。</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/physiology/discharge_carry.py</code> <code>carry_discharge_state(state, patient, at)</code> / <code>discharge_state(final, carried_in, discharge_on)</code> / <code>carried_offsets(discharges, on)</code></td>
+<td><code>clinosim/modules/physiology/discharge_carry.py</code> <code>carry_discharge_state(state, patient, at)</code> / <code>discharge_state(final, carried_in, discharge_date)</code> / <code>carried_offsets(discharges, on)</code></td>
 <td>退院時の状態を後の受診へ持ち越す (Issue #4544)。生存退院では慢性基準値をもつ軸の急性オフセットを記録し (<code>discharge_state</code>、入院の書き戻しが <code>HospitalizationSummary.discharge_state</code> と <code>visit_ledger.discharge_states</code> に書く)、慢性状態から始まるすべての受診 (入院、原因不明入院、救急、外来、モニタリング検査、予防接種時のバイタル) は <code>initialize_state</code> の直後に <code>carry_discharge_state</code> で直近の退院のオフセットを減衰・上限処理して加える。規則は physiology SPEC の「Discharge state carried into later encounters」。</td>
 </tr>
 <tr>
@@ -4912,7 +4912,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/output/fhir_r4/lib/dosage.py</code> <code>apply_timed_infusion(dosage, order)</code></td>
-<td>オーダーが時間を定める単回の持続静注(<code>administer_from</code> と <code>administer_until</code> を持つ <code>single_dose</code>、FOLFOX の 46 時間フルオロウラシル)の投与時間: MedicationRequest と MedicationAdministration の dosage に <code>timing.repeat.duration</code> を時間で記し、後者では <code>effectivePeriod</code> になる。それ以外のオーダーには何もしない (Issue #4348)。</td>
+<td>オーダーが時間を定める単回の持続静注(<code>administration_start</code> と <code>administration_end</code> を持つ <code>single_dose</code>、FOLFOX の 46 時間フルオロウラシル)の投与時間: MedicationRequest と MedicationAdministration の dosage に <code>timing.repeat.duration</code> を時間で記し、後者では <code>effectivePeriod</code> になる。それ以外のオーダーには何もしない (Issue #4348)。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/output/fhir_r4/lib/ids.py</code> <code>dated_record_structural_key</code> / <code>dated_record_occurrences</code></td>

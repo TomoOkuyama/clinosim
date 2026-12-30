@@ -4147,7 +4147,7 @@
 <li>Multiple narrative versions can coexist: e.g. <code>template_v1</code>, <code>ollama_en_v1</code>, <code>bedrock_sonnet_en_v1</code> — all generated from the same structural CIF.</li>
 </ul>
 <h4 id="cif-metadata">CIF metadata<a class="headerlink" href="#cif-metadata" title="Permanent link">&para;</a></h4>
-<p><code>cif/metadata.json</code> holds <code>clinosim_version</code>, <code>cif_schema_version</code>, <code>generation_timestamp</code>, <code>random_seed</code>, <code>country</code>, <code>hospital_scale</code>, <code>simulation_period_start</code>, <code>simulation_period_end</code>, <code>snapshot_date</code>, <code>total_patients</code>, <code>total_records</code>, <code>llm_mode</code> and the pointers <code>cohort_summary</code> and <code>used_codes_catalog</code> (the dataclass is <code>CIFMetadata</code> in <code>clinosim/types/output.py</code>).</p>
+<p><code>cif/metadata.json</code> holds <code>clinosim_version</code>, <code>cif_schema_version</code>, <code>generation_datetime</code>, <code>random_seed</code>, <code>country</code>, <code>hospital_scale</code>, <code>simulation_period_start</code>, <code>simulation_period_end</code>, <code>snapshot_date</code>, <code>total_patients</code>, <code>total_records</code>, <code>llm_mode</code> and the pointers <code>cohort_summary</code> and <code>used_codes_catalog</code> (the dataclass is <code>CIFMetadata</code> in <code>clinosim/types/output.py</code>).</p>
 <p><code>cif_schema_version</code> is an integer (<code>1</code> in the current tree) that says which shape of record the CIF files hold. It is independent of <code>clinosim_version</code>, and it changes only when a reader written for the previous shape would misread a file (a field removed, renamed or changed in meaning); adding an optional field does not change it. A dataset written before the key existed has no <code>cif_schema_version</code>: read an absent key as unknown (the v0.7.5 dataset tarballs have none). The rule and the guard test are in <code>clinosim/modules/output/SPEC.md</code>, "CIF schema version".</p>
 <h4 id="cif-record-fields">CIF record fields<a class="headerlink" href="#cif-record-fields" title="Permanent link">&para;</a></h4>
 <p>Each file under <code>structural/patients/</code> is one <code>CIFPatientRecord</code> (one encounter episode of one patient). Top-level fields, as written by the current tree:</p>
@@ -4518,7 +4518,7 @@ described in
     <code>Encounter.partOf → Encounter/&lt;mother-delivery-encounter&gt;</code>, with
     discharge dx <code>Z38.0</code> (US: <code>Z38.00</code> vaginal / <code>Z38.01</code> cesarean, by the mother's
     delivery mode; JP WHO ICD-10 has no split). The newborn joins the simulated population
-    the day after the birth stay ends (<code>PersonRecord.enrolled_from</code>)
+    the day after the birth stay ends (<code>PersonRecord.enrollment_start</code>)
     and is simulated like every other person from then on.</li>
 <li>Past-birth <code>Condition</code> — one Z37 <code>problem-list-item</code> per
     delivered pregnancy period, <code>onsetDateTime = delivery_date</code>
@@ -5239,7 +5239,7 @@ described in
 <td>Identifier of the therapist.</td>
 </tr>
 <tr>
-<td><code>session_date</code></td>
+<td><code>session_datetime</code></td>
 <td>Date of the session.</td>
 </tr>
 <tr>

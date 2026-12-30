@@ -4618,7 +4618,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/order/crystalloid_course.py</code> <code>end_crystalloid_courses(orders, day_start=, io_records=, potassium=, dialysis_starts=)</code></td>
-<td>Ends a fluid challenge (a protocol fluid entry with <code>regimen: challenge</code>) at the first of its course length, an anuric day, a potassium at the treatment threshold and the start of dialysis (<code>administer_until</code>).</td>
+<td>Ends a fluid challenge (a protocol fluid entry with <code>regimen: challenge</code>) at the first of its course length, an anuric day, a potassium at the treatment threshold and the start of dialysis (<code>administration_end</code>).</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/order/volume_gated_orders.py</code> <code>volume_gated_orders(drugs, *, state=, ..., ordered_at=, existing=)</code>, <code>end_resolved_overload_courses(orders, state, at, gated_ids)</code>, <code>is_fluid_overloaded(state)</code></td>
@@ -4945,7 +4945,7 @@
 <td>The perfusion an acute decision reads (the level plus the chronic shortfall of the baseline below the healthy reference of the age), the deficit the lactate and the pH lactic term read, and that healthy reference. A new reader of <code>perfusion_status</code> takes one of these or the level, and is listed with its class in the physiology SPEC "Readers of <code>perfusion_status</code>" (Issues #4539, #4540).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/physiology/discharge_carry.py</code> <code>carry_discharge_state(state, patient, at)</code> / <code>discharge_state(final, carried_in, discharge_on)</code> / <code>carried_offsets(discharges, on)</code></td>
+<td><code>clinosim/modules/physiology/discharge_carry.py</code> <code>carry_discharge_state(state, patient, at)</code> / <code>discharge_state(final, carried_in, discharge_date)</code> / <code>carried_offsets(discharges, on)</code></td>
 <td>The discharge state carried into later encounters (Issue #4544): a live discharge records the acute offsets of the axes with a chronic baseline (<code>discharge_state</code>, written by the stay's write-back to <code>HospitalizationSummary.discharge_state</code> and <code>visit_ledger.discharge_states</code>); every encounter that starts from the chronic state (admission, unknown-condition stay, ED, outpatient visit, monitoring labs, vaccination vitals) adds the decayed, capped offsets of the last discharge right after <code>initialize_state</code> with <code>carry_discharge_state</code>. Rules in the physiology SPEC "Discharge state carried into later encounters".</td>
 </tr>
 <tr>
@@ -5070,7 +5070,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/output/fhir_r4/lib/dosage.py</code> <code>apply_timed_infusion(dosage, order)</code></td>
-<td>The run of a one-time infusion its order times (<code>single_dose</code> with <code>administer_from</code> and <code>administer_until</code>, FOLFOX's 46-hour fluorouracil): <code>timing.repeat.duration</code> in hours on the MedicationRequest dosage and on the MedicationAdministration dosage, whose <code>effectivePeriod</code> it becomes; a no-op for any other order (Issue #4348).</td>
+<td>The run of a one-time infusion its order times (<code>single_dose</code> with <code>administration_start</code> and <code>administration_end</code>, FOLFOX's 46-hour fluorouracil): <code>timing.repeat.duration</code> in hours on the MedicationRequest dosage and on the MedicationAdministration dosage, whose <code>effectivePeriod</code> it becomes; a no-op for any other order (Issue #4348).</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/output/fhir_r4/lib/ids.py</code> <code>dated_record_structural_key</code> / <code>dated_record_occurrences</code></td>
