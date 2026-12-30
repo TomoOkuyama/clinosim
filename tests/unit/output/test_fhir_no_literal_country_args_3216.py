@@ -3,7 +3,7 @@
 
 ``docs/design-guides/country-profile-spec.md`` §1: the common flow asks the
 country profile; a builder that hands ``"JP"`` / ``"US"`` to a helper
-(``hospital_institution_code("JP")``, ``pick_external_hospital(...,
+(``hospital_institution_code("JP")``, ``select_external_hospital(...,
 country="JP")``) decides the country itself, which the shrink-only ratchet
 (Issue #3137) does not see because it is a call argument, not a comparison.
 This test walks every Python file under ``clinosim/modules/output/fhir_r4/``
@@ -113,13 +113,13 @@ def test_clinosim_declares_no_default_country() -> None:
 def test_the_guard_finds_literal_country_arguments() -> None:
     src = (
         'a = hospital_institution_code("JP")\n'
-        'b = pick_external_hospital(pid, eid, country="jp")\n'
+        'b = select_external_hospital(pid, eid, country="jp")\n'
         "c = hospital_institution_code(country)\n"
         'd = lang_for("ja")\n'  # a language, not a country
     )
     assert literal_country_arguments(src, _country_literals()) == [
         (1, "hospital_institution_code"),
-        (2, "pick_external_hospital"),
+        (2, "select_external_hospital"),
     ]
 
 

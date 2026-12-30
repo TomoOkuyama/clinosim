@@ -138,7 +138,7 @@ def derive_initial_carrier_status(
     return "normal"
 
 
-def _sample_parent_donated_allele(parent_phenotype: str, quantile: float) -> int:
+def _select_parent_donated_allele(parent_phenotype: str, quantile: float) -> int:
     """Given a parent's phenotype and a deterministic uniform
     quantile, return the allele (0 = reference, 1 = disease) the
     parent donates to a child under Mendelian autosomal-recessive
@@ -168,8 +168,8 @@ def inherit_single_gene_autosomal_recessive(
     """
     q_mother, q_father = (float(q) for q in rng.random(2))
 
-    mother_allele = _sample_parent_donated_allele(mother_phenotype or "normal", q_mother)
-    father_allele = _sample_parent_donated_allele(father_phenotype or "normal", q_father)
+    mother_allele = _select_parent_donated_allele(mother_phenotype or "normal", q_mother)
+    father_allele = _select_parent_donated_allele(father_phenotype or "normal", q_father)
     total = mother_allele + father_allele
     if total == 0:
         return "normal"

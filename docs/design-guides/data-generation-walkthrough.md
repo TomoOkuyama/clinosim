@@ -205,7 +205,7 @@ The inpatient daily loop is the heart of the data. Roughly:
 
 1. **Severity → course selection**: `event.severity` (continuous
    score) becomes mild / moderate / severe via `category_from_score`.
-   `select_archetype(severity, profile, rng, protocol_archetypes=…,
+   `sample_archetype(severity, profile, rng, protocol_archetypes=…,
    protocol_modifiers=…, patient=…)`
    (`clinical_course/engine.py`) draws **that patient's course
    archetype** (smooth_recovery / dip_then_recovery / … /
@@ -362,7 +362,7 @@ run_beta(config)                                   # simulator/engine.py
      → PatientProfile(stage: "CKD G3a" / "HT Stage 2", baseline BP ↑ by stage)
  └ dispatch on the event date → _simulate_patient(event)   # _dispatch.py → inpatient.py
      → category_from_score(0.82) = "severe"
-     → select_archetype("severe", …, acute_mi.course_archetypes, .archetype_modifiers)
+     → sample_archetype("severe", …, acute_mi.course_archetypes, .archetype_modifiers)
         = "dip_then_recovery"
      → apply_disease_onset(state, "severe", acute_mi.initial_state_impact)
      └ _run_daily_loop(...)  per day                 # state → labs / vitals / orders / MAR daily

@@ -618,10 +618,10 @@ def seed_missing_stages(
     if any(c.split(".")[0] == _FIXED_STAGE_CODE for c in codes) and not any(
         _FIXED_STAGE_CODE in s.chronic_stages for s in history
     ):
-        from clinosim.modules.patient.activator import draw_chronic_stage
+        from clinosim.modules.patient.activator import sample_chronic_stage
 
         rng = determinism.default_rng(longitudinal_stage_seed(person_id, _FIXED_STAGE_CODE))
-        written[_FIXED_STAGE_CODE] = draw_chronic_stage(_FIXED_STAGE_CODE, "moderate", rng)
+        written[_FIXED_STAGE_CODE] = sample_chronic_stage(_FIXED_STAGE_CODE, "moderate", rng)
         record_fixed_stage(history, _FIXED_STAGE_CODE, written[_FIXED_STAGE_CODE], from_year=snap.year)
     return written
 

@@ -28,7 +28,7 @@ multi-series 展開ロジックは必ず `engine._expand_views_to_series` に
   (`resolve_imaging_procedure_code_key`); DICOM UID 導出
   (`_study_uid_from`); body-site key 正規化
   (`body_site_key_from_snomed`); report template 選択
-  (`_select_report_template` + `_build_generic_negative_report`);
+  (`_sample_report_template` + `_build_generic_negative_report`);
   `inference` submodule (case-D fallback、`Order.display_name` から
   modality / body-site を whitelist regex で推論 — 推測しない、
   一致無しは `None` を返し enricher は series 無し・`description =

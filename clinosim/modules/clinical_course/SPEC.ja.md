@@ -11,7 +11,7 @@
 
 ## 出力
 - `StateChangeDirective` (`clinosim/types/clinical.py`): 入院 1 日分の状態変数の変化。physiology モジュールが適用する
-- 選んだ経過アーキタイプの名前 (`select_archetype` は文字列を返す)
+- 選んだ経過アーキタイプの名前 (`sample_archetype` は文字列を返す)
 - 合併症イベント (`evaluate_complications` は `complications.py` のスキーマの dict のリストを返す)
 
 ## 依存
@@ -41,7 +41,7 @@
 
 ### 臨床経過のアーキタイプ
 
-表は組み込みのフォールバック (`reference_data/fallback_archetypes.yaml`、`FALLBACK_PROBABILITIES`) で、YAML に `course_archetypes` のない疾患に使う。それを持つ疾患 YAML は自前の確率と軌跡を持ち、`select_archetype` は重症度で拡縮し (`severe`: `gradual_deterioration` x2.0・`sudden_deterioration` x2.0・`smooth_recovery` x0.6、`mild`: `smooth_recovery` x1.3・`gradual_deterioration` x0.3・`sudden_deterioration` x0.3。定数は `_archetype_modifiers.py`)、疾患の `archetype_modifiers` を適用し、正規化して抽出する。アーキタイプは入院時に一度だけ選び、入院中は変わらない。
+表は組み込みのフォールバック (`reference_data/fallback_archetypes.yaml`、`FALLBACK_PROBABILITIES`) で、YAML に `course_archetypes` のない疾患に使う。それを持つ疾患 YAML は自前の確率と軌跡を持ち、`sample_archetype` は重症度で拡縮し (`severe`: `gradual_deterioration` x2.0・`sudden_deterioration` x2.0・`smooth_recovery` x0.6、`mild`: `smooth_recovery` x1.3・`gradual_deterioration` x0.3・`sudden_deterioration` x0.3。定数は `_archetype_modifiers.py`)、疾患の `archetype_modifiers` を適用し、正規化して抽出する。アーキタイプは入院時に一度だけ選び、入院中は変わらない。
 
 | アーキタイプ | 確率 | 説明 |
 |---|---|---|

@@ -214,13 +214,13 @@ def test_stub_only_path_emits_generic_negative_report():
 
 def test_template_lookup_valueerror_emits_generic_negative_report():
     """P1-11 (session 88j): unregistered ``disease_id × modality_body_site``
-    hits ``_select_report_template``'s forward-coverage ValueError guard.
+    hits ``_sample_report_template``'s forward-coverage ValueError guard.
     Prior behaviour set ``report=None`` (silent drop of DR (RAD)); fix
     populates the same generic negative-findings report used by the
     stub_only path.
     """
     # unknown_condition + CR chest is intentionally NOT in
-    # impression_templates.yaml → _select_report_template raises ValueError.
+    # impression_templates.yaml → _sample_report_template raises ValueError.
     order = _make_cr_chest_order(order_id="ORD-unreg-01")
     record = SimpleNamespace(
         patient_id="pt1",

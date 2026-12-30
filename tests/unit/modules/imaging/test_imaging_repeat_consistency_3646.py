@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from clinosim.modules.imaging.engine import (
-    _select_report_template,
+    _sample_report_template,
     abnormal_persists_days,
     imaging_enricher,
     imaging_report_is_abnormal,
@@ -109,7 +109,7 @@ def test_orders_listed_out_of_time_order_keep_their_ids_and_order() -> None:
 def test_the_prior_read_does_not_move_the_random_stream() -> None:
     rng_a, rng_b = np.random.default_rng(7), np.random.default_rng(7)
     args = ("bacterial_pneumonia", "CT", "chest", "moderate", {"any": 0.0})
-    kind, _ = _select_report_template(*args, rng_a, prior_abnormal=False)
-    kind2, _ = _select_report_template(*args, rng_b, prior_abnormal=True)
+    kind, _ = _sample_report_template(*args, rng_a, prior_abnormal=False)
+    kind2, _ = _sample_report_template(*args, rng_b, prior_abnormal=True)
     assert (kind, kind2) == ("normal", "abnormal")
     assert rng_a.random() == rng_b.random()

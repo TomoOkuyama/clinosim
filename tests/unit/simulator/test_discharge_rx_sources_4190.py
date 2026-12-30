@@ -6,7 +6,7 @@ continued home medications, the protocol's ``continue_at_discharge``
 categories, the complication's continuation (with the triple-antithrombotic
 limit and the held-anticoagulant decisions), then the minor's weight-based
 doses and the queued holds. Each source is a module-level step; only the two
-steps that sample (``select_with_exclusive_classes``) receive the sub-RNG.
+steps that sample (``sample_with_exclusive_classes``) receive the sub-RNG.
 These tests pin that structure; the effect of every check is pinned by
 ``test_discharge_rx_item_checks_4189.py`` and the other discharge tests.
 """
@@ -63,9 +63,9 @@ def test_only_the_sampling_steps_receive_the_rng() -> None:
         params = inspect.signature(getattr(discharge_rx, name)).parameters
         assert ("rng" in params) == (name in DRAWING_STEPS), name
     build = _tree(discharge_rx.build_discharge_rx)
-    assert "select_with_exclusive_classes" not in _called_names(build)
+    assert "sample_with_exclusive_classes" not in _called_names(build)
     for name in STEPS:
-        samples = "select_with_exclusive_classes" in _called_names(_tree(getattr(discharge_rx, name)))
+        samples = "sample_with_exclusive_classes" in _called_names(_tree(getattr(discharge_rx, name)))
         assert samples == (name in DRAWING_STEPS), name
 
 

@@ -7,7 +7,7 @@ addressed to the institution's 御担当医 (the physician in charge) rather tha
 
 The letter's 紹介先 (910) section names an institution of the country's
 external-organization catalog. The narrative section and the FHIR Composition
-both read it from :func:`pick_external_hospital`, so a letter names the same
+both read it from :func:`select_external_hospital`, so a letter names the same
 institution in both. The pick is a sha256 modulo (RNG-neutral): the same
 ``(patient_id, encounter_id)`` resolves to the same catalog row everywhere.
 The addressee physician is not in the CIF, so the letter is addressed to the
@@ -63,7 +63,7 @@ def _catalog(country: str) -> list[dict[str, Any]]:
     return load_external_organizations(country)
 
 
-def pick_external_hospital(patient_id: str, encounter_id: str, country: str) -> dict[str, Any] | None:
+def select_external_hospital(patient_id: str, encounter_id: str, country: str) -> dict[str, Any] | None:
     """The institution a referral letter is addressed to, deterministic on
     ``(patient_id, encounter_id)``.
 

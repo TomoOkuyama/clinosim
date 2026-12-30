@@ -124,7 +124,7 @@ Submodule entry points used by the simulator (imported by path, not
 re-exported): `engine.generate_elective_bookings(registry, year, month,
 master_seed, country, ...)`, the scheduled admissions of one month, booked
 ahead of it, `aging.advance_population(registry, year, locale, *,
-window_start, rng)`, `mortality.draw_community_death` /
+window_start, rng)`, `mortality.sample_community_death` /
 `annual_death_probability`, `vital_status.record_hospital_death` /
 `sync_profile_death_dates` / `death_counts_by_place`,
 `newborn.register_newborn`, and

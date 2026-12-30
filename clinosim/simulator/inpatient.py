@@ -20,7 +20,7 @@ from clinosim.modules.clinical_course.complications import complication_names
 from clinosim.modules.clinical_course.delirium import delirium_code, derive_delirium, has_delirium
 from clinosim.modules.clinical_course.engine import (
     course_time_scale,
-    select_archetype,
+    sample_archetype,
 )
 from clinosim.modules.clinical_course.modifier_conditions import archetype_modifier_prevalence
 from clinosim.modules.clinical_course.prior_history import seed_prior_history
@@ -85,7 +85,7 @@ from clinosim.modules.staff.engine import (
     StaffRoster,
     assign_rehab_therapist,
     assign_staff,
-    select_surgical_team,
+    sample_surgical_team,
 )
 from clinosim.modules.triage.engine import ed_arrival, ed_bridge_encounter_id, ed_phase_window
 from clinosim.simulator._parameters import load_stay_parameters
@@ -783,7 +783,7 @@ def _admission_state(
     if forced_archetype:
         archetype = forced_archetype
     else:
-        archetype = select_archetype(
+        archetype = sample_archetype(
             severity,
             patient.physiological_profile,
             rng,
@@ -881,7 +881,7 @@ def _admission_encounter(
     encounter.clinical_course_archetype = archetype
 
     # Department resolution: granular YAML specialty → hospital's available department
-    from clinosim.simulator.hospital_ops import pick_ward, resolve_department
+    from clinosim.simulator.hospital_ops import resolve_department, sample_ward
 
     granular_dept = disease_department(protocol)
     department = resolve_department(granular_dept, hospital_ops)
@@ -891,7 +891,7 @@ def _admission_encounter(
     encounter.attending_physician_id = attending_id
 
     # Ward assignment from hospital config
-    encounter.ward_id = pick_ward(department, hospital_ops, rng)
+    encounter.ward_id = sample_ward(department, hospital_ops, rng)
     # Bed number from hospital ward_capacity (valid range for this ward)
     ward_cap = (hospital_ops or {}).get("ward_capacity", {}).get(encounter.ward_id, INPATIENT_WARD_CAPACITY_DEFAULT)
     bed_idx = int(rng.integers(1, ward_cap + 1))
@@ -1163,7 +1163,7 @@ def _revascularization_procedures(
     if plan.strategy != CABG:
         return [], [], None, None, None
     operation = cabg_operation(config.country)
-    surgeon_id, anes_id = select_surgical_team(roster, department, rng)
+    surgeon_id, anes_id = sample_surgical_team(roster, department, rng)
     record, impacts = simulate_surgery(
         patient,
         disease_id,
@@ -1230,7 +1230,7 @@ def _admission_procedures(
     if operate:
         # Surgeon from the owning surgical department, anesthesiologist from
         # anesthesiology (Issue #2068)
-        surgeon_id, anes_id = select_surgical_team(roster, department, rng)
+        surgeon_id, anes_id = sample_surgical_team(roster, department, rng)
         surgeon_id = surgeon_id or attending_id
         anes_id = anes_id or attending_id
         operating_rooms = int((hospital_ops or {}).get("resource_capacity", {}).get("operating_rooms", 2))

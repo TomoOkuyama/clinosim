@@ -92,7 +92,7 @@ def _sr_intent_from_clinical_intent(clinical_intent: str) -> str:
     return "order"
 
 
-def _pick_reason_text(source: Any, lang: str) -> str:
+def _select_reason_text(source: Any, lang: str) -> str:
     """Return the ``reasonCode.text`` payload preferring the locale-specific
     ``clinical_intent_ja`` when JP output + populated, else the EN
     ``clinical_intent`` (Issue #871).
@@ -994,7 +994,7 @@ def _build_imaging_sr(
         # cycle 8 cross-seed verify fix (CY7-01 regression): ordered_by 未設定
         # SR にも hospital-main を performer fallback として emit。
         sr["performer"] = [{"reference": "Organization/hospital-main"}]
-    reason_text = _pick_reason_text(order, lang)
+    reason_text = _select_reason_text(order, lang)
     if reason_text:
         sr["reasonCode"] = [{"text": reason_text}]
     return sr
@@ -1345,7 +1345,7 @@ def _build_sr_skeleton(
         # cycle 8 cross-seed verify fix (CY7-01 regression): 健診 panel SR 等
         # ordered_by 未指定 SR にも performer を hospital-main で fallback。
         sr["performer"] = [{"reference": "Organization/hospital-main"}]
-    reason_text = _pick_reason_text(anchor, lang)
+    reason_text = _select_reason_text(anchor, lang)
     if reason_text:
         sr["reasonCode"] = [{"text": reason_text}]
     # CY7-02 (Chain-7): SR.occurrenceDateTime — when the order should be

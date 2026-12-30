@@ -18,7 +18,7 @@
 - `PatientProfile`: Layer 2 プロファイル (`clinosim/types/patient.py`)。
 
 ## 依存
-- `population` (`PersonRecord`、`pediatric_height_params`、連絡先の氏名・電話番号のための `person_identity`、`pick_active_chemo_regimen`)
+- `population` (`PersonRecord`、`pediatric_height_params`、連絡先の氏名・電話番号のための `person_identity`、`sample_active_chemo_regimen`)
 - `longitudinal` (その年の stage、BMI、SBP の潜在値)
 - `drug_safety` (自宅内服薬のゲート)、`observation` (`pediatric_vital_range`)、`locale` の loader
 

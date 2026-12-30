@@ -87,7 +87,7 @@ from clinosim.simulator.encounter_setup import (
     attach_orders,
     encounter_diagnosis,
 )
-from clinosim.simulator.hospital_ops import pick_ward, resolve_department
+from clinosim.simulator.hospital_ops import resolve_department, sample_ward
 from clinosim.types.clinical import ConditionEvent
 from clinosim.types.config import HealthcareSystemConfig, SimulatorConfig
 from clinosim.types.encounter import (
@@ -164,7 +164,7 @@ def _simulate_unknown_condition(
     encounter.department_id = department
     attending_id = assign_staff("admission", department, roster, rng).get("attending_physician", FALLBACK_PHYSICIAN_ID)
     encounter.attending_physician_id = attending_id
-    encounter.ward_id = pick_ward(department, hospital_ops, rng)
+    encounter.ward_id = sample_ward(department, hospital_ops, rng)
     ward_cap = (hospital_ops or {}).get("ward_capacity", {}).get(encounter.ward_id, UNK_WARD_CAPACITY_DEFAULT)
     bed_idx = int(rng.integers(1, ward_cap + 1))
     encounter.bed_number = f"{encounter.ward_id}-{bed_idx:02d}"

@@ -6,7 +6,7 @@ patient age.
 
 Fix: added ``max_age: 64`` on the Paroxetine entry in
 ``chronic_medications.yaml``, and extended
-``select_with_exclusive_classes`` (``modules/_shared.py``) with
+``sample_with_exclusive_classes`` (``modules/_shared.py``) with
 optional ``patient_age`` filtering. Elderly patients still receive
 SSRI treatment via the geriatric-first-line drugs (Sertraline,
 Escitalopram); only Paroxetine drops out.
@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from clinosim.modules._shared import select_with_exclusive_classes
+from clinosim.modules._shared import sample_with_exclusive_classes
 
 
 def _f41_specs():
@@ -32,7 +32,7 @@ def _f41_specs():
 def test_paroxetine_never_picked_for_age_70():
     # Sweep 500 different seeds; age 70 must never yield Paroxetine.
     for seed in range(500):
-        picked = select_with_exclusive_classes(
+        picked = sample_with_exclusive_classes(
             _f41_specs(),
             {"ssri", "snri"},
             np.random.default_rng(seed),
@@ -48,7 +48,7 @@ def test_paroxetine_still_picked_for_age_40():
     # (0.10 probability × 500 seeds ≈ 50 expected).
     hits = 0
     for seed in range(500):
-        picked = select_with_exclusive_classes(
+        picked = sample_with_exclusive_classes(
             _f41_specs(),
             {"ssri", "snri"},
             np.random.default_rng(seed),
@@ -63,7 +63,7 @@ def test_paroxetine_picked_at_age_64_boundary():
     # Boundary: max_age=64 means age 64 is INCLUSIVE (still eligible).
     hits = 0
     for seed in range(500):
-        picked = select_with_exclusive_classes(
+        picked = sample_with_exclusive_classes(
             _f41_specs(),
             {"ssri", "snri"},
             np.random.default_rng(seed),
@@ -77,7 +77,7 @@ def test_paroxetine_picked_at_age_64_boundary():
 def test_paroxetine_dropped_at_age_65_boundary():
     # Boundary: age 65 is above the ceiling — Paroxetine dropped.
     for seed in range(500):
-        picked = select_with_exclusive_classes(
+        picked = sample_with_exclusive_classes(
             _f41_specs(),
             {"ssri", "snri"},
             np.random.default_rng(seed),
@@ -91,7 +91,7 @@ def test_elderly_still_receive_geriatric_first_line_ssri():
     # the fix only removes Paroxetine, not the entire ssri class.
     ssri_hits = 0
     for seed in range(500):
-        picked = select_with_exclusive_classes(
+        picked = sample_with_exclusive_classes(
             _f41_specs(),
             {"ssri", "snri"},
             np.random.default_rng(seed),
@@ -110,7 +110,7 @@ def test_no_age_parameter_preserves_pre_1325_behavior():
     # see the pre-1325 behavior (age filter no-op).
     hits = 0
     for seed in range(500):
-        picked = select_with_exclusive_classes(
+        picked = sample_with_exclusive_classes(
             _f41_specs(),
             {"ssri", "snri"},
             np.random.default_rng(seed),

@@ -89,7 +89,7 @@ from clinosim.types.encounter import (
 # 実務では 40-64 でも保険加入者は特定健診対象になる場合があるが、MVP は
 # 年齢帯単一 dispatch で単純化する。将来 sub-PR で保険種別 / 就業状態を
 # 参照した精緻化余地あり。
-def _pick_checkup_type(age: int) -> str:
+def _select_checkup_type(age: int) -> str:
     if age >= CHECKUP_TYPE_REGIONAL_UNION_AGE_MIN:
         return "regional_union"
     if age >= CHECKUP_TYPE_SPECIFIC_AGE_MIN:
@@ -613,7 +613,7 @@ def enrich_health_checkup(ctx: Any) -> None:
         # Issue #2940: 死亡日当日以降の健診は作らない。
         if not _alive_on_checkup_date(ctx, patient_id, patient, checkup_date):
             continue
-        checkup_type = _pick_checkup_type(age)
+        checkup_type = _select_checkup_type(age)
         encounter = _build_checkup_encounter(
             patient_id,
             checkup_date,

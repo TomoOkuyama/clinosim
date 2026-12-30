@@ -350,7 +350,7 @@ def _band_lookup(bands: dict, age: int) -> float:
     return float(lookup_age_band(bands, age, 0.0))
 
 
-def _pick_flu_month(
+def _sample_flu_month(
     seasonal_dist: dict[str, float],
     season_yr: int,
     start: date,
@@ -506,7 +506,7 @@ def add_first_season_flu_doses(
     return imms
 
 
-def _pick_wave_epoch_date(
+def _sample_wave_epoch_date(
     wave_epochs: list[dict],
     start: date,
     as_of: date,
@@ -950,7 +950,7 @@ def generate_immunizations_for_country(
             # window opens in Jan/Feb of the year (they can still take the
             # tail end of the prior season). as_of.year+1 handles doses that
             # roll to Jan/Feb after the season anchor, then get filtered
-            # against as_of by _pick_flu_month.
+            # against as_of by _sample_flu_month.
             seasonal_dist = v.get("seasonal_distribution") or {}
             default_month = int(v.get("season_month", 10))
             if seasonal_dist:
@@ -965,7 +965,7 @@ def generate_immunizations_for_country(
             for yr in season_years:
                 slot = stream(f"{_name}|season|{yr}")
                 if seasonal_dist:
-                    occ = _pick_flu_month(seasonal_dist, yr, start, date.max, slot)
+                    occ = _sample_flu_month(seasonal_dist, yr, start, date.max, slot)
                     if occ is None:
                         continue
                 else:
@@ -1154,7 +1154,7 @@ def generate_immunizations_for_country(
                 # back to uniform when yaml declares no epochs (e.g. PPSV23).
                 wave_epochs = v.get("wave_epochs")
                 if wave_epochs:
-                    occ = _pick_wave_epoch_date(wave_epochs, start, span_end, age_at, slot)
+                    occ = _sample_wave_epoch_date(wave_epochs, start, span_end, age_at, slot)
                     if occ is None:
                         continue
                 else:

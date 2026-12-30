@@ -25,7 +25,7 @@ from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.document.narrative.registry import document_loinc
 from clinosim.modules.output.fhir_r4.documents.referral_orgs import (
     format_referral_destination_text,
-    pick_external_hospital,
+    select_external_hospital,
 )
 from clinosim.modules.output.fhir_r4.lib.common import _escape_html
 
@@ -214,7 +214,7 @@ def _build_jp_clins_referral_note_composition(
     pid = _o(doc, "patient_id", "") or ""
     eid = _o(doc, "encounter_id", "") or ""
     external_dest = (
-        pick_external_hospital(pid, eid, country=country) if country_profile(country).uses("jp_clins") else None
+        select_external_hospital(pid, eid, country=country) if country_profile(country).uses("jp_clins") else None
     )
 
     top_entry_by_code: dict[str, list[dict[str, str]]] = {

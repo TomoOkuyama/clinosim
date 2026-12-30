@@ -17,7 +17,7 @@ import pytest
 
 from clinosim.locale.loader import load_inpatient_subjective_pool, resolve_localized_display
 from clinosim.modules.document.engine import _clinical_impression_records
-from clinosim.modules.document.narrative.renderers._composers import pick_stable_progress_phrase
+from clinosim.modules.document.narrative.renderers._composers import select_stable_progress_phrase
 from clinosim.modules.document.narrative.replacement_strategy import _build_extra_context
 from tests.unit.modules.document.narrative.test_safety_skip_event_types import _make_ctx, _Spec
 
@@ -80,5 +80,5 @@ def test_the_snapshot_day_phrase_of_an_open_stay_is_not_the_discharge_eve(lang: 
     eve = {resolve_localized_display(p, lang, fallback="") for p in pool.get("eve") or []}
     late = {resolve_localized_display(p, lang, fallback="") for p in pool.get("late") or []}
     for day_index in (3, 4):  # the snapshot day and the one before it, los_days 4 (states through the snapshot)
-        phrase = pick_stable_progress_phrase(_open_ctx(lang, day_index=day_index, los_days=4), lang=lang)
+        phrase = select_stable_progress_phrase(_open_ctx(lang, day_index=day_index, los_days=4), lang=lang)
         assert phrase and phrase not in eve | late, phrase

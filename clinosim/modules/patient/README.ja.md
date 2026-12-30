@@ -153,7 +153,7 @@ from clinosim.modules.patient.activator import (
   糖尿病の `HbA1c x.x%` stage text と engine 所有の慢性 stage を
   `person.longitudinal_history` から読む)。
 - `clinosim.modules.population.engine` — `PersonRecord`、
-  `pick_active_chemo_regimen` (遅延)。
+  `sample_active_chemo_regimen` (遅延)。
 - `clinosim.modules.population.person_identity` — `sample_given_name`
   (緊急連絡先氏名サンプリング)、`generate_phone` (連絡先の携帯番号、遅延)。
 - `clinosim.modules.population.pediatric_anthropometry` — 小児分岐の

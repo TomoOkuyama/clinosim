@@ -73,7 +73,7 @@ def _hours_to_surgery(proc_data: dict, country: str, rng: np.random.Generator) -
     return max(floor, float(rng.normal(mean, sd)))
 
 
-def choose_by_probability(options: list[dict[str, Any]], rng: np.random.Generator) -> dict[str, Any]:
+def sample_by_probability(options: list[dict[str, Any]], rng: np.random.Generator) -> dict[str, Any]:
     """One of ``options`` by one ``rng.random()`` draw (Issue #4501): the first
     option whose cumulative ``probability`` exceeds the draw; the last option
     states none and takes the rest (``protocol_blocks.ProcedureAlternative``)."""
@@ -90,10 +90,10 @@ def procedure_alternative(alternatives: list[dict[str, Any]], rng: np.random.Gen
     """The operation drawn among the protocol's ``procedure.alternatives``
     (Issue #4501): its type, procedure-code mapping key and implants. One draw
     for the operation, and a second only when it has an ``implant_choice``."""
-    chosen = choose_by_probability(alternatives, rng)
+    chosen = sample_by_probability(alternatives, rng)
     choice = chosen.get("implant_choice")
     if choice:
-        implants = [str(choose_by_probability(choice, rng)["implant"])]
+        implants = [str(sample_by_probability(choice, rng)["implant"])]
     else:
         implants = [str(i) for i in chosen.get("implants") or []]
     return str(chosen["type"]), str(chosen["procedure_mapping_key"]), implants

@@ -90,7 +90,7 @@ def enrich_medication_monitoring(ctx: Any) -> None:
 
 def _record_sort_key(record: Any) -> tuple[str, datetime]:
     patient = _get(record, "patient")
-    encounter = _pick_target_encounter(record)
+    encounter = _select_target_encounter(record)
     when = getattr(encounter, "admission_datetime", None) if encounter is not None else None
     return (str(getattr(patient, "patient_id", "") or ""), when or datetime.min)
 
@@ -124,7 +124,7 @@ def _inject_for_record(
     if not matched_drugs:
         return
 
-    encounter = _pick_target_encounter(record)
+    encounter = _select_target_encounter(record)
     if encounter is None:
         return
 
@@ -222,7 +222,7 @@ def _relate_egfr_on_the_day(record: Any, patient: Any, country: str, day_of: dat
             results[:] = [r for r in results if id(r) not in dropped]
 
 
-def _pick_target_encounter(record: Any) -> Any | None:
+def _select_target_encounter(record: Any) -> Any | None:
     """Return the first outpatient encounter, else the first encounter, else None.
 
     A synthesised vaccination visit draws no monitoring lab (Issue #5177): it is
@@ -337,7 +337,7 @@ def _inject_one_lab(
     timing = load_monitoring_timing()
     draw = timing["draw_minutes"]
     jitter_min = int(enricher_rng.integers(int(draw["low"]), int(draw["high"])))
-    ordered_dt, result_dt = _draw_times(encounter, admit_dt, jitter_min, timing)
+    ordered_dt, result_dt = _blood_draw_times(encounter, admit_dt, jitter_min, timing)
 
     # Compute observed value via the shared 3-layer noise + physiologic-limit
     # clamp used everywhere else (`clinosim/modules/observation/engine.py`).
@@ -364,7 +364,7 @@ def _inject_one_lab(
     # Issue #871: bilingual `clinical_intent` — EN stays as the CIF canonical
     # (behavior-parseable form used by `_sr_intent_from_clinical_intent`,
     # `order.route.determine_route`, etc.); JA is display-only and
-    # consumed by the JP SR emit path via `_pick_reason_text`. When
+    # consumed by the JP SR emit path via `_select_reason_text`. When
     # `rationale_ja` is empty (YAML not yet migrated), leave the JA slot
     # empty so the emit path falls back to the EN string.
     clinical_intent_ja = (
@@ -399,7 +399,7 @@ def _inject_one_lab(
     _append(record, "lab_results", result)
 
 
-def _draw_times(
+def _blood_draw_times(
     encounter: Any, admit_dt: datetime, jitter_min: int, timing: dict[str, Any]
 ) -> tuple[datetime, datetime]:
     """Order and result time of a monitoring lab.

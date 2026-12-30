@@ -12,8 +12,8 @@ from clinosim.fired_counters import snapshot as fired
 from clinosim.modules.newborn import enrich_newborn
 from clinosim.modules.newborn.engine import (
     build_metabolic_screen_workflow_data,
-    draw_metabolic_screen,
     reset_perinatal_baseline_tracker,
+    sample_metabolic_screen,
 )
 from clinosim.modules.newborn.fhir_emit import (
     _bb_newborn_metabolic_screen_diagnostic_report,
@@ -97,7 +97,7 @@ def test_result_on_the_snapshot_day_end_is_kept() -> None:
 
 def test_engine_always_produces_the_result() -> None:
     out = build_metabolic_screen_workflow_data(
-        _birth_record(), "JP", draw=draw_metabolic_screen(determinism.default_rng(0))
+        _birth_record(), "JP", draw=sample_metabolic_screen(determinism.default_rng(0))
     )
     assert out is not None and "result_pending" not in out and out["result_datetime"] > out["collected_datetime"]
 

@@ -29,7 +29,7 @@ staff identities the simulator hands to encounter builders + FHIR
   (Issue #915), country-appropriate name (JP kanji + kana pair) and
   phone / email generation, event-type → staff-role dispatch in
   `assign_staff`, surgeon + anesthesiologist pick in
-  `select_surgical_team`, ward- / department-scoped nurse pool in
+  `sample_surgical_team`, ward- / department-scoped nurse pool in
   `scoped_nurses`.
 - **In scope (fallback IDs)**: `FALLBACK_PHYSICIAN_ID = "DR-001"`,
   `FALLBACK_NURSE_ID = "NS-001"`, `FALLBACK_TECH_ID = "TECH-001"`
@@ -60,7 +60,7 @@ from clinosim.modules.staff.engine import (
     FALLBACK_PHYSICIAN_ID,             # "DR-001"
     FALLBACK_NURSE_ID,                 # "NS-001"
     FALLBACK_TECH_ID,                  # "TECH-001"
-    select_surgical_team,              # (roster, department, rng) -> (surgeon_id, anesthesiologist_id)
+    sample_surgical_team,              # (roster, department, rng) -> (surgeon_id, anesthesiologist_id)
     roster_departments,                # (hospital_config) -> list[str] (configured + anesthesiology)
     scoped_nurses,                     # (roster, *, ward="", department="") -> list[StaffMember]
 )
@@ -159,7 +159,7 @@ the first block; the `engine` names are imported from the submodule.
 ```
 clinosim/modules/staff/
   __init__.py                     public API (StaffMember, StaffRoster, generate_roster, assign_staff)
-  engine.py                       roster generation + assign_staff / select_surgical_team / scoped_nurses + name / phone / email helpers
+  engine.py                       roster generation + assign_staff / sample_surgical_team / scoped_nurses + name / phone / email helpers
   _staff_thresholds.py            named threshold constants (Issue #562)
   SPEC.md / SPEC.ja.md            specification (roster rules, assignment, what is not implemented)
 ```
@@ -179,7 +179,7 @@ from the encounter code paths listed below.
 | Consumer | Where | Role |
 |---|---|---|
 | Simulator engine | [`clinosim/simulator/engine.py`](../../simulator/engine.py) | Builds the run's roster with `generate_roster(..., hospital_config=hospital_ops)`. |
-| Encounter builder (inpatient) | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | `assign_staff("admission", department, roster, rng)` for attending + primary nurse; `select_surgical_team` for surgeon + anesthesiologist. |
+| Encounter builder (inpatient) | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | `assign_staff("admission", department, roster, rng)` for attending + primary nurse; `sample_surgical_team` for surgeon + anesthesiologist. |
 | Encounter builders (outpatient / ED / perinatal / unknown-condition) | [`outpatient.py`](../../simulator/outpatient.py), [`emergency.py`](../../simulator/emergency.py), [`perinatal.py`](../../simulator/perinatal.py), [`unknown_condition.py`](../../simulator/unknown_condition.py) | Rounds / admission / medication administration / lab collection assignment with `FALLBACK_*` defaults. |
 | Daily loop + medication pipeline | [`daily_loop.py`](../../simulator/daily_loop.py), [`medication_pipeline.py`](../../simulator/medication_pipeline.py) | `assign_staff("medication_administration", …)`, falling back to `FALLBACK_NURSE_ID`. |
 | Lab pipeline | [`clinosim/simulator/lab_pipeline.py`](../../simulator/lab_pipeline.py) | `assign_staff("lab_result", …)` for the performing technician, uses `FALLBACK_TECH_ID` when the roster is empty. |
@@ -201,7 +201,7 @@ Individual files:
 - [`tests/unit/modules/test_staff_fallback_constants.py`](../../../tests/unit/modules/test_staff_fallback_constants.py)
   — `FALLBACK_*` constants + module-level naming (Issue #562).
 - [`tests/unit/modules/staff/test_surgical_team_assignment.py`](../../../tests/unit/modules/staff/test_surgical_team_assignment.py)
-  — anesthesiology roster, `select_surgical_team`, attending fallback
+  — anesthesiology roster, `sample_surgical_team`, attending fallback
   excluding anesthesiologists (Issue #2068; not matched by `-k staff`).
 
 Coverage gap: beyond the anesthesiology cases above, roster generation

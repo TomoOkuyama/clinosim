@@ -13,8 +13,8 @@ from clinosim.modules.population.engine import PopulationRegistry
 from clinosim.modules.population.mortality import (
     annual_death_probability,
     community_death_share,
-    draw_community_death,
     qx_for,
+    sample_community_death,
     smr_normalizers,
 )
 from clinosim.types.population import PersonRecord
@@ -69,7 +69,7 @@ def test_partial_exposure_never_dates_death_outside_it() -> None:
     hits = 0
     for seed in range(400):
         nb.date_of_death = nb.death_place = None
-        q = draw_community_death(
+        q = sample_community_death(
             nb, 2025, "US", np.random.default_rng(seed), exposure=(date(2025, 10, 23), date(2025, 12, 31))
         )
         if q is not None:

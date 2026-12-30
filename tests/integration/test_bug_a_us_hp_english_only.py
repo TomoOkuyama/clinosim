@@ -4,7 +4,7 @@ Bug A ("US H&P Japanese contamination"): pre-fix, every ADMISSION_HP (LOINC
 34117-2) HPI + Physical Examination section emitted Japanese text for US
 (en-locale) cohorts, because several `template_generator.py` builders read a
 `_ja`-suffixed field unconditionally. Task 9 fixed the locale-routing bug via
-`_pick_localized(tmpl, key_base, lang)`; Task 10 populated missing `_en` YAML
+`_select_localized(tmpl, key_base, lang)`; Task 10 populated missing `_en` YAML
 peers for every field that carries a per-language split.
 
 Two sections ("hpi", "physical_examination") are a *known, separate,

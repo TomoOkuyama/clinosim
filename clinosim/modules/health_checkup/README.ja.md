@@ -58,7 +58,7 @@ from clinosim.modules.health_checkup import (
 ```
 
 内部 helper (`engine.py`) — public surface ではないが test 参照に有用:
-`_patient_selected(rng)`, `_pick_checkup_type(age)`,
+`_patient_selected(rng)`, `_select_checkup_type(age)`,
 `_checkup_date(draw, fiscal_year, country, *, window_start, first_visit, stays)`,
 `_derive_checkup_values(patient, rng, *, charted_bmi, when)`, `_interp_for(lab_name, value)`, `checkup_lab_names()`,
 `_build_checkup_encounter`, `_build_checkup_lab_results`,
@@ -127,7 +127,7 @@ tier 閾値 (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
     校正定数であり、`employment_status = employed` の患者には
     絞っていない。
   - `min_age_years` (40、`HEALTH_CHECKUP_MIN_AGE`) — 受診資格の最低年齢。
-- 年齢 tier dispatch (`_pick_checkup_type`):
+- 年齢 tier dispatch (`_select_checkup_type`):
   - 40-64 歳 → `"occupational"` (事業者健診、労安衛法定)。
   - 65-74 歳 → `"specific"` (特定健診、40-74 保険 base)。
   - 75 歳以上 → `"regional_union"` (広域連合健診、後期高齢者医療)。

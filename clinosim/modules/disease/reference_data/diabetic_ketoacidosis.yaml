@@ -396,7 +396,7 @@ outcome_benchmarks:
 # Patient profile (immune_reactivity, treatment_sensitivity) modulates amplitude.
 # ============================================================
 # Issue #2249: the probabilities below are base rates BEFORE the severity
-# multipliers and archetype_modifiers in clinical_course.select_archetype.
+# multipliers and archetype_modifiers in clinical_course.sample_archetype.
 # They are fitted so that the realised mix over admitted patients (US + JP
 # cohorts, 84 selections) lands on the intended split: smooth_recovery 60,
 # dip_then_recovery 15, plateau 10, treatment_resistant 8,

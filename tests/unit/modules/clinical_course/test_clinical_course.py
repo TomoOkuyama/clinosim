@@ -9,7 +9,7 @@ from clinosim.modules.clinical_course.engine import (
     _interpolate,
     evaluate_complications,
     get_daily_directive,
-    select_archetype,
+    sample_archetype,
 )
 from clinosim.types.patient import PatientPhysiologicalProfile
 
@@ -27,14 +27,14 @@ def rng():
 @pytest.mark.unit
 class TestSelectArchetype:
     def test_returns_valid_archetype(self, normal_profile, rng):
-        result = select_archetype("moderate", normal_profile, rng)
+        result = sample_archetype("moderate", normal_profile, rng)
         assert result in FALLBACK_PROBABILITIES
 
     def test_severe_favors_deterioration(self, rng):
         profile = PatientPhysiologicalProfile()
         counts: dict[str, int] = {}
         for _ in range(1000):
-            a = select_archetype("severe", profile, rng)
+            a = sample_archetype("severe", profile, rng)
             counts[a] = counts.get(a, 0) + 1
         assert counts.get("gradual_deterioration", 0) > 30
         assert counts.get("sudden_deterioration", 0) > 10
@@ -43,7 +43,7 @@ class TestSelectArchetype:
         profile = PatientPhysiologicalProfile()
         counts: dict[str, int] = {}
         for _ in range(1000):
-            a = select_archetype("mild", profile, rng)
+            a = sample_archetype("mild", profile, rng)
             counts[a] = counts.get(a, 0) + 1
         assert counts.get("smooth_recovery", 0) > 500
 
@@ -57,13 +57,13 @@ class TestSelectArchetype:
         low = PatientPhysiologicalProfile(immune_reactivity=0.2)
         counts: dict[str, int] = {}
         for _ in range(1000):
-            a = select_archetype("moderate", low, rng, protocol_modifiers=mods, patient=None)
+            a = sample_archetype("moderate", low, rng, protocol_modifiers=mods, patient=None)
             counts[a] = counts.get(a, 0) + 1
         normal = PatientPhysiologicalProfile(immune_reactivity=0.5)
         normal_counts: dict[str, int] = {}
         rng2 = np.random.default_rng(42)
         for _ in range(1000):
-            a = select_archetype("moderate", normal, rng2, protocol_modifiers=mods, patient=None)
+            a = sample_archetype("moderate", normal, rng2, protocol_modifiers=mods, patient=None)
             normal_counts[a] = normal_counts.get(a, 0) + 1
         assert counts.get("treatment_resistant", 0) > normal_counts.get("treatment_resistant", 0)
 
@@ -74,7 +74,7 @@ class TestSelectArchetype:
         }
         counts: dict[str, int] = {}
         for _ in range(100):
-            a = select_archetype("moderate", normal_profile, rng, protocol_archetypes=yaml_archs)
+            a = sample_archetype("moderate", normal_profile, rng, protocol_archetypes=yaml_archs)
             counts[a] = counts.get(a, 0) + 1
         assert counts.get("custom_arch", 0) > 80
 

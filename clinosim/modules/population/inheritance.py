@@ -63,7 +63,7 @@ _MOTHER_GENOTYPE_PROBS: dict[str, tuple[tuple[str, float], ...]] = {
 # ``locale/<cc>/population_genetics.yaml`` (Issue #3142).
 
 
-def _sample_mother_genotype(mother_phenotype: str, q: float) -> str:
+def _select_mother_genotype(mother_phenotype: str, q: float) -> str:
     """Pick the mother's genotype (two-letter allele pair) for a given
     phenotype using a precomputed quantile ``q``. Phenotypes outside
     the ABO vocabulary fall through to ``"OO"`` (clinically-safe
@@ -79,7 +79,7 @@ def _sample_mother_genotype(mother_phenotype: str, q: float) -> str:
     return options[-1][0]
 
 
-def _sample_population_allele(country: str, q: float) -> str:
+def _select_population_allele(country: str, q: float) -> str:
     """Pick a single ABO allele from the locale allele-frequency table."""
     freq = load_population_genetics(country).abo_allele_frequencies
     acc = 0.0
@@ -132,14 +132,14 @@ def derive_newborn_blood_type(
     """
     q_mother_genotype, q_mother_allele, q_father_source, q_father_allele = (float(q) for q in rng.random(4))
 
-    mother_genotype = _sample_mother_genotype(mother_blood_type, q_mother_genotype)
+    mother_genotype = _select_mother_genotype(mother_blood_type, q_mother_genotype)
     mother_allele = mother_genotype[0] if q_mother_allele < 0.5 else mother_genotype[1]
 
     if father_blood_type:
-        father_genotype = _sample_mother_genotype(father_blood_type, q_father_source)
+        father_genotype = _select_mother_genotype(father_blood_type, q_father_source)
         father_allele = father_genotype[0] if q_father_allele < 0.5 else father_genotype[1]
     else:
-        father_allele = _sample_population_allele(country, q_father_allele)
+        father_allele = _select_population_allele(country, q_father_allele)
 
     return _phenotype_from_alleles(mother_allele, father_allele)
 

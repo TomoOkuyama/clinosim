@@ -77,7 +77,7 @@ from clinosim.modules.diagnosis.nonspecific_codes import (
 )
 from clinosim.modules.diagnosis.sex_gating import (
     is_sex_locked_for,               # (code, patient_sex) -> bool — ICD-10 の解剖学的性別ロック (Issue #947)
-    pick_sex_compatible_dx_code,     # (candidates, patient_sex, *, icd_attr="icd_code") -> candidate | None
+    select_sex_compatible_dx_code,     # (candidates, patient_sex, *, icd_attr="icd_code") -> candidate | None
     SexRestrictionRules,             # icd10_sex_restrictions.yaml の Pydantic model (Issue #2956)
 )
 from clinosim.modules.diagnosis.lab_derived_dx import (
@@ -106,7 +106,7 @@ seed offset 無し)。
 - `clinosim.fired_counters` — `count` (`sex_gating.py`。refactoring 証明用の
   counter で出力には現れない)。
 - `clinosim.modules.diagnosis.sex_gating` — `is_sex_locked_for`、
-  `pick_sex_compatible_dx_code` (engine は `patient_sex` 指定時のみ遅延
+  `select_sex_compatible_dx_code` (engine は `patient_sex` 指定時のみ遅延
   import)。Condition を割り当てる全 dispatch site が `is_sex_locked_for`
   を呼ぶ。simulator の `helpers.py` (`chronic_code_from_discharge`) と
   `implied_chronic.py` (`implied_chronic_codes_to_add`) はここから import する。
@@ -151,7 +151,7 @@ seed offset 無し)。
   `diagnostic.differential` / progression / LR を持たないときの
   fallback。未知の disease id は `bacterial_pneumonia` の差別に fallback)。
 - **性別ゲート** ([`sex_gating.py`](sex_gating.py)、Issue #947):
-  `is_sex_locked_for` と `pick_sex_compatible_dx_code` は lock 表
+  `is_sex_locked_for` と `select_sex_compatible_dx_code` は lock 表
   [`reference_data/icd10_sex_restrictions.yaml`](reference_data/icd10_sex_restrictions.yaml)
   (`male_only` / `female_only` の ICD-10 code。`extra="forbid"` の
   `SexRestrictionRules` で検証) を読む。候補 walk は RNG を消費しない。
@@ -203,7 +203,7 @@ clinosim/modules/diagnosis/
   _diagnosis_thresholds.py       working / confirmed cutoff + age prior + neutral LR fallback (Issue #637)
   lab_derived_dx.py              POST_ENCOUNTER enricher: Creatinine peak -> N17.9 working dx (Issue #1326)
   visit_diagnosis_refinement.py  visit_code_refines_problem: 上記 YAML を読む (Issue #4891)
-  sex_gating.py                  ICD-10 性別ゲート: is_sex_locked_for、pick_sex_compatible_dx_code、SexRestrictionRules (Issue #947)
+  sex_gating.py                  ICD-10 性別ゲート: is_sex_locked_for、select_sex_compatible_dx_code、SexRestrictionRules (Issue #947)
   reference_data/
     builtin_differentials.yaml   built-in 差別ライブラリ
     icd10_sex_restrictions.yaml  片方の性別にロックされた ICD-10 code (sex_gating.py)

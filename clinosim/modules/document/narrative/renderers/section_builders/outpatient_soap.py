@@ -72,9 +72,9 @@ from clinosim.modules.document.narrative._outpatient_results import (
 )
 from clinosim.modules.document.narrative._prescription_line import prescription_bits
 from clinosim.modules.document.narrative._template_helpers import (
-    _pick_localized,
     _render_home_med_name,
     _render_safety_skips_line,
+    _select_localized,
 )
 from clinosim.modules.document.narrative._visit_reason import (
     join_sentences,
@@ -223,7 +223,7 @@ def _get_soap_template(ctx: NarrativeContext) -> Any | None:
     # L3: chronic-condition registry (v9 new)
     #
     # Session-98 log-noise fix: the registry (`chronic_soap_templates.yaml`)
-    # only carries `_ja` fields today. On EN runs `_pick_localized` would
+    # only carries `_ja` fields today. On EN runs `_select_localized` would
     # emit "template locale field subjective_en missing" and fall through
     # to the CIF-composed EN path anyway — 91,640 warnings on the p=10000
     # US sim, all no-op. Skip the registry entirely for EN so the
@@ -290,11 +290,11 @@ def build_outpatient_subjective(generator: TemplateNarrativeGenerator, ctx: Narr
     template_prose = ""
     if soap is not None:
         if _o(soap, "subjective", None):
-            template_prose = _pick_localized(soap, "subjective", lang, ctx)
+            template_prose = _select_localized(soap, "subjective", lang, ctx)
             if template_prose == fallback:
                 template_prose = ""
         if not interval_events(ctx) and _o(soap, "no_interval_event", None):
-            no_event = _pick_localized(soap, "no_interval_event", lang, ctx)
+            no_event = _select_localized(soap, "no_interval_event", lang, ctx)
             template_prose = join_sentences([template_prose, no_event], lang) if template_prose else no_event
     if composed and template_prose:
         facts.extend(
@@ -422,7 +422,7 @@ def build_outpatient_objective(generator: TemplateNarrativeGenerator, ctx: Narra
     v9 (2026-08-17 evening) FIX: v11 review found 82% of outpatient
     objective sections were "特記事項なし" because the chronic SOAP
     registry supplied templates with `{vital_line}` placeholders that
-    _pick_localized couldn't resolve, and the whole section fell back
+    _select_localized couldn't resolve, and the whole section fell back
     to the generic phrase. The registry has been simplified (no
     placeholders) and this builder now:
       1. Composes the CIF vitals line (BP/HR/RR/SpO2/T) as the primary content
@@ -462,7 +462,7 @@ def build_outpatient_objective(generator: TemplateNarrativeGenerator, ctx: Narra
     soap = _get_soap_template(ctx)
     if soap is not None:
         if _o(soap, "objective", None):
-            template_prose = _pick_localized(soap, "objective", lang, ctx)
+            template_prose = _select_localized(soap, "objective", lang, ctx)
             if template_prose == fallback:
                 # _fill_template_placeholders returned the fallback marker
                 # (unresolvable placeholder); treat as empty so vitals alone
@@ -535,7 +535,7 @@ def build_outpatient_assessment(generator: TemplateNarrativeGenerator, ctx: Narr
 
     soap = _get_soap_template(ctx)
     if soap is not None:
-        text = _pick_localized(soap, "assessment", lang, ctx)
+        text = _select_localized(soap, "assessment", lang, ctx)
         if text:
             facts.append(f"encounter_protocol.narrative.outpatient_soap_template.assessment_{lang}")
             if integrated:
@@ -855,7 +855,7 @@ def _chronic_assessment(ctx: NarrativeContext, skip_code: str = "") -> _ChronicA
     med_rows = [m for m in cur_meds if _render_home_med_name(m, lang=ctx.target_lang)]
     med_names_display = [_render_home_med_name(m, lang=ctx.target_lang) for m in med_rows]
 
-    def _pick_med_by_class(class_key: str) -> str | None:
+    def _select_med_by_class(class_key: str) -> str | None:
         """Every current medication of a chronic-condition class, joined
         (Issue #3250: all the drugs of the class, not the first): a name
         containing a hint of ``chronic-med-class-hints.yaml`` (in the output
@@ -911,7 +911,7 @@ def _chronic_assessment(ctx: NarrativeContext, skip_code: str = "") -> _ChronicA
                 sbp=_bp_target[0],
                 dbp=_bp_target[1],
             )
-            med = _pick_med_by_class("hypertension")
+            med = _select_med_by_class("hypertension")
             med_tail = t("chronic_assessment.med_continue_tail", lang, med=med) if med else ""
             interp = f"BP {int(sbp)}/{int(dbp)} mmHg — {target} — {ctrl}{med_tail}" + t("list_sep.period", lang)
             # Issue #3250: a reading above target calls for a plan action.
@@ -976,7 +976,7 @@ def _chronic_assessment(ctx: NarrativeContext, skip_code: str = "") -> _ChronicA
                 if _emit_glucose:
                     out.cited.add("glucose")
                     parts_dm.append(t("chronic_labs.glucose_line", lang, value=v_g, unit=u_g or "mg/dL"))
-            med = _pick_med_by_class("diabetes")
+            med = _select_med_by_class("diabetes")
             if med:
                 parts_dm.append(t("prescription.medication_continue", lang, med=med))
             if parts_dm:
@@ -1023,7 +1023,7 @@ def _chronic_assessment(ctx: NarrativeContext, skip_code: str = "") -> _ChronicA
                     if _target is not None
                     else ""
                 )
-                med = _pick_med_by_class("dyslipidemia")
+                med = _select_med_by_class("dyslipidemia")
                 med_tail = t("chronic_assessment.med_continue_tail", lang, med=med) if med else ""
                 interp = f"LDL {v} {u or 'mg/dL'}{_when('ldl')} — {target_part}{ctrl}{med_tail}" + t(
                     "list_sep.period", lang
@@ -1101,7 +1101,7 @@ def _chronic_assessment(ctx: NarrativeContext, skip_code: str = "") -> _ChronicA
                 else:
                     parts_afib.append(t("chronic_assessment.doac_renal_to_check", lang))
                     out.plans.append(t("outpatient_results.plan_doac_renal_check", lang))
-            med = _pick_med_by_class("afib_anticoagulation")
+            med = _select_med_by_class("afib_anticoagulation")
             if med:
                 parts_afib.append(t("prescription.medication_continue", lang, med=med))
             if parts_afib:
@@ -1113,7 +1113,7 @@ def _chronic_assessment(ctx: NarrativeContext, skip_code: str = "") -> _ChronicA
             bits: list[str] = []
             if spo2:
                 bits.append(f"SpO2 {float(spo2):.0f}%")
-            med = _pick_med_by_class("copd")
+            med = _select_med_by_class("copd")
             if med:
                 bits.append(t("prescription.medication_inhalation_continue", lang, med=med))
             if bits:
@@ -1125,7 +1125,7 @@ def _chronic_assessment(ctx: NarrativeContext, skip_code: str = "") -> _ChronicA
             bits2: list[str] = []
             if spo2:
                 bits2.append(f"SpO2 {float(spo2):.0f}%")
-            med = _pick_med_by_class("asthma")
+            med = _select_med_by_class("asthma")
             if med:
                 bits2.append(t("prescription.medication_continue", lang, med=med))
             if bits2:
@@ -1455,7 +1455,7 @@ def build_outpatient_plan(generator: TemplateNarrativeGenerator, ctx: NarrativeC
 
     soap = _get_soap_template(ctx)
     if soap is not None:
-        text = _pick_localized(soap, "plan", lang, ctx)
+        text = _select_localized(soap, "plan", lang, ctx)
         if text:
             # Issue #4875: the drug classes the plan states as continued are
             # those the patient has an active prescription of.

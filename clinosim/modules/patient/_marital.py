@@ -28,7 +28,7 @@ __all__ = [
     "adult_min_age",
     "contact_relationships",
     "contact_role_code",
-    "draw_marital_status",
+    "sample_marital_status",
     "minor_contact_relationships",
     "minor_marital_status",
     "person_marital_status",
@@ -62,7 +62,7 @@ def _status_row(country: str, age: int, sex: str) -> dict[str, float]:
     return pooled
 
 
-def draw_marital_status(person_id: str, date_of_birth: str, age: int, sex: str, country: str) -> str:
+def sample_marital_status(person_id: str, date_of_birth: str, age: int, sex: str, country: str) -> str:
     """Draw a marital status from the census row of ``sex`` and ``age`` with the
     person-scoped stream (``""`` when the country has no table)."""
     from clinosim.seeding import marital_status_seed
@@ -79,7 +79,7 @@ def person_marital_status(person: PersonRecord, age: int, country: str) -> str:
     """The person's marital status: the stored one, else drawn now and stored."""
     status = str(getattr(person, "marital_status", "") or "")
     if not status:
-        status = draw_marital_status(person.person_id, str(person.date_of_birth), age, person.sex, country)
+        status = sample_marital_status(person.person_id, str(person.date_of_birth), age, person.sex, country)
         person.marital_status = status
     return status
 

@@ -45,7 +45,7 @@ def resolve_department(
     return granular_dept or "internal_medicine"
 
 
-def pick_ward(department: str, hospital_ops: dict | None, rng: Any) -> str:
+def sample_ward(department: str, hospital_ops: dict | None, rng: Any) -> str:
     """Pick a ``ward_id`` for the given department from hospital config."""
     if hospital_ops:
         wards_map = hospital_ops.get("wards", {}) or {}

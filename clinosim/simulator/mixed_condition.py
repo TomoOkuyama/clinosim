@@ -2,7 +2,7 @@
 it.
 
 An admission with ``condition_type == "mixed"`` has two diseases: the primary
-one and a co-disease (``helpers._select_secondary_disease``). The co-disease
+one and a co-disease (``helpers._sample_secondary_disease``). The co-disease
 raises fever, hypoxemia and CRP from the admission, so it is also
 
 * coded: its ICD code is a secondary diagnosis of the encounter

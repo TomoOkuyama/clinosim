@@ -60,13 +60,13 @@ from clinosim.modules.metabolic.ketoacidosis_transition import (
 
 いずれも乱数を引かず、シミュレータのコードを import しない。閾値・段階表・基準は `reference_data/` にあり、`StatinMonitoringRules` と `KetoacidosisResolutionRules` (`extra="forbid"`) がロード時に検証する。
 
-内部導出プリミティブ (`_derive_e66_code`, `_is_e66_icd_coded`, `_derive_metabolic_syndrome`, `_nafld_probability`, `_draw_nafld`, `_derive_nafld_assignment`, `_bmi_tier`, `_osa_probability`, `_draw_osa`, `_derive_osa_assignment`) は leading-underscore でテスト可能だが安定 API ではない — `clinosim/modules/metabolic/` 外からの呼び出しは enricher 経由にする。旧 `_has_code_with_prefix` モジュールローカルヘルパーは共有 `clinosim.codes.has_icd_prefix` に置換済。
+内部導出プリミティブ (`_derive_e66_code`, `_is_e66_icd_coded`, `_derive_metabolic_syndrome`, `_nafld_probability`, `_sample_nafld`, `_derive_nafld_assignment`, `_bmi_tier`, `_osa_probability`, `_sample_osa`, `_derive_osa_assignment`) は leading-underscore でテスト可能だが安定 API ではない — `clinosim/modules/metabolic/` 外からの呼び出しは enricher 経由にする。旧 `_has_code_with_prefix` モジュールローカルヘルパーは共有 `clinosim.codes.has_icd_prefix` に置換済。
 
 ## 決定論
 
 - **軸 1**: E66 階層は BMI の純粋関数 (`_derive_e66_code`)。成人 (20 歳以上) が実際にコードを付与されるかは per-person Bernoulli (`_is_e66_icd_coded`、軸ごとの人物の生成器から一様乱数 1 つを引き `e66_coding_rate(bmi, country)` と比較するので他の乱数列はずれない)。率は `reference_data/e66_coding_rates.yaml` から読む (Issue #4776、出典は同ファイル): BMI 25-29.9 は 4 % (Baer 2013, Mocarski 2018)、BMI 30-34.9 / 35-39.9 / 40 以上は 44 % / 59.8 % / 73.9 % (Kuti 2026、ICD-10-CM の請求データ)。**この enricher が E66 コーディング規則の唯一の所有者**: population エンジンは E66 を付与せず、BMI は全員で測定され、肥満に依存する全規則 (OSA、NAFLD、E88.81、BMI 階層の急性イベント乗数、`obesity` 重症度修飾子、`population/mortality.py` の市中死亡の重み) は E66 Condition ではなく BMI を読む。JP は日本の出典が読めなかったため US の率を使う (YAML に明記)。JP の変換は E66.3 を E66.9 として書く。
 - **軸 2**: BMI + chronic-condition set の純粋決定論的関数。RNG 消費ゼロ。E88.81 4 要素 AND を満たさない chronic-condition set を持つコホートについてバイト同一性を保持。
-- **軸 3-4**: per-person Bernoulli (`_draw_nafld`、`_draw_osa`)。その人のその軸の生成器から一様乱数を 1 つ引き、BMI (+ DM / 性別) で重み付けた確率と比較する。軸 1・3・4 の生成器は `derive_sub_seed(ctx.master_seed, ENRICHER_SEED_OFFSETS["metabolic"], "<person_id>|<軸>")` (`_person_rng`) で、同じオプションなら同じコードになり、キャッシュ済みの人物が再実行でも同じ付与になり、同一人物の軸どうしも独立 (軸がキーに入る)。
+- **軸 3-4**: per-person Bernoulli (`_sample_nafld`、`_sample_osa`)。その人のその軸の生成器から一様乱数を 1 つ引き、BMI (+ DM / 性別) で重み付けた確率と比較する。軸 1・3・4 の生成器は `derive_sub_seed(ctx.master_seed, ENRICHER_SEED_OFFSETS["metabolic"], "<person_id>|<軸>")` (`_person_rng`) で、同じオプションなら同じコードになり、キャッシュ済みの人物が再実行でも同じ付与になり、同一人物の軸どうしも独立 (軸がキーに入る)。
 - **軸 5**: chronic-medications activator パイプラインが提供し、共有 per-patient sub-RNG を使用。この draw は `ENRICHER_SEED_OFFSETS` エントリではなく `clinosim.seeding.chronic_medication_seed(patient_id)` (`patient/activator.py::derive_home_medications` から呼出) で患者ごとに seed され、本モジュールは独自の sub-seed を登録しない。
 
 `ENRICHER_SEED_OFFSETS["metabolic"]` (`0x4D45`、`"ME"`) が本モジュールの唯一のエントリ。軸 2 は乱数を引かない。

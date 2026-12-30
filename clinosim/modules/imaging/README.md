@@ -28,7 +28,7 @@ multi-series expansion logic MUST live in
   (`resolve_imaging_procedure_code_key`);
   DICOM UID derivation (`_study_uid_from`); body-site key
   canonicalisation (`body_site_key_from_snomed`);
-  report-template selection (`_select_report_template` +
+  report-template selection (`_sample_report_template` +
   `_build_generic_negative_report`); `inference` submodule (case-D
   fallback that infers modality / body-site from `Order.display_name`
   using a whitelist regex — no guessing, missing pattern returns

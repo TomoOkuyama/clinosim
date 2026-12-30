@@ -14,8 +14,8 @@ from datetime import date
 from clinosim import determinism
 from clinosim.modules.metabolic.engine import (
     _derive_nafld_assignment,
-    _draw_nafld,
     _nafld_probability,
+    _sample_nafld,
     k76_0_nafld_enricher,
 )
 from clinosim.types.population import PersonRecord
@@ -78,18 +78,18 @@ def test_prob_dm_uplift_capped_at_one() -> None:
 
 
 def test_draw_zero_probability_always_false() -> None:
-    assert _draw_nafld(determinism.default_rng(1), 0.0) is False
+    assert _sample_nafld(determinism.default_rng(1), 0.0) is False
 
 
 def test_draw_full_probability_always_true() -> None:
-    assert _draw_nafld(determinism.default_rng(1), 1.0) is True
+    assert _sample_nafld(determinism.default_rng(1), 1.0) is True
 
 
 def test_draw_is_deterministic_per_person() -> None:
     """Repeated draws for the same person id + probability return
     the same answer (SHA-based hash)."""
-    r1 = _draw_nafld(determinism.default_rng(3), 0.5)
-    r2 = _draw_nafld(determinism.default_rng(3), 0.5)
+    r1 = _sample_nafld(determinism.default_rng(3), 0.5)
+    r2 = _sample_nafld(determinism.default_rng(3), 0.5)
     assert r1 == r2
 
 
@@ -99,7 +99,7 @@ def test_draw_differs_across_persons() -> None:
     salted person ids should straddle the threshold rather than
     collapse to a single answer."""
     rng = determinism.default_rng(5)
-    hits = sum(1 for _ in range(200) if _draw_nafld(rng, 0.5))
+    hits = sum(1 for _ in range(200) if _sample_nafld(rng, 0.5))
     assert 60 <= hits <= 140, f"got {hits} / 200 (expected ~100 ±40)"
 
 

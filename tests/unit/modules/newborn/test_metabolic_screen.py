@@ -13,7 +13,7 @@ from clinosim.modules.newborn import (
     build_metabolic_screen_procedure,
     enrich_newborn,
 )
-from clinosim.modules.newborn.engine import build_metabolic_screen_workflow_data, draw_metabolic_screen
+from clinosim.modules.newborn.engine import build_metabolic_screen_workflow_data, sample_metabolic_screen
 from clinosim.types.clinical import ConditionEvent
 from clinosim.types.encounter import Encounter, EncounterType
 from clinosim.types.output import CIFPatientRecord
@@ -44,7 +44,7 @@ def _newborn_record(patient_id: str = "POP-000001-BABY", los_days: int = 5) -> C
 
 def _draw(seed: int = 0):
     """A metabolic-screen draw from a generator seeded by ``seed``."""
-    return draw_metabolic_screen(determinism.default_rng(seed))
+    return sample_metabolic_screen(determinism.default_rng(seed))
 
 
 def _adult_record() -> CIFPatientRecord:
@@ -113,7 +113,7 @@ def test_metabolic_screen_high_pass_rate_across_cohort() -> None:
     rng = determinism.default_rng(5)
     for i in range(n):
         payload = build_metabolic_screen_workflow_data(
-            _newborn_record(f"POP-{i:05d}-BABY"), country="JP", draw=draw_metabolic_screen(rng)
+            _newborn_record(f"POP-{i:05d}-BABY"), country="JP", draw=sample_metabolic_screen(rng)
         )
         if payload is not None and payload["outcome_key"] == "pass":
             passes += 1

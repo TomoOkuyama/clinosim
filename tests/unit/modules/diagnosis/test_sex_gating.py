@@ -27,7 +27,7 @@ from __future__ import annotations
 from clinosim.modules.diagnosis.engine import get_current_diagnosis_code
 from clinosim.modules.diagnosis.sex_gating import (
     is_sex_locked_for,
-    pick_sex_compatible_dx_code,
+    select_sex_compatible_dx_code,
 )
 from clinosim.types.diagnosis import DiagnosisCandidate, DifferentialDiagnosis
 
@@ -120,10 +120,10 @@ def test_pick_sex_compatible_walks_candidates() -> None:
         DiagnosisCandidate(disease_code="cystitis", icd_code="N30.0", display_name="Cystitis", probability=0.20),
     ]
     # Female patient — N41.0 skipped, N39.0 picked.
-    picked = pick_sex_compatible_dx_code(candidates, "F")
+    picked = select_sex_compatible_dx_code(candidates, "F")
     assert picked is not None and picked.icd_code == "N39.0"
     # Male patient — top pick N41.0 is fine.
-    picked = pick_sex_compatible_dx_code(candidates, "M")
+    picked = select_sex_compatible_dx_code(candidates, "M")
     assert picked is not None and picked.icd_code == "N41.0"
 
 
@@ -135,7 +135,7 @@ def test_pick_returns_none_when_all_locked() -> None:
         DiagnosisCandidate(disease_code="prostatitis", icd_code="N41.0", display_name="p", probability=0.6),
         DiagnosisCandidate(disease_code="bph", icd_code="N40", display_name="b", probability=0.4),
     ]
-    assert pick_sex_compatible_dx_code(candidates, "F") is None
+    assert select_sex_compatible_dx_code(candidates, "F") is None
 
 
 def test_engine_get_current_diagnosis_code_walks_when_sex_locked() -> None:

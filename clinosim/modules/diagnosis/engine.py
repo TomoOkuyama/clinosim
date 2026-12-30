@@ -248,11 +248,11 @@ def get_current_diagnosis_code(
         # module in this package).
         from clinosim.modules.diagnosis.sex_gating import (
             is_sex_locked_for,
-            pick_sex_compatible_dx_code,
+            select_sex_compatible_dx_code,
         )
     else:
         is_sex_locked_for = None  # type: ignore[assignment]
-        pick_sex_compatible_dx_code = None  # type: ignore[assignment]
+        select_sex_compatible_dx_code = None  # type: ignore[assignment]
 
     # Determine the target disease — fall back to top candidate if no working dx
     target = diff.working_diagnosis
@@ -271,7 +271,7 @@ def get_current_diagnosis_code(
                 target = None
         if target_candidate is None:
             if patient_sex:
-                target_candidate = pick_sex_compatible_dx_code(diff.candidates, patient_sex)
+                target_candidate = select_sex_compatible_dx_code(diff.candidates, patient_sex)
             if target_candidate is None:
                 target_candidate = diff.top_candidate
         if target_candidate is not None:

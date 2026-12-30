@@ -863,7 +863,7 @@ def _synthesize_vaccination_vitals(
     )
 
 
-def _pick_primary_care_physician(pid: str, physician_ids: list[str]) -> str:
+def _select_primary_care_physician(pid: str, physician_ids: list[str]) -> str:
     """Deterministically pick a physician id for a given patient.
 
     Issue #1215 follow-up: the companion vaccination encounter must carry an
@@ -1096,7 +1096,7 @@ def enrich_immunizations(ctx) -> None:
                 continue
             # In-window orphan: emit companion encounter. Every record of the
             # patient links the dose to it; it is added once.
-            _attending = _pick_primary_care_physician(pid, primary_care_physician_ids)
+            _attending = _select_primary_care_physician(pid, primary_care_physician_ids)
             synth = _synthesize_vaccination_encounter(
                 imm,
                 pid,

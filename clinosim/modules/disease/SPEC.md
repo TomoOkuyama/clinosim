@@ -365,7 +365,7 @@ drug; a clinosim modelling choice, the guideline gives no restart criterion) or
 
 ### Archetype selection and the state trajectory
 
-These are in `clinical_course`, not here (`select_archetype`, `_apply_archetype_modifiers`, `get_daily_directive`, `_interpolate`; see the [clinical_course SPEC](../clinical_course/SPEC.md)). The disease YAML supplies the inputs: `course_archetypes` (probability and `trajectory`: state variable -> `{day: delta}`, linearly interpolated between the key days, deltas added to the current state) and `archetype_modifiers` (an active modifier adds its `effect` delta to the probability of each archetype it names; for a condition with a known prevalence share the delta is centred, so the disease's archetype mix stays the authored one; the probabilities are then normalised).
+These are in `clinical_course`, not here (`sample_archetype`, `_apply_archetype_modifiers`, `get_daily_directive`, `_interpolate`; see the [clinical_course SPEC](../clinical_course/SPEC.md)). The disease YAML supplies the inputs: `course_archetypes` (probability and `trajectory`: state variable -> `{day: delta}`, linearly interpolated between the key days, deltas added to the current state) and `archetype_modifiers` (an active modifier adds its `effect` delta to the probability of each archetype it names; for a condition with a known prevalence share the delta is centred, so the disease's archetype mix stays the authored one; the probabilities are then normalised).
 
 ### Incidence Rate Interface with Population Module
 

@@ -15,8 +15,8 @@ from clinosim.modules.document.narrative.template_generator import TemplateNarra
 from clinosim.modules.document.referral_recipient import (
     format_referral_destination_text,
     is_transfer_disposition,
-    pick_external_hospital,
     referral_recipients_config,
+    select_external_hospital,
 )
 from clinosim.types.document import DocumentType, NarrativeContext
 
@@ -64,7 +64,7 @@ def test_narrative_names_the_institution_the_fhir_composition_names(gen) -> None
     for i in range(40):
         pid, eid = f"POP-{i:06d}", f"ENC-{i:04d}"
         text, _ = jp_clins.build_referral_destination(gen, _ctx(pid, eid))
-        entry = pick_external_hospital(pid, eid, "jp")
+        entry = select_external_hospital(pid, eid, "jp")
         assert entry is not None and entry["name"] in text
         assert "御担当医" in text and "他院" not in text
         doc = {
@@ -90,12 +90,12 @@ def test_the_recipient_is_a_hospital_not_a_clinic() -> None:
     types = {e["id"]: e["type"] for e in load_external_organizations("jp")}
     allowed = set(referral_recipients_config().recipient_types)
     for i in range(200):
-        entry = pick_external_hospital(f"P{i}", f"E{i}", "jp")
+        entry = select_external_hospital(f"P{i}", f"E{i}", "jp")
         assert entry is not None and types[entry["id"]] in allowed
 
 
 def test_a_country_without_a_catalog_names_no_recipient(gen) -> None:
-    assert pick_external_hospital("P1", "E1", "us") is None
+    assert select_external_hospital("P1", "E1", "us") is None
     text, facts = jp_clins.build_referral_destination(gen, _ctx("P1", "E1", "en"))
     assert text and facts == []
 

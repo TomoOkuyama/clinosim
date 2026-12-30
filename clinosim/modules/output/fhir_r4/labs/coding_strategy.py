@@ -515,7 +515,7 @@ class CoreLaboStrategy:
         if slice_info is None or not slice_info.codes:
             return self._legacy.emit_codings(lab_name=lab_name, order=order, result=result, country=country)
 
-        chosen = _pick_corelabo_code(slice_info.codes)
+        chosen = _select_corelabo_code(slice_info.codes)
         # Primary CoreLabo coding — Fixed display MUST come from the SD,
         # NOT designation_ja (dual-slot rule: coding.display =
         # canonical Fixed value, JP text goes into LocalCode display /
@@ -565,7 +565,7 @@ class CoreLaboStrategy:
         slice_info = pkg.slice_info(f"coreLaboJLAC10/{slice_name}")
         if slice_info is None or not slice_info.codes:
             return None
-        chosen = _pick_corelabo_code(slice_info.codes)
+        chosen = _select_corelabo_code(slice_info.codes)
         raw_ja = chosen.designation_ja or lab_name
         return {
             "system": pkg.localcode_system_uri(),
@@ -586,10 +586,10 @@ class CoreLaboStrategy:
         slice_info = pkg.slice_info(f"coreLaboJLAC10/{slice_name}")
         if slice_info is None or not slice_info.codes:
             return None
-        return _pick_corelabo_code(slice_info.codes).designation_ja or lab_name
+        return _select_corelabo_code(slice_info.codes).designation_ja or lab_name
 
 
-def _pick_corelabo_code(codes: tuple[LabCodeCandidate, ...]) -> LabCodeCandidate:
+def _select_corelabo_code(codes: tuple[LabCodeCandidate, ...]) -> LabCodeCandidate:
     """memo §H.3 rev + user Option B judgment (2026-07-26).
 
     1. Filter to ``method='998'`` (method-agnostic, the honest default

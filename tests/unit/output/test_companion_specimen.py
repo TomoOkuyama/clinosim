@@ -16,7 +16,7 @@ from clinosim.modules.output.fhir_r4.demographics.patient import resolve_patient
 from clinosim.modules.output.fhir_r4.post_process import (
     _build_companion_specimen,
     _lab_observation_needs_specimen,
-    _pick_specimen_type_for_lab,
+    _select_specimen_type_for_lab,
 )
 
 pytestmark = pytest.mark.unit
@@ -57,17 +57,17 @@ def test_lab_observation_skipped_when_not_observation():
 
 def test_pick_specimen_type_defaults_to_blood():
     r = {"code": {"text": "White blood cell count", "coding": [{"display": "WBC count"}]}}
-    assert _pick_specimen_type_for_lab(r) == "119297000"
+    assert _select_specimen_type_for_lab(r) == "119297000"
 
 
 def test_pick_specimen_type_urine_for_urinalysis():
     r = {"code": {"text": "Urinalysis", "coding": []}}
-    assert _pick_specimen_type_for_lab(r) == "122575003"
+    assert _select_specimen_type_for_lab(r) == "122575003"
 
 
 def test_pick_specimen_type_urine_from_coding_display():
     r = {"code": {"text": "", "coding": [{"display": "Urine glucose"}]}}
-    assert _pick_specimen_type_for_lab(r) == "122575003"
+    assert _select_specimen_type_for_lab(r) == "122575003"
 
 
 # ---------------------------------------------------------------------------

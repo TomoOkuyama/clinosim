@@ -1,11 +1,11 @@
-"""FP-YAML-2b Task 2: select_archetype applies YAML archetype_modifiers."""
+"""FP-YAML-2b Task 2: sample_archetype applies YAML archetype_modifiers."""
 
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
-from clinosim.modules.clinical_course.engine import select_archetype
+from clinosim.modules.clinical_course.engine import sample_archetype
 
 pytestmark = pytest.mark.unit
 
@@ -36,7 +36,7 @@ MODS = [{"condition": "age >= 80", "effect": {"gradual_deterioration": 0.30, "sm
 def _rate(age):
     rng = np.random.default_rng(11)
     picks = [
-        select_archetype(
+        sample_archetype(
             "moderate",
             _profile(),
             rng,
@@ -54,7 +54,7 @@ def test_yaml_modifier_raises_deterioration_for_elderly():
 
 
 def test_deterministic():
-    a = select_archetype(
+    a = sample_archetype(
         "moderate",
         _profile(),
         np.random.default_rng(5),
@@ -62,7 +62,7 @@ def test_deterministic():
         protocol_modifiers=MODS,
         patient=_patient(85),
     )
-    b = select_archetype(
+    b = sample_archetype(
         "moderate",
         _profile(),
         np.random.default_rng(5),

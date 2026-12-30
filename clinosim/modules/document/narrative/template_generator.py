@@ -83,10 +83,10 @@ from clinosim.modules.document.narrative._narrative_utils import (
     _pe_severe_dyspnea_pool_ja as _pe_severe_dyspnea_pool_ja,
 )
 from clinosim.modules.document.narrative._narrative_utils import (
-    _pick_from_pool_by_encounter as _pick_from_pool_by_encounter,
+    _rewrite_pe_clause as _rewrite_pe_clause,
 )
 from clinosim.modules.document.narrative._narrative_utils import (
-    _rewrite_pe_clause as _rewrite_pe_clause,
+    _select_from_pool_by_encounter as _select_from_pool_by_encounter,
 )
 from clinosim.modules.document.narrative._template_helpers import (
     _KNOWN_PLACEHOLDERS as _KNOWN_PLACEHOLDERS,
@@ -101,9 +101,6 @@ from clinosim.modules.document.narrative._template_helpers import (
     _hpi_onset as _hpi_onset,
 )
 from clinosim.modules.document.narrative._template_helpers import (
-    _pick_localized as _pick_localized,
-)
-from clinosim.modules.document.narrative._template_helpers import (
     _render_home_med_name as _render_home_med_name,
 )
 from clinosim.modules.document.narrative._template_helpers import (
@@ -114,6 +111,9 @@ from clinosim.modules.document.narrative._template_helpers import (
 )
 from clinosim.modules.document.narrative._template_helpers import (
     _resolve_vital_placeholders as _resolve_vital_placeholders,
+)
+from clinosim.modules.document.narrative._template_helpers import (
+    _select_localized as _select_localized,
 )
 from clinosim.modules.document.narrative.registry import DocumentTypeSpec
 from clinosim.types.document import DocumentType, FormatType, NarrativeContext, NarrativeOutput
@@ -363,7 +363,7 @@ class TemplateNarrativeGenerator:
     # ─────────────────────────────────────────────────────────────────
     # OUTPATIENT_SOAP section builders
     # Reads from encounter_protocol.narrative.outpatient_soap_template via
-    # _pick_localized(soap, "<field>", ctx.target_lang) (AD-65 Bug A fix).
+    # _select_localized(soap, "<field>", ctx.target_lang) (AD-65 Bug A fix).
     # A missing "<field>_en" (currently the case for all encounter YAMLs —
     # data-authoring gap, not a code bug) yields a generic English fallback
     # phrase with a warn log, instead of silently emitting Japanese text.

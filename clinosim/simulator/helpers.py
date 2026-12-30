@@ -12,7 +12,7 @@ work; new code should import from the topic-owned modules directly:
 
 The housekeeping helpers that did not fit a topic module cleanly
 (``_deactivate_to_layer1`` — Layer-1 person / patient-cache write-back
-after discharge; ``_select_secondary_disease`` — mixed-condition
+after discharge; ``_sample_secondary_disease`` — mixed-condition
 selection) are defined here.
 """
 
@@ -67,7 +67,7 @@ __all__ = [
     "load_all_disease_protocols",
     # Housekeeping helpers that still live here.
     "_deactivate_to_layer1",
-    "_select_secondary_disease",
+    "_sample_secondary_disease",
 ]
 
 
@@ -783,7 +783,7 @@ def _sequela_codes() -> frozenset[str]:
     return frozenset(p.sequela_code for p in load_all_disease_protocols().values() if p.sequela_code)
 
 
-def _select_secondary_disease(
+def _sample_secondary_disease(
     patient: PatientProfile,
     primary_disease_id: str,
     protocols: dict[str, DiseaseProtocol],

@@ -13,7 +13,7 @@ vector に適用する日次 `StateChangeDirective` を評価し、疾患スコ�
 
 ## Scope
 
-- **In scope**: `select_archetype` (YAML archetype 確率 — または
+- **In scope**: `sample_archetype` (YAML archetype 確率 — または
   built-in fallback 表 — + 重症度 tier multiplier + per-disease
   `archetype_modifiers` の患者リスク調整、すべて
   `normalize_probabilities(fallback="raise")` を通して正規化);
@@ -51,7 +51,7 @@ vector に適用する日次 `StateChangeDirective` を評価し、疾患スコ�
 
 ```python
 from clinosim.modules.clinical_course.engine import (
-    select_archetype,                # (severity, profile, rng, protocol_archetypes=None, protocol_modifiers=None, patient=None) -> archetype_name
+    sample_archetype,                # (severity, profile, rng, protocol_archetypes=None, protocol_modifiers=None, patient=None) -> archetype_name
     get_daily_directive,             # (archetype_name, day, profile, protocol_archetypes=None, age=70, rng=None, time_scale=1.0) -> StateChangeDirective
     course_time_scale,               # (disease_id, severity) -> float — 疾患・重症度別に較正した経過速度 (Issue #3931)
     evaluate_complications,          # (day, state, patient, complications, active_complications, rng, severity="moderate", context=None) -> list[dict]
@@ -336,7 +336,7 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
 ```
 clinosim/modules/clinical_course/
   __init__.py                        空
-  engine.py                          select_archetype / get_daily_directive / evaluate_complications / 診断 feedback
+  engine.py                          sample_archetype / get_daily_directive / evaluate_complications / 診断 feedback
   _archetype_modifiers.py            重症度 + 年齢 multiplier 定数 (Issue #637)
   _clinical_course_thresholds.py     残余 threshold 定数 (Issue #637)
   complication_risk_conditions.py   合併症 risk factor 語彙 + ComplicationContext (Issue #2093)
@@ -430,7 +430,7 @@ disease YAML (`clinosim/modules/disease/reference_data/`) に在る。
 
 | Consumer | 場所 | 役割 |
 | --- | --- | --- |
-| Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | 入院時に `select_archetype` を呼び、結果を `encounter.clinical_course_archetype` に書き込む。 |
+| Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | 入院時に `sample_archetype` を呼び、結果を `encounter.clinical_course_archetype` に書き込む。 |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 入院日ごとに `get_daily_directive` → `compute_diagnosis_effectiveness` / `apply_diagnosis_modifier` → `natural_recovery_directive` を呼び、合算 directive を `physiology.update` に渡す。`ComplicationContext` 付きで `evaluate_complications` を呼ぶ。 |
 | 退院判定 | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_run_daily_loop`) | 入院日ごとに `DischargeInputs` を 1 回作り、`DISCHARGE_CRITERIA` に対して `any(blocks_release)` / `any(keeps_at_ceiling)` を評価する (Issue #4142)。 |
 | 合併症アクション | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_apply_complications`) | 発生した合併症ごとに、その `ComplicationActionContext` である `_StayComplicationActions` の上で `run_complication_handlers` を実行する (Issue #4183)。 |
@@ -448,7 +448,7 @@ pytest tests/unit -k "clinical_course or diagnosis_feedback" -q
 個別ファイル:
 
 - [`tests/unit/modules/clinical_course/test_clinical_course.py`](../../../tests/unit/modules/clinical_course/test_clinical_course.py)
-  — `select_archetype` 分布 + `get_daily_directive` 決定論。
+  — `sample_archetype` 分布 + `get_daily_directive` 決定論。
 - [`tests/unit/modules/clinical_course/test_diagnosis_feedback.py`](../../../tests/unit/modules/clinical_course/test_diagnosis_feedback.py)
   — `compute_diagnosis_effectiveness` + `apply_diagnosis_modifier`
   補正。

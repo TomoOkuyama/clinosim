@@ -511,7 +511,7 @@ def build_apgar_scores(record: Any, rng: np.random.Generator) -> list[dict[str, 
     if not m1_weights or not m5_weights:
         return []
 
-    def _sample(weights: dict) -> int:
+    def _sample(weights: dict, rng: np.random.Generator = rng) -> int:
         scores = list(weights.keys())
         raw = np.array([float(weights[s]) for s in scores], dtype=float)
         total = float(raw.sum())
@@ -600,20 +600,20 @@ class MetabolicScreenDraw:
     turnaround day and the reporting hour. The heel-stick Procedure and the
     workflow payload both read the result time (the Procedure's outcome is
     withheld while the result is pending), so the enricher draws them once
-    (:func:`draw_metabolic_screen`) and hands the same draw to both."""
+    (:func:`sample_metabolic_screen`) and hands the same draw to both."""
 
     verdict: float
     turnaround_day: float
     reporting_hour: float
 
 
-def draw_metabolic_screen(rng: np.random.Generator) -> MetabolicScreenDraw:
+def sample_metabolic_screen(rng: np.random.Generator) -> MetabolicScreenDraw:
     """Draw the metabolic-screen uniforms of one newborn from ``rng``."""
     verdict, turnaround_day, reporting_hour = (float(u) for u in rng.random(3))
     return MetabolicScreenDraw(verdict, turnaround_day, reporting_hour)
 
 
-def _pick_weighted(keys: list[Any], weights: list[float], u: float) -> Any:
+def _select_weighted(keys: list[Any], weights: list[float], u: float) -> Any:
     """The key whose cumulative share of ``weights`` first exceeds ``u``."""
     total = float(sum(weights))
     acc = 0.0
@@ -776,7 +776,7 @@ def build_metabolic_screen_workflow_data(
 
     result_weights = cfg.get("result_weights") or {"pass": 0.997, "refer": 0.003}
     outcomes = list(result_weights.keys())
-    outcome_key = str(_pick_weighted(outcomes, [float(result_weights[k]) for k in outcomes], draw.verdict))
+    outcome_key = str(_select_weighted(outcomes, [float(result_weights[k]) for k in outcomes], draw.verdict))
     # The verdict's result concept (the Procedure's own outcome is the completed collection).
     outcome_code = str(cfg.get("result_pass" if outcome_key == "pass" else "result_refer") or "")
 
@@ -846,7 +846,7 @@ def _metabolic_screen_result_datetime(
     if not turn:
         return collected
     days = sorted(int(d) for d in turn["days"])
-    day = int(_pick_weighted(days, [float(turn["days"][d]) for d in days], draw.turnaround_day))
+    day = int(_select_weighted(days, [float(turn["days"][d]) for d in days], draw.turnaround_day))
     lo, hi = (int(h) for h in turn["hour_range"])
     time_of_day = timedelta(hours=lo + (hi - lo) * draw.reporting_hour)
     return datetime(collected.year, collected.month, collected.day) + timedelta(days=day) + time_of_day
@@ -959,7 +959,7 @@ def build_cchd_pulse_ox(record: Any, rng: np.random.Generator) -> list[dict[str,
     min_clamp = int(cfg.get("min_clamp", 90) or 90)
     max_clamp = int(cfg.get("max_clamp", 100) or 100)
 
-    def _sample(mean: float, std: float) -> int:
+    def _sample(mean: float, std: float, rng: np.random.Generator = rng) -> int:
         v = int(round(float(rng.normal(mean, std))))
         return max(min_clamp, min(max_clamp, v))
 

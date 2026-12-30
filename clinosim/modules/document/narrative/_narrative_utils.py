@@ -499,7 +499,7 @@ def _cc_keyword_positively_present(cc_text: str, keywords: tuple[str, ...]) -> b
     return False
 
 
-def _pick_from_pool_by_encounter(pool: tuple[str, ...], enc_id: str, salt: str) -> str:
+def _select_from_pool_by_encounter(pool: tuple[str, ...], enc_id: str, salt: str) -> str:
     """Deterministic pool pick keyed on (encounter_id, salt).
 
     Hash-based (SHA256, draws from no random stream). Same encounter always

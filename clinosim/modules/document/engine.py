@@ -188,7 +188,7 @@ SHIFT_SCHEDULE: tuple[tuple[str, int], ...] = (
 SHIFT_HOURS = 8  # length of each shift in SHIFT_SCHEDULE (Issue #2651: MAR window)
 
 
-def _pick_document_author(spec: Any, encounter: Any) -> str:
+def _select_document_author(spec: Any, encounter: Any) -> str:
     """fix: author dispatch by document type.
 
     clinical-integrity review found 23,279 nursing docs (LOINC
@@ -314,7 +314,7 @@ class _EncounterFacts:
 class _DocPlan:
     """One planned document: its timing, document-id suffix and the fields
     that differ from the spec defaults. ``author`` None means the default
-    author for the spec (``_pick_document_author``)."""
+    author for the spec (``_select_document_author``)."""
 
     authored: str
     period_start: str
@@ -588,7 +588,7 @@ def _build_documents(
                 loinc_code=plan.loinc_code or spec.loinc_code,
                 patient_id=pid,
                 encounter_id=encounter_id,
-                author_practitioner_id=plan.author or _pick_document_author(spec, encounter),
+                author_practitioner_id=plan.author or _select_document_author(spec, encounter),
                 related_procedure_id=plan.related_procedure_id,
                 authored_datetime=plan.authored,
                 period_start=plan.period_start,

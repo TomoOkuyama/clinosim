@@ -282,7 +282,7 @@ def _nafld_probability(bmi: float, has_dm: bool) -> float:
     return base
 
 
-def _draw_nafld(rng: np.random.Generator, probability: float) -> bool:
+def _sample_nafld(rng: np.random.Generator, probability: float) -> bool:
     """Bernoulli: return True iff a uniform drawn from ``rng`` (the
     person's generator for the axis) falls below the assignment
     probability."""
@@ -302,7 +302,7 @@ def _derive_nafld_assignment(rng: np.random.Generator, bmi: float, chronic: list
     if has_icd_prefix(chronic, _F10_PREFIXES):
         return None
     probability = _nafld_probability(bmi, _has_diabetes(chronic))
-    return _NAFLD_CODE if _draw_nafld(rng, probability) else None
+    return _NAFLD_CODE if _sample_nafld(rng, probability) else None
 
 
 def k76_0_nafld_enricher(ctx: Any) -> None:
@@ -354,7 +354,7 @@ def _osa_probability(bmi: float, sex: str, age: int | None = None) -> float:
     return base * (old if age >= _OSA_AGE_SPLIT else young)
 
 
-def _draw_osa(rng: np.random.Generator, probability: float) -> bool:
+def _sample_osa(rng: np.random.Generator, probability: float) -> bool:
     """Bernoulli for the G47.30 assignment: True iff a uniform drawn from
     ``rng`` (the person's generator for the axis) falls below the
     probability."""
@@ -367,7 +367,7 @@ def _derive_osa_assignment(rng: np.random.Generator, bmi: float, sex: str, age: 
     ``None``.
     """
     probability = _osa_probability(bmi, sex, age)
-    return _OSA_CODE if _draw_osa(rng, probability) else None
+    return _OSA_CODE if _sample_osa(rng, probability) else None
 
 
 def g47_30_osa_enricher(ctx: Any) -> None:

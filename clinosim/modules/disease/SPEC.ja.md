@@ -255,7 +255,7 @@ YAML によっては `presenting_symptoms` も `planned:` の下に持つ。
 
 ### アーキタイプの選択と状態の軌跡
 
-これらは `clinical_course` にあり、ここにはない (`select_archetype`・`_apply_archetype_modifiers`・`get_daily_directive`・`_interpolate`。[clinical_course の SPEC](../clinical_course/SPEC.ja.md) を参照)。疾患 YAML は入力を与える。`course_archetypes` (確率と `trajectory`: 状態変数 → `{日: 変化量}`、鍵となる日の間を線形に補間し、変化量を現在の状態に加える) と `archetype_modifiers` (有効な修飾は、指名する各アーキタイプの確率に `effect` の変化量を加える。有病の割合が既知の条件では変化量を中心化し、疾患のアーキタイプの構成を記述どおりに保つ。その後、確率を正規化する)。
+これらは `clinical_course` にあり、ここにはない (`sample_archetype`・`_apply_archetype_modifiers`・`get_daily_directive`・`_interpolate`。[clinical_course の SPEC](../clinical_course/SPEC.ja.md) を参照)。疾患 YAML は入力を与える。`course_archetypes` (確率と `trajectory`: 状態変数 → `{日: 変化量}`、鍵となる日の間を線形に補間し、変化量を現在の状態に加える) と `archetype_modifiers` (有効な修飾は、指名する各アーキタイプの確率に `effect` の変化量を加える。有病の割合が既知の条件では変化量を中心化し、疾患のアーキタイプの構成を記述どおりに保つ。その後、確率を正規化する)。
 
 ### population モジュールとの発生率のインターフェース
 

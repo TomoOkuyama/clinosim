@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from clinosim import determinism
-from clinosim.modules.document.engine import _pick_document_author
+from clinosim.modules.document.engine import _select_document_author
 from clinosim.modules.document.narrative.registry import load_document_type_specs
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.inline_bb import _bb_encounters, _bb_practitioners
@@ -87,13 +87,13 @@ def test_the_ed_note_is_authored_by_the_ed_physician() -> None:
     spec = load_document_type_specs()[DocumentType("ed_note")]
     assert spec.author_role == "ed_physician"
     enc = SimpleNamespace(attending_physician_id="DR-CA-002", ed_physician_id="DR-EM-003")
-    assert _pick_document_author(spec, enc) == "DR-EM-003"
+    assert _select_document_author(spec, enc) == "DR-EM-003"
 
 
 def test_the_ed_note_of_an_ed_only_visit_keeps_the_attending() -> None:
     spec = load_document_type_specs()[DocumentType("ed_note")]
     enc = SimpleNamespace(attending_physician_id="DR-EM-002", ed_physician_id="")
-    assert _pick_document_author(spec, enc) == "DR-EM-002"
+    assert _select_document_author(spec, enc) == "DR-EM-002"
 
 
 def _ctx(country: str, ed_physician: str, roster_map: dict | None = None) -> BundleContext:

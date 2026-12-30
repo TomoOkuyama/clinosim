@@ -16,7 +16,7 @@ This page describes what the code does. Constants live in `_patient_activator_th
 - `PatientProfile`: the Layer 2 profile (`clinosim/types/patient.py`).
 
 ## Dependencies
-- `population` (the `PersonRecord`, `pediatric_height_params`, `person_identity` for contact names and phones, `pick_active_chemo_regimen`)
+- `population` (the `PersonRecord`, `pediatric_height_params`, `person_identity` for contact names and phones, `sample_active_chemo_regimen`)
 - `longitudinal` (stage, BMI and SBP latents of the year)
 - `drug_safety` (home-medication gate), `observation` (`pediatric_vital_range`), `locale` loaders
 

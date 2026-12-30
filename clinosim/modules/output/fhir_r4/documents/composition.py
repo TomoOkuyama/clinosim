@@ -92,7 +92,7 @@ from clinosim.modules.output.fhir_r4.documents.jp_clins.referral_note import (
 )
 from clinosim.modules.output.fhir_r4.documents.referral_orgs import (
     build_external_org_resource,
-    pick_external_hospital,
+    select_external_hospital,
 )
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref, resolve_encounter_id
 from clinosim.modules.output.fhir_r4.lib.common import _escape_html, display_entry, dual_slot_concept
@@ -788,7 +788,7 @@ def _bb_compositions(ctx: BundleContext) -> list[dict[str, Any]]:
         if _uses_jp_clins_profile(ctx.country) and _o(doc, "loinc_code", "") == document_loinc("referral_note"):
             _pid = _o(doc, "patient_id", "") or ""
             _eid = _o(doc, "encounter_id", "") or ""
-            _dest = pick_external_hospital(_pid, _eid, country=ctx.country)
+            _dest = select_external_hospital(_pid, _eid, country=ctx.country)
             if _dest:
                 external_org_ids_referenced.add(_dest["id"])
 

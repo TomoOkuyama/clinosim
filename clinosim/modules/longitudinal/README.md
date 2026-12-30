@@ -42,7 +42,7 @@ Internals under `patterns/` (`ar1.py`, `markov.py`, `event.py`, dispatched throu
 - `clinosim.modules.longitudinal.loader` — yaml → `AttributeSpec`.
 - `clinosim.types.population.PersonRecord` — the mutation target; `clinosim.types.longitudinal` — `YearSnapshot`; `clinosim.types.patient` — `ChronicCondition`, `HomeMedication`.
 - `clinosim.seeding` — `longitudinal_stage_seed` (the first stage of a code added mid-run, `seed_missing_stages`); `clinosim.determinism` — `default_rng`.
-- `clinosim.modules.patient.activator` — `derive_home_medications`, `draw_chronic_stage` (lazy import; base home meds for a newly acquired ICD, and the fixed-stage draw).
+- `clinosim.modules.patient.activator` — `derive_home_medications`, `sample_chronic_stage` (lazy import; base home meds for a newly acquired ICD, and the fixed-stage draw).
 - `clinosim.modules._shared` — `get_attr_or_key`.
 - `clinosim.modules.drug_safety` — `discharge_reconciliation_rules`, `check_candidate_against_active` (lazy import; a new med that duplicates a held class is not added).
 - `clinosim.modules.population.condition_mutex` — `apply_depression_mutex` (lazy import; F33 onset drops F32).
@@ -99,7 +99,7 @@ The yearly engine (`engine.py`) is not an enricher and has no `ENRICHER_SEED_OFF
 
 ## Related modules
 
-- `clinosim.modules.population.aging` — hosts the remaining aging passes (`_stroke_sequela_promotion`, `_allergy_drift`) and the community-mortality draw (`population.mortality.draw_community_death`); the former `_annual_chronic_onset` / `_disease_progression` passes now run as event / Markov attributes in this engine.
+- `clinosim.modules.population.aging` — hosts the remaining aging passes (`_stroke_sequela_promotion`, `_allergy_drift`) and the community-mortality draw (`population.mortality.sample_community_death`); the former `_annual_chronic_onset` / `_disease_progression` passes now run as event / Markov attributes in this engine.
 - `clinosim.modules.physiology.engine` — HbA1c + glucose emit path.
 - `clinosim.modules.patient.activator` — Layer-2 PatientProfile build.
 

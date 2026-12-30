@@ -16,8 +16,8 @@ from clinosim import determinism
 from clinosim.modules.newborn import enrich_newborn
 from clinosim.modules.newborn.engine import (
     build_metabolic_screen_procedure,
-    draw_metabolic_screen,
     reset_perinatal_baseline_tracker,
+    sample_metabolic_screen,
 )
 from clinosim.modules.output.cif_writer import cif_record_dict
 from clinosim.modules.output.fhir_r4.procedures.procedures import _build_procedure
@@ -85,7 +85,7 @@ def test_no_snapshot_keeps_the_outcome() -> None:
 
 
 def test_engine_always_states_the_outcome() -> None:
-    draw = draw_metabolic_screen(determinism.default_rng(0))
+    draw = sample_metabolic_screen(determinism.default_rng(0))
     resulted = build_metabolic_screen_procedure(_birth_record(), "JP", draw=draw)
     assert resulted is not None
     assert not resulted.outcome_pending and resulted.outcome_code

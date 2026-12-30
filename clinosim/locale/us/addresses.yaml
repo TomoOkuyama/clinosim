@@ -67,7 +67,7 @@ street_names:
   - "Pleasant St"
   - "Franklin St"
 
-# Street line (clinosim/locale/patterns.py draw_pattern; fields drawn in
+# Street line (clinosim/locale/patterns.py sample_pattern; fields drawn in
 # order): "123 Main St". House numbers 1-499.
 street_line:
   fields:
@@ -88,7 +88,7 @@ phone:
   area_codes: ["617", "508", "781", "978", "413", "857", "339", "351"]
   mobile_prefix: ["617", "508", "781"]  # same area codes for mobile
   # NANP number: exchange 200-998 (no leading 0/1), line 1000-9998.
-  # clinosim/locale/patterns.py draw_pattern; `choice` names a list above.
+  # clinosim/locale/patterns.py sample_pattern; `choice` names a list above.
   mobile:
     fields:
       - {name: area, choice: mobile_prefix}

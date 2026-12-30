@@ -93,8 +93,8 @@ def test_procedure_code_by_code_system() -> None:
 
 
 def test_triage_draw_unchanged_by_scale() -> None:
-    from clinosim.modules.triage.engine import pick_triage_level
+    from clinosim.modules.triage.engine import sample_triage_level
 
-    a = pick_triage_level("moderate", "ESI", np.random.default_rng(3))
-    b = pick_triage_level("moderate", "JTAS", np.random.default_rng(3))
+    a = sample_triage_level("moderate", "ESI", np.random.default_rng(3))
+    b = sample_triage_level("moderate", "JTAS", np.random.default_rng(3))
     assert a == b

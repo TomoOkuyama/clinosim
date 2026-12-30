@@ -37,11 +37,11 @@ from clinosim.modules.newborn.engine import (
     build_newborn_shift_vitals,
     build_ophthalmic_prophylaxis,
     build_vitamin_k_administrations,
-    draw_metabolic_screen,
     has_perinatal_baseline_emitted,
     is_newborn_birth_record,
     load_newborn_config,
     mark_perinatal_baseline_emitted,
+    sample_metabolic_screen,
 )
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
 
@@ -123,7 +123,7 @@ def enrich_newborn(ctx: Any) -> None:
             new_vitals = build_newborn_shift_vitals(record=record, rng=rng)
             new_apgar = build_apgar_scores(record=record, rng=rng)
             new_hearing = build_hearing_screen_procedure(record=record, rng=rng)
-            metabolic_draw = draw_metabolic_screen(rng)
+            metabolic_draw = sample_metabolic_screen(rng)
             new_metabolic = build_metabolic_screen_procedure(record=record, country=country, draw=metabolic_draw)
             new_metabolic_workflow = build_metabolic_screen_workflow_data(
                 record=record, country=country, draw=metabolic_draw

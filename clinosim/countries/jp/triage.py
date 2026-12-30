@@ -5,7 +5,7 @@ It affects the triage level of Japanese emergency visits.
 Country algorithms are registered by name and selected by the country profile (Issue #3144).
 
 The level is drawn from the severity distribution shared with ESI
-(:func:`clinosim.modules.triage.engine.pick_triage_level`); the scale names
+(:func:`clinosim.modules.triage.engine.sample_triage_level`); the scale names
 the level system the level is recorded under.
 """
 

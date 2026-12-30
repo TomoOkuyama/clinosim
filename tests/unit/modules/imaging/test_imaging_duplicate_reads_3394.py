@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from clinosim.modules.imaging.engine import (
-    _select_report_template,
+    _sample_report_template,
     imaging_enricher,
     imaging_laterality,
     load_body_sites,
@@ -218,7 +218,7 @@ def test_the_abnormal_draw_is_unchanged_by_the_code() -> None:
     outcomes = set()
     for code in ("S72.0", "S32.0", ""):
         rng = np.random.default_rng(5)
-        kind, _ = _select_report_template("fall_from_height", "CT", "spine", "moderate", {"any": 0.5}, rng, code, "")
+        kind, _ = _sample_report_template("fall_from_height", "CT", "spine", "moderate", {"any": 0.5}, rng, code, "")
         outcomes.add((kind if code == "S32.0" else "x", float(rng.random())))
     assert len({o[1] for o in outcomes}) == 1
 

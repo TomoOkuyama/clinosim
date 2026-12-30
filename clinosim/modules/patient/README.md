@@ -168,7 +168,7 @@ The stroke-sequela stage tables other packages need (`I69_3_STAGES`, `I69_3_STAG
   diabetes `HbA1c x.x%` stage text and engine-owned chronic stages
   are read from `person.longitudinal_history`).
 - `clinosim.modules.population.engine` — `PersonRecord` and
-  `pick_active_chemo_regimen` (lazy).
+  `sample_active_chemo_regimen` (lazy).
 - `clinosim.modules.population.person_identity` — `sample_given_name`
   (emergency-contact name sampling) and `generate_phone` (the contact's
   mobile number, lazy).

@@ -63,7 +63,7 @@
 ほかの event type は空の dict を返す。キーがないとき (名簿が空のテスト用データ、または看護師のいない診療科への `medication_administration`) には、呼び出し側が `FALLBACK_PHYSICIAN_ID` (`DR-001`)、`FALLBACK_NURSE_ID` (`NS-001`)、`FALLBACK_TECH_ID` (`TECH-001`) を使う。
 
 モジュールにあるその他の選択関数:
-- `select_surgical_team(roster, department, rng)` は `(surgeon_id, anesthesiologist_id)` を返す。術者は、診療科が外科系であればその診療科から、そうでなければ一般外科から、それもなければ麻酔科以外の任意の医師から選ぶ。麻酔科医は麻酔科から、なければ術者以外の医師から選ぶ。
+- `sample_surgical_team(roster, department, rng)` は `(surgeon_id, anesthesiologist_id)` を返す。術者は、診療科が外科系であればその診療科から、そうでなければ一般外科から、それもなければ麻酔科以外の任意の医師から選ぶ。麻酔科医は麻酔科から、なければ術者以外の医師から選ぶ。
 - `scoped_nurses(roster, ward=, department=)` は、その病棟の看護師、なければその診療科の看護師、なければ全看護師を返す。
 - `assign_ed_physician(roster, stay_id)` は、入院 (stay) ID の安定したハッシュで救急医を選ぶ。乱数ストリームを使わないので、救急医を名指しするすべての記録が同じ人に解決される。
 - `assign_rehab_therapist(roster, therapy_type, encounter_id)` は、職種 (PT / OT / ST) のセラピストをエンカウンター ID の安定したハッシュで選ぶ。1 回の入院では職種ごとに同じセラピストになる。
