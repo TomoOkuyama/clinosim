@@ -3920,7 +3920,7 @@
 <td>ruff の <code>N</code> 規則(有効な範囲)、レビュー</td>
 </tr>
 <tr>
-<td>YAML ファイルを読む関数は <code>load_&lt;対象&gt;</code>(非公開は <code>_load_&lt;対象&gt;</code>)。読み込み済みデータの一部を返すアクセサは、その部分の名前にし、自分ではファイルを読まない。</td>
+<td>YAML ファイルを読む関数は <code>load_&lt;対象&gt;</code>(非公開は <code>_load_&lt;対象&gt;</code>)。読み込み済みデータの一部を返すアクセサは、その部分の名前にし、自分ではファイルを読まず、ローダーを呼ぶ。ファイルの一覧を順に処理する関数 (レポート、監査) は、ループの中で <code>load_data_yaml</code> を使って 1 つずつ読み、作るものの名前にする。</td>
 <td><code>load_&lt;対象&gt;()</code></td>
 <td><code>load_dose_rounding()</code>。<code>dose_rounding_rules()</code> / <code>_table()</code> / <code>get_config()</code> は不可</td>
 <td><code>loader_prefix</code></td>
@@ -4152,7 +4152,7 @@
 <h2 id="6-ラチェット">6. ラチェット<a class="headerlink" href="#6-ラチェット" title="Permanent link">&para;</a></h2>
 <p><code>tests/unit/naming.py</code> が規則ごとの逸脱を数え、<code>tests/unit/repo/test_naming_5358.py</code> は、合計が <code>tests/unit/naming_baseline.json</code> に保存した合計を超えると失敗する。減少は baseline を編集せずに通り、定義の移動は増加にならない(項目のキーはパスではなく内容)。<code>python -m tests.unit.naming</code> は合計を表示し、<code>python -m tests.unit.naming --write</code> は保存した合計を下げる(上げることは拒否する)。</p>
 <p>規則を書いた時点の合計(コミット <code>c8a6684a6</code>): <code>predicate_prefix</code> 370、<code>loader_prefix</code> 177、<code>draw_verb</code> 51、<code>cache_spelling</code> 280、<code>time_field</code> 86、<code>unit_suffix</code> 272、<code>enum_value</code> 12、<code>id_prefix</code> 14、<code>counter_path</code> 0、<code>error_message</code> 68、<code>yaml_file_name</code> 26、<code>yaml_key_synonym</code> 211、<code>yaml_unit_suffix</code> 360、<code>condition_name</code> 205、<code>test_file_name</code> 2。</p>
-<p>計数器が読むもの(限界を知るために): 戻り値の注釈 <code>bool</code>、関数内の <code>load_data_yaml</code> / <code>load_validated_yaml</code> / <code>safe_load</code> の呼び出し、<code>rng</code> / <code>generator</code> / <code>gen</code> または <code>_rng</code> で終わる名前の引数、<code>date</code> / <code>datetime</code> の注釈、<code>_min</code>・<code>_max</code>・<code>_mins</code>・<code>_h</code>・<code>_hr</code>・<code>_hrs</code>・<code>_prob</code>・<code>_percent</code>・<code>_percentage</code>・<code>_fraction</code>・<code>_frac</code>・<code>_proportion</code> で終わる名前、英字・ハイフン・値の順で始まる f-string、<code>count(...)</code> のリテラル、リテラルのメッセージを持つ <code>raise</code>、疾患プロトコルの <code>modifiers</code>・<code>risk_factors</code>・<code>archetype_modifiers</code> リストの <code>condition</code> の値。</p>
+<p>計数器が読むもの(限界を知るために): 戻り値の注釈 <code>bool</code>、関数内でループや内包表記の外にある <code>load_data_yaml</code> / <code>load_validated_yaml</code> / <code>safe_load</code> の呼び出し、<code>rng</code> / <code>generator</code> / <code>gen</code> または <code>_rng</code> で終わる名前の引数、<code>date</code> / <code>datetime</code> の注釈、<code>_min</code>・<code>_max</code>・<code>_mins</code>・<code>_h</code>・<code>_hr</code>・<code>_hrs</code>・<code>_prob</code>・<code>_percent</code>・<code>_percentage</code>・<code>_fraction</code>・<code>_frac</code>・<code>_proportion</code> で終わる名前、英字・ハイフン・値の順で始まる f-string、<code>count(...)</code> のリテラル、リテラルのメッセージを持つ <code>raise</code>、疾患プロトコルの <code>modifiers</code>・<code>risk_factors</code>・<code>archetype_modifiers</code> リストの <code>condition</code> の値。</p>
 <h2 id="7-既存の名前の改名">7. 既存の名前の改名<a class="headerlink" href="#7-既存の名前の改名" title="Permanent link">&para;</a></h2>
 <ul>
 <li>生成結果を変えない改名(関数、非公開の名前、YAML のキーとその読み手、条件名)はリファクタリングであり、リファクタリング差分は空になる。</li>

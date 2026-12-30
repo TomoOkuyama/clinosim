@@ -4179,7 +4179,7 @@
 <td>where the owner publishes it</td>
 </tr>
 <tr>
-<td><code>retrieved</code></td>
+<td><code>retrieval_date</code></td>
 <td>the date the file was taken from there</td>
 </tr>
 <tr>
@@ -4288,7 +4288,7 @@
 <p>How a maintainer learns of a new release: the weekly workflow <code>.github/workflows/terminology-update-watch.yml</code> runs <code>clinosim terminology update --check --json</code> and opens one issue per source and newer edition (label <code>terminology-update</code>, title <code>chore(terminology): &lt;source id&gt; &lt;edition&gt; is available</code>). A source whose owner publishes no machine-readable listing (<code>update_check.kind: none</code>) declares <code>update_check.expected_months</code> in the manifest, and the workflow opens one "check by hand" reminder per source in each of those months (SNOMED CT GPS: January and July; Cabinet Office holidays: February; CDC CVX: quarterly, because CDC documents no schedule; LOINC: February and August, because the download needs a LOINC account). A failed check (<code>unknown</code>) is only written to the job summary. The workflow never closes or edits an issue it did not create; the maintainer closes the issue with the decision (move or stay). The decisions of the workflow are in <code>clinosim/codes/update_watch.py</code> (<code>tests/unit/codes/test_update_watch_4961.py</code>).</p>
 <ol>
 <li>Replace the file in <code>clinosim/codes/upstream/</code> with the new release, byte for byte (the file name changes when the owner's does; remove the old file).</li>
-<li>In the manifest: the new <code>file</code>, <code>sha256</code>, <code>retrieved</code> and the source's <code>edition</code>. Update the release in the notices and in <code>THIRD_PARTY_TERMINOLOGIES.md</code> / <code>.ja.md</code>.</li>
+<li>In the manifest: the new <code>file</code>, <code>sha256</code>, <code>retrieval_date</code> and the source's <code>edition</code>. Update the release in the notices and in <code>THIRD_PARTY_TERMINOLOGIES.md</code> / <code>.ja.md</code>.</li>
 <li>Re-run the display comparison: list the codes clinosim uses whose text changed against the previous release, and decide each (a changed display is output change, so regenerate the goldens that show it and say so in the PR).</li>
 <li>Run the guard tests. A file whose hash differs from the manifest, or an upstream file the manifest does not list, fails them.</li>
 </ol>

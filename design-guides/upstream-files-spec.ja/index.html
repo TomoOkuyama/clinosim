@@ -3977,7 +3977,7 @@
 <td>提供元が公開している場所</td>
 </tr>
 <tr>
-<td><code>retrieved</code></td>
+<td><code>retrieval_date</code></td>
 <td>そこから取得した日</td>
 </tr>
 <tr>
@@ -4086,7 +4086,7 @@
 <p>メンテナが新しいリリースを知る方法: 週次のワークフロー <code>.github/workflows/terminology-update-watch.yml</code> が <code>clinosim terminology update --check --json</code> を実行し、ソースと新しい版ごとに Issue を 1 件立てる (ラベル <code>terminology-update</code>、タイトル <code>chore(terminology): &lt;source id&gt; &lt;edition&gt; is available</code>)。提供元が機械可読の一覧を出していないソース (<code>update_check.kind: none</code>) はマニフェストに <code>update_check.expected_months</code> を書き、ワークフローはその月ごとにソース 1 件につき「手作業で確認」のリマインダーを 1 件立てる (SNOMED CT GPS は 1 月と 7 月、内閣府の祝日は 2 月、CDC CVX は公開スケジュールが無いため四半期ごと、LOINC はダウンロードに LOINC アカウントが必要なため 2 月と 8 月)。確認に失敗した結果 (<code>unknown</code>) はジョブサマリーに書くだけである。ワークフローは自分が作っていない Issue を閉じも編集もしない。メンテナが判断 (移行するか据え置くか) を書いて Issue を閉じる。ワークフローの判断は <code>clinosim/codes/update_watch.py</code> にある (<code>tests/unit/codes/test_update_watch_4961.py</code>)。</p>
 <ol>
 <li><code>clinosim/codes/upstream/</code> のファイルを新しいリリースにバイト単位で置き換える (提供元がファイル名を変えたら名前も変え、古いファイルは削除する)。</li>
-<li>マニフェストの <code>file</code>・<code>sha256</code>・<code>retrieved</code> とソースの <code>edition</code> を更新する。通知と <code>THIRD_PARTY_TERMINOLOGIES.md</code> / <code>.ja.md</code> のリリースも更新する。</li>
+<li>マニフェストの <code>file</code>・<code>sha256</code>・<code>retrieval_date</code> とソースの <code>edition</code> を更新する。通知と <code>THIRD_PARTY_TERMINOLOGIES.md</code> / <code>.ja.md</code> のリリースも更新する。</li>
 <li>表示文の比較をやり直す。clinosim が使うコードのうち前のリリースから文言が変わったものを一覧にし、1 件ずつ判断する (表示の変化は出力の変化なので、それが現れるゴールデンを再生成し、PR に書く)。</li>
 <li>ガードテストを実行する。ハッシュがマニフェストと違うファイルや、マニフェストに無い上流ファイルは失敗する。</li>
 </ol>

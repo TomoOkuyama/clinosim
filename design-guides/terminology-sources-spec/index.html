@@ -4296,7 +4296,7 @@
 </tr>
 <tr>
 <td><code>upstream_files</code></td>
-<td>for a <code>bundled-upstream</code> source (or a fetched one clinosim also bundles unmodified), each file as published: <code>file</code>, <code>sha256</code>, <code>url</code>, <code>retrieved</code>, <code>format</code>, <code>key</code>, <code>columns</code>, <code>members</code>, <code>encoding</code>, <code>note</code>; the fields are specified in <a href="../upstream-files-spec/"><code>upstream-files-spec.md</code></a></td>
+<td>for a <code>bundled-upstream</code> source (or a fetched one clinosim also bundles unmodified), each file as published: <code>file</code>, <code>sha256</code>, <code>url</code>, <code>retrieval_date</code>, <code>format</code>, <code>key</code>, <code>columns</code>, <code>members</code>, <code>encoding</code>, <code>note</code>; the fields are specified in <a href="../upstream-files-spec/"><code>upstream-files-spec.md</code></a></td>
 </tr>
 <tr>
 <td><code>packages</code></td>
@@ -4324,7 +4324,7 @@
 </tr>
 <tr>
 <td><code>license</code></td>
-<td><code>name</code> (the license the owner names, or <code>not confirmed</code>), <code>url</code>, <code>read_on</code>, <code>statements</code> (<code>where</code>, <code>text</code>, <code>url</code>: verbatim), <code>handled_as</code> (§6), <code>note</code></td>
+<td><code>name</code> (the license the owner names, or <code>not confirmed</code>), <code>url</code>, <code>read_date</code>, <code>statements</code> (<code>where</code>, <code>text</code>, <code>url</code>: verbatim), <code>handled_as</code> (§6), <code>note</code></td>
 </tr>
 <tr>
 <td><code>attribution</code></td>
@@ -4395,14 +4395,14 @@
 <li>Update the registry file(s) and snapshot(s); set each file's <code>metadata.version</code>.</li>
 <li>Update the source's <code>edition</code> (and a <code>version</code> / <code>edition_text</code> override only where the file legitimately differs, with a <code>note</code>) and, for a fetched package, <code>version</code>, <code>url</code>, <code>sha256</code>, <code>mirrors</code>.</li>
 <li>Run <code>pytest tests/unit/codes/test_terminology_sources_4813.py</code>. It fails for every file or pin that still names the old edition.</li>
-<li>Update <code>NOTICE</code> and <code>THIRD_PARTY_TERMINOLOGIES(.ja).md</code> (counts, attribution); re-read the owner's license page and record <code>read_on</code>.</li>
+<li>Update <code>NOTICE</code> and <code>THIRD_PARTY_TERMINOLOGIES(.ja).md</code> (counts, attribution); re-read the owner's license page and record <code>read_date</code>.</li>
 </ol>
 <p>No pin file or workflow needs changing: the validator, the gate, the release and the nightly job read the manifest (§4b). The cache key of the CI action changes with the manifest, so the new package is fetched.</p>
 <h2 id="6-attribution-and-license-facts">6. Attribution and license facts<a class="headerlink" href="#6-attribution-and-license-facts" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>license.name</code> is the license the owner <strong>names</strong>; it is <code>not confirmed</code> when the page could not be read or names none. A package whose <code>package.json</code> and resource copyright differ is recorded with both as <code>statements</code>, and the name stays <code>not confirmed</code>.</li>
 <li><code>license.handled_as</code> records the handling clinosim applies when the facts conflict or the license is not confirmed. It is a maintainer decision, not a legal conclusion. For the JAMI sources (JP Core, JP-CLINS, JP-eCheckup, jpfhir-terminology) it is <code>CC-BY-ND-4.0</code>, the stricter reading of the package.json (CC0-1.0) versus the resource copyright (CC BY-ND 4.0), and JAMI is not asked: the packages are not bundled; extracted displays are kept verbatim, without modification (guarded by section 8a); where clinosim needs different wording it uses its own text, never a modified JAMI display; <code>NOTICE</code> carries the attribution.</li>
-<li><code>license.read_on</code> is the date the page or package was read. A fact is never carried forward without a date.</li>
+<li><code>license.read_date</code> is the date the page or package was read. A fact is never carried forward without a date.</li>
 <li><code>attribution</code> holds the text an owner asks for. <code>NOTICE</code> carries every attribution; a source with an <code>attribution</code> has it in <code>NOTICE</code>.</li>
 <li>Sources are cited only from what was read (never from memory).</li>
 </ul>

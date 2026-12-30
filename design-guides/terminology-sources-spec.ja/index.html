@@ -4072,7 +4072,7 @@
 </tr>
 <tr>
 <td><code>upstream_files</code></td>
-<td><code>bundled-upstream</code> の出典 (または clinosim が無変更で同梱もしている取得型の出典) の各ファイル (公開されたままの形): <code>file</code>、<code>sha256</code>、<code>url</code>、<code>retrieved</code>、<code>format</code>、<code>key</code>、<code>columns</code>、<code>members</code>、<code>encoding</code>、<code>note</code>。各項目は <a href="../upstream-files-spec.ja/"><code>upstream-files-spec.ja.md</code></a> が定める</td>
+<td><code>bundled-upstream</code> の出典 (または clinosim が無変更で同梱もしている取得型の出典) の各ファイル (公開されたままの形): <code>file</code>、<code>sha256</code>、<code>url</code>、<code>retrieval_date</code>、<code>format</code>、<code>key</code>、<code>columns</code>、<code>members</code>、<code>encoding</code>、<code>note</code>。各項目は <a href="../upstream-files-spec.ja/"><code>upstream-files-spec.ja.md</code></a> が定める</td>
 </tr>
 <tr>
 <td><code>packages</code></td>
@@ -4100,7 +4100,7 @@
 </tr>
 <tr>
 <td><code>license</code></td>
-<td><code>name</code> (所有者が名指すライセンス、なければ <code>not confirmed</code>)、<code>url</code>、<code>read_on</code>、<code>statements</code> (<code>where</code>、<code>text</code>、<code>url</code>、原文どおり)、<code>handled_as</code> (§6)、<code>note</code></td>
+<td><code>name</code> (所有者が名指すライセンス、なければ <code>not confirmed</code>)、<code>url</code>、<code>read_date</code>、<code>statements</code> (<code>where</code>、<code>text</code>、<code>url</code>、原文どおり)、<code>handled_as</code> (§6)、<code>note</code></td>
 </tr>
 <tr>
 <td><code>attribution</code></td>
@@ -4171,14 +4171,14 @@
 <li>レジストリファイルとスナップショットを更新し、各ファイルの <code>metadata.version</code> を設定する。</li>
 <li>出典の <code>edition</code> を更新する (ファイルが正当に異なる場合のみ <code>version</code> / <code>edition_text</code> の上書きを <code>note</code> 付きで)。取得パッケージは <code>version</code>、<code>url</code>、<code>sha256</code>、<code>mirrors</code> も。</li>
 <li><code>pytest tests/unit/codes/test_terminology_sources_4813.py</code> を実行する。旧版のままのファイルや pin はすべて失敗する。</li>
-<li><code>NOTICE</code> と <code>THIRD_PARTY_TERMINOLOGIES(.ja).md</code> (件数、表示文) を更新し、所有者のライセンスページを読み直して <code>read_on</code> を記録する。</li>
+<li><code>NOTICE</code> と <code>THIRD_PARTY_TERMINOLOGIES(.ja).md</code> (件数、表示文) を更新し、所有者のライセンスページを読み直して <code>read_date</code> を記録する。</li>
 </ol>
 <p>pin ファイルやワークフローの変更は要らない。validator・ゲート・リリース・nightly はマニフェストを読む (§4b)。CI アクションのキャッシュキーはマニフェストとともに変わるので、新しいパッケージが取得される。</p>
 <h2 id="6-表示文とライセンスの事実">6. 表示文とライセンスの事実<a class="headerlink" href="#6-表示文とライセンスの事実" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>license.name</code> は所有者が<strong>名指す</strong>ライセンス。ページを読めなかった、またはライセンス名がない場合は <code>not confirmed</code>。<code>package.json</code> とリソースの copyright が食い違うパッケージは、両方を <code>statements</code> に記録し、<code>name</code> は <code>not confirmed</code> のままにする。</li>
 <li><code>license.handled_as</code> は、事実が食い違う、またはライセンスが未確認のときに clinosim が適用する取り扱いを記録する。メンテナーの判断であり、法的結論ではない。JAMI の出典 (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) は <code>CC-BY-ND-4.0</code> で、package.json (CC0-1.0) とリソースの copyright (CC BY-ND 4.0) のうち厳しい読み方を採り、JAMI への問い合わせはしない。パッケージは同梱しない。抜き出した display は改変せず原文のまま保持する (§8a のガードテストがある)。別の表現が必要なら、改変した JAMI の display ではなく clinosim 自身の文言を使う。<code>NOTICE</code> に表示文を載せる。</li>
-<li><code>license.read_on</code> はページまたはパッケージを読んだ日付。日付なしで事実を引き継がない。</li>
+<li><code>license.read_date</code> はページまたはパッケージを読んだ日付。日付なしで事実を引き継がない。</li>
 <li><code>attribution</code> は所有者が求める文。<code>NOTICE</code> がすべての表示文を載せる。<code>attribution</code> を持つ出典は NOTICE にも載る。</li>
 <li>出典は読んだものからのみ引用する (記憶からは引かない)。</li>
 </ul>
