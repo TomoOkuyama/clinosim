@@ -2067,11 +2067,23 @@ def _append_diet_order(stay: _Stay, run: _Run, day: int, diet: str, when: dateti
     run.prev_diet = diet
 
 
+def starts_nil_by_mouth(disease_id: str, surgery: tuple[int, float] | None) -> bool:
+    """True when a stay starts nil by mouth (Issue #5345): its disease is listed in
+    ``diet.nil_by_mouth_on_admission``, or its operation (``surgery``: day of the stay, pain)
+    is within ``diet.operation_within_days`` of admission. Every other stay eats from admission."""
+    rules = load_daily_loop().diet
+    return disease_id in rules.nil_by_mouth_on_admission or (
+        surgery is not None and surgery[0] <= rules.operation_within_days
+    )
+
+
 def _order_diet(stay: _Stay, run: _Run, day: int) -> None:
-    """Diet order (only when diet changes: NPO → clear liquid → soft → regular;
-    the ventilated diet while the patient is on the ventilator, Issue #3535)."""
+    """Diet order (only when the diet changes). A stay that starts nil by mouth (Issue #5345)
+    advances NPO → clear liquid → soft → regular; every other stay starts on a soft or regular
+    diet. The ventilated diet while the patient is on the ventilator (Issue #3535)."""
     loop_values = load_daily_loop()
     order_time = stay.admission_time + timedelta(days=day, hours=7)
+    starts_npo = starts_nil_by_mouth(stay.disease_id, getattr(stay, "surgery", None))
     if run.oxygen.ventilated_at(order_time):
         diet = oxygen_course_rules().ventilation.diet
     elif run.oxygen.niv_at(order_time):
@@ -2079,9 +2091,9 @@ def _order_diet(stay: _Stay, run: _Run, day: int) -> None:
     elif npo_reason_at(run.vitals, order_time, run.oxygen.ventilated_at, niv_at=run.oxygen.niv_at):
         # Issue #3552: the latest reading is P / U, the patient cannot swallow.
         diet = oral_intake_rules().npo_diet
-    elif day == 0:
-        diet = "NPO"
-    elif day == 1 and run.state.inflammation_level > loop_values.diet.clear_liquid_above:
+    elif day == 0 and starts_npo:
+        diet = oral_intake_rules().npo_diet
+    elif day == 1 and starts_npo and run.state.inflammation_level > loop_values.diet.clear_liquid_above:
         diet = "clear_liquid"
     elif run.state.inflammation_level > loop_values.diet.soft_above:
         diet = "soft_diet"
