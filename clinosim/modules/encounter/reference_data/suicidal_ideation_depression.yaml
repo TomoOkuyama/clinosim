@@ -65,8 +65,8 @@ admitted_with_inpatient_unit:
   severities: [moderate, severe]
 # Suicidal ideation is an ESI v4 high-risk situation (decision point B): ESI 2,
 # and level 1 only when the arrival vitals require it; JTAS shares the numbering.
-triage_level_min: 2
-triage_level_max: 2
+min_triage_level: 2
+max_triage_level: 2
 # SB #220 counts adults; adolescent crises follow a pediatric pathway.
 min_age: 18
 # Crisis in a known depressive disorder (F32 / F33 sampled in the population).

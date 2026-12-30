@@ -81,7 +81,7 @@ class _NeonatalBand(BaseModel):
 class _HollidaySegarBand(BaseModel):
     model_config = ConfigDict(extra="forbid")
     up_to_kg: float | None = Field(default=None, gt=0)  # None: every further kg
-    ml_per_kg_per_h: float = Field(gt=0)
+    ml_per_kg_per_hour: float = Field(gt=0)
 
 
 class PediatricDosingFile(BaseModel):
@@ -246,7 +246,7 @@ def maintenance_fluid_ml_per_h(weight_kg: float) -> int:
     for band in _table()["maintenance_fluid_bands"]:
         top = band.get("up_to_kg")
         kg = max(0.0, (float(weight_kg) if top is None else min(float(weight_kg), float(top))) - below)
-        rate += kg * float(band["ml_per_kg_per_h"])
+        rate += kg * float(band["ml_per_kg_per_hour"])
         if top is None or weight_kg <= top:
             break
         below = float(top)

@@ -490,7 +490,7 @@ from clinosim.modules.order.stop_marker import (
 - **Calvert dosing** ([`reference_data/calvert_dosing.yaml`](reference_data/calvert_dosing.yaml),
   read by `absolute_dose.calvert_dose`, validated by `CalvertDosing`, Issue
   #4292): a carboplatin dose written as a target AUC is
-  `auc x (min(GFR, gfr_cap_ml_min) + nonrenal_clearance_ml_min)` mg (the
+  `auc x (min(GFR, gfr_cap_ml_per_minute) + nonrenal_clearance_ml_per_minute)` mg (the
   label's Calvert formula, the FDA's 125 mL/min cap on an estimated GFR). The
   outpatient chemotherapy cycle passes the Cockcroft-Gault clearance from the
   cycle's pre-treatment creatinine.

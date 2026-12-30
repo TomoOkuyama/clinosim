@@ -10,7 +10,7 @@
 #   clinosim/modules/order/reference_data/maintenance_iv_fluid.yaml; a protocol drug entry marks its fluid
 #   with `regimen: challenge`. Do not decide by an order's name or dose text.
 # Units: `course_hours` and `regimen_max_hours` in hours from the start of the order; `anuria_ml_per_day`
-#   in mL of urine per calendar day; `maintenance_rate_cap_ml_per_h` in mL per hour.
+#   in mL of urine per calendar day; `maintenance_rate_cap_ml_per_hour` in mL per hour.
 # Source: KDIGO Clinical Practice Guideline for Acute Kidney Injury, Kidney Int Suppl 2012;2:1-138 (read
 #   on 2026-12-13 at https://kdigo.org/wp-content/uploads/2016/10/KDIGO-2012-AKI-Guideline-English.pdf):
 #   recommendation 3.1.1 (isotonic crystalloids rather than colloids as the initial management for
@@ -25,7 +25,7 @@
 #   figure).
 #   Fluid courses of the other protocol regimens (Issues #4895, #4896): `regimen_max_hours` is the longest
 #   a bolus, titrated, resuscitation or perioperative ("other") fluid order runs when its protocol entry
-#   states no `course_hours` of its own; a maintenance order is capped at `maintenance_rate_cap_ml_per_h`
+#   states no `course_hours` of its own; a maintenance order is capped at `maintenance_rate_cap_ml_per_hour`
 #   and stopped by maintenance_iv_fluid.yaml. The ADA/EASD/JBDS/DTS consensus report on hyperglycaemic
 #   crises (Umpierrez GE et al., Diabetes Care 2024;47:1257-1275, published online 2024-06-22, read in full
 #   text on PMC11272983 on 2026-12-13) starts isotonic saline or a balanced crystalloid "at an initial
@@ -64,4 +64,4 @@ regimen_max_hours:
   titrated: 48   # a rate set to a target; DKA is also ended by the ketoacidosis transition
   resuscitation: 24   # aggressive hydration (acute pancreatitis: "first 12-24 h")
   other: 24   # perioperative fluid "until oral intake" (also stopped when the patient eats)
-maintenance_rate_cap_ml_per_h: 100   # a maintenance drip is never faster than this (2.4 L a day; 3 L a day was the line a stay crossed)
+maintenance_rate_cap_ml_per_hour: 100   # a maintenance drip is never faster than this (2.4 L a day; 3 L a day was the line a stay crossed)

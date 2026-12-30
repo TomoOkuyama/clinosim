@@ -41,7 +41,7 @@ class CrystalloidCourseRules(BaseModel):
     course_hours: float = Field(gt=0)
     anuria_ml_per_day: int = Field(gt=0)
     regimen_max_hours: dict[str, float]
-    maintenance_rate_cap_ml_per_h: float = Field(gt=0)
+    maintenance_rate_cap_ml_per_hour: float = Field(gt=0)
 
 
 @functools.cache
@@ -54,7 +54,7 @@ def crystalloid_course_rules() -> CrystalloidCourseRules:
 
 def bound_fluid_course(order: Order, spec: Mapping[str, Any]) -> None:
     """Bound a protocol fluid order at placement (Issues #4895, #4896): a maintenance drip is capped
-    at ``maintenance_rate_cap_ml_per_h``; an entry's ``start_after_hours`` delays its start; and a
+    at ``maintenance_rate_cap_ml_per_hour``; an entry's ``start_after_hours`` delays its start; and a
     bolus, titrated, resuscitation or perioperative order ends ``course_hours`` of its entry (else the
     regimen's ``regimen_max_hours``) after its start (``administer_until``, honoured per dose by the
     MAR). A challenge ends by the record (``end_crystalloid_courses``). Draws nothing."""
@@ -63,11 +63,11 @@ def bound_fluid_course(order: Order, spec: Mapping[str, Any]) -> None:
     if not regimen or order.order_type != OrderType.MEDICATION:
         return
     if regimen == maintenance_iv_fluid_rules().maintenance_regimen:
-        capped = order.dose_unit == "mL/h" and (order.dose_quantity or 0) > rules.maintenance_rate_cap_ml_per_h
+        capped = order.dose_unit == "mL/h" and (order.dose_quantity or 0) > rules.maintenance_rate_cap_ml_per_hour
         if capped:
             # The name states the rate the order is charted at ("NS 125 mL/h" becomes "NS 100 mL/h").
             was = f"{order.dose_quantity:g} mL/h"
-            order.dose_quantity = rules.maintenance_rate_cap_ml_per_h
+            order.dose_quantity = rules.maintenance_rate_cap_ml_per_hour
             order.display_name = order.display_name.replace(was, f"{order.dose_quantity:g} mL/h")
         count("order.fluid_course.maintenance_rate_capped", when=capped)
         return

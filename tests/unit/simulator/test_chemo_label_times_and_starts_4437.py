@@ -60,7 +60,7 @@ def test_the_added_drugs_have_the_label_time(display: str, drug_id: str, minutes
 def test_nab_paclitaxel_is_not_paclitaxel() -> None:
     nab = resolve_iv_infusion_default("Nab-paclitaxel", "")
     plain = resolve_iv_infusion_default("Paclitaxel", "paclitaxel")
-    assert nab is not plain and plain is not None and plain["duration_min"] == 180
+    assert nab is not plain and plain is not None and plain["duration_minutes"] == 180
 
 
 def test_an_iv_regimen_states_starts_after_its_first_entry() -> None:

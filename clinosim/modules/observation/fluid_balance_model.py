@@ -45,14 +45,14 @@ class _Strict(BaseModel):
 class _Kidney(_Strict):
     renal_failing_below: float
     renal_regulating_above: float
-    oliguria_ml_per_kg_per_h: float
+    oliguria_ml_per_kg_per_hour: float
     failing_urine_fraction_of_oliguria: float
     excretion_capacity_ml_per_unit_renal: float
     volume_gain: float
-    volume_factor_min: float
-    volume_factor_max: float
+    min_volume_factor: float
+    max_volume_factor: float
     perfusion_oliguria_below: float
-    perfusion_factor_min: float
+    min_perfusion_factor: float
 
 
 class _Loop(_Strict):
@@ -81,8 +81,8 @@ class _Feedback(_Strict):
 
 class _FluidBalanceFile(_Strict):
     reference_weight_kg: float
-    weight_scale_min: float
-    weight_scale_max: float
+    min_weight_scale: float
+    max_weight_scale: float
     insensible_ml_per_day_at_reference: float
     kidney: _Kidney
     loop_diuretic: _Loop
@@ -108,7 +108,7 @@ class FluidContext:
 def weight_scale(weight_kg: float) -> float:
     """Volume scale relative to the reference adult, bounded."""
     p = fluid_params()
-    return max(p.weight_scale_min, min(p.weight_scale_max, weight_kg / p.reference_weight_kg))
+    return max(p.min_weight_scale, min(p.max_weight_scale, weight_kg / p.reference_weight_kg))
 
 
 def insensible_loss_ml(weight_kg: float) -> float:
@@ -132,7 +132,7 @@ def intake_is_restricted(state: Any, ctx: FluidContext) -> bool:
     )
 
 
-def iv_regimen(state: Any, ctx: FluidContext, day: int, early_day_max: int) -> str:
+def iv_regimen(state: Any, ctx: FluidContext, day: int, max_early_day: int) -> str:
     """Which IV regimen applies today: ``restricted`` | ``resuscitation`` |
     ``early`` | ``routine`` (the day-threshold / dehydration branches then
     apply in the sampler for ``resuscitation`` and ``routine``)."""
@@ -140,7 +140,7 @@ def iv_regimen(state: Any, ctx: FluidContext, day: int, early_day_max: int) -> s
         return "restricted"
     if ctx.disease_id in fluid_params().intake.resuscitation_diseases:
         return "resuscitation"
-    if day <= early_day_max:
+    if day <= max_early_day:
         return "early"
     return "routine"
 
@@ -181,14 +181,14 @@ def urine_mean_ml(
     # Not-regulating floor: the oliguric volume, and never above the baseline.
     oliguric = min(
         base_urine_ml,
-        k.failing_urine_fraction_of_oliguria * k.oliguria_ml_per_kg_per_h * 24.0 * ctx.weight_kg,
+        k.failing_urine_fraction_of_oliguria * k.oliguria_ml_per_kg_per_hour * 24.0 * ctx.weight_kg,
     )
     urine = reg * target + (1.0 - reg) * oliguric
     vol_factor = 1.0 + k.volume_gain * state.volume_status
-    urine *= max(k.volume_factor_min, min(k.volume_factor_max, vol_factor))
+    urine *= max(k.min_volume_factor, min(k.max_volume_factor, vol_factor))
     if state.perfusion_status < k.perfusion_oliguria_below:
         frac = state.perfusion_status / k.perfusion_oliguria_below
-        urine *= max(k.perfusion_factor_min, frac)
+        urine *= max(k.min_perfusion_factor, frac)
     if ctx.on_loop_diuretic:
         loop = p.loop_diuretic
         floor = loop.minimum_fraction_at_euvolemia

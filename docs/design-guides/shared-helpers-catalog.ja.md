@@ -299,7 +299,7 @@ Governing guide: [`fhir-data-generation-logic.ja.md`](fhir-data-generation-logic
 | `clinosim/modules/output/fhir_r4/lib/ids.py` `dated_record_structural_key` / `dated_record_occurrences` | Braden、Morse、Barthel、摂取量、尿量、排出量の Observation のキー (受診、記録日、測定項目。同日の記録は順位で区別し、リスト上の位置は使わない。Issue #4389)。 |
 | `clinosim/modules/output/fhir_r4/lib/ids.py` `medication_administration_structural_key` / `medication_administration_occurrences` | MedicationAdministration のキー (受診・order id・予定時刻、同じオーダーと時刻の双子の中での順位。リスト位置は使わない、Issue #4390)。 |
 | `clinosim/modules/output/fhir_r4/lib/ids.py` `immunization_structural_key` / `immunization_occurrences`, `culture_structural_key` / `culture_occurrences`, `susceptibility_structural_key` / `susceptibility_occurrences` | Immunization (患者・ワクチンコード・日付)、微生物検査の培養 (受診・検体・採取時刻。Specimen・菌・感受性・レポートの id はこれから導く)、感受性結果 (培養キー・抗菌薬) のキー。双子の中での順位を使い、リスト位置は使わない (Issue #4391)。 |
-| `clinosim/modules/output/fhir_r4/lib/dosage.py` `iv_administration_minutes(display_name, *, route, drug_id, frequency, dose_text)` | 1 回の静注の投与時間(分)を `augment_iv_dosage_with_rate` と同じ判断で返す: オーダーが決める投与方式で時間を定める(`bolus`)静注ならカタログの `duration_min`。静注以外の経路、速度を書いた用量テキスト、ワンショット(push)、持続静注では `None`。化学療法の受診は薬の順序と Procedure の長さをこれで決める (Issue #4397)。 |
+| `clinosim/modules/output/fhir_r4/lib/dosage.py` `iv_administration_minutes(display_name, *, route, drug_id, frequency, dose_text)` | 1 回の静注の投与時間(分)を `augment_iv_dosage_with_rate` と同じ判断で返す: オーダーが決める投与方式で時間を定める(`bolus`)静注ならカタログの `duration_minutes`。静注以外の経路、速度を書いた用量テキスト、ワンショット(push)、持続静注では `None`。化学療法の受診は薬の順序と Procedure の長さをこれで決める (Issue #4397)。 |
 
 ## 9. Narrative の文言 (Stage 2 テンプレート)
 

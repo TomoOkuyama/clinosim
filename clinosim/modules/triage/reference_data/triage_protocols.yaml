@@ -8,7 +8,7 @@
 # How to edit: Text edit. Probabilities in one block must sum to 1. Level keys are the quoted numbers "1" to
 #   "5" (1 = most urgent). arrival_mode_severity_multipliers scale the base shares, which are then
 #   renormalised, so they need not sum to 1.
-# Units: target_wait_min and admitted_ed_stay_minutes in minutes; severity_to_triage_distribution and
+# Units: target_wait_minutes and admitted_ed_stay_minutes in minutes; severity_to_triage_distribution and
 #   arrival_mode_base_distribution as fractions between 0 and 1; arrival_mode_severity_multipliers are plain
 #   factors (1.0 = unchanged, 0 = never).
 # Source: JTAS levels from the Japanese Association for Acute Medicine, JTAS 2017 (日本臨床救急医学会); ESI
@@ -43,18 +43,18 @@ metadata:
 triage_systems:
   JTAS:
     levels:
-      "1": {name: {en: "Resuscitation", ja: "蘇生"}, target_wait_min: 0}
-      "2": {name: {en: "Emergent", ja: "緊急"}, target_wait_min: 15}
-      "3": {name: {en: "Urgent", ja: "準緊急"}, target_wait_min: 30}
-      "4": {name: {en: "Less Urgent", ja: "低緊急"}, target_wait_min: 60}
-      "5": {name: {en: "Non-Urgent", ja: "非緊急"}, target_wait_min: 120}
+      "1": {name: {en: "Resuscitation", ja: "蘇生"}, target_wait_minutes: 0}
+      "2": {name: {en: "Emergent", ja: "緊急"}, target_wait_minutes: 15}
+      "3": {name: {en: "Urgent", ja: "準緊急"}, target_wait_minutes: 30}
+      "4": {name: {en: "Less Urgent", ja: "低緊急"}, target_wait_minutes: 60}
+      "5": {name: {en: "Non-Urgent", ja: "非緊急"}, target_wait_minutes: 120}
   ESI:
     levels:
-      "1": {name: {en: "Resuscitation"}, target_wait_min: 0}
-      "2": {name: {en: "Emergent"}, target_wait_min: 10}
-      "3": {name: {en: "Urgent"}, target_wait_min: 30}
-      "4": {name: {en: "Semi-Urgent"}, target_wait_min: 60}
-      "5": {name: {en: "Non-Urgent"}, target_wait_min: 120}
+      "1": {name: {en: "Resuscitation"}, target_wait_minutes: 0}
+      "2": {name: {en: "Emergent"}, target_wait_minutes: 10}
+      "3": {name: {en: "Urgent"}, target_wait_minutes: 30}
+      "4": {name: {en: "Semi-Urgent"}, target_wait_minutes: 60}
+      "5": {name: {en: "Non-Urgent"}, target_wait_minutes: 120}
 
 arrival_modes:
   - walk-in

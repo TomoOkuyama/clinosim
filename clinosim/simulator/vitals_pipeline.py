@@ -508,7 +508,7 @@ def _pain_score(state, day, rng) -> int:
     """Numeric pain score (0-10): inflammation proxy with one noise draw, floored
     by the explicit ``pain_level`` axis when a condition sets it."""
     base_pain = state.inflammation_level * VITALS_PAIN_INFLAMMATION_SCALE
-    if day <= load_vitals_schedule().days.early_day_max:
+    if day <= load_vitals_schedule().days.max_early_day:
         base_pain += VITALS_PAIN_EARLY_DAY_LIFT
     pain = int(max(VITALS_PAIN_MIN, min(VITALS_PAIN_MAX, rng.normal(base_pain, VITALS_PAIN_NOISE_SD))))
     level = getattr(state, "pain_level", 0.0)
@@ -526,7 +526,7 @@ def monitoring_tier(state: PhysiologicalState, disease_id: str, day: int) -> str
     protocol's ``traits.critical_monitoring_days`` (Issue #4499).
     """
     critical_disease_day = (
-        traits_of(disease_id).critical_monitoring_days and day <= load_vitals_schedule().days.critical_day_max
+        traits_of(disease_id).critical_monitoring_days and day <= load_vitals_schedule().days.max_critical_day
     )
     count("vitals.tier.critical_monitoring_disease", when=critical_disease_day)
     # Issue #4539: an acute reader — the chronic perfusion shortfall is not instability.
@@ -625,7 +625,7 @@ def _generate_vitals(
         )
     elif is_unstable:
         full_hours = list(vitals_values.charting_hours.unstable)
-    elif day <= vitals_values.days.early_day_max:
+    elif day <= vitals_values.days.max_early_day:
         full_hours = list(vitals_values.charting_hours.early_stable)
     elif (
         state.inflammation_level < VITALS_BID_STABLE_INFLAMMATION_MAX and day >= vitals_values.days.late_stable_min_day

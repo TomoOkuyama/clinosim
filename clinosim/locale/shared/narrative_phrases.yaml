@@ -219,19 +219,19 @@ progress:
     temperature_celsius_max:
       ja: "最高体温 {v:.1f}°C"
       en: "Tmax {v:.1f}°C"
-    heart_rate_max:
+    max_heart_rate:
       ja: "HR 最大 {v:.0f} 回/分"
       en: "HR max {v:.0f} bpm"
     heart_rate_min:
       ja: "HR 最小 {v:.0f} 回/分"
       en: "HR min {v:.0f} bpm"
-    respiratory_rate_max:
+    max_respiratory_rate:
       ja: "RR 最大 {v:.0f} 回/分"
       en: "RR max {v:.0f} /min"
-    systolic_bp_min:
+    min_systolic_bp:
       ja: "収縮期血圧 最低 {v:.0f} mmHg"
       en: "SBP min {v:.0f} mmHg"
-    spo2_min:
+    min_spo2:
       ja: "SpO2 最低 {v:.0f}%"
       en: "SpO2 min {v:.0f}%"
   # Issue #3455: the consciousness lines state the latest AVPU of the period;

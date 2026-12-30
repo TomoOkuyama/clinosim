@@ -27,7 +27,7 @@ from clinosim.modules.output.fhir_r4.lib.dosage import (
 def test_resolver_direct_key_hit():
     entry = resolve_iv_infusion_default("Ceftriaxone")
     assert entry["mode"] == "bolus"
-    assert entry["duration_min"] == 30
+    assert entry["duration_minutes"] == 30
 
 
 def test_resolver_longest_prefix_wins():
@@ -35,7 +35,7 @@ def test_resolver_longest_prefix_wins():
     the drug entry, not to a shorter accidental prefix."""
     entry = resolve_iv_infusion_default("Ceftriaxone 1g IV q8h")
     assert entry["mode"] == "bolus"
-    assert entry["duration_min"] == 30
+    assert entry["duration_minutes"] == 30
 
 
 def test_resolver_strips_protocol_prefix():
@@ -56,7 +56,7 @@ def test_resolver_push_mode_returned():
 def test_resolver_falls_back_to_default_for_unknown():
     entry = resolve_iv_infusion_default("Totally unknown drug xyz")
     assert entry["mode"] == "bolus"
-    assert entry["duration_min"] == 30
+    assert entry["duration_minutes"] == 30
 
 
 def test_resolver_strips_leading_iv_qualifier():

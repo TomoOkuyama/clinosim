@@ -101,7 +101,7 @@ def compose_progress_subjective_from_state(ctx: NarrativeContext) -> str:
     trend = progress_vitals_rules().trend
     abnormal_added = False
     tmax, tmin = _extreme(picks, "temperature_celsius", max), _extreme(picks, "temperature_celsius", min)
-    spo2_min = _extreme(picks, "spo2", min)
+    min_spo2 = _extreme(picks, "spo2", min)
     prev_tmax, prev_spo2 = _extreme(prev, "temperature_celsius", max), _extreme(prev, "spo2", min)
 
     # Issue #3401: a trend word states the patient's present condition, so it
@@ -171,12 +171,12 @@ def compose_progress_subjective_from_state(ctx: NarrativeContext) -> str:
         parts.append(t("progress.fever_resolving", lang, pt=prev_tmax, t=tmax))
         abnormal_added = True
 
-    if spo2_min is not None and spo2_min < spo2_below:
-        now_s = spo2_min if cur_spo2 is None else cur_spo2
+    if min_spo2 is not None and min_spo2 < spo2_below:
+        now_s = min_spo2 if cur_spo2 is None else cur_spo2
         if now_s >= spo2_below:
-            parts.append(t("progress.spo2_transient_low", lang, smin=spo2_min, s=now_s, when=when))
+            parts.append(t("progress.spo2_transient_low", lang, smin=min_spo2, s=now_s, when=when))
         else:
-            peak = t("progress.spo2_peak", lang, smin=spo2_min, when=when) if round(now_s) != round(spo2_min) else ""
+            peak = t("progress.spo2_peak", lang, smin=min_spo2, when=when) if round(now_s) != round(min_spo2) else ""
             key = (
                 "progress.spo2_worsening"
                 if prev_spo2 is not None and now_s < prev_spo2 - trend.spo2_drop
@@ -184,8 +184,8 @@ def compose_progress_subjective_from_state(ctx: NarrativeContext) -> str:
             )
             parts.append(t(key, lang, s=now_s, peak=peak))
         abnormal_added = True
-    elif prev_spo2 is not None and prev_spo2 < spo2_below and spo2_min is not None and spo2_min > spo2_recovered:
-        parts.append(t("progress.spo2_recovering", lang, ps=prev_spo2, s=spo2_min))
+    elif prev_spo2 is not None and prev_spo2 < spo2_below and min_spo2 is not None and min_spo2 > spo2_recovered:
+        parts.append(t("progress.spo2_recovering", lang, ps=prev_spo2, s=min_spo2))
         abnormal_added = True
 
     symptom_parts = _progress_symptom_phrases(ctx, picks, prev, lang, when, states)

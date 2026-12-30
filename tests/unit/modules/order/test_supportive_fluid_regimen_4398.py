@@ -108,7 +108,9 @@ def test_the_order_carries_the_regimen_of_its_line_and_no_category_name(country:
         checked += len(medication)
         for o in medication:
             # A maintenance drip above the cap is named by the capped rate (Issue #4896).
-            capped = re.sub(r"\d+ mL/h", f"{crystalloid_course_rules().maintenance_rate_cap_ml_per_h:g} mL/h", detail)
+            capped = re.sub(
+                r"\d+ mL/h", f"{crystalloid_course_rules().maintenance_rate_cap_ml_per_hour:g} mL/h", detail
+            )
             if o.display_name not in {detail, capped} or o.fluid_regimen != sup["regimen"]:
                 wrong.append((disease, o.display_name, o.fluid_regimen))
         # The stop rule selects the maintenance orders and the perioperative ("other", Issue #4896) ones.

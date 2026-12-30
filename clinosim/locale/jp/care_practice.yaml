@@ -36,11 +36,11 @@ metadata:
 # patients until inflammation resolves further, so every criterion is
 # stricter than the US one — matches the longer JP length of stay.
 discharge_criteria:
-  inflammation_max: 0.05
-  perfusion_min: 0.8
-  renal_min: 0.6
-  volume_abs_max: 0.2
-  ph_abs_max: 0.15
+  max_inflammation: 0.05
+  min_perfusion: 0.8
+  min_renal: 0.6
+  max_volume_abs: 0.2
+  max_ph_abs: 0.15
 
 # Discharge to a nursing facility from what the record shows (Issue #4585;
 # discharge_gate.py facility_discharge_probability). Target: 4.9 % of the

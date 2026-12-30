@@ -35,7 +35,7 @@ class DeliriumRules(BaseModel):
 
     complication_name: str = Field(min_length=1)
     icd_code: str = Field(min_length=1)
-    susceptibility_min: float = Field(ge=0)
+    min_susceptibility: float = Field(ge=0)
     min_reduced_days: int = Field(ge=1)
     qualifying_levels: tuple[str, ...] = Field(min_length=1)
     existing_names: tuple[str, ...] = Field(min_length=1)
@@ -77,7 +77,7 @@ def derive_delirium(
     ``consciousness_level``); the first episode that qualifies is returned.
     """
     rules = delirium_rules()
-    if susceptibility < rules.susceptibility_min or has_delirium(existing):
+    if susceptibility < rules.min_susceptibility or has_delirium(existing):
         return None
     adm_date = admission_time.date()
     first_reduced: dict[int, datetime] = {}

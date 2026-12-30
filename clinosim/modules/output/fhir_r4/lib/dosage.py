@@ -467,7 +467,7 @@ def iv_administration_minutes(
 ) -> float | None:
     """Minutes one IV administration of this drug runs for, as
     ``augment_iv_dosage_with_rate`` times it (Issue #4397): the catalog's
-    ``duration_min`` of a timed (``bolus``) infusion. ``None`` for a route
+    ``duration_minutes`` of a timed (``bolus``) infusion. ``None`` for a route
     other than IV, a dose text that states its own rate, a push and a
     continuous infusion (no length). The chemotherapy visit sequences its
     drugs and sizes its Procedure from it, so the record and the FHIR
@@ -477,7 +477,7 @@ def iv_administration_minutes(
     resolved = _iv_infusion_mode(display_name, drug_id, frequency)
     if resolved is None or resolved[1] != "bolus":
         return None
-    duration = resolved[0].get("duration_min")
+    duration = resolved[0].get("duration_minutes")
     return float(duration) if duration is not None else None
 
 
@@ -569,7 +569,7 @@ def augment_iv_dosage_with_rate(
         # orphaned qualifier — drop it so the FHIR shape stays coherent.
         dar[0].pop("type", None)
     elif mode == "bolus":
-        duration = entry.get("duration_min")
+        duration = entry.get("duration_minutes")
         if duration is None:
             return
         # Preserve any existing timing.repeat (frequency/period from the

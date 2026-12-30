@@ -13,4 +13,4 @@ metadata:
   sources:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
-vital_signs_offset_min: 5
+vital_signs_offset_minutes: 5

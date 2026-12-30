@@ -30,14 +30,14 @@ pytestmark = pytest.mark.unit
 def test_discharge_criteria() -> None:
     us = load_care_practice("US").discharge_criteria
     jp = load_care_practice("JP").discharge_criteria
-    assert (us.inflammation_max, us.perfusion_min, us.renal_min, us.volume_abs_max, us.ph_abs_max) == (
+    assert (us.max_inflammation, us.min_perfusion, us.min_renal, us.max_volume_abs, us.max_ph_abs) == (
         0.10,
         0.7,
         0.5,
         0.3,
         0.2,
     )
-    assert (jp.inflammation_max, jp.perfusion_min, jp.renal_min, jp.volume_abs_max, jp.ph_abs_max) == (
+    assert (jp.max_inflammation, jp.min_perfusion, jp.min_renal, jp.max_volume_abs, jp.max_ph_abs) == (
         0.05,
         0.8,
         0.6,
@@ -78,7 +78,7 @@ def test_rehab_sessions_use_the_country_length() -> None:
 
 def test_population_genetics() -> None:
     us, jp = load_population_genetics("US"), load_population_genetics("JP")
-    assert (us.rh_positive_fraction, jp.rh_positive_fraction) == (0.85, 0.995)
+    assert (us.rh_positive_share, jp.rh_positive_share) == (0.85, 0.995)
     assert us.abo_allele_frequencies == {"A": 0.264, "B": 0.071, "O": 0.665}
     assert jp.abo_allele_frequencies == {"A": 0.279, "B": 0.169, "O": 0.552}
     assert us.drug_metabolism_phenotypes == {"poor": 0.07, "normal": 0.70, "rapid": 0.15, "ultra_rapid": 0.08}

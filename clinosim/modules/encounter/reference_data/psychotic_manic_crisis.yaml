@@ -64,8 +64,8 @@ admitted_with_inpatient_unit:
   department: psychiatry
   severities: [moderate, severe]
 # Agitation with psychosis is ESI 2-3 (danger to self / others).
-triage_level_min: 2
-triage_level_max: 3
+min_triage_level: 2
+max_triage_level: 3
 min_age: 18
 requires_chronic_prefix: ["F20", "F31"]
 

@@ -45,7 +45,7 @@ def _place(disease_id: str, infix: str = "", country: str = "us") -> list[Order]
 def test_rules_are_consistent() -> None:
     rules = mixed_condition_rules()
     assert 0.0 < rules.delayed_recognition_probability < 1.0
-    assert 1 <= rules.recognition_day_min <= rules.recognition_day_max
+    assert 1 <= rules.min_recognition_day <= rules.max_recognition_day
     assert "inflammation_level" in rules.recovered_axes
 
 
@@ -55,8 +55,8 @@ def test_recognition_day_follows_the_encounter_id_only() -> None:
     days = [co_disease_recognition_day(i) for i in ids]
     assert days == [co_disease_recognition_day(i) for i in ids]
     late = [d for d in days if d]
-    assert all(rules.recognition_day_min <= d <= rules.recognition_day_max for d in late)
-    assert {d for d in late} == set(range(rules.recognition_day_min, rules.recognition_day_max + 1))
+    assert all(rules.min_recognition_day <= d <= rules.max_recognition_day for d in late)
+    assert {d for d in late} == set(range(rules.min_recognition_day, rules.max_recognition_day + 1))
     assert all((d > 0) == co_disease_recognised_late(i) for d, i in zip(days, ids, strict=True))
     assert abs(len(late) / len(ids) - rules.delayed_recognition_probability) < 0.05
 

@@ -65,8 +65,8 @@ hba1c:
   measurement_noise_sd: 0.20
   # HbA1c physiological clamp. Mirrors locale/shared/longitudinal/
   # hba1c_trajectory.yaml::clamp [4.0, 15.0].
-  clamp_min: 4.0
-  clamp_max: 15.0
+  min_clamp: 4.0
+  max_clamp: 15.0
 
 glucose:
   # Diabetic fasting glucose (mg/dL) as a linear function of HbA1c, read

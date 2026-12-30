@@ -10,7 +10,7 @@
 # How to edit: Text edit. Pharmacists and infection-control staff can change the regimen values without
 #   touching code. A new skip tag needs two steps: describe it here, then teach the order step to detect it.
 #   Keep the country keys (US, JP) and default_country.
-# Units: min_los_hours in hours; dose_quantity in dose_unit (mg, or IU = international units); crcl_below_ml_min
+# Units: min_los_hours in hours; dose_quantity in dose_unit (mg, or IU = international units); crcl_below_ml_per_minute
 #   in mL/min (creatinine clearance); administration_hours are hours of the day (0-23); frequency_per_day is
 #   a count; the equation parameters: age_offset in years, denominator and female_factor unit-less,
 #   creatinine in mg/dL.
@@ -68,7 +68,7 @@ dvt_prophylaxis:
       frequency_per_day: 1
       administration_hours: [21]     # hours of the day (evening dose, issue #2607) (given daily from the order until discharge)
       renal_adjustment:
-        crcl_below_ml_min: 30
+        crcl_below_ml_per_minute: 30
         dose_quantity: 30.0
     # JP: enoxaparin (クレキサン皮下注キット2000IU, PMDA package insert, rev.
     # 2020-01) is approved only for VTE prevention after lower-limb orthopedic

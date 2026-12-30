@@ -8,8 +8,8 @@
 # How to edit: Text edit only. A disease protocol picks one set by name through `step_down_criteria`; do
 #   not rename a set without changing the protocols. Each limit is optional per set. `observation_hours`
 #   is the look-back window and `min_hospital_day` the first day a decision can be made.
-# Units: `temperature_max_celsius` in degrees Celsius; `heart_rate_max` in beats per minute;
-#   `respiratory_rate_max` in breaths per minute; `systolic_bp_min` in mmHg; `spo2_min` in percent;
+# Units: `temperature_max_celsius` in degrees Celsius; `max_heart_rate` in beats per minute;
+#   `max_respiratory_rate` in breaths per minute; `min_systolic_bp` in mmHg; `min_spo2` in percent;
 #   `observation_hours` in hours; `min_hospital_day` in hospital days (day 0 is the admission day);
 #   `room_air` and `alert_required` are yes/no.
 # Source: IDSA/ATS community-acquired pneumonia guideline (Mandell et al., Clin Infect Dis 2007;44 Suppl
@@ -167,40 +167,40 @@ observation_hours: 24
 criteria:
   copd_oral_switch:
     temperature_max_celsius: 37.1
-    heart_rate_max: 99
-    respiratory_rate_max: 23
-    systolic_bp_min: 91
-    spo2_min: 90.1
+    max_heart_rate: 99
+    max_respiratory_rate: 23
+    min_systolic_bp: 91
+    min_spo2: 90.1
     alert_required: true
   cap_clinical_stability:
     temperature_max_celsius: 37.8
-    heart_rate_max: 100
-    respiratory_rate_max: 24
-    systolic_bp_min: 90
-    spo2_min: 90.0
+    max_heart_rate: 100
+    max_respiratory_rate: 24
+    min_systolic_bp: 90
+    min_spo2: 90.0
     room_air: true
     alert_required: true
   cuti_clinical_improvement:
     temperature_max_celsius: 37.8
-    heart_rate_max: 100
-    systolic_bp_min: 90
+    max_heart_rate: 100
+    min_systolic_bp: 90
     alert_required: true
   sepsis_clinical_stability:
     temperature_max_celsius: 37.8
-    heart_rate_max: 100
-    respiratory_rate_max: 24
-    systolic_bp_min: 90
-    spo2_min: 90.0
+    max_heart_rate: 100
+    max_respiratory_rate: 24
+    min_systolic_bp: 90
+    min_spo2: 90.0
     room_air: true
     alert_required: true
   ssti_no_systemic_signs:
     temperature_max_celsius: 38.0
-    heart_rate_max: 90
-    respiratory_rate_max: 24
-    systolic_bp_min: 90
+    max_heart_rate: 90
+    max_respiratory_rate: 24
+    min_systolic_bp: 90
     alert_required: true
   biliary_oral_tolerance:
     temperature_max_celsius: 37.8
-    heart_rate_max: 100
-    systolic_bp_min: 90
+    max_heart_rate: 100
+    min_systolic_bp: 90
     alert_required: true

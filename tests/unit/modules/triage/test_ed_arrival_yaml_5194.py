@@ -17,9 +17,9 @@ pytestmark = pytest.mark.unit
 @pytest.mark.parametrize(
     "change",
     [
-        lambda t: t.pop("vital_signs_offset_min"),
-        lambda t: t.update(vital_signs_offset_min=-1),
-        lambda t: t.update(vital_signs_offset_min="5"),
+        lambda t: t.pop("vital_signs_offset_minutes"),
+        lambda t: t.update(vital_signs_offset_minutes=-1),
+        lambda t: t.update(vital_signs_offset_minutes="5"),
         lambda t: t.update(extra=1),
     ],
 )

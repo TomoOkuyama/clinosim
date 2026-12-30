@@ -456,7 +456,7 @@ FHIR 出力が示す量も同じ関数が丸める。100〜500 mg は 10 mg、
 - **Calvert の式による用量** ([`reference_data/calvert_dosing.yaml`](reference_data/calvert_dosing.yaml)、
   `absolute_dose.calvert_dose` が読み、`CalvertDosing` で検証、Issue #4292):
   目標 AUC で書かれたカルボプラチンの用量は
-  `auc x (min(GFR, gfr_cap_ml_min) + nonrenal_clearance_ml_min)` mg (添付文書の
+  `auc x (min(GFR, gfr_cap_ml_per_minute) + nonrenal_clearance_ml_per_minute)` mg (添付文書の
   Calvert の式、推算 GFR への FDA の 125 mL/min の上限)。外来化学療法の
   サイクルは、投与前に採ったクレアチニンからの Cockcroft-Gault クリアランスを渡す。
 - **入院時オーダーセット** ([`reference_data/admission_order_sets.yaml`](reference_data/admission_order_sets.yaml)、

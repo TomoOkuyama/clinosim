@@ -47,7 +47,7 @@ def test_dka_saline_is_two_steps_the_first_ending_at_four_hours(country: str) ->
 def test_ileus_fluid_is_a_capped_maintenance_order(country: str) -> None:
     (order,) = _fluids("ileus", country)
     assert order.fluid_regimen == "maintenance"
-    assert order.dose_quantity <= crystalloid_course_rules().maintenance_rate_cap_ml_per_h
+    assert order.dose_quantity <= crystalloid_course_rules().maintenance_rate_cap_ml_per_hour
 
 
 @pytest.mark.parametrize("country", ["japan", "us"])

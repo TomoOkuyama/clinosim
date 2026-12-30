@@ -9,7 +9,7 @@
 # How to edit: Text edit only. ph_lab, bicarbonate_lab and ketone_lab are lab names that must match the
 #   lab names the simulator produces; drug ids must exist in the drug catalog. Do not add the anion gap
 #   or glucose as criteria without a source (the consensus report advises against it).
-# Units: ph_min in pH units (7.3); bicarbonate_min in mmol/L; ketone_max_mmol_l in mmol/L of
+# Units: min_ph in pH units (7.3); min_bicarbonate in mmol/L; ketone_max_mmol_l in mmol/L of
 #   beta-hydroxybutyrate; overlap_hours in hours; max_infusion_days in days.
 # Source: Umpierrez GE et al., Hyperglycaemic crises in adults with diabetes: a consensus report (ADA /
 #   EASD / JBDS / AACE / DTS), Diabetes Care 2024 (PMC11343900). max_infusion_days and stop_drug_ids are
@@ -28,8 +28,8 @@
 # no stop of their own; without this rule they ran until discharge.
 #
 #   - Resolution. At the start of a hospital day, DKA is resolved when the
-#     latest resulted venous pH (`ph_lab`) is at least `ph_min` OR the latest
-#     bicarbonate (`bicarbonate_lab`) is at least `bicarbonate_min`, and the
+#     latest resulted venous pH (`ph_lab`) is at least `min_ph` OR the latest
+#     bicarbonate (`bicarbonate_lab`) is at least `min_bicarbonate`, and the
 #     latest ketone (`ketone_lab`), when one was resulted, is below
 #     `ketone_max_mmol_l`. The anion gap is not a criterion (the consensus
 #     warns it can mislead) and a glucose below 200 mg/dL is "ideal", not
@@ -74,9 +74,9 @@ metadata:
 disease_ids:
   - diabetic_ketoacidosis
 ph_lab: pH
-ph_min: 7.3  # blood pH at or above this (less acid) counts as resolved
+min_ph: 7.3  # blood pH at or above this (less acid) counts as resolved
 bicarbonate_lab: HCO3
-bicarbonate_min: 18.0  # mmol/L; at or above this counts as resolved (instead of the pH)
+min_bicarbonate: 18.0  # mmol/L; at or above this counts as resolved (instead of the pH)
 ketone_lab: Beta_hydroxybutyrate
 ketone_max_mmol_l: 0.6  # mmol/L; ketones must be below this when a ketone result exists
 overlap_hours: 2  # hours the basal insulin is given before the insulin drip stops

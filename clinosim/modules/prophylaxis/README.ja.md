@@ -129,7 +129,7 @@ byte-identical である。
 `reference_data/prophylaxis_rules.yaml`:
 - `dvt_prophylaxis` ブロック: LOS 閾値、intent 文、国別の `regimens`
   (薬剤 / 用量 / 経路 / 頻度 / `administration_hours` (MAR の投与時刻、Issue #2607) /
-  任意の `renal_adjustment`: `crcl_below_ml_min` と減量後の `dose_quantity`、Issue #3449)
+  任意の `renal_adjustment`: `crcl_below_ml_per_minute` と減量後の `dose_quantity`、Issue #3449)
 - `creatinine_clearance` ブロック: Cockcroft-Gault の項 (年齢オフセット、分母、
   女性係数、クレアチニン単位)
 - `skip_conditions` ブロック: 5 ルール (治療量抗凝固 / 活動性出血 /

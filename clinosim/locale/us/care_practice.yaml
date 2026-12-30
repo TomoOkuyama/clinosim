@@ -30,17 +30,17 @@ metadata:
 
 # State-based discharge readiness (clinosim/simulator/discharge_gate.py
 # _check_discharge_ready). All comparisons strict: inflammation_level <
-# inflammation_max, perfusion_status > perfusion_min, renal_function >
-# renal_min, |volume_status| < volume_abs_max, |ph_status| < ph_abs_max.
+# max_inflammation, perfusion_status > min_perfusion, renal_function >
+# min_renal, |volume_status| < max_volume_abs, |ph_status| < max_ph_abs.
 # Empirical tuning for the synthetic simulator: US practice discharges once
 # clinically stable, so the inflammation (CRP proxy) ceiling 0.10 is above
 # the JP 0.05.
 discharge_criteria:
-  inflammation_max: 0.10
-  perfusion_min: 0.7
-  renal_min: 0.5
-  volume_abs_max: 0.3
-  ph_abs_max: 0.2
+  max_inflammation: 0.10
+  min_perfusion: 0.7
+  min_renal: 0.5
+  max_volume_abs: 0.3
+  max_ph_abs: 0.2
 
 # Discharge to a nursing facility from what the record shows (Issue #4585;
 # discharge_gate.py facility_discharge_probability). Target: 9.0 % of all

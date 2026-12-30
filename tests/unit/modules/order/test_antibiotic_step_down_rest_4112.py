@@ -46,11 +46,11 @@ def test_criteria_values_of_the_new_sets() -> None:
     sep = rules["sepsis_clinical_stability"]
     assert sep == rules["cap_clinical_stability"], "sepsis: the labelled convention repeats the CAP Table 10 values"
     ssti = rules["ssti_no_systemic_signs"]
-    assert (ssti.temperature_max_celsius, ssti.heart_rate_max, ssti.respiratory_rate_max) == (38.0, 90, 24)
-    assert ssti.spo2_min is None and not ssti.room_air
+    assert (ssti.temperature_max_celsius, ssti.max_heart_rate, ssti.max_respiratory_rate) == (38.0, 90, 24)
+    assert ssti.min_spo2 is None and not ssti.room_air
     bil = rules["biliary_oral_tolerance"]
-    assert (bil.temperature_max_celsius, bil.heart_rate_max, bil.systolic_bp_min) == (37.8, 100, 90)
-    assert bil.respiratory_rate_max is None and bil.spo2_min is None
+    assert (bil.temperature_max_celsius, bil.max_heart_rate, bil.min_systolic_bp) == (37.8, 100, 90)
+    assert bil.max_respiratory_rate is None and bil.min_spo2 is None
 
 
 @pytest.mark.parametrize(

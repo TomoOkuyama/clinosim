@@ -900,8 +900,8 @@ class EncounterConditionProtocol(BaseModel):
     admitted_with_inpatient_unit: _AdmittedWithInpatientUnit | None = None
     # Most / least urgent triage level the condition allows before the vitals
     # floor (ESI / JTAS 1-5).
-    triage_level_min: int | None = Field(default=None, ge=1, le=5)
-    triage_level_max: int | None = Field(default=None, ge=1, le=5)
+    min_triage_level: int | None = Field(default=None, ge=1, le=5)
+    max_triage_level: int | None = Field(default=None, ge=1, le=5)
 
     # ED draw: base weight, age gate and month multipliers (phases/_ed_slot.py).
     probability: float = Field(default=0.05, ge=0.0)

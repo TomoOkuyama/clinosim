@@ -26,7 +26,7 @@ _YAML = Path(__file__).resolve().parent / "reference_data" / "e66_coding_rates.y
 class _Band(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    bmi_min: float = Field(gt=0)
+    min_bmi: float = Field(gt=0)
     rate: float = Field(ge=0, le=1)
 
 
@@ -37,9 +37,9 @@ class _CountryRates(BaseModel):
 
     @model_validator(mode="after")
     def _ascending(self) -> _CountryRates:
-        mins = [band.bmi_min for band in self.bands]
+        mins = [band.min_bmi for band in self.bands]
         if mins != sorted(set(mins)):
-            raise ValueError("bands must have strictly ascending bmi_min")
+            raise ValueError("bands must have strictly ascending min_bmi")
         return self
 
 
@@ -61,7 +61,7 @@ def e66_coding_rate(bmi: float, country: str) -> float:
     (0.0 below the first band). ``country`` is a country key (``"US"``, ``"JP"``)."""
     rate = 0.0
     for band in _rates()[country_code(country)].bands:
-        if bmi < band.bmi_min:
+        if bmi < band.min_bmi:
             break
         rate = band.rate
     return rate

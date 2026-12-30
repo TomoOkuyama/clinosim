@@ -31,4 +31,4 @@ def test_measurement_noise_matches() -> None:
 def test_clamp_matches() -> None:
     physiology = load_data_yaml(_PHYSIOLOGY)["hba1c"]
     trajectory = load_data_yaml(_TRAJECTORY)
-    assert [physiology["clamp_min"], physiology["clamp_max"]] == trajectory["clamp"]
+    assert [physiology["min_clamp"], physiology["max_clamp"]] == trajectory["clamp"]

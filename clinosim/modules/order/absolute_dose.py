@@ -140,8 +140,8 @@ class CalvertDosing(BaseModel):
     """Shape of ``calvert_dosing.yaml`` (Issue #4292)."""
 
     model_config = ConfigDict(extra="forbid")
-    nonrenal_clearance_ml_min: float = Field(ge=0)
-    gfr_cap_ml_min: float = Field(gt=0)
+    nonrenal_clearance_ml_per_minute: float = Field(ge=0)
+    gfr_cap_ml_per_minute: float = Field(gt=0)
 
 
 @cache
@@ -162,8 +162,8 @@ def calvert_dose(auc: float, gfr_ml_min: float) -> float:
     mL/min (``calvert_dosing.yaml``), rounded as dispensed. Pure and RNG-free
     (Issue #4292)."""
     ref = _calvert()
-    gfr = min(max(float(gfr_ml_min), 0.0), ref.gfr_cap_ml_min)
-    return _rounded(float(auc) * (gfr + ref.nonrenal_clearance_ml_min))
+    gfr = min(max(float(gfr_ml_min), 0.0), ref.gfr_cap_ml_per_minute)
+    return _rounded(float(auc) * (gfr + ref.nonrenal_clearance_ml_per_minute))
 
 
 # Per-kg infusion rate: "<mass unit>/kg/h" (or /min), nothing after it.

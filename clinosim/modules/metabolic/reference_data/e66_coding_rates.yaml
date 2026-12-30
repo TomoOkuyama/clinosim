@@ -5,10 +5,10 @@
 #   recorded; other conditions that depend on obesity read the BMI, not this diagnosis.
 # Read by: clinosim/modules/metabolic/e66_coding.py, applied by the e66_bmi enricher
 #   (clinosim/modules/metabolic/engine.py).
-# How to edit: Text edit only. Per country, bands must be listed in ascending bmi_min; a person's rate
-#   is the rate of the last band whose bmi_min is at or below their BMI, and a BMI below the first band
+# How to edit: Text edit only. Per country, bands must be listed in ascending min_bmi; a person's rate
+#   is the rate of the last band whose min_bmi is at or below their BMI, and a BMI below the first band
 #   is never coded. Replace the JP values only with a figure from a Japanese source, and cite it here.
-# Units: bmi_min in kg/m2 (body-mass index). rate = probability between 0 and 1 that the diagnosis is
+# Units: min_bmi in kg/m2 (body-mass index). rate = probability between 0 and 1 that the diagnosis is
 #   recorded (0.44 = 44 %).
 # Source: US: Kuti EL et al., J Health Econ Outcomes Res 2026;13(2) (class I-III obesity); Baer HJ et
 #   al., JAMA Intern Med 2013;173:1648-52 and Mocarski M et al., Popul Health Manag 2018;21:222-30
@@ -31,8 +31,8 @@
 # acute-event multipliers, the E88.81 criterion, the mortality weight) reads the
 # BMI, never this Condition.
 #
-# `bands`: ascending `bmi_min` (kg/m2); a person's rate is the rate of the last
-# band whose `bmi_min` is at or below their BMI. Below the first band no E66 is
+# `bands`: ascending `min_bmi` (kg/m2); a person's rate is the rate of the last
+# band whose `min_bmi` is at or below their BMI. Below the first band no E66 is
 # coded. The tier of the code (E66.3 / E66.9 / E66.01) is a function of the BMI
 # alone (modules/metabolic/engine.py `_derive_e66_code`).
 #
@@ -90,13 +90,13 @@ metadata:
 countries:
   US:
     bands:
-      - {bmi_min: 25.0, rate: 0.04}  # BMI of 25 or more (overweight): 4 % of such adults carry the diagnosis
-      - {bmi_min: 30.0, rate: 0.44}
-      - {bmi_min: 35.0, rate: 0.598}
-      - {bmi_min: 40.0, rate: 0.739}
+      - {min_bmi: 25.0, rate: 0.04}  # BMI of 25 or more (overweight): 4 % of such adults carry the diagnosis
+      - {min_bmi: 30.0, rate: 0.44}
+      - {min_bmi: 35.0, rate: 0.598}
+      - {min_bmi: 40.0, rate: 0.739}
   JP:
     bands:
-      - {bmi_min: 25.0, rate: 0.006}  # BMI 25-29.9: fitted to the CALOR figures, see the notes
-      - {bmi_min: 30.0, rate: 0.21}
-      - {bmi_min: 35.0, rate: 0.285}
-      - {bmi_min: 40.0, rate: 0.35}
+      - {min_bmi: 25.0, rate: 0.006}  # BMI 25-29.9: fitted to the CALOR figures, see the notes
+      - {min_bmi: 30.0, rate: 0.21}
+      - {min_bmi: 35.0, rate: 0.285}
+      - {min_bmi: 40.0, rate: 0.35}

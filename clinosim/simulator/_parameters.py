@@ -45,8 +45,8 @@ class _ParameterBlock(BaseModel):
 class _Days(_ParameterBlock):
     """Days of the stay that change the charting routine."""
 
-    critical_day_max: int = Field(ge=0)
-    early_day_max: int = Field(ge=0)
+    max_critical_day: int = Field(ge=0)
+    max_early_day: int = Field(ge=0)
     late_stable_min_day: int = Field(ge=0)
 
 
@@ -96,9 +96,9 @@ class _DischargeLimits(_ParameterBlock):
     inflammation_unsafe_at: float = Field(ge=0)
     anemia_below: float = Field(ge=0)
     sympathetic_below: float = Field(ge=0)
-    oxygenation_excess_max: float = Field(ge=0)
+    max_oxygenation_excess: float = Field(ge=0)
     consciousness_excess_below: float = Field(ge=0)
-    perfusion_safe_min: float = Field(ge=0)
+    min_perfusion_safe: float = Field(ge=0)
 
 
 class _Hypoperfusion(_ParameterBlock):
@@ -402,10 +402,10 @@ class _Reassessment(_ParameterBlock):
 class _Release(_ParameterBlock):
     """Release criteria."""
 
-    spo2_min: float = Field(ge=0, le=100)
+    min_spo2: float = Field(ge=0, le=100)
     spo2_min_copd: float = Field(ge=0, le=100)
-    sbp_min: int = Field(gt=0)
-    pain_max: int = Field(ge=0, le=10)
+    min_sbp: int = Field(gt=0)
+    max_pain: int = Field(ge=0, le=10)
 
 
 class _EdWorkflow(_ParameterBlock):

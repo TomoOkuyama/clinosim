@@ -89,7 +89,7 @@ def test_net_balance_moves_volume_status_in_the_expected_direction() -> None:
 def test_parameters_load_and_cite_sources() -> None:
     p = fluid_params()
     assert p.insensible_ml_per_day_at_reference == 800
-    assert p.kidney.oliguria_ml_per_kg_per_h == 0.5
+    assert p.kidney.oliguria_ml_per_kg_per_hour == 0.5
     assert FluidContext().weight_kg == 70.0
 
 

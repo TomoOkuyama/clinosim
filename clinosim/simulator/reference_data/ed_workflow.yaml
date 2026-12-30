@@ -73,9 +73,9 @@ reassessment:
 # What a patient must show to be sent home.
 release:
   # Room-air saturation (percent) at least this; the COPD value is lower.
-  spo2_min: 92.0
+  min_spo2: 92.0
   spo2_min_copd: 88.0
   # Systolic blood pressure (mmHg) at least this.
-  sbp_min: 90
+  min_sbp: 90
   # Pain score (0 to 10) at most this.
-  pain_max: 7
+  max_pain: 7

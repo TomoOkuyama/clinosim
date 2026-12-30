@@ -81,7 +81,7 @@ _CHANGES: dict[str, list[Callable[[dict[str, Any]], Any]]] = {
     ],
     "ed": [
         lambda t: t["default_workup"].update(panel=[]),
-        lambda t: t["release"].update(pain_max=11),
+        lambda t: t["release"].update(max_pain=11),
         lambda t: t["lab"].update(minimum_turnaround_minutes=15.5),
         lambda t: t.update(unknown=1),
     ],

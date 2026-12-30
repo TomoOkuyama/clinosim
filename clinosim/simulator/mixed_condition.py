@@ -59,8 +59,8 @@ class MixedConditionRules(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     delayed_recognition_probability: float = Field(ge=0.0, le=1.0)
-    recognition_day_min: int = Field(ge=1)
-    recognition_day_max: int = Field(ge=1)
+    min_recognition_day: int = Field(ge=1)
+    max_recognition_day: int = Field(ge=1)
     recovery_days: int = Field(ge=1)
     recovered_axes: tuple[str, ...]
     always_skipped_supportive_types: tuple[str, ...]
@@ -72,8 +72,8 @@ def mixed_condition_rules() -> MixedConditionRules:
     rules = MixedConditionRules.model_validate(
         load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "mixed_condition.yaml")
     )
-    if rules.recognition_day_max < rules.recognition_day_min:
-        raise ValueError("mixed_condition.yaml: recognition_day_max is below recognition_day_min")
+    if rules.max_recognition_day < rules.min_recognition_day:
+        raise ValueError("mixed_condition.yaml: max_recognition_day is below min_recognition_day")
     return rules
 
 
@@ -88,13 +88,13 @@ def co_disease_recognised_late(encounter_id: str) -> bool:
 
 def co_disease_recognition_day(encounter_id: str) -> int:
     """The hospital day the co-disease is worked up and treated from: 0 (the
-    admission), or a day between ``recognition_day_min`` and
-    ``recognition_day_max`` when it is recognised late."""
+    admission), or a day between ``min_recognition_day`` and
+    ``max_recognition_day`` when it is recognised late."""
     if not co_disease_recognised_late(encounter_id):
         return 0
     rules = mixed_condition_rules()
-    span = rules.recognition_day_max - rules.recognition_day_min + 1
-    return rules.recognition_day_min + determinism.sha_index(f"{encounter_id}|co_disease_recognition_day", span)
+    span = rules.max_recognition_day - rules.min_recognition_day + 1
+    return rules.min_recognition_day + determinism.sha_index(f"{encounter_id}|co_disease_recognition_day", span)
 
 
 @dataclass

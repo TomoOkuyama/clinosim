@@ -46,11 +46,11 @@ class _Frozen(BaseModel):
 class DischargeCriteria(_Frozen):
     """State thresholds a patient must meet to be discharged (all strict)."""
 
-    inflammation_max: float
-    perfusion_min: float
-    renal_min: float
-    volume_abs_max: float
-    ph_abs_max: float
+    max_inflammation: float
+    min_perfusion: float
+    min_renal: float
+    max_volume_abs: float
+    max_ph_abs: float
 
 
 class FacilityWeightStep(_Frozen):
@@ -109,7 +109,7 @@ class CarePractice(_Frozen):
 class PopulationGenetics(_Frozen):
     """``locale/<cc>/population_genetics.yaml``."""
 
-    rh_positive_fraction: float = Field(ge=0, le=1)
+    rh_positive_share: float = Field(ge=0, le=1)
     abo_allele_frequencies: dict[str, float]
     # Phenotype -> probability, in draw order.
     drug_metabolism_phenotypes: dict[str, float]

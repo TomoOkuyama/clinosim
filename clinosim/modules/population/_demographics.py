@@ -184,7 +184,7 @@ def _derive_rh_factor(person_id: str, country: str) -> str:
     (``locale/<cc>/population_genetics.yaml``: JP 99.5%, US 85%; Issue
     #3142); a country without one raises.
     """
-    frac = load_population_genetics(country).rh_positive_fraction
+    frac = load_population_genetics(country).rh_positive_share
     h = hashlib.sha256(f"{person_id}|rh".encode()).digest()
     quantile = int.from_bytes(h[:2], "big") / 65535.0
     return "+" if quantile < frac else "-"

@@ -153,7 +153,7 @@ across runs.
 `reference_data/prophylaxis_rules.yaml`:
 - `dvt_prophylaxis` block: LOS threshold, intent text, and per-country
   `regimens` (drug / dose / route / frequency / `administration_hours` (MAR
-  dose times, Issue #2607) / optional `renal_adjustment`: `crcl_below_ml_min`
+  dose times, Issue #2607) / optional `renal_adjustment`: `crcl_below_ml_per_minute`
   and the reduced `dose_quantity`, Issue #3449)
 - `creatinine_clearance` block: Cockcroft-Gault terms (age offset,
   denominator, female factor, creatinine unit)

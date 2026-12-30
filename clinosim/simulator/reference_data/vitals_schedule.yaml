@@ -25,9 +25,9 @@ metadata:
 
 days:
   # Up to and including this day a critically ill patient is charted every 2 hours.
-  critical_day_max: 2
+  max_critical_day: 2
   # Up to and including this day a stable patient is charted every 6 hours; the pain score is higher on these days.
-  early_day_max: 2
+  max_early_day: 2
   # From this day a patient with almost no inflammation is charted only twice a day.
   late_stable_min_day: 7
 

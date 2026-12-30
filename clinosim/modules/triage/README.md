@@ -11,9 +11,9 @@ helicopter), then writes the result to `Encounter.triage_data`
 
 1. The severity draw is restricted to the ED condition's bounds —
    the range of `narrative.ed_triage_template.common_triage_levels`,
-   narrowed by `triage_level_min` / `triage_level_max`. An admission
+   narrowed by `min_triage_level` / `max_triage_level`. An admission
    through the ED with no ED condition takes the disease file's
-   `triage_level_max` (2 for an acute stroke, Issue #4764).
+   `max_triage_level` (2 for an acute stroke, Issue #4764).
 2. A drawn 1 or 2 stands. A drawn 3–5 becomes the resource level
    (decision point C): ≥ 2 resource types → 3, 1 → 4, 0 → 5. The
    types are labs (any number), imaging (incl. ECG), parenteral
@@ -139,7 +139,7 @@ from clinosim.modules.triage.arrival_vitals import (
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`.
 - `clinosim.types.triage` — `TriageData`.
 - `clinosim.modules.encounter.protocol` — `load_all_encounter_conditions`
-  (per-condition `triage_level_min` / `triage_level_max`,
+  (per-condition `min_triage_level` / `max_triage_level`,
   `narrative.ed_triage_template.common_triage_levels` /
   `high_risk_orders`).
 - `yaml`, `numpy`.

@@ -8,7 +8,7 @@
 # How to edit: Text edit only; keep the YAML structure and quoting. Item codes are the 17-digit
 #   national codes; change them only from the national item list. forbidden_elements lists FHIR
 #   elements the profile does not allow.
-# Units: Units are given per item (kg/m2, mm[Hg], %, mg/dL). category_max is a count of allowed
+# Units: Units are given per item (kg/m2, mm[Hg], %, mg/dL). max_category is a count of allowed
 #   categories.
 # Source: MHLW XML specific-health-checkup item information (XMLhc18tab.csv), as quoted in the
 #   notes; JP_Observation_eCheckupGeneral 1.7.0.
@@ -47,7 +47,7 @@ observation_profile: http://jpfhir.jp/fhir/eCheckup/StructureDefinition/JP_Obser
 identifier_system: http://jpfhir.jp/fhir/core/IdSystem/resourceInstance-identifier
 forbidden_elements: [basedOn, partOf, hasMember]
 # The profile allows one category (Observation.category max 1).
-category_max: 1
+max_category: 1
 code_system: jpfhir-eCheckup-observation
 items:
   BMI: "9N011000000000001"

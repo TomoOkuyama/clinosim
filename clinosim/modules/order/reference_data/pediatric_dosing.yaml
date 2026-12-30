@@ -10,7 +10,7 @@
 #   '875/125mg' is re-dosed on its first ingredient. A drug not listed keeps its written dose, unless it
 #   is listed under `withheld_below_age_months`. Quote the source of every new entry.
 # Units: `mg_per_kg`: milligrams per kg of body weight per dose; `max_mg`: milligrams; `min_age_months`,
-#   `withheld_below_age_months`: months of age; `ml_per_kg`: mL per kg; `ml_per_kg_per_h`: mL per kg per
+#   `withheld_below_age_months`: months of age; `ml_per_kg`: mL per kg; `ml_per_kg_per_hour`: mL per kg per
 #   hour; `up_to_kg`: kg; `max_postnatal_age_days`: days of life; `interval_hours`: hours between doses.
 # Source: Lexicomp Pediatric & Neonatal Dosage Handbook; AAP Clinical Report 'Fever and Antipyretic Use in
 #   Children' (2011); The Harriet Lane Handbook (23rd ed., 2023); AAP Red Book 2024-2027; AHA PALS 2020;
@@ -327,9 +327,9 @@ country_overrides:
     ibuprofen: {mg_per_kg: 4, max_mg: 200, min_age_months: 60}
 
 maintenance_fluid_bands:
-  - {up_to_kg: 10, ml_per_kg_per_h: 4}
-  - {up_to_kg: 20, ml_per_kg_per_h: 2}
-  - {ml_per_kg_per_h: 1}
+  - {up_to_kg: 10, ml_per_kg_per_hour: 4}
+  - {up_to_kg: 20, ml_per_kg_per_hour: 2}
+  - {ml_per_kg_per_hour: 1}
 
 # Neonates (Issue #3063): for an infant of at most max_postnatal_age_days days
 # of life (the first band that covers the age), a listed drug is dosed

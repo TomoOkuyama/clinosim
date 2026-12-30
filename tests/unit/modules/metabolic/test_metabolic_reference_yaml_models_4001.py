@@ -35,7 +35,7 @@ def _rename(d: dict[str, Any], old: str, new: str) -> None:
 # A misspelled (or misshapen) entry below the top level.
 _NESTED: dict[str, Callable[[dict[str, Any]], None]] = {
     "e66_coding_rates.yaml": lambda d: _rename(d["countries"]["US"]["bands"][0], "rate", "probability"),
-    "ketoacidosis_resolution.yaml": lambda d: d.update(ph_min="acidic"),
+    "ketoacidosis_resolution.yaml": lambda d: d.update(min_ph="acidic"),
     "statin_monitoring.yaml": lambda d: _rename(d["countries"]["US"]["step_up_ldl"][0], "ldl_mg_dl", "ldl_mgdl"),
 }
 

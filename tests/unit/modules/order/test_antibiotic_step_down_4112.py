@@ -52,8 +52,8 @@ def _stable(at: datetime = _DAY1 - timedelta(hours=6)) -> list[VitalSignRecord]:
 
 def test_table_10_values_of_the_cap_guideline() -> None:
     c = antibiotic_step_down_rules().criteria["cap_clinical_stability"]
-    assert (c.temperature_max_celsius, c.heart_rate_max, c.respiratory_rate_max) == (37.8, 100, 24)
-    assert (c.systolic_bp_min, c.spo2_min, c.room_air) == (90, 90.0, True)
+    assert (c.temperature_max_celsius, c.max_heart_rate, c.max_respiratory_rate) == (37.8, 100, 24)
+    assert (c.min_systolic_bp, c.min_spo2, c.room_air) == (90, 90.0, True)
 
 
 @pytest.mark.parametrize(

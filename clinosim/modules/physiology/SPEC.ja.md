@@ -111,7 +111,7 @@
 | `clinosim/modules/observation/avpu.py::avpu_from_state` | acute | acute | 灌流による意識レベル (Issue #4539) |
 | `clinosim/simulator/vitals_pipeline.py::monitoring_tier` | acute | acute | バイタルの巡回頻度 (Issue #4539) |
 | `clinosim/simulator/discharge_gate.py::unsafe_for_home` | acute | acute | 低灌流は自宅退院が不安全。SNF への退院と在院の延長 (Issue #4539) |
-| `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | acute | acute | 国別の退院基準 `perfusion_min` (Issue #4539) |
+| `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | acute | acute | 国別の退院基準 `min_perfusion` (Issue #4539) |
 | `clinosim/modules/device/engine.py::_evaluate_indications` | acute | acute | 機器の適応 `hypoxia` (Issue #4539) |
 | `clinosim/modules/physiology/engine.py::derive_vital_signs` | acute | acute | HR、SBP、DBP: 慢性の level は `BaselineVitals` に入っているので、不足を二重に数えない (Issue #4539) |
 | `clinosim/simulator/vitals_pipeline.py::_barthel_expected` | acute | acute | 病日 0 以降の急性疾患による ADL 低下の急性度。酸素化は入院の慢性の下限を超えた分 (Issue #4541) |
@@ -141,7 +141,7 @@ pH の結合 (Issue #4540) は 2 つの規則である。乳酸の項は、一�
 | `anemia_level` | `anemia_baseline` | 重症 CKD の貧血 (`CKD_SEVERE_ANEMIA_BUMP`) | 下 |
 | `sodium_status` | `sodium_baseline` | 心不全と肝硬変 (`K74`) の希釈性低ナトリウム血症 | 0 へ (0 に向かう軸) |
 
-`hepatic_function` はベースラインを持たない。Issue #4543 の測定では、肝機能が慢性の値を上回って終わった入院は、日本で 0 件、米国で 2 件で、誤差の範囲だったため除いた。`cardiac_function` はまだベースラインを持たない。日本のコホートでは、慢性の心不全・虚血性心疾患・心房細動のある 53 入院のうち 15 入院が、慢性の値を上回る心機能で終わった (心不全の経過が、発症時の不足より多くの回復を定めているため)。しかし、その回復を慢性の値で止めた測定では、日本の心不全の入院が在院上限へ向けて引き延ばされた (在院日数の中央値は、ベースラインのある 18 入院で 29 日、ない 21 入院で 18 日。SNF への退院は 9 件と 5 件)。慢性の心機能にある高齢患者は日本の退院基準 `perfusion_min` 0.8 に届かず (年齢の健康な灌流基準は 78 歳頃から 0.8 を下回る)、経過の利尿は、これらの入院の大半で退院時の容量を −0.7 未満に残す。この軸は、この 2 点が解決してから加える。属性は、すべての読み手が見る値のままである。急性のオフセットは、ベースラインからの距離であり、別には保存しない。したがって、属性を直接設定する書き手 (貧血の輸血、前回の退院から持ち越すオフセット、Issue #4544) は、オフセットも一緒に動かす。
+`hepatic_function` はベースラインを持たない。Issue #4543 の測定では、肝機能が慢性の値を上回って終わった入院は、日本で 0 件、米国で 2 件で、誤差の範囲だったため除いた。`cardiac_function` はまだベースラインを持たない。日本のコホートでは、慢性の心不全・虚血性心疾患・心房細動のある 53 入院のうち 15 入院が、慢性の値を上回る心機能で終わった (心不全の経過が、発症時の不足より多くの回復を定めているため)。しかし、その回復を慢性の値で止めた測定では、日本の心不全の入院が在院上限へ向けて引き延ばされた (在院日数の中央値は、ベースラインのある 18 入院で 29 日、ない 21 入院で 18 日。SNF への退院は 9 件と 5 件)。慢性の心機能にある高齢患者は日本の退院基準 `min_perfusion` 0.8 に届かず (年齢の健康な灌流基準は 78 歳頃から 0.8 を下回る)、経過の利尿は、これらの入院の大半で退院時の容量を −0.7 未満に残す。この軸は、この 2 点が解決してから加える。属性は、すべての読み手が見る値のままである。急性のオフセットは、ベースラインからの距離であり、別には保存しない。したがって、属性を直接設定する書き手 (貧血の輸血、前回の退院から持ち越すオフセット、Issue #4544) は、オフセットも一緒に動かす。
 
 規則 (`engine.py::apply_state_delta`、表 `CHRONIC_BASELINE_AXES`):
 
@@ -163,7 +163,7 @@ pH の結合 (Issue #4540) は 2 つの規則である。乳酸の項は、一�
 | `clinosim/modules/observation/fluid_balance_model.py::intake_is_restricted` | renal_function | level | chronic | 腎の閾値未満での水分制限。慢性腎臓病の患者も制限される |
 | `clinosim/modules/observation/fluid_balance_model.py::urine_mean_ml` | renal_function | level | coupling | 排泄能による尿量。level のまま、needs source |
 | `clinosim/modules/renal/renal_replacement.py::renal_replacement_due` | renal_function | level | chronic | 透析は、適応があり機能が `renal_function_below` 未満のときに必要 |
-| `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | renal_function | level | acute_pending | 国別の基準 `renal_min` (米国 0.5、日本 0.6) は「急性の臓器障害なし」の確認だが、慢性の値がそれ以下の患者は決して満たさない。後続の作業 (Issue #4542 が入院を測定した。pull request 参照) |
+| `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | renal_function | level | acute_pending | 国別の基準 `min_renal` (米国 0.5、日本 0.6) は「急性の臓器障害なし」の確認だが、慢性の値がそれ以下の患者は決して満たさない。後続の作業 (Issue #4542 が入院を測定した。pull request 参照) |
 | `clinosim/simulator/inpatient.py::_finalize_discharge` | renal_function | level | chronic | 退院処方の腎による保留は、退院時の機能を読む |
 | `clinosim/simulator/vitals_pipeline.py::_barthel_expected` | renal_function | level | chronic | Barthel の腎による減点 |
 | `clinosim/simulator/vitals_pipeline.py::_generate_daily_io` | renal_function | level | coupling | 基礎の尿量。level のまま、needs source |

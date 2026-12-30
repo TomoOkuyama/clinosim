@@ -15,7 +15,7 @@
 | `disposition`, `disposition_by_severity` | 受診後の行き先 (`discharge_home` 帰宅、`transfer_psychiatric`、`transfer_pediatric` など)。 | 文字列 |
 | `requires_chronic_prefix`, `by_chronic_prefix` | ICD-10 コードがこの接頭辞で始まる慢性疾患のある人にだけ引く。後者は慢性疾患に応じて診断コードを変える。 | ICD-10 接頭辞 |
 | `admitted_with_inpatient_unit` | その診療科の入院病棟がある病院が、ED で診ずに入院させる重症度。 | `mild` / `moderate` / `severe` |
-| `triage_level_min`, `triage_level_max` | この条件で許される最も緊急 / 最も緊急でないトリアージレベル。 | 1 (最も緊急) から 5 |
+| `min_triage_level`, `max_triage_level` | この条件で許される最も緊急 / 最も緊急でないトリアージレベル。 | 1 (最も緊急) から 5 |
 | `probability` | 受診全体の中でのこの条件の相対的な重み (百分率ではない)。 | 0 以上の数 |
 | `min_age`, `max_age` | 受診する人の年齢の下限・上限。 | 歳 |
 | `min_age_days`, `max_age_days`, `incidence_per_1000_births`, `procedures_by_age_days` | 新生児の条件。出生ごとに、日齢の範囲内で、指定の率で引く。 | 日齢、出生 1,000 あたりの件数 |

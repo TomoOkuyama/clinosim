@@ -183,7 +183,7 @@ def derive_newborn_rh_factor(
     Four uniforms are drawn from ``rng`` per call, as in
     :func:`derive_newborn_blood_type`.
     """
-    rh_pos = load_population_genetics(country).rh_positive_fraction
+    rh_pos = load_population_genetics(country).rh_positive_share
     # Hardy-Weinberg allele frequency for the recessive d allele.
     # P(Rh-) = q², so q = sqrt(1 - rh_pos).
     q_d = max(0.0, min(1.0, (1.0 - rh_pos) ** 0.5))

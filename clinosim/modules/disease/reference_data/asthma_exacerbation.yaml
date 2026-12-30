@@ -663,7 +663,7 @@ planned:
       los_iqr: [5, 12]
       icu_transfer_rate: 0.08
       intubation_rate: 0.03
-      mean_peak_flow_improvement_percent: 45
+      mean_peak_flow_improvement_pct: 45
       steroid_use_rate: 0.95
       mean_age_admitted: 52
       male_ratio: 0.42
@@ -673,7 +673,7 @@ planned:
       los_iqr: [2, 5]
       icu_transfer_rate: 0.10
       intubation_rate: 0.02
-      mean_peak_flow_improvement_percent: 50
+      mean_peak_flow_improvement_pct: 50
       steroid_use_rate: 0.97
       mean_age_admitted: 45
       male_ratio: 0.40

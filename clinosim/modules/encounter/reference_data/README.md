@@ -15,7 +15,7 @@ Each `*.yaml` file here describes one kind of short visit: an emergency-departme
 | `disposition`, `disposition_by_severity` | Where the patient goes afterwards (`discharge_home`, `transfer_psychiatric`, `transfer_pediatric`, ...). | text |
 | `requires_chronic_prefix`, `by_chronic_prefix` | The visit is only drawn for people with a chronic disease whose ICD-10 code starts with one of these prefixes; the second key changes the diagnosis code by chronic disease. | ICD-10 prefix |
 | `admitted_with_inpatient_unit` | Severities that a hospital with an inpatient unit of that department admits instead of treating in the ED. | `mild` / `moderate` / `severe` |
-| `triage_level_min`, `triage_level_max` | Most / least urgent triage level the condition allows. | 1 (most urgent) to 5 |
+| `min_triage_level`, `max_triage_level` | Most / least urgent triage level the condition allows. | 1 (most urgent) to 5 |
 | `probability` | Relative weight of this condition among visits (not a percentage). | number >= 0 |
 | `min_age`, `max_age` | Age limits of who presents. | years |
 | `min_age_days`, `max_age_days`, `incidence_per_1000_births`, `procedures_by_age_days` | Newborn conditions: drawn per birth, on a day of life in the range, at the stated rate. | days of life; cases per 1,000 births |

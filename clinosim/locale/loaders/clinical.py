@@ -445,7 +445,7 @@ def load_iv_infusion_defaults() -> dict[str, Any]:
         {
           "drugs":  {<normalized name>: {"mode": ..., "rate_value": N, ...}},
           "aliases": {<shorthand>: <catalog key>},
-          "default": {"mode": "bolus", "duration_min": 30},
+          "default": {"mode": "bolus", "duration_minutes": 30},
         }
 
     Single source of truth for tunable clinical constants

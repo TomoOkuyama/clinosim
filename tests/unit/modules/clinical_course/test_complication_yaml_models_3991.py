@@ -31,7 +31,7 @@ _MODELS: dict[str, type[BaseModel]] = {
 _NESTED: dict[str, Callable[[dict[str, Any]], None]] = {
     "complication_actions.yaml": lambda d: d.update(order_hour="noon"),
     "complication_diagnosis_codes.yaml": lambda d: d["codes"].update(dvt=["I82.40"]),
-    "delirium_derivation.yaml": lambda d: d.update(susceptibility_min="high"),
+    "delirium_derivation.yaml": lambda d: d.update(min_susceptibility="high"),
 }
 
 
