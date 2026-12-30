@@ -21,8 +21,8 @@ def test_every_band_keeps_the_dose_within_five_percent() -> None:
     lower = 0.0
     for band in _steps():
         if lower >= 1:  # below 1 mg the step is the smallest amount drawn up
-            assert band["step_mg"] / 2 <= 0.05 * lower
-        lower = band.get("below_mg") or lower
+            assert band.step_mg / 2 <= 0.05 * lower
+        lower = band.below_mg or lower
 
 
 def test_rounding_never_exceeds_the_cap() -> None:
