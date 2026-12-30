@@ -3984,7 +3984,7 @@
 <tr>
 <td>米国のピペラシリン・タゾバクタムを 3.375 g で書いたオーダー(HAI の 6 時間毎の治療と、米国の急性胆嚢炎・急性虫垂炎・イレウスのプロトコルのオーダー)は、添付文書 Table 1 のうち、その用量が通常用量である "All Indications (except nosocomial pneumonia)" の列で用量を決める(Issue #4063): 20-40 mL/min は 2.25 g 6 時間毎、20 未満は 2.25 g 8 時間毎、40 超は変えない。4.5 g のオーダーは院内肺炎の列のまま(20-40 は 3.375 g、20 未満は 2.25 g、6 時間毎)で、それ以外の用量で書いたオーダーは調整しない。列は書かれた用量だけで選ぶ(規則の <code>columns</code>、列ごとに <code>reference_dose_mg</code> を持つ)。オーダーの適応は読まないため、人工呼吸器関連肺炎の 3.375 g のオーダーも最初の列をとる。両経路(プロトコルのオーダーの MAR、HAI のオーダー)で同じ用法になる。日本は調整しない: 添付文書の用法用量の項(6, 7, 9.2)にクリアランスの表がなく、3.375 g は日本の用量ではない。乱数は引かない。</td>
 <td><code>modules/renal/renal_antibiotic_dose.py</code> (<code>apply_renal_dose</code>, <code>_column</code>)、データ <code>modules/renal/reference_data/renal_antibiotic_dosing.yaml</code> (<code>columns</code>)</td>
-<td><code>tests/unit/modules/renal/test_piptazo_3375_renal_dose_4063.py</code>, <code>tests/unit/modules/antibiotic/test_hai_antibiotic_renal_dose_4019.py</code></td>
+<td><code>tests/unit/modules/renal/test_piptazo_renal_dose_3375_4063.py</code>, <code>tests/unit/modules/antibiotic/test_hai_antibiotic_renal_dose_4019.py</code></td>
 </tr>
 <tr>
 <td>第 3 病日の治療エスカレーション(疾患プロトコルの <code>drugs.escalation</code>)は、その薬剤の実施中のオーダーを繰り返すだけのオーダーを書かない (Issue #4083)。同じ薬剤で用量・用量単位・経路・頻度の同じオーダーが実施中のとき(<code>modules/order/medication_course.py</code> の <code>running_order</code>: 指示済みで、後の中止マーカーで止められていないもの)、エスカレーションは何も変えないので書かない。いくつかのプロトコルでは同じ日のアーキタイプの治療変更が同じ抗菌薬を同じ時刻にオーダーしており、またはその薬剤が前の日から続いている。用量・経路・頻度の異なるその薬剤のオーダーが実施中なら、それは変更なので従来どおり書く(実施中のオーダーを置き換える、§5)。項目の確率の乱数は判定の前に引くので、どの乱数列も動かない。</td>
@@ -4450,7 +4450,7 @@
 </tr>
 <tr>
 <td>プロトコルが出すすべての薬剤オーダーは、用量か速度、または用量指示を示す (Issue #4335)。用量が量でない <code>drugs.first_line</code> の項目や <code>order_protocols.admission_orders.supportive</code> の行 (外用の塗布、速度を調整する輸液) は <code>dose_text: {en, ja}</code> を持ち、オーダーはそれを <code>dose_text_en</code> / <code>dose_text_ja</code> に記録し、各投与記録は用量として記録し (<code>no_amount_dose_text</code>)、FHIR の用法テキストもそれを示す。英語の指示には <code>dose_phrases</code> の項目があり、その日本語はオーダーの日本語と同じなので、JP の投与記録はオーダーと同じ指示を示す。スルファジアジン銀は添付文書の塗布方法を示す (US: 約 1/16 インチの厚さで 1 日 2 回。添付文書の 1 日 1-2 回の範囲内。JP: ゲーベンクリーム1% の添付文書どおり約 2～3mm の厚さで 1 日 1 回)。外傷とアルコール離脱の生理食塩液の行は記載どおりの指示を示す (出典は読んでいない)。電撃傷のプロトコルは尿アルカリ化の炭酸水素ナトリウムを出さない (AAST 2022 コンセンサス: 横紋筋融解症の AKI 予防には推奨しない)。</td>
-<td><code>modules/order/engine.py::protocol_medication_orders</code>、<code>place_admission_orders</code>。データ <code>modules/disease/reference_data/industrial_burn_severe.yaml</code>、<code>electrical_injury.yaml</code>、<code>traffic_accident_severe.yaml</code>、<code>fall_from_height.yaml</code>、<code>alcohol_withdrawal.yaml</code>、<code>locale/shared/clinosim-procedure-phrase.yaml</code></td>
+<td><code>modules/order/engine.py::protocol_medication_orders</code>、<code>place_admission_orders</code>。データ <code>modules/disease/reference_data/industrial_burn_severe.yaml</code>、<code>electrical_injury.yaml</code>、<code>traffic_accident_severe.yaml</code>、<code>fall_from_height.yaml</code>、<code>alcohol_withdrawal.yaml</code>、<code>locale/shared/clinosim_procedure_phrase.yaml</code></td>
 <td><code>tests/unit/modules/order/test_protocol_dose_instruction_4335.py</code></td>
 </tr>
 <tr>
