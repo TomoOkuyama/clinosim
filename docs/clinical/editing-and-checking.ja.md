@@ -33,6 +33,8 @@
 
 `causes_vte` や `causes_myocardial_injury` のようなフラグは、生成時に検査値を上げます。説明は [`SCENARIO_FLAGS.ja.md`](../../SCENARIO_FLAGS.ja.md) にあります。ファイル内で使う条件名 (`age >= 75`、`ckd`、`coagulation_status > 0.3`) は固定の一覧から選びます。[`docs/design-guides/condition-vocabulary-spec.ja.md`](../design-guides/condition-vocabulary-spec.ja.md) を参照してください。未知の名前は読み込みを止めます。
 
+`age >= 75` のような比較式は半角文字で打ちます。日本語入力をオフにして (「英数」キー)、`>` (Shift + `.`) と `=` を 2 つのキーとして続けて打ちます (`<` は Shift + `,`)。エディタのフォントによっては、2 文字の `>=` が 1 つの `≥` の形に描かれます (合字)。その場合もファイルの中身は 2 文字で、正しい書き方です。全角文字や 1 文字の `≥` / `≧` で打ってしまった場合は、読み込みが止まり、書くべき文字列がメッセージに出ます。そのままファイルにコピーできます: `unknown severity modifier condition 'age ≧ 75'; write 'age >= 75'`。
+
 救急・外来の病態ファイル (例 `clinosim/modules/encounter/reference_data/renal_colic.yaml`) はより短い構成です。
 
 | キー | 臨床的な意味 |
