@@ -21,7 +21,7 @@
   (draw なし。enricher が呼ぶ `generate_immunizations_for_country` が country を取る、Issue #3683)、
   every_n_years → `interval_years` step、once → `wave_epochs` があれば
   epoch/月を抽選、無ければ資格期間内で uniform、pediatric_series →
-  dose ごとの `[age_days_min, age_days_max]` 窓を標準 well-child 受診
+  dose ごとの `[min_age_days, max_age_days]` 窓を標準 well-child 受診
   月齢に snap、1 回欠けた series は以降打ち切り、各回は前の回から
   `min_interval_days` 以上空ける — Issue #3001)、US 母体 Tdap (CVX 115、
   中絶以外の各妊娠の 27–36 週、coverage 0.78)、
@@ -176,7 +176,7 @@ audit script
    移さない。同じワクチンの別の回がある日、系列の順序を崩す日、隣の回との
    間隔が `min_interval_days` 未満になる日にも移さず、該当する encounter が
    無ければ元の接種日のまま残す (Issue #3001)。系列の回は schedule の
-   窓 (`age_days_min`〜`age_days_max`) の外へは移さない。engine が同じ日に
+   窓 (`min_age_days`〜`max_age_days`) の外へは移さない。engine が同じ日に
    した回 (同じ well-child 受診で同時期の乳児系列) は全て同じ受診へまとめて
    動かし、動かせなければ全て元の日のまま残す (Issue #3567)。急性疾患の受診・
    発熱のある受診にも移さない (Issue #3655): 小児受診の `visit_condition_id` が
@@ -289,7 +289,7 @@ Z26.9)。FHIR の Encounter・Procedure の `reasonCode` がこれを使い、US
   | `season_month` | `annual` 時のみ。`seasonal_distribution` が無い場合の固定接種月 (既定 10)。 |
   | `seasonal_distribution` | `annual` 時のみ。シーズン内の月抽選用 `{month: weight}`。 |
   | `wave_epochs` | `once` 時のみ。`start` / `end` / `age_weight` / `monthly_curve` を持つ epoch 列。 |
-  | `doses` | `pediatric_series` 時のみ。dose ごとに `age_days_min` / `age_days_max` / `dose_number` / `coverage_by_sex` (その回の周辺接種率 = その回を接種した子の割合。シリーズの後の回ほど小さいか等しい。前に抽選した回を接種した子は確率 `coverage_k / coverage_{k-1}` でこの回を接種し (`engine.conditional_dose_coverage`、Issue #3288)、シリーズ完了率が出典の全国値に一致する。US は NIS-Child / 幼稚園入園時 / NIS-Teen、JP は厚生労働省「定期の予防接種実施者数」)。2 回目以降は `min_interval_days` (前回接種からの最小日数。US は CDC General Best Practice Guidelines Table 3-1、JP は予防接種実施規則) と、前回以外の回から数える場合の起点 `min_interval_after_dose` (任意。例: JP B型肝炎 3 回目は 1 回目から 139 日)、その起点からの最大間隔 `max_interval_days` (任意。例: JP 日本脳炎 第1期初回 2 回目は 6〜28 日、Issue #3006)。生成・予防接種受診への紐付け・encounter への寄せのいずれもこの規則を守る (`engine.series_allows`)。Issue #3001。 dose に `independent_of_previous: true` と `coverage_if_previous_missed` を指定できる (JP MR 第2期: 第1期の接種歴によらず就学前 1 年間の全員に 1 回、実施要領 第2 各論 2 (1) イ、Issue #3301)。前の回を受けなかった子もこの回を抽選し (子と回から sha256 で seed した sub-RNG を使い、患者の乱数列は消費しない)、確率は `coverage_if_previous_missed` (仮定値 0.5、出典なし)。前の回を受けた子の確率は `engine.independent_dose_coverage` で、この回の周辺接種率が保たれるよう決める。`dose_number` は接種回数でなく schedule 上の位置 (第2期 = 2)。 |
+  | `doses` | `pediatric_series` 時のみ。dose ごとに `min_age_days` / `max_age_days` / `dose_number` / `coverage_by_sex` (その回の周辺接種率 = その回を接種した子の割合。シリーズの後の回ほど小さいか等しい。前に抽選した回を接種した子は確率 `coverage_k / coverage_{k-1}` でこの回を接種し (`engine.conditional_dose_coverage`、Issue #3288)、シリーズ完了率が出典の全国値に一致する。US は NIS-Child / 幼稚園入園時 / NIS-Teen、JP は厚生労働省「定期の予防接種実施者数」)。2 回目以降は `min_interval_days` (前回接種からの最小日数。US は CDC General Best Practice Guidelines Table 3-1、JP は予防接種実施規則) と、前回以外の回から数える場合の起点 `min_interval_after_dose` (任意。例: JP B型肝炎 3 回目は 1 回目から 139 日)、その起点からの最大間隔 `max_interval_days` (任意。例: JP 日本脳炎 第1期初回 2 回目は 6〜28 日、Issue #3006)。生成・予防接種受診への紐付け・encounter への寄せのいずれもこの規則を守る (`engine.series_allows`)。Issue #3001。 dose に `independent_of_previous: true` と `coverage_if_previous_missed` を指定できる (JP MR 第2期: 第1期の接種歴によらず就学前 1 年間の全員に 1 回、実施要領 第2 各論 2 (1) イ、Issue #3301)。前の回を受けなかった子もこの回を抽選し (子と回から sha256 で seed した sub-RNG を使い、患者の乱数列は消費しない)、確率は `coverage_if_previous_missed` (仮定値 0.5、出典なし)。前の回を受けた子の確率は `engine.independent_dose_coverage` で、この回の周辺接種率が保たれるよう決める。`dose_number` は接種回数でなく schedule 上の位置 (第2期 = 2)。 |
   | `catch_up_max_age_days` | `pediatric_series` のみ、任意。接種が遅れた子を `catch_up` 受診でキャッチアップする上限日齢 (Issue #3282)。US は CDC Child and Adolescent Catch-up Immunization Schedule — DTaP 2555 (7 歳未満、7 歳以降は Tdap/Td)、IPV / MMR / 水痘 / B型肝炎 / A型肝炎 6938 (18 歳まで)。JP は予防接種法施行令の定期接種対象年齢 — 四種混合・五種混合と日本脳炎 第1期 2737 (生後 90 月未満)。開始が遅れると接種回数が変わる系列 (Hib、肺炎球菌) と対象年齢を過ぎる系列 (ロタウイルス、BCG、JP の B型肝炎 / MR 第1期 / 水痘) には設定しない (キャッチアップしない)。 |
   | `birth_from` / `birth_until` | 任意。その系列を適用する出生日の範囲 (両端を含む、`engine.schedule_for_birth`、生成と予防接種受診への紐付けで使う、Issue #3301)。JP: 2024-02-01 以降出生児は五種混合 DPT-IPV-Hib (`pediatric_dtap_ipv_hib`、CVX 120。定期接種実施要領 第2 各論 1 (1): 生後 2〜7 月に 20 日以上の間隔で初回 3 回、初回終了後 6〜18 月に追加 1 回)、それ以前の出生児は従来の四種混合 + Hib とし、1 人の系列を製剤をまたいで分けない (実施要領 第1 総論 (15))。 |
   | `available_from` | プログラム開始日 (`YYYY-MM-DD`)。 |

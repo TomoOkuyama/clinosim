@@ -56,7 +56,7 @@ from clinosim.types.patient import PatientProfile
 
 def _age_years_at(patient: PatientProfile, when: datetime) -> int | None:
     """The patient's completed years at ``when`` (None without a date of
-    birth): the age a discharge_oral entry's ``age_min`` / ``age_max`` gate
+    birth): the age a discharge_oral entry's ``min_age`` / ``max_age`` gate
     reads (Issue #3264)."""
     from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
 

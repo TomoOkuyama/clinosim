@@ -117,10 +117,10 @@ def test_table_bands_cover_every_adult_age(country: str) -> None:
     table = load_marital_status(country)
     for sex in ("M", "F"):
         bands = table["distribution"][sex]
-        for age in range(int(table["adult_age_min"]), 121):
+        for age in range(int(table["adult_min_age"]), 121):
             assert find_age_band(bands, age) is not None, (sex, age)
     for rows in table["emergency_contact"]["relationships"].values():
-        for age in range(int(table["adult_age_min"]), 121):
+        for age in range(int(table["adult_min_age"]), 121):
             assert find_age_band(rows, age) is not None, age
 
 

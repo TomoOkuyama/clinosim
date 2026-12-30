@@ -2,9 +2,9 @@
 
 Before the fix, `generate_pediatric_events` used the static
 `person.age` (recorded at cohort generation time) as the age gate
-for schedule entries whose `age_min` / `age_max` are the eligibility
+for schedule entries whose `min_age` / `max_age` are the eligibility
 window. A 6-year-old at sim start could reach age 8 by simulation
-year 2 — but the scheduler kept firing the `age_max=6` entries
+year 2 — but the scheduler kept firing the `max_age=6` entries
 (e.g., `immunization_kindergarten` = "予防接種 (幼稚園・入園前追加接種)")
 against a school-age child.
 
@@ -44,7 +44,7 @@ def test_static_age_6_but_year_makes_person_8_no_kindergarten_visit() -> None:
     # dob 2018-06-15 → age at year 2026 = 8. Static age recorded as 6
     # (sim started in 2024). Old behavior: kindergarten fires. New
     # behavior: kindergarten skips because age at year is 8, above the
-    # age_max=6 for `immunization_kindergarten`.
+    # max_age=6 for `immunization_kindergarten`.
     person = _mk_person(dob=date(2018, 6, 15), static_age=6)
     events = _run(person, year=2026)
     disease_ids = {getattr(e, "disease_id", "") for e in events}

@@ -48,7 +48,7 @@ def test_the_outpatient_uri_presentation_is_not_selected_for_a_17_day_old() -> N
 
 def test_every_acute_entry_open_to_infants_carries_the_gate() -> None:
     for key, entry in load_pediatric_schedule().items():
-        if entry["disease_id"] in _ACUTE and int(entry["age_min"]) == 0:
+        if entry["disease_id"] in _ACUTE and int(entry["min_age"]) == 0:
             assert int(entry.get("min_age_days", 0)) == 29, key
 
 

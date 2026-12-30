@@ -11,7 +11,7 @@
 #   clinosim/locale/shared/narrative_phrases.yaml (English and Japanese). Bands are tried from the
 #   top and the first one that fits the age wins, so keep them in order. A patient of unknown age
 #   falls to the adult band. See README.md in this directory for the file family.
-# Units: age_min and age_max are ages in whole years, both ends included.
+# Units: min_age and max_age are ages in whole years, both ends included.
 # Source: GINA 2024 Global Strategy for Asthma Management and Prevention. Chapter 2: the Childhood Asthma
 #   Control Test can be used for children aged 4-11 years. Chapter 11: for children aged 5 years and
 #   younger few objective measures are validated (none under 4 years), so control is judged from
@@ -30,6 +30,6 @@ metadata:
 
 # Bands are tried from the top; the first whose age range holds the patient's age is used.
 bands:
-  - {age_min: 12, phrase: chronic_monitoring.act_control_review}
-  - {age_min: 4, age_max: 11, phrase: chronic_monitoring.cact_control_review}
-  - {age_max: 3, phrase: chronic_monitoring.symptom_control_review}
+  - {min_age: 12, phrase: chronic_monitoring.act_control_review}
+  - {min_age: 4, max_age: 11, phrase: chronic_monitoring.cact_control_review}
+  - {max_age: 3, phrase: chronic_monitoring.symptom_control_review}

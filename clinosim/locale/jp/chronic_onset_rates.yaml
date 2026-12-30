@@ -5,7 +5,7 @@
 #   shared onset rate of the CKD onset event file.
 # Read by: clinosim/locale/loaders/clinical.py (load_onset_rate_bands), used by
 #   clinosim/modules/longitudinal/engine.py when the yearly onset event of a person is drawn.
-# How to edit: Text edit only; keep the YAML structure. Each band needs age_lo and age_hi (years,
+# How to edit: Text edit only; keep the YAML structure. Each band needs min_age and max_age (years,
 #   both ends included) and a rate between 0 and 1; an age outside every band has rate 0.
 # Units: Chance per person per year (0.0 to 1.0).
 # Source: MHLW Patient Survey 2023, national table 159 (e-Stat Z159, total patients under continuing
@@ -22,5 +22,5 @@
 # spread over the years of age between them. From age 60 the shared rate is 0 as well.
 n18_onset:
   base_rate_by_age_band:
-    - {age_lo: 18, age_hi: 59, rate: 0.00015}
-    - {age_lo: 60, age_hi: 99, rate: 0.0}
+    - {min_age: 18, max_age: 59, rate: 0.00015}
+    - {min_age: 60, max_age: 99, rate: 0.0}

@@ -96,7 +96,7 @@
 
 `derive_home_medications` は `clinosim/locale/shared/chronic_medications.yaml` (ICD コードをキーとし、完全一致、次に基底コード) から一覧を作る。人物ごとの stream (`seeding.chronic_medication_seed(patient_id)`) を使うので、YAML を編集しても他の患者は変わらない。疾患ブロックごとの処理:
 
-- `locale_exclude` に患者の国が載る薬は除く。`age_min` / `age_max` を持つ薬はその年齢帯だけで使う (喘息: ブデソニド 2〜5 歳、フルチカゾンプロピオン酸エステル 6〜11 歳、フルチカゾン/サルメテロール 12 歳以上)。うつ病・不安障害 (`F32`、`F33`、`F41`) では `requires_stage_in` が薬を載せた重症度帯に限る。
+- `locale_exclude` に患者の国が載る薬は除く。`min_age` / `max_age` を持つ薬はその年齢帯だけで使う (喘息: ブデソニド 2〜5 歳、フルチカゾンプロピオン酸エステル 6〜11 歳、フルチカゾン/サルメテロール 12 歳以上)。うつ病・不安障害 (`F32`、`F33`、`F41`) では `requires_stage_in` が薬を載せた重症度帯に限る。
 - `exclusive_classes` の薬クラスは 1 回のカテゴリ抽選 (そのクラスから多くて 1 剤)、それ以外はエントリの `probability` (既定 1.0) による独立のベルヌーイ抽選。ガイドラインがその stage で薬を使うとする場合 (`required_coverage`) は、乱数なしで 1 剤を補う。
 - がんコード (`C..`) では、`chemo_regimens.yaml` の実施中の化学療法レジメンと薬剤クラスが重なる経口薬を無効にする。
 - 各候補は `drug_safety` で、既に選んだ薬、患者の慢性疾患 (stage を考慮)、記録されたアレルギーと照合する。skip 判定の候補は除き、`safety_skip_log` に記録する。ペア規則に残す側がある場合 (抗凝固薬と NSAID) は、どちらを先に導出しても残す薬が残り、他方は外される。
@@ -106,7 +106,7 @@
 
 ### 連絡先、配偶関係、人口統計
 
-- **配偶関係** は `locale/<cc>/marital_status.yaml` の国勢調査の表 (性別と年齢帯別) から、人物単位の stream で一度だけ引き、人物に保持する。表の `adult_age_min` 未満の人物には、表の未成年用コードを付ける。
+- **配偶関係** は `locale/<cc>/marital_status.yaml` の国勢調査の表 (性別と年齢帯別) から、人物単位の stream で一度だけ引き、人物に保持する。表の `adult_min_age` 未満の人物には、表の未成年用コードを付ける。
 - **緊急連絡先** (成人): 人物単位の stream (`seeding.emergency_contact_seed`) から一度だけ、配偶関係に条件付けて引き (未婚・離別・死別の人は配偶者を連絡先にしない)、人物に保持する。連絡先は氏名、性別、v3-RoleCode、姓・名の分割を持つ。連絡先の携帯電話は専用の stream から引く。
 - **保護者** (未成年): 未成年は親を連絡先とし (`emergency_contact.minor_relationships`)、`seeding.guardian_contact_seed` から一度だけ引いて人物の `guardian_contact_*` に保持する。シミュレーション内で出生した子は母のままとする。
 - **就業状況**: 6 歳未満は空、6〜17 歳は `student` (`demographics.yaml` の `employment_status.minor`)、65 歳以上は `retired`、それ以外は `employed`。

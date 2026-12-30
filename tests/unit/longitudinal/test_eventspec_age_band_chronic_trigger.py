@@ -1,6 +1,6 @@
 """Phase 4b.2.α — EventSpec schema extensions:
 
-* ``base_rate_by_age_band``: ``[AgeBandRate(age_lo, age_hi, rate)]`` list.
+* ``base_rate_by_age_band``: ``[AgeBandRate(min_age, max_age, rate)]`` list.
   When populated, ``step()`` picks the band's rate using ``context["age"]``
   instead of the scalar ``base_annual_rate``.
 * ``RateModifierWhen.has_chronic``: alternative trigger to
@@ -50,9 +50,9 @@ def test_eventspec_accepts_age_band_only():
         emits_icd="X99",
         base_annual_rate=0.0,
         base_rate_by_age_band=[
-            AgeBandRate(age_lo=18, age_hi=44, rate=0.001),
-            AgeBandRate(age_lo=45, age_hi=64, rate=0.005),
-            AgeBandRate(age_lo=65, age_hi=120, rate=0.015),
+            AgeBandRate(min_age=18, max_age=44, rate=0.001),
+            AgeBandRate(min_age=45, max_age=64, rate=0.005),
+            AgeBandRate(min_age=65, max_age=120, rate=0.015),
         ],
     )
     assert len(spec.base_rate_by_age_band) == 3
@@ -67,9 +67,9 @@ def _band_spec() -> EventSpec:
         emits_icd="I10",
         base_annual_rate=0.0,
         base_rate_by_age_band=[
-            AgeBandRate(age_lo=18, age_hi=44, rate=0.01),
-            AgeBandRate(age_lo=45, age_hi=64, rate=0.05),
-            AgeBandRate(age_lo=65, age_hi=120, rate=0.10),
+            AgeBandRate(min_age=18, max_age=44, rate=0.01),
+            AgeBandRate(min_age=45, max_age=64, rate=0.05),
+            AgeBandRate(min_age=65, max_age=120, rate=0.10),
         ],
     )
 
@@ -114,7 +114,7 @@ def test_step_falls_back_to_scalar_when_age_missing_from_context():
         event_name="e1",
         emits_icd="X99",
         base_annual_rate=0.5,
-        base_rate_by_age_band=[AgeBandRate(age_lo=65, age_hi=120, rate=0.9)],
+        base_rate_by_age_band=[AgeBandRate(min_age=65, max_age=120, rate=0.9)],
     )
     rng = np.random.default_rng(3)
     result = step(

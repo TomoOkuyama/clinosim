@@ -18,7 +18,7 @@
 #   whose gate fails is skipped (it neither shows nor replaces the entry below it):
 #     sex / smoking_status / alcohol_use: the patient values the entry is for (a value that is not
 #       recorded keeps the entry).
-#     age_min / age_max: age in whole years at the encounter, both ends included (unknown age keeps it).
+#     min_age / max_age: age in whole years at the encounter, both ends included (unknown age keeps it).
 #     conditions / exclude_conditions: condition groups from codes/data/valuesets.yaml, matched
 #       against the chronic conditions and the encounter's diagnoses.
 #     vitamin_k_given: true = the newborn's medication record shows a vitamin K dose.
@@ -394,11 +394,11 @@ disease_specific:
     daily_care:
       en: "Use peak flow meter daily; record morning and evening readings. Avoid known triggers."
       ja: "毎日朝夕にピークフローメーターで測定し記録してください。既知のトリガー曝露は避けてください。"
-      applies_when: {age_min: 12}
+      applies_when: {min_age: 12}
     daily_care_child:
       en: "Avoid known triggers (smoke, dust, pets, colds). Keep a diary of cough, wheeze and night waking and bring it to the follow-up visit."
       ja: "既知の誘因 (たばこの煙・ほこり・ペット・風邪) を避けてください。咳・喘鳴・夜間覚醒の様子を記録し、次回受診時に持参してください。"
-      applies_when: {age_max: 11}
+      applies_when: {max_age: 11}
     controller:
       en: "Continue {drugs} every day as the controller, even when symptoms improve."
       ja: "長期管理薬 ({drugs}) は症状が改善しても毎日続けてください。"
@@ -410,23 +410,23 @@ disease_specific:
     warning_signs:
       en: "Return to ER for peak flow <50% personal best, SABA needed >q4h, difficulty speaking, or blue lips."
       ja: "ピークフロー個人ベスト値の 50% 未満、SABA を 4 時間より頻回使用、会話困難、チアノーゼ時は救急受診。"
-      applies_when: {age_min: 12}
+      applies_when: {min_age: 12}
     warning_signs_child:
       en: "Return to ER if the reliever is needed more often than every 4 hours, breathing is fast or labored with the chest pulling in, speech or feeding is difficult, or the lips turn blue."
       ja: "発作治療薬を 4 時間より頻回に使う、呼吸が速い・陥没呼吸がある、話す・飲むことが困難、唇が青くなる場合は救急受診してください。"
-      applies_when: {age_max: 11}
+      applies_when: {max_age: 11}
     control_review:
       en: "Pulmonology follow-up in 2-4 weeks; ACT questionnaire review."
       ja: "2-4 週後に呼吸器科外来受診。ACT 質問票でコントロール状況を再評価します。"
-      applies_when: {age_min: 12}
+      applies_when: {min_age: 12}
     control_review_child:
       en: "Pediatric follow-up in 2-4 weeks; review control with the Childhood ACT."
       ja: "2-4 週後に小児科外来受診。小児喘息コントロールテスト (C-ACT) でコントロール状況を再評価します。"
-      applies_when: {age_min: 4, age_max: 11}
+      applies_when: {min_age: 4, max_age: 11}
     control_review_toddler:
       en: "Pediatric follow-up in 2-4 weeks; control is reviewed with the caregiver (daytime symptoms, night waking, reliever use)."
       ja: "2-4 週後に小児科外来受診。保護者から症状・夜間覚醒・発作治療薬の使用頻度を聴取して再評価します。"
-      applies_when: {age_max: 3}
+      applies_when: {max_age: 3}
 
   diabetic_ketoacidosis:
     daily_care:

@@ -1065,7 +1065,7 @@ def activate_patient(
     # person from the locale's census table with a person-scoped stream and
     # kept on the person, so every record carries the same status; the
     # emergency contact below is drawn conditional on it.
-    adult_age = _marital.adult_age_min(country)
+    adult_age = _marital.adult_min_age(country)
     if age >= adult_age:
         marital_status = _marital.person_marital_status(person, age, country)
     else:

@@ -12,7 +12,7 @@
 #   prevalence, criticality (low / high), common_reactions (manifestation_snomed + severity mild / moderate /
 #   severe) and optional country_codes (a country's own code in place of SNOMED CT). Age keys of
 #   polyallergy.probability_given_any_allergy must cover every age once, the last one open-ended.
-# Units: prevalence values are fractions between 0 and 1 (0.08 = 8 % of adults); minimum_age_months in
+# Units: prevalence values are fractions between 0 and 1 (0.08 = 8 % of adults); min_age_months in
 #   completed months of age; ages in years; annual_rate_* are probabilities per year (0.005 = 0.5 % a year);
 #   additional_count_weights are relative weights; boosts are added fractions.
 # Source: SNOMED CT International codes checked on the SNOMED International browser
@@ -168,7 +168,7 @@ allergens:
 #   allergic rhinitis is uncommon before 2 years (ARIA 2008 update,
 #   Bousquet et al., Allergy 2008;63 Suppl 86:8-160).
 # ---------------------------------------------------------------------------
-minimum_age_months:
+min_age_months:
   medication: 12
   food: 6
   environment: 24

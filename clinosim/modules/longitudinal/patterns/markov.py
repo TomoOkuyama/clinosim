@@ -18,12 +18,12 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class AgeBandDistribution(BaseModel):
-    """Sim-start stage distribution for persons aged ``age_lo``..``age_hi``."""
+    """Sim-start stage distribution for persons aged ``min_age``..``max_age``."""
 
     model_config = ConfigDict(extra="forbid")
 
-    age_lo: int
-    age_hi: int
+    min_age: int
+    max_age: int
     distribution: dict[str, float] = Field(..., min_length=1)
 
 
@@ -103,7 +103,7 @@ def initial(rng: np.random.Generator, spec: MarkovSpec, *, age: int | None = Non
     distribution = spec.initial_distribution
     if age is not None:
         for band in spec.initial_distribution_by_age:
-            if band.age_lo <= age <= band.age_hi:
+            if band.min_age <= age <= band.max_age:
                 distribution = band.distribution
                 break
     if new_case and spec.new_case_states:

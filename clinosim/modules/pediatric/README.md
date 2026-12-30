@@ -53,8 +53,8 @@ take-home prescriptions.
 
 `load_pediatric_schedule` validates the file at load time and raises
 `ValueError` on any schema violation (missing required field among
-`age_min` / `age_max` / `visits_per_year` / `encounter_type` /
-`disease_id`, non-list or empty `visits_per_year`, `age_min > age_max`,
+`min_age` / `max_age` / `visits_per_year` / `encounter_type` /
+`disease_id`, non-list or empty `visits_per_year`, `min_age > max_age`,
 non-dict `encounters` top-level). `generate_pediatric_events` computes
 age-at-year as `year - date_of_birth.year` (falls back to the static
 `person.age`) and returns `[]` when the schedule is empty, the age is
@@ -100,8 +100,8 @@ Each `encounters:` entry:
 
 | Key | Meaning |
 |---|---|
-| `age_min` | Inclusive lower bound (years). |
-| `age_max` | Inclusive upper bound (years). |
+| `min_age` | Inclusive lower bound (years). |
+| `max_age` | Inclusive upper bound (years). |
 | `visits_per_year` | Non-empty `list[int]` — uniformly sampled per patient per year to give inter-patient variance. |
 | `encounter_type` | Must be `"outpatient"` (the model rejects any other value) — copied onto `LifeEvent.encounter_type`. |
 | `disease_id` | Copied onto `LifeEvent.disease_id`; used for department resolution and the visit-reason lookup. |

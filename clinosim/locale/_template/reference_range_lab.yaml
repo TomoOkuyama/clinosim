@@ -10,7 +10,7 @@
 #   docs/add-your-country.md. Where a test has no sex or age dependence use a single row with an
 #   empty sex.
 # Units: low and high are in the unit given on the same row (UCUM strings such as mg/L or /uL);
-#   age_min and age_max in years.
+#   min_age and max_age in years.
 # Source: Placeholder; the real file takes its ranges from sources whose reuse terms you have read
 #   (government documents, openly licensed publications), and records the source and the date read.
 # Terms: Reference range = the range within which most healthy people fall. UCUM = standard unit
@@ -22,7 +22,7 @@
 #   Structure:
 #   ranges:
 #     <internal_lab_name>:
-#       - {sex: M|F|"", age_min: 0, age_max: 150, low: X, high: Y, unit: "..."}
+#       - {sex: M|F|"", min_age: 0, max_age: 150, low: X, high: Y, unit: "..."}
 #       - ... more strata
 #
 #   When a lab has no sex/age dependency use a single row with sex="".
@@ -31,7 +31,7 @@
 
 ranges:
   CRP:
-    - {sex: "", age_min: 0, age_max: 150, low: 0.0, high: 5.0, unit: "mg/L"}
+    - {sex: "", min_age: 0, max_age: 150, low: 0.0, high: 5.0, unit: "mg/L"}
   WBC:
-    - {sex: "", age_min: 0, age_max: 150, low: 4000, high: 10000, unit: "/uL"}
+    - {sex: "", min_age: 0, max_age: 150, low: 4000, high: 10000, unit: "/uL"}
   # ... one entry per lab (see JP reference_range_lab.yaml for the full list)

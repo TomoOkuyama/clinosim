@@ -657,14 +657,14 @@ def dose_intervals_by_cvx(schedule: dict) -> dict[str, dict[int, DoseInterval]]:
 
 
 def dose_windows_by_cvx(schedule: dict) -> dict[str, dict[int, tuple[int, int]]]:
-    """CVX (the entry's and its products') → ``{dose_number: (age_days_min,
-    age_days_max)}`` of each pediatric series dose (Issue #3567)."""
+    """CVX (the entry's and its products') → ``{dose_number: (min_age_days,
+    max_age_days)}`` of each pediatric series dose (Issue #3567)."""
     out: dict[str, dict[int, tuple[int, int]]] = {}
     for v in schedule.values():
         if v.get("frequency") != "pediatric_series":
             continue
         windows = {
-            int(d["dose_number"]): (int(d["age_days_min"]), int(d["age_days_max"]))
+            int(d["dose_number"]): (int(d["min_age_days"]), int(d["max_age_days"]))
             for d in v.get("doses") or []
             if d.get("dose_number") is not None
         }
@@ -1026,12 +1026,12 @@ def generate_immunizations_for_country(
         elif freq == "pediatric_series":
             # Issue #917: pediatric routine series (BCG / DTaP-IPV / MR /
             # varicella / JE / Hib / PCV13 / HepB / rotavirus / mumps).
-            # Each dose has an [age_days_min, age_days_max] window measured
+            # Each dose has an [min_age_days, max_age_days] window measured
             # from the patient's date_of_birth. The engine emits one dose
             # per entry when the window overlaps [start, as_of].
             #
             # The window-overlap test is done before any rng draw, so adult
-            # patients (whose dob + age_max < start) draw nothing here.
+            # patients (whose dob + max_age < start) draw nothing here.
             #
             # Issue #1248: dose N in a series can only be administered if
             # dose N-1 was administered. A missed dose 1 (coverage failure
@@ -1050,8 +1050,8 @@ def generate_immunizations_for_country(
             given_on: dict[int, date] = {}  # dose number -> date given
             for dose in v.get("doses") or []:
                 independent = bool(dose.get("independent_of_previous"))
-                d_min = int(dose["age_days_min"])
-                d_max = int(dose["age_days_max"])
+                d_min = int(dose["min_age_days"])
+                d_max = int(dose["max_age_days"])
                 w_start = date.fromordinal(dob.toordinal() + d_min)
                 w_end = date.fromordinal(dob.toordinal() + d_max)
                 eff_start = max(w_start, start)

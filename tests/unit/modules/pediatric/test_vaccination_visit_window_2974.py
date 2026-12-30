@@ -30,7 +30,7 @@ def _vaccination_ids() -> set[str]:
 
 def _windows(country: str, dob: date) -> list[tuple[date, date]]:
     return [
-        (dob + timedelta(days=int(d["age_days_min"])), dob + timedelta(days=int(d["age_days_max"])))
+        (dob + timedelta(days=int(d["min_age_days"])), dob + timedelta(days=int(d["max_age_days"])))
         for v in load_schedule(country).values()
         if v.get("frequency") == "pediatric_series"
         for d in v.get("doses") or []

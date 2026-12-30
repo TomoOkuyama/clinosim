@@ -21,7 +21,7 @@ divorced or widowed person names no spouse). The contact keeps its sex,
 a specific v3-RoleCode (FTH/MTH, BRO/SIS, SON/DAU, HUSB/WIFE, from the
 relationship slug and the sex) and the family/given name parts (Issue
 #3599); the sex is the one the already-drawn given name was chosen for, so
-no draw is added. An adult's named contact has a phone of their own: a mobile drawn from the country's pattern with a stream seeded by the person id and birth date (`seeding.emergency_contact_phone_seed`, Issue #3695), never the patient's own number; a minor's parent contact has its own mobile too, from the separate stream `seeding.guardian_contact_phone_seed` (Issue #3832; a child born in the simulation keeps its mother's number). A minor (below the table's `adult_age_min`) names a parent as the contact (`emergency_contact.minor_relationships`, drawn once from its own person-scoped stream `guardian_contact_seed` and kept on the person's `guardian_contact_*` fields; a child born in the simulation keeps its mother), and its `employment_status` is empty below 6 years and `student` from 6 to 17 (`employment_status.minor` of `demographics.yaml`; adults are `employed`, `retired` from 65) (Issue #3658). The
+no draw is added. An adult's named contact has a phone of their own: a mobile drawn from the country's pattern with a stream seeded by the person id and birth date (`seeding.emergency_contact_phone_seed`, Issue #3695), never the patient's own number; a minor's parent contact has its own mobile too, from the separate stream `seeding.guardian_contact_phone_seed` (Issue #3832; a child born in the simulation keeps its mother's number). A minor (below the table's `adult_min_age`) names a parent as the contact (`emergency_contact.minor_relationships`, drawn once from its own person-scoped stream `guardian_contact_seed` and kept on the person's `guardian_contact_*` fields; a child born in the simulation keeps its mother), and its `employment_status` is empty below 6 years and `student` from 6 to 17 (`employment_status.minor` of `demographics.yaml`; adults are `employed`, `retired` from 65) (Issue #3658). The
 simulator activates each person once per `(person_id, as_of_year)`
 cache key — the returned profile is what every downstream encounter
 simulator consumes.
@@ -175,7 +175,7 @@ The stroke-sequela stage tables other packages need (`I69_3_STAGES`, `I69_3_STAG
 - `clinosim.modules.population.pediatric_anthropometry` —
   growth-chart height parameters for the pediatric branch.
 - Asthma (J45) home medication is age-banded in `chronic_medications.yaml`
-  through `age_min` / `age_max` (Issue #3264): budesonide nebulized 2-5 y,
+  through `min_age` / `max_age` (Issue #3264): budesonide nebulized 2-5 y,
   fluticasone propionate pMDI 6-11 y, fluticasone/salmeterol from 12 y
   (GINA 2024 Box 11-3 / Box 4-2; a band consumes no random draw).
 - `clinosim.locale.loader` — `load_names(country)` (emergency-contact

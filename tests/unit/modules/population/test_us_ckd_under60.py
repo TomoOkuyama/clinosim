@@ -21,7 +21,7 @@ def test_markov_initial_uses_age_band_distribution() -> None:
         icd_base="X",
         states=["A", "B"],
         initial_distribution={"A": 0.0, "B": 1.0},
-        initial_distribution_by_age=[{"age_lo": 18, "age_hi": 39, "distribution": {"A": 1.0, "B": 0.0}}],
+        initial_distribution_by_age=[{"min_age": 18, "max_age": 39, "distribution": {"A": 1.0, "B": 0.0}}],
     )
     rng = np.random.default_rng(0)
     assert initial(rng, spec, age=30) == "A"

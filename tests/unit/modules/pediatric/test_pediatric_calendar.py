@@ -22,9 +22,9 @@ class TestLoadPediatricSchedule:
         # test replaces the pass-1 empty-assertion.
         schedule = load_pediatric_schedule()
         assert set(schedule) >= {"well_child_infant", "well_child_early", "well_child_school"}
-        assert schedule["well_child_infant"]["age_min"] == 0
-        assert schedule["well_child_infant"]["age_max"] == 1
-        assert schedule["well_child_school"]["age_max"] == 18
+        assert schedule["well_child_infant"]["min_age"] == 0
+        assert schedule["well_child_infant"]["max_age"] == 1
+        assert schedule["well_child_school"]["max_age"] == 18
 
     def test_shipped_schedule_has_immunization_entries(self):
         # #760 pass 3 — immunization visits at 3 age bands (infant
@@ -35,10 +35,10 @@ class TestLoadPediatricSchedule:
             "immunization_kindergarten",
             "immunization_adolescent",
         }
-        assert schedule["immunization_kindergarten"]["age_min"] == 4
-        assert schedule["immunization_kindergarten"]["age_max"] == 6
-        assert schedule["immunization_adolescent"]["age_min"] == 11
-        assert schedule["immunization_adolescent"]["age_max"] == 13
+        assert schedule["immunization_kindergarten"]["min_age"] == 4
+        assert schedule["immunization_kindergarten"]["max_age"] == 6
+        assert schedule["immunization_adolescent"]["min_age"] == 11
+        assert schedule["immunization_adolescent"]["max_age"] == 13
 
     def test_shipped_schedule_has_pediatric_acute_entries(self):
         # #760 pass 4 — bronchiolitis + otitis + URI across 3 age bands.
@@ -51,12 +51,12 @@ class TestLoadPediatricSchedule:
             "pediatric_uri_adolescent",
         }
         # Bronchiolitis only fires for infants + toddlers (age 0-2).
-        assert schedule["pediatric_bronchiolitis"]["age_max"] == 2
+        assert schedule["pediatric_bronchiolitis"]["max_age"] == 2
         # URI covers the full 0-18 range across 3 non-overlapping bands.
-        assert schedule["pediatric_uri_young"]["age_max"] == 5
-        assert schedule["pediatric_uri_school"]["age_min"] == 6
-        assert schedule["pediatric_uri_school"]["age_max"] == 12
-        assert schedule["pediatric_uri_adolescent"]["age_min"] == 13
+        assert schedule["pediatric_uri_young"]["max_age"] == 5
+        assert schedule["pediatric_uri_school"]["min_age"] == 6
+        assert schedule["pediatric_uri_school"]["max_age"] == 12
+        assert schedule["pediatric_uri_adolescent"]["min_age"] == 13
 
     def test_shipped_schedule_has_injury_and_behavioural_entries(self):
         # #760 pass 5 (final) — injury (5-18) + adolescent behavioural (12-18).
@@ -67,20 +67,20 @@ class TestLoadPediatricSchedule:
             "pediatric_behavioural_adolescent",
         }
         # Injury covers 5-18 across two bands (5-12 school, 13-18 adolescent).
-        assert schedule["pediatric_injury_school"]["age_min"] == 5
-        assert schedule["pediatric_injury_school"]["age_max"] == 12
-        assert schedule["pediatric_injury_adolescent"]["age_min"] == 13
+        assert schedule["pediatric_injury_school"]["min_age"] == 5
+        assert schedule["pediatric_injury_school"]["max_age"] == 12
+        assert schedule["pediatric_injury_adolescent"]["min_age"] == 13
         # Behavioural fires 12-18 only.
-        assert schedule["pediatric_behavioural_adolescent"]["age_min"] == 12
-        assert schedule["pediatric_behavioural_adolescent"]["age_max"] == 18
+        assert schedule["pediatric_behavioural_adolescent"]["min_age"] == 12
+        assert schedule["pediatric_behavioural_adolescent"]["max_age"] == 18
 
     def test_valid_entry_round_trips(self, tmp_path):
         p = tmp_path / "schedule.yaml"
         p.write_text(
             """encounters:
   well_child_infant:
-    age_min: 0
-    age_max: 1
+    min_age: 0
+    max_age: 1
     visits_per_year: [6, 7, 8]
     encounter_type: outpatient
     disease_id: well_child_infant
@@ -89,7 +89,7 @@ class TestLoadPediatricSchedule:
         )
         schedule = load_pediatric_schedule(p)
         assert set(schedule) == {"well_child_infant"}
-        assert schedule["well_child_infant"]["age_min"] == 0
+        assert schedule["well_child_infant"]["min_age"] == 0
         assert schedule["well_child_infant"]["visits_per_year"] == [6, 7, 8]
 
     def test_missing_required_field_raises(self, tmp_path):
@@ -97,8 +97,8 @@ class TestLoadPediatricSchedule:
         p.write_text(
             """encounters:
   broken:
-    age_min: 0
-    age_max: 1
+    min_age: 0
+    max_age: 1
     visits_per_year: [1]
     encounter_type: outpatient
     # missing disease_id
@@ -112,8 +112,8 @@ class TestLoadPediatricSchedule:
         p.write_text(
             """encounters:
   broken:
-    age_min: 0
-    age_max: 1
+    min_age: 0
+    max_age: 1
     visits_per_year: []
     encounter_type: outpatient
     disease_id: broken
@@ -127,14 +127,14 @@ class TestLoadPediatricSchedule:
         p.write_text(
             """encounters:
   broken:
-    age_min: 18
-    age_max: 5
+    min_age: 18
+    max_age: 5
     visits_per_year: [1]
     encounter_type: outpatient
     disease_id: broken
 """
         )
-        with pytest.raises(ValueError, match="age_min > age_max"):
+        with pytest.raises(ValueError, match="min_age > max_age"):
             load_pediatric_schedule(p)
 
     def test_missing_top_level_encounters_returns_empty(self, tmp_path):
@@ -168,8 +168,8 @@ class TestGeneratePediatricEvents:
     def test_child_matches_age_band(self):
         schedule = {
             "well_child_infant": {
-                "age_min": 0,
-                "age_max": 1,
+                "min_age": 0,
+                "max_age": 1,
                 "visits_per_year": [8],
                 "encounter_type": "outpatient",
                 "disease_id": "well_child_infant",
@@ -186,8 +186,8 @@ class TestGeneratePediatricEvents:
     def test_age_out_of_band_returns_empty(self):
         schedule = {
             "well_child_infant": {
-                "age_min": 0,
-                "age_max": 1,
+                "min_age": 0,
+                "max_age": 1,
                 "visits_per_year": [8],
                 "encounter_type": "outpatient",
                 "disease_id": "well_child_infant",
@@ -199,15 +199,15 @@ class TestGeneratePediatricEvents:
     def test_multiple_entries_matching_same_age(self):
         schedule = {
             "well_child": {
-                "age_min": 0,
-                "age_max": 18,
+                "min_age": 0,
+                "max_age": 18,
                 "visits_per_year": [1],
                 "encounter_type": "outpatient",
                 "disease_id": "well_child",
             },
             "immunization": {
-                "age_min": 0,
-                "age_max": 18,
+                "min_age": 0,
+                "max_age": 18,
                 "visits_per_year": [2],
                 "encounter_type": "outpatient",
                 "disease_id": "immunization_visit",
@@ -221,8 +221,8 @@ class TestGeneratePediatricEvents:
     def test_determinism_same_seed_same_events(self):
         schedule = {
             "well_child_infant": {
-                "age_min": 0,
-                "age_max": 1,
+                "min_age": 0,
+                "max_age": 1,
                 "visits_per_year": [6, 7, 8],
                 "encounter_type": "outpatient",
                 "disease_id": "well_child_infant",
@@ -294,7 +294,7 @@ def test_an_unknown_key_on_a_visit_fails(tmp_path) -> None:
 
     p = tmp_path / "typo.yaml"
     p.write_text(
-        "encounters:\n  v:\n    age_min: 0\n    age_max: 1\n    visits_per_year: [1]\n"
+        "encounters:\n  v:\n    min_age: 0\n    max_age: 1\n    visits_per_year: [1]\n"
         "    encounter_type: outpatient\n    disease_id: x\n    vists_per_year: [2]\n"
     )
     with pytest.raises(ValueError, match="vists_per_year"):

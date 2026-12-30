@@ -17,7 +17,7 @@ severity score 付きの慢性疾患活性化、disease profile 由来の常用�
 選ぶため、未婚・離別・死別の人は配偶者を連絡先にしない)。連絡先は性別、具体的な
 v3-RoleCode (FTH/MTH, BRO/SIS, SON/DAU, HUSB/WIFE。続柄 slug と性別から決定) と
 姓・名の分割を保持する (Issue #3599)。性別は既に引いていた名の選択に使った値で、
-乱数の消費は増えない。成人の名前付きの連絡先は本人とは別の電話番号を持つ: 国の携帯番号パターンから、person id と生年月日で seed した stream で引く (`seeding.emergency_contact_phone_seed`、Issue #3695)。患者本人の番号は使わない。未成年の親の連絡先も本人とは別の携帯番号を持つ (別 stream `seeding.guardian_contact_phone_seed`、Issue #3832。シミュレーション内で出生した子は母の番号のまま)。未成年者 (表の `adult_age_min` 未満) の緊急連絡先は親とし (`emergency_contact.minor_relationships`。専用の person 単位 stream `guardian_contact_seed` で 1 回だけ選び、`guardian_contact_*` に保持する。シミュレーション内で出生した子は母のまま)、`employment_status` は 6 歳未満は空、6-17 歳は `student` (`demographics.yaml` の `employment_status.minor`。成人は `employed`、65 歳以上は `retired`) とする (Issue #3658)。simulator は `(person_id, as_of_year)` cache key ごとに
+乱数の消費は増えない。成人の名前付きの連絡先は本人とは別の電話番号を持つ: 国の携帯番号パターンから、person id と生年月日で seed した stream で引く (`seeding.emergency_contact_phone_seed`、Issue #3695)。患者本人の番号は使わない。未成年の親の連絡先も本人とは別の携帯番号を持つ (別 stream `seeding.guardian_contact_phone_seed`、Issue #3832。シミュレーション内で出生した子は母の番号のまま)。未成年者 (表の `adult_min_age` 未満) の緊急連絡先は親とし (`emergency_contact.minor_relationships`。専用の person 単位 stream `guardian_contact_seed` で 1 回だけ選び、`guardian_contact_*` に保持する。シミュレーション内で出生した子は母のまま)、`employment_status` は 6 歳未満は空、6-17 歳は `student` (`demographics.yaml` の `employment_status.minor`。成人は `employed`、65 歳以上は `retired`) とする (Issue #3658)。simulator は `(person_id, as_of_year)` cache key ごとに
 1 回これを呼び、返却 profile が全 encounter simulator の入力になる。
 
 ## Scope
@@ -158,7 +158,7 @@ from clinosim.modules.patient.activator import (
   (緊急連絡先氏名サンプリング)、`generate_phone` (連絡先の携帯番号、遅延)。
 - `clinosim.modules.population.pediatric_anthropometry` — 小児分岐の
   成長曲線身長 parameter。
-- 喘息 (J45) の自宅内服は `chronic_medications.yaml` の `age_min` / `age_max`
+- 喘息 (J45) の自宅内服は `chronic_medications.yaml` の `min_age` / `max_age`
   で年齢帯に分ける (Issue #3264): 2-5 歳はブデソニド吸入液、6-11 歳はフルチカゾン
   プロピオン酸エステル pMDI、12 歳以上はフルチカゾン/サルメテロール (GINA 2024
   Box 11-3 / Box 4-2。帯は乱数を引かない)。

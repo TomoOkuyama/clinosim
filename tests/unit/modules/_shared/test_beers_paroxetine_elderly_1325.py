@@ -4,7 +4,7 @@ impairment; orthostatic hypotension → fall risk). The F41.1 chronic-med
 sampler previously drew Paroxetine at 0.10 probability regardless of
 patient age.
 
-Fix: added ``age_max: 64`` on the Paroxetine entry in
+Fix: added ``max_age: 64`` on the Paroxetine entry in
 ``chronic_medications.yaml``, and extended
 ``select_with_exclusive_classes`` (``modules/_shared.py``) with
 optional ``patient_age`` filtering. Elderly patients still receive
@@ -23,7 +23,7 @@ def _f41_specs():
     return [
         {"drug": "Escitalopram", "drug_class": "ssri", "probability": 0.28},
         {"drug": "Sertraline", "drug_class": "ssri", "probability": 0.22},
-        {"drug": "Paroxetine", "drug_class": "ssri", "probability": 0.10, "age_max": 64},
+        {"drug": "Paroxetine", "drug_class": "ssri", "probability": 0.10, "max_age": 64},
         {"drug": "Venlafaxine", "drug_class": "snri", "probability": 0.15},
         {"drug": "Duloxetine", "drug_class": "snri", "probability": 0.10},
     ]
@@ -60,7 +60,7 @@ def test_paroxetine_still_picked_for_age_40():
 
 
 def test_paroxetine_picked_at_age_64_boundary():
-    # Boundary: age_max=64 means age 64 is INCLUSIVE (still eligible).
+    # Boundary: max_age=64 means age 64 is INCLUSIVE (still eligible).
     hits = 0
     for seed in range(500):
         picked = select_with_exclusive_classes(

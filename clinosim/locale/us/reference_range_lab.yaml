@@ -223,7 +223,7 @@ ranges:
 # Therapeutic ranges that replace the reference interval for patients on a
 # listed drug (Issue #2205). `drugs` are catalog drug ids (codes/data/drugs.yaml);
 # their names and aliases are matched in the medication name (Issue #2293).
-# The first matching row wins (`age_min` optional; a row with an `indication`
+# The first matching row wins (`min_age` optional; a row with an `indication`
 # applies only to a patient anticoagulated for it, Issue #4372, from
 # observation/reference_data/anticoagulation_indications.yaml).
 # Source: ACCP/CHEST antithrombotic guideline and AHA/ACC/HRS AF guideline,

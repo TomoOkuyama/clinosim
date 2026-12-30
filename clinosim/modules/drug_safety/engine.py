@@ -452,7 +452,7 @@ def _condition_matches_predicate(condition_entry: Any, predicate: dict[str, Any]
     Rules without ``stage_in`` keep the pre-#1769 code-only semantics
     for both bare-string and tuple entries (tuple entry falls through
     to code match). Extend here for future predicate kinds
-    (``sex``, ``age_min``, chronic-condition flags, etc.).
+    (``sex``, ``min_age``, chronic-condition flags, etc.).
     """
     prefixes = predicate.get("icd_prefix") or []
     if isinstance(condition_entry, tuple):

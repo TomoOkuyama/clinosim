@@ -4,7 +4,7 @@
 # Read by: clinosim/locale/loader.py (via seeding), used by clinosim/modules/population/.
 # How to edit: Text edit only; keep the YAML structure and quoting. Rows hold population counts that
 #   are normalised at load; the codes are HL7 v3 MaritalStatus (S, M, W, D).
-# Units: Counts or relative weights of people (only ratios matter); adult_age_min in years.
+# Units: Counts or relative weights of people (only ratios matter); adult_min_age in years.
 # Source: US Census Bureau, American Community Survey 2023 1-year estimates, table B12002, as quoted
 #   in the notes.
 # Terms: HL7 v3 MaritalStatus codes: S = never married, M = married, W = widowed, D = divorced. See
@@ -14,7 +14,7 @@
 # relationship conditional on it (Issue #3189).
 #
 # Marital status is drawn once per person, at the first activation at or above
-# `adult_age_min`, from the row of the person's sex and age band, and kept on
+# `adult_min_age`, from the row of the person's sex and age band, and kept on
 # the PersonRecord. Codes are HL7 v3-MaritalStatus: S never married, M married,
 # W widowed, D divorced. Values are population counts (weights, normalised at
 # load).
@@ -30,7 +30,7 @@ metadata:
   source: U.S. Census Bureau, ACS 2023 1-year, table B12002
   verified: "2026-11-10"
 
-adult_age_min: 18
+adult_min_age: 18
 minor_code: S
 distribution:
   M:
@@ -71,7 +71,7 @@ distribution:
 # and a widowed person names a child or a sibling. Order within a row is
 # load-bearing (it is the order of the weighted draw).
 emergency_contact:
-  # The emergency contact of a minor (below adult_age_min) is a parent (Issue
+  # The emergency contact of a minor (below adult_min_age) is a parent (Issue
   # #3658). A legal-guardian role is not modelled, so the contact is a parent,
   # whose sex gives father (FTH) or mother (MTH). No published distribution was
   # used (a hospital does not register a minor without a guardian contact). Drawn

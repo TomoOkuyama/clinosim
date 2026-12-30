@@ -233,7 +233,7 @@ ranges:
 
 # 服用薬で決まる治療域 (Issue #2205)。対象薬 (drugs、drugs.yaml の drug_id。
 # 名称・別名は catalog から照合、Issue #2293) を服用中の患者では、通常の
-# 基準範囲ではなくここの範囲で判定する。age_min があれば
+# 基準範囲ではなくここの範囲で判定する。min_age があれば
 # その年齢以上にだけ適用し、上から順に最初に合う行を使う。
 # indication がある行は、その適応で抗凝固療法を受けている患者にだけ適用する
 # (Issue #4372)。適応は入院の疾患プロトコル、それ以外は慢性疾患から決まる
@@ -259,7 +259,7 @@ ranges:
 therapeutic_ranges:
   PT_INR:
     - {drugs: [warfarin], indication: venous_thromboembolism, low: 1.5, high: 2.5, unit: "{INR}", text: "治療域（ワルファリン、静脈血栓塞栓症）"}
-    - {drugs: [warfarin], age_min: 70, low: 1.6, high: 2.6, unit: "{INR}", text: "治療域（ワルファリン、70歳以上）"}
+    - {drugs: [warfarin], min_age: 70, low: 1.6, high: 2.6, unit: "{INR}", text: "治療域（ワルファリン、70歳以上）"}
     - {drugs: [warfarin], low: 2.0, high: 3.0, unit: "{INR}", text: "治療域（ワルファリン）"}
 
 # 法定健診 (特定健診・事業者健診) の判定基準 (Issue #2300)。通常の基準範囲

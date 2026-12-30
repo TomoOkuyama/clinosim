@@ -204,12 +204,12 @@ def sanitize_id_token(token: str, max_len: int = 40) -> str:
 
 def drug_spec_in_age_band(spec: dict, patient_age: int | None) -> bool:
     """True when ``patient_age`` lies inside the drug spec's optional
-    ``age_min`` / ``age_max`` bounds (inclusive); always true for an unknown
+    ``min_age`` / ``max_age`` bounds (inclusive); always true for an unknown
     age."""
     if patient_age is None:
         return True
-    _amax = spec.get("age_max")
-    _amin = spec.get("age_min")
+    _amax = spec.get("max_age")
+    _amin = spec.get("min_age")
     if _amax is not None and patient_age > int(_amax):
         return False
     if _amin is not None and patient_age < int(_amin):
@@ -287,7 +287,7 @@ def select_with_exclusive_classes(
         # Issue #1325: age-gated prescribing preferences (AGS Beers 2023
         # "avoid" list — Paroxetine for age ≥ 65, potential future
         # Diphenhydramine / Diazepam entries). Drugs may declare
-        # ``age_max`` (upper bound, inclusive) and/or ``age_min`` (lower
+        # ``max_age`` (upper bound, inclusive) and/or ``min_age`` (lower
         # bound, inclusive); patients outside the accepted band drop the
         # entry silently. Filtering happens BEFORE the categorical /
         # Bernoulli split so an exclusive-class residual mass reflects

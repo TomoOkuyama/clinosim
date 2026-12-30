@@ -486,8 +486,8 @@ class _StageBand(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    age_lo: int
-    age_hi: int
+    min_age: int
+    max_age: int
     distribution: dict[str, float]
 
 
@@ -518,8 +518,8 @@ class _OnsetRateBand(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    age_lo: int
-    age_hi: int
+    min_age: int
+    max_age: int
     rate: float
 
 

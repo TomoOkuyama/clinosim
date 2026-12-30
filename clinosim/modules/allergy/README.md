@@ -32,7 +32,7 @@ up to three secondary allergens.
   verification status sampling ("active + confirmed" majority,
   "active + unconfirmed" ~10 %, "resolved + confirmed" ~5 % restricted
   to food category). Age gate (Issue #3108): an allergy of a category
-  the person is too young to have on record (`minimum_age_months`:
+  the person is too young to have on record (`min_age_months`:
   medication 12, food 6, environment 24, by age at the simulation start)
   is dropped after all draws, so no random stream moves; a person left
   with none, including every newborn, carries the NKA record.
@@ -162,7 +162,7 @@ for the correct audit metric (this benchmark note is cross-referenced there).
   `prevalence.adult` out of range or the SNOMED cross-checks above.
 - Sibling blocks in the same yaml: `nka` (`allergen_code`,
   `clinical_status`, `verification_status`), `polyallergy`,
-  `cross_reactivity`, `aging` and `minimum_age_months` (one non-negative
+  `cross_reactivity`, `aging` and `min_age_months` (one non-negative
   whole number per category; see Scope).
 - `country_codes` (optional, per allergen): the code a country's own profile
   requires in place of SNOMED CT, as `{system, code}` under a country code
@@ -176,7 +176,7 @@ clinosim/modules/allergy/
   __init__.py                     re-exports Allergy + AllergyReaction
   engine.py                       validators / load_allergens / load_allergen_config / allergy_enricher
   reference_data/
-    allergens.yaml                3-category allergen catalog + reactions, nka, polyallergy, cross_reactivity, aging, minimum_age_months
+    allergens.yaml                3-category allergen catalog + reactions, nka, polyallergy, cross_reactivity, aging, min_age_months
 ```
 
 The module has **no `enricher.py`, no `audit.py`, no separate

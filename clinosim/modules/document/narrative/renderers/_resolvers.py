@@ -305,8 +305,8 @@ def _instruction_applies(gate: dict[str, Any] | None, ctx: NarrativeContext) -> 
             return False
     age = _age_at(ctx)
     if age is not None and (
-        (gate.get("age_min") is not None and age < int(gate["age_min"]))
-        or (gate.get("age_max") is not None and age > int(gate["age_max"]))
+        (gate.get("min_age") is not None and age < int(gate["min_age"]))
+        or (gate.get("max_age") is not None and age > int(gate["max_age"]))
     ):
         return False
     codes = _patient_condition_codes(ctx)

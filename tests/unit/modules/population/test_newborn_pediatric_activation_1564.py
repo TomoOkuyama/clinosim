@@ -127,8 +127,8 @@ def test_pediatric_events_empty_for_pre_birth_year_no_rng_draw() -> None:
     # A stub schedule with a well-child entry for age 0.
     schedule = {
         "infant": {
-            "age_min": 0,
-            "age_max": 1,
+            "min_age": 0,
+            "max_age": 1,
             "visits_per_year": [6, 7, 8],
             "disease_id": "well_child_infant",
         }
@@ -156,14 +156,14 @@ def test_pediatric_events_fire_in_birth_year_and_after() -> None:
     )
     schedule = {
         "infant": {
-            "age_min": 0,
-            "age_max": 1,
+            "min_age": 0,
+            "max_age": 1,
             "visits_per_year": [6, 7, 8],
             "disease_id": "well_child_infant",
         },
         "toddler": {
-            "age_min": 1,
-            "age_max": 3,
+            "min_age": 1,
+            "max_age": 3,
             "visits_per_year": [2, 3, 4],
             "disease_id": "well_child_toddler",
         },

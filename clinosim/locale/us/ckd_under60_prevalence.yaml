@@ -3,10 +3,10 @@
 # Affects: How many generated young and middle-aged US adults start with chronic kidney disease, and
 #   so their kidney stage, medications and visits.
 # Read by: clinosim/locale/loaders/clinical.py, used by clinosim/modules/population/_ckd_under60.py.
-# How to edit: Text edit only; keep the YAML structure and quoting. Each band needs age_lo, age_hi
+# How to edit: Text edit only; keep the YAML structure and quoting. Each band needs min_age, max_age
 #   (years) and a prevalence between 0 and 1. Older ages are in demographics.yaml
 #   (chronic_prevalence N18).
-# Units: age_lo and age_hi in years; prevalence is a fraction of people (0.0 to 1.0).
+# Units: min_age and max_age in years; prevalence is a fraction of people (0.0 to 1.0).
 # Source: DIAGNOSED prevalence, Issue #5069: CDC "Chronic Kidney Disease in the United States"
 #   (https://www.cdc.gov/kidney-disease/php/data-research/index.html, NHANES August 2021-August 2023)
 #   total CKD 6 % at 18-44 and 13 % at 45-64 with 87 % of adults 20+ with CKD unaware; NCHS FastStats
@@ -29,5 +29,5 @@
 # which includes people who do not know they have CKD. Now the diagnosed prevalence, at the CDC
 # age shape (6 / 13 %) scaled by 2.4 / 14: 1.0 % at 18-39 and 2.0 % at 40-59.
 bands:
-  - {age_lo: 18, age_hi: 39, prevalence: 0.010}
-  - {age_lo: 40, age_hi: 59, prevalence: 0.020}
+  - {min_age: 18, max_age: 39, prevalence: 0.010}
+  - {min_age: 40, max_age: 59, prevalence: 0.020}

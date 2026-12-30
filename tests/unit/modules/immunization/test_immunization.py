@@ -122,8 +122,8 @@ def test_issue_1248_pediatric_series_no_dose_gaps():
             "frequency": "pediatric_series",
             "available_from": "2020-01-01",
             "doses": [
-                {"dose_number": 1, "age_days_min": 60, "age_days_max": 90, "coverage_by_sex": {"M": 0.85, "F": 0.85}},
-                {"dose_number": 2, "age_days_min": 91, "age_days_max": 150, "coverage_by_sex": {"M": 0.85, "F": 0.85}},
+                {"dose_number": 1, "min_age_days": 60, "max_age_days": 90, "coverage_by_sex": {"M": 0.85, "F": 0.85}},
+                {"dose_number": 2, "min_age_days": 91, "max_age_days": 150, "coverage_by_sex": {"M": 0.85, "F": 0.85}},
             ],
         },
     }

@@ -234,18 +234,16 @@ class AllergenConfig(BaseModel):
     cross_reactivity: list[_CrossReactivityRule] | None = None
     aging: _Aging | None = None
     # Issue #3108: youngest age (completed months) per category.
-    minimum_age_months: dict[str, StrictInt]
+    min_age_months: dict[str, StrictInt]
 
-    @field_validator("minimum_age_months")
+    @field_validator("min_age_months")
     @classmethod
     def _every_category(cls, months: dict[str, int]) -> dict[str, int]:
         if set(months) != SUPPORTED_ALLERGEN_CATEGORIES:
-            raise ValueError(
-                f"allergens.yaml minimum_age_months: one entry per category expected, got {sorted(months)}"
-            )
+            raise ValueError(f"allergens.yaml min_age_months: one entry per category expected, got {sorted(months)}")
         negative = sorted(c for c, m in months.items() if m < 0)
         if negative:
-            raise ValueError(f"allergens.yaml minimum_age_months{negative}: non-negative expected")
+            raise ValueError(f"allergens.yaml min_age_months{negative}: non-negative expected")
         return months
 
     @model_validator(mode="before")
@@ -367,7 +365,7 @@ def allergy_enricher(ctx: Any) -> None:
          allergen catalog. Cross-reactivity: if primary is penicillin, next
          allergen's category weights are shifted toward medication.
       5. an allergy of a category the patient is too young to have on
-         record (``minimum_age_months``, age at the simulation start) is
+         record (``min_age_months``, age at the simulation start) is
          dropped after all draws (Issue #3108) — a newborn has none.
       6. every patient ends with ``allergies`` = list of ≥1 record — the
          empty list is never emitted (`the project rule`).
@@ -377,7 +375,7 @@ def allergy_enricher(ctx: Any) -> None:
     nka_cfg = cfg["nka"]
     poly_cfg = cfg["polyallergy"]
     cross_reactivity_rules = cfg.get("cross_reactivity", []) or []
-    minimum_age_months = cfg["minimum_age_months"]
+    min_age_months = cfg["min_age_months"]
 
     categories = list(CATEGORY_WEIGHTS.keys())
     base_weights = [CATEGORY_WEIGHTS[c] for c in categories]
@@ -517,7 +515,5 @@ def allergy_enricher(ctx: Any) -> None:
 
         # Issue #3108: the draws above are made at every age; an allergy the
         # person is too young to have on record is dropped afterwards.
-        kept = _documentable(
-            allergies_out, age_months_at_start(patient, getattr(ctx, "config", None)), minimum_age_months
-        )
+        kept = _documentable(allergies_out, age_months_at_start(patient, getattr(ctx, "config", None)), min_age_months)
         patient.allergies = kept or [make_no_known_allergy(nka_cfg)]
