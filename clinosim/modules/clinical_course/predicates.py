@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import operator
 import re
+import unicodedata
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from functools import cache, lru_cache
@@ -96,7 +97,7 @@ def compare(op: str, left: float, right: float) -> bool:
 @lru_cache(maxsize=8)
 def _comparison_pattern(allowed_vars: str, allowed_ops: tuple[str, ...]) -> re.Pattern[str]:
     ops = "|".join(re.escape(op) for op in allowed_ops)
-    return re.compile(rf"^\s*({allowed_vars})\s*({ops})\s*(-?\d+(?:\.\d+)?)\s*$")
+    return re.compile(rf"^[ \t]*({allowed_vars})[ \t]*({ops})[ \t]*(-?[0-9]+(?:\.[0-9]+)?)[ \t]*$")
 
 
 def parse_comparison(text: str, *, allowed_vars: str, allowed_ops: tuple[str, ...]) -> Comparison | None:
@@ -105,7 +106,10 @@ def parse_comparison(text: str, *, allowed_vars: str, allowed_ops: tuple[str, ..
     ``allowed_vars`` is the regular expression a variable name must match in
     full and ``allowed_ops`` the accepted operators (tried in the given order;
     each must be a key of :func:`compare`). Surrounding and inner blanks are
-    allowed; the number is an optionally negative integer or decimal.
+    allowed; the number is an optionally negative integer or decimal. The
+    operator, the digits and the blanks are ASCII (half-width) characters:
+    a full-width or one-character form (``＞＝``, ``≥``, ``７５``) is not a
+    comparison (:func:`retired_name_hint` words what to write instead).
     """
     unknown = set(allowed_ops) - set(_OPERATORS)
     if unknown:
@@ -262,17 +266,37 @@ def load_retired_condition_names() -> dict[str, str]:
     return dict(_RetiredNames.model_validate(load_validated_yaml(_RETIRED_YAML, _RetiredNames)).retired)
 
 
+# How an operator is sometimes typed -> how a comparison writes it (docs/design-guides/naming-spec.md §4).
+_OPERATOR_SPELLINGS = {"≧": ">=", "≥": ">=", "≦": "<=", "≤": "<=", "=>": ">=", "=<": "<="}
+_COMPARISON_SHAPE = re.compile(r"[a-z_][a-z0-9_]* ?(<=|>=|==|<|>) ?-?[0-9]+(\.[0-9]+)?")
+
+
+def _half_width_spelling(name: str) -> str:
+    """``name`` with full-width characters, one-character operators and reversed operators written the
+    canonical way (``age ≧ ７５`` -> ``age >= 75``), and a comparison's variable in lower case."""
+    text = unicodedata.normalize("NFKC", name)
+    for written, canonical in _OPERATOR_SPELLINGS.items():
+        text = text.replace(written, canonical)
+    text = " ".join(text.split())
+    return text.lower() if _COMPARISON_SHAPE.fullmatch(text.lower()) else text
+
+
 def retired_name_hint(name: str) -> str:
-    """For an unknown condition ``name``, the sentence that names its replacement, or ``""``.
+    """For an unknown condition ``name``, the sentence that names what to write instead, or ``""``.
 
     A replacement is known for a name of the retired table, for an age written as ``age_over_<N>`` /
-    ``age_under_<N>`` (now ``age >= <N>`` / ``age < <N>``), and for a name with upper-case letters
-    (now lower case). The caller decides that the name is unknown; this only words the hint.
+    ``age_under_<N>`` (now ``age >= <N>`` / ``age < <N>``), for a name with upper-case letters (now lower
+    case), and for a comparison typed with full-width characters, a one-character operator or a reversed
+    operator (``＞＝``, ``≥``, ``≧``, ``=>``; now the half-width ``>=``). The caller decides that the name is
+    unknown; this only words the hint, in text that can be copied into the file.
     """
-    replacement = load_retired_condition_names().get(name)
-    age = _RETIRED_AGE.fullmatch(name)
+    text = _half_width_spelling(name)
+    replacement = load_retired_condition_names().get(text)
+    age = _RETIRED_AGE.fullmatch(text)
     if replacement is None and age is not None:
         replacement = f"age {'>=' if age.group(1) == 'over' else '<'} {age.group(2)}"
-    if replacement is None and name != name.lower() and " " not in name:
-        replacement = name.lower()
+    if replacement is None and text != text.lower() and " " not in text:
+        replacement = text.lower()
+    if replacement is None and text != name:
+        replacement = text
     return "" if replacement is None else f"; write {replacement!r} (docs/design-guides/naming-spec.md section 4)"

@@ -74,10 +74,35 @@ def test_a_retired_name_is_unknown_and_its_replacement_resolves() -> None:
         ("COPD", "; write 'copd' (docs/design-guides/naming-spec.md section 4)"),
         ("not_a_condition", ""),
         ("age >= 75", ""),
+        ("age ≥ 75", "; write 'age >= 75' (docs/design-guides/naming-spec.md section 4)"),
+        ("age ≧ 75", "; write 'age >= 75' (docs/design-guides/naming-spec.md section 4)"),
+        ("age ＞＝ 75", "; write 'age >= 75' (docs/design-guides/naming-spec.md section 4)"),
+        ("age >= ７５", "; write 'age >= 75' (docs/design-guides/naming-spec.md section 4)"),
+        ("age\u3000<\u30005", "; write 'age < 5' (docs/design-guides/naming-spec.md section 4)"),
+        ("age => 75", "; write 'age >= 75' (docs/design-guides/naming-spec.md section 4)"),
+        ("Age >= 75", "; write 'age >= 75' (docs/design-guides/naming-spec.md section 4)"),
+        (
+            "coagulation_status ≦ 0.3",
+            "; write 'coagulation_status <= 0.3' (docs/design-guides/naming-spec.md section 4)",
+        ),
+        ("ＣＫＤ", "; write 'ckd' (docs/design-guides/naming-spec.md section 4)"),
+        ("a sentence that is not a condition", ""),
     ],
 )
 def test_the_hint_names_the_replacement(name: str, hint: str) -> None:
     assert retired_name_hint(name) == hint
+
+
+@pytest.mark.parametrize(
+    "text", ["age ≥ 75", "age ≧ 75", "age ＞＝ 75", "age >= ７５", "age\u3000>=\u300075", "age => 75"]
+)
+def test_a_comparison_is_written_with_half_width_characters_only(text: str) -> None:
+    """A comparison typed with full-width characters or a one-character operator is not silently read:
+    each vocabulary rejects it, and the hint is the half-width text, which resolves."""
+    for registry in (mc.SEVERITY_MODIFIER_PREDICATES, mc.ARCHETYPE_MODIFIER_PREDICATES, RISK_FACTOR_PREDICATES):
+        assert registry.resolve(text) is None, text
+        assert registry.resolve("age >= 75") is not None
+    assert "'age >= 75'" in retired_name_hint(text)
 
 
 def test_each_loader_rejects_a_retired_name_with_the_replacement() -> None:
