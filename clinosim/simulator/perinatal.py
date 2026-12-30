@@ -1382,7 +1382,7 @@ def epds_screening_cutoff(country: str) -> int | None:
     ``country`` (``perinatal.yaml`` ``postpartum_depression_screen``); None
     when the country has no screen configured."""
     entry = (load_perinatal_config().get("postpartum_depression_screen") or {}).get(country.lower())
-    return int(entry["cutoff"]) if entry else None
+    return int(entry["threshold"]) if entry else None
 
 
 def sample_epds_score(country: str, rng: np.random.Generator) -> int | None:
@@ -1398,7 +1398,7 @@ def sample_epds_score(country: str, rng: np.random.Generator) -> int | None:
     entry = cfg.get(country.lower())
     if not entry:
         return None
-    cutoff = int(entry["cutoff"])
+    cutoff = int(entry["threshold"])
     top = int(cfg.get("max_score", 30))
     weights = _epds_score_weights(cutoff, top, float(cfg["negative_ratio"]), float(cfg["positive_ratio"]))
     positive = float(rng.random()) < float(entry["positive_rate"])

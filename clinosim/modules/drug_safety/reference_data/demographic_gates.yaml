@@ -13,7 +13,7 @@
 #   the most severe wins.
 # Units: min_age in years of age (the patient must be at least this old). sex is the word male or
 #   female. exception_indications are ICD-10 code prefixes.
-# Source: Each rule names its source in its references line (for example FDA MedWatch on Reye's
+# Source: Each rule names its source in its source line (for example FDA MedWatch on Reye's
 #   syndrome, product labels, AUA guidelines).
 # Terms: ICD-10 prefix = the first letters and digits of a diagnosis code, so N20 also covers N20.1.
 #   Reye's syndrome = a rare brain and liver illness in children given aspirin during a viral infection.
@@ -51,7 +51,7 @@
 #                              "moderate" emits with note) matching
 #                              verdict.SEVERITY_RANK.
 #   rationale_en, rationale_ja  — one-sentence clinical rationale
-#   references    (optional) — free-text citation
+#   source        (optional) — free-text citation
 
 metadata:
   kind: reference
@@ -80,7 +80,7 @@ rules:
         16 歳未満へのアスピリンは、ウイルス感染後の ライ症候群
         (急性脳症・肝不全) リスクにより原則禁忌。小児適応は川崎病
         および急性リウマチ熱に限られる (体重換算投与)。
-    references: "FDA MedWatch (1980, 2004); AAP Reye's syndrome guideline."
+    source: "FDA MedWatch (1980, 2004); AAP Reye's syndrome guideline."
 
   - id: nitroglycerin-adult-only
     drug_names: [Nitroglycerin, NTG, GTN, "ニトログリセリン", "ニトロペン"]
@@ -96,7 +96,7 @@ rules:
         ニトログリセリンは、小児の胸痛に対する適応がない。小児 ICU で
         肺高血圧や心不全に用いる例は専門管理下の適応外使用であり、
         ED 「経験的 ACS プロトコル」対象外。
-    references: "Micromedex Pediatric Dosing; AHA pediatric ACS guidance."
+    source: "Micromedex Pediatric Dosing; AHA pediatric ACS guidance."
 
   - id: tamsulosin-adult-male-bph
     drug_names: [Tamsulosin, "タムスロシン", "ハルナール", "flomax"]
@@ -119,4 +119,4 @@ rules:
         タムスロシン (α1a 遮断薬) は成人男性の前立腺肥大症のみ適応。
         小児・女性への適応はない。小児尿閉は別の原因検索が必要
         (UTI・包茎・神経因性膀胱等)。
-    references: "PMDA/FDA 添付文書; AUA BPH guidelines."
+    source: "PMDA/FDA 添付文書; AUA BPH guidelines."

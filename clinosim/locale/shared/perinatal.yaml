@@ -177,7 +177,7 @@ lifecycle:
 # drawn from the visit's generator (``perinatal.sample_epds_score``).
 #
 # Per country:
-#   cutoff         a total score at or above it is a positive screen (the
+#   threshold      the screening cut-off: a total score at or above it is a positive screen (the
 #                  Observation is flagged H; the note adds the follow-up plan
 #                  line).
 #   positive_rate  share of screened postpartum women at or above the cutoff.
@@ -209,10 +209,10 @@ postpartum_depression_screen:
   negative_ratio: 0.75
   positive_ratio: 0.85
   us:
-    cutoff: 10
+    threshold: 10
     positive_rate: 0.140
   jp:
-    cutoff: 9
+    threshold: 9
     positive_rate: 0.139
 
 # ---------------------------------------------------------------------------
