@@ -92,7 +92,7 @@ merge、list と scalar は置換)。`clinosim/locale/_template/country.yaml`
 - `code` がディレクトリと異なる: `ValueError`
 - `healthcare_system` が無い: ヘルスケア設定のロード時に
   `KeyError: country XX names no healthcare_system`。指定したファイルが
-  無い場合は `FileNotFoundError: Healthcare config not found`
+  無い場合は `FileNotFoundError: healthcare config not found`
 - 未知のコードシステム・FHIR プロファイル・feature・実装種別: ロード時の
   検証エラー
 - 誰も登録していない実装名:
@@ -164,7 +164,7 @@ merge、list と scalar は置換)。`clinosim/locale/_template/country.yaml`
 |---|---|---|
 | `clinosim/locale/shared/naming_rules.yaml` | トップレベルの `xx:` ブロック (氏名順、ミドルネーム・姓の規則) | 実行が停止する: `KeyError: 'xx'` (`load_naming_rules`) |
 | `clinosim/modules/population/reference_data/anthropometric_reference.yaml` | `pediatric_growth` 配下の `XX:` ブロック (年齢・性別ごとの身長 / 体重 / 頭囲) | import 時の `ValidationError`: "pediatric_growth countries must be the supported countries" |
-| `clinosim/modules/encounter/reference_data/minor_burn.yaml`、`minor_laceration.yaml` | `diagnosis_variants` の各 `codes:` mapping に `xx:` key (対応する全ての国にコードが必要) | `ValueError: Invalid encounter condition YAML` |
+| `clinosim/modules/encounter/reference_data/minor_burn.yaml`、`minor_laceration.yaml` | `diagnosis_variants` の各 `codes:` mapping に `xx:` key (対応する全ての国にコードが必要) | `ValueError: invalid encounter condition YAML` |
 | `clinosim/locale/shared/actuarial_life_table.yaml` | `annual_mortality_qx` と `community_death_share` の両方に `xx:` エントリ | US ブロックにフォールバック (`clinosim/modules/population/mortality.py::_locale_key`) |
 | `clinosim/locale/shared/country_language.yaml` | `xx: <language>` | 言語は `en` にフォールバック |
 | 疾患 YAML (`clinosim/modules/disease/reference_data/*.yaml`) | `target_los` は `japan` / `us` を key とする | 自国ブロックの無い国は `us` ブロックを使う (`clinosim/modules/disease/localization.py::target_los_config`) |

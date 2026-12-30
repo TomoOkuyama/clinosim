@@ -90,7 +90,7 @@ What fails when the profile is wrong (all observed):
 - `code` different from the directory: `ValueError`;
 - `healthcare_system` missing: `KeyError: country XX names no healthcare_system`
   when the healthcare config is loaded; the named file missing:
-  `FileNotFoundError: Healthcare config not found`;
+  `FileNotFoundError: healthcare config not found`;
 - an unknown code system, FHIR profile, feature or implementation kind: a
   validation error at load;
 - an implementation name nobody registered:
@@ -161,7 +161,7 @@ running the cohort command above with only the files of `locale/xx/`:
 |---|---|---|
 | `clinosim/locale/shared/naming_rules.yaml` | A top-level `xx:` block (name order, middle-name and surname rules) | The run stops: `KeyError: 'xx'` (`load_naming_rules`) |
 | `clinosim/modules/population/reference_data/anthropometric_reference.yaml` | An `XX:` block under `pediatric_growth` (height / weight / head circumference by age and sex) | Import-time `ValidationError`: "pediatric_growth countries must be the supported countries" |
-| `clinosim/modules/encounter/reference_data/minor_burn.yaml`, `minor_laceration.yaml` | An `xx:` key in each `codes:` mapping of `diagnosis_variants` (every supported country needs a code) | `ValueError: Invalid encounter condition YAML` |
+| `clinosim/modules/encounter/reference_data/minor_burn.yaml`, `minor_laceration.yaml` | An `xx:` key in each `codes:` mapping of `diagnosis_variants` (every supported country needs a code) | `ValueError: invalid encounter condition YAML` |
 | `clinosim/locale/shared/actuarial_life_table.yaml` | An `xx:` entry under both `annual_mortality_qx` and `community_death_share` | Falls back to the US block (`clinosim/modules/population/mortality.py::_locale_key`) |
 | `clinosim/locale/shared/country_language.yaml` | `xx: <language>` | The language falls back to `en` |
 | Disease YAMLs (`clinosim/modules/disease/reference_data/*.yaml`) | `target_los` is keyed `japan` / `us` | A country without its own block uses the `us` one (`clinosim/modules/disease/localization.py::target_los_config`) |
