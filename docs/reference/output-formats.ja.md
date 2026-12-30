@@ -319,7 +319,271 @@ output/csv/
 └── care_level.csv
 ```
 
-どの表にも `patient_id` の直後 (`patient_id` が無い表では先頭) に `record_id` 列があります。行の元になった CIF レコードのキーで、`cif/structural/patients/` のファイル名です。各ファイルの 1 行目が列名です。列の一覧表は別にはありません。コホートに行が 1 つも無い表は書き出しません (リハビリの記録が無いときの `rehab_sessions.csv`、US コホートの `care_level.csv` など)。
+どの表にも `patient_id` の直後 (`patient_id` が無い表では先頭) に `record_id` 列があります。行の元になった CIF レコードのキーで、`cif/structural/patients/` のファイル名です。各ファイルの 1 行目が列名で、下の表がその説明です。コホートに行が 1 つも無い表は書き出しません (リハビリの記録が無いときの `rehab_sessions.csv`、US コホートの `care_level.csv` など)。
+
+#### CSV の列
+
+各表の列を、ファイルに並ぶ順に示します。`record_id` (上記) はどの表にもあるので、以下では省きます。日付と日時は現地時刻の ISO 8601 です。空のセルは、その行に値が無いことを表します。「隠れた真値」と書いた列は生成器自身のラベルで、病院が記録する情報ではありません ([データの使い方](using-the-data.ja.md))。
+
+**`patients.csv`** — CIF レコードごとに 1 行。その受診時点の患者です。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。どの表でも同じです。 |
+| `family_name` | 姓。 |
+| `given_name` | 名。 |
+| `display_name` | 国の並び順で表示する氏名。 |
+| `age` | レコードの開始時点の年齢 (歳)。 |
+| `sex` | `M` または `F`。 |
+| `blood_type` | ABO・Rh の血液型。 |
+| `height_cm` | 身長 (cm)。 |
+| `weight_kg` | 体重 (kg)。 |
+| `bmi` | BMI (kg/m²)。 |
+| `insurance_type` | 国ごとの保険の区分。 |
+| `smoking_status` | 喫煙の状況。 |
+| `alcohol_use` | 飲酒の状況。 |
+| `chronic_conditions` | 受診時点で分かっている慢性疾患のコード。縦棒 (\|) で区切ります。 |
+
+**`encounters.csv`** — 受診ごとに 1 行。
+
+| 列 | 意味 |
+|---|---|
+| `encounter_id` | 受診の識別子。 |
+| `patient_id` | 患者の識別子。 |
+| `encounter_type` | 受診の種類。`outpatient`、`emergency`、`inpatient`、`icu`、`delivery` など。 |
+| `status` | `planned`、`in_progress`、`completed`、`cancelled` のいずれか。期間の終わりに続いている入院は `in_progress`。 |
+| `department_id` | 受診の診療科。 |
+| `admission_datetime` | 受診の開始日時 (現地時刻、ISO 8601)。 |
+| `discharge_datetime` | 受診の終了日時。続いている間は空。 |
+| `chief_complaint` | 主訴。 |
+| `ward_id` | 入院の病棟。それ以外は空。 |
+| `bed_number` | 入院の病床。それ以外は空。 |
+| `is_readmission` | レコードが再入院のとき `True`。 |
+| `prior_encounter_id` | 再入院の元になった受診。それ以外は空。 |
+| `readmission_number` | 何回目の再入院か (初回入院は 0)。 |
+
+**`diagnoses.csv`** — CIF レコードごとに 1 行。受診の診断と、生成器の隠れた真値です。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。 |
+| `encounter_id` | レコードの最初の受診。 |
+| `admission_diagnosis_code` | 入院時 (受診時) の診断。国の病名コード体系で表します。 |
+| `admission_diagnosis_system` | そのコード体系の URI。コードが無ければ空。 |
+| `admission_diagnosis_name` | コードの名称 (国の言語)。 |
+| `discharge_diagnosis_code` | 退院時の診断。 |
+| `discharge_diagnosis_system` | そのコード体系の URI。コードが無ければ空。 |
+| `discharge_diagnosis_name` | コードの名称 (国の言語)。 |
+| `diagnosis_correct` | 隠れた真値: 記録された診断が真の疾患と一致するか。 |
+| `ground_truth_diseases` | 隠れた真値: 真の疾患 ID。縦棒 (\|) で区切ります。病院が記録する情報ではありません。 |
+| `condition_type` | 隠れた真値: 受診の原因になった出来事の種類。`known_disease`、`health_checkup`、`vaccination_visit` など。 |
+| `complications` | 起きた合併症の名称。縦棒 (\|) で区切ります。 |
+| `deceased` | このレコードで患者が死亡したとき `True`。 |
+
+**`orders.csv`** — オーダーごとに 1 行。
+
+| 列 | 意味 |
+|---|---|
+| `order_id` | オーダーの識別子。 |
+| `patient_id` | 患者の識別子。 |
+| `encounter_id` | オーダーの受診。 |
+| `order_type` | `lab`、`imaging`、`medication`、`procedure`、`consultation`、`diet`、`therapy`、`infection_control` のいずれか。 |
+| `display_name` | オーダーの内容 (オーダーに書かれた表記)。 |
+| `order_code` | オーダー内容のコード。薬は医薬品コード、検査は検査コード、それ以外はオーダー自身のコード。 |
+| `order_code_system` | 薬・検査のコード体系の URI。それ以外の種類では空。 |
+| `urgency` | オーダーの緊急度。 |
+| `ordered_datetime` | オーダーを出した日時。 |
+| `status` | `placed`、`accepted`、`in_progress`、`resulted`、`reviewed`、`cancelled`、`stopped` のいずれか。 |
+| `clinical_intent` | オーダーの目的 (生成器が付けたラベル)。 |
+
+**`lab_results.csv`** — 検査結果ごとに 1 行。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。 |
+| `lab_name` | 検査の名称。 |
+| `lab_code` | 検査のコード。FHIR の Observation の最初のコードと同じです (US は LOINC、JP は日本の検査コード)。 |
+| `lab_code_system` | そのコード体系の URI。 |
+| `result_datetime` | 結果が報告された日時。 |
+| `value` | 結果の値。 |
+| `unit` | 値の単位。 |
+| `flag` | `H` (高値)、`L` (低値)、`critical` (パニック値)。基準範囲内なら空。 |
+
+**`microbiology.csv`** — 培養と、調べた抗菌薬ごとに 1 行。感受性の結果が無い培養は 1 行です。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。 |
+| `encounter_id` | 培養の受診。 |
+| `specimen` | 検体の種類。 |
+| `specimen_snomed` | 検体の SNOMED CT コード。 |
+| `test_code` | 培養検査のコード。 |
+| `test_code_system` | そのコード体系の URI。 |
+| `collected_datetime` | 検体を採取した日時。 |
+| `reported_datetime` | 結果が報告された日時。 |
+| `growth` | 菌が発育したとき `True`。 |
+| `organism_snomed` | 菌の SNOMED CT コード。発育が無ければ空。 |
+| `quantitation` | 報告された菌量。 |
+| `antibiotic_code` | 調べた抗菌薬のコード。感受性の結果が無い行では空。 |
+| `antibiotic_code_system` | そのコード体系の URI。 |
+| `interpretation` | `S` (感性)、`I` (中間)、`R` (耐性)。 |
+
+**`vital_signs.csv`** — バイタルサインの測定ごとに 1 行。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。 |
+| `timestamp` | 測定した日時。 |
+| `temperature` | 体温 (°C)。 |
+| `heart_rate` | 心拍数 (回/分)。 |
+| `systolic_bp` | 収縮期血圧 (mmHg)。 |
+| `diastolic_bp` | 拡張期血圧 (mmHg)。 |
+| `respiratory_rate` | 呼吸数 (回/分)。 |
+| `spo2` | 酸素飽和度 (%)。 |
+| `pain_score` | 痛みのスコア (0〜10)。 |
+| `consciousness_level` | AVPU。`A` 清明、`V` 声に反応、`P` 痛みに反応、`U` 反応なし。 |
+| `on_supplemental_oxygen` | 酸素投与中なら `True`。 |
+| `oxygen_flow_rate_lpm` | 酸素流量 (L/分)。室内気なら空。 |
+| `nursing_note` | その回の短い看護記録。多くは空。 |
+| `data_source` | 値の記録方法。`manual` など。 |
+| `news2_score` | その測定の NEWS2 スコア。採点しないときは空。 |
+| `gcs_score` | Glasgow Coma Scale の合計。評価しないときは空。 |
+
+**`medication_administrations.csv`** — 入院・救急の薬のオーダーで予定された投与ごとに 1 行。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。 |
+| `order_id` | 薬のオーダー (`orders.order_id`)。 |
+| `drug_name` | 薬の名称。 |
+| `drug_code` | 医薬品コード。FHIR の薬の最初のコードと同じです (US は RxNorm、JP は日本の医薬品コード)。 |
+| `drug_code_system` | そのコード体系の URI。 |
+| `scheduled_datetime` | 投与の予定日時。 |
+| `actual_datetime` | 実際に投与した日時。投与しなかったときは空。 |
+| `status` | `given`、`held`、`refused`、`not_available` のいずれか。 |
+| `dose` | 用量 (文字列)。 |
+| `route` | 投与経路。 |
+| `administered_by` | 投与した職員の識別子。 |
+| `hold_reason` | 保留した理由。それ以外は空。 |
+
+**`prescriptions.csv`** — 持ち帰り処方の品目ごとに 1 行。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。 |
+| `prescription_id` | 処方の識別子。同じ処方の品目で共通です。 |
+| `prescriber_id` | 処方した医師の識別子。 |
+| `drug_name` | 薬の名称。 |
+| `drug_code` | 医薬品コード (`medication_administrations` と同じ)。 |
+| `drug_code_system` | そのコード体系の URI。 |
+| `dose` | 用量と回数 (文字列)。 |
+| `route` | 投与経路。 |
+| `duration_days` | 処方日数。 |
+
+**`procedures.csv`** — 処置・手術ごとに 1 行。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。 |
+| `procedure_id` | 処置の識別子。 |
+| `procedure_name` | 処置の名称 (国の言語)。 |
+| `procedure_code` | 処置のコード (US は CPT、JP は診療報酬の区分コード、一部の検診は SNOMED CT)。 |
+| `procedure_code_system` | そのコード体系の URI。コードが無ければ空。 |
+| `start_datetime` | 開始日時。 |
+| `end_datetime` | 終了日時。 |
+| `duration_minutes` | 所要時間 (分)。 |
+| `anesthesia_type` | 麻酔の種類。麻酔が無ければ空。 |
+| `asa_class` | ASA 分類。評価しないときは空。 |
+| `estimated_blood_loss_ml` | 推定出血量 (mL)。 |
+| `primary_surgeon_id` | 術者の識別子。 |
+
+**`rehab_sessions.csv`** — リハビリテーションの実施ごとに 1 行。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。 |
+| `session_id` | 実施の識別子。 |
+| `therapy_type` | `PT` (理学療法)、`OT` (作業療法)、`ST` (言語聴覚療法)。 |
+| `therapist_id` | 療法士の識別子。 |
+| `session_date` | 実施日。 |
+| `duration_minutes` | 実施時間 (分)。 |
+| `day_post_op` | 術後日数。手術が無ければ空。 |
+| `activities` | 実施内容。縦棒 (\|) で区切ります。 |
+| `patient_participation` | 患者の参加の様子。`good` など。 |
+| `pain_score` | 実施中の痛みのスコア (0〜10)。 |
+| `functional_progress` | 機能の変化。`stable` など。 |
+
+**`intake_output.csv`** — 入院の 1 日ごとに 1 行。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。 |
+| `date` | 日付。 |
+| `intake_iv_ml` | 点滴による摂取量 (mL)。 |
+| `intake_oral_ml` | 経口の摂取量 (mL)。 |
+| `output_urine_ml` | 尿量 (mL)。 |
+| `output_drain_ml` | ドレーンの排液量 (mL)。 |
+| `net_balance_ml` | 摂取量から排出量を引いた値 (mL)。 |
+
+**`adl_assessments.csv`** — 日常生活動作の評価ごとに 1 行。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。 |
+| `date` | 評価日。 |
+| `barthel_score` | Barthel Index の合計 (0〜100)。 |
+| `feeding` | Barthel の項目: 食事。 |
+| `bathing` | Barthel の項目: 入浴。 |
+| `transfers` | Barthel の項目: 移乗。 |
+| `mobility` | Barthel の項目: 移動。 |
+| `stairs` | Barthel の項目: 階段。 |
+
+**`nursing_risk.csv`** — 看護のリスク評価ごとに 1 行。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。 |
+| `date` | 評価日。 |
+| `braden_total` | Braden Scale の合計 (褥瘡のリスク。低いほど高リスク)。 |
+| `morse_total` | Morse Fall Scale の合計。 |
+| `fall_risk_level` | `low`、`moderate`、`high` のいずれか。 |
+
+**`code_status.csv`** — コードステータスを持つ CIF レコードごとに 1 行。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。 |
+| `encounter_id` | レコードの最初の受診。 |
+| `code` | コードステータスの SNOMED CT コード。 |
+| `display` | コードの表記 (国の言語)。 |
+
+**`immunizations.csv`** — 予防接種ごとに 1 行。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。 |
+| `vaccine_cvx` | ワクチンの CVX コード。 |
+| `occurrence_date` | 接種日。 |
+| `status` | 接種の状態。`completed` など。 |
+| `dose_number` | 何回目の接種か。 |
+
+**`family_history.csv`** — 家族と病名の組ごとに 1 行。患者ごとに 1 回だけ書き出します。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。 |
+| `relationship` | 患者から見た続柄。 |
+| `sex` | 家族の性別。 |
+| `deceased` | 家族が死亡しているとき `True`。 |
+| `condition_code` | 家族の病名のコード。 |
+
+**`care_level.csv`** — 要介護度を持つ CIF レコードごとに 1 行 (JP コホート)。
+
+| 列 | 意味 |
+|---|---|
+| `patient_id` | 患者の識別子。 |
+| `code` | 認定された要介護度のコード。 |
+| `display` | 要介護度の名称 (国の言語)。 |
 
 ### 再開した実行の出力
 
