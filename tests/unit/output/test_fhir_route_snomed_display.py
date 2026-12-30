@@ -67,9 +67,9 @@ def test_route_snomed_display_matches_authoritative(route_key: str, entry: dict)
 
 
 def test_inhalation_routes_use_respiratory_tract_display() -> None:
-    """Chain #4 regression: INHALED / NEBULIZED must not re-emit the
+    """Chain #4 regression: INH / NEB must not re-emit the
     non-registered 'Inhalation' synonym for SNOMED 447694001."""
-    for k in ("INHALED", "NEBULIZED"):
+    for k in ("INH", "NEB"):
         assert ROUTE_SNOMED[k]["code"] == "447694001"
         assert ROUTE_SNOMED[k]["display"] == "Respiratory tract route"
 

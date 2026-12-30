@@ -62,10 +62,10 @@ workup:
     - {test: "Wrist_Xray_AP_Lateral", probability: 0.95, abnormal_rate_by_severity: {any: 1.0}}
 
 treatment:
-  - {name: "Ice pack application", probability: 0.9, route: "topical"}
-  - {name: "Short arm splint", probability: 0.6, route: "topical", intent: "immobilization non-displaced"}
-  - {name: "Short arm cast", probability: 0.3, route: "topical", intent: "immobilization after reduction"}
-  - {name: "Closed reduction", probability: 0.25, route: "other", intent: "realign displaced fracture"}
+  - {name: "Ice pack application", probability: 0.9, route: "TOPICAL"}
+  - {name: "Short arm splint", probability: 0.6, route: "TOPICAL", intent: "immobilization non-displaced"}
+  - {name: "Short arm cast", probability: 0.3, route: "TOPICAL", intent: "immobilization after reduction"}
+  - {name: "Closed reduction", probability: 0.25, route: "OTHER", intent: "realign displaced fracture"}
   - {name: "Acetaminophen 500mg", probability: 0.5, route: "PO", at_least_one: analgesic}
   - {name: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, probability: 0.6, route: "PO", intent: "anti-inflammatory", at_least_one: analgesic}
   - {name: "Morphine 4mg IV", probability: 0.2, route: "IV", intent: "severe pain or pre-reduction", at_least_one: analgesic}

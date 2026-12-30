@@ -95,31 +95,23 @@ def test_canonical_set_is_the_full_declared_route_vocabulary():
         "IM",
         "SL",
         "PR",
-        "INHALED",
-        "NEBULIZED",
+        "INH",
+        "NEB",
         "TOPICAL",
         "OPH",
     }
 
 
-def test_alias_table_covers_the_measured_offenders():
-    """The three YAML-authored abbreviations found by the session-74 sweep."""
-    assert set(ROUTE_ALIASES) == {"INH", "INHALATION", "NEB"}
+def test_alias_table_holds_the_other_spellings():
+    """The words the dose-text parser reads and the spellings of older records (Issue #5367)."""
+    assert set(ROUTE_ALIASES) == {"INHALED", "INHALATION", "NEBULIZED", "INTRATHECAL"}
 
 
-def test_inh_alias_resolves_to_the_canonical_ja_entry():
-    """Corroboration, not a new claim: `INH` resolves to a canonical `_ROUTE_JA` entry.
-
-    Historical shape (before Issue #479 dual-slot fix): `_ROUTE_JA["INH"] = "吸入"`
-    (alias key). That has been consolidated — `_ROUTE_JA` now holds ONLY canonical keys
-    (invariant test_route_ja_contains_no_alias_keys), and `build_route_concept`
-    resolves alias → canonical BEFORE the JA lookup, so `INH` still translates through
-    the canonical entry `INHALED`. If this stops holding, the premise of the alias
-    (INH is a real abbreviation this codebase already understands, not a typo) has
-    changed and should be re-argued.
-    """
-    assert ROUTE_ALIASES["INH"] == "INHALED"
-    assert ROUTE_TEXT.get("INHALED", "ja") == "吸入"
+def test_an_alias_reads_as_the_japanese_text_of_its_token():
+    """`build_route_concept` resolves the alias before the lookup, so the table holds tokens only
+    (test_route_ja_contains_no_alias_keys)."""
+    assert ROUTE_ALIASES["INHALED"] == "INH"
+    assert ROUTE_TEXT.get("INH", "ja") == "吸入"
 
 
 # ---------------------------------------------------------------- build_route_concept
@@ -161,8 +153,8 @@ def test_route_text_preserves_the_authored_value_uppercased_on_us(raw):
         ("SL", "37839007"),
         ("PR", "37161004"),
         ("TOPICAL", "6064005"),
-        ("INHALED", _RESPIRATORY),
-        ("NEBULIZED", _RESPIRATORY),
+        ("INH", _RESPIRATORY),
+        ("NEB", _RESPIRATORY),
     ],
 )
 def test_canonical_routes_unchanged(raw, code):
@@ -374,8 +366,8 @@ def test_common_module_confines_the_lookup_to_the_helper():
         ("SL", "舌下"),
         ("PR", "直腸"),
         ("TOPICAL", "外用"),
-        ("INHALED", "吸入"),
-        ("NEBULIZED", "ネブライザー"),
+        ("INH", "吸入"),
+        ("NEB", "ネブライザー"),
     ],
 )
 def test_route_text_localizes_to_ja_on_jp_canonical(raw, ja):

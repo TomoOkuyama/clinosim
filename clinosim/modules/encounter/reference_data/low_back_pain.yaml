@@ -72,7 +72,7 @@ treatment:
   - {name: "Ibuprofen 600mg", locale_name: {jp: "Ibuprofen 200mg"}, probability: 0.4, route: "PO", intent: "anti-inflammatory", at_least_one: analgesic}
   - {name: "Cyclobenzaprine 10mg", locale_name: {jp: "Eperisone 50mg", us: "Cyclobenzaprine 10mg"}, probability: 0.4, route: "PO", intent: "muscle relaxant"}
   - {name: "Acetaminophen 1000mg", probability: 0.3, route: "PO", intent: "analgesic", at_least_one: analgesic}
-  - {name: "Heat pack application", probability: 0.5, route: "topical", intent: "muscle relaxation"}
+  - {name: "Heat pack application", probability: 0.5, route: "TOPICAL", intent: "muscle relaxation"}
 
 discharge_instructions:
   - {en: "Continue activity as tolerated; bed rest not recommended", ja: "痛みに応じて活動を続け、安静臥床は勧めない"}

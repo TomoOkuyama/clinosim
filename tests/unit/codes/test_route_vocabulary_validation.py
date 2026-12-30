@@ -93,12 +93,13 @@ def test_unknown_route_value_raises():
         validate_yaml_route_value("PPO_TYPO", source="test")
 
 
-def test_validator_is_case_insensitive():
-    """`.upper()` matches the runtime normalization in build_route_concept."""
-    validate_yaml_route_value("po", source="test")  # canonical
-    validate_yaml_route_value("neb", source="test")  # alias
-    validate_yaml_route_value("procedural", source="test")  # by-design
-    # sanity: unknown value still rejected regardless of case
+def test_validator_accepts_only_the_token_as_written():
+    """Another letter case or an alias is rejected with the token to write (Issue #5367)."""
+    validate_yaml_route_value("PO", source="test")
+    validate_yaml_route_value("PROCEDURAL", source="test")
+    for other in ("po", "neb", "procedural", "INHALED"):
+        with pytest.raises(ValueError, match="write"):
+            validate_yaml_route_value(other, source="test")
     with pytest.raises(ValueError):
         validate_yaml_route_value("bogus", source="test")
 

@@ -242,7 +242,7 @@ def test_weight_based_bolus_equals_its_former_body_on_shipped_texts(shipped_text
     ("variant", "text", "expected"),
     [
         (RouteVariant.ORDER, "500mg PO BID", "PO"),
-        (RouteVariant.ORDER, "2.5mg nebulized q4h", "NEBULIZED"),
+        (RouteVariant.ORDER, "2.5mg nebulized q4h", "NEB"),
         (RouteVariant.MAR, "2.5mg nebulized q4h", None),
         (RouteVariant.MAR, "1g iv q24h", "IV"),
         (RouteVariant.ORDER, "Apply topical BID", "TOPICAL"),

@@ -166,7 +166,7 @@ drugs:
         route: PO
       - drug_id: calcitonin
         dose: "200IU intranasal daily"
-        route: nasal
+        route: NASAL
         note: "Analgesic effect in acute VCF"
 
   pain_escalation:

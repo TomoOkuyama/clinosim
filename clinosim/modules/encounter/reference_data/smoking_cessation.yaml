@@ -79,7 +79,7 @@ discharge_prescriptions:
   - drug: "Nicotine patch"
     dose: "21 mg"
     locale_dose: {jp: "52.5 mg"}
-    route: "transdermal"
+    route: "TRANSDERMAL"
     frequency: "daily"
     duration_days: 28
     probability: 0.68

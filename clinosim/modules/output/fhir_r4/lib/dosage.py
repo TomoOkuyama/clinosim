@@ -11,7 +11,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from clinosim.codes.route import ROUTE_ALIASES, ROUTE_SNOMED
+from clinosim.codes.route import ROUTE_ALIASES, ROUTE_SNOMED, canonical_route
 from clinosim.codes.ucum import ucum_quantity
 from clinosim.countries import lang_for
 from clinosim.datafiles import load_data_yaml
@@ -63,15 +63,14 @@ def build_route_concept(raw_route: str | None, country: str) -> dict[str, Any] |
     `MedicationAdministration.dosage.text`. `TypeError` at call time is preferable to
     silent locale drift.
 
-    Resolution order: canonical key, then `ROUTE_ALIASES` (author abbreviations such as
-    `INH` / `NEB`). Case is normalised here so call sites do not each carry `.upper()`.
-    The JA lookup uses the CANONICAL form, so `INHALATION` (alias) → `INHALED`
-    (canonical) → `"吸入"`, not a raw miss.
+    The route is resolved to its token first (`canonical_route`: upper case, then
+    `ROUTE_ALIASES` for the spellings of the dose-string parser and of older records), so
+    `inhaled` and `INHALATION` read as `INH` → `"吸入"`, not a raw miss (Issue #5367).
 
     `text` field adheres to dual-slot rule (Issue #479):
     - JP (country="JP"): localized to Japanese via `ROUTE_TEXT` lookup on the canonical
       form, following the pattern of Observation.code and Procedure.code
-    - US (country="US"): keeps the author's own wording (upper-cased abbreviation)
+    - US (country="US"): the route token
     `CodeableConcept.text` is where the source system's representation belongs, while
     `coding` carries the standard meaning.
 
@@ -85,14 +84,13 @@ def build_route_concept(raw_route: str | None, country: str) -> dict[str, Any] |
     it replaces so the PR's diff is confined to alias resolution; whitespace-padded route
     values do not occur in the corpus.
     """
-    route = (raw_route or "").upper()
-    if not route:
+    if not raw_route:
         return None
-    canonical = ROUTE_ALIASES.get(route, route)
+    canonical = canonical_route(raw_route)
     snomed = ROUTE_SNOMED.get(canonical)
     # Route text in the output language (translation table keyed by the
-    # canonical token); English keeps the author's wording (Issue #2459).
-    text_value = ROUTE_TEXT.get(canonical, lang_for(country), fallback=route)
+    # token); English writes the token (Issue #2459).
+    text_value = ROUTE_TEXT.get(canonical, lang_for(country), fallback=canonical)
     if snomed:
         # Registry coding (English preferred term) + the localized text above
         # (dual slot, Issue #2375).
@@ -124,10 +122,7 @@ def canonicalize_route(raw_route: str | None) -> str:
     one module" rule (test_no_builder_reads_the_route_maps_directly) — call sites
     import the helper, not the underlying tables.
     """
-    route = (raw_route or "").upper()
-    if not route:
-        return ""
-    return ROUTE_ALIASES.get(route, route)
+    return canonical_route(raw_route) if raw_route else ""
 
 
 def _validate_route_maps() -> None:

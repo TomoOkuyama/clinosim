@@ -261,7 +261,7 @@ drugs:
       # 用いて、創面を覆うに必要かつ十分な厚さ（約2～3mm）に直接塗布する。"
       - drug_id: silver_sulfadiazine
         dose: "topical daily"
-        route: "topical"
+        route: "TOPICAL"
         dose_text: {en: "Apply about 2-3 mm thick to cover the burn, once daily", ja: "1日1回 創面を覆うように約2～3mmの厚さに塗布"}
     us:
       - {drug_id: fentanyl, dose: "25-100mcg IV q1h PRN", route: "IV"}
@@ -273,7 +273,7 @@ drugs:
       # thick. (Issue #4335)
       - drug_id: silver_sulfadiazine
         dose: "topical BID"
-        route: "topical"
+        route: "TOPICAL"
         dose_text: {en: "Apply about 1/16 inch thick to cover the burn, twice daily", ja: "1日2回 創面を覆うように約1/16 インチの厚さに塗布"}
   post_op:
     japan:

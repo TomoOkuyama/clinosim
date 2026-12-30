@@ -61,7 +61,7 @@ treatment:
     drug_id: lidocaine
     dose: "1% 2 mL"
     given_as: treatment
-    route: "infiltration"
+    route: "INFILTRATION"
     probability: 1.0
     purpose: {en: "local anesthesia of the joint", ja: "関節部の局所麻酔"}
   # Japan (Issue #4694) gives hyaluronate instead of the corticosteroid (`locale_drug_id`, `locale_dose`).
@@ -78,7 +78,7 @@ treatment:
     dose: "5 mg"
     locale_dose: {jp: {amount: 25, unit: mg}}
     given_as: treatment
-    route: "intra-articular"
+    route: "INTRA-ARTICULAR"
     probability: 1.0
     purpose: {en: "knee osteoarthritis pain", ja: "変形性膝関節症の疼痛"}
 

@@ -47,8 +47,8 @@ route:
   PR: {ja: 直腸}
   TOPICAL: {ja: 外用}
   NG: {ja: 経鼻}
-  INHALED: {ja: 吸入}
-  NEBULIZED: {ja: ネブライザー}
+  INH: {ja: 吸入}
+  NEB: {ja: ネブライザー}
   OPH: {ja: 点眼}  # #1265: eye-drop / eye-ointment (点眼薬)
   INFILTRATION: {ja: 局所浸潤}  # #2352: local-anaesthetic infiltration
   INTRA-ARTICULAR: {ja: 関節内注}  # #2352
@@ -57,6 +57,15 @@ route:
   INTRAVESICAL: {ja: 膀胱内注入}  # Issue #3033: BCG intravesical instillation
   NASAL: {ja: 点鼻}
   IT: {ja: 髄腔内}
+  # Issue #5367: the tokens written for a treatment that is not a drug given by a body route.
+  CATHETER: {ja: カテーテル}
+  EXTRACORPOREAL: {ja: 体外循環}
+  LOCAL: {ja: 局所}
+  PROCEDURAL: {ja: 処置}
+  PROCEDURE: {ja: 処置}
+  NON-PHARMACOLOGIC: {ja: 非薬物}
+  OTHER: {ja: その他}
+  N/A: {ja: 該当なし}
 
 frequency:
   DAILY: {ja: 1日1回}

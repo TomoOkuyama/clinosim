@@ -88,7 +88,7 @@ workup:
 # 造血を認めた場合は、休薬するなど適切な処置をとること。" (given below 12 g/dL, 3,000
 # IU, the initial dose, three times a week as the session pattern).
 treatment:
-  - {name: "Hemodialysis 4-hour session", probability: 1.0, route: "extracorporeal", intent: "renal replacement therapy"}
+  - {name: "Hemodialysis 4-hour session", probability: 1.0, route: "EXTRACORPOREAL", intent: "renal replacement therapy"}
   - name: "Heparin bolus"
     drug_id: heparin
     given_as: treatment

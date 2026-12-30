@@ -90,11 +90,11 @@ workup:
     - {test: "Hand_Xray", probability: 0.30, sites: [hand, finger]}
 
 treatment:
-  - {name: "Lidocaine 1% local infiltration", probability: 0.9, route: "infiltration", intent: "local anesthesia"}
-  - {name: "Wound irrigation with normal saline", probability: 0.95, route: "topical", intent: "wound cleaning"}
-  - {name: "Suture closure", probability: 0.6, route: "topical", intent: "wound closure"}
-  - {name: "Skin staples", probability: 0.15, route: "topical", intent: "wound closure"}
-  - {name: "Tissue adhesive (glue)", probability: 0.25, route: "topical", intent: "wound closure"}
+  - {name: "Lidocaine 1% local infiltration", probability: 0.9, route: "INFILTRATION", intent: "local anesthesia"}
+  - {name: "Wound irrigation with normal saline", probability: 0.95, route: "TOPICAL", intent: "wound cleaning"}
+  - {name: "Suture closure", probability: 0.6, route: "TOPICAL", intent: "wound closure"}
+  - {name: "Skin staples", probability: 0.15, route: "TOPICAL", intent: "wound closure"}
+  - {name: "Tissue adhesive (glue)", probability: 0.25, route: "TOPICAL", intent: "wound closure"}
   - {name: "Tetanus toxoid 0.5mL", probability: 0.3, route: "IM", intent: "prophylaxis"}
   - {name: "Acetaminophen 500mg", probability: 0.4, route: "PO", intent: "analgesic", at_least_one: analgesic}
 
