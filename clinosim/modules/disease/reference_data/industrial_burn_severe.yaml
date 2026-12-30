@@ -206,7 +206,7 @@ complications:
     onset_day_range: [1, 7]
     risk_factors:
       - {condition: "severity_severe", multiplier: 3.0}
-      - {condition: "age_over_75", multiplier: 1.5}
+      - {condition: "age >= 75", multiplier: 1.5}
     state_impact:
       renal_function: -0.08
     actions: ["order_renal_panel"]

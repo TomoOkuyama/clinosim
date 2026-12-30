@@ -34,7 +34,7 @@ severity:
     moderate: 0.70   # standard surgical case
     severe: 0.30     # complex (multiple comorbidities, delayed surgery)
   modifiers:
-    - {condition: "age_over_85", severe_multiplier: 1.8}
+    - {condition: "age >= 85", severe_multiplier: 1.8}
     - {condition: "dementia", severe_multiplier: 1.5}
     - {condition: "anticoagulant_use", severe_multiplier: 1.5}
 
@@ -146,7 +146,7 @@ complications:
     onset_day_range: [0, 7]
     risk_factors:
       - {condition: "pain_level > 0.6", multiplier: 1.5}  # risk factor: the complication chance is multiplied by 1.5 while this body-state condition holds (Issue #2094)
-      - {condition: "age_over_75", multiplier: 1.6}
+      - {condition: "age >= 75", multiplier: 1.6}
       - {condition: "delirium_susceptibility > 0.3", multiplier: 1.5}
     state_impact:
       consciousness_impairment: 0.2
@@ -159,7 +159,7 @@ complications:
     onset_day_range: [2, 14]
     risk_factors:
       - {condition: "immobility_days > 3", multiplier: 2.0}
-      - {condition: "age_over_75", multiplier: 1.3}
+      - {condition: "age >= 75", multiplier: 1.3}
     state_impact:
       perfusion_status: -0.03
     actions: ["order_doppler"]
@@ -180,7 +180,7 @@ complications:
     onset_day_range: [0, 3]
     risk_factors:
       - {condition: "severity_severe", multiplier: 2.5}
-      - {condition: "age_over_75", multiplier: 1.3}
+      - {condition: "age >= 75", multiplier: 1.3}
     state_impact:
       anemia_level: 0.10
       volume_status: -0.08

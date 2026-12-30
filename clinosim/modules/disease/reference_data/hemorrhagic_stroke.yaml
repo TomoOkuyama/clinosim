@@ -100,7 +100,7 @@ severity:
     severe: 0.45      # large hematoma, GCS <=12, IVH, or brainstem
   modifiers:
     - {condition: "anticoagulant_use", severe_multiplier: 2.0}
-    - {condition: "age_over_75", severe_multiplier: 1.5}
+    - {condition: "age >= 75", severe_multiplier: 1.5}
     - {condition: "hypertension_uncontrolled", severe_multiplier: 1.5}
     - {condition: "intraventricular_hemorrhage", severe_multiplier: 2.5}
 
@@ -508,8 +508,8 @@ complications:
     probability_per_day: 0.05
     onset_day_range: [0, 2]
     risk_factors:
-      - {condition: "anticoagulant_use", multiplier: 3.0}
-      - {condition: "spot_sign_on_CTA", multiplier: 4.0}
+      - {condition: anticoagulation, multiplier: 3.0}
+      - {condition: spot_sign_on_cta, multiplier: 4.0}
       - {condition: "large_initial_volume", multiplier: 2.0}
     state_impact:
       consciousness_impairment: 0.2
@@ -560,9 +560,9 @@ complications:
     onset_day_range: [2, 14]
     risk_factors:
       - {condition: "consciousness_impairment >= 0.25", multiplier: 2.5}  # risk factor: the complication chance is multiplied by 2.5 while this body-state condition holds (Issue #2094)
-      - {condition: "GCS_below_10", multiplier: 3.0}
+      - {condition: "consciousness_impairment >= 0.5", multiplier: 3.0}
       - {condition: "dysphagia", multiplier: 4.0}
-      - {condition: "intubation", multiplier: 2.0}
+      - {condition: mechanical_ventilation, multiplier: 2.0}
     state_impact:
       inflammation_level: 0.20
       perfusion_status: -0.05
@@ -574,7 +574,7 @@ complications:
     onset_day_range: [3, 21]
     risk_factors:
       - {condition: "immobility", multiplier: 3.0}
-      - {condition: "no_pharmacologic_dvt_prophylaxis", multiplier: 2.0}
+      - {condition: no_anticoagulant, multiplier: 2.0}
     state_impact:
       coagulation_status: 0.05
     actions: ["start_anticoagulation_cautiously"]
@@ -593,7 +593,7 @@ complications:
     probability_per_day: 0.02
     onset_day_range: [1, 10]
     risk_factors:
-      - {condition: "age_over_75", multiplier: 2.5}
+      - {condition: "age >= 75", multiplier: 2.5}
       - {condition: "dementia", multiplier: 3.0}
       - {condition: "large_hematoma", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}

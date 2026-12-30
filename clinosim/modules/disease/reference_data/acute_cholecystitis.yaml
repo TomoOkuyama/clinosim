@@ -57,7 +57,7 @@ severity:
     moderate: 0.65    # Grade I-II: no organ dysfunction, WBC elevation, palpable mass, duration >72h
     severe: 0.35      # Grade III: organ dysfunction (cardiovascular, neurological, respiratory, renal, hepatic, hematological)
   modifiers:
-    - {condition: "age_over_75", severe_multiplier: 1.8}
+    - {condition: "age >= 75", severe_multiplier: 1.8}
     - {condition: "diabetes", severe_multiplier: 1.3}
     - {condition: "immunosuppressed", severe_multiplier: 2.0}
     - {condition: "acalculous", severe_multiplier: 2.5, note: "acalculous cholecystitis has worse prognosis"}
@@ -513,7 +513,7 @@ complications:
     onset_day_range: [2, 10]
     risk_factors:
       - {condition: "immobility_days > 2", multiplier: 2.0}
-      - {condition: "no_dvt_prophylaxis", multiplier: 3.0}
+      - {condition: no_anticoagulant, multiplier: 3.0}
       - {condition: "obesity", multiplier: 1.5}
     state_impact:
       coagulation_status: 0.05

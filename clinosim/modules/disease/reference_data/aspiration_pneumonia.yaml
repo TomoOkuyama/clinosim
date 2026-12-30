@@ -48,12 +48,12 @@ severity:
     moderate: 0.55    # significant pneumonitis, requires hospitalization
     severe: 0.25      # respiratory failure, may need ICU
   modifiers:
-    - {condition: "age_over_80", mild_multiplier: 0.4, severe_multiplier: 2.0}
-    - {condition: "COPD", moderate_multiplier: 1.3, severe_multiplier: 1.5}
+    - {condition: "age >= 80", mild_multiplier: 0.4, severe_multiplier: 2.0}
+    - {condition: copd, moderate_multiplier: 1.3, severe_multiplier: 1.5}
     - {condition: "heart_failure", severe_multiplier: 1.5}
     - {condition: "immunosuppressed", severe_multiplier: 2.0, mild_multiplier: 0.3}
     - {condition: "poor_functional_status", severe_multiplier: 1.8}
-    - {condition: "dementia_advanced", severe_multiplier: 2.0}
+    - {condition: dementia, severe_multiplier: 2.0}
 
 # ============================================================
 # INITIAL PHYSIOLOGICAL STATE IMPACT
@@ -430,7 +430,7 @@ course_archetypes:
 
 # Removed (Issue #4641): poor_functional_status, dysphagia_known: decided after the archetype is chosen or not held by the record at admission.
 archetype_modifiers:
-  - condition: "dementia_advanced"
+  - condition: dementia
     effect: {gradual_deterioration: 0.10, smooth_recovery: -0.10}
   - condition: "age >= 85"
     effect: {gradual_deterioration: 0.08, smooth_recovery: -0.08}
@@ -482,8 +482,8 @@ complications:
     onset_day_range: [1, 21]
     risk_factors:
       - {condition: "severe_dysphagia", multiplier: 4.0}
-      - {condition: "dementia_advanced", multiplier: 3.0}
-      - {condition: "reduced_consciousness", multiplier: 3.0}
+      - {condition: dementia, multiplier: 3.0}
+      - {condition: altered_consciousness, multiplier: 3.0}
     state_impact:
       inflammation_level: 0.20
       perfusion_status: -0.10
@@ -494,9 +494,9 @@ complications:
     probability_per_day: 0.010
     onset_day_range: [1, 7]
     risk_factors:
-      - {condition: "CKD", multiplier: 3.0}
+      - {condition: ckd, multiplier: 3.0}
       - {condition: "volume_status < -0.3", multiplier: 2.0}
-      - {condition: "age_over_80", multiplier: 1.5}
+      - {condition: "age >= 80", multiplier: 1.5}
     state_impact:
       renal_function: -0.15
       ph_status: -0.05
@@ -509,7 +509,7 @@ complications:
     risk_factors:
       - {condition: "oxygenation_impairment > 0.3", multiplier: 1.5}  # risk factor: the complication chance is multiplied by 1.5 while this body-state condition holds (Issue #2094)
       - {condition: "dementia", multiplier: 3.0}
-      - {condition: "age_over_80", multiplier: 2.5}
+      - {condition: "age >= 80", multiplier: 2.5}
       - {condition: "icu_stay", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}
     actions: ["reorientation", "sleep_hygiene", "avoid_benzodiazepines", "treat_underlying_infection"]
@@ -519,8 +519,8 @@ complications:
     probability_per_day: 0.020
     onset_day_range: [3, 21]
     risk_factors:
-      - {condition: "baseline_malnutrition", multiplier: 3.0}
-      - {condition: "prolonged_NPO", multiplier: 2.5}
+      - {condition: malnutrition, multiplier: 3.0}
+      - {condition: prolonged_npo, multiplier: 2.5}
     state_impact:
       inflammation_level: 0.03
     actions: ["nutrition_consult", "consider_NG_tube_feeding", "consider_PEG_if_prolonged"]
@@ -531,7 +531,7 @@ complications:
     onset_day_range: [5, 21]
     risk_factors:
       - {condition: "antibiotic_duration_over_7_days", multiplier: 2.0}
-      - {condition: "age_over_65", multiplier: 1.5}
+      - {condition: "age >= 65", multiplier: 1.5}
       - {condition: "clindamycin_use", multiplier: 2.5}
     state_impact:
       inflammation_level: 0.10

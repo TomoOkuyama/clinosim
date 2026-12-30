@@ -51,16 +51,16 @@ def test_the_protocol_keeps_the_block_as_written(monkeypatch: pytest.MonkeyPatch
         ({"distribution": {"mild": 0.0, "moderate": 0.0, "severe": 0.0}}, "severity.distribution: sums to 0"),
         ({"distribution": {**_DIST, "mild": "0.3"}}, "severity.distribution.mild"),
         (
-            {"distribution": _DIST, "modifiers": [{"condition": "age_over_75", "severe_multiplier": 0.0}]},
+            {"distribution": _DIST, "modifiers": [{"condition": "age >= 75", "severe_multiplier": 0.0}]},
             "severity.modifiers[0].severe_multiplier: Input should be greater than 0",
         ),
         (
-            {"distribution": _DIST, "modifiers": [{"condition": "age_over_75", "severe_multipler": 2.0}]},
+            {"distribution": _DIST, "modifiers": [{"condition": "age >= 75", "severe_multipler": 2.0}]},
             "severity.modifiers[0].severe_multipler: Extra inputs are not permitted",
         ),
         (
             {"distribution": _DIST, "modifiers": [{"condition": "age_over_57", "severe_multiplier": 2.0}]},
-            "severity.modifiers[0].condition: unknown severity modifier condition 'age_over_57'",
+            "severity.modifiers[0].condition: unknown severity modifier condition 'age_over_57'; write 'age >= 57'",
         ),
     ],
 )

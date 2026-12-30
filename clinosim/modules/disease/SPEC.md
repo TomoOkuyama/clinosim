@@ -100,7 +100,7 @@ icd_codes:
 severity:
   distribution: {mild: 0.30, moderate: 0.55, severe: 0.15}
   modifiers:                       # condition names must be in KNOWN_MODIFIER_CONDITIONS
-    - {condition: "age_over_75", mild_multiplier: 0.6, severe_multiplier: 1.8}
+    - {condition: "age >= 75", mild_multiplier: 0.6, severe_multiplier: 1.8}
     - …
 
 initial_state_impact:              # state deltas at onset, per severity (canonical state vars only)

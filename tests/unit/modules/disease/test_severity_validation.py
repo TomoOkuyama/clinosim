@@ -51,7 +51,7 @@ def test_nonpositive_multiplier_raises():
             "x",
             {
                 "distribution": {"mild": 0.3, "moderate": 0.4, "severe": 0.3},
-                "modifiers": [{"condition": "age_over_75", "severe_multiplier": 0.0}],
+                "modifiers": [{"condition": "age >= 75", "severe_multiplier": 0.0}],
             },
             None,
         )

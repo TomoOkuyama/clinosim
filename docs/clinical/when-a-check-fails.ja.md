@@ -20,10 +20,10 @@
 
   モデル名の下の行が、許可されていないキーです。このメッセージにはファイル名が出ません。実行した疾患 (`sepsis`) からファイルが分かり、キー名からどの行かが分かります。綴りを直してください。新しい項目を足すつもりだった場合は、キーを消します (新しいキーの追加は開発者の作業です。[コードにあるもの](editing-and-checking.ja.md#コードにあるものと変更の依頼方法) を参照)。
 
-- **未知の条件名** (ここでは `age_over_75` を `age_over_75x` にした場合)。メッセージにファイル名、ファイル内の位置、名前が出ます。
+- **未知の条件名** (ここでは `ckd` を `CKD` と書いた場合)。メッセージにファイル名、ファイル内の位置、名前が出ます。置き換えられた名前の場合は、書くべき名前も出ます。
 
   ```
-  ValueError: sepsis.yaml: severity.modifiers[0].condition: unknown severity modifier condition 'age_over_75x' (register it in clinical_course/modifier_conditions.py, ...)
+  ValueError: sepsis.yaml: severity.modifiers[0].condition: unknown severity modifier condition 'CKD'; write 'ckd' (docs/design-guides/naming-spec.md section 4) (register it in clinical_course/modifier_conditions.py, ...)
   ```
 
   条件名は閉じた一覧から選びます ([`docs/design-guides/condition-vocabulary-spec.ja.md`](../design-guides/condition-vocabulary-spec.ja.md))。一覧にある名前を使ってください。必要な条件が一覧になければ、訂正 issue を起こしてください。名前の追加は開発者の作業です。

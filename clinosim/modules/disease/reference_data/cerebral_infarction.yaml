@@ -77,9 +77,9 @@ severity:
     severe: 0.35      # NIHSS > 15, large vessel occlusion, may need ICU
   modifiers:
     - {condition: "atrial_fibrillation", severe_multiplier: 1.8}
-    - {condition: "age_over_75", severe_multiplier: 1.5}
+    - {condition: "age >= 75", severe_multiplier: 1.5}
     - {condition: "diabetes", severe_multiplier: 1.3}
-    - {condition: "prior_stroke_or_TIA", severe_multiplier: 1.4}
+    - {condition: prior_stroke_or_tia, severe_multiplier: 1.4}
     - {condition: "heart_failure", severe_multiplier: 1.5}
 
 # ============================================================
@@ -579,7 +579,7 @@ complications:
       - {condition: "anticoagulation", multiplier: 2.5}
       - {condition: "large_infarct_volume", multiplier: 2.0}
       - {condition: "severity_severe", multiplier: 2.0}
-      - {condition: "age_over_75", multiplier: 1.5}
+      - {condition: "age >= 75", multiplier: 1.5}
     state_impact:
       consciousness_impairment: 0.2
       perfusion_status: -0.20
@@ -593,8 +593,8 @@ complications:
     risk_factors:
       - {condition: "consciousness_impairment >= 0.25", multiplier: 2.5}  # risk factor: the complication chance is multiplied by 2.5 while this body-state condition holds (Issue #2094)
       - {condition: "dysphagia", multiplier: 4.0}
-      - {condition: "decreased_consciousness", multiplier: 3.0}
-      - {condition: "age_over_75", multiplier: 1.5}
+      - {condition: altered_consciousness, multiplier: 3.0}
+      - {condition: "age >= 75", multiplier: 1.5}
       - {condition: "brainstem_infarct", multiplier: 2.5}
     state_impact:
       inflammation_level: 0.20
@@ -609,8 +609,8 @@ complications:
     risk_factors:
       - {condition: "hemiplegia", multiplier: 3.0}
       - {condition: "immobility_days > 3", multiplier: 2.0}
-      - {condition: "no_dvt_prophylaxis", multiplier: 3.0}
-      - {condition: "age_over_75", multiplier: 1.5}
+      - {condition: no_anticoagulant, multiplier: 3.0}
+      - {condition: "age >= 75", multiplier: 1.5}
     state_impact:
       coagulation_status: 0.05
     actions: ["start_anticoagulation"]
@@ -644,7 +644,7 @@ complications:
     onset_day_range: [2, 5]
     risk_factors:
       - {condition: "large_mca_infarct", multiplier: 5.0}
-      - {condition: "age_under_60", multiplier: 2.0}  # paradoxically worse in younger due to less atrophy
+      - {condition: "age < 60", multiplier: 2.0}  # paradoxically worse in younger due to less atrophy
       - {condition: "severity_severe", multiplier: 2.5}
     state_impact:
       consciousness_impairment: 0.25
@@ -659,7 +659,7 @@ complications:
     risk_factors:
       - {condition: "frontal_lobe_infarct", multiplier: 2.0}
       - {condition: "severe_disability", multiplier: 2.0}
-      - {condition: "prior_depression", multiplier: 3.0}
+      - {condition: depression, multiplier: 3.0}
       - {condition: "social_isolation", multiplier: 1.5}
     state_impact: {}  # does not directly change physiological state variables
     actions: ["psychiatry_consult", "consider_SSRI", "supportive_counseling"]
@@ -682,7 +682,7 @@ complications:
     probability_per_day: 0.012
     onset_day_range: [1, 7]
     risk_factors:
-      - {condition: "age_over_75", multiplier: 2.5}
+      - {condition: "age >= 75", multiplier: 2.5}
       - {condition: "dementia", multiplier: 3.0}
       - {condition: "right_hemisphere_infarct", multiplier: 1.5}
       - {condition: "icu_stay", multiplier: 2.0}

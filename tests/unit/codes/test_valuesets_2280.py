@@ -42,8 +42,8 @@ def test_iter_chronic_codes_accepts_every_shape() -> None:
     items = ["E11.9", ChronicCondition(code="I10"), {"code": "N18"}, "", None]
     assert iter_chronic_codes(items) == ["E11.9", "I10", "N18"]
     person = SimpleNamespace(chronic_conditions=items)
-    assert has_condition(person, "CKD")
-    assert not has_condition(person, "COPD")
+    assert has_condition(person, "ckd")
+    assert not has_condition(person, "copd")
 
 
 def test_severity_and_complication_tables_come_from_the_value_sets() -> None:

@@ -82,7 +82,7 @@ from clinosim.modules.clinical_course.complication_risk_conditions import (
     build_risk_factor_registry,
 )
 from clinosim.modules.clinical_course.modifier_conditions import ARCHETYPE_MODIFIER_PREDICATES, ArchetypeFacts
-from clinosim.modules.clinical_course.predicates import PLANNED, PredicateRegistry
+from clinosim.modules.clinical_course.predicates import PLANNED, PredicateRegistry, retired_name_hint
 from clinosim.modules.clinical_course.stay_risk_conditions import STAY_RISK_KINDS
 from clinosim.modules.disease.reference_ids import disease_yaml_path, known_disease_ids
 from clinosim.modules.physiology.engine import canonical_state_vars
@@ -229,8 +229,9 @@ def validate_archetype_modifiers(
         if ARCHETYPE_MODIFIER_PREDICATES.resolve(cond) is None:
             where = source or disease_yaml_path(disease_id).name
             raise ValueError(
-                f"{where}: archetype_modifiers[{i}].condition: unknown archetype_modifier condition {cond!r} "
-                f"(register it in clinical_course/modifier_conditions.py; the vocabulary holds only what the record "
+                f"{where}: archetype_modifiers[{i}].condition: unknown archetype_modifier condition {cond!r}"
+                f"{retired_name_hint(cond)} (register it in clinical_course/modifier_conditions.py; "
+                f"the vocabulary holds only what the record "
                 f"decides at admission, not a sub-type or a decision made after the archetype is chosen)"
             )
         for arch, delta in (mod.get("effect") or {}).items():
@@ -589,7 +590,7 @@ def validate_complication_risk_factors(
             if RISK_FACTOR_PREDICATES.resolve(cond) is None:
                 problems.append(
                     f"complications[{i}].risk_factors[{j}].condition: unknown risk factor {cond!r} "
-                    f"of complication {comp.get('name')!r}"
+                    f"of complication {comp.get('name')!r}{retired_name_hint(cond)}"
                 )
     if problems:
         where = source or disease_yaml_path(disease_id).name

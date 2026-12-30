@@ -37,14 +37,14 @@ def test_vocabulary_partition():
 @pytest.mark.parametrize(
     "cond,person_kw,expected",
     [
-        ("age_over_75", dict(age=80), True),
-        ("age_over_75", dict(age=70), False),
-        ("age_over_65", dict(age=66), True),
+        ("age >= 75", dict(age=80), True),
+        ("age >= 75", dict(age=70), False),
+        ("age >= 65", dict(age=66), True),
         ("diabetes", dict(chronic_conditions=["E11"]), True),
         ("diabetes", dict(chronic_conditions=[]), False),
         ("heart_failure", dict(chronic_conditions=["I50"]), True),
-        ("CKD", dict(chronic_conditions=["N18"]), True),
-        ("COPD", dict(chronic_conditions=["J44"]), True),
+        ("ckd", dict(chronic_conditions=["N18"]), True),
+        ("copd", dict(chronic_conditions=["J44"]), True),
         ("obesity", dict(bmi=32.0), True),
         ("smoking_current", dict(smoking_status="current"), True),
     ],
@@ -54,13 +54,13 @@ def test_evaluable_conditions(cond, person_kw, expected):
 
 
 def test_reserved_intrinsic_never_fires():
-    assert "anterior_wall_MI" in RESERVED_INTRINSIC_CONDITIONS
-    assert evaluate_condition("anterior_wall_MI", _person()) is False
+    assert "anterior_wall_mi" in RESERVED_INTRINSIC_CONDITIONS
+    assert evaluate_condition("anterior_wall_mi", _person()) is False
 
 
 def test_apply_modifiers_shifts_named_category():
     dist = {"mild": 0.0, "moderate": 0.65, "severe": 0.35}
-    mods = [{"condition": "age_over_75", "moderate_multiplier": 0.8, "severe_multiplier": 1.5}]
+    mods = [{"condition": "age >= 75", "moderate_multiplier": 0.8, "severe_multiplier": 1.5}]
     out = _apply_modifiers(dist, mods, _person(age=80))
     assert out["severe"] == pytest.approx(0.35 * 1.5)
     assert out["moderate"] == pytest.approx(0.65 * 0.8)
@@ -69,6 +69,6 @@ def test_apply_modifiers_shifts_named_category():
 
 def test_apply_modifiers_inactive_condition_is_noop():
     dist = {"mild": 0.1, "moderate": 0.6, "severe": 0.3}
-    mods = [{"condition": "age_over_75", "severe_multiplier": 2.0}]
+    mods = [{"condition": "age >= 75", "severe_multiplier": 2.0}]
     out = _apply_modifiers(dist, mods, _person(age=50))
     assert out == dist

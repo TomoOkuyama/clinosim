@@ -48,7 +48,7 @@ names:
   prior_stroke:
     - chronic_icd_prefixes: [I63, I64, I69]
     - stay_disease_ids: [cerebral_infarction, hemorrhagic_stroke]
-  FEV1_below_30:
+  fev1_below_30:
     chronic_stage: {icd_prefix: J44, stage: "GOLD 4"}
   prior_vte:
     stay_disease_ids: [deep_vein_thrombosis, pulmonary_embolism]

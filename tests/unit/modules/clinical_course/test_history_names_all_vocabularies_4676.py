@@ -66,8 +66,8 @@ def _in_all(name: str, record: Any) -> tuple[bool, bool, bool]:
 CASES = [
     ("prior_stroke", dict(chronic=[ChronicCondition(code="I69.3")]), True),
     ("prior_stroke", dict(chronic=[ChronicCondition(code="I10")]), False),
-    ("FEV1_below_30", dict(chronic=[ChronicCondition(code="J44.9", stage="GOLD 4")]), True),
-    ("FEV1_below_30", dict(chronic=[ChronicCondition(code="J44.9", stage="GOLD 2")]), False),
+    ("fev1_below_30", dict(chronic=[ChronicCondition(code="J44.9", stage="GOLD 4")]), True),
+    ("fev1_below_30", dict(chronic=[ChronicCondition(code="J44.9", stage="GOLD 2")]), False),
     ("prior_vte", dict(stays=[_earlier_stay("deep_vein_thrombosis")]), True),
     ("prior_vte", dict(stays=[_earlier_stay("cellulitis")]), False),
     ("peptic_ulcer_history", dict(stays=[_earlier_stay("gi_bleeding", dx="K25.4")]), True),
@@ -91,7 +91,7 @@ def test_a_person_record_states_the_copd_stage_through_the_longitudinal_history(
     person = _person_holding(
         ["J44.9"], longitudinal_history=[YearSnapshot(year=2023, chronic_stages={"J44": "GOLD 4"})]
     )
-    assert SEVERITY_MODIFIER_PREDICATES.resolve("FEV1_below_30").evaluate(person)
+    assert SEVERITY_MODIFIER_PREDICATES.resolve("fev1_below_30").evaluate(person)
     earlier = _person_holding(
         ["J44.9"],
         longitudinal_history=[
@@ -99,8 +99,8 @@ def test_a_person_record_states_the_copd_stage_through_the_longitudinal_history(
             YearSnapshot(year=2023, chronic_stages={"J44": "GOLD 3"}),
         ],
     )
-    assert not SEVERITY_MODIFIER_PREDICATES.resolve("FEV1_below_30").evaluate(earlier)
-    assert not SEVERITY_MODIFIER_PREDICATES.resolve("FEV1_below_30").evaluate(
+    assert not SEVERITY_MODIFIER_PREDICATES.resolve("fev1_below_30").evaluate(earlier)
+    assert not SEVERITY_MODIFIER_PREDICATES.resolve("fev1_below_30").evaluate(
         _person_holding(["I10"], longitudinal_history=[YearSnapshot(year=2023, chronic_stages={"J44": "GOLD 4"})])
     )
 

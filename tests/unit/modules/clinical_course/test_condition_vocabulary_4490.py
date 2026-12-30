@@ -174,7 +174,7 @@ def test_no_condition_mini_language() -> None:
 def test_malformed_family_names_are_rejected_at_load(name: str) -> None:
     """A name that only starts like a family with a number could only evaluate False; it is unknown."""
     assert RISK_FACTOR_PREDICATES.resolve(name) is None
-    complications = [{"name": "dvt", "risk_factors": [{"condition": "age_over_75"}, {"condition": name}]}]
+    complications = [{"name": "dvt", "risk_factors": [{"condition": "age >= 75"}, {"condition": name}]}]
     with pytest.raises(ValueError, match=r"stroke\.yaml: complications\[0\]\.risk_factors\[1\]\.condition"):
         validate_complication_risk_factors("stroke", complications)
 
@@ -182,8 +182,8 @@ def test_malformed_family_names_are_rejected_at_load(name: str) -> None:
 @pytest.mark.parametrize(
     ("name", "kind"),
     [
-        ("age_over_75", "age"),
-        ("age_under_18", "age"),
+        ("age >= 75", "age"),
+        ("age < 18", "age"),
         ("immobility_days > 3", "immobility"),
         ("immobility_days>5", "immobility"),
     ],

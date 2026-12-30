@@ -25,7 +25,7 @@
 # seeds 42, 7 and 123 (six runs) and population 5000 with seed 7 (two runs), 2023-01-01 to 2025-01-01, 16000 persons
 # per country, the two countries summed; admitted patients per name, holds / patients:
 #   asthma_exacerbation prior_icu_for_asthma 2 / 126; cerebral_infarction prior_stroke 39 / 132;
-#   copd_exacerbation FEV1_below_30 16 / 243 and prior_icu_admission 27 / 243; deep_vein_thrombosis prior_vte 4 / 17;
+#   copd_exacerbation fev1_below_30 16 / 243 and prior_icu_admission 27 / 243; deep_vein_thrombosis prior_vte 4 / 17;
 #   gi_bleeding anticoagulant_use 1 / 21 and peptic_ulcer_history 3 / 21; hemorrhagic_stroke anticoagulant_use 1 / 17.
 # A share written as a map of country codes (`{US: 0.15}`) differs by country because the history written before the
 # window does; a country it does not list has share 0. `prior_dka_episodes >= 3` (Issue #4714) is the published share
@@ -51,7 +51,7 @@ prevalence:
   cerebral_infarction:
     prior_stroke: 0.2955
   copd_exacerbation:
-    FEV1_below_30: 0.0658
+    fev1_below_30: 0.0658
     prior_icu_admission: 0.1111
   deep_vein_thrombosis:
     prior_vte: 0.2353

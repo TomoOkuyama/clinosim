@@ -41,7 +41,7 @@ severity:
     moderate: 0.55
     severe: 0.45
   modifiers:
-    - {condition: "age_over_65", severe_multiplier: 1.8}
+    - {condition: "age >= 65", severe_multiplier: 1.8}
     - {condition: "anticoagulant_use", severe_multiplier: 2.0}
     - {condition: "multiple_comorbidities", severe_multiplier: 1.5}
 
@@ -208,7 +208,7 @@ complications:
     onset_day_range: [0, 7]
     risk_factors:
       - {condition: "pain_level > 0.6", multiplier: 1.5}  # risk factor: the complication chance is multiplied by 1.5 while this body-state condition holds (Issue #2094)
-      - {condition: "age_over_75", multiplier: 1.6}
+      - {condition: "age >= 75", multiplier: 1.6}
       - {condition: "delirium_susceptibility > 0.3", multiplier: 1.5}
     state_impact:
       consciousness_impairment: 0.2

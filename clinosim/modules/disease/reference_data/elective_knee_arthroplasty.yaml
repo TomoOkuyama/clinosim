@@ -41,7 +41,7 @@ severity:
     moderate: 0.90   # standard primary TKA
     severe: 0.10     # comorbid / bilateral / complex deformity
   modifiers:
-    - {condition: "age_over_85", severe_multiplier: 1.5}
+    - {condition: "age >= 85", severe_multiplier: 1.5}
 
 initial_state_impact:
   moderate:
@@ -97,7 +97,7 @@ complications:
     probability_per_day: 0.002
     onset_day_range: [1, 14]
     risk_factors:
-      - {condition: "age_over_75", multiplier: 1.3}
+      - {condition: "age >= 75", multiplier: 1.3}
     state_impact:
       perfusion_status: -0.03
     actions: ["order_doppler"]
@@ -117,7 +117,7 @@ complications:
     probability_per_day: 0.003
     onset_day_range: [0, 2]
     risk_factors:
-      - {condition: "age_over_75", multiplier: 1.3}
+      - {condition: "age >= 75", multiplier: 1.3}
     state_impact:
       anemia_level: 0.08
       volume_status: -0.05
@@ -129,7 +129,7 @@ complications:
     onset_day_range: [0, 3]
     risk_factors:
       - {condition: "pain_level > 0.6", multiplier: 1.5}  # risk factor: the complication chance is multiplied by 1.5 while this body-state condition holds (Issue #2094)
-      - {condition: "age_over_75", multiplier: 2.0}
+      - {condition: "age >= 75", multiplier: 2.0}
     state_impact:
       consciousness_impairment: 0.2
       inflammation_level: 0.01

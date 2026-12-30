@@ -20,10 +20,10 @@ A data file is checked when the program reads it. A mistake in the structure sto
 
   The line under the model name is the key that is not allowed. This message does not print the file name; the disease you ran (`sepsis`) tells you which file, and the key name tells you which line to look for. Fix the spelling, or remove the key if you meant to add something new (a new key needs a developer, see [what lives in code](editing-and-checking.md#what-lives-in-code-and-how-to-request-a-change)).
 
-- **An unknown condition name** (here `age_over_75` written as `age_over_75x`). The message names the file, the place inside it and the name:
+- **An unknown condition name** (here `ckd` written as `CKD`). The message names the file, the place inside it and the name, and, for a name that was replaced, the name to write:
 
   ```
-  ValueError: sepsis.yaml: severity.modifiers[0].condition: unknown severity modifier condition 'age_over_75x' (register it in clinical_course/modifier_conditions.py, ...)
+  ValueError: sepsis.yaml: severity.modifiers[0].condition: unknown severity modifier condition 'CKD'; write 'ckd' (docs/design-guides/naming-spec.md section 4) (register it in clinical_course/modifier_conditions.py, ...)
   ```
 
   Condition names come from a closed list ([`docs/design-guides/condition-vocabulary-spec.md`](../design-guides/condition-vocabulary-spec.md)). Use a name from the list. If the condition you need is not on it, open a correction issue: adding a name is a developer task.
