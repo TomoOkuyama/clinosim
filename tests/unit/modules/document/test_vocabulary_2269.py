@@ -33,7 +33,9 @@ def _generated_occupations() -> set[str]:
                     if isinstance(inner, dict):
                         slugs |= {k for k, v in inner.items() if isinstance(v, (int, float))}
                 slugs |= {
-                    k for k, v in value.items() if isinstance(v, (int, float)) and not k.endswith(("_age", "_probability"))
+                    k
+                    for k, v in value.items()
+                    if isinstance(v, (int, float)) and not k.endswith(("_age", "_probability"))
                 }
     return slugs
 
