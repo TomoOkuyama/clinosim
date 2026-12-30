@@ -427,7 +427,7 @@ def load_marital_status(country: str) -> dict[str, Any]:
     data = _load_yaml(_country_dir(country) / "marital_status.yaml", fallback={}) or {}
     if not data:
         return {}
-    sections = {"adult_age_min", "minor_code", "distribution", "emergency_contact"}
+    sections = {"adult_min_age", "minor_code", "distribution", "emergency_contact"}
     if set(data) != sections:
         raise ValueError(f"marital_status.yaml ({country}): sections {sorted(data)} != {sorted(sections)}")
     contact = data["emergency_contact"]

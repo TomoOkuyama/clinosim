@@ -79,7 +79,7 @@ def test_one_coverage_draw_per_dose():
     from clinosim.types.patient import PatientProfile
 
     doses = [
-        {"dose_number": k, "age_days_min": 60 * k, "age_days_max": 60 * k + 20, "coverage_by_sex": {"M": 1.0}}
+        {"dose_number": k, "min_age_days": 60 * k, "max_age_days": 60 * k + 20, "coverage_by_sex": {"M": 1.0}}
         for k in (1, 2, 3)
     ]
     sched = {

@@ -381,7 +381,7 @@ def _bind_pediatric(
         age_days = (visit.day - dob).days
         given_here: set[int] = set()  # one dose of a series per visit
         for vaccine, dose in series:
-            if id(vaccine) in given_here or not int(dose["age_days_min"]) <= age_days <= int(dose["age_days_max"]):
+            if id(vaccine) in given_here or not int(dose["min_age_days"]) <= age_days <= int(dose["max_age_days"]):
                 continue
             if parse_schedule_date(str(vaccine["available_from"])) > visit.day:
                 continue
@@ -463,7 +463,7 @@ def _catch_up(
         ):
             continue
         nxt = next((d for d in vaccine.get("doses") or [] if int(d.get("dose_number", 0)) == len(numbers) + 1), None)
-        if nxt is None or age_days < int(nxt["age_days_min"]):
+        if nxt is None or age_days < int(nxt["min_age_days"]):
             continue
         new = _new_dose(vaccine, visit, nurse, len(numbers) + 1)
         if not series_allows(new, visit.day, imms, intervals.get(str(vaccine["cvx"]))):
@@ -487,7 +487,7 @@ def _chart_not_done(
     series dose due at the visit age without a given dose is charted; a
     visit at which every due dose was already given charts nothing."""
     for vaccine, dose in series:
-        if not int(dose["age_days_min"]) <= age_days <= int(dose["age_days_max"]):
+        if not int(dose["min_age_days"]) <= age_days <= int(dose["max_age_days"]):
             continue
         if parse_schedule_date(str(vaccine["available_from"])) > visit.day:
             continue

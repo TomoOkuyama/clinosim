@@ -60,7 +60,7 @@ def test_schedule_for_birth_boundaries():
     # Series windows follow the MHLW standard schedule (primary 2-7 months, 3 doses >= 20 days).
     doses = s["pediatric_dtap_ipv_hib"]["doses"]
     assert [d["dose_number"] for d in doses] == [1, 2, 3, 4]
-    assert all(d["age_days_max"] <= 213 for d in doses[:3]) and doses[3]["min_interval_days"] >= 182
+    assert all(d["max_age_days"] <= 213 for d in doses[:3]) and doses[3]["min_interval_days"] >= 182
     assert s["pediatric_dtap_ipv_hib"]["cvx"] == "120"
 
 

@@ -15,7 +15,7 @@ Fix:
 1. ``drug_class: breast_endocrine_therapy`` on both drugs +
    ``exclusive_classes: ["endocrine_therapy.breast"]`` at the block
    level → ``select_with_exclusive_classes`` picks at most one.
-2. ``age_min: 50`` on anastrozole → premenopausal filter via the
+2. ``min_age: 50`` on anastrozole → premenopausal filter via the
    existing ``_shared.py`` age-gate.
 """
 
@@ -74,7 +74,7 @@ def test_anastrozole_age_min_50_post_menopausal() -> None:
     block = _load_c50_block()
     anastrozole = next((m for m in block.get("medications", []) if m.get("drug_id") == "anastrozole"), None)
     assert anastrozole is not None
-    assert anastrozole.get("age_min") == 50
+    assert anastrozole.get("min_age") == 50
 
 
 def test_tamoxifen_has_no_age_gate() -> None:
@@ -83,8 +83,8 @@ def test_tamoxifen_has_no_age_gate() -> None:
     block = _load_c50_block()
     tamoxifen = next((m for m in block.get("medications", []) if m.get("drug_id") == "tamoxifen"), None)
     assert tamoxifen is not None
-    assert "age_min" not in tamoxifen
-    assert "age_max" not in tamoxifen
+    assert "min_age" not in tamoxifen
+    assert "max_age" not in tamoxifen
 
 
 # ----------------------------------------------------------------------------

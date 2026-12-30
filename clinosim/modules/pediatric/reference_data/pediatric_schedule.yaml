@@ -7,12 +7,12 @@
 #   vital signs, the diagnosis dispatch, the prescriptions and the child's physiology at the visit.
 # Read by: clinosim/modules/pediatric/calendar.py (the visit calendar) and clinosim/modules/pediatric/
 #   __init__.py; clinosim/simulator/_setup.py and clinosim/simulator/diagnosis_rules.py for the dispatch.
-# How to edit: Text edit. Per encounter entry: age_min, age_max (years, inclusive), visits_per_year (a list
+# How to edit: Text edit. Per encounter entry: min_age, max_age (years, inclusive), visits_per_year (a list
 #   of whole numbers; one is picked uniformly per child per year, so a list like [0, 0, 0, 1] means "one
 #   visit in four years"), encounter_type, disease_id, visit_reason {en, ja}. Optional fixed_age_days
 #   {min, max} places one visit on a day of life. Per presentation: see the schema comment above
 #   `presentations:`.
-# Units: ages in years (age_min, age_max); fixed_age_days in days of life; visits_per_year in visits per
+# Units: ages in years (min_age, max_age); fixed_age_days in days of life; visits_per_year in visits per
 #   year; febrile_probability and body-state deltas are fractions between 0 and 1; duration_days in days;
 #   doses in mg per kg of body weight per dose.
 # Source: American Academy of Pediatrics (AAP) / Bright Futures 2023 periodicity schedule (well-child
@@ -27,7 +27,7 @@
 #
 # History / Notes (kept from earlier maintainers, issues #760, #922, #2873, #3566, #3654):
 #   Schema of an encounter entry under `encounters:`:
-#     <encounter-type key>: age_min, age_max (years, inclusive); visits_per_year (list of whole numbers,
+#     <encounter-type key>: min_age, max_age (years, inclusive); visits_per_year (list of whole numbers,
 #     sampled uniformly per child per year); encounter_type ("outpatient", "emergency" or "inpatient");
 #     disease_id (reused by the dispatch in the simulator to identify the visit); visit_reason (a
 #     {en, ja} pair, or a plain string; it becomes the encounter's chief complaint, and the pair lets the
@@ -54,8 +54,8 @@ encounters:
   # the previous [6, 7, 8] over-emitted pediatric patients into the
   # care-seeking-filtered cohort by ~3× vs MHLW 患者調査 2020).
   well_child_infant:
-    age_min: 0
-    age_max: 1
+    min_age: 0
+    max_age: 1
     visits_per_year: [3, 4, 5]
     encounter_type: outpatient
     disease_id: well_child_infant
@@ -74,8 +74,8 @@ encounters:
   # this change. It carries the infant well-child clinical content (the
   # `well_child_infant` disease id).
   well_child_one_month:
-    age_min: 0
-    age_max: 1
+    min_age: 0
+    max_age: 1
     visits_per_year: [1]
     fixed_age_days: {min: 21, max: 45}
     encounter_type: outpatient
@@ -89,8 +89,8 @@ encounters:
   # more (18mo, 24mo, 30mo, 3yr, 4yr — 2-3/yr) but many are optional in
   # JP and US-medicaid populations. Narrowed to 1-2/yr (Issue #922).
   well_child_early:
-    age_min: 2
-    age_max: 4
+    min_age: 2
+    max_age: 4
     visits_per_year: [1, 2]
     encounter_type: outpatient
     disease_id: well_child_early
@@ -101,8 +101,8 @@ encounters:
   # Ages 5-18 (school-age + adolescent): 1 well-child visit / annual
   # physical per AAP + AAP Bright Futures for older children.
   well_child_school:
-    age_min: 5
-    age_max: 18
+    min_age: 5
+    max_age: 18
     visits_per_year: [1]
     encounter_type: outpatient
     disease_id: well_child_school
@@ -144,8 +144,8 @@ encounters:
   # doses given (or charted as not given) are the visit's Immunization
   # records, so the label cannot promise a dose the record lacks.
   immunization_infant:
-    age_min: 0
-    age_max: 1
+    min_age: 0
+    max_age: 1
     visits_per_year: [1, 2]
     encounter_type: outpatient
     disease_id: immunization_infant
@@ -155,8 +155,8 @@ encounters:
       ja: "予防接種 (乳児キャッチアップ / 病院補足)"
 
   immunization_kindergarten:
-    age_min: 4
-    age_max: 6
+    min_age: 4
+    max_age: 6
     visits_per_year: [1]
     encounter_type: outpatient
     disease_id: immunization_kindergarten
@@ -167,8 +167,8 @@ encounters:
       ja: "予防接種 (就学前追加接種)"
 
   immunization_adolescent:
-    age_min: 11
-    age_max: 13
+    min_age: 11
+    max_age: 13
     visits_per_year: [1]
     encounter_type: outpatient
     disease_id: immunization_adolescent
@@ -199,9 +199,9 @@ encounters:
   # well-appearing febrile infants 8-60 days, Pantell et al., Pediatrics
   # 2021;148:e2021052228), not managed as an outpatient cold.
   pediatric_bronchiolitis:
-    age_min: 0
+    min_age: 0
     min_age_days: 29
-    age_max: 2
+    max_age: 2
     visits_per_year: [0, 0, 0, 1]
     encounter_type: outpatient
     disease_id: pediatric_bronchiolitis
@@ -210,9 +210,9 @@ encounters:
       ja: "急性細気管支炎 (外来管理)"
 
   pediatric_otitis_media_early:
-    age_min: 0
+    min_age: 0
     min_age_days: 29
-    age_max: 5
+    max_age: 5
     visits_per_year: [0, 1, 1, 2]
     encounter_type: outpatient
     disease_id: pediatric_otitis_media
@@ -221,9 +221,9 @@ encounters:
       ja: "急性中耳炎 (外来抗菌薬治療)"
 
   pediatric_uri_young:
-    age_min: 0
+    min_age: 0
     min_age_days: 29
-    age_max: 5
+    max_age: 5
     visits_per_year: [1, 2, 2, 3]
     encounter_type: outpatient
     disease_id: pediatric_uri
@@ -232,8 +232,8 @@ encounters:
       ja: "上気道感染 (外来対症療法)"
 
   pediatric_uri_school:
-    age_min: 6
-    age_max: 12
+    min_age: 6
+    max_age: 12
     visits_per_year: [0, 1, 1, 2]
     encounter_type: outpatient
     disease_id: pediatric_uri
@@ -242,8 +242,8 @@ encounters:
       ja: "上気道感染 (学童期外来受診)"
 
   pediatric_uri_adolescent:
-    age_min: 13
-    age_max: 18
+    min_age: 13
+    max_age: 18
     visits_per_year: [0, 0, 1]
     encounter_type: outpatient
     disease_id: pediatric_uri
@@ -259,8 +259,8 @@ encounters:
   # anticipatory-guidance sections list injury as the leading cause of
   # ambulatory care encounters for ages 5-18 outside routine visits.
   pediatric_injury_school:
-    age_min: 5
-    age_max: 12
+    min_age: 5
+    max_age: 12
     visits_per_year: [0, 0, 1]
     encounter_type: outpatient
     disease_id: pediatric_injury
@@ -269,8 +269,8 @@ encounters:
       ja: "軽度外傷 (公園遊具・自転車転倒、外来管理)"
 
   pediatric_injury_adolescent:
-    age_min: 13
-    age_max: 18
+    min_age: 13
+    max_age: 18
     visits_per_year: [0, 0, 0, 1]
     encounter_type: outpatient
     disease_id: pediatric_injury
@@ -286,8 +286,8 @@ encounters:
   # a behavioural-health-labelled ambulatory encounter distinct from the
   # annual well-child physical (CDC BRFSS + MEPS ambulatory-care data).
   pediatric_behavioural_adolescent:
-    age_min: 12
-    age_max: 18
+    min_age: 12
+    max_age: 18
     visits_per_year: [0, 0, 0, 1]
     encounter_type: outpatient
     disease_id: pediatric_behavioural

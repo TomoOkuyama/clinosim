@@ -214,7 +214,7 @@ def _country_stage_body(body: MarkovSpec, country: str) -> MarkovSpec:
         update={
             "initial_distribution": dict(mix.initial_distribution),
             "initial_distribution_by_age": [
-                AgeBandDistribution(age_lo=b.age_lo, age_hi=b.age_hi, distribution=dict(b.distribution))
+                AgeBandDistribution(min_age=b.min_age, max_age=b.max_age, distribution=dict(b.distribution))
                 for b in mix.initial_distribution_by_age
             ],
         }
@@ -228,7 +228,9 @@ def _country_event_body(body: EventSpec, country: str) -> EventSpec:
     if bands is None:
         return body
     return body.model_copy(
-        update={"base_rate_by_age_band": [AgeBandRate(age_lo=b.age_lo, age_hi=b.age_hi, rate=b.rate) for b in bands]}
+        update={
+            "base_rate_by_age_band": [AgeBandRate(min_age=b.min_age, max_age=b.max_age, rate=b.rate) for b in bands]
+        }
     )
 
 

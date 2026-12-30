@@ -1,6 +1,6 @@
 """Issue #1771 — infant vaccinations must bundle at well-child visit
 anchors (2mo / 4mo / 6mo / 12mo / 15mo / 18mo / 5y) instead of each
-dose picking its own random day within its [age_days_min, age_days_max]
+dose picking its own random day within its [min_age_days, max_age_days]
 window.
 
 Pre-fix, each pediatric_series dose called ``rng.integers(0, span+1)``

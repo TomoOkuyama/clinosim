@@ -327,9 +327,9 @@ J45:  # Asthma
     # bid (100 mcg/day) is the top of the GINA 6-11 y low-dose range (50-100).
     # The entries are mutually exclusive by age band (probability 1, so no
     # RNG draw is consumed).
-    - {drug_id: budesonide, dose: "250mcg", route: "INH", frequency: "bid", age_min: 2, age_max: 5}
-    - {drug_id: fluticasone_propionate, dose: "50mcg", route: "INH", frequency: "bid", age_min: 6, age_max: 11}
-    - {drug_id: fluticasone_salmeterol, dose: "250mcg", route: "INH", frequency: "bid", age_min: 12}
+    - {drug_id: budesonide, dose: "250mcg", route: "INH", frequency: "bid", min_age: 2, max_age: 5}
+    - {drug_id: fluticasone_propionate, dose: "50mcg", route: "INH", frequency: "bid", min_age: 6, max_age: 11}
+    - {drug_id: fluticasone_salmeterol, dose: "250mcg", route: "INH", frequency: "bid", min_age: 12}
     # Salbutamol pMDI (サルタノール / ベネトリン): 1 puff = 100 μg salbutamol、
     # 発作時 1-2 puff 頓用 (成人)、添付文書: サルタノールインヘラー 100μg.
     - {drug_id: albuterol, dose: "100mcg", route: "INH", frequency: "q4-6h PRN"}
@@ -425,14 +425,14 @@ C50:  # Breast cancer — endocrine therapy (majority ER+); trastuzumab for HER2
   # breast cancer — NCCN / ASCO guidelines pick one, not both. Prior to
   # the ``exclusive_classes`` mutex 0.4 × 0.3 = 12 % of C50 patients
   # ended up on dual therapy (17/108 observed). Anastrozole additionally
-  # carries ``age_min: 50`` because aromatase inhibitors require a
+  # carries ``min_age: 50`` because aromatase inhibitors require a
   # post-menopausal state (NCCN: contraindicated in premenopausal women
   # without ovarian suppression; the pre-fix cohort had 8 premenopausal
   # anastrozole prescriptions, youngest 36 y).
   exclusive_classes: ["endocrine_therapy.breast"]
   medications:
     - {drug_id: tamoxifen, dose: "20mg", drug_class: "endocrine_therapy.breast", route: "PO", frequency: "daily", probability: 0.4}
-    - {drug_id: anastrozole, dose: "1mg", drug_class: "endocrine_therapy.breast", route: "PO", frequency: "daily", probability: 0.3, age_min: 50}
+    - {drug_id: anastrozole, dose: "1mg", drug_class: "endocrine_therapy.breast", route: "PO", frequency: "daily", probability: 0.3, min_age: 50}
     # Trastuzumab (IV q3weeks) removed per Issue #1319 — cycle-based
     # anti-HER2 biologic, must emit via chemo_regimens.yaml as an IV
     # cycle regimen (a Trastuzumab regimen entry there would be the
@@ -633,7 +633,7 @@ F41.1:  # Generalized anxiety disorder — SSRI + SNRI both first-line
   # SNRI entries are restricted to moderate / severe where
   # augmentation / SNRI first-line is clinically indicated.
   # Benzodiazepine (axis 8) is restricted to severe only AND
-  # non-geriatric (age_max 64) per Beers Criteria 2023 avoid-in-
+  # non-geriatric (max_age 64) per Beers Criteria 2023 avoid-in-
   # elderly guidance (cognitive impairment + fall risk).
   exclusive_classes: ["ssri", "snri", "benzodiazepine"]
   medications:
@@ -641,12 +641,12 @@ F41.1:  # Generalized anxiety disorder — SSRI + SNRI both first-line
     - {drug_id: sertraline, dose: "50mg", drug_class: "ssri", route: "PO", frequency: "daily", probability: 0.22}
     # Issue #1325: Paroxetine is on the AGS Beers Criteria 2023 "avoid"
     # list for adults age ≥ 65 (high anticholinergic burden → cognitive
-    # impairment, orthostatic hypotension → fall risk). ``age_max: 64``
+    # impairment, orthostatic hypotension → fall risk). ``max_age: 64``
     # filters this entry out of the exclusive-class sampler when the
     # patient is 65+; the residual probability mass increases the
     # "no ssri" branch for elderly cohort (Sertraline + Escitalopram
     # are the geriatric first-line, sampled unchanged).
-    - {drug_id: paroxetine, dose: "20mg", drug_class: "ssri", route: "PO", frequency: "daily", probability: 0.10, age_max: 64}
+    - {drug_id: paroxetine, dose: "20mg", drug_class: "ssri", route: "PO", frequency: "daily", probability: 0.10, max_age: 64}
     - {drug_id: venlafaxine, dose: "75mg", drug_class: "snri", route: "PO", frequency: "daily", probability: 0.15, requires_stage_in: ["GAD-7 moderate", "GAD-7 severe"]}
     - {drug_id: duloxetine, dose: "30mg", drug_class: "snri", route: "PO", frequency: "daily", probability: 0.10, requires_stage_in: ["GAD-7 moderate", "GAD-7 severe"]}
     # Issue #1137 cluster axis 8 — benzodiazepine as short-term
@@ -658,8 +658,8 @@ F41.1:  # Generalized anxiety disorder — SSRI + SNRI both first-line
     # classes`` already contains ssri + snri; the new benzo class
     # is a THIRD exclusive bucket (at most one benzodiazepine per
     # patient) emitted only on GAD-7 severe cohort.
-    - {drug_id: lorazepam, dose: "0.5mg", drug_class: "benzodiazepine", route: "PO", frequency: "PRN up to 3x/day", probability: 0.25, requires_stage_in: ["GAD-7 severe"], age_max: 64}
-    - {drug_id: alprazolam, dose: "0.25mg", drug_class: "benzodiazepine", route: "PO", frequency: "PRN up to 3x/day", probability: 0.20, requires_stage_in: ["GAD-7 severe"], age_max: 64}
+    - {drug_id: lorazepam, dose: "0.5mg", drug_class: "benzodiazepine", route: "PO", frequency: "PRN up to 3x/day", probability: 0.25, requires_stage_in: ["GAD-7 severe"], max_age: 64}
+    - {drug_id: alprazolam, dose: "0.25mg", drug_class: "benzodiazepine", route: "PO", frequency: "PRN up to 3x/day", probability: 0.20, requires_stage_in: ["GAD-7 severe"], max_age: 64}
 
 Z34:  # Encounter for supervision of normal pregnancy
   medications:

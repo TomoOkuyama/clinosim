@@ -21,7 +21,7 @@ def assign_ckd_under60(person: Any, country: str, rng: np.random.Generator) -> b
     if any(str(getattr(c, "code", c)).startswith(_CODE) for c in person.chronic_conditions):
         return False
     for band in load_ckd_under60_prevalence(country):
-        if int(band["age_lo"]) <= person.age <= int(band["age_hi"]):
+        if int(band["min_age"]) <= person.age <= int(band["max_age"]):
             if rng.random() < float(band["prevalence"]):
                 person.chronic_conditions.append(_CODE)
                 return True

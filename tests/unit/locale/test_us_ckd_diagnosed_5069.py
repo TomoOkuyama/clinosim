@@ -26,7 +26,7 @@ pytestmark = pytest.mark.unit
 
 def test_us_ckd_prevalence_is_the_diagnosed_figure_by_age() -> None:
     assert load_demographics("US")["chronic_prevalence"]["N18"]["60-99"] == pytest.approx(0.05)
-    bands = {(b["age_lo"], b["age_hi"]): b["prevalence"] for b in load_ckd_under60_prevalence("US")}
+    bands = {(b["min_age"], b["max_age"]): b["prevalence"] for b in load_ckd_under60_prevalence("US")}
     assert bands == {(18, 39): pytest.approx(0.010), (40, 59): pytest.approx(0.020)}
 
 

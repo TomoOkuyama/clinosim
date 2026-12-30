@@ -472,7 +472,7 @@ E03_HR_REDUCTION_MAX_EXCLUSIVE: int = 8
 MARITAL_STATUS_ADULT_AGE_MIN: int = 18
 """Fallback for a country without ``marital_status.yaml``: the age at or
 above which marital status is drawn and an adult emergency contact is named
-(the table's ``adult_age_min``)."""
+(the table's ``adult_min_age``)."""
 
 
 # ---------------------------------------------------------------------------

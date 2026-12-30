@@ -129,13 +129,13 @@ class AgeBandRate(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    age_lo: int = Field(..., ge=0)
-    age_hi: int = Field(..., ge=0)
+    min_age: int = Field(..., ge=0)
+    max_age: int = Field(..., ge=0)
     rate: float = Field(..., ge=0.0, le=1.0)
 
     def model_post_init(self, _ctx: Any) -> None:
-        if self.age_hi < self.age_lo:
-            raise ValueError(f"AgeBandRate: age_hi {self.age_hi} < age_lo {self.age_lo}")
+        if self.max_age < self.min_age:
+            raise ValueError(f"AgeBandRate: max_age {self.max_age} < min_age {self.min_age}")
 
 
 class LatentEffect(BaseModel):
@@ -279,14 +279,14 @@ def _resolve_base_rate(spec: EventSpec, context: dict[str, Any]) -> float:
     """Pick the base annual rate for this event-year.
 
     When ``base_rate_by_age_band`` is populated AND ``context["age"]``
-    is present, the band whose ``[age_lo, age_hi]`` includes the age
+    is present, the band whose ``[min_age, max_age]`` includes the age
     wins; age outside every band yields 0 (no fire). Otherwise falls
     through to the scalar ``base_annual_rate`` for backwards compat.
     """
     if spec.base_rate_by_age_band and "age" in context:
         age = int(context["age"])
         for band in spec.base_rate_by_age_band:
-            if band.age_lo <= age <= band.age_hi:
+            if band.min_age <= age <= band.max_age:
                 return float(band.rate)
         return 0.0
     return float(spec.base_annual_rate)

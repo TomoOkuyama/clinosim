@@ -6,7 +6,7 @@
 # Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
 #   (the keys are explained in the "How to read these files" section of the directory README.md).
 # How to edit: Text edit only. Change the rate numbers inside base_rate_by_age_band; keep every age
-#   band (age_lo to age_hi, in years) in order and without gaps. Keep one_shot: true.
+#   band (min_age to max_age, in years) in order and without gaps. Keep one_shot: true.
 # Units: Rates are probabilities per person per year (0.0 to 1.0, for example 0.0015 = 0.15 % per
 #   year); ages in years.
 # Source: Derived from the point-prevalence tables of the country demographics files (or, where the
@@ -34,8 +34,8 @@ event_name: c22_onset
 emits_icd: C22
 base_annual_rate: 0.0
 base_rate_by_age_band:
-  - {age_lo: 50, age_hi: 69, rate: 0.000505}
-  - {age_lo: 70, age_hi: 99, rate: 0.000000}
+  - {min_age: 50, max_age: 69, rate: 0.000505}
+  - {min_age: 70, max_age: 99, rate: 0.000000}
 one_shot: true
 narrative_label: c22_onset
 source: >

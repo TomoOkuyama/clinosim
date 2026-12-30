@@ -795,8 +795,8 @@ class DrugEntry(BaseModel):
     indication: str | None = None
     probability: Probability | None = None
     drug_class: str | None = None
-    age_min: int | None = Field(default=None, ge=0)
-    age_max: int | None = Field(default=None, ge=0)
+    min_age: int | None = Field(default=None, ge=0)
+    max_age: int | None = Field(default=None, ge=0)
     renal_adjustment: dict[RenalAdjustmentKey, str] | None = None
     home_dose: Literal["resume"] | None = None
     start_dose: StartDose | None = None

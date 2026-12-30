@@ -235,8 +235,8 @@ vaccines:
     available_from: "2000-01-01"
     doses:
       - dose_number: 1
-        age_days_min: 152    # 生後 5 か月
-        age_days_max: 213    # 生後 7 か月
+        min_age_days: 152    # 生後 5 か月
+        max_age_days: 213    # 生後 7 か月
         coverage_by_sex: {M: 0.971, F: 0.971}
   # `min_interval_days` (Issue #3001): 同じシリーズの前回接種からの最小間隔
   # (日)。予防接種実施規則 / 定期接種実施要領の接種間隔による。
@@ -264,23 +264,23 @@ vaccines:
     catch_up_max_age_days: 2737
     doses:
       - dose_number: 1
-        age_days_min: 90     # 生後 3 か月
-        age_days_max: 120    # 生後 4 か月
+        min_age_days: 90     # 生後 3 か月
+        max_age_days: 120    # 生後 4 か月
         coverage_by_sex: {M: 0.98, F: 0.98}
       - dose_number: 2
         min_interval_days: 20    # 20日以上
-        age_days_min: 121    # 生後 4 か月
-        age_days_max: 150    # 生後 5 か月
+        min_age_days: 121    # 生後 4 か月
+        max_age_days: 150    # 生後 5 か月
         coverage_by_sex: {M: 0.97, F: 0.97}
       - dose_number: 3
         min_interval_days: 20    # 20日以上
-        age_days_min: 151    # 生後 5 か月
-        age_days_max: 210    # 生後 7 か月
+        min_age_days: 151    # 生後 5 か月
+        max_age_days: 210    # 生後 7 か月
         coverage_by_sex: {M: 0.96, F: 0.96}
       - dose_number: 4
         min_interval_days: 182    # 初回3回目から6か月以上
-        age_days_min: 365    # 1歳
-        age_days_max: 545    # 1歳半 (18か月)
+        min_age_days: 365    # 1歳
+        max_age_days: 545    # 1歳半 (18か月)
         coverage_by_sex: {M: 0.937, F: 0.937}
   # Issue #3301: 五種混合 (DTaP-IPV-Hib、CVX 120 "DTaP-Hib-IPV"、CDC IIS CVX
   # 一覧で Active を確認) は 2024-04 から第1期の定期接種に使われ、四種混合 +
@@ -308,23 +308,23 @@ vaccines:
     catch_up_max_age_days: 2737
     doses:
       - dose_number: 1
-        age_days_min: 60     # 生後 2 か月
-        age_days_max: 90
+        min_age_days: 60     # 生後 2 か月
+        max_age_days: 90
         coverage_by_sex: {M: 0.964, F: 0.964}
       - dose_number: 2
         min_interval_days: 20    # 20日以上
-        age_days_min: 91
-        age_days_max: 120
+        min_age_days: 91
+        max_age_days: 120
         coverage_by_sex: {M: 0.964, F: 0.964}
       - dose_number: 3
         min_interval_days: 20    # 20日以上
-        age_days_min: 121
-        age_days_max: 150
+        min_age_days: 121
+        max_age_days: 150
         coverage_by_sex: {M: 0.964, F: 0.964}
       - dose_number: 4
         min_interval_days: 182    # 初回3回目から6か月以上
-        age_days_min: 365    # 1歳 (初回終了後 6 から 18 か月の間隔)
-        age_days_max: 545    # 1歳半 (18か月)
+        min_age_days: 365    # 1歳 (初回終了後 6 から 18 か月の間隔)
+        max_age_days: 545    # 1歳半 (18か月)
         coverage_by_sex: {M: 0.937, F: 0.937}
   # Issue #3301: 第2期は第1期の接種歴によらず、小学校就学前1年間の者に1回
   # (実施要領「第2 各論 2 (1) イ」: 5歳以上7歳未満で小学校就学の始期に達する日の
@@ -342,15 +342,15 @@ vaccines:
     available_from: "2000-01-01"
     doses:
       - dose_number: 1
-        age_days_min: 365    # 1歳
-        age_days_max: 730    # 2歳
+        min_age_days: 365    # 1歳
+        max_age_days: 730    # 2歳
         coverage_by_sex: {M: 0.949, F: 0.949}
       - dose_number: 2
         independent_of_previous: true
         coverage_if_previous_missed: 0.5   # 仮定値 (出典なし)、周辺接種率は 0.92 のまま
         min_interval_days: 27    # 注射生ワクチンの間隔 27日以上
-        age_days_min: 1825   # 5歳 (就学前)
-        age_days_max: 2555   # 7歳
+        min_age_days: 1825   # 5歳 (就学前)
+        max_age_days: 2555   # 7歳
         coverage_by_sex: {M: 0.92, F: 0.92}
   pediatric_varicella:
     cvx: "21"
@@ -360,13 +360,13 @@ vaccines:
     available_from: "2014-10-01"    # 定期化
     doses:
       - dose_number: 1
-        age_days_min: 365    # 1歳
-        age_days_max: 455    # 15か月
+        min_age_days: 365    # 1歳
+        max_age_days: 455    # 15か月
         coverage_by_sex: {M: 0.954, F: 0.954}
       - dose_number: 2
         min_interval_days: 90    # 1回目から3か月以上
-        age_days_min: 456    # 15か月+
-        age_days_max: 730    # 2歳
+        min_age_days: 456    # 15か月+
+        max_age_days: 730    # 2歳
         coverage_by_sex: {M: 0.881, F: 0.881}
   pediatric_je:
     cvx: "129"
@@ -382,24 +382,24 @@ vaccines:
     catch_up_max_age_days: 2737
     doses:
       - dose_number: 1
-        age_days_min: 1095   # 3歳 (第1期初回 1回目)
-        age_days_max: 1460   # 4歳
+        min_age_days: 1095   # 3歳 (第1期初回 1回目)
+        max_age_days: 1460   # 4歳
         coverage_by_sex: {M: 0.90, F: 0.90}
       - dose_number: 2
         min_interval_days: 6    # 6日以上
         max_interval_days: 28   # 標準的には28日まで
-        age_days_min: 1116   # 3歳 + 3週 (第1期初回 2回目)
-        age_days_max: 1488   # 4歳 + 4週
+        min_age_days: 1116   # 3歳 + 3週 (第1期初回 2回目)
+        max_age_days: 1488   # 4歳 + 4週
         coverage_by_sex: {M: 0.88, F: 0.88}
       - dose_number: 3
         min_interval_days: 182    # 初回2回目から6か月以上 (標準的にはおおむね1年)
-        age_days_min: 1460   # 4歳 (第1期追加)
-        age_days_max: 1824   # 5歳未満 (5歳の就学前受診に寄せない)
+        min_age_days: 1460   # 4歳 (第1期追加)
+        max_age_days: 1824   # 5歳未満 (5歳の就学前受診に寄せない)
         coverage_by_sex: {M: 0.80, F: 0.80}
       - dose_number: 4
         min_interval_days: 182    # 第2期: 規則に間隔の定めなし、第1期追加と同じ6か月を下限とする
-        age_days_min: 3288   # 9歳 (第2期、標準的には9歳; 閏日込みで 9 x 365.25 日)
-        age_days_max: 4747   # 13歳未満
+        min_age_days: 3288   # 9歳 (第2期、標準的には9歳; 閏日込みで 9 x 365.25 日)
+        max_age_days: 4747   # 13歳未満
         coverage_by_sex: {M: 0.72, F: 0.72}
   pediatric_hib:
     cvx: "17"
@@ -410,23 +410,23 @@ vaccines:
     birth_until: "2024-01-31"    # 2024-02-01 以降出生児は五種混合
     doses:
       - dose_number: 1
-        age_days_min: 60     # 生後 2 か月
-        age_days_max: 90     # 生後 3 か月
+        min_age_days: 60     # 生後 2 か月
+        max_age_days: 90     # 生後 3 か月
         coverage_by_sex: {M: 0.964, F: 0.964}
       - dose_number: 2
         min_interval_days: 27    # 27日以上
-        age_days_min: 91
-        age_days_max: 120    # 生後 4 か月
+        min_age_days: 91
+        max_age_days: 120    # 生後 4 か月
         coverage_by_sex: {M: 0.964, F: 0.964}
       - dose_number: 3
         min_interval_days: 27    # 27日以上
-        age_days_min: 121
-        age_days_max: 150    # 生後 5 か月
+        min_age_days: 121
+        max_age_days: 150    # 生後 5 か月
         coverage_by_sex: {M: 0.964, F: 0.964}
       - dose_number: 4
         min_interval_days: 210    # 初回3回目から7か月以上
-        age_days_min: 365    # 1歳
-        age_days_max: 525    # 17 か月
+        min_age_days: 365    # 1歳
+        max_age_days: 525    # 17 か月
         coverage_by_sex: {M: 0.944, F: 0.944}
   pediatric_pcv13:
     cvx: "133"
@@ -436,23 +436,23 @@ vaccines:
     available_from: "2013-11-01"    # 小児 PCV13 定期化
     doses:
       - dose_number: 1
-        age_days_min: 60
-        age_days_max: 90
+        min_age_days: 60
+        max_age_days: 90
         coverage_by_sex: {M: 0.963, F: 0.963}
       - dose_number: 2
         min_interval_days: 27    # 27日以上
-        age_days_min: 91
-        age_days_max: 120
+        min_age_days: 91
+        max_age_days: 120
         coverage_by_sex: {M: 0.963, F: 0.963}
       - dose_number: 3
         min_interval_days: 27    # 27日以上
-        age_days_min: 121
-        age_days_max: 150
+        min_age_days: 121
+        max_age_days: 150
         coverage_by_sex: {M: 0.963, F: 0.963}
       - dose_number: 4
         min_interval_days: 60    # 初回3回目から60日以上
-        age_days_min: 365
-        age_days_max: 455    # 15 か月
+        min_age_days: 365
+        max_age_days: 455    # 15 か月
         coverage_by_sex: {M: 0.94, F: 0.94}
   pediatric_hepb:
     cvx: "08"
@@ -462,19 +462,19 @@ vaccines:
     available_from: "2016-10-01"    # 定期化 (2016 年 10 月以降出生児対象)
     doses:
       - dose_number: 1
-        age_days_min: 60
-        age_days_max: 90
+        min_age_days: 60
+        max_age_days: 90
         coverage_by_sex: {M: 0.956, F: 0.956}
       - dose_number: 2
         min_interval_days: 27    # 27日以上
-        age_days_min: 91
-        age_days_max: 120
+        min_age_days: 91
+        max_age_days: 120
         coverage_by_sex: {M: 0.956, F: 0.956}
       - dose_number: 3
         min_interval_days: 139    # 1回目から139日以上
         min_interval_after_dose: 1
-        age_days_min: 210    # 生後 7 か月
-        age_days_max: 270    # 生後 9 か月
+        min_age_days: 210    # 生後 7 か月
+        max_age_days: 270    # 生後 9 か月
         coverage_by_sex: {M: 0.952, F: 0.952}
   pediatric_rotavirus:
     cvx: "119"
@@ -484,13 +484,13 @@ vaccines:
     available_from: "2020-10-01"    # 定期化 (2020 年 10 月以降出生児対象)
     doses:
       - dose_number: 1
-        age_days_min: 60
-        age_days_max: 90
+        min_age_days: 60
+        max_age_days: 90
         coverage_by_sex: {M: 0.942, F: 0.942}
       - dose_number: 2
         min_interval_days: 27    # 27日以上
-        age_days_min: 91
-        age_days_max: 150    # 生後 5 か月
+        min_age_days: 91
+        max_age_days: 150    # 生後 5 か月
         coverage_by_sex: {M: 0.936, F: 0.936}
   # === 任意接種 (elective) — lower coverage ===
   pediatric_mumps:
@@ -502,13 +502,13 @@ vaccines:
     available_from: "2000-01-01"
     doses:
       - dose_number: 1
-        age_days_min: 365    # 1歳
-        age_days_max: 730    # 2歳
+        min_age_days: 365    # 1歳
+        max_age_days: 730    # 2歳
         coverage_by_sex: {M: 0.35, F: 0.35}
       - dose_number: 2
         min_interval_days: 27    # 注射生ワクチンの間隔 27日以上
-        age_days_min: 1825   # 5歳
-        age_days_max: 2555   # 7歳 (就学前)
+        min_age_days: 1825   # 5歳
+        max_age_days: 2555   # 7歳 (就学前)
         coverage_by_sex: {M: 0.098, F: 0.098}
   # NOTE: 小児季節性インフルエンザ (13歳以下 = 年 1-2 回) は
   # 別途 seasonal-distribution モデルが必要のため今回スコープ外

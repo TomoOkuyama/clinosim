@@ -63,8 +63,8 @@ class _Visit(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    age_min: int = Field(ge=0)
-    age_max: int = Field(ge=0)
+    min_age: int = Field(ge=0)
+    max_age: int = Field(ge=0)
     visits_per_year: list[int] = Field(min_length=1)
     encounter_type: Literal["outpatient"]
     disease_id: str = Field(min_length=1)
@@ -102,8 +102,8 @@ class _Visit(BaseModel):
 
     @model_validator(mode="after")
     def _ordered(self) -> _Visit:
-        if self.age_min > self.age_max:
-            raise ValueError("age_min > age_max")
+        if self.min_age > self.max_age:
+            raise ValueError("min_age > max_age")
         if self.catch_up and not self.vaccination:
             raise ValueError("catch_up needs vaccination: true")
         if self.fixed_age_days is not None and (self.vaccination or self.min_age_days):
@@ -272,14 +272,14 @@ def catch_up_visit_reasons() -> frozenset[str]:
 
 @lru_cache(maxsize=4)
 def _dose_windows(country: str) -> tuple[tuple[int, int, date], ...]:
-    """(age_days_min, age_days_max, available_from) of every pediatric series
+    """(min_age_days, max_age_days, available_from) of every pediatric series
     dose in ``country``'s immunization schedule."""
     from clinosim.modules.immunization.engine import load_schedule, parse_schedule_date
 
     return tuple(
         (
-            int(d["age_days_min"]),
-            int(d["age_days_max"]),
+            int(d["min_age_days"]),
+            int(d["max_age_days"]),
             parse_schedule_date(str(v.get("available_from", "1900-01-01"))),
         )
         for v in load_schedule(country).values()
@@ -292,8 +292,8 @@ def place_vaccination_visit(
     drawn: date,
     dob: date,
     year: int,
-    age_min: int,
-    age_max: int,
+    min_age: int,
+    max_age: int,
     country: str,
     taken: set[date] | None = None,
 ) -> date | None:
@@ -301,7 +301,7 @@ def place_vaccination_visit(
 
     The visit is held inside a series dose window of ``country``'s schedule
     that opens in ``year`` and overlaps the visit's age band
-    [``age_min``, ``age_max`` + 1) years, on the day of those windows nearest
+    [``min_age``, ``max_age`` + 1) years, on the day of those windows nearest
     ``drawn``; None when no window opens in the year (no dose is due, so no
     visit). Calendar-year age and the fixed visit month otherwise put the
     visit before a window opens (10 y 10 m for the 11-year adolescent doses)
@@ -312,8 +312,8 @@ def place_vaccination_visit(
     two visits are not held for the same doses.
     """
     year_start, year_end = date(year, 1, 1), date(year, 12, 31)
-    band_start = _years_after(dob, age_min)
-    band_end = _years_after(dob, age_max + 1) - timedelta(days=1)
+    band_start = _years_after(dob, min_age)
+    band_end = _years_after(dob, max_age + 1) - timedelta(days=1)
     best: date | None = None
     best_opens: date | None = None
     for lo_days, hi_days, available in _dose_windows(country):
@@ -398,7 +398,7 @@ def generate_pediatric_events(
     # generation time. When the sim runs multiple years, a 6-year-old
     # recorded at sim start would be 8 by simulation year 2 — but the
     # scheduler previously kept using the static 6, so the pre-
-    # kindergarten immunization visit (age_max=6) kept firing for
+    # kindergarten immunization visit (max_age=6) kept firing for
     # school-age children. Compute the person's actual age at the
     # scheduling year: `year - dob.year` when `date_of_birth` is
     # available; fall back to static `age` otherwise.
@@ -435,7 +435,7 @@ def generate_pediatric_events(
     if dob is not None and hasattr(dob, "year"):
         for key, entry in schedule.items():
             window = entry.get("fixed_age_days")
-            if not window or not int(entry["age_min"]) <= age <= int(entry["age_max"]):
+            if not window or not int(entry["min_age"]) <= age <= int(entry["max_age"]):
                 continue
             fixed_day = _fixed_age_visit_day(person, key, window, dob)
             if fixed_day is not None and fixed_day.year == year:
@@ -475,7 +475,7 @@ def generate_pediatric_events(
         return events
 
     for key, entry in schedule.items():
-        if age < int(entry["age_min"]) or age > int(entry["age_max"]):
+        if age < int(entry["min_age"]) or age > int(entry["max_age"]):
             continue
         if entry.get("fixed_age_days"):
             continue  # placed above
@@ -493,7 +493,7 @@ def generate_pediatric_events(
             visit_day = date(year, month, day)
             if entry.get("vaccination") and country and dob is not None and hasattr(dob, "year"):
                 placed = place_vaccination_visit(
-                    visit_day, dob, year, int(entry["age_min"]), int(entry["age_max"]), country, taken
+                    visit_day, dob, year, int(entry["min_age"]), int(entry["max_age"]), country, taken
                 )
                 if placed is None:
                     continue

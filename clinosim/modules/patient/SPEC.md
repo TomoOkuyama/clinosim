@@ -94,7 +94,7 @@ Condition adjustments (all draws are taken whether or not the condition applies 
 
 `derive_home_medications` builds the list from `clinosim/locale/shared/chronic_medications.yaml` (keyed by ICD code, exact code first, then base code). It uses a per-patient stream (`seeding.chronic_medication_seed(patient_id)`), so editing the YAML does not move other patients. Per condition block:
 
-- Entries listing the patient's country in `locale_exclude` are removed; entries with `age_min` / `age_max` apply only inside the age band (asthma: budesonide 2-5 y, fluticasone propionate 6-11 y, fluticasone/salmeterol from 12 y); for depression and anxiety (`F32`, `F33`, `F41`) `requires_stage_in` limits a drug to the listed severity bands.
+- Entries listing the patient's country in `locale_exclude` are removed; entries with `min_age` / `max_age` apply only inside the age band (asthma: budesonide 2-5 y, fluticasone propionate 6-11 y, fluticasone/salmeterol from 12 y); for depression and anxiety (`F32`, `F33`, `F41`) `requires_stage_in` limits a drug to the listed severity bands.
 - Drugs of an `exclusive_classes` class are one categorical draw (at most one drug of the class); the others are independent Bernoulli draws with the entry's `probability` (default 1.0). A stage the guidelines treat with a drug (`required_coverage`) gets one without a random draw.
 - For a cancer code (`C..`) an active chemotherapy regimen from `chemo_regimens.yaml` switches off an oral drug of an overlapping drug class.
 - Each candidate is checked by `drug_safety` against the drugs already picked, the patient's chronic conditions (stage-aware) and recorded allergies; a candidate with a skip verdict is dropped and logged on `safety_skip_log`. When a pair rule has a kept side (an anticoagulant against an NSAID), the kept drug stays whichever was derived first and the other is removed.
@@ -104,7 +104,7 @@ Condition adjustments (all draws are taken whether or not the condition applies 
 
 ### Contact, marital status and demographics
 
-- **Marital status** is drawn once per person from the census table `locale/<cc>/marital_status.yaml` (by sex and age band) with a person-scoped stream and kept on the person. A person below the table's `adult_age_min` gets the table's minor code.
+- **Marital status** is drawn once per person from the census table `locale/<cc>/marital_status.yaml` (by sex and age band) with a person-scoped stream and kept on the person. A person below the table's `adult_min_age` gets the table's minor code.
 - **Emergency contact** (adults): drawn once from a person-scoped stream (`seeding.emergency_contact_seed`), conditional on marital status (no spouse for a never-married, divorced or widowed person), and kept on the person; it carries name, sex, a v3-RoleCode and family/given parts. The contact's mobile phone comes from its own stream.
 - **Guardian** (minors): a minor names a parent (`emergency_contact.minor_relationships`), drawn once from `seeding.guardian_contact_seed` and kept on the person's `guardian_contact_*` fields; a child born in the simulation keeps its mother.
 - **Employment status**: empty below 6 years, `student` from 6 to 17 (`employment_status.minor` of `demographics.yaml`), `retired` from 65, else `employed`.

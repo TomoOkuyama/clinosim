@@ -40,8 +40,8 @@ _DTAP = {
     "frequency": "pediatric_series",
     "available_from": "2000-01-01",
     "doses": [
-        {"dose_number": 4, "age_days_min": 455, "age_days_max": 545, "coverage_by_sex": {"M": 1.0, "F": 1.0}},
-        {"dose_number": 5, "age_days_min": 1460, "age_days_max": 2190, "coverage_by_sex": {"M": 1.0, "F": 1.0}},
+        {"dose_number": 4, "min_age_days": 455, "max_age_days": 545, "coverage_by_sex": {"M": 1.0, "F": 1.0}},
+        {"dose_number": 5, "min_age_days": 1460, "max_age_days": 2190, "coverage_by_sex": {"M": 1.0, "F": 1.0}},
     ],
 }
 _MMR = {
@@ -50,8 +50,8 @@ _MMR = {
     "frequency": "pediatric_series",
     "available_from": "2000-01-01",
     "doses": [
-        {"dose_number": 1, "age_days_min": 365, "age_days_max": 455, "coverage_by_sex": {"M": 1.0, "F": 1.0}},
-        {"dose_number": 2, "age_days_min": 1460, "age_days_max": 2190, "coverage_by_sex": {"M": 1.0, "F": 1.0}},
+        {"dose_number": 1, "min_age_days": 365, "max_age_days": 455, "coverage_by_sex": {"M": 1.0, "F": 1.0}},
+        {"dose_number": 2, "min_age_days": 1460, "max_age_days": 2190, "coverage_by_sex": {"M": 1.0, "F": 1.0}},
     ],
 }
 
@@ -248,8 +248,8 @@ def test_a_visit_gives_one_dose_of_a_series() -> None:
         "frequency": "pediatric_series",
         "available_from": "2015-01-01",
         "doses": [
-            {"dose_number": 1, "age_days_min": 4015, "age_days_max": 4745, "coverage_by_sex": {"M": 1.0}},
-            {"dose_number": 2, "age_days_min": 4195, "age_days_max": 5110, "coverage_by_sex": {"M": 1.0}},
+            {"dose_number": 1, "min_age_days": 4015, "max_age_days": 4745, "coverage_by_sex": {"M": 1.0}},
+            {"dose_number": 2, "min_age_days": 4195, "max_age_days": 5110, "coverage_by_sex": {"M": 1.0}},
         ],
     }
     teen = SimpleNamespace(patient_id="T1", age=12, sex="M", date_of_birth=date(2012, 1, 1), chronic_conditions=[])

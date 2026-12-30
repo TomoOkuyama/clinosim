@@ -49,9 +49,9 @@ encounter id に対する SHA Bernoulli)、対応する状態変数への影響�
 持ち帰り処方を決める。
 
 `load_pediatric_schedule` は load 時に file を validate し、schema
-違反 (必須 field `age_min` / `age_max` / `visits_per_year` /
+違反 (必須 field `min_age` / `max_age` / `visits_per_year` /
 `encounter_type` / `disease_id` の欠落、`visits_per_year` が list で
-ない or 空、`age_min > age_max`、`encounters` top-level が dict でない)
+ない or 空、`min_age > max_age`、`encounters` top-level が dict でない)
 はすべて `ValueError` を raise。`generate_pediatric_events` は
 年齢を `year - date_of_birth.year` (無ければ static `person.age`) で
 算出し、schedule が空、年齢が `> 18` or `< 0` (未出生)、または
@@ -97,8 +97,8 @@ condition_type="pediatric", protocol_source="pediatric:<key>")` を
 
 | キー | 意味 |
 | --- | --- |
-| `age_min` | 含む下限 (歳)。 |
-| `age_max` | 含む上限 (歳)。 |
+| `min_age` | 含む下限 (歳)。 |
+| `max_age` | 含む上限 (歳)。 |
 | `visits_per_year` | 非空 `list[int]` — 患者 × 年ごとに uniform sampling し patient 間の分散を与える。 |
 | `encounter_type` | `"outpatient"` のみ (それ以外は model が拒否) — `LifeEvent.encounter_type` に copy。 |
 | `disease_id` | `LifeEvent.disease_id` に copy。診療科解決と visit-reason lookup に使用。 |

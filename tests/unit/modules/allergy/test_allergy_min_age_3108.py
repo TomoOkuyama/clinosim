@@ -45,7 +45,7 @@ def _categories(persons: list[SimpleNamespace]) -> set[str]:
 
 
 def _min_months() -> dict[str, int]:
-    return load_allergen_config()["minimum_age_months"]
+    return load_allergen_config()["min_age_months"]
 
 
 def test_a_newborn_has_no_documented_allergy() -> None:
@@ -96,7 +96,7 @@ def test_the_gate_removes_outcomes_only(monkeypatch: pytest.MonkeyPatch) -> None
     gated_children = _summary(_run(_persons(2000, 300)))
     gated_adults = _summary(_run(_persons(2000, 40 * 365)))
     ungated = copy.deepcopy(load_allergen_config())
-    ungated["minimum_age_months"] = {c: 0 for c in ungated["minimum_age_months"]}
+    ungated["min_age_months"] = {c: 0 for c in ungated["min_age_months"]}
     monkeypatch.setattr(engine, "load_allergen_config", lambda: ungated)
     # Adults: identical. Children: a subset of the ungated draw, in order.
     assert _summary(_run(_persons(2000, 40 * 365))) == gated_adults

@@ -83,7 +83,7 @@ def test_a_fixed_age_entry_cannot_be_a_vaccination_visit() -> None:
 
     from clinosim.modules.pediatric.calendar import _Visit
 
-    base = {"age_min": 0, "age_max": 1, "visits_per_year": [1], "encounter_type": "outpatient", "disease_id": "x"}
+    base = {"min_age": 0, "max_age": 1, "visits_per_year": [1], "encounter_type": "outpatient", "disease_id": "x"}
     _Visit.model_validate({**base, "fixed_age_days": {"min": 21, "max": 45}})
     with pytest.raises(ValidationError):
         _Visit.model_validate({**base, "fixed_age_days": {"min": 21, "max": 45}, "vaccination": True})

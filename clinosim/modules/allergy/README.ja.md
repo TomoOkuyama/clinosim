@@ -29,7 +29,7 @@ gate で実 allergen の有無を決め (実 EHR のアレルギー記載率 10-
   verification status サンプリング (「active + confirmed」多数派、
   「active + unconfirmed」~10 %、「resolved + confirmed」~5 % で
   food category 限定)。年齢 gate (Issue #3108): 記録されうる年齢に達して
-  いない category のアレルギー (`minimum_age_months`: medication 12、
+  いない category のアレルギー (`min_age_months`: medication 12、
   food 6、environment 24、シミュレーション開始時の月齢) は全 draw の後で
   除くので乱数列は動かない。残りが無い人 (新生児は全員) は NKA を持つ。
 - **In scope (validation)**: `allergens.yaml` に対する load 時
@@ -153,7 +153,7 @@ defensible 値。
   (6) `prevalence.adult` 範囲違反 または SNOMED cross-check 失敗。
 - 同 yaml の兄弟 block: `nka` (`allergen_code`、`clinical_status`、
   `verification_status`)、`polyallergy`、`cross_reactivity`、`aging`、
-  `minimum_age_months` (category ごとに 0 以上の整数、Scope 参照)。
+  `min_age_months` (category ごとに 0 以上の整数、Scope 参照)。
 - `country_codes` (allergen ごとの任意項目): 国のプロファイルが SNOMED CT の代わりに
   要求するコードを、国コード (例 `JP` = JFAGY アレルゲンコード体系) の下に
   `{system, code}` で持つ。`country_allergen_code(allergen_code, country)` が
@@ -166,7 +166,7 @@ clinosim/modules/allergy/
   __init__.py                     Allergy + AllergyReaction を再 export
   engine.py                       validator 群 / load_allergens / load_allergen_config / allergy_enricher
   reference_data/
-    allergens.yaml                3-category allergen カタログ + 反応、nka、polyallergy、cross_reactivity、aging、minimum_age_months
+    allergens.yaml                3-category allergen カタログ + 反応、nka、polyallergy、cross_reactivity、aging、min_age_months
 ```
 
 **`enricher.py` / `audit.py` / 独立 `assign_*` 関数は存在しない** —

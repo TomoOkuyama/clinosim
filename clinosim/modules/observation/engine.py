@@ -684,7 +684,7 @@ def therapeutic_range(
             continue
         if row.get("indication") is not None and row["indication"] != indication:
             continue
-        if row.get("age_min") is not None and (age is None or age < int(row["age_min"])):
+        if row.get("min_age") is not None and (age is None or age < int(row["min_age"])):
             continue
         count("observation.therapeutic_range.indication_row", when=row.get("indication") is not None)
         return float(row["low"]), float(row["high"]), str(row.get("text") or "")

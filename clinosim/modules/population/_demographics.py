@@ -60,15 +60,15 @@ def _disease_monthly_rate_from_locale(
     """Calculate monthly disease rate from locale epidemiology data.
 
     ``age_rates`` accepts either the raw YAML dict shape or the
-    pre-sorted ``[(age_lo, base_rate), ...]`` list produced once per
+    pre-sorted ``[(min_age, base_rate), ...]`` list produced once per
     disease by the ``generate_monthly_events`` precompute block.
     Dict-shape callers (unit tests, ad-hoc rate samplers) keep working
     unchanged.
     """
     rate = 0.0
     if isinstance(age_rates, list):
-        for age_lo, r in age_rates:
-            if person.age >= age_lo:
+        for min_age, r in age_rates:
+            if person.age >= min_age:
                 rate = r
     else:
         for age_str, r in sorted(age_rates.items(), key=lambda x: int(x[0])):

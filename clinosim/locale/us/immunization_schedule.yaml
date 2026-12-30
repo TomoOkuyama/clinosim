@@ -221,7 +221,7 @@ vaccines:
   # days of birth while dose 1 here is by 1 month), keep their configured
   # values (>= the reported doses).
   #
-  # dose_number semantics + [age_days_min, age_days_max] windows follow
+  # dose_number semantics + [min_age_days, max_age_days] windows follow
   # the same shape as the JP pediatric_series block. The engine
   # (`_generate_from_schedule`) is locale-agnostic; the fix is
   # entirely at the schedule-config layer.
@@ -263,18 +263,18 @@ vaccines:
     catch_up_max_age_days: 6938
     doses:
       - dose_number: 1
-        age_days_min: 0       # birth dose
-        age_days_max: 30
+        min_age_days: 0       # birth dose
+        max_age_days: 30
         coverage_by_sex: {M: 0.92, F: 0.92}
       - dose_number: 2
         min_interval_days: 28    # 4 weeks
-        age_days_min: 30      # 1 month
-        age_days_max: 90
+        min_age_days: 30      # 1 month
+        max_age_days: 90
         coverage_by_sex: {M: 0.916, F: 0.916}
       - dose_number: 3
         min_interval_days: 56    # 8 weeks
-        age_days_min: 180     # 6 months
-        age_days_max: 545     # up to 18 months
+        min_age_days: 180     # 6 months
+        max_age_days: 545     # up to 18 months
         coverage_by_sex: {M: 0.916, F: 0.916}
 
   pediatric_dtap:
@@ -286,28 +286,28 @@ vaccines:
     catch_up_max_age_days: 2555
     doses:
       - dose_number: 1
-        age_days_min: 60      # 2 months
-        age_days_max: 90
+        min_age_days: 60      # 2 months
+        max_age_days: 90
         coverage_by_sex: {M: 0.95, F: 0.95}
       - dose_number: 2
         min_interval_days: 28    # 4 weeks
-        age_days_min: 120     # 4 months
-        age_days_max: 150
+        min_age_days: 120     # 4 months
+        max_age_days: 150
         coverage_by_sex: {M: 0.93, F: 0.93}
       - dose_number: 3
         min_interval_days: 28    # 4 weeks
-        age_days_min: 180     # 6 months
-        age_days_max: 210
+        min_age_days: 180     # 6 months
+        max_age_days: 210
         coverage_by_sex: {M: 0.927, F: 0.927}
       - dose_number: 4
         min_interval_days: 182    # 6 months
-        age_days_min: 455     # 15 months
-        age_days_max: 545     # 18 months
+        min_age_days: 455     # 15 months
+        max_age_days: 545     # 18 months
         coverage_by_sex: {M: 0.923, F: 0.923}
       - dose_number: 5
         min_interval_days: 182    # 6 months
-        age_days_min: 1460    # 4 years
-        age_days_max: 2190    # 6 years
+        min_age_days: 1460    # 4 years
+        max_age_days: 2190    # 6 years
         coverage_by_sex: {M: 0.923, F: 0.923}
 
   pediatric_ipv:
@@ -319,23 +319,23 @@ vaccines:
     catch_up_max_age_days: 6938
     doses:
       - dose_number: 1
-        age_days_min: 60      # 2 months
-        age_days_max: 90
+        min_age_days: 60      # 2 months
+        max_age_days: 90
         coverage_by_sex: {M: 0.93, F: 0.93}
       - dose_number: 2
         min_interval_days: 28    # 4 weeks
-        age_days_min: 120     # 4 months
-        age_days_max: 150
+        min_age_days: 120     # 4 months
+        max_age_days: 150
         coverage_by_sex: {M: 0.926, F: 0.926}
       - dose_number: 3
         min_interval_days: 28    # 4 weeks
-        age_days_min: 180     # 6 months
-        age_days_max: 545     # 6-18 months window
+        min_age_days: 180     # 6 months
+        max_age_days: 545     # 6-18 months window
         coverage_by_sex: {M: 0.926, F: 0.926}
       - dose_number: 4
         min_interval_days: 182    # 6 months
-        age_days_min: 1460    # 4 years
-        age_days_max: 2190    # 6 years
+        min_age_days: 1460    # 4 years
+        max_age_days: 2190    # 6 years
         coverage_by_sex: {M: 0.926, F: 0.926}
 
   pediatric_hib:
@@ -346,23 +346,23 @@ vaccines:
     available_from: "2000-01-01"
     doses:
       - dose_number: 1
-        age_days_min: 60      # 2 months
-        age_days_max: 90
+        min_age_days: 60      # 2 months
+        max_age_days: 90
         coverage_by_sex: {M: 0.93, F: 0.93}
       - dose_number: 2
         min_interval_days: 28    # 4 weeks
-        age_days_min: 120     # 4 months
-        age_days_max: 150
+        min_age_days: 120     # 4 months
+        max_age_days: 150
         coverage_by_sex: {M: 0.92, F: 0.92}
       - dose_number: 3
         min_interval_days: 28    # 4 weeks
-        age_days_min: 180     # 6 months (some Hib products need only 2+booster)
-        age_days_max: 210
+        min_age_days: 180     # 6 months (some Hib products need only 2+booster)
+        max_age_days: 210
         coverage_by_sex: {M: 0.919, F: 0.919}
       - dose_number: 4
         min_interval_days: 56    # 8 weeks
-        age_days_min: 365     # 12 months
-        age_days_max: 455     # 15 months
+        min_age_days: 365     # 12 months
+        max_age_days: 455     # 15 months
         coverage_by_sex: {M: 0.776, F: 0.776}
 
   pediatric_pcv13:
@@ -383,23 +383,23 @@ vaccines:
     available_from: "2010-04-01"    # PCV13 FDA approval, replacing PCV7
     doses:
       - dose_number: 1
-        age_days_min: 60      # 2 months
-        age_days_max: 90
+        min_age_days: 60      # 2 months
+        max_age_days: 90
         coverage_by_sex: {M: 0.93, F: 0.93}
       - dose_number: 2
         min_interval_days: 28    # 4 weeks
-        age_days_min: 120     # 4 months
-        age_days_max: 150
+        min_age_days: 120     # 4 months
+        max_age_days: 150
         coverage_by_sex: {M: 0.92, F: 0.92}
       - dose_number: 3
         min_interval_days: 28    # 4 weeks
-        age_days_min: 180     # 6 months
-        age_days_max: 210
+        min_age_days: 180     # 6 months
+        max_age_days: 210
         coverage_by_sex: {M: 0.914, F: 0.914}
       - dose_number: 4
         min_interval_days: 56    # 8 weeks
-        age_days_min: 365     # 12 months
-        age_days_max: 455     # 15 months
+        min_age_days: 365     # 12 months
+        max_age_days: 455     # 15 months
         coverage_by_sex: {M: 0.805, F: 0.805}
 
   pediatric_rotavirus:
@@ -410,18 +410,18 @@ vaccines:
     available_from: "2006-02-01"    # RotaTeq (5-valent, 3 doses)
     doses:
       - dose_number: 1
-        age_days_min: 60      # 2 months (must start by 15 weeks / ≈105 d)
-        age_days_max: 90
+        min_age_days: 60      # 2 months (must start by 15 weeks / ≈105 d)
+        max_age_days: 90
         coverage_by_sex: {M: 0.82, F: 0.82}
       - dose_number: 2
         min_interval_days: 28    # 4 weeks
-        age_days_min: 120     # 4 months
-        age_days_max: 150
+        min_age_days: 120     # 4 months
+        max_age_days: 150
         coverage_by_sex: {M: 0.8, F: 0.8}
       - dose_number: 3
         min_interval_days: 28    # 4 weeks
-        age_days_min: 180     # 6 months (must complete by 32 weeks / 8 mo)
-        age_days_max: 240
+        min_age_days: 180     # 6 months (must complete by 32 weeks / 8 mo)
+        max_age_days: 240
         coverage_by_sex: {M: 0.742, F: 0.742}
 
   pediatric_mmr:
@@ -433,13 +433,13 @@ vaccines:
     catch_up_max_age_days: 6938
     doses:
       - dose_number: 1
-        age_days_min: 365     # 12 months
-        age_days_max: 455     # 15 months
+        min_age_days: 365     # 12 months
+        max_age_days: 455     # 15 months
         coverage_by_sex: {M: 0.927, F: 0.927}
       - dose_number: 2
         min_interval_days: 28    # 4 weeks
-        age_days_min: 1460    # 4 years
-        age_days_max: 2190    # 6 years
+        min_age_days: 1460    # 4 years
+        max_age_days: 2190    # 6 years
         coverage_by_sex: {M: 0.927, F: 0.927}
 
   pediatric_varicella:
@@ -451,13 +451,13 @@ vaccines:
     catch_up_max_age_days: 6938
     doses:
       - dose_number: 1
-        age_days_min: 365     # 12 months
-        age_days_max: 455     # 15 months
+        min_age_days: 365     # 12 months
+        max_age_days: 455     # 15 months
         coverage_by_sex: {M: 0.924, F: 0.924}
       - dose_number: 2
         min_interval_days: 84    # 3 months (age 12 months-12 years)
-        age_days_min: 1460    # 4 years
-        age_days_max: 2190    # 6 years
+        min_age_days: 1460    # 4 years
+        max_age_days: 2190    # 6 years
         coverage_by_sex: {M: 0.924, F: 0.924}
 
   # Pediatric annual influenza — every year from 6 months.
@@ -511,8 +511,8 @@ vaccines:
     available_from: "2005-06-10"
     doses:
       - dose_number: 1
-        age_days_min: 4015    # 11 years
-        age_days_max: 4745    # 13 years
+        min_age_days: 4015    # 11 years
+        max_age_days: 4745    # 13 years
         coverage_by_sex: {M: 0.913, F: 0.913}
 
   # ==================================================================
@@ -532,13 +532,13 @@ vaccines:
     catch_up_max_age_days: 6938
     doses:
       - dose_number: 1
-        age_days_min: 365    # 12 months
-        age_days_max: 545    # 18 months
+        min_age_days: 365    # 12 months
+        max_age_days: 545    # 18 months
         coverage_by_sex: {M: 0.871, F: 0.871}
       - dose_number: 2
         min_interval_days: 182    # 6 months
-        age_days_min: 730    # 24 months (≥6 mo after dose 1)
-        age_days_max: 1095   # 36 months
+        min_age_days: 730    # 24 months (≥6 mo after dose 1)
+        max_age_days: 1095   # 36 months
         coverage_by_sex: {M: 0.787, F: 0.787}
 
   pediatric_hpv:
@@ -553,13 +553,13 @@ vaccines:
     available_from: "2015-01-01"
     doses:
       - dose_number: 1
-        age_days_min: 4015    # 11 years
-        age_days_max: 4745    # 13 years
+        min_age_days: 4015    # 11 years
+        max_age_days: 4745    # 13 years
         coverage_by_sex: {M: 0.774, F: 0.791}
       - dose_number: 2
         min_interval_days: 150    # 5 months (2-dose series)
-        age_days_min: 4195    # 6 mo after dose 1 (11.5 y)
-        age_days_max: 5110    # 14 years
+        min_age_days: 4195    # 6 mo after dose 1 (11.5 y)
+        max_age_days: 5110    # 14 years
         coverage_by_sex: {M: 0.616, F: 0.643}
 
   pediatric_menacwy:
@@ -570,11 +570,11 @@ vaccines:
     available_from: "2005-01-14"       # Menactra licensure
     doses:
       - dose_number: 1
-        age_days_min: 4015    # 11 years
-        age_days_max: 4745    # 13 years
+        min_age_days: 4015    # 11 years
+        max_age_days: 4745    # 13 years
         coverage_by_sex: {M: 0.901, F: 0.901}
       - dose_number: 2
         min_interval_days: 56    # 8 weeks
-        age_days_min: 5840    # 16 years
-        age_days_max: 6570    # 18 years
+        min_age_days: 5840    # 16 years
+        max_age_days: 6570    # 18 years
         coverage_by_sex: {M: 0.611, F: 0.611}

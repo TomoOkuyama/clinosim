@@ -25,7 +25,7 @@ from clinosim.modules.patient._patient_activator_thresholds import MARITAL_STATU
 from clinosim.types.population import PersonRecord
 
 __all__ = [
-    "adult_age_min",
+    "adult_min_age",
     "contact_relationships",
     "contact_role_code",
     "draw_marital_status",
@@ -35,14 +35,14 @@ __all__ = [
 ]
 
 
-def adult_age_min(country: str) -> int:
+def adult_min_age(country: str) -> int:
     """Age at or above which marital status is drawn and an adult emergency
-    contact is named (the table's ``adult_age_min``)."""
-    return int(load_marital_status(country).get("adult_age_min", MARITAL_STATUS_ADULT_AGE_MIN))
+    contact is named (the table's ``adult_min_age``)."""
+    return int(load_marital_status(country).get("adult_min_age", MARITAL_STATUS_ADULT_AGE_MIN))
 
 
 def minor_marital_status(country: str) -> str:
-    """The status recorded below :func:`adult_age_min` (``""`` without a table)."""
+    """The status recorded below :func:`adult_min_age` (``""`` without a table)."""
     return str(load_marital_status(country).get("minor_code", ""))
 
 

@@ -5,7 +5,7 @@ Reviewer caught: the loader popped `base_annual_rate` + `rate_modifiers`
 etc. but never popped `base_rate_by_age_band`, so every migrated 30-ICD
 yaml parsed with an empty band + base_annual_rate=0.0 → zero fire rate
 at runtime. This test pins the end-to-end wire: a yaml declaration
-`base_rate_by_age_band: [{age_lo: X, age_hi: Y, rate: Z}]` must surface
+`base_rate_by_age_band: [{min_age: X, max_age: Y, rate: Z}]` must surface
 on the loaded `EventSpec.base_rate_by_age_band` field.
 """
 
@@ -29,7 +29,7 @@ def test_loader_carries_base_rate_by_age_band_onto_eventspec():
         f"i10_onset base_rate_by_age_band empty — loader did not carry it; base_annual_rate={body.base_annual_rate}"
     )
     # The yaml declares a non-zero rate for 40-59.
-    rates = {(b.age_lo, b.age_hi): b.rate for b in body.base_rate_by_age_band}
+    rates = {(b.min_age, b.max_age): b.rate for b in body.base_rate_by_age_band}
     assert rates.get((40, 59), 0.0) > 0.0, f"i10_onset 40-59 rate is zero: {rates}"
 
 
