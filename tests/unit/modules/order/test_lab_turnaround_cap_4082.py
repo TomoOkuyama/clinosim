@@ -112,7 +112,10 @@ def _saturated_state(at: datetime, ops: dict) -> HospitalState:
 @pytest.mark.parametrize("urgency", ["routine", "stat"])
 def test_state_model_jitter_never_carries_a_result_past_the_cap(urgency: str) -> None:
     # A configuration whose cap the saturated delay reaches, so the jitter acts on the cap itself.
-    ops = {**load_hospital_operations(), "delay_limits": {"lab": {"max_load_factor": 1.5, "max_delay_min": _LOW_CAPS}}}
+    ops = {
+        **load_hospital_operations(),
+        "delay_limits": {"lab": {"max_load_factor": 1.5, "max_delay_min": _LOW_CAPS}},
+    }
     at = _DAYTIME[0]
     cap = _cap(urgency, ops)
     assert _saturated_state(at, ops).calculate_delay("lab", urgency, ops) == cap

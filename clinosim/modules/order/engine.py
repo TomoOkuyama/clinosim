@@ -28,7 +28,7 @@ from clinosim.locale.loader import order_test_display
 from clinosim.locale.localized import language_slot, localized
 from clinosim.modules._shared import ORDER_SET_ADMISSION_CARE, ORDER_SET_ADMISSION_INITIAL
 from clinosim.modules._shared import get_attr_or_key as _s
-from clinosim.modules.facility.hospital_state import delay_cap_min, load_hospital_operations
+from clinosim.modules.facility.hospital_state import delay_cap_minutes, load_hospital_operations
 from clinosim.modules.imaging.engine import (
     load_body_sites,
     load_modalities,
@@ -231,11 +231,11 @@ def place_imaging_orders(
             raise ValueError(f"body_sites.yaml[{body_site_key}].procedure_codes['{code_key}'] not found")
 
         sequence_counter["I"] = sequence_counter.get("I", 0) + 1
-        _offset_min = int(rng.normal(DAILY_IMAGING_PLACEMENT_MEAN_MINUTES, DAILY_IMAGING_PLACEMENT_STD_MINUTES))
+        _offset_minutes = int(rng.normal(DAILY_IMAGING_PLACEMENT_MEAN_MINUTES, DAILY_IMAGING_PLACEMENT_STD_MINUTES))
         if ed_period is not None and day_index == 0:
-            ordered_dt = workup_order_time(ed_period, _offset_min)
+            ordered_dt = workup_order_time(ed_period, _offset_minutes)
         else:
-            ordered_dt = admission_dt + timedelta(days=day_index, minutes=_offset_min)
+            ordered_dt = admission_dt + timedelta(days=day_index, minutes=_offset_minutes)
         # META #1805 Phase B.2 Part 2: body_sites procedure_codes[*].
         # display_en / display_ja fields were retired. The imaging Order's
         # display_name resolves via the LOINC authority
@@ -737,21 +737,23 @@ class _AdmissionOrderSets(BaseModel):
     drugs_section_pointer_phrases: list[Annotated[StrictStr, Field(min_length=1)]] = Field(min_length=1)
 
 
+def _load_admission_order_sets() -> dict[str, Any]:
+    return load_validated_yaml(_ADMISSION_ORDER_SETS, _AdmissionOrderSets)
+
+
 @cache
 def load_admission_care_supportive_types() -> frozenset[str]:
     """Supportive order types that are ward care written with the admission
     (``Order.order_set`` ``"admission_care"``), not initial ED orders."""
-    data = load_validated_yaml(_ADMISSION_ORDER_SETS, _AdmissionOrderSets)
-    return frozenset(data["care_supportive_types"])
+    return frozenset(_load_admission_order_sets()["care_supportive_types"])
 
 
 def is_drugs_section_pointer(detail: str) -> bool:
     """True when a supportive line only points to the protocol's drugs section
     ("... (see drugs section)"): its drug, dose and route come from the
     country's drug entry there, so the line is not a drug order (Issue #3596)."""
-    data = load_validated_yaml(_ADMISSION_ORDER_SETS, _AdmissionOrderSets)
     lowered = detail.lower()
-    return any(phrase.lower() in lowered for phrase in data["drugs_section_pointer_phrases"])
+    return any(phrase.lower() in lowered for phrase in _load_admission_order_sets()["drugs_section_pointer_phrases"])
 
 
 def _first_line_order_id(encounter_id: str, med_idx: int, id_infix: str = "") -> str:
@@ -1586,7 +1588,7 @@ def place_daily_lab_orders(
     return drop_redundant_scalar_labs(orders)
 
 
-def lab_turnaround_cap_min(urgency: str, hospital_ops: dict | None) -> float | None:
+def lab_turnaround_cap_minutes(urgency: str, hospital_ops: dict | None) -> float | None:
     """The configured lab turnaround cap (minutes) for an order's urgency.
 
     ``delay_limits.lab.max_delay_min.<stat|routine>`` of ``hospital_ops``; with
@@ -1594,7 +1596,7 @@ def lab_turnaround_cap_min(urgency: str, hospital_ops: dict | None) -> float | N
     unknown-condition admissions run without a hospital state) the default
     hospital configuration applies, read through its loader (Issue #4082).
     """
-    return delay_cap_min("lab", urgency, hospital_ops or load_hospital_operations())
+    return delay_cap_minutes("lab", urgency, hospital_ops or load_hospital_operations())
 
 
 def morning_run_start(order: Order) -> datetime | None:
@@ -1615,32 +1617,32 @@ def morning_run_start(order: Order) -> datetime | None:
 
 def lab_result_time(
     order: Order,
-    delay_min: float,
-    cap_min: float | None,
+    delay_minutes: float,
+    cap_minutes: float | None,
     *,
-    after_run_min: float = 0.0,
+    after_run_minutes: float = 0.0,
     ed_collected: bool = False,
 ) -> datetime:
     """The result time of a lab order: the one rule for both timing models (Issue #4082).
 
-    ``delay_min`` is the analytic turnaround from the collection and
-    ``after_run_min`` the turnaround from the start of the morning run; both are
-    held at ``cap_min`` (``None``: no configured cap), so no multiplier, extra
+    ``delay_minutes`` is the analytic turnaround from the collection and
+    ``after_run_minutes`` the turnaround from the start of the morning run; both are
+    held at ``cap_minutes`` (``None``: no configured cap), so no multiplier, extra
     delay or jitter applied before carries a result past the cap. A routine
     night collection (``morning_run_start``) is resulted no earlier than the
-    run start plus ``after_run_min``; that result may lie more than the cap
+    run start plus ``after_run_minutes``; that result may lie more than the cap
     after the collection. A specimen collected in the ED phase of a stay
     admitted through the ED (``ed_collected``) is not deferred: the laboratory
-    that serves the ED works around the clock, so it is resulted ``delay_min``
+    that serves the ED works around the clock, so it is resulted ``delay_minutes``
     (held at the cap) after its collection (Issue #4099).
     """
-    if cap_min is not None:
-        delay_min = min(delay_min, cap_min)
-        after_run_min = min(after_run_min, cap_min)
-    result = order.ordered_datetime + timedelta(minutes=delay_min)
+    if cap_minutes is not None:
+        delay_minutes = min(delay_minutes, cap_minutes)
+        after_run_minutes = min(after_run_minutes, cap_minutes)
+    result = order.ordered_datetime + timedelta(minutes=delay_minutes)
     run = None if ed_collected else morning_run_start(order)
     if run is not None:
-        result = max(result, run + timedelta(minutes=after_run_min))
+        result = max(result, run + timedelta(minutes=after_run_minutes))
     return result
 
 
@@ -1655,7 +1657,7 @@ def calculate_lab_result_time(
 
     Models real-world delays: urgency, time of day, weekday, random congestion.
     The result time is decided by ``lab_result_time`` with the configured cap
-    of ``hospital_ops`` (``lab_turnaround_cap_min``), as in the state model.
+    of ``hospital_ops`` (``lab_turnaround_cap_minutes``), as in the state model.
     A night collection draws the base and the after-run turnaround whether or
     not it is ``ed_collected`` (Issue #4099); an ED collection is resulted from
     the base delay, with no congestion draw, so the stream draws the same
@@ -1667,7 +1669,7 @@ def calculate_lab_result_time(
     else:
         base_delay_minutes = float(rng.normal(ROUTINE_LAB_BASE_MEAN_MINUTES, ROUTINE_LAB_BASE_STD_MINUTES))
 
-    cap = lab_turnaround_cap_min(order.urgency, hospital_ops)
+    cap = lab_turnaround_cap_minutes(order.urgency, hospital_ops)
     hour = order.ordered_datetime.hour
     weekday = order.ordered_datetime.weekday()  # 0=Mon, 6=Sun
 
@@ -1679,7 +1681,7 @@ def calculate_lab_result_time(
     if night:
         after_run = float(rng.normal(POST_NIGHT_ADDITIONAL_MEAN_MINUTES, POST_NIGHT_ADDITIONAL_STD_MINUTES))
         if not ed_collected:
-            return lab_result_time(order, 0.0, cap, after_run_min=max(LAB_RESULT_MIN_DELAY_MINUTES, after_run))
+            return lab_result_time(order, 0.0, cap, after_run_minutes=max(LAB_RESULT_MIN_DELAY_MINUTES, after_run))
         # Issue #4099: the ED laboratory runs at night; the after-run draw is
         # taken and not used, and the congestion draw below is not taken, so
         # the draws match the deferred night order.
@@ -1858,7 +1860,7 @@ def calculate_result_time_from_state(
 
     # Cap, then the night deferral of a routine order to the morning run.
     result_time = lab_result_time(
-        order, delay, delay_cap_min(resource, order.urgency, hospital_ops), ed_collected=ed_collected
+        order, delay, delay_cap_minutes(resource, order.urgency, hospital_ops), ed_collected=ed_collected
     )
 
     # The resource is busy until the result is out (Issue #2196: released

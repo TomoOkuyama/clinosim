@@ -41,7 +41,7 @@ metadata:
         medications; patients aged 18 and younger filled 87 %; new prescriptions for hypertension,
         hyperlipidemia and diabetes were not filled in about 28 % to 31 %.
       url: https://pubmed.ncbi.nlm.nih.gov/20131023/
-      read_on: 2026-12-12
+      read_date: 2026-12-12
     - id: pqa-pdc-80-percent
       kind: guideline
       title: >-
@@ -50,7 +50,7 @@ metadata:
         standard threshold of 80 % (90 % for the antiretroviral measure). The page shows no
         publication date or version; read on the date given here.
       url: https://www.pqa.org/adherence-measures
-      read_on: 2026-12-12
+      read_date: 2026-12-12
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 # Synthetic community pharmacies (invented names, not real businesses). Each patient uses one of them,

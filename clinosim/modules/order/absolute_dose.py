@@ -156,13 +156,13 @@ def target_auc(text: str) -> float | None:
     return float(m.group(1)) if m else None
 
 
-def calvert_dose(auc: float, gfr_ml_min: float) -> float:
+def calvert_dose(auc: float, gfr_ml_per_minute: float) -> float:
     """The carboplatin dose in mg for a target AUC (Calvert formula of the
     label): ``auc x (GFR + 25)``, the estimated GFR capped at the FDA's 125
     mL/min (``calvert_dosing.yaml``), rounded as dispensed. Pure and RNG-free
     (Issue #4292)."""
     ref = _load_calvert()
-    gfr = min(max(float(gfr_ml_min), 0.0), ref.gfr_cap_ml_per_minute)
+    gfr = min(max(float(gfr_ml_per_minute), 0.0), ref.gfr_cap_ml_per_minute)
     return _rounded(float(auc) * (gfr + ref.nonrenal_clearance_ml_per_minute))
 
 

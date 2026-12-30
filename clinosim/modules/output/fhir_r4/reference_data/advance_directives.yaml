@@ -39,19 +39,19 @@ metadata:
       kind: other
       title: "ScienceDaily, 'Two out of three U.S. adults have not completed an advance directive' (5 July 2017), a news summary of Yadav KN et al., Health Affairs 36(7):1244-1251 (the paper itself was not read). As read on that page: 63 % had not completed any advance directive, so about 37 % had; 45.6 % of adults aged 65 and older against 31.6 % of younger adults; 38.2 % of chronically ill patients against 32.7 % of healthy adults; 29.3 % a living will with specific wishes; 33.4 % a designated health care power of attorney; systematic review of 150 studies from 2011 to 2016 covering more than 795,000 people. The pooled 36.7 % and the 38.2 % / 32.7 % pair were also read on the University of Pennsylvania PAIR page, https://pair.upenn.edu/publication/approximately-one-in-three-us-adults-completes-any-type-of-advance-directive-for-end-of-life-care/"
       version: "2017"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://www.sciencedaily.com/releases/2017/07/170705184048.htm
     - id: zive-2019-oregon-polst
       kind: paper
       title: "Zive DM et al., Changes over time in the Oregon Physician Orders for Life-Sustaining Treatment registry: a study of two decedent cohorts, J Palliat Med 2019 (registered POLST at death in the 2015-2016 decedent cohort: 45.3 % overall; by age 19-44 17.0 %, 45-64 28.1 %, 65-74 38.6 %, 75-84 48.7 %, 85-94 57.4 %, 95 and older 59.4 %; of registered forms 87.1 % ask for no CPR and 12.8 % ask to attempt CPR; scope of treatment comfort measures only 51.6 %, limited 36.5 %, full 11.3 %). Oregon has the longest-running POLST registry, so its rates are an upper bound for the US"
       version: "2019"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6531902/
     - id: sciencedaily-2016-ca-nursing-home-polst
       kind: other
       title: "ScienceDaily, 'Nearly half of California nursing home residents complete end-of-life care orders' (13 July 2016), a news summary of a study of POLST use in California nursing homes reported in J Gen Intern Med 2016 (the paper itself was not read). As read on that page: POLST completion rose from 33 % to 49 % of residents during 2011; 13 % of forms were unsigned. It shows that a POLST is common but not universal among frail, seriously ill residents"
       version: "2016"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://www.sciencedaily.com/releases/2016/07/160713101629.htm
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 

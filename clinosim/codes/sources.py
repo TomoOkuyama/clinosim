@@ -251,7 +251,7 @@ class UpstreamFile(_Model):
     file: str
     sha256: str
     url: str
-    retrieved: datetime.date
+    retrieval_date: datetime.date
     format: Literal["tsv", "csv", "psv", "json", "zip-member", "fhir-package", "document", "xlsx"]
     key: str | None = None
     columns: list[str] = Field(default_factory=list)
@@ -340,12 +340,12 @@ class Statement(_Model):
 
 
 class License(_Model):
-    """License facts as read on ``read_on``. ``name`` is the license the owner names, or
+    """License facts as read on ``read_date``. ``name`` is the license the owner names, or
     ``not confirmed``. No field is a legal conclusion."""
 
     name: str
     url: str | None = None
-    read_on: datetime.date | None = None
+    read_date: datetime.date | None = None
     statements: list[Statement] = Field(default_factory=list)
     # The handling clinosim applies where the facts conflict or the license is not confirmed
     # (a maintainer decision, not a legal conclusion), e.g. "CC-BY-ND-4.0".

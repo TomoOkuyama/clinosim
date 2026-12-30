@@ -71,7 +71,7 @@ class DataSource(BaseModel):
     kind: Literal["guideline", "label", "statistic", "paper", "terminology", "modelling_choice", "other"]
     title: str
     version: str | None = None
-    read_on: datetime.date | None = None
+    read_date: datetime.date | None = None
     url: str | None = None
 
 

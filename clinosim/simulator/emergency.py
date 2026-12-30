@@ -167,13 +167,13 @@ def ed_diagnosis_code(spec: dict, patient: PatientProfile, *, country: str, enco
     return str(spec.get("icd10_code") or "R69")  # R69 = Illness, unspecified
 
 
-def ed_lab_result_time(visit_time: datetime, ordered_datetime: datetime, result_offset_min: int) -> datetime:
+def ed_lab_result_time(visit_time: datetime, ordered_datetime: datetime, result_offset_minutes: int) -> datetime:
     """When an ED lab is resulted: the drawn offset, never before order + turnaround.
 
     Issue #2635: both offsets are drawn from ``visit_time`` independently, so
     the result is held to at least ``lab.minimum_turnaround_minutes`` of ``ed_workflow.yaml`` after the order.
     """
-    drawn = visit_time + timedelta(minutes=result_offset_min)
+    drawn = visit_time + timedelta(minutes=result_offset_minutes)
     return max(drawn, ordered_datetime + timedelta(minutes=load_ed_workflow().lab.minimum_turnaround_minutes))
 
 
@@ -1235,7 +1235,7 @@ def _ed_treatment_orders(
     _tx_country_key = country_slot(country)
     treatments = (protocol or {}).get("treatment", [])
 
-    def _place(i: int, tx: dict, offset_min: Callable[[], float]) -> bool:
+    def _place(i: int, tx: dict, offset_minutes: Callable[[], float]) -> bool:
         """Place treatment item ``i`` unless a gate drops it; True when it was placed."""
         _locale_name = tx.get("locale_name") or {}
         _tx_name = str(_locale_name.get(_tx_country_key) or tx.get("name", ""))
@@ -1281,7 +1281,7 @@ def _ed_treatment_orders(
                 count("ed.treatment.same_drug_not_placed")
                 return False
         _ordered_at = place_in_window(
-            visit_time + timedelta(minutes=int(offset_min())),
+            visit_time + timedelta(minutes=int(offset_minutes())),
             EncounterWindow(visit_time),
         )
         orders.append(

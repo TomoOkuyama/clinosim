@@ -35,31 +35,31 @@ metadata:
       kind: statistic
       title: "CMS Innovation Center, Accountable Health Communities Model fact sheet 'First 750,000 Completed Screenings': 33% of screenings reported at least one core need; of those, 67% food, 47% housing, 41% transportation, 28% utility, 5% safety"
       version: "2020"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://www.cms.gov/priorities/innovation/media/document/ahc-fact-sheet-2020-prelim-findings
     - id: nchs-db527
       kind: statistic
       title: "NCHS Data Brief No. 527, Depression Prevalence in Adolescents and Adults: United States, August 2021-August 2023 (PHQ-9 of 10 or more: 13.1% of people 12 and over; by sex and age group)"
       version: "2025"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://www.cdc.gov/nchs/products/databriefs/db527.htm
     - id: cdc-dhds-disability
       kind: statistic
       title: "CDC infographic 'Disability Impacts All of Us' (Disability and Health Data System, updated July 2024): adults with difficulty in cognition 13.9%, mobility 12.2%, independent living 7.7%, hearing 6.2%, vision 5.5%, self-care 3.6%"
       version: "2026-05-05"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://www.cdc.gov/disability-and-health/articles-documents/disability-impacts-all-of-us-infographic.html
     - id: nchs-db443
       kind: statistic
       title: "NCHS Data Brief No. 443, Participation in leisure-time aerobic and muscle-strengthening activities that meet the federal guidelines for adults: United States, 2020 (2020 National Health Interview Survey): 46.9% of adults met the aerobic guideline; 24.2% met the aerobic and muscle-strengthening guidelines (men 41.3/29.4/21.6/15.3%, women 28.7/22.7/17.6/10.8% in the age groups 18-34/35-49/50-64/65 and over)"
       version: "2022"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://www.cdc.gov/nchs/products/databriefs/db443.htm
     - id: us-core-9
       kind: other
       title: "HL7 US Core Implementation Guide 9.0.0 (package hl7.fhir.us.core#9.0.0): the screening-assessment, pregnancy-status and pregnancy-intent profiles and the examples that fix the codes of the Exercise Vital Sign, PHQ-9 and AHC items"
       version: "9.0.0"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://hl7.org/fhir/us/core/
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 

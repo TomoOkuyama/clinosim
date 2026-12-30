@@ -150,8 +150,8 @@ from clinosim.modules.order.engine import (
     unrecognized_cadence,               # (text) -> 用量・頻度文字列のうちエンジンが解決できない最初の周期表現、すべて解決できれば None。enrich_medication_order では DAILY にせず例外にする (Issue #3912)
     imaging_study_keys,                 # (orders) -> 画像オーダーの (modality, report group) の集合 (Issue #3392)
     calculate_lab_result_time,          # (order, rng, hospital_ops=None, *, ed_collected=False) -> datetime
-    lab_result_time,                    # (order, delay_min, cap_min, *, after_run_min=0.0, ed_collected=False) -> datetime。両検体検査モデルの結果時刻の唯一の規則: 上限、次に routine の夜間オーダーの朝の測定待ち (Issue #4082)。ED で採取した検体は待たせない (Issue #4099)
-    lab_turnaround_cap_min,             # (urgency, hospital_ops) -> delay_limits.lab.max_delay_min.<stat|routine> (設定が無ければ既定の病院設定)、未設定なら None
+    lab_result_time,                    # (order, delay_minutes, cap_minutes, *, after_run_minutes=0.0, ed_collected=False) -> datetime。両検体検査モデルの結果時刻の唯一の規則: 上限、次に routine の夜間オーダーの朝の測定待ち (Issue #4082)。ED で採取した検体は待たせない (Issue #4099)
+    lab_turnaround_cap_minutes,             # (urgency, hospital_ops) -> delay_limits.lab.max_delay_min.<stat|routine> (設定が無ければ既定の病院設定)、未設定なら None
     morning_run_start,                  # (order) -> routine の夜間オーダーが待つ朝の測定開始、それ以外は None
     calculate_imaging_result_time,      # (order, rng) -> datetime
     calculate_result_time_from_state,   # (order, hospital_state, hospital_ops, rng, *, ed_collected=False) -> datetime
@@ -191,7 +191,7 @@ from clinosim.modules.order.absolute_dose import (
     is_continuous_infusion,             # (frequency, name="") -> bool
     is_one_time_infusion,               # (name) -> bool — 繰り返しのない「IV over 2h」は単回投与 (Issue #3043)
     target_auc,                         # (text) -> float | None — 「AUC5」の目標 AUC (Issue #4292)
-    calvert_dose,                       # (auc, gfr_ml_min) -> mg — Calvert の式、GFR の上限 125 mL/min (Issue #4292)
+    calvert_dose,                       # (auc, gfr_ml_per_minute) -> mg — Calvert の式、GFR の上限 125 mL/min (Issue #4292)
 )
 
 # 日次 MAR loop 外で発注された order の投与記録 (Issue #2607)、RNG-free
@@ -331,7 +331,7 @@ from clinosim.modules.order.stop_marker import (
 - `clinosim.modules.drug_safety.verdict` (engine)。
 - `clinosim.modules.staff.engine` — `scoped_nurses`
   (`placed_order_mar.stable_nurse`)。
-- `clinosim.modules.facility.hospital_state` — `delay_cap_min`,
+- `clinosim.modules.facility.hospital_state` — `delay_cap_minutes`,
   `load_hospital_operations` (検体検査の所要時間の上限、#4082)。
 - `clinosim.modules.imaging.engine` — `place_imaging_orders` 用の
   `load_modalities`, `load_body_sites`,

@@ -26,7 +26,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from datetime import date, datetime
 from functools import cache
 from pathlib import Path
-from typing import TypeVar, overload
+from typing import Any, TypeVar, overload
 
 from clinosim.datafiles import load_data_yaml
 from clinosim.timeutil import parse_iso_date
@@ -159,12 +159,16 @@ def age_on_or_stored(
 _PEDIATRIC_CUTOFF_PATH = Path(__file__).resolve().parent / "config" / "pediatric_cutoff.yaml"
 
 
+def _load_pediatric_cutoff() -> dict[str, Any]:
+    return load_data_yaml(_PEDIATRIC_CUTOFF_PATH)
+
+
 @cache
 def pediatric_upper_age_years() -> int:
     """Age in completed years from which a patient is an adult: a child is
     strictly below it (Issue #4505). The one pediatric cut-off, read from
     ``config/pediatric_cutoff.yaml``; legal adulthood is separate."""
-    value = load_data_yaml(_PEDIATRIC_CUTOFF_PATH)["pediatric_upper_age_years"]
+    value = _load_pediatric_cutoff()["pediatric_upper_age_years"]
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
         raise ValueError(f"{_PEDIATRIC_CUTOFF_PATH}: pediatric_upper_age_years must be a positive int, not {value!r}")
     return value

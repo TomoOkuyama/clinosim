@@ -336,8 +336,8 @@ def _inject_one_lab(
     # business (Issue #3867).
     timing = load_monitoring_timing()
     draw = timing["draw_minutes"]
-    jitter_min = int(enricher_rng.integers(int(draw["low"]), int(draw["high"])))
-    ordered_dt, result_dt = _blood_draw_times(encounter, admit_dt, jitter_min, timing)
+    jitter_minutes = int(enricher_rng.integers(int(draw["low"]), int(draw["high"])))
+    ordered_dt, result_dt = _blood_draw_times(encounter, admit_dt, jitter_minutes, timing)
 
     # Compute observed value via the shared 3-layer noise + physiologic-limit
     # clamp used everywhere else (`clinosim/modules/observation/engine.py`).
@@ -400,11 +400,11 @@ def _inject_one_lab(
 
 
 def _blood_draw_times(
-    encounter: Any, admit_dt: datetime, jitter_min: int, timing: dict[str, Any]
+    encounter: Any, admit_dt: datetime, jitter_minutes: int, timing: dict[str, Any]
 ) -> tuple[datetime, datetime]:
     """Order and result time of a monitoring lab.
 
-    An admission draws ``jitter_min`` minutes after admission (the outpatient
+    An admission draws ``jitter_minutes`` minutes after admission (the outpatient
     lab-draw pattern: a follow-up visit's PT-INR is drawn during the visit, not
     at hour 0) and results after the delay. An outpatient or ED visit with a
     known end maps the same draw onto a fraction of the visit and results
@@ -415,13 +415,13 @@ def _blood_draw_times(
     ambulatory = getattr(encounter, "encounter_type", None) in (EncounterType.OUTPATIENT, EncounterType.EMERGENCY)
     if ambulatory and isinstance(end, datetime) and end > admit_dt:
         draw = timing["draw_minutes"]
-        u = (jitter_min - draw["low"]) / (draw["high"] - draw["low"])
+        u = (jitter_minutes - draw["low"]) / (draw["high"] - draw["low"])
         frac = timing["ambulatory"]["order_at_fraction_of_visit"]
         ordered = admit_dt + (end - admit_dt) * (frac["low"] + (frac["high"] - frac["low"]) * u)
         ordered = ordered.replace(microsecond=0)
         resulted = ordered + (end - ordered) * timing["ambulatory"]["result_at_fraction_of_remaining"]
         return ordered, resulted.replace(microsecond=0)
-    ordered = admit_dt + timedelta(minutes=jitter_min)
+    ordered = admit_dt + timedelta(minutes=jitter_minutes)
     return ordered, ordered + timedelta(hours=timing["admission_result_delay_hours"])
 
 

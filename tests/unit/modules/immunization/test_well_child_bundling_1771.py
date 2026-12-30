@@ -57,7 +57,7 @@ class _InfantStub:
 
 
 @pytest.mark.parametrize(
-    "d_min, d_max, expected",
+    "min_day, max_day, expected",
     [
         (60, 90, 60),  # 2-month window
         (120, 150, 120),  # 4-month window
@@ -68,8 +68,8 @@ class _InfantStub:
         (1460, 2190, 1825),  # 4-6y window — 5y anchor
     ],
 )
-def test_well_child_anchor_for_window_returns_canonical_anchor(d_min: int, d_max: int, expected: int):
-    assert _well_child_anchor_for_window(d_min, d_max) == expected
+def test_well_child_anchor_for_window_returns_canonical_anchor(min_day: int, max_day: int, expected: int):
+    assert _well_child_anchor_for_window(min_day, max_day) == expected
 
 
 def test_well_child_anchor_returns_none_outside_canonical_set():
@@ -88,7 +88,7 @@ def test_well_child_anchor_returns_none_outside_canonical_set():
 def test_snap_dose_date_returns_within_window_when_anchor_fits():
     dob = date(2024, 1, 1)
     for pid in [f"POP-{n:06d}" for n in range(50)]:
-        occ = _snap_dose_date_to_well_child(dob=dob, d_min=60, d_max=90, pid=pid)
+        occ = _snap_dose_date_to_well_child(dob=dob, min_day=60, max_day=90, pid=pid)
         age_days = (occ - dob).days
         assert 60 <= age_days <= 90, f"{pid}: {age_days} out of window"
         # Scatter range is 0..+6 days around 60; observed range 60..66.
@@ -97,8 +97,8 @@ def test_snap_dose_date_returns_within_window_when_anchor_fits():
 
 def test_snap_dose_date_is_deterministic_per_patient():
     dob = date(2024, 1, 1)
-    first = _snap_dose_date_to_well_child(dob=dob, d_min=60, d_max=90, pid="POP-000001")
-    second = _snap_dose_date_to_well_child(dob=dob, d_min=60, d_max=90, pid="POP-000001")
+    first = _snap_dose_date_to_well_child(dob=dob, min_day=60, max_day=90, pid="POP-000001")
+    second = _snap_dose_date_to_well_child(dob=dob, min_day=60, max_day=90, pid="POP-000001")
     assert first == second
 
 
@@ -108,8 +108,8 @@ def test_snap_dose_date_same_anchor_same_patient_same_day():
     the same patient — that is the whole point of the bundling."""
     dob = date(2024, 1, 1)
     pid = "POP-000042"
-    dtap = _snap_dose_date_to_well_child(dob=dob, d_min=60, d_max=90, pid=pid)
-    hib = _snap_dose_date_to_well_child(dob=dob, d_min=60, d_max=90, pid=pid)
+    dtap = _snap_dose_date_to_well_child(dob=dob, min_day=60, max_day=90, pid=pid)
+    hib = _snap_dose_date_to_well_child(dob=dob, min_day=60, max_day=90, pid=pid)
     assert dtap == hib
 
 
@@ -118,8 +118,8 @@ def test_snap_dose_date_different_anchors_different_days():
     days — same anchor hash input isolates the per-anchor scatter."""
     dob = date(2024, 1, 1)
     pid = "POP-000042"
-    two_mo = _snap_dose_date_to_well_child(dob=dob, d_min=60, d_max=90, pid=pid)
-    four_mo = _snap_dose_date_to_well_child(dob=dob, d_min=120, d_max=150, pid=pid)
+    two_mo = _snap_dose_date_to_well_child(dob=dob, min_day=60, max_day=90, pid=pid)
+    four_mo = _snap_dose_date_to_well_child(dob=dob, min_day=120, max_day=150, pid=pid)
     assert two_mo != four_mo
     assert (two_mo - dob).days < (four_mo - dob).days
 

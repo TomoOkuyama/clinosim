@@ -19,7 +19,7 @@
 #   a child's baseline is centred on. Critical bounds = panic limits. L / H = outside the normal range; LL
 #   / HH = at or beyond a critical bound. Centile = percentile. PALS = Paediatric Advanced Life Support.
 #   AAP = American Academy of Pediatrics. SVT = supraventricular tachycardia. SD = standard deviation.
-#   `physiological_max` = the highest value the generator allows a child's vital sign. General terms:
+#   `max_physiological_value` = the highest value the generator allows a child's vital sign. General terms:
 #   docs/reference/glossary.md.
 #
 # Notes (kept from earlier maintainers):
@@ -129,11 +129,11 @@ vital_signs:
     "120-143": {low: 61, median: 70, high: 80, critical_low: null, critical_high: 111}
     "144-191": {low: 64, median: 74, high: 83, critical_low: null, critical_high: 114}
 
-# physiological_max: the highest value the generator lets a child's vital sign
+# max_physiological_value: the highest value the generator lets a child's vital sign
 #   reach (Issue #2926), keyed by age in completed MONTHS like vital_signs. A
 #   child whose age no band covers keeps the adult clamp of the physiology
 #   engine (_vital_signs_thresholds.py, respiratory rate 45 /min).
-physiological_max:
+max_physiological_value:
   respiratory_rate:
     # The adult ceiling of 45 /min lies below the healthy 99th centile of
     # infants (66 /min at 0-2 months, 61 at 6-8 months; Fleming et al. 2011),

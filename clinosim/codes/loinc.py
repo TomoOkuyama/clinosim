@@ -93,13 +93,17 @@ def edition() -> str:
     return str(_sources.source(SOURCE).edition)
 
 
+def _load_part_display_name_codes() -> set[str]:
+    return {str(c) for c in load_data_yaml(_REGISTRY).get("part_display_name_codes") or []}
+
+
 def english_names(codes: Iterable[str]) -> dict[str, dict[str, str]]:
     """``{code: {"en": display}}`` of those ``codes`` that the bundled LOINC files list (one parse per file per
     process, holding only the rows of ``codes``): the LONG_COMMON_NAME of a test or observation code, the DisplayText
     of an answer code (``LA``; every row of one answer code carries the same text), the PartName of a part code
     (``LP``), or its PartDisplayName for a code listed in ``part_display_name_codes`` of the registry."""
     wanted = [str(c) for c in codes]
-    display_name_codes = {str(c) for c in load_data_yaml(_REGISTRY).get("part_display_name_codes") or []}
+    display_name_codes = _load_part_display_name_codes()
     core = upstream.table(SOURCE, file=_TABLE_CORE, keys=wanted)
     answers = upstream.table(SOURCE, file=_ANSWER_LIST, keys=wanted)
     parts = upstream.table(SOURCE, file=_PART_FILE, keys=wanted)

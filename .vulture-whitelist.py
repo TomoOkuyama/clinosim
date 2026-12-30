@@ -350,8 +350,8 @@ _.emergency_priority  # DiseaseTraits field, read by name through acuity.Disease
 _.CRITICAL_MONITORING_DISEASES  # acuity public name kept for readers outside clinosim/ (tests); derived from the trait (#4499)
 
 # ----- clinosim/codes/sources.py UpstreamFile (Pydantic, Issue #4952) -----
-# `retrieved` is a manifest fact validated at load time and read by readers of the manifest (the date a file was taken).
-_.retrieved
+# `retrieval_date` is a manifest fact validated at load time and read by readers of the manifest (the date a file was taken).
+_.retrieval_date
 
 # ----- clinosim/modules/newborn/engine.py _MetabolicScreen (Pydantic, Issue #4424) -----
 _.procedure_outcome  # validated yaml key, read through load_newborn_config() dict access
@@ -1188,7 +1188,7 @@ _.base_processing_time  # HospitalConfig field (config/hospital_*.yaml, validate
 _.delay_limits  # HospitalConfig field (config/hospital_*.yaml, validated at load, read through the dict, Issue #4496)
 _.reporting_time  # HospitalConfig field (config/hospital_*.yaml, validated at load, read through the dict, Issue #4496)
 _.validate_hospital_ops  # simulator/hospital_ops.py: the hospital-config check kept for callers that hold a dict, exercised by tests (Issue #4496)
-_.read_on  # DataSource field (metadata.sources, validated at load and never read by the generator, Issue #4498)
+_.read_date  # DataSource field (metadata.sources, validated at load and never read by the generator, Issue #4498)
 _.is_supported_risk_condition  # clinical_course/engine.py public API: a risk-factor name that evaluates (not unknown, not planned), used by the disease-YAML authoring tests (Issue #4488)
 _.planned_risk_factor_report  # clinical_course/engine.py: the always-False risk-factor entries, the stage checkpoint metric, pinned by its test (Issue #4488)
 _.names_of_kind  # clinical_course/predicates.py PredicateRegistry: the names of one kind, read by the registry guard tests (Issue #4488)

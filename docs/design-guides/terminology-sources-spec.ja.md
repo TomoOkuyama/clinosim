@@ -48,14 +48,14 @@
 | `edition` | clinosim が照合している版 (文字列)。版を持たない出典は `null` |
 | `registry` | 反映先のレジストリファイル: `file`、任意の `version`、`note`。`version` 省略 = 出典の `edition`、値あり = そのファイルの `metadata.version`、`null` = ファイルに無い |
 | `snapshots` | 反映先のスナップショット: `file`、任意の `edition_text` (スナップショットの `metadata` に含まれるべき文字列。省略 = `edition`) |
-| `upstream_files` | `bundled-upstream` の出典 (または clinosim が無変更で同梱もしている取得型の出典) の各ファイル (公開されたままの形): `file`、`sha256`、`url`、`retrieved`、`format`、`key`、`columns`、`members`、`encoding`、`note`。各項目は [`upstream-files-spec.ja.md`](upstream-files-spec.ja.md) が定める |
+| `upstream_files` | `bundled-upstream` の出典 (または clinosim が無変更で同梱もしている取得型の出典) の各ファイル (公開されたままの形): `file`、`sha256`、`url`、`retrieval_date`、`format`、`key`、`columns`、`members`、`encoding`、`note`。各項目は [`upstream-files-spec.ja.md`](upstream-files-spec.ja.md) が定める |
 | `packages` | 取得する出典の各パッケージ・成果物: `id`、`version`、`url`、`sha256`、`role`、`note`、`required_files` (ローダーが読むファイル)、`alias_id` / `alias_version` (validator が展開する際の id と version)、`mirrors` (同じ版で内容が異なる別 URL: `url`、`sha256`、`note`)、`accepted_sha256` (所有者が `url` を再公開する前に配信していた旧ビルドの SHA256。ダウンロードはしないが、マーカーがそれを持つキャッシュは導入済みとして扱い続ける)、`env_dir_var` (ローダーがこのパッケージのファイルのディレクトリとして明示的に読む環境変数名、§4)、`validator` (`ig` = FHIR validator に `-ig` で渡す、`dependency` = IG が依存するので validator のパッケージキャッシュに置くだけ、省略 = validator は使わない。§4b)、`validator_dependencies` (IG が必要とするのに `package.json` が宣言していないパッケージの `id: version`。validator 用のコピーにだけ加える。§4b) |
 | `validator_args` | 国コードごとの FHIR validator の追加フラグ。jar の出典のみ (§4b) |
 | `refresh_script` | 提供元の公開サービスまたはダウンロードから同梱抜粋を作り直すリポジトリ内のスクリプト (§4d)。`refresh_args` はその固定引数 |
 | `refresh_procedure` | スクリプトの無い同梱ソース、または取得パッケージから同梱する抜粋の手作業の手順 (§4d) |
 | `later_editions` | `edition` 以外の版から読んだ同梱コンセプトがある場合のその版 (版が混在するスナップショット)。版が 1 つなら空 |
 | `update_check` | 公開されている最新版の調べ方 (§4c): `kind` (`fhir-package-registry` / `url-regex` / `none`)、`scheme` (`semver` / `date` / `year`)、`package_id` / `registry_url`、`url` / `pattern`、`date_format`、`expected_months` (`none` の場合: 提供元がリリースする暦月。更新監視がその月に手作業確認のリマインダー Issue を立てる)、`note`。省略 = その出典は未調査 |
-| `license` | `name` (所有者が名指すライセンス、なければ `not confirmed`)、`url`、`read_on`、`statements` (`where`、`text`、`url`、原文どおり)、`handled_as` (§6)、`note` |
+| `license` | `name` (所有者が名指すライセンス、なければ `not confirmed`)、`url`、`read_date`、`statements` (`where`、`text`、`url`、原文どおり)、`handled_as` (§6)、`note` |
 | `attribution` | 所有者が求める表示文 (判明している場合)。NOTICE に載せる |
 | `notes` | メンテナーが知るべきこと (逸脱、判断) |
 
@@ -127,7 +127,7 @@
 2. レジストリファイルとスナップショットを更新し、各ファイルの `metadata.version` を設定する。
 3. 出典の `edition` を更新する (ファイルが正当に異なる場合のみ `version` / `edition_text` の上書きを `note` 付きで)。取得パッケージは `version`、`url`、`sha256`、`mirrors` も。
 4. `pytest tests/unit/codes/test_terminology_sources_4813.py` を実行する。旧版のままのファイルや pin はすべて失敗する。
-5. `NOTICE` と `THIRD_PARTY_TERMINOLOGIES(.ja).md` (件数、表示文) を更新し、所有者のライセンスページを読み直して `read_on` を記録する。
+5. `NOTICE` と `THIRD_PARTY_TERMINOLOGIES(.ja).md` (件数、表示文) を更新し、所有者のライセンスページを読み直して `read_date` を記録する。
 
 pin ファイルやワークフローの変更は要らない。validator・ゲート・リリース・nightly はマニフェストを読む (§4b)。CI アクションのキャッシュキーはマニフェストとともに変わるので、新しいパッケージが取得される。
 
@@ -135,7 +135,7 @@ pin ファイルやワークフローの変更は要らない。validator・ゲ�
 
 - `license.name` は所有者が**名指す**ライセンス。ページを読めなかった、またはライセンス名がない場合は `not confirmed`。`package.json` とリソースの copyright が食い違うパッケージは、両方を `statements` に記録し、`name` は `not confirmed` のままにする。
 - `license.handled_as` は、事実が食い違う、またはライセンスが未確認のときに clinosim が適用する取り扱いを記録する。メンテナーの判断であり、法的結論ではない。JAMI の出典 (JP Core、JP-CLINS、JP-eCheckup、jpfhir-terminology) は `CC-BY-ND-4.0` で、package.json (CC0-1.0) とリソースの copyright (CC BY-ND 4.0) のうち厳しい読み方を採り、JAMI への問い合わせはしない。パッケージは同梱しない。抜き出した display は改変せず原文のまま保持する (§8a のガードテストがある)。別の表現が必要なら、改変した JAMI の display ではなく clinosim 自身の文言を使う。`NOTICE` に表示文を載せる。
-- `license.read_on` はページまたはパッケージを読んだ日付。日付なしで事実を引き継がない。
+- `license.read_date` はページまたはパッケージを読んだ日付。日付なしで事実を引き継がない。
 - `attribution` は所有者が求める文。`NOTICE` がすべての表示文を載せる。`attribution` を持つ出典は NOTICE にも載る。
 - 出典は読んだものからのみ引用する (記憶からは引かない)。
 

@@ -61,7 +61,7 @@ Use one convention for every new edit: a structured `sources` list inside the fi
 | `kind` | yes | One of `guideline`, `label`, `statistic`, `paper`, `terminology`, `modelling_choice` (no external source), `other` |
 | `title` | yes | Title of the document, with the issuing body |
 | `version` | no | Edition, year or version |
-| `read_on` | no | Date you read it (`2026-12-10`) |
+| `read_date` | no | Date you read it (`2026-12-10`) |
 | `url` | no | Address |
 
 Example:
@@ -75,7 +75,7 @@ metadata:
       kind: guideline
       title: "Title of the guideline you read, with the issuing society"
       version: "the edition or year you read"
-      read_on: 2026-12-10
+      read_date: 2026-12-10
 ```
 
 Rules:

@@ -125,7 +125,7 @@ class PediatricReferenceRanges(BaseModel):
 
     age_independent_vital_signs: list[str]
     vital_signs: dict[str, dict[str, _VitalBand]]
-    physiological_max: dict[str, dict[str, float]]
+    max_physiological_value: dict[str, dict[str, float]]
     labs: dict[str, _LabAnalyte]
 
     @model_validator(mode="after")
@@ -149,9 +149,9 @@ class PediatricReferenceRanges(BaseModel):
     def _max_above_normal(self) -> PediatricReferenceRanges:
         """Each ceiling is a known vital sign and lies above the normal high
         of every vital-sign band it overlaps (the normal range stays reachable)."""
-        for vital, ceilings in self.physiological_max.items():
+        for vital, ceilings in self.max_physiological_value.items():
             if vital not in PEDIATRIC_VITAL_SIGNS:
-                raise ValueError(f"physiological_max: unknown vital sign {vital!r}")
+                raise ValueError(f"max_physiological_value: unknown vital sign {vital!r}")
             _check_bands(ceilings)
             for key, ceiling in ceilings.items():
                 lo, hi = parse_closed_age_band(key)
@@ -159,7 +159,7 @@ class PediatricReferenceRanges(BaseModel):
                     b_lo, b_hi = parse_closed_age_band(band_key)
                     if b_lo <= hi and lo <= b_hi and ceiling <= band.high:
                         raise ValueError(
-                            f"physiological_max {vital} {key}: {ceiling} is not above the normal high "
+                            f"max_physiological_value {vital} {key}: {ceiling} is not above the normal high "
                             f"{band.high} of band {band_key}"
                         )
         return self
@@ -245,7 +245,7 @@ def pediatric_vital_max(vital: str, age_months: int | None) -> float | None:
     (Issue #2926), or ``None`` when no band covers the age (adult clamp applies)."""
     if age_months is None:
         return None
-    ceilings = (_load_table().get("physiological_max") or {}).get(vital) or {}
+    ceilings = (_load_table().get("max_physiological_value") or {}).get(vital) or {}
     key = find_age_band(ceilings, age_months)
     return None if key is None else float(ceilings[key])
 

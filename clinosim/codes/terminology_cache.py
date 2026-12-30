@@ -329,7 +329,7 @@ def rolling_file_name(source: Source, edition: str) -> str:
 
 def rolling_marker(source: Source, edition: str, *, cache: str | os.PathLike[str] | None = None) -> dict[str, str]:
     """What the fetch (or the import) recorded about the file of ``edition``: ``page_url``, ``url``, ``sha256`` and
-    ``retrieved`` (or ``origin: imported``). Empty when the directory holds a bare copy (a mirror)."""
+    ``retrieval_date`` (or ``origin: imported``). Empty when the directory holds a bare copy (a mirror)."""
     try:
         data = json.loads((cache_dir(cache) / content_dir_name(source, edition) / _FILE_MARKER).read_text("utf-8"))
     except (OSError, ValueError):
@@ -451,7 +451,7 @@ def fetch_rolling_file(
             "page_url": rolling.page_url,
             "url": address,
             "sha256": digest,
-            "retrieved": datetime.datetime.now(datetime.UTC).date().isoformat(),
+            "retrieval_date": datetime.datetime.now(datetime.UTC).date().isoformat(),
         }
         return _store_rolling(source, download, edition, marker, root), True, edition
 
@@ -480,7 +480,7 @@ def install_rolling_file(
         "edition": edition,
         "origin": "imported",
         "sha256": _sha256(given),
-        "retrieved": datetime.datetime.now(datetime.UTC).date().isoformat(),
+        "retrieval_date": datetime.datetime.now(datetime.UTC).date().isoformat(),
     }
     return _store_rolling(source, given, edition, marker, root), edition
 

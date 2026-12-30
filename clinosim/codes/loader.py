@@ -380,7 +380,7 @@ def _tho_codesystem_id(uri: str) -> str | None:
 
 
 @cache
-def _registered_system(system_key: str) -> CodeSystem | None:
+def _load_registered_system(system_key: str) -> CodeSystem | None:
     """A code system as its registry file (``codes/data/``) has it: its URI, its codes and clinosim's own wording.
 
     The owner's names are not read, which for some systems means a large file. What needs no name (a URI, whether a
@@ -416,7 +416,7 @@ def _load_system(system_key: str) -> CodeSystem | None:
     """A code system with the names its owner gives the codes. Returns None if not found."""
     if system_key in _load_fetched_bindings():
         return _load_fetched_system(system_key)
-    registered = _registered_system(system_key)
+    registered = _load_registered_system(system_key)
     if registered is None:
         return None
     codes = registered.codes
@@ -445,7 +445,7 @@ def _load_system(system_key: str) -> CodeSystem | None:
 
 def _system_without_names(system_key: str) -> CodeSystem | None:
     """The code system for a question that needs no name; a fetched system has no registry file and is loaded whole."""
-    return _load_system(system_key) if system_key in _load_fetched_bindings() else _registered_system(system_key)
+    return _load_system(system_key) if system_key in _load_fetched_bindings() else _load_registered_system(system_key)
 
 
 def withholds_coding_display(system_key_or_uri: str) -> bool:
@@ -573,7 +573,7 @@ def get_system_uri(system: str) -> str:
     """Get the FHIR canonical system URI for a code system key."""
     if system in _load_fetched_bindings():
         return _BUILTIN_URIS[system]
-    cs = _registered_system(system)
+    cs = _load_registered_system(system)
     if cs:
         return cs.uri
     # Built-in fallbacks for known systems

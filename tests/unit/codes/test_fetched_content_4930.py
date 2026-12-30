@@ -182,7 +182,7 @@ def _xlsx_source(sha: str, *, header_row: int = 1, sheet: str = "Data", distribu
                 "file": "t.xlsx",
                 "sha256": sha,
                 "url": "https://example.org/t.xlsx",
-                "retrieved": "2026-12-23",
+                "retrieval_date": "2026-12-23",
                 "format": "xlsx",
                 "sheet": sheet,
                 "header_row": header_row,

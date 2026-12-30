@@ -131,18 +131,18 @@ _WELL_CHILD_ANCHOR_AGE_DAYS: tuple[int, ...] = (
 )
 
 
-def _well_child_anchor_for_window(d_min: int, d_max: int) -> int | None:
+def _well_child_anchor_for_window(min_day: int, max_day: int) -> int | None:
     """Return the first canonical well-child anchor age (days) that
-    falls inside ``[d_min, d_max]``, or None when the window contains
+    falls inside ``[min_day, max_day]``, or None when the window contains
     no canonical anchor (caller falls through to the pre-fix random
     offset path)."""
     for anchor in _WELL_CHILD_ANCHOR_AGE_DAYS:
-        if d_min <= anchor <= d_max:
+        if min_day <= anchor <= max_day:
             return anchor
     return None
 
 
-def _snap_dose_date_to_well_child(dob: date, d_min: int, d_max: int, pid: str) -> date:
+def _snap_dose_date_to_well_child(dob: date, min_day: int, max_day: int, pid: str) -> date:
     """Return the occurrence date for a pediatric_series dose, snapped
     to a well-child visit anchor when the window contains one.
 
@@ -156,26 +156,26 @@ def _snap_dose_date_to_well_child(dob: date, d_min: int, d_max: int, pid: str) -
     prevents every infant in the cohort from being vaccinated on
     byte-identical anchor days (real well-child visits scatter past the
     anchor age by 0-2 weeks). The scatter is one-sided (0..+6, not
-    ±3) so that doses whose d_min equals the anchor age (e.g. [60, 90]
+    ±3) so that doses whose min_day equals the anchor age (e.g. [60, 90]
     with anchor 60) do not have part of their scatter clamped away —
-    that would make them diverge by 1 day from doses with d_min < anchor
+    that would make them diverge by 1 day from doses with min_day < anchor
     (e.g. [30, 90]) even though both target the same well-child visit,
     producing a spurious ~1-day-apart pair of encounters.
 
-    No well-child anchor in the window → the dob + d_min floor is used
+    No well-child anchor in the window → the dob + min_day floor is used
     (the pre-#1771 random-offset path, after the caller discards its
     rng draw to preserve cursor identity).
     """
-    anchor = _well_child_anchor_for_window(d_min, d_max)
+    anchor = _well_child_anchor_for_window(min_day, max_day)
     if anchor is None:
         # Window outside the ACIP well-child regime (e.g. a late booster
         # scheduled only at 1500-1600 days). Caller already discarded
-        # the rng draw; land at d_min for determinism.
-        return date.fromordinal(dob.toordinal() + d_min)
+        # the rng draw; land at min_day for determinism.
+        return date.fromordinal(dob.toordinal() + min_day)
     scatter = _det_hash(pid, anchor) % 7  # 0..+6 days
     anchor_target = dob.toordinal() + anchor + scatter
     # Clamp into the yaml-declared window.
-    anchor_target = max(dob.toordinal() + d_min, min(dob.toordinal() + d_max, anchor_target))
+    anchor_target = max(dob.toordinal() + min_day, min(dob.toordinal() + max_day, anchor_target))
     return date.fromordinal(anchor_target)
 
 
@@ -1054,10 +1054,10 @@ def generate_immunizations_for_country(
             given_on: dict[int, date] = {}  # dose number -> date given
             for dose in v.get("doses") or []:
                 independent = bool(dose.get("independent_of_previous"))
-                d_min = int(dose["min_age_days"])
-                d_max = int(dose["max_age_days"])
-                w_start = date.fromordinal(dob.toordinal() + d_min)
-                w_end = date.fromordinal(dob.toordinal() + d_max)
+                min_day = int(dose["min_age_days"])
+                max_day = int(dose["max_age_days"])
+                w_start = date.fromordinal(dob.toordinal() + min_day)
+                w_end = date.fromordinal(dob.toordinal() + max_day)
                 eff_start = max(w_start, start)
                 eff_end = w_end
                 if eff_start > eff_end:
@@ -1072,7 +1072,7 @@ def generate_immunizations_for_country(
                     # a sub-RNG seeded by the child and the dose (the
                     # stream is not touched); recorded under its schedule
                     # position (the 第2期 dose), nothing charted when not given.
-                    snapped = _snap_dose_date_to_well_child(dob, d_min, d_max, pid)
+                    snapped = _snap_dose_date_to_well_child(dob, min_day, max_day, pid)
                     occ = max(eff_start, min(eff_end, snapped))
                     dose_num = int(dose.get("dose_number", 0)) or None
                     missed_rate = float(dose.get("coverage_if_previous_missed", 0.0))
@@ -1098,7 +1098,7 @@ def generate_immunizations_for_country(
                 # Issue #1771: the dose date snaps to the canonical well-child
                 # anchor so all co-administered CVXs at the same anchor age
                 # bundle onto one date.
-                snapped = _snap_dose_date_to_well_child(dob, d_min, d_max, pid)
+                snapped = _snap_dose_date_to_well_child(dob, min_day, max_day, pid)
                 # Clamp into the effective window (the vaccine's start may
                 # tighten the yaml window).
                 occ = max(eff_start, min(eff_end, snapped))
@@ -1116,7 +1116,7 @@ def generate_immunizations_for_country(
                     )
                 else:
                     threshold = conditional_dose_coverage(cov_val, given_cov)
-                slot = stream(f"{_name}|dose|{dose_num or d_min}")
+                slot = stream(f"{_name}|dose|{dose_num or min_day}")
                 if slot.random() < threshold:
                     given_cov = cov_val
                     if dose_num is not None:

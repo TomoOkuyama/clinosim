@@ -36,7 +36,7 @@ metadata:
       kind: statistic
       title: "Gallup, LGBTQ+ Identification in U.S. Rises to 9.3% (survey of 14,162 adults, 2024)"
       version: "2025-02"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://news.gallup.com/poll/656708/lgbtq-identification-rises.aspx
     # Sexual orientation recorded for 23 percent and gender identity for 37 percent of patients
     # (Grasso et al. 2019, Am J Public Health 109(8), quoted in this article's introduction; the
@@ -44,28 +44,28 @@ metadata:
     - id: sogi-documentation-pmc9483721
       kind: paper
       title: "Sexual orientation and gender identity documentation at an academic movement disorders neurology clinic (quotes the 1,367 health centers, 25 million patients analysis)"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9483721/
     # Share of people speaking English "not well" or "not at all", by age band.
     - id: acs-2024-b16004
       kind: statistic
       title: "US Census Bureau, American Community Survey 2024 1-year, table B16004 (age by language spoken at home by ability to speak English), read through the Census Reporter API"
       version: "ACS 2024 1-year"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://api.censusreporter.org/1.0/data/show/latest?table_ids=B16004&geo_ids=01000US
     # Relative size of the language groups among people who speak English less than very well.
     - id: acs-2024-c16001
       kind: statistic
       title: "US Census Bureau, American Community Survey 2024 1-year, table C16001 (language spoken at home, population 5 years and over), read through the Census Reporter API"
       version: "ACS 2024 1-year"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://api.censusreporter.org/1.0/data/show/latest?table_ids=C16001&geo_ids=01000US
     # Share of people in a household with a broadband internet subscription, by age band.
     - id: acs-2024-b28005
       kind: statistic
       title: "US Census Bureau, American Community Survey 2024 1-year, table B28005 (age by presence of a computer and types of internet subscription), read through the Census Reporter API"
       version: "ACS 2024 1-year"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://api.censusreporter.org/1.0/data/show/latest?table_ids=B28005&geo_ids=01000US
     # Share of the American Indian alone-or-in-any-combination population: Cherokee 23.8 percent,
     # Navajo Nation 6.7, Blackfeet 4.7, Choctaw 4.0.
@@ -73,14 +73,14 @@ metadata:
       kind: statistic
       title: "US Census Bureau, 2020 Census Detailed DHC-A: A Look at the Largest American Indian and Alaska Native Tribes and Villages"
       version: "2023-10"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://www.census.gov/library/stories/2023/10/2020-census-dhc-a-aian-population.html
     # The allowed answer codes and tribal entity codes (checked with $expand and $lookup).
     - id: hl7-us-core-9-valuesets
       kind: terminology
       title: "HL7 US Core 9.0.0 value sets and HL7 Terminology v3-TribalEntityUS, read through tx.fhir.org"
       version: "9.0.0"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://tx.fhir.org
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 

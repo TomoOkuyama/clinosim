@@ -85,7 +85,7 @@ def _fake_source(tmp: Path, *, sha: str, distribution: str = "bundled", file: st
                 "file": file,
                 "sha256": sha,
                 "url": "https://example.org/t.tsv",
-                "retrieved": "2026-12-15",
+                "retrieval_date": "2026-12-15",
                 "format": "tsv",
                 "key": "id",
             }
@@ -154,15 +154,15 @@ def test_the_manifest_rejects_a_bad_upstream_entry() -> None:
     """A table needs its key column, an archive its members, and a hash is 64 hex digits."""
     with pytest.raises(ValueError, match="key column"):
         sources.UpstreamFile.model_validate(
-            {"file": "a.tsv", "sha256": "0" * 64, "url": "u", "retrieved": "2026-12-15", "format": "tsv"}
+            {"file": "a.tsv", "sha256": "0" * 64, "url": "u", "retrieval_date": "2026-12-15", "format": "tsv"}
         )
     with pytest.raises(ValueError, match="members"):
         sources.UpstreamFile.model_validate(
-            {"file": "a.zip", "sha256": "0" * 64, "url": "u", "retrieved": "2026-12-15", "format": "zip-member"}
+            {"file": "a.zip", "sha256": "0" * 64, "url": "u", "retrieval_date": "2026-12-15", "format": "zip-member"}
         )
     with pytest.raises(ValueError, match="64 lowercase"):
         sources.UpstreamFile.model_validate(
-            {"file": "a.tsv", "sha256": "xyz", "url": "u", "retrieved": "2026-12-15", "format": "tsv", "key": "id"}
+            {"file": "a.tsv", "sha256": "xyz", "url": "u", "retrieval_date": "2026-12-15", "format": "tsv", "key": "id"}
         )
 
 

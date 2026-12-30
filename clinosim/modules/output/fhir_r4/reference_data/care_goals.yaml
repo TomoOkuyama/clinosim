@@ -33,19 +33,19 @@ metadata:
       kind: guideline
       title: "American Diabetes Association, Standards of Care in Diabetes-2026, section 6 Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises (recommendation 6.3a: an A1C goal of <7% is appropriate for many nonpregnant adults)"
       version: "2026"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12690178
     - id: aha-acc-hbp-2025
       kind: guideline
       title: "2025 AHA/ACC guideline for high blood pressure in adults, as summarised by ACC 'New in Clinical Guidance': the overarching BP treatment goal is <130/80 mm Hg for all adults, with additional considerations"
       version: "2025"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://www.acc.org/latest-in-cardiology/articles/2025/10/01/01/new-in-clinical-guidance-hbp
     - id: acc-aha-dyslipidemia-2026
       kind: guideline
       title: "2026 ACC/AHA guideline on the management of dyslipidemia, as summarised by ACC (LDL-C goal <100 mg/dL for borderline or intermediate risk, <70 mg/dL for high risk, <55 mg/dL for secondary prevention in ASCVD)"
       version: "2026"
-      read_on: 2026-12-12
+      read_date: 2026-12-12
       url: https://www.acc.org/latest-in-cardiology/journal-scans/2026/03/13/15/20/acc-aha-release-new-clinical-guideline-for-managing-dyslipidemia
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 

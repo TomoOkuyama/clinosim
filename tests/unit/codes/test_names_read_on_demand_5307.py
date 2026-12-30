@@ -13,7 +13,7 @@ pytestmark = pytest.mark.unit
 
 
 def _registry_systems() -> list[str]:
-    return [key for key in loader.system_keys() if loader._registered_system(key) is not None]
+    return [key for key in loader.system_keys() if loader._load_registered_system(key) is not None]
 
 
 def test_the_registry_and_the_full_system_agree() -> None:
@@ -21,7 +21,7 @@ def test_the_registry_and_the_full_system_agree() -> None:
     for key in _registry_systems():
         if key in loader._load_fetched_bindings():
             continue
-        registered, full = loader._registered_system(key), loader._load_system(key)
+        registered, full = loader._load_registered_system(key), loader._load_system(key)
         assert registered is not None and full is not None
         assert list(registered.codes) == list(full.codes), key
         assert (registered.uri, registered.version, registered.siblings, registered.coding_display) == (

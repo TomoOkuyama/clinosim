@@ -24,7 +24,7 @@ modules/facility/
 ├── README.md / README.ja.md
 ├── __init__.py                       ← 空
 ├── hospital_config.py                ← HospitalConfig (YAML の型付き検証モデル)
-├── hospital_state.py                 ← HospitalState、delay_cap_min()、load_hospital_operations()
+├── hospital_state.py                 ← HospitalState、delay_cap_minutes()、load_hospital_operations()
 └── _hospital_state_thresholds.py     ← シフトと待ち行列の名前付き定数
 
 clinosim/config/
@@ -94,7 +94,7 @@ clinosim/config/
 3. `staff` は、CT・MRI・X 線・超音波では `radiology_staff`、検査では `lab_staff`、手術室では `or_staff`。`staff_factor = 1 / max(0.1, staff)` で、上限は 4。
 4. 画像のみ、`reporting` は `reporting_time.stat` または `.routine` (フォールバック 15 / 120 分) に `staff_factor` を掛けた値。ほかの資源では 0。
 5. `delay = base * congestion_factor * staff_factor + reporting`。`delay_limits.<resource>.max_load_factor` があれば、先に積 `congestion_factor * staff_factor` をその値で頭打ちにする。
-6. 遅延は、`delay_limits.<resource>.max_delay_min.stat` または `.routine` があればそれで頭打ちにし (`delay_cap_min` が読む)、なければ 240 分 (stat) / 720 分 (通常) で頭打ちにする。
+6. 遅延は、`delay_limits.<resource>.max_delay_min.stat` または `.routine` があればそれで頭打ちにし (`delay_cap_minutes` が読む)、なければ 240 分 (stat) / 720 分 (通常) で頭打ちにする。
 
 同梱ファイルが `delay_limits` を置くのは `lab` だけで、`max_load_factor` は 1.5、`max_delay_min` は 60 (stat) / 120 (通常)。値は YAML に引用した、公表されている検査所要時間のベンチマークに合わせてある。
 

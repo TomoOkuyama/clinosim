@@ -285,12 +285,12 @@ def _build_newborn_workup(record: Any, patient: Any) -> dict[str, Any]:
     newborn_ext = newborn_ext or {}
 
     # Apgar tuple.
-    apgar_by_min: dict[int, int] = {}
+    apgar_by_minute: dict[int, int] = {}
     for entry in newborn_ext.get("apgar") or []:
         minute = _o(entry, "minute", None)
         score = _o(entry, "score", None)
         if isinstance(minute, int) and isinstance(score, int):
-            apgar_by_min[minute] = score
+            apgar_by_minute[minute] = score
 
     # Bilirubin peak (highest value in mg/dL). Real emit shape from
     # newborn.engine.build_bilirubin_observations uses `value_mg_dl`;
@@ -413,8 +413,8 @@ def _build_newborn_workup(record: Any, patient: Any) -> dict[str, Any]:
         "is_neonate": True,
         "metabolic_result_datetime": _o(metabolic_ext, "result_datetime", None),
         "metabolic_outcome_key": _o(metabolic_ext, "outcome_key", None),
-        "apgar_1min": apgar_by_min.get(1),
-        "apgar_5min": apgar_by_min.get(5),
+        "apgar_1min": apgar_by_minute.get(1),
+        "apgar_5min": apgar_by_minute.get(5),
         "bilirubin_peak": bilirubin_peak,
         "bilirubin_series": bili_series,
         "cchd_ru_spo2": cchd_ru,

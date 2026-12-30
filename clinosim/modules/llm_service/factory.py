@@ -16,13 +16,17 @@ from .prompt_registry import PromptRegistry
 from .providers import build_provider
 
 
-def build_from_config_file(path: str | Path) -> LLMService:
-    """Load ``path`` and return a fully wired LLMService."""
+def load_llm_config(path: str | Path) -> dict[str, Any]:
+    """The LLM service configuration written in the YAML file ``path``."""
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError(f"LLM config file not found: {path}")
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    return build_from_config(data)
+    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+
+
+def build_from_config_file(path: str | Path) -> LLMService:
+    """Load ``path`` and return a fully wired LLMService."""
+    return build_from_config(load_llm_config(path))
 
 
 def build_from_config(config: dict[str, Any]) -> LLMService:
