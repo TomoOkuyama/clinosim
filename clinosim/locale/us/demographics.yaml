@@ -751,9 +751,9 @@ disease_incidence:
     event_type: trauma
     always_hospitalize: true
     risk_factors:
-      # The former table had `F10: 2.0` here (alcohol increases the fall risk). No person holds the code
-      # F10 (alcohol dependence is stored as F10.20), so it never applied; Issue #5397 adds it as
-      # {condition: alcohol_dependence, multiplier: 2.0}.
+      # Alcohol dependence doubles the rate of a fall from height. The number is the one the former
+      # code-keyed table held; no publication is stated for it.
+      - {condition: alcohol_dependence, multiplier: 2.0}
       - {by: occupation, multipliers: {construction: 10.0, manufacturing: 1.5, agriculture: 2.0}, otherwise: 0.2}
   electrical_injury:
     age_rates: {0: 0, 15: 15, 25: 25, 35: 25, 45: 20, 55: 15, 65: 3, 75: 0, 85: 0}

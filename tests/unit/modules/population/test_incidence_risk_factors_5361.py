@@ -126,6 +126,16 @@ def test_a_wrong_line_stops_the_run_before_anything_is_drawn(risk_factors: list[
         generate_population(10, "US", np.random.default_rng(0), demo={**load_demographics("US"), **demo})
 
 
+@pytest.mark.parametrize("country", _COUNTRIES)
+def test_alcohol_dependence_doubles_the_rate_of_a_fall_from_height(country: str) -> None:
+    """The person holds ``F10.20``, the code the population gives; a bare ``F10`` never matched it (Issue #5397)."""
+    factors = incidence_risk_factors(load_demographics(country))["fall_from_height"]
+    fields = {"age": 40, "sex": "M", "date_of_birth": date(1985, 1, 1), "occupation": "construction"}
+    sober = PersonRecord(person_id="POP-000001", household_id="HH-001", **fields)
+    dependent = PersonRecord(person_id="POP-000002", household_id="HH-001", chronic_conditions=["F10.20"], **fields)
+    assert factors.apply(1.0, dependent, {}) == 2.0 * factors.apply(1.0, sober, {})
+
+
 def test_the_removed_table_stops_the_run_instead_of_being_ignored() -> None:
     demo = {**_demo([]), "disease_risk_multipliers": {"acute_mi": {"I10": 1.5}}}
     with pytest.raises(ValueError, match="disease_risk_multipliers is no longer read"):
