@@ -102,6 +102,6 @@
 | 未対応 | Issue |
 |---|---|
 | 疾患プロトコルの `triggers` のリストとオーダー規則の `condition` キーは、どのコードも評価しない文を持つ (178 件)。判定点のレジストリの導入時に、判定点の評価される名前にするか `description` に移す | #5361 |
-| 日々のモニタリング検査の `frequency` は `daily`、`every_3_days`、それ以外の文 (`q6h_first_24h_then_daily`、`POD1`) のいずれかで、オーダーを変えるのは前の二つだけ (§3)。残りの文に、オーダーエンジンが従う語彙を与えると生成データが変わる | #5360 |
+| 日々のモニタリング検査の `frequency` は `daily`、`every_3_days`、それ以外の文 (`q6h_first_24h_then_daily`、`POD1`) のいずれかで、オーダーを変えるのは前の二つだけ (§3)。残りの文に、オーダーエンジンが従う語彙を与えると生成データが変わる | #5394 |
 | すべての判定点でのリストのキー `risk_factors` と数値 `multiplier` | #5361 |
 | `sample_` / `select_` 以外の動詞(`build_`、`derive_`、`resolve_`、`generate_`、`compose_`)は数えていない | — |

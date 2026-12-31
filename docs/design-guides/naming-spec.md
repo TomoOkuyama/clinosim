@@ -102,6 +102,6 @@ Rules stated here whose guard is review only, with the issue that adds the guard
 | Gap | Issue |
 |---|---|
 | The `condition` key of the `triggers` lists and of the order rules of a disease protocol holds sentences no code evaluates (178 entries). They become evaluated names of a decision point, or move to `description`, with the decision-point registry | #5361 |
-| A daily monitoring lab writes `frequency` as `daily`, `every_3_days` or any other text (`q6h_first_24h_then_daily`, `POD1`), and only the first two change the orders (§3). Giving the other texts a vocabulary that the order engine follows changes generated data | #5360 |
+| A daily monitoring lab writes `frequency` as `daily`, `every_3_days` or any other text (`q6h_first_24h_then_daily`, `POD1`), and only the first two change the orders (§3). Giving the other texts a vocabulary that the order engine follows changes generated data | #5394 |
 | The list key `risk_factors` and the number `multiplier` at every decision point | #5361 |
 | Verbs other than `sample_` / `select_` (`build_`, `derive_`, `resolve_`, `generate_`, `compose_`) are not counted | — |
