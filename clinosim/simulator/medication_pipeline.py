@@ -1241,7 +1241,7 @@ def apply_drug_safety_gate_to_orders(
             ordered_by=order.ordered_by or attending_id,
             status=OrderStatus.PLACED,
             route=alt.default_route,
-            frequency=alt.default_frequency.upper() if alt.default_frequency else "",
+            frequency=alt.default_frequency,
             # Issue #3242: the substitute takes the replaced order's place
             # in its order set.
             order_set=order.order_set,

@@ -138,7 +138,7 @@ def test_acs_on_a_doac_follows_the_triple_therapy_plan_in_stay() -> None:
     names = [o.display_name for o in out]
     assert names == ["Aspirin", "Clopidogrel", "Acetaminophen"]
     assert out[0].notes, "the kept aspirin carries the short-course caution"
-    assert out[1].dose_quantity == 75 and out[1].frequency == "DAILY"
+    assert out[1].dose_quantity == 75 and out[1].frequency == "daily"
     ticagrelor = next(e for e in patient.safety_skip_log if e.candidate_drug == "Ticagrelor")
     assert ticagrelor.substituted_with == "Clopidogrel"
     assert ticagrelor.active_conflict == "Apixaban"
