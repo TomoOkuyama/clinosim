@@ -59,7 +59,7 @@
 | 値を一つ持つキーは単数形、リストを持つキーは複数形。 | — | `source: "…"`、`sources: [ … ]`、`icd_code`、`icd_codes` | レビュー |
 | 根拠は `source`(引用一つ)か `sources`(リスト)。`reference` / `references` / `citation` は使わない。出典が値を示していないものは、設定の仕様が定めるとおりモデリング上の選択と明記する。 | `source` / `sources` | — | `yaml_key_synonym` |
 | 値と比べる限界は `threshold`(`cutoff` は不可)。切り替えは `enabled`(`active` は不可)。項目の平易な説明は `description`、保守者向けの注記は `note`。 | — | — | `yaml_key_synonym`(`cutoff`)、レビュー |
-| 率や重みを変える条件のリストは `risk_factors`、項目は `{condition, multiplier, source}`。 | `risk_factors[].multiplier` | `rate_modifiers` は不可、`factor` は不可 | リストの移行(Issue #5361)まではレビュー |
+| 率や重みを変える条件のリストは `risk_factors`、項目は `{condition, multiplier, source}`、または水準ごとに倍率を持つ属性のための `{by, multipliers, otherwise, source}` ([`decision-points-spec.ja.md`](decision-points-spec.ja.md) §3)。 | `risk_factors[].multiplier` | `rate_modifiers` は不可、`factor` は不可 | 判定点が一覧を読む箇所では読み込み時の検査 (`RiskFactor`)。他のリストの移行(Issue #5361)まではレビュー |
 | 薬剤・疾患・検査・処置への参照は、内部 ID を `<対象>_id` に書く。一つの表のキーは一種類の ID にする。 | `drug_id` | ID を `drug` に書かない。ICD コードと疾患 ID を一つの表のキーに混ぜない | レビュー |
 | 列挙値は小文字の snake_case(標準のコードは §2 の例外)。読み手向けの文は列挙値ではなく、`description` に書く。 | — | `category: social_history`。`social-history` は不可(§8 の系統は Issue #5360 で確定) | レビュー |
 | 数量として出力される単位は、`clinosim.codes.ucum.ucum_code` が解決できる綴りで書く。UCUM コードそのものか、単位の表 `codes/data/ucum-aliases.yaml` のトークン (`mmHg` → `mm[Hg]`)。別の綴りはこの表で一度だけ宣言する。検査の較正目標 (`expected_lab_distributions`) は、その検査の基準範囲の行と同じ単位で書く (生成値と換算なしで比べられるようにする)。バイタルサインの較正目標 (`expected_vital_distributions`) は出力されないので、ベッドサイドの書き方 (`mmHg`、`bpm`、`/min`、`C`) で書く。一つの名前の単位は疾患ファイル全体で一つ。 | — | `unit: "mm[Hg]"`、D-dimer はどこでも `unit: "ug/mL"` | `test_calibration_target_units_5360.py`、レビュー |

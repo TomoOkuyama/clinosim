@@ -166,6 +166,7 @@ nav:
           - Code display authoritative sync: design-guides/code-display-authoritative-sync.md
           - Country profile: design-guides/country-profile-spec.md
           - Naming: design-guides/naming-spec.md
+          - Decision points: design-guides/decision-points-spec.md
           - Configuration and reference data: design-guides/configuration-and-reference-data-spec.md
           - Determinism and random numbers: design-guides/determinism-and-rng-spec.md
           - Encounter lifecycle and export: design-guides/encounter-lifecycle-and-export-spec.md

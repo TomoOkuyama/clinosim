@@ -66,6 +66,11 @@ def _mapping_keys(rel: str, *path: str) -> Callable[[], set[str]]:
     return lambda: set(_at(rel, *path))
 
 
+def _incidence_with_risk_factors(rel: str) -> Callable[[], set[str]]:
+    """The diseases whose incidence entry writes ``risk_factors`` (a list, or ``[]`` for "considered, none")."""
+    return lambda: {d for d, spec in _at(rel, "disease_incidence").items() if "risk_factors" in spec}
+
+
 def _rule_diseases(rel: str, section: str) -> Callable[[], set[str]]:
     """The disease ids named by the ``diseases`` of every rule of a list section."""
 
@@ -130,12 +135,12 @@ _NO_SEASONALITY = _four(
         "psychosis_inpatient": "no seasonal pattern sourced; the incidence is not modulated by month (generic multiplier 1.0)",
     }
 )
-_NO_RISK_MULTIPLIERS = _four(
+_NO_RISK_FACTORS = _four(
     {
-        "alcohol_withdrawal": "incidence is already conditional on its prerequisite condition (F10.20); no further chronic-condition multiplier sourced",
-        "depression_inpatient": "incidence is already conditional on its prerequisite condition (F32 / F33); no further chronic-condition multiplier sourced",
-        "elective_knee_arthroplasty": "incidence is already conditional on its prerequisite condition (M17); no further chronic-condition multiplier sourced",
-        "psychosis_inpatient": "incidence is already conditional on its prerequisite condition (F20 / F31); no further chronic-condition multiplier sourced",
+        "alcohol_withdrawal": "incidence is already conditional on its prerequisite condition (F10.20); no further risk factor sourced",
+        "depression_inpatient": "incidence is already conditional on its prerequisite condition (F32 / F33); no further risk factor sourced",
+        "elective_knee_arthroplasty": "incidence is already conditional on its prerequisite condition (M17); no further risk factor sourced",
+        "psychosis_inpatient": "incidence is already conditional on its prerequisite condition (F20 / F31); no further risk factor sourced",
     }
 )
 _NO_IMAGING = _four(
@@ -254,22 +259,20 @@ _DISEASE_TABLES: tuple[Table, ...] = (
         discovered_as=(_JP_DEMO, ("seasonal_modifiers",)),
     ),
     Table(
-        "US disease risk multipliers",
+        "US incidence risk factors",
         _US_DEMO,
-        "disease_risk_multipliers",
-        _mapping_keys(_US_DEMO, "disease_risk_multipliers"),
+        "disease_incidence.<disease>.risk_factors",
+        _incidence_with_risk_factors(_US_DEMO),
         True,
-        allowed=_NO_RISK_MULTIPLIERS,
-        discovered_as=(_US_DEMO, ("disease_risk_multipliers",)),
+        allowed=_NO_RISK_FACTORS,
     ),
     Table(
-        "JP disease risk multipliers",
+        "JP incidence risk factors",
         _JP_DEMO,
-        "disease_risk_multipliers",
-        _mapping_keys(_JP_DEMO, "disease_risk_multipliers"),
+        "disease_incidence.<disease>.risk_factors",
+        _incidence_with_risk_factors(_JP_DEMO),
         True,
-        allowed=_NO_RISK_MULTIPLIERS,
-        discovered_as=(_JP_DEMO, ("disease_risk_multipliers",)),
+        allowed=_NO_RISK_FACTORS,
     ),
     Table(
         "imaging impression templates",

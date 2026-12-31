@@ -17,6 +17,7 @@ from clinosim import determinism
 from clinosim.age_bands import parse_closed_age_band, pediatric_upper_age_years
 from clinosim.fired_counters import count
 from clinosim.modules._shared import normalize_probabilities, random_day_of_month
+from clinosim.modules.clinical_course.risk_factors import RiskFactors, compile_risk_factors
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.disease.severity import sample_severity
 from clinosim.modules.immunization.engine import is_flu_vaccine_licensed_on, seasonal_flu_coverage
@@ -117,7 +118,6 @@ from clinosim.modules.population._population_workflow_thresholds import (
     MIXED_CONDITIONS_MIN_AGE_DEFAULT,
     MIXED_CONDITIONS_MIN_CHRONIC_DEFAULT,
     MIXED_CONDITIONS_PROBABILITY_DEFAULT,
-    OCCUPATION_MISMATCH_FALLBACK_MULTIPLIER,
     PRIOR_HOSPITALIZATION_RECURRENCE_MULTIPLIER,
     RANDOM_MONTH_MAX_EXCLUSIVE,
     UNKNOWN_CONDITION_AGE_FACTOR_DEFAULT,
@@ -679,6 +679,7 @@ def generate_population(
     registry = PopulationRegistry()
     if demo is None:
         demo = _load_demographics(country)
+    incidence_risk_factors(demo)  # a wrong risk factor stops the run before the population is drawn
     avg_household_size = demo.get("average_household_size", AVG_HOUSEHOLD_SIZE_DEFAULT)
     n_households = int(size / avg_household_size)
 
@@ -733,18 +734,57 @@ ELECTIVE_ADMISSION_EVENT = "elective_admission"
 """The ``event_type`` of a scheduled admission in ``disease_incidence``."""
 
 
-def _lifestyle_multipliers(person: PersonRecord, demo: dict) -> tuple[dict, dict]:
-    """The smoking and BMI-category rate multipliers (``{disease_id: multiplier}``) that apply to ``person``."""
-    lifestyle_lm = demo.get("lifestyle_risk_multipliers") or {}
-    bmi_lm_cfg = lifestyle_lm.get("bmi") or {}
-    thresholds = bmi_lm_cfg.get("thresholds") or {"overweight": BMI_OVERWEIGHT_THRESHOLD, "obese": BMI_OBESE_THRESHOLD}
-    category: str | None = None
-    if person.bmi >= float(thresholds.get("obese", BMI_OBESE_THRESHOLD)):
-        category = "obese"
-    elif person.bmi >= float(thresholds.get("overweight", BMI_OVERWEIGHT_THRESHOLD)):
-        category = "overweight"
-    smoking = (lifestyle_lm.get("smoking") or {}).get(person.smoking_status) or {}
-    return smoking, (bmi_lm_cfg.get(category) or {}) if category else {}
+ACUTE_INCIDENCE = "acute_incidence"
+"""The decision point of a monthly onset (``clinical_course.decision_points``)."""
+
+_OCCUPATIONS_BY_AGE: frozenset[str] = frozenset(
+    {
+        "infant",
+        "preschool",
+        "elementary_student",
+        "middle_school_student",
+        "high_school_student",
+        "student",
+        "retired",
+        "other",
+    }
+)
+"""The occupations ``person_identity._sample_occupation`` gives by age, next to the working-age table of the locale."""
+
+
+def _risk_factor_levels(demo: dict) -> dict[str, frozenset[str]]:
+    """The levels a ``by`` table of the locale may list, per attribute the locale declares the levels of."""
+    levels: dict[str, frozenset[str]] = {}
+    working = (demo.get("occupation_distribution") or {}).get("working_age") or {}
+    if working:
+        levels["occupation"] = frozenset(working) | _OCCUPATIONS_BY_AGE
+    smoking = (demo.get("lifestyle_distribution") or {}).get("smoking") or {}
+    statuses = frozenset(status for by_sex in smoking.values() for status in (by_sex or {}))
+    if statuses:
+        levels["smoking_status"] = statuses
+    return levels
+
+
+def incidence_risk_factors(demo: dict) -> dict[str, RiskFactors]:
+    """The checked ``risk_factors`` list of every ``disease_incidence`` entry that has one.
+
+    An unknown condition, a condition that is not evaluated yet, or a level the locale does not have stops the
+    run with the file and the key path.
+    """
+    levels = _risk_factor_levels(demo)
+    country = demo.get("_country", "?")
+    if demo.get("disease_risk_multipliers"):
+        raise ValueError(
+            f"demographics.yaml ({country}): disease_risk_multipliers is no longer read; write each row as a line of "
+            "disease_incidence.<disease>.risk_factors (docs/design-guides/decision-points-spec.md section 4)"
+        )
+    compiled: dict[str, RiskFactors] = {}
+    for disease_id, spec in (demo.get("disease_incidence") or {}).items():
+        where = f"demographics.yaml ({country}): disease_incidence.{disease_id}.risk_factors"
+        factors = compile_risk_factors(ACUTE_INCIDENCE, spec.get("risk_factors"), where, levels=levels)
+        if factors:
+            compiled[disease_id] = factors
+    return compiled
 
 
 def _sorted_age_rates(incidence: dict) -> dict[str, list[tuple[int, float]]]:
@@ -765,17 +805,20 @@ def _disease_event(
     disease_id: str,
     disease_spec: dict,
     sorted_age_rates: list[tuple[int, float]] | None,
-    lifestyle: tuple[dict, dict],
+    risk_factors: RiskFactors | None,
+    holds: dict[str, bool],
     demo: dict,
     year: int,
     month: int,
     rng: np.random.Generator,
     inpatient_departments: frozenset[str] | None,
 ) -> LifeEvent | None:
-    """One person's draw for one ``disease_incidence`` entry in one month: the event, or ``None``."""
+    """One person's draw for one ``disease_incidence`` entry in one month: the event, or ``None``.
+
+    ``risk_factors`` is the entry's compiled list (:func:`incidence_risk_factors`); ``holds`` is the person's
+    condition results of this month, shared by the entries.
+    """
     seasonal = demo.get("seasonal_modifiers", {})
-    risk_mults = demo.get("disease_risk_multipliers", {})
-    smoking_mults, bmi_mults = lifestyle
     if not sorted_age_rates:
         return None
 
@@ -792,35 +835,16 @@ def _disease_event(
 
     sex_ratio = disease_spec.get("sex_ratio_female", 1.0)
     disease_seasonal = seasonal.get(disease_id, {})
-    disease_risk = risk_mults.get(disease_id, {})
 
-    rate = _disease_monthly_rate_from_locale(
-        person,
-        month,
-        sorted_age_rates,
-        sex_ratio,
-        disease_seasonal,
-        disease_risk,
-    )
+    rate = _disease_monthly_rate_from_locale(person, month, sorted_age_rates, sex_ratio, disease_seasonal)
+    if risk_factors is not None:
+        rate = risk_factors.apply(rate, person, holds)
 
     # Prior hospitalization for the same disease increases recurrence risk
     if hasattr(person, "hospitalization_history"):
         prior_same = [h for h in person.hospitalization_history if h.disease_id == disease_id]
         if prior_same:
             rate *= PRIOR_HOSPITALIZATION_RECURRENCE_MULTIPLIER
-
-    # Occupation-based risk multiplier (work-related injuries etc.)
-    occ_mults = demo.get("occupation_risk_multipliers", {}).get(disease_id, {})
-    if occ_mults and hasattr(person, "occupation"):
-        # Default 0.2 for non-matching occupations: some residual risk
-        # (e.g., office worker helping in warehouse, domestic accident)
-        occ_mult = occ_mults.get(person.occupation, OCCUPATION_MISMATCH_FALLBACK_MULTIPLIER)
-        rate *= float(occ_mult)
-
-    # Lifestyle risk multipliers (smoking + BMI) — per-disease application
-    smoking_mult_lm = float(smoking_mults.get(disease_id, 1.0))
-    bmi_mult_lm = float(bmi_mults.get(disease_id, 1.0))
-    rate *= smoking_mult_lm * bmi_mult_lm
 
     if rng.random() >= rate:
         return None
@@ -890,6 +914,7 @@ def generate_monthly_events(
     incidence = demo.get("disease_incidence", {})
 
     sorted_age_rates_by_disease = _sorted_age_rates(incidence)
+    risk_factors_by_disease = incidence_risk_factors(demo)
 
     for person in registry.persons.values():
         # Only persons in the population on this month's event date
@@ -898,7 +923,7 @@ def generate_monthly_events(
         if not person.is_in_population_at(event_date):
             continue
 
-        lifestyle = _lifestyle_multipliers(person, demo)
+        holds: dict[str, bool] = {}
         for disease_id, disease_spec in incidence.items():
             # A scheduled admission is booked ahead on its own stream (generate_elective_bookings).
             if disease_spec.get("event_type") == ELECTIVE_ADMISSION_EVENT:
@@ -908,7 +933,8 @@ def generate_monthly_events(
                 disease_id,
                 disease_spec,
                 sorted_age_rates_by_disease.get(disease_id),
-                lifestyle,
+                risk_factors_by_disease.get(disease_id),
+                holds,
                 demo,
                 year,
                 month,
@@ -989,12 +1015,13 @@ def generate_elective_bookings(
         if spec.get("event_type") == ELECTIVE_ADMISSION_EVENT
     }
     rates = _sorted_age_rates(incidence)
+    risk_factors_by_disease = incidence_risk_factors(demo)
     event_date = date(year, month, EVENT_MID_OF_MONTH_DAY)
     events: list[LifeEvent] = []
     for person in registry.persons.values():
         if not person.is_in_population_at(event_date):
             continue
-        lifestyle = _lifestyle_multipliers(person, demo)
+        holds: dict[str, bool] = {}
         for disease_id, spec in incidence.items():
             key = f"{person.person_id}|{disease_id}|{year:04d}-{month:02d}"
             rng = derive_phase_rng(master_seed, PHASE_ELECTIVE_BOOKING, key)
@@ -1003,7 +1030,8 @@ def generate_elective_bookings(
                 disease_id,
                 spec,
                 rates.get(disease_id),
-                lifestyle,
+                risk_factors_by_disease.get(disease_id),
+                holds,
                 demo,
                 year,
                 month,

@@ -62,8 +62,8 @@ every other block is optional.
 
 A disease YAML holds no incidence: the population module reads the incidence,
 the seasonal curve and the risk multipliers of a disease from
-`locale/<cc>/demographics.yaml` (`disease_incidence`, `seasonal_modifiers`,
-`disease_risk_multipliers`) only. The `incidence` block the disease YAMLs once
+`locale/<cc>/demographics.yaml` (`disease_incidence` with its `risk_factors`,
+`seasonal_modifiers`) only. The `incidence` block the disease YAMLs once
 carried was never read and had drifted from the locale values; it was deleted in
 Issue #4483, which moved its entries with no locale counterpart
 (`vaccine_protection`, `time_of_day_pattern`, a probabilistic `prerequisite`)
@@ -371,9 +371,9 @@ These are in `clinical_course`, not here (`sample_archetype`, `_apply_archetype_
 
 The locale demographics are the incidence source. The population module's
 `generate_monthly_events` reads the incidence by age and sex, the seasonal
-modifiers and the chronic-condition risk multipliers of each disease from
-`locale/<cc>/demographics.yaml` (`disease_incidence`, `seasonal_modifiers`,
-`disease_risk_multipliers`); the disease module provides no incidence and has no
+modifiers and the risk factors of each disease from
+`locale/<cc>/demographics.yaml` (`disease_incidence` with its `risk_factors`,
+`seasonal_modifiers`); the disease module provides no incidence and has no
 `get_monthly_incidence` function. Vaccine protection against a disease is not
 modelled; the authored effectiveness and duration per vaccine are kept under
 `planned.incidence.vaccine_protection` of the disease YAML (Issue #4483).

@@ -1,8 +1,7 @@
 """Strict ED-occupation gate.
 
 Workplace-specific ED chief complaints (`chemical_exposure`,
-`crush_injury_hand`, `industrial_burn_severe`, `fall_from_height`,
-`electrical_injury`, `eye_foreign_body`) in
+`eye_foreign_body`) in
 ``clinosim/modules/encounter/reference_data/*.yaml`` carry
 "at workplace" / "work-related" text and are only coherent on
 occupations whose workplace exposes the person to the hazard. The ED
@@ -27,14 +26,22 @@ import pytest
 from clinosim.locale.loader import load_demographics
 from clinosim.simulator._scheduling_thresholds import ED_OCCUPATION_MISMATCH_FALLBACK
 
-_WORKPLACE_SPECIFIC_CCS = (
-    "chemical_exposure",
-    "crush_injury_hand",
-    "industrial_burn_severe",
-    "fall_from_height",
-    "electrical_injury",
-    "eye_foreign_body",
-)
+_WORKPLACE_SPECIFIC_CCS = ("chemical_exposure", "eye_foreign_body")
+
+# The work injuries that are admissions (``disease_incidence``): their occupation table is a ``by: occupation``
+# line of the entry's ``risk_factors`` (Issue #5361), with a residual risk for the occupations it does not list.
+_WORKPLACE_ADMISSIONS = ("crush_injury_hand", "industrial_burn_severe", "fall_from_height", "electrical_injury")
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("country", ["US", "JP"])
+@pytest.mark.parametrize("disease_id", _WORKPLACE_ADMISSIONS)
+def test_a_work_injury_admission_has_an_occupation_risk_factor(country: str, disease_id: str) -> None:
+    entry = load_demographics(country)["disease_incidence"][disease_id]
+    tables = [factor for factor in entry["risk_factors"] if factor.get("by") == "occupation"]
+    assert len(tables) == 1, f"{country} {disease_id}: one 'by: occupation' line is expected"
+    assert tables[0]["multipliers"] and all(m > 0 for m in tables[0]["multipliers"].values())
+    assert tables[0]["otherwise"] == 0.2
 
 
 @pytest.mark.unit

@@ -89,7 +89,7 @@ flowchart TD
 | `patient` | `population` | `disease`, `drug_safety`, `longitudinal`, `observation` |
 | `pediatric` | — | `immunization`, `physiology`, `population` |
 | `physiology` | `observation`, `order` | `longitudinal` |
-| `population` | `allergy`, `disease`, `encounter`, `immunization` | `identity`, `longitudinal`, `pediatric` |
+| `population` | `allergy`, `clinical_course`, `disease`, `encounter`, `immunization` | `identity`, `longitudinal`, `pediatric` |
 | `procedure` | `disease`, `encounter` | `document`, `imaging` |
 | `prophylaxis` | `order` | `drug_safety`, `population`, `renal` |
 | `renal` | `observation`, `order`, `procedure` | `drug_safety`, `physiology`, `population` |

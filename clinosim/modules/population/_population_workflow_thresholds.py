@@ -50,7 +50,6 @@ __all__ = [
     "MIXED_CONDITIONS_MIN_AGE_DEFAULT",
     "MIXED_CONDITIONS_MIN_CHRONIC_DEFAULT",
     "MIXED_CONDITIONS_PROBABILITY_DEFAULT",
-    "OCCUPATION_MISMATCH_FALLBACK_MULTIPLIER",
     "PRIOR_HOSPITALIZATION_RECURRENCE_MULTIPLIER",
     "RANDOM_MONTH_MAX_EXCLUSIVE",
     "MIN_RANDOM_MONTH",
@@ -88,17 +87,6 @@ Empirical tuning for the synthetic simulator: 50% higher recurrence
 risk after a prior episode approximates the well-documented rehospi-
 talization risk premium for chronic-relapsing conditions (heart-failure
 readmission, COPD exacerbation, etc.)."""
-
-OCCUPATION_MISMATCH_FALLBACK_MULTIPLIER: float = 0.2
-"""Occupation-risk multiplier applied when the disease has an
-occupation-risk table but the person's occupation is not in it.
-
-Empirical tuning for the synthetic simulator: 20% baseline residual
-risk covers plausible domestic accidents, occasional exposure outside
-one's primary occupation (e.g. an office worker helping in a
-warehouse), etc. — without dropping non-matching occupations to zero
-risk (which would over-concentrate work-related disease into the
-listed occupations)."""
 
 
 # ---------------------------------------------------------------------------

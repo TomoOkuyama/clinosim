@@ -1267,3 +1267,6 @@ _.next_change_date  # the same collector's query, for the same callers (Issue #5
 _.record_next_changes  # the ledger's per-record dates: read by the record-level recompute of a resume (Issue #5275)
 _.bare_next_changes  # the dates that belong to no one record, read by the same recompute (Issue #5275)
 _.due_datetime  # QueuedEvent field (simulator/phases/_forward_loop.py): the heap entry carries the same value; read by the saved-state tests
+_.decides  # DecisionPoint field read by the specification guard (tests/unit/modules/clinical_course/test_decision_points_5361.py)
+_.written_at  # DecisionPoint field read by the specification guard
+_.normalization  # DecisionPoint field read by the specification guard

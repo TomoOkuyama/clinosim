@@ -294,6 +294,9 @@ in `chronic_prevalence` are removed from the locale `demographics.yaml`.
 
 - `clinosim.modules._shared` — `is_jp`, `normalize_probabilities`
   (with `fallback="raise"` at every callsite).
+- `clinosim.modules.clinical_course.risk_factors` — `compile_risk_factors`,
+  `RiskFactors`: the `risk_factors` list of a `disease_incidence` entry
+  (decision point `acute_incidence`).
 - `clinosim.modules.disease.protocol` — `load_disease_protocol` for
   the acute-event dispatch.
 - `clinosim.modules.disease.severity` — `sample_severity` at

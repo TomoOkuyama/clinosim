@@ -105,6 +105,11 @@
    "sha256": "2ff609bfafcfbc1b",
    "true": 1166
   },
+  "benign_prostatic_hyperplasia": {
+   "accepted": true,
+   "sha256": "9e978077914a883e",
+   "true": 770
+  },
   "bilateral_dvt": {
    "accepted": false,
    "sha256": "78e93120bbe8a6ec",
@@ -122,7 +127,7 @@
   },
   "ckd": {
    "accepted": true,
-   "sha256": "9e978077914a883e",
+   "sha256": "12196fb50e093d06",
    "true": 770
   },
   "clinical_ascvd": {
@@ -137,12 +142,12 @@
   },
   "colorectal_cancer": {
    "accepted": true,
-   "sha256": "9e978077914a883e",
+   "sha256": "12196fb50e093d06",
    "true": 770
   },
   "copd": {
    "accepted": true,
-   "sha256": "12196fb50e093d06",
+   "sha256": "9e978077914a883e",
    "true": 770
   },
   "copd_gold_4": {
@@ -162,28 +167,33 @@
   },
   "dementia": {
    "accepted": true,
-   "sha256": "12196fb50e093d06",
+   "sha256": "9e978077914a883e",
    "true": 770
   },
   "depression": {
    "accepted": true,
-   "sha256": "9e978077914a883e",
+   "sha256": "12196fb50e093d06",
    "true": 770
   },
   "diabetes": {
    "accepted": true,
-   "sha256": "352ec154d3485861",
+   "sha256": "54bfa2ca1c8a0068",
    "true": 1144
   },
   "dyslipidemia": {
    "accepted": true,
-   "sha256": "9e978077914a883e",
+   "sha256": "12196fb50e093d06",
    "true": 770
   },
   "first_presentation_t1dm": {
    "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
+  },
+  "gerd": {
+   "accepted": true,
+   "sha256": "9e978077914a883e",
+   "true": 770
   },
   "heart_failure": {
    "accepted": true,
@@ -210,12 +220,22 @@
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
+  "hypertension": {
+   "accepted": true,
+   "sha256": "58593db62d92baf3",
+   "true": 1518
+  },
   "hypertension_uncontrolled": {
    "accepted": true,
-   "sha256": "352ec154d3485861",
-   "true": 1144
+   "sha256": "58593db62d92baf3",
+   "true": 1518
   },
   "hyperthyroidism": {
+   "accepted": true,
+   "sha256": "12196fb50e093d06",
+   "true": 770
+  },
+  "hypothyroidism": {
    "accepted": true,
    "sha256": "9e978077914a883e",
    "true": 770
@@ -250,9 +270,14 @@
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
-  "liver_cirrhosis": {
+  "knee_osteoarthritis": {
    "accepted": true,
    "sha256": "9e978077914a883e",
+   "true": 770
+  },
+  "liver_cirrhosis": {
+   "accepted": true,
+   "sha256": "12196fb50e093d06",
    "true": 770
   },
   "liver_disease": {
@@ -272,7 +297,7 @@
   },
   "metastatic_cancer": {
    "accepted": true,
-   "sha256": "12196fb50e093d06",
+   "sha256": "9e978077914a883e",
    "true": 770
   },
   "multiple_comorbidities": {
@@ -301,6 +326,11 @@
    "true": 1342
   },
   "osteoporosis": {
+   "accepted": true,
+   "sha256": "12196fb50e093d06",
+   "true": 770
+  },
+  "parkinson_disease": {
    "accepted": true,
    "sha256": "9e978077914a883e",
    "true": 770
@@ -459,51 +489,51 @@
  "diseases": {
   "acute_appendicitis": {
    "archetypes": "1f9301a2b7ad93ee",
-   "severity": "b4a18d78e34d3983"
+   "severity": "8a41d6a96642893a"
   },
   "acute_cholecystitis": {
    "archetypes": "9f0c4419a447eca3",
-   "severity": "799ff158cca62949"
+   "severity": "9e526496404dc2d3"
   },
   "acute_kidney_injury": {
-   "archetypes": "094f7a0631ed8f43",
-   "severity": "3c829e149775bb5d"
+   "archetypes": "151f28cb2b04b5fa",
+   "severity": "80f15591aa593e33"
   },
   "acute_mi": {
-   "archetypes": "22f0544b40002527",
-   "severity": "2f50c18c317c0156"
+   "archetypes": "62eb6a7316d736c2",
+   "severity": "b5d6c5e873b79b1c"
   },
   "acute_pancreatitis": {
    "archetypes": "a83ea8fbe97fe5c4",
-   "severity": "64ca5360262e91ae"
+   "severity": "18d2c9a263ac6225"
   },
   "alcohol_withdrawal": {
    "archetypes": "08d4d78b8fedad21",
    "severity": "9f27c3266d5d57f8"
   },
   "aspiration_pneumonia": {
-   "archetypes": "2b889325825f2312",
-   "severity": "9fe1f9b12742b9fa"
+   "archetypes": "745ab8caa01310e1",
+   "severity": "8bedf6f06c82bfb2"
   },
   "asthma_exacerbation": {
    "archetypes": "45a44759f77703d4",
    "severity": "565e5b29e58d957a"
   },
   "atrial_fibrillation_rvr": {
-   "archetypes": "e751f7c92a24fa54",
-   "severity": "a40e06dfb6e54e9c"
+   "archetypes": "1d2143bef0ce110e",
+   "severity": "cd9c1a0bcd887f6f"
   },
   "bacterial_pneumonia": {
    "archetypes": "bd736e95971f9f3f",
-   "severity": "cfa4b6fbaf71cc8c"
+   "severity": "4fd0d72fe16f84f9"
   },
   "cellulitis": {
-   "archetypes": "e5787531c40429c8",
-   "severity": "296bb74d7f0b37f0"
+   "archetypes": "1c02d26bc0b9b0b4",
+   "severity": "3cf62fd16367d9e7"
   },
   "cerebral_infarction": {
-   "archetypes": "7b31274e9ea27d1b",
-   "severity": "3ec9c4b1035c44c6"
+   "archetypes": "3a476b5464e022ee",
+   "severity": "ee094c1bbab7db2b"
   },
   "copd_exacerbation": {
    "archetypes": "fa7782dbadd4b31a",
@@ -514,48 +544,48 @@
    "severity": "7acae77f09639664"
   },
   "diabetic_ketoacidosis": {
-   "archetypes": "a9103aa787a8c71d",
-   "severity": "10c4a4dfff1b0315"
+   "archetypes": "58b9cc7d99a03f5c",
+   "severity": "6d6e507cfa9c62f7"
   },
   "elective_knee_arthroplasty": {
    "archetypes": "a47b7e7c754f5668",
    "severity": "5a451589f78f01ca"
   },
   "gi_bleeding": {
-   "archetypes": "fd08cf1d26758008",
-   "severity": "74790d8ce309b277"
+   "archetypes": "6f8bd45ca3a9720a",
+   "severity": "dbffc50910dbcd1d"
   },
   "heart_failure_exacerbation": {
    "archetypes": "88e6089231398490",
-   "severity": "8d14759990d6bceb"
+   "severity": "dfe4b265984e3fc8"
   },
   "hemorrhagic_stroke": {
    "archetypes": "f2690c43db6282dd",
-   "severity": "376c864adcd1a572"
+   "severity": "c5a145aaa17d0951"
   },
   "hip_fracture": {
    "archetypes": "88e6089231398490",
-   "severity": "543bfa1aecafa256"
+   "severity": "8fb2d2fef3443d42"
   },
   "ileus": {
    "archetypes": "a25a8f4799fbfc30",
-   "severity": "ed8b581109bc1bb8"
+   "severity": "8769cf73d8d9b6e1"
   },
   "influenza": {
    "archetypes": "f0ec9adaf76b6ab0",
-   "severity": "a5d852116f400ef4"
+   "severity": "98a655e10f90c3af"
   },
   "liver_cirrhosis_decompensated": {
-   "archetypes": "e34f735bddd6471f",
-   "severity": "c541fb2243a1c0c3"
+   "archetypes": "389a0764637a94df",
+   "severity": "d144892a8b93cd5c"
   },
   "pulmonary_embolism": {
    "archetypes": "497a194076370ead",
-   "severity": "519b46326a7f5909"
+   "severity": "a33f586bc6388c1f"
   },
   "sepsis": {
-   "archetypes": "e15d091880ed1276",
-   "severity": "a8e01de85b255e6d"
+   "archetypes": "7d4a544b1aaf5488",
+   "severity": "472f6203043011f2"
   },
   "subdural_hematoma": {
    "archetypes": "88e6089231398490",
@@ -566,16 +596,16 @@
    "severity": "56cdae4211072e98"
   },
   "urinary_tract_infection": {
-   "archetypes": "202f3d7b021001b5",
-   "severity": "b8e4e72a9ae31aad"
+   "archetypes": "df3ec90f19c47d05",
+   "severity": "c3b1c000c3c894cf"
   },
   "vertebral_compression_fracture": {
-   "archetypes": "52fdb37de8c85838",
-   "severity": "0994f0f8c61c2b18"
+   "archetypes": "42318b7fac065eab",
+   "severity": "83f7497bf96986a8"
   },
   "wrist_fracture_surgical": {
    "archetypes": "88e6089231398490",
-   "severity": "1d2fa70ce1788173"
+   "severity": "f425935dc6db6380"
   }
  },
  "severity_modifiers": {
@@ -669,6 +699,11 @@
    "sha256": "92b9e64835132969",
    "true": 576
   },
+  "benign_prostatic_hyperplasia": {
+   "accepted": true,
+   "sha256": "757ce31092c65549",
+   "true": 384
+  },
   "bilateral_dvt": {
    "accepted": true,
    "sha256": "1c6bd99bfc5cd3d1",
@@ -681,7 +716,7 @@
   },
   "ckd": {
    "accepted": true,
-   "sha256": "757ce31092c65549",
+   "sha256": "28060a08521cd267",
    "true": 384
   },
   "clinical_ascvd": {
@@ -696,12 +731,12 @@
   },
   "colorectal_cancer": {
    "accepted": true,
-   "sha256": "757ce31092c65549",
+   "sha256": "28060a08521cd267",
    "true": 384
   },
   "copd": {
    "accepted": true,
-   "sha256": "28060a08521cd267",
+   "sha256": "757ce31092c65549",
    "true": 384
   },
   "copd_gold_4": {
@@ -721,22 +756,22 @@
   },
   "dementia": {
    "accepted": true,
-   "sha256": "28060a08521cd267",
+   "sha256": "757ce31092c65549",
    "true": 384
   },
   "depression": {
    "accepted": true,
-   "sha256": "757ce31092c65549",
+   "sha256": "28060a08521cd267",
    "true": 384
   },
   "diabetes": {
    "accepted": true,
-   "sha256": "d30bf7dd575291de",
+   "sha256": "f38e88573c31a9e3",
    "true": 576
   },
   "dyslipidemia": {
    "accepted": true,
-   "sha256": "757ce31092c65549",
+   "sha256": "28060a08521cd267",
    "true": 384
   },
   "first_presentation_t1dm": {
@@ -748,6 +783,11 @@
    "accepted": true,
    "sha256": "1c6bd99bfc5cd3d1",
    "true": 0
+  },
+  "gerd": {
+   "accepted": true,
+   "sha256": "757ce31092c65549",
+   "true": 384
   },
   "heart_failure": {
    "accepted": true,
@@ -774,12 +814,22 @@
    "sha256": "1c6bd99bfc5cd3d1",
    "true": 0
   },
+  "hypertension": {
+   "accepted": true,
+   "sha256": "6e978a663d70312d",
+   "true": 768
+  },
   "hypertension_uncontrolled": {
    "accepted": true,
-   "sha256": "d30bf7dd575291de",
-   "true": 576
+   "sha256": "6e978a663d70312d",
+   "true": 768
   },
   "hyperthyroidism": {
+   "accepted": true,
+   "sha256": "28060a08521cd267",
+   "true": 384
+  },
+  "hypothyroidism": {
    "accepted": true,
    "sha256": "757ce31092c65549",
    "true": 384
@@ -799,9 +849,14 @@
    "sha256": "1c6bd99bfc5cd3d1",
    "true": 0
   },
-  "liver_cirrhosis": {
+  "knee_osteoarthritis": {
    "accepted": true,
    "sha256": "757ce31092c65549",
+   "true": 384
+  },
+  "liver_cirrhosis": {
+   "accepted": true,
+   "sha256": "28060a08521cd267",
    "true": 384
   },
   "liver_disease": {
@@ -821,7 +876,7 @@
   },
   "metastatic_cancer": {
    "accepted": true,
-   "sha256": "28060a08521cd267",
+   "sha256": "757ce31092c65549",
    "true": 384
   },
   "multiple_comorbidities": {
@@ -850,6 +905,11 @@
    "true": 672
   },
   "osteoporosis": {
+   "accepted": true,
+   "sha256": "28060a08521cd267",
+   "true": 384
+  },
+  "parkinson_disease": {
    "accepted": true,
    "sha256": "757ce31092c65549",
    "true": 384

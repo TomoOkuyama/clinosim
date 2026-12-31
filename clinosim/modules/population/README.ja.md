@@ -267,6 +267,9 @@ JP は独自の `lifestyle_distribution` を持つ (Issue #4880: 現在喫煙は
 
 - `clinosim.modules._shared` — `is_jp`, `normalize_probabilities`
   (全 callsite で `fallback="raise"`)。
+- `clinosim.modules.clinical_course.risk_factors` — `compile_risk_factors`、
+  `RiskFactors`。`disease_incidence` の各疾患の `risk_factors` 一覧
+  (判定点 `acute_incidence`)。
 - `clinosim.modules.disease.protocol` — acute event dispatch 用の
   `load_disease_protocol`。
 - `clinosim.modules.disease.severity` — 入院判断時の
