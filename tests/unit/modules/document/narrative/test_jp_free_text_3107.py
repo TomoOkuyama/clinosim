@@ -53,9 +53,9 @@ def test_npo_orders_are_japanese(text: str, ja: str) -> None:
     ("proc_type", "ja"),
     [
         ("hemiarthroplasty", "人工骨頭置換術"),
-        ("laparoscopic appendectomy", "腹腔鏡下虫垂切除術"),
-        ("laparoscopic cholecystectomy", "腹腔鏡下胆嚢摘出術"),
-        ("ORIF", "観血的整復固定術"),
+        ("laparoscopic_appendectomy", "腹腔鏡下虫垂切除術"),
+        ("laparoscopic_cholecystectomy", "腹腔鏡下胆嚢摘出術"),
+        ("orif", "観血的整復固定術"),
     ],
 )
 def test_surgery_names_are_japanese(proc_type: str, ja: str) -> None:

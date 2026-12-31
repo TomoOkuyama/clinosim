@@ -18,5 +18,5 @@ metadata:
   name: code_mapping_procedure
   source: clinosim
 
-ORIF_femur: "27236"
+orif_femur: "27236"
 hemiarthroplasty_hip: "27125"

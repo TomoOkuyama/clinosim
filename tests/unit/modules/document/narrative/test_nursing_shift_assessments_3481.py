@@ -122,7 +122,7 @@ def _surgery(start: str) -> dict:
     return {
         "encounter_id": "E1",
         "category_code": SURGICAL_PROCEDURE,
-        "procedure_type": "ORIF",
+        "procedure_type": "orif",
         "start_datetime": start,
     }
 

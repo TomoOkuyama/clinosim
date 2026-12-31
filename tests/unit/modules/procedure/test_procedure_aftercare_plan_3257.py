@@ -155,7 +155,7 @@ def test_pci_operative_note_monitors_the_access_site_not_a_wound() -> None:
 
 
 def test_open_surgery_operative_note_keeps_the_wound_plan() -> None:
-    proc = _proc(procedure_type="ORIF", procedure_code="27236", procedure_code_us="27236", procedure_code_jp="K0463")
+    proc = _proc(procedure_type="orif", procedure_code="27236", procedure_code_us="27236", procedure_code_jp="K0463")
     text, _ = op_pn_notes.build_op_postop_plan(TemplateNarrativeGenerator(), _ctx(proc, "en"))
     assert "wound" in text
 
@@ -213,7 +213,7 @@ def test_disease_approach_has_no_conditional_text(approach: str) -> None:
     ],
 )
 def test_jp_operative_note_has_no_english_approach(approach: str) -> None:
-    proc = _proc(procedure_type="laparoscopic appendectomy", approach=approach, procedure_code="K718-2")
+    proc = _proc(procedure_type="laparoscopic_appendectomy", approach=approach, procedure_code="K718-2")
     gen = TemplateNarrativeGenerator()
     for builder in (op_pn_notes.build_op_procedure_name, op_pn_notes.build_op_course):
         text, _ = builder(gen, _ctx(proc, "ja"))
@@ -248,5 +248,5 @@ def test_crush_hand_surgery_records_its_approach(country: str) -> None:
         np.random.default_rng(7),
         country,
     )
-    assert record.procedure_type == "complex hand surgery"
+    assert record.procedure_type == "complex_hand_surgery"
     assert record.approach == "debridement, fixation, and tendon/nerve repair"

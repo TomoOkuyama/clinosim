@@ -23,7 +23,7 @@ class ProcedureRecord:
     procedure_id: str = ""
     patient_id: str = ""
     encounter_id: str = ""
-    procedure_type: str = ""  # "ORIF" | "hemiarthroplasty" | "thoracentesis" | ...
+    procedure_type: str = ""  # "orif" | "hemiarthroplasty" | "thoracentesis" | ...
     procedure_code: str = ""  # K-code (JP) or CPT (US) — primary code for this country
     procedure_code_jp: str = ""  # K-code (always populated if available)
     procedure_code_us: str = ""  # CPT (always populated if available)

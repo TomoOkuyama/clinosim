@@ -143,10 +143,10 @@ def test_other_protocols_keep_their_primary_code() -> None:
 def test_femoral_neck_fixation_and_head_injury_follow_the_diagnosis() -> None:
     protocol = load_disease_protocol("fall_from_height")
     operate, spec = surgery_for_diagnosis(protocol, "S72.0", "moderate")
-    assert operate and spec["procedure_mapping_key"] == "ORIF_femur"
+    assert operate and spec["procedure_mapping_key"] == "orif_femur"
     assert surgery_for_diagnosis(protocol, "S06.9", "moderate") == (False, {})
     operate, spec = surgery_for_diagnosis(protocol, "S06.9", "severe")
-    assert operate and spec["type"] == "Craniotomy"
+    assert operate and spec["type"] == "craniotomy"
     # A diagnosis without an entry keeps the protocol's default operation.
     assert surgery_for_diagnosis(protocol, "S32.0", "severe") == (True, {})
 
@@ -169,7 +169,7 @@ def test_simulate_surgery_uses_the_diagnosis_override() -> None:
         "US",
         overrides=spec,
     )
-    assert proc.procedure_type == "ORIF" and proc.procedure_code_us == "27236" and proc.procedure_code_jp == "K0463"
+    assert proc.procedure_type == "orif" and proc.procedure_code_us == "27236" and proc.procedure_code_jp == "K0463"
 
 
 def test_external_cause_is_us_only_and_follows_the_mechanism_of_the_disease() -> None:

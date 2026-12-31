@@ -52,12 +52,12 @@ laterality:
   sides: {left: 1, right: 1}  # relative weights: left and right equally likely
   types:
     craniotomy_hematoma_evacuation: {source: lesion}
-    Craniotomy: {source: lesion}
+    craniotomy: {source: lesion}
     hemiarthroplasty: {source: imaging, imaging_site: hip}
-    ORIF: {source: imaging, imaging_site: hip, imaging_diseases: [hip_fracture]}
-    Total knee arthroplasty: {source: imaging, imaging_site: knee}
-    ORIF with volar locking plate: {source: imaging, imaging_site: wrist}
-    orthopedic fracture fixation: {source: draw}
+    orif: {source: imaging, imaging_site: hip, imaging_diseases: [hip_fracture]}
+    total_knee_arthroplasty: {source: imaging, imaging_site: knee}
+    orif_volar_locking_plate: {source: imaging, imaging_site: wrist}
+    orthopedic_fracture_fixation: {source: draw}
     central_line: {source: draw}
 
 # Per procedure type: the options the type draws, each a map slug -> weight.

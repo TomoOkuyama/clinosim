@@ -195,7 +195,7 @@ def simulate_surgery(
         proc_code_us = load_code_mapping("procedure", "US")[mapping_key]
     else:
         # Read procedure codes from disease YAML
-        proc_type = proc_data.get("type", "surgery").split("/")[0].strip().split(" or ")[0].strip()
+        proc_type = str(proc_data.get("type", "surgery"))
         proc_code_jp = proc_data.get("procedure_code_jp", "")
         proc_code_us = proc_data.get("procedure_code_us", "")
         # Issue #3406: the protocol's own list, else what the procedure type leaves by definition.

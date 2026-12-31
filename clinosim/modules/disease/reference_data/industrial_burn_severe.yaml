@@ -286,14 +286,14 @@ drugs:
 
 procedure:
   postoperative_pain_level: 0.7   # operative-day pain floor (Issue #2080)
-  type: "debridement and skin grafting"
+  type: debridement_and_skin_grafting
   procedure_code_jp: "K013"
   procedure_code_us: "15100"
   typical_duration_minutes: {mean: 180, sd: 90, min: 60, max: 360}
   anesthesia: "general"
   estimated_blood_loss_ml: {mean: 400, sd: 300, min: 100, max: 1500}
   approach:
-    "debridement and skin grafting": "staged escharectomy followed by split-thickness autograft"
+    debridement_and_skin_grafting: "staged escharectomy followed by split-thickness autograft"
 
 target_los:
   japan:

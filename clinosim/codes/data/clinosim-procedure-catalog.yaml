@@ -72,8 +72,8 @@ metadata:
 # femoral head is submitted by local practice only).
 specimens:
   bowel_resection: [colon_segment]
-  laparoscopic appendectomy: [appendix]
-  laparoscopic cholecystectomy: [gallbladder]
+  laparoscopic_appendectomy: [appendix]
+  laparoscopic_cholecystectomy: [gallbladder]
 
 # Device a procedure type leaves in the patient, per procedure type (Issue
 # #3406), as keys of locale/shared/narrative_op_implants.yaml. The procedure
@@ -85,8 +85,8 @@ specimens:
 implants:
   coronary_pci: [drug-eluting stent]
   pacemaker_implant: [pacemaker generator, pacing leads]
-  Total knee arthroplasty: [total knee prosthesis]
-  ORIF with volar locking plate: [volar locking plate]
+  total_knee_arthroplasty: [total knee prosthesis]
+  orif_volar_locking_plate: [volar locking plate]
 
 bedside:
   - {type: urinary_catheter, cpt: "51702", k_code: "J063", name: {en: "Urinary catheter insertion", ja: "尿道カテーテル挿入"}, anesthesia: none, aftercare: urinary_catheter, duration_minutes: {mean: 7, sd: 2.5, min: 3, max: 14}}
@@ -143,14 +143,14 @@ named:
   # Surgical procedure types the procedure engine records from the disease
   # protocols' `procedure.type` (Issue #3107); JP names per 診療報酬点数表
   # wording.
-  - {type: ORIF, name: {en: "Open reduction and internal fixation (ORIF)", ja: "観血的整復固定術"}, aftercare: surgical_wound}
+  - {type: orif, name: {en: "Open reduction and internal fixation (ORIF)", ja: "観血的整復固定術"}, aftercare: surgical_wound}
   - {type: hemiarthroplasty, name: {en: "Hemiarthroplasty", ja: "人工骨頭置換術"}, aftercare: surgical_wound}
-  - {type: laparoscopic appendectomy, name: {en: "Laparoscopic appendectomy", ja: "腹腔鏡下虫垂切除術"}, aftercare: surgical_wound}
-  - {type: laparoscopic cholecystectomy, name: {en: "Laparoscopic cholecystectomy", ja: "腹腔鏡下胆嚢摘出術"}, aftercare: surgical_wound}
-  - {type: complex hand surgery, name: {en: "Complex hand surgery", ja: "手の複合組織損傷手術"}, aftercare: surgical_wound}
-  - {type: Total knee arthroplasty, name: {en: "Total knee arthroplasty", ja: "人工膝関節全置換術"}, aftercare: surgical_wound}
-  - {type: orthopedic fracture fixation, name: {en: "Fracture fixation", ja: "骨折観血的手術"}, aftercare: surgical_wound}
-  - {type: debridement and skin grafting, name: {en: "Debridement and skin grafting", ja: "デブリードマン・植皮術"}, aftercare: surgical_wound}
-  - {type: Craniotomy, name: {en: "Craniotomy", ja: "開頭術"}, aftercare: neurosurgical}
-  - {type: exploratory laparotomy, name: {en: "Exploratory laparotomy", ja: "試験開腹術"}, aftercare: surgical_wound}
-  - {type: ORIF with volar locking plate, name: {en: "ORIF with volar locking plate", ja: "掌側ロッキングプレート固定術"}, aftercare: surgical_wound}
+  - {type: laparoscopic_appendectomy, name: {en: "Laparoscopic appendectomy", ja: "腹腔鏡下虫垂切除術"}, aftercare: surgical_wound}
+  - {type: laparoscopic_cholecystectomy, name: {en: "Laparoscopic cholecystectomy", ja: "腹腔鏡下胆嚢摘出術"}, aftercare: surgical_wound}
+  - {type: complex_hand_surgery, name: {en: "Complex hand surgery", ja: "手の複合組織損傷手術"}, aftercare: surgical_wound}
+  - {type: total_knee_arthroplasty, name: {en: "Total knee arthroplasty", ja: "人工膝関節全置換術"}, aftercare: surgical_wound}
+  - {type: orthopedic_fracture_fixation, name: {en: "Fracture fixation", ja: "骨折観血的手術"}, aftercare: surgical_wound}
+  - {type: debridement_and_skin_grafting, name: {en: "Debridement and skin grafting", ja: "デブリードマン・植皮術"}, aftercare: surgical_wound}
+  - {type: craniotomy, name: {en: "Craniotomy", ja: "開頭術"}, aftercare: neurosurgical}
+  - {type: exploratory_laparotomy, name: {en: "Exploratory laparotomy", ja: "試験開腹術"}, aftercare: surgical_wound}
+  - {type: orif_volar_locking_plate, name: {en: "ORIF with volar locking plate", ja: "掌側ロッキングプレート固定術"}, aftercare: surgical_wound}

@@ -64,7 +64,7 @@ def test_metadata_covers_all_bedside_procedures():
 
 
 def test_metadata_covers_surgery_types():
-    for proc_type in ("ORIF", "hemiarthroplasty", "surgery"):
+    for proc_type in ("orif", "hemiarthroplasty", "surgery"):
         assert proc_type in _PROCEDURE_METADATA
         assert _PROCEDURE_METADATA[proc_type].category_code == "387713003"
 
@@ -121,7 +121,7 @@ def _proc_dict(**overrides) -> dict:
         "procedure_id": "PROC-PAT-001",
         "patient_id": "PAT-001",
         "encounter_id": "ENC-PAT-001-0001",
-        "procedure_type": "ORIF",
+        "procedure_type": "orif",
         "procedure_code": "27236",
         "procedure_code_jp": "K0463",
         "procedure_code_us": "27236",

@@ -25,14 +25,14 @@ readmission_eligible: false
 
 procedure:
   postoperative_pain_level: 0.5   # operative-day pain floor (Issue #2080)
-  type: "laparoscopic appendectomy"
+  type: laparoscopic_appendectomy
   procedure_code_jp: "K718-2"
   procedure_code_us: "44970"   # CPT: Laparoscopic appendectomy
   typical_duration_minutes: {mean: 60, sd: 20, min: 30, max: 120}
   anesthesia: "general"
   estimated_blood_loss_ml: {mean: 50, sd: 30, min: 10, max: 200}
   approach:
-    laparoscopic appendectomy: "laparoscopic approach with 3-port technique"
+    laparoscopic_appendectomy: "laparoscopic approach with 3-port technique"
 diagnostic:
   diagnostic_difficulty: 0.25   # Classic presentation is clear, but atypical (retrocecal, early) can mimic other diagnoses
 

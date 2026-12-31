@@ -37,8 +37,8 @@ from clinosim.types.procedure import ProcedureRecord
 pytestmark = pytest.mark.unit
 
 _EXPECTED = {
-    "laparoscopic appendectomy": ("appendix", "421615004"),
-    "laparoscopic cholecystectomy": ("gallbladder", "309205005"),
+    "laparoscopic_appendectomy": ("appendix", "421615004"),
+    "laparoscopic_cholecystectomy": ("gallbladder", "309205005"),
     "bowel_resection": ("colon_segment", "309488006"),
 }
 
@@ -54,7 +54,7 @@ def test_catalog_names_the_resection_specimen(proc_type: str, expected: tuple[st
 
 
 def test_non_resections_send_no_specimen() -> None:
-    for proc_type in ("ORIF", "hemiarthroplasty", "Total knee arthroplasty", "coronary_pci", "wound_debridement"):
+    for proc_type in ("orif", "hemiarthroplasty", "total_knee_arthroplasty", "coronary_pci", "wound_debridement"):
         assert procedure_specimens(proc_type) == ()
     assert procedure_specimens("") == ()
 
@@ -153,7 +153,7 @@ def _proc(**kw: object) -> ProcedureRecord:
         procedure_id="PROC-PAT-1-001",
         patient_id="PAT-1",
         encounter_id="ENC-1",
-        procedure_type="laparoscopic appendectomy",
+        procedure_type="laparoscopic_appendectomy",
         procedure_code="44970",
         procedure_code_us="44970",
         procedure_code_jp="K718-2",
@@ -198,7 +198,7 @@ def test_procedure_note_lists_the_specimen(lang: str, expected: str) -> None:
 
 @pytest.mark.parametrize("lang", ["en", "ja"])
 def test_operative_note_without_specimen_says_none(lang: str) -> None:
-    proc = _proc(procedure_type="ORIF", specimens_sent=[])
+    proc = _proc(procedure_type="orif", specimens_sent=[])
     text, _ = op_pn_notes.build_op_specimens(TemplateNarrativeGenerator(), _note_ctx(proc, lang))
     assert text in {"Specimens sent to pathology: none", "摘出臓器・組織：なし"}
 

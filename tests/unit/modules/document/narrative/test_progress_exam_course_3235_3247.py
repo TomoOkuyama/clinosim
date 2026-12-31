@@ -159,7 +159,7 @@ def _op(day: int) -> dict:
     return {
         "encounter_id": "E1",
         "category_code": "387713003",
-        "procedure_type": "ORIF",
+        "procedure_type": "orif",
         "start_datetime": datetime(2026, 5, 1 + day, 3, 45).isoformat(),
     }
 

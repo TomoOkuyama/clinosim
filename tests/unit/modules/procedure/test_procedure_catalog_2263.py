@@ -46,8 +46,8 @@ def test_procedure_code_per_country() -> None:
 
 
 def test_hip_fracture_codes_come_from_the_locale_mapping() -> None:
-    assert load_code_mapping("procedure", "US") == {"ORIF_femur": "27236", "hemiarthroplasty_hip": "27125"}
-    assert load_code_mapping("procedure", "JP") == {"ORIF_femur": "K0463", "hemiarthroplasty_hip": "K0812"}
+    assert load_code_mapping("procedure", "US") == {"orif_femur": "27236", "hemiarthroplasty_hip": "27125"}
+    assert load_code_mapping("procedure", "JP") == {"orif_femur": "K0463", "hemiarthroplasty_hip": "K0812"}
 
 
 def test_coded_display_tries_k_codes_then_cpt() -> None:

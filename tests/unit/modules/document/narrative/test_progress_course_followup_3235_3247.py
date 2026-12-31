@@ -145,7 +145,7 @@ def _proc(ptype: str, day: int, category: str = "387713003") -> dict:
     [
         ("coronary_pci", 3, "処置後2日目", "Post-procedure day 2"),
         ("coronary_pci", 1, "処置当日", "Day of procedure"),
-        ("ORIF", 3, "術後2日目", "Post-operative day 2"),
+        ("orif", 3, "術後2日目", "Post-operative day 2"),
     ],
 )
 def test_procedure_versus_operation_wording(ptype: str, day: int, ja: str, en: str) -> None:
