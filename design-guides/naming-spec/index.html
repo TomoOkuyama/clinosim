@@ -4200,6 +4200,12 @@
 <td><code>yaml_key_synonym</code></td>
 </tr>
 <tr>
+<td>A drug is named by its catalog id under <code>drug_id</code>. Where an entry names it by text instead (a product with its strength, a drug the catalog does not hold), the key is <code>drug_name</code>. <code>drug</code> alone is the name of a kind of code system (<code>code_systems.drug</code>), not of an entry's drug.</td>
+<td><code>drug_id</code>; <code>drug_name</code></td>
+<td><code>{drug_id: amoxicillin, dose: "500mg"}</code>; <code>{drug_name: "Acetaminophen 500mg", route: "PO"}</code>; not <code>drug:</code></td>
+<td><code>yaml_key_synonym</code></td>
+</tr>
+<tr>
 <td>The bounds of a number that is drawn or accepted are <code>min</code> / <code>max</code>. <code>low</code> / <code>high</code> name the two sides of a scale: the limits of a reference or normal interval (the words of a laboratory report), a level (<code>low</code> / <code>moderate</code> / <code>high</code>), or which side of a limit a finding is on.</td>
 <td><code>min</code> / <code>max</code>; <code>low</code> / <code>high</code></td>
 <td><code>draw_minutes: {min: 10, max: 30}</code>; <code>ranges.K: {low: 3.5, high: 5.0}</code>; <code>limits.heart_rate: {low: bradycardia, high: tachycardia}</code></td>
@@ -4345,7 +4351,7 @@
 <td>#5361</td>
 </tr>
 <tr>
-<td><code>drug</code> beside <code>drug_id</code>: <code>drug</code> is the older key that names a drug by its text, read where no <code>drug_id</code> resolves; every use is read, and the output compared, before one key is fixed; hyphenated <code>kind</code> values</td>
+<td>Hyphenated <code>kind</code> values</td>
 <td>#5360</td>
 </tr>
 <tr>

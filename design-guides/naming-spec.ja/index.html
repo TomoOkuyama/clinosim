@@ -4053,6 +4053,12 @@
 <td><code>yaml_key_synonym</code></td>
 </tr>
 <tr>
+<td>薬剤は <code>drug_id</code> にカタログの ID で書く。文字で名指す項目 (規格つきの製品名、カタログに無い薬) のキーは <code>drug_name</code>。<code>drug</code> だけの語はコード体系の種類の名前 (<code>code_systems.drug</code>) であり、項目の薬剤には使わない。</td>
+<td><code>drug_id</code>、<code>drug_name</code></td>
+<td><code>{drug_id: amoxicillin, dose: "500mg"}</code>、<code>{drug_name: "Acetaminophen 500mg", route: "PO"}</code>。<code>drug:</code> は不可</td>
+<td><code>yaml_key_synonym</code></td>
+</tr>
+<tr>
 <td>抽選する数・受け付ける数の範囲は <code>min</code> / <code>max</code>。<code>low</code> / <code>high</code> は目盛りの両側の名前で、基準範囲・正常範囲の限界 (検査報告書の語)、水準 (<code>low</code> / <code>moderate</code> / <code>high</code>)、所見が限界のどちら側かに使う。</td>
 <td><code>min</code> / <code>max</code>、<code>low</code> / <code>high</code></td>
 <td><code>draw_minutes: {min: 10, max: 30}</code>、<code>ranges.K: {low: 3.5, high: 5.0}</code>、<code>limits.heart_rate: {low: bradycardia, high: tachycardia}</code></td>
@@ -4198,7 +4204,7 @@
 <td>#5361</td>
 </tr>
 <tr>
-<td><code>drug_id</code> と並ぶ <code>drug</code>: <code>drug</code> は薬を文字で名指す古いキーで、<code>drug_id</code> が解決しないところで読まれる。一つのキーに決める前にすべての用例を読み、出力を比較する。ハイフン入りの <code>kind</code> の値</td>
+<td>ハイフン入りの <code>kind</code> の値</td>
 <td>#5360</td>
 </tr>
 <tr>
