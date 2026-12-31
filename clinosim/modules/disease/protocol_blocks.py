@@ -553,6 +553,13 @@ class MonitoringLab(AdmissionLab):
     frequency: str | None = None
 
 
+def _supportive_type(value: str) -> str:
+    """A supportive order type in its one spelling (``order.engine.validate_supportive_type``)."""
+    from clinosim.modules.order.engine import validate_supportive_type
+
+    return validate_supportive_type(value)
+
+
 class SupportiveItem(BaseModel):
     """One ``order_protocols.admission_orders.supportive`` entry: an order named
     ``"<type>: <detail>"`` (a fluid medication by its ``<detail>`` alone;
@@ -562,7 +569,7 @@ class SupportiveItem(BaseModel):
 
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
-    type: str = Field(min_length=1)
+    type: Annotated[str, Field(min_length=1), AfterValidator(_supportive_type)]
     detail: str
     drug_id: str | None = None
     # The regimen of an ``IV_fluid`` line (a key of ``maintenance_iv_fluid.yaml``

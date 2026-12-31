@@ -979,11 +979,11 @@ planned:
         condition: "K < 3.3 mEq/L"
         actions:
           - {type: "insulin_hold", action: "hold_insulin_drip_until_K_above_3.3"}
-          - {type: "K_replace", action: "KCl_40mEq_IV_over_1h"}
+          - {type: "K_replacement", action: "KCl_40mEq_IV_over_1h"}
       potassium_3.3_to_5.3:
         condition: "K 3.3-5.3 mEq/L"
         actions:
-          - {type: "K_replace", action: "KCl_20-40_mEq_per_L_in_each_liter_IV_fluid"}
+          - {type: "K_replacement", action: "KCl_20-40_mEq_per_L_in_each_liter_IV_fluid"}
       anion_gap_closed:
         condition: "Anion gap < 12 and patient tolerating PO"
         actions:
