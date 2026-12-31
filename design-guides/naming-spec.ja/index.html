@@ -4125,10 +4125,10 @@
 <td>レビュー</td>
 </tr>
 <tr>
-<td>単位の文字列は、値を数量として出力する箇所では UCUM コードにする。それと異なる表示用の単位は、ファイルごとではなく単位の表で一度だけ宣言する。</td>
+<td>数量として出力される単位は、<code>clinosim.codes.ucum.ucum_code</code> が解決できる綴りで書く。UCUM コードそのものか、単位の表 <code>codes/data/ucum-aliases.yaml</code> のトークン (<code>mmHg</code> → <code>mm[Hg]</code>)。別の綴りはこの表で一度だけ宣言する。検査の較正目標 (<code>expected_lab_distributions</code>) は、その検査の基準範囲の行と同じ単位で書く (生成値と換算なしで比べられるようにする)。バイタルサインの較正目標 (<code>expected_vital_distributions</code>) は出力されないので、ベッドサイドの書き方 (<code>mmHg</code>、<code>bpm</code>、<code>/min</code>、<code>C</code>) で書く。一つの名前の単位は疾患ファイル全体で一つ。</td>
 <td>—</td>
-<td><code>mm[Hg]</code></td>
-<td>レビュー</td>
+<td><code>unit: "mm[Hg]"</code>、D-dimer はどこでも <code>unit: "ug/mL"</code></td>
+<td><code>test_calibration_target_units_5360.py</code>、レビュー</td>
 </tr>
 </tbody>
 </table>
@@ -4223,10 +4223,6 @@
 </tr>
 <tr>
 <td>YAML の列挙値(<code>route</code> は Issue #5367 で確定): <code>frequency</code> のラベルの大文字・小文字は確定 (§3)。<code>frequency</code> にはコードと文が並び (モニタリング検査の頻度)、手術以外の処置には ID でなく英語名で記録されるものがある (<code>Abdominal ultrasound</code>、<code>Hemodialysis</code>、<code>CPAP therapy</code>)。また、一つのキーが薬剤・モニタリング検査・予防接種の頻度を持つ。用途ごとの語彙を、出力値の変化を明記したうえでそこで決める</td>
-<td>#5360</td>
-</tr>
-<tr>
-<td>単位の文字列: <code>mmHg</code> と <code>mm[Hg]</code>、<code>/min</code> と <code>bpm</code>、<code>x10^3/uL</code> と <code>10*3/uL</code></td>
 <td>#5360</td>
 </tr>
 <tr>

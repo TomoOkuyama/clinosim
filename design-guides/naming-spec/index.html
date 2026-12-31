@@ -4272,10 +4272,10 @@
 <td>review</td>
 </tr>
 <tr>
-<td>A unit string is the UCUM code where the value is emitted as a quantity; a display unit differing from it is declared once in the unit table, not per file.</td>
+<td>A unit that reaches an emitted quantity is written in a spelling <code>clinosim.codes.ucum.ucum_code</code> resolves: a UCUM code, or a token of the unit table <code>codes/data/ucum-aliases.yaml</code> (<code>mmHg</code> → <code>mm[Hg]</code>), which declares each other spelling once. A calibration target of a lab (<code>expected_lab_distributions</code>) is in the unit of that lab's reference range row, so it compares with a generated value without a conversion. A calibration target of a vital sign (<code>expected_vital_distributions</code>) is not emitted and is written as at the bedside (<code>mmHg</code>, <code>bpm</code>, <code>/min</code>, <code>C</code>). A name has one unit across the disease files.</td>
 <td>—</td>
-<td><code>mm[Hg]</code></td>
-<td>review</td>
+<td><code>unit: "mm[Hg]"</code>, <code>unit: "ug/mL"</code> for D-dimer everywhere</td>
+<td><code>test_calibration_target_units_5360.py</code>, review</td>
 </tr>
 </tbody>
 </table>
@@ -4370,10 +4370,6 @@
 </tr>
 <tr>
 <td>Enumerated values in YAML (the <code>route</code> is settled, Issue #5367): the letter case of a <code>frequency</code> label is settled (§3). <code>frequency</code> still holds sentences beside codes (the frequency of a monitoring lab), a procedure outside the operations is recorded under its English name (<code>Abdominal ultrasound</code>, <code>Hemodialysis</code>, <code>CPAP therapy</code>) where the others have an id, and one key holds the frequency of a medication, of a monitoring lab and of a vaccination series; a vocabulary per use is decided there, with the change to exported values stated</td>
-<td>#5360</td>
-</tr>
-<tr>
-<td>Unit strings: <code>mmHg</code> beside <code>mm[Hg]</code>, <code>/min</code> beside <code>bpm</code>, <code>x10^3/uL</code> beside <code>10*3/uL</code></td>
 <td>#5360</td>
 </tr>
 <tr>
