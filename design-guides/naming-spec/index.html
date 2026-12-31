@@ -4188,6 +4188,12 @@
 <td><code>yaml_key_synonym</code></td>
 </tr>
 <tr>
+<td>One ICD-10 code is <code>icd_code</code>; a mapping that holds several (the <code>primary</code> code of a disease and its refinements) is <code>icd_codes</code>. A key that says what the code is for carries that in front (<code>emits_icd</code>, <code>sequela_code</code>).</td>
+<td><code>icd_code</code> / <code>icd_codes</code></td>
+<td><code>{disease: "sepsis", icd_code: "A41.9", prior: 0.5}</code>; not <code>icd:</code> / <code>icd10_code:</code></td>
+<td><code>yaml_key_synonym</code></td>
+</tr>
+<tr>
 <td>A table by sex is keyed by the administrative sex code, <code>M</code> / <code>F</code>, the value a person's <code>sex</code> holds, so the reader looks the person up without translating; a <code>sex:</code> value is the same code, in a record too (a patient's <code>sex</code>, a family member's <code>sex</code>). <code>male</code> / <code>female</code> are words: the keys of a label vocabulary (<code>narrative_labels.yaml</code>) and of the gender-identity answers (<code>sogi_demographics.yaml</code>), and the FHIR <code>gender</code>.</td>
 <td><code>M</code> / <code>F</code></td>
 <td><code>sex_ratio: {M: 0.49}</code>, <code>bmi: {M: {…}, F: {…}}</code>, <code>sex: M</code>; not <code>male:</code> / <code>female:</code></td>
@@ -4327,7 +4333,7 @@
 <td>#5361</td>
 </tr>
 <tr>
-<td>Key families whose every use must be read before one key is fixed: <code>drug</code> / <code>drug_id</code>, <code>icd</code> / <code>icd_code</code> / <code>icd_codes</code>, <code>min</code> / <code>max</code> against <code>low</code> / <code>high</code>, <code>note</code> / <code>notes</code>, <code>enabled</code> / <code>active</code>; hyphenated <code>kind</code> values</td>
+<td>Key families whose every use must be read before one key is fixed: <code>drug</code> / <code>drug_id</code>, <code>min</code> / <code>max</code> against <code>low</code> / <code>high</code>, <code>note</code> / <code>notes</code>, <code>enabled</code> / <code>active</code>; hyphenated <code>kind</code> values</td>
 <td>#5360</td>
 </tr>
 <tr>

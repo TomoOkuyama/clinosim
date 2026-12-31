@@ -3957,8 +3957,8 @@
 <h3 id="add-a-new-encounter-type-edoutpatient">Add a new encounter type (ED/outpatient)<a class="headerlink" href="#add-a-new-encounter-type-edoutpatient" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Create <code>clinosim/modules/encounter/reference_data/&lt;condition_id&gt;.yaml</code>.</li>
-<li>Include <code>icd10_code</code> and <code>icd10_display</code> (for an <code>emergency</code> condition, set <code>min_age</code> / <code>max_age</code> to bound who can present — the ED draw gates on age in the visit year).</li>
-<li>Register <code>icd10_code</code> per "Add a new disease" step 3.</li>
+<li>Include <code>icd_code</code> and <code>icd10_display</code> (for an <code>emergency</code> condition, set <code>min_age</code> / <code>max_age</code> to bound who can present — the ED draw gates on age in the visit year).</li>
+<li>Register <code>icd_code</code> per "Add a new disease" step 3.</li>
 <li>Test: <code>clinosim test-encounter &lt;condition_id&gt;</code> and <code>pytest tests/unit/codes/test_diagnosis_code_coverage.py</code>.</li>
 </ol>
 <h3 id="add-a-new-country">Add a new country<a class="headerlink" href="#add-a-new-country" title="Permanent link">&para;</a></h3>
