@@ -44,7 +44,6 @@ def _us_demo_minimal() -> dict:
         "chronic_prevalence": {},
         "disease_incidence": {},
         "seasonal_modifiers": {},
-        "disease_risk_multipliers": {},
         "unknown_conditions": {"min_age": 100, "base_rate": 0.0, "age_factor": 0.0, "patterns": []},
         "mixed_conditions": {"min_age": 100, "min_chronic_conditions": 99, "probability": 0.0},
         "ed_visit_not_admitted": {"rate_per_1000_person_years": 0.0},
@@ -222,11 +221,8 @@ def test_lifestyle_risk_multiplier_increases_monthly_event_rate():
             "severity_beta": [3, 3],
             "severity_minimum": 0.3,
             "always_hospitalize": True,
+            "risk_factors": [{"by": "smoking_status", "multipliers": {"current": 10.0}}],
         }
-    }
-    demo["lifestyle_risk_multipliers"] = {
-        "smoking": {"current": {"acute_mi": 10.0}, "former": {}},
-        "bmi": {"thresholds": {"overweight": 25.0, "obese": 30.0}, "overweight": {}, "obese": {}},
     }
 
     smoker_events = 0

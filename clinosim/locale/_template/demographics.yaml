@@ -63,13 +63,13 @@ disease_incidence:                           # disease id -> annual admissions p
   bacterial_pneumonia:
     age_rates: {0: __TODO__, 5: __TODO__}
     sex_ratio_female: __TODO__
+    risk_factors:                            # who the rate is multiplied for; [] when none
+      - {condition: J44, multiplier: __TODO__}                       # an ICD-10 code of the problem list, or a named condition
+      - {by: smoking_status, multipliers: {current: __TODO__}}       # one multiplier by level (also by: occupation); otherwise: 1.0
   # ... one entry per disease under clinosim/modules/disease/reference_data/
 
 seasonal_modifiers:                          # optional: disease id -> {month: multiplier}
   bacterial_pneumonia: {1: __TODO__, 2: __TODO__}
-
-disease_risk_multipliers:                    # optional: disease id -> {chronic code: multiplier}
-  bacterial_pneumonia: {J44: __TODO__}
 
 comorbidity_correlations:                    # optional: chronic code -> {chronic code: odds multiplier}
   I10: {E78: __TODO__}
@@ -82,7 +82,7 @@ lifestyle_distribution:                      # smoking / alcohol shares by sex
     M: {none: __TODO__, social: __TODO__, heavy: __TODO__}
     F: {none: __TODO__, social: __TODO__, heavy: __TODO__}
 
-lifestyle_risk_multipliers:                  # optional: see us/demographics.yaml
+lifestyle_risk_multipliers:                  # optional: chronic code multipliers, see us/demographics.yaml
   smoking:
     current: {J44: __TODO__}
 
@@ -112,8 +112,8 @@ occupation_distribution:                     # see us/demographics.yaml for the 
   working_age:
     office: __TODO__
 
-occupation_risk_multipliers:                 # optional: ED condition -> {occupation: multiplier}
-  crush_injury_hand: {manufacturing: __TODO__}
+occupation_risk_multipliers:                 # optional: ED condition -> {occupation: weight}
+  eye_foreign_body: {manufacturing: __TODO__}
 
 insurance_distribution:                      # optional, list of age ranges with payer weights
   - age_range: "0-18"

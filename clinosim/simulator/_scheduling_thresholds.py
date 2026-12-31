@@ -107,10 +107,10 @@ workplace CCs across all occupations); setting it to 0.0 makes the
 occupation whitelist in ``demographics.yaml::occupation_risk_multipliers``
 authoritative.
 
-Separate from :data:`OCCUPATION_MISMATCH_FALLBACK_MULTIPLIER` in
-``_population_workflow_thresholds.py`` (0.2) — the monthly-events
-disease incidence path keeps its soft fallback for non-ED-CC paths
-where the semantic constraint is weaker."""
+Separate from the ``otherwise: 0.2`` of the work injuries in
+``demographics.yaml::disease_incidence.<disease>.risk_factors`` — the
+monthly incidence of an admission keeps a residual risk for the
+occupations it does not list, where the semantic constraint is weaker."""
 
 ED_FAVORED_HOURS: tuple[int, int, int, int, int, int, int, int] = (9, 10, 14, 15, 19, 20, 21, 22)
 """Hour-of-day list favored for ED arrivals, sampled by ``rng.choice``.

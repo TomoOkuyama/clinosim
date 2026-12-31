@@ -124,6 +124,11 @@
   "supported": false,
   "true": 0
  },
+ "benign_prostatic_hyperplasia": {
+  "sha256": "5993fd05ef7f7b1a",
+  "supported": true,
+  "true": 840
+ },
  "benzodiazepine_use": {
   "sha256": "8236ab400fdb47d3",
   "supported": true,
@@ -180,7 +185,7 @@
   "true": 630
  },
  "ckd": {
-  "sha256": "5993fd05ef7f7b1a",
+  "sha256": "9f6d88a08066a6b3",
   "supported": true,
   "true": 840
  },
@@ -210,7 +215,7 @@
   "true": 0
  },
  "colorectal_cancer": {
-  "sha256": "5993fd05ef7f7b1a",
+  "sha256": "9f6d88a08066a6b3",
   "supported": true,
   "true": 840
  },
@@ -250,7 +255,7 @@
   "true": 0
  },
  "copd": {
-  "sha256": "9f6d88a08066a6b3",
+  "sha256": "5993fd05ef7f7b1a",
   "supported": true,
   "true": 840
  },
@@ -295,17 +300,17 @@
   "true": 420
  },
  "dementia": {
-  "sha256": "9f6d88a08066a6b3",
-  "supported": true,
-  "true": 840
- },
- "depression": {
   "sha256": "5993fd05ef7f7b1a",
   "supported": true,
   "true": 840
  },
- "diabetes": {
+ "depression": {
   "sha256": "9f6d88a08066a6b3",
+  "supported": true,
+  "true": 840
+ },
+ "diabetes": {
+  "sha256": "5993fd05ef7f7b1a",
   "supported": true,
   "true": 840
  },
@@ -325,7 +330,7 @@
   "true": 420
  },
  "dyslipidemia": {
-  "sha256": "5993fd05ef7f7b1a",
+  "sha256": "9f6d88a08066a6b3",
   "supported": true,
   "true": 840
  },
@@ -409,6 +414,11 @@
   "supported": false,
   "true": 0
  },
+ "gerd": {
+  "sha256": "5993fd05ef7f7b1a",
+  "supported": true,
+  "true": 840
+ },
  "gi_bleeding": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
@@ -469,13 +479,18 @@
   "supported": true,
   "true": 1080
  },
- "hypertension_uncontrolled": {
-  "sha256": "9f6d88a08066a6b3",
+ "hypertension": {
+  "sha256": "491d111ed172fe9a",
   "supported": true,
-  "true": 840
+  "true": 1260
+ },
+ "hypertension_uncontrolled": {
+  "sha256": "491d111ed172fe9a",
+  "supported": true,
+  "true": 1260
  },
  "hyperthyroidism": {
-  "sha256": "5993fd05ef7f7b1a",
+  "sha256": "9f6d88a08066a6b3",
   "supported": true,
   "true": 840
  },
@@ -493,6 +508,11 @@
   "sha256": "2378046a02a0fc80",
   "supported": false,
   "true": 0
+ },
+ "hypothyroidism": {
+  "sha256": "5993fd05ef7f7b1a",
+  "supported": true,
+  "true": 840
  },
  "hypoxemia_severe": {
   "sha256": "f14710016c6309f3",
@@ -584,6 +604,11 @@
   "supported": false,
   "true": 0
  },
+ "knee_osteoarthritis": {
+  "sha256": "5993fd05ef7f7b1a",
+  "supported": true,
+  "true": 840
+ },
  "large_hematoma": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
@@ -620,7 +645,7 @@
   "true": 0
  },
  "liver_cirrhosis": {
-  "sha256": "5993fd05ef7f7b1a",
+  "sha256": "9f6d88a08066a6b3",
   "supported": true,
   "true": 840
  },
@@ -665,7 +690,7 @@
   "true": 126
  },
  "metastatic_cancer": {
-  "sha256": "9f6d88a08066a6b3",
+  "sha256": "5993fd05ef7f7b1a",
   "supported": true,
   "true": 840
  },
@@ -760,7 +785,7 @@
   "true": 630
  },
  "osteoporosis": {
-  "sha256": "5993fd05ef7f7b1a",
+  "sha256": "9f6d88a08066a6b3",
   "supported": true,
   "true": 840
  },
@@ -773,6 +798,11 @@
   "sha256": "9de27969ab390860",
   "supported": true,
   "true": 720
+ },
+ "parkinson_disease": {
+  "sha256": "5993fd05ef7f7b1a",
+  "supported": true,
+  "true": 840
  },
  "peptic_ulcer_history": {
   "sha256": "2378046a02a0fc80",

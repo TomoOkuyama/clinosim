@@ -49,7 +49,7 @@ groups:
   dyslipidemia: {space: internal, match: prefix, members: [E78]}
   # Issue #4830: essential and secondary hypertension (I10-I15); the group the
   # blood-pressure care goal is selected by (care_goals.yaml).
-  hypertension: {space: internal, match: prefix, members: [I10, I11, I12, I13, I15], patient_condition: false}
+  hypertension: {space: internal, match: prefix, members: [I10, I11, I12, I13, I15]}
   # Issue #4830: tobacco use disorder and nicotine dependence (F17); the group
   # the tobacco-cessation care goal is selected by (care_goals.yaml).
   tobacco_use: {space: internal, match: prefix, members: [F17], patient_condition: false}
@@ -68,6 +68,13 @@ groups:
   hyperthyroidism: {space: internal, match: prefix, members: [E05]}
   dementia: {space: internal, match: prefix, members: [F00, F01, F03, G30]}
   osteoporosis: {space: internal, match: prefix, members: [M80, M81]}
+  # Issue #5361: the chronic conditions the incidence risk factors of
+  # locale/<country>/demographics.yaml name (disease_incidence.<disease>.risk_factors).
+  hypothyroidism: {space: internal, match: prefix, members: [E03]}
+  parkinson_disease: {space: internal, match: prefix, members: [G20]}
+  gerd: {space: internal, match: prefix, members: [K21]}
+  knee_osteoarthritis: {space: internal, match: prefix, members: [M17]}
+  benign_prostatic_hyperplasia: {space: internal, match: prefix, members: [N40]}
   malignancy: {space: internal, match: prefix, members: ["C"]}
   metastatic_cancer: {space: internal, match: prefix, members: [C77, C78, C79, C80]}
   colorectal_cancer: {space: internal, match: prefix, members: [C18, C19, C20]}

@@ -360,6 +360,24 @@ chronic_prevalence:
 
 # Disease incidence rates per 100,000/year by age group
 # Source: CDC, AHA, AAOS statistics
+#
+# risk_factors (per disease): the people the monthly rate is multiplied for. A line is one of
+#   - {condition: <name>, multiplier: <number>}: multiplied for a person the condition holds for.
+#     An ICD-10 code (E11.9) means "the problem list has exactly this code". A named condition
+#     (obesity = BMI of 30 or more, copd, age >= 75) is one of the person vocabulary, see
+#     docs/design-guides/condition-vocabulary-spec.md.
+#   - {by: occupation, multipliers: {<level>: <number>}, otherwise: <number>} (also
+#     by: smoking_status): one multiplier by the person's level; a level that is not listed takes
+#     `otherwise` (1.0 when absent).
+#   A line may add source: "<publication>". The multipliers of the lines that apply are multiplied
+#   together and are not rescaled: a new line raises the overall rate of the disease.
+#   `risk_factors: []` says that the disease was considered and has none.
+#   The work injuries give `otherwise: 0.2` to the occupations they do not list. The value was
+#   chosen for this simulator (some risk remains outside the workplace); no publication states it.
+#   No line states a source of its own yet.
+# See docs/design-guides/decision-points-spec.md.
+#   The smoking and obesity lines were rows of `lifestyle_risk_multipliers`, whose comment names
+#   "CDC, AHA, GOLD guidelines" for the whole table.
 disease_incidence:
   bacterial_pneumonia:
     # Adult bands (25+) x1.06 (Issue #4773): the current-smoker share fell to
@@ -369,6 +387,12 @@ disease_incidence:
     age_rates: {0: 500, 5: 100, 15: 30, 25: 42.4, 35: 63.6, 45: 106, 55: 191, 65: 477, 75: 1060, 85: 2120}
     sex_ratio_female: 0.70
     event_type: acute_disease_onset
+    risk_factors:
+      - {condition: copd, multiplier: 3.0}
+      - {condition: diabetes, multiplier: 1.5}
+      - {condition: heart_failure, multiplier: 2.0}
+      - {condition: ckd, multiplier: 1.8}
+      - {by: smoking_status, multipliers: {current: 2.0}}
   heart_failure_exacerbation:
     # Issue #2031: rates x0.73 bring HF admissions to ~4.0 per 1,000
     # person-years (HCUP SB #277: heart failure ~4% of ~108 stays per 1,000).
@@ -377,6 +401,11 @@ disease_incidence:
     event_type: chronic_exacerbation
     prerequisite_condition: I50  # requires prior HF diagnosis
     hospitalization_threshold_modifier: 0.8  # lower threshold → easier to hospitalize
+    risk_factors:
+      - {condition: hypertension, multiplier: 1.5}
+      - {condition: diabetes, multiplier: 1.3}
+      - {condition: ckd, multiplier: 2.0}
+      - {condition: atrial_fibrillation, multiplier: 1.5}
   elective_knee_arthroplasty:
     # Issue #2044: scheduled total knee arthroplasty among patients with knee
     # osteoarthritis (M17); rates per 100k M17 patients / yr. ~790k US TKAs
@@ -430,6 +459,11 @@ disease_incidence:
     sex_ratio_female: 2.5
     event_type: trauma
     always_hospitalize: true
+    risk_factors:
+      - {condition: osteoporosis, multiplier: 3.0}
+      - {condition: dementia, multiplier: 2.5}
+      - {condition: parkinson_disease, multiplier: 2.0}
+      - {condition: diabetes, multiplier: 1.3}
   urinary_tract_infection:
     # Issue #2032: rates x0.35 bring pyelonephritis / UTI admissions to
     # ~1.4 per 1,000 person-years (HCUP: outside the top five, < 2% of stays).
@@ -439,6 +473,11 @@ disease_incidence:
     hospitalization_threshold_modifier_by_age:
       65: 0.5
       0: 0.7
+    risk_factors:
+      - {condition: diabetes, multiplier: 2.0}
+      - {condition: ckd, multiplier: 2.5}
+      - {condition: benign_prostatic_hyperplasia, multiplier: 2.0}
+      - {condition: dementia, multiplier: 1.5}
   copd_exacerbation:
     # Hospital-level exacerbations among COPD patients (per 100k COPD
     # patients / yr, before smoking and comorbidity multipliers). US
@@ -459,6 +498,11 @@ disease_incidence:
     event_type: chronic_exacerbation
     prerequisite_condition: J44  # requires prior COPD diagnosis
     hospitalization_threshold_modifier: 0.7
+    risk_factors:
+      - {condition: heart_failure, multiplier: 1.5}
+      - {condition: diabetes, multiplier: 1.2}
+      - {condition: hypertension, multiplier: 1.1}
+      - {by: smoking_status, multipliers: {current: 3.0}}
   sepsis:
     # Issue #2033 raised the rates x7. Issue #2158: x0.75 brings sepsis
     # admissions from ~9.1 to ~6.8 per 1,000 person-years. HCUP SB #277
@@ -468,6 +512,12 @@ disease_incidence:
     sex_ratio_female: 0.85
     event_type: acute_disease_onset
     always_hospitalize: true
+    risk_factors:
+      - {condition: diabetes, multiplier: 2.0}
+      - {condition: ckd, multiplier: 2.5}
+      - {condition: heart_failure, multiplier: 1.8}
+      - {condition: copd, multiplier: 1.5}
+      - {condition: atrial_fibrillation, multiplier: 1.3}
   cerebral_infarction:
     # US: ~800/100k age 65+. Source: AHA Heart Disease & Stroke Statistics
     # Issue #1133 (2026-09-05): age_rates 45+ reduced ~35 % to bring emitted
@@ -481,6 +531,13 @@ disease_incidence:
     sex_ratio_female: 0.8
     event_type: acute_disease_onset
     always_hospitalize: true
+    risk_factors:
+      - {condition: hypertension, multiplier: 2.5}
+      - {condition: atrial_fibrillation, multiplier: 3.0}
+      - {condition: diabetes, multiplier: 1.8}
+      - {condition: coronary_heart_disease, multiplier: 2.0}
+      - {condition: dyslipidemia, multiplier: 1.3}
+      - {by: smoking_status, multipliers: {current: 1.8, former: 1.3}}
   acute_mi:
     # US: ~400/100k age 65+. Source: AHA, NRMI registry
     # Issue #1133 (2026-09-05): age_rates 45+ reduced ~35 % to bring emitted
@@ -494,12 +551,25 @@ disease_incidence:
     sex_ratio_female: 0.55  # MI much more common in men
     event_type: acute_disease_onset
     always_hospitalize: true
+    risk_factors:
+      - {condition: hypertension, multiplier: 2.0}
+      - {condition: diabetes, multiplier: 2.5}
+      - {condition: dyslipidemia, multiplier: 2.0}
+      - {condition: coronary_heart_disease, multiplier: 3.0}
+      - {condition: atrial_fibrillation, multiplier: 1.3}
+      - {by: smoking_status, multipliers: {current: 2.5, former: 1.5}}
+      - {condition: obesity, multiplier: 2.0}
   gi_bleeding:
     # US: ~300/100k age 65+. Source: NHDS, ACG guidelines
     age_rates: {0: 2, 25: 5, 35: 10, 45: 25, 55: 60, 65: 150, 75: 350, 85: 600}
     sex_ratio_female: 0.7
     event_type: acute_disease_onset
     always_hospitalize: true
+    risk_factors:  # NSAIDs/anticoagulants
+      - {condition: atrial_fibrillation, multiplier: 1.5}
+      - {condition: coronary_heart_disease, multiplier: 1.3}
+      - {condition: knee_osteoarthritis, multiplier: 1.5}
+      - {condition: gerd, multiplier: 2.0}
   diabetic_ketoacidosis:
     # DKA admissions among patients with diabetes (per 100k / yr). Issue #2030:
     # the earlier 2,000-6,000 rates made DKA 9.3% of US stays (NIS: ~184k DKA
@@ -510,54 +580,88 @@ disease_incidence:
     event_type: acute_disease_onset
     prerequisite_condition: E11.9  # requires diabetes
     always_hospitalize: true
+    risk_factors:
+      - {condition: ckd, multiplier: 1.5}
+      - {condition: heart_failure, multiplier: 1.3}
   ileus:
     age_rates: {0: 5, 25: 8, 35: 15, 45: 30, 55: 60, 65: 120, 75: 250, 85: 400}
     sex_ratio_female: 0.9
     event_type: acute_disease_onset
     always_hospitalize: true
+    risk_factors:
+      - {condition: knee_osteoarthritis, multiplier: 1.5}
   acute_pancreatitis:
     age_rates: {0: 2, 25: 10, 35: 20, 45: 35, 55: 50, 65: 80, 75: 120, 85: 150}
     sex_ratio_female: 0.7
     event_type: acute_disease_onset
     always_hospitalize: true
+    risk_factors:
+      - {condition: dyslipidemia, multiplier: 1.3}
+      - {condition: gerd, multiplier: 1.2}
   acute_appendicitis:
     age_rates: {0: 20, 5: 40, 15: 80, 25: 60, 35: 40, 45: 25, 55: 15, 65: 10, 75: 8, 85: 5}
     sex_ratio_female: 0.8
     event_type: acute_disease_onset
     always_hospitalize: true
+    risk_factors: []
   pulmonary_embolism:
     age_rates: {0: 1, 25: 3, 35: 8, 45: 15, 55: 40, 65: 100, 75: 200, 85: 350}
     sex_ratio_female: 1.1
     event_type: acute_disease_onset
     always_hospitalize: true
+    risk_factors:
+      - {condition: heart_failure, multiplier: 1.5}
+      - {condition: atrial_fibrillation, multiplier: 1.3}
+      - {condition: knee_osteoarthritis, multiplier: 1.5}
   acute_cholecystitis:
     age_rates: {0: 1, 25: 5, 35: 15, 45: 30, 55: 50, 65: 80, 75: 120, 85: 150}
     sex_ratio_female: 1.5
     event_type: acute_disease_onset
     always_hospitalize: true
+    risk_factors:
+      - {condition: dyslipidemia, multiplier: 1.3}
+      - {condition: diabetes, multiplier: 1.2}
+      - {condition: obesity, multiplier: 2.5}
   atrial_fibrillation_rvr:
     age_rates: {0: 0, 25: 1, 35: 3, 45: 10, 55: 30, 65: 80, 75: 200, 85: 400}
     sex_ratio_female: 0.75
     event_type: acute_disease_onset
     hospitalization_threshold_modifier: 0.7
+    risk_factors:
+      - {condition: hypertension, multiplier: 2.0}
+      - {condition: heart_failure, multiplier: 2.5}
+      - {condition: coronary_heart_disease, multiplier: 1.5}
+      - {condition: hypothyroidism, multiplier: 1.3}
   cellulitis:
     age_rates: {0: 5, 15: 10, 25: 20, 35: 30, 45: 40, 55: 60, 65: 100, 75: 180, 85: 300}
     sex_ratio_female: 0.8
     event_type: acute_disease_onset
+    risk_factors:
+      - {condition: diabetes, multiplier: 2.5}
+      - {condition: ckd, multiplier: 1.5}
   acute_kidney_injury:
     age_rates: {0: 2, 25: 3, 35: 5, 45: 15, 55: 40, 65: 100, 75: 250, 85: 500}
     sex_ratio_female: 0.8
     event_type: acute_disease_onset
     always_hospitalize: true
+    risk_factors:
+      - {condition: ckd, multiplier: 3.0}
+      - {condition: heart_failure, multiplier: 2.0}
+      - {condition: diabetes, multiplier: 1.8}
+      - {condition: hypertension, multiplier: 1.3}
   liver_cirrhosis_decompensated:
     age_rates: {0: 0, 25: 1, 35: 5, 45: 15, 55: 40, 65: 60, 75: 80, 85: 60}
     sex_ratio_female: 0.5
     event_type: acute_disease_onset
     always_hospitalize: true
+    risk_factors: []
   aspiration_pneumonia:
     age_rates: {0: 5, 25: 2, 35: 3, 45: 8, 55: 20, 65: 80, 75: 250, 85: 600}
     sex_ratio_female: 0.7
     event_type: acute_disease_onset
+    risk_factors:
+      - {condition: dementia, multiplier: 3.0}
+      - {condition: parkinson_disease, multiplier: 2.5}
   influenza:
     # Strong seasonal pattern. Source: CDC FluView. Rates are hospitalized
     # influenza only — always_hospitalize routes every
@@ -566,6 +670,11 @@ disease_incidence:
     sex_ratio_female: 1.0
     event_type: acute_disease_onset
     always_hospitalize: true
+    risk_factors:
+      - {condition: copd, multiplier: 2.0}
+      - {condition: heart_failure, multiplier: 1.5}
+      - {condition: diabetes, multiplier: 1.3}
+      - {condition: ckd, multiplier: 1.5}
   asthma_exacerbation:
     # Hospitalized exacerbations among asthma patients (per 100k asthma
     # patients / yr); always_hospitalize routes every sampled event into the
@@ -579,6 +688,9 @@ disease_incidence:
     event_type: chronic_exacerbation
     prerequisite_condition: J45
     always_hospitalize: true
+    risk_factors:
+      - {condition: heart_failure, multiplier: 1.3}
+      - {condition: gerd, multiplier: 1.2}
   hemorrhagic_stroke:
     # US: ~40/100k age 65+. Source: AHA
     # Issue #4773: adult bands x1.06 for the lower current-smoker share.
@@ -586,23 +698,37 @@ disease_incidence:
     sex_ratio_female: 0.85
     event_type: acute_disease_onset
     always_hospitalize: true
+    risk_factors:
+      - {condition: hypertension, multiplier: 3.0}
+      - {condition: atrial_fibrillation, multiplier: 1.5}
+      - {by: smoking_status, multipliers: {current: 2.0}}
   vertebral_compression_fracture:
     # High in elderly with osteoporosis
     age_rates: {0: 0, 45: 3, 55: 10, 65: 40, 75: 120, 85: 250}
     sex_ratio_female: 2.5
     event_type: trauma
     always_hospitalize: true
+    risk_factors:
+      - {condition: osteoporosis, multiplier: 5.0}
+      - {condition: dementia, multiplier: 2.0}
+      - {condition: parkinson_disease, multiplier: 1.5}
   deep_vein_thrombosis:
     age_rates: {0: 1, 25: 3, 35: 5, 45: 15, 55: 35, 65: 80, 75: 150, 85: 250}
     sex_ratio_female: 1.1
     event_type: acute_disease_onset
     always_hospitalize: true
+    risk_factors:
+      - {condition: heart_failure, multiplier: 1.5}
+      - {condition: knee_osteoarthritis, multiplier: 2.0}
+      - {condition: atrial_fibrillation, multiplier: 1.3}
+      - {condition: obesity, multiplier: 1.5}
   traffic_accident_severe:
     # Severe MVA requiring hospitalization. Source: NHTSA
     age_rates: {0: 5, 15: 15, 25: 20, 35: 15, 45: 12, 55: 10, 65: 12, 75: 15, 85: 10}
     sex_ratio_female: 0.5  # young men predominate
     event_type: trauma
     always_hospitalize: true
+    risk_factors: []
   # Work-related severe injuries (BLS occupational injury data — amplified for
   # simulation volume at 10K-40K catchment sizes)
   crush_injury_hand:
@@ -610,31 +736,47 @@ disease_incidence:
     sex_ratio_female: 0.2
     event_type: trauma
     always_hospitalize: true
+    risk_factors:
+      - {by: occupation, multipliers: {manufacturing: 6.0, construction: 3.0, agriculture: 2.0}, otherwise: 0.2}
   industrial_burn_severe:
     age_rates: {0: 0, 15: 20, 25: 35, 35: 35, 45: 25, 55: 20, 65: 5, 75: 0, 85: 0}
     sex_ratio_female: 0.2
     event_type: trauma
     always_hospitalize: true
+    risk_factors:
+      - {by: occupation, multipliers: {manufacturing: 5.0, construction: 2.0}, otherwise: 0.2}
   fall_from_height:
     age_rates: {0: 0, 15: 20, 25: 40, 35: 40, 45: 40, 55: 30, 65: 20, 75: 0, 85: 0}
     sex_ratio_female: 0.2
     event_type: trauma
     always_hospitalize: true
+    risk_factors:
+      # The former table had `F10: 2.0` here (alcohol increases the fall risk). No person holds the code
+      # F10 (alcohol dependence is stored as F10.20), so it never applied; Issue #5397 adds it as
+      # {condition: alcohol_dependence, multiplier: 2.0}.
+      - {by: occupation, multipliers: {construction: 10.0, manufacturing: 1.5, agriculture: 2.0}, otherwise: 0.2}
   electrical_injury:
     age_rates: {0: 0, 15: 15, 25: 25, 35: 25, 45: 20, 55: 15, 65: 3, 75: 0, 85: 0}
     sex_ratio_female: 0.15
     event_type: trauma
     always_hospitalize: true
+    risk_factors:
+      - {by: occupation, multipliers: {construction: 4.0, manufacturing: 2.5, transportation: 1.5}, otherwise: 0.2}
   wrist_fracture_surgical:
     age_rates: {0: 5, 15: 10, 25: 8, 35: 5, 45: 8, 55: 15, 65: 30, 75: 60, 85: 80}
     sex_ratio_female: 2.0  # osteoporosis
     event_type: trauma
     always_hospitalize: true
+    risk_factors:
+      - {condition: osteoporosis, multiplier: 3.0}
   subdural_hematoma:
     age_rates: {0: 1, 25: 2, 35: 3, 45: 5, 55: 8, 65: 15, 75: 30, 85: 50}
     sex_ratio_female: 0.6
     event_type: trauma
     always_hospitalize: true
+    risk_factors:
+      - {condition: atrial_fibrillation, multiplier: 2.0}
+      - {condition: dementia, multiplier: 2.5}
 
 # Monthly seasonal modifiers (1.0 = baseline)
 seasonal_modifiers:
@@ -671,42 +813,6 @@ seasonal_modifiers:
   fall_from_height:     {1: 0.8, 2: 0.9, 3: 1.0, 4: 1.1, 5: 1.2, 6: 1.1, 7: 1.1, 8: 1.2, 9: 1.2, 10: 1.1, 11: 1.0, 12: 0.8}
   electrical_injury:    {1: 0.9, 2: 0.9, 3: 1.0, 4: 1.0, 5: 1.1, 6: 1.1, 7: 1.2, 8: 1.1, 9: 1.0, 10: 1.0, 11: 1.0, 12: 0.9}
 
-# Risk multipliers: chronic condition -> disease risk increase
-disease_risk_multipliers:
-  bacterial_pneumonia: {J44: 3.0, E11.9: 1.5, I50: 2.0, N18: 1.8}
-  heart_failure_exacerbation: {I10: 1.5, E11.9: 1.3, N18: 2.0, I48: 1.5}
-  hip_fracture: {M81: 3.0, F00: 2.5, G20: 2.0, E11.9: 1.3}
-  urinary_tract_infection: {E11.9: 2.0, N18: 2.5, N40: 2.0, F00: 1.5}
-  copd_exacerbation: {I50: 1.5, E11.9: 1.2, I10: 1.1}
-  sepsis: {E11.9: 2.0, N18: 2.5, I50: 1.8, J44: 1.5, I48: 1.3}
-  cerebral_infarction: {I10: 2.5, I48: 3.0, E11.9: 1.8, I25: 2.0, E78: 1.3}
-  acute_mi: {I10: 2.0, E11.9: 2.5, E78: 2.0, I25: 3.0, I48: 1.3}
-  gi_bleeding: {I48: 1.5, I25: 1.3, M17: 1.5, K21: 2.0}  # NSAIDs/anticoagulants
-  diabetic_ketoacidosis: {N18: 1.5, I50: 1.3}
-  ileus: {M17: 1.5}
-  acute_pancreatitis: {E78: 1.3, K21: 1.2}
-  acute_appendicitis: {}
-  pulmonary_embolism: {I50: 1.5, I48: 1.3, M17: 1.5}
-  acute_cholecystitis: {E78: 1.3, E11.9: 1.2}
-  atrial_fibrillation_rvr: {I10: 2.0, I50: 2.5, I25: 1.5, E03: 1.3}
-  cellulitis: {E11.9: 2.5, N18: 1.5}
-  acute_kidney_injury: {N18: 3.0, I50: 2.0, E11.9: 1.8, I10: 1.3}
-  liver_cirrhosis_decompensated: {}
-  aspiration_pneumonia: {F00: 3.0, G20: 2.5}
-  influenza: {J44: 2.0, I50: 1.5, E11.9: 1.3, N18: 1.5}
-  asthma_exacerbation: {I50: 1.3, K21: 1.2}
-  hemorrhagic_stroke: {I10: 3.0, I48: 1.5}
-  vertebral_compression_fracture: {M81: 5.0, F00: 2.0, G20: 1.5}
-  deep_vein_thrombosis: {I50: 1.5, M17: 2.0, I48: 1.3}
-  traffic_accident_severe: {}
-  wrist_fracture_surgical: {M81: 3.0}
-  subdural_hematoma: {I48: 2.0, F00: 2.5}
-  crush_injury_hand: {}
-  industrial_burn_severe: {}
-  fall_from_height: {F10: 2.0}
-  electrical_injury: {}
-
-# Unknown conditions (~3-5% of admissions start as unknown)
 unknown_conditions:
   min_age: 40
   base_rate: 0.00008
@@ -768,22 +874,11 @@ occupation_distribution:
     unemployed: 0.04
     other: 0.02
 
+# Occupation -> weight of a work-related emergency visit that does not end in an admission
+# (read by the emergency-visit draw, clinosim/simulator/phases/_ed_slot.py). An occupation that
+# is not listed gets no such visit. The work injuries that are admissions have their occupation
+# table in disease_incidence.<disease>.risk_factors.
 occupation_risk_multipliers:
-  crush_injury_hand:
-    manufacturing: 6.0
-    construction: 3.0
-    agriculture: 2.0
-  industrial_burn_severe:
-    manufacturing: 5.0
-    construction: 2.0
-  fall_from_height:
-    construction: 10.0
-    manufacturing: 1.5
-    agriculture: 2.0
-  electrical_injury:
-    construction: 4.0
-    manufacturing: 2.5
-    transportation: 1.5
   eye_foreign_body:
     manufacturing: 5.0
     construction: 3.0
@@ -835,22 +930,16 @@ lifestyle_distribution:
     M:   {none: 0.30, social: 0.571, heavy: 0.129}
     F: {none: 0.45, social: 0.47, heavy: 0.08}
 
-# Lifestyle -> disease risk multipliers
-# Applied at chronic prevalence sampling AND monthly acute event generation
+# Lifestyle -> chronic condition multipliers, keyed by the chronic code
+# Applied when the chronic conditions of a person are drawn. The smoking and obesity multipliers
+# of the acute diseases are in disease_incidence.<disease>.risk_factors.
 # Source: CDC, AHA, GOLD guidelines
 lifestyle_risk_multipliers:
   smoking:
     current:
       J44: 10.0
-      bacterial_pneumonia: 2.0
-      acute_mi: 2.5
-      cerebral_infarction: 1.8
-      hemorrhagic_stroke: 2.0
-      copd_exacerbation: 3.0
     former:
       J44: 3.0
-      acute_mi: 1.5
-      cerebral_infarction: 1.3
   bmi:
     thresholds: {overweight: 25.0, obese: 30.0}
     overweight:
@@ -861,9 +950,6 @@ lifestyle_risk_multipliers:
       I10: 2.5
       E11.9: 7.0
       E78: 2.0
-      acute_mi: 2.0
-      acute_cholecystitis: 2.5
-      deep_vein_thrombosis: 1.5
 
 # Care-seeking severity threshold (Issue #922).
 #

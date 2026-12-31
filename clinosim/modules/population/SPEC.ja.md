@@ -149,8 +149,8 @@ forward loop (`clinosim/simulator/phases/_forward_loop.py`) が以下の関数�
 月の 15 日に人口に属している (`is_in_population_at`) 全員について、locale の `disease_incidence` の各項目で次を行う。`event_type: elective_admission` (予定入院) の項目はここでは抽選しない。`generate_elective_bookings(registry, year, month, master_seed, country, ...)` が同じ手順を人・疾患・月ごとの専用 stream で抽選し、forward loop が 2 か月先に予約する。これにより、入院前の術前評価受診をその日になった時点で行える (Issue #5211)。
 
 1. 病院に無い入院病棟 (`requires_inpatient_ward`) を要する項目、または前提疾患 (`prerequisite_condition`、列挙されたコードのどれか 1 つ) を持たない人は飛ばす。
-2. 月間の率は `age_rate / 100000 / 12`。`age_rate` は、本人が下限年齢に達している最も高い `age_rates` の帯の値で、女性には `sex_ratio_female`、その月の `seasonal_modifiers`、本人が持つ各慢性疾患コードの `disease_risk_multipliers` を掛ける。
-3. 同じ疾患で過去に入院していれば 1.5 倍 (`PRIOR_HOSPITALIZATION_RECURRENCE_MULTIPLIER`)、本人の職業の `occupation_risk_multipliers` (表に無い職業は 0.2)、`lifestyle_risk_multipliers` の喫煙と BMI 区分の係数を掛ける。
+2. 月間の率は `age_rate / 100000 / 12`。`age_rate` は、本人が下限年齢に達している最も高い `age_rates` の帯の値で、女性には `sex_ratio_female`、その月の `seasonal_modifiers` を掛ける。
+3. その疾患の `risk_factors` のうち本人に当てはまる行の倍率を、書かれた順に掛ける (`ckd` や `obesity` のような人の語彙の条件、または本人の `occupation`・`smoking_status` の水準ごとの倍率。`docs/design-guides/decision-points-spec.ja.md` §3)。続けて、同じ疾患で過去に入院していれば 1.5 倍 (`PRIOR_HOSPITALIZATION_RECURRENCE_MULTIPLIER`)。
 4. 率に対する `rng.random()` が 1 回でイベントの有無を決め、重症度は疾患プロトコルから抽選する (`sample_severity`)。
 5. 疾患が `always_hospitalize` なら病院での受診が必要、そうでなければ重症度が、人物の受診閾値 (発生率項目の年齢帯別・一律の閾値修飾子を掛けたもの) を超えたとき病院での受診が必要になる。
 

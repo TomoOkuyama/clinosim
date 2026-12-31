@@ -48,7 +48,7 @@ modules/disease/
 
 疾患 YAML の正本は `protocol.py` の `DiseaseProtocol` Pydantic モデルである (`extra="forbid"`: 未知のトップレベルのキーは読み込みで失敗する)。ローダーは検証の前に `metadata:` のヘッダブロックを取り除く。必須のキーは `disease_id`・`icd_codes`・`severity` で、ほかのブロックはすべて任意である。
 
-疾患 YAML は発生率を持たない。population モジュールは、疾患の発生率・季節曲線・危険度の乗数を `locale/<cc>/demographics.yaml` (`disease_incidence`・`seasonal_modifiers`・`disease_risk_multipliers`) からだけ読む。疾患 YAML がかつて持っていた `incidence` ブロックは読まれず、ロケールの値からずれていたため、Issue #4483 で削除した。そこでは、ロケール側に対応物のない項目 (`vaccine_protection`・`time_of_day_pattern`・確率的な `prerequisite`) を `planned.incidence` へ移した。
+疾患 YAML は発生率を持たない。population モジュールは、疾患の発生率・季節曲線・危険度の乗数を `locale/<cc>/demographics.yaml` (`disease_incidence` とその `risk_factors`・`seasonal_modifiers`) からだけ読む。疾患 YAML がかつて持っていた `incidence` ブロックは読まれず、ロケールの値からずれていたため、Issue #4483 で削除した。そこでは、ロケール側に対応物のない項目 (`vaccine_protection`・`time_of_day_pattern`・確率的な `prerequisite`) を `planned.incidence` へ移した。
 
 以下は `reference_data/bacterial_pneumonia.yaml` を切り詰めた写しである (`…` は取り除いた項目)。
 
@@ -259,7 +259,7 @@ YAML によっては `presenting_symptoms` も `planned:` の下に持つ。
 
 ### population モジュールとの発生率のインターフェース
 
-ロケールの人口統計が発生率の出所である。population モジュールの `generate_monthly_events` は、疾患ごとの年齢・性別別の発生率、季節の修飾、慢性疾患の危険度の乗数を `locale/<cc>/demographics.yaml` (`disease_incidence`・`seasonal_modifiers`・`disease_risk_multipliers`) から読む。disease モジュールは発生率を提供せず、`get_monthly_incidence` の関数もない。疾患に対するワクチンの防御はモデル化していない。ワクチンごとの記述された有効性と持続期間は、疾患 YAML の `planned.incidence.vaccine_protection` に保持する (Issue #4483)。
+ロケールの人口統計が発生率の出所である。population モジュールの `generate_monthly_events` は、疾患ごとの年齢・性別別の発生率、季節の修飾、危険因子を `locale/<cc>/demographics.yaml` (`disease_incidence` とその `risk_factors`・`seasonal_modifiers`) から読む。disease モジュールは発生率を提供せず、`get_monthly_incidence` の関数もない。疾患に対するワクチンの防御はモデル化していない。ワクチンごとの記述された有効性と持続期間は、疾患 YAML の `planned.incidence.vaccine_protection` に保持する (Issue #4483)。
 
 ---
 

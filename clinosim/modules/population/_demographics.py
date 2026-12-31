@@ -55,7 +55,6 @@ def _disease_monthly_rate_from_locale(
     age_rates: dict | list[tuple[int, float]],
     sex_ratio_female: float,
     seasonal: dict,
-    risk_multipliers: dict,
 ) -> float:
     """Calculate monthly disease rate from locale epidemiology data.
 
@@ -79,9 +78,6 @@ def _disease_monthly_rate_from_locale(
     monthly = (rate / 100_000) / 12
     seasonal_mod = seasonal.get(month, seasonal.get(str(month), 1.0))
     monthly *= float(seasonal_mod)
-    for code, mult in risk_multipliers.items():
-        if code in person.chronic_conditions:
-            monthly *= float(mult)
     return monthly
 
 

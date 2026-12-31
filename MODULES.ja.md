@@ -249,7 +249,7 @@ pediatric/         └── lazy: immunization, physiology, population
                        L0: age_bands, codes, datafiles, determinism
 physiology/        └── modules: observation, order; lazy: longitudinal
                        L0: codes, countries, country_profile, datafiles, determinism, types; also: fired_counters
-population/        └── modules: allergy, disease, encounter, immunization; lazy: identity, longitudinal, pediatric
+population/        └── modules: allergy, clinical_course, disease, encounter, immunization; lazy: identity, longitudinal, pediatric
                        L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, log, seeding, types; also: fired_counters, next_change
 procedure/         └── modules: disease, encounter; lazy: document, imaging
                        L0: codes, countries, datafiles, determinism, locale, types; also: fired_counters
