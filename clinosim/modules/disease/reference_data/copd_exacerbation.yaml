@@ -942,7 +942,7 @@ planned:
         unstable: "q1h"
       respiratory:
         - {test: "SpO2_continuous", condition: "first 24-48h or if on NIV"}
-        - {test: "peak_flow", frequency: "BID", condition: "if able to perform"}
+        - {test: "peak_flow", frequency: "bid", condition: "if able to perform"}
       imaging:
         - {test: "Chest_Xray", frequency: "day_3_and_prn", condition: "no improvement or worsening"}
 

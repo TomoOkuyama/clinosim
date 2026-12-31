@@ -101,7 +101,7 @@ order_protocols:
       - {test: "ABG", frequency: "daily_if_severe"}
       - {test: "K", frequency: "daily"}
       - {test: "Glucose", frequency: "daily"}  # steroid-induced hyperglycemia
-      - {test: "Peak_Expiratory_Flow", frequency: "BID"}
+      - {test: "Peak_Expiratory_Flow", frequency: "bid"}
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE

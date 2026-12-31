@@ -1028,7 +1028,7 @@ planned:
         first_24h: "q2h"
         after_24h: "q4h"
       imaging:
-        - {test: "CT_head_noncontrast", frequency: "prn", condition: "neurological deterioration"}
+        - {test: "CT_head_noncontrast", frequency: "PRN", condition: "neurological deterioration"}
         - {test: "MRI_brain", frequency: "day_1_to_3", condition: "if not done at admission"}
 
     trigger_orders:

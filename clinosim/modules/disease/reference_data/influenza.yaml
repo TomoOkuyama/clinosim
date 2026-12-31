@@ -620,7 +620,7 @@ planned:
         stable: "q4h"
         unstable: "q1h"
       imaging:
-        - {test: "Chest_Xray", frequency: "prn", condition: "worsening respiratory symptoms or SpO2 decline"}
+        - {test: "Chest_Xray", frequency: "PRN", condition: "worsening respiratory symptoms or SpO2 decline"}
 
     trigger_orders:
       no_defervescence_72h:

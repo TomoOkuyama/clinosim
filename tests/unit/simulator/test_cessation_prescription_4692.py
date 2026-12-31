@@ -44,7 +44,7 @@ def test_the_dose_route_and_course_of_each_country() -> None:
                 by_drug[item["drug_name"]] = (item["dose"], item["route"], item["frequency"], item["duration_days"])
         assert by_drug == {
             "Nicotine patch": (patch_dose, "TRANSDERMAL", "daily", 28),
-            "Varenicline": ("1 mg", "PO", "BID", 84),
+            "Varenicline": ("1 mg", "PO", "bid", 84),
         }
 
 

@@ -350,7 +350,7 @@ presentations:
       - drug_id: amoxicillin
         dose: "45mg/kg"
         route: PO
-        frequency: BID
+        frequency: bid
         duration_days: {"0-1": 10, "2+": 7}
         # Penicillin-allergic child: cefdinir, whose FDA label doses a child
         # aged 6 months through 12 years with acute bacterial otitis media at
@@ -362,7 +362,7 @@ presentations:
           drug_id: cefdinir
           dose: "7mg/kg"
           route: PO
-          frequency: BID
+          frequency: bid
           duration_days: {"0-1": 10, "2+": 7}
 
   # The visit reason does not claim a fever (Issue #3654: about 30 % of the

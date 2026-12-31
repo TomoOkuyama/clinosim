@@ -87,7 +87,7 @@ discharge_prescriptions:
   - drug_name: "Varenicline"
     dose: "1 mg"
     route: "PO"
-    frequency: "BID"
+    frequency: "bid"
     duration_days: 84
     probability: 0.32
     choose_one: cessation_drug

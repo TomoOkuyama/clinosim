@@ -690,7 +690,7 @@ planned:
         stable: "q6h"
         unstable: "q4h"
       assessments:
-        - {test: "Pain_score_NRS", frequency: "TID"}
+        - {test: "Pain_score_NRS", frequency: "tid"}
         - {test: "ADL_assessment", frequency: "daily"}
 
     trigger_orders:
