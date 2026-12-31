@@ -4069,7 +4069,7 @@
 <td><code>tests/unit/simulator/test_no_labs_after_death_3280.py</code></td>
 </tr>
 <tr>
-<td>入院の検査所要時間は、病院状態の遅延モデルを病院 YAML の検査の <code>delay_limits</code> (stat と routine の <code>max_load_factor</code>・<code>max_delay_min</code>) で抑えたもので、routine の結果を汎用の上限まで押し上げない。<code>delay_limits</code> のない資源 (画像) は汎用の上限のままとする (Issue #3287)。</td>
+<td>入院の検査所要時間は、病院状態の遅延モデルを病院 YAML の検査の <code>delay_limits</code> (stat と routine の <code>max_load_factor</code>・<code>max_delay_minutes</code>) で抑えたもので、routine の結果を汎用の上限まで押し上げない。<code>delay_limits</code> のない資源 (画像) は汎用の上限のままとする (Issue #3287)。</td>
 <td><code>modules/facility/hospital_state.py</code> (<code>calculate_delay</code>)。データは <code>config/hospital_small.yaml</code>, <code>config/hospital_large.yaml</code>, <code>config/hospital_operations.yaml</code></td>
 <td><code>tests/unit/modules/facility/test_lab_turnaround_3287.py</code></td>
 </tr>
@@ -4079,8 +4079,8 @@
 <td><code>tests/unit/output/test_fhir_panel_report_one_encounter_3958.py</code></td>
 </tr>
 <tr>
-<td>検査オーダーの結果時刻は、病院状態の有無 (強制シナリオと原因不明入院の単独モデル、および病院状態モデル) によらず一つの規則で決める: 分析の所要時間 (週末・夕方・混雑の項を含む遅延、または乗法ジッター後の病院状態の遅延) を病院設定の上限 <code>delay_limits.lab.max_delay_min.&lt;stat\|routine&gt;</code> で抑える。設定が渡されないときは病院設定のローダーで読む。上限より前に掛けたものが結果を上限の先へ運ぶことはない。夜間 (22:00〜06:00) に採取した routine の検体は 06:30 の朝の測定開始を待ち、開始時刻にその検体の所要時間を足した時刻より前には結果が出ない。この所要時間は測定開始から上限で抑える (単独モデルでは日中と同じ 15 分の下限を置く)。このため採取から上限より後に結果が出ることがある。ED 経由入院の ED の間に採取した検体は朝まで待たせない (次の行)。ED 受診の検査は独自の時刻 (<code>simulator/emergency.py::ed_lab_result_time</code>) を持ち、朝まで待たせない。上限は値を抑えるだけで、どの経路も同じ乱数を同じ順に引く (Issue #4082)。</td>
-<td><code>order/engine.py</code> (<code>lab_result_time</code>, <code>lab_turnaround_cap_minutes</code>, <code>morning_run_start</code>, <code>calculate_lab_result_time</code>, <code>calculate_result_time_from_state</code>)、<code>facility/hospital_state.py::delay_cap_minutes</code>。データは <code>config/hospital_*.yaml</code> (<code>delay_limits.lab.max_delay_min</code>)</td>
+<td>検査オーダーの結果時刻は、病院状態の有無 (強制シナリオと原因不明入院の単独モデル、および病院状態モデル) によらず一つの規則で決める: 分析の所要時間 (週末・夕方・混雑の項を含む遅延、または乗法ジッター後の病院状態の遅延) を病院設定の上限 <code>delay_limits.lab.max_delay_minutes.&lt;stat\|routine&gt;</code> で抑える。設定が渡されないときは病院設定のローダーで読む。上限より前に掛けたものが結果を上限の先へ運ぶことはない。夜間 (22:00〜06:00) に採取した routine の検体は 06:30 の朝の測定開始を待ち、開始時刻にその検体の所要時間を足した時刻より前には結果が出ない。この所要時間は測定開始から上限で抑える (単独モデルでは日中と同じ 15 分の下限を置く)。このため採取から上限より後に結果が出ることがある。ED 経由入院の ED の間に採取した検体は朝まで待たせない (次の行)。ED 受診の検査は独自の時刻 (<code>simulator/emergency.py::ed_lab_result_time</code>) を持ち、朝まで待たせない。上限は値を抑えるだけで、どの経路も同じ乱数を同じ順に引く (Issue #4082)。</td>
+<td><code>order/engine.py</code> (<code>lab_result_time</code>, <code>lab_turnaround_cap_minutes</code>, <code>morning_run_start</code>, <code>calculate_lab_result_time</code>, <code>calculate_result_time_from_state</code>)、<code>facility/hospital_state.py::delay_cap_minutes</code>。データは <code>config/hospital_*.yaml</code> (<code>delay_limits.lab.max_delay_minutes</code>)</td>
 <td><code>tests/unit/modules/order/test_lab_turnaround_cap_4082.py</code></td>
 </tr>
 <tr>

@@ -4041,7 +4041,7 @@
 <td><code>yaml_key_synonym</code></td>
 </tr>
 <tr>
-<td>性別ごとの表のキーは行政上の性別コード <code>M</code> / <code>F</code> (人の <code>sex</code> が持つ値) にし、読む側は変換せずに引く。<code>sex:</code> の値も同じコード。<code>male</code> / <code>female</code> は語であり、ラベル語彙 (<code>narrative_labels.yaml</code>) と性自認の回答 (<code>sogi_demographics.yaml</code>) のキー、および FHIR の <code>gender</code> に使う。</td>
+<td>性別ごとの表のキーは行政上の性別コード <code>M</code> / <code>F</code> (人の <code>sex</code> が持つ値) にし、読む側は変換せずに引く。<code>sex:</code> の値も同じコードで、記録でも同じ (患者の <code>sex</code>、家族の <code>sex</code>)。<code>male</code> / <code>female</code> は語であり、ラベル語彙 (<code>narrative_labels.yaml</code>) と性自認の回答 (<code>sogi_demographics.yaml</code>) のキー、および FHIR の <code>gender</code> に使う。</td>
 <td><code>M</code> / <code>F</code></td>
 <td><code>sex_ratio: {M: 0.49}</code>、<code>bmi: {M: {…}, F: {…}}</code>、<code>sex: M</code>。<code>male:</code> / <code>female:</code> は不可</td>
 <td><code>yaml_key_synonym</code></td>
@@ -4184,7 +4184,7 @@
 <td>#5360</td>
 </tr>
 <tr>
-<td>YAML の列挙値(<code>route</code> は Issue #5367 で確定): <code>frequency</code> は同じコードが大文字と小文字で並び(<code>bid</code> / <code>BID</code>)、コードと文も並ぶ。<code>type</code> も同様。家族の性別は記録と <code>family_history_prevalence.yaml</code> で <code>male</code> / <code>female</code>、本人は <code>M</code> / <code>F</code> (性別ごとの表は §3 で確定)。値ごとの綴りを一つにし読み込み時に検査することを、出力値の変化を明記したうえでそこで決める</td>
+<td>YAML の列挙値(<code>route</code> は Issue #5367 で確定): <code>frequency</code> は同じコードが大文字と小文字で並び(<code>bid</code> / <code>BID</code>)、コードと文も並ぶ。<code>type</code> も同様。値ごとの綴りを一つにし読み込み時に検査することを、出力値の変化を明記したうえでそこで決める</td>
 <td>#5360</td>
 </tr>
 <tr>

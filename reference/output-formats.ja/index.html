@@ -3968,7 +3968,7 @@
 </ul>
 <h4 id="cif-メタデータ">CIF メタデータ<a class="headerlink" href="#cif-メタデータ" title="Permanent link">&para;</a></h4>
 <p><code>cif/metadata.json</code> には <code>clinosim_version</code>、<code>cif_schema_version</code>、<code>generation_datetime</code>、<code>random_seed</code>、<code>country</code>、<code>hospital_scale</code>、<code>simulation_period_start</code>、<code>simulation_period_end</code>、<code>snapshot_date</code>、<code>total_patients</code>、<code>total_records</code>、<code>llm_mode</code> と、ポインタの <code>cohort_summary</code>、<code>used_codes_catalog</code> が入ります (データクラスは <code>clinosim/types/output.py</code> の <code>CIFMetadata</code>)。</p>
-<p><code>cif_schema_version</code> は整数 (現行ツリーでは <code>1</code>) で、CIF ファイルがどの形のレコードを持つかを表します。<code>clinosim_version</code> とは独立で、前の形を想定して書かれた読み手がファイルを読み違える変更 (フィールドの削除・改名・意味の変更) のときだけ変わります。任意フィールドの追加では変わりません。このキーが導入される前に書かれたデータセットには <code>cif_schema_version</code> がありません。キーが無いときは「不明」として読んでください (v0.7.5 のデータセット tarball にはありません)。規則とガードテストは <code>clinosim/modules/output/SPEC.md</code> の「CIF schema version」にあります。</p>
+<p><code>cif_schema_version</code> は整数 (現行ツリーでは <code>4</code>) で、CIF ファイルがどの形のレコードを持つかを表します。<code>clinosim_version</code> とは独立で、前の形を想定して書かれた読み手がファイルを読み違える変更 (フィールドの削除・改名・意味の変更) のときだけ変わります。任意フィールドの追加では変わりません。このキーが導入される前に書かれたデータセットには <code>cif_schema_version</code> がありません。キーが無いときは「不明」として読んでください (v0.7.5 のデータセット tarball にはありません)。規則とガードテストは <code>clinosim/modules/output/SPEC.md</code> の「CIF schema version」にあります。</p>
 <h4 id="cif-レコードのフィールド">CIF レコードのフィールド<a class="headerlink" href="#cif-レコードのフィールド" title="Permanent link">&para;</a></h4>
 <p><code>structural/patients/</code> の各ファイルは 1 つの <code>CIFPatientRecord</code> (1 人の患者の 1 つの受診エピソード) です。現行ツリーが書くトップレベルのフィールドは次のとおりです。</p>
 <table>
@@ -5276,7 +5276,7 @@ Reference integrity を維持。</p>
 </tr>
 <tr>
 <td><code>sex</code></td>
-<td>家族の性別。</td>
+<td>家族の性別。<code>M</code> または <code>F</code>。</td>
 </tr>
 <tr>
 <td><code>deceased</code></td>
