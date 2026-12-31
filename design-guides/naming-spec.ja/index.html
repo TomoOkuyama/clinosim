@@ -4071,6 +4071,12 @@
 <td>読み込み時の検査 (<code>validate_yaml_frequency_label</code>)、<code>test_frequency_labels_5360.py</code></td>
 </tr>
 <tr>
+<td>手術は処置カタログ (<code>codes/data/clinosim-procedure-catalog.yaml</code>) の ID で名指す。ID は他の ID と同じ snake_case。各言語の名称はカタログの <code>name</code>。説明文は ID ではない。手術をキーにする表 (アプローチ、インプラント、検体、部位) も同じ ID を使う。</td>
+<td><code>type: &lt;カタログの ID&gt;</code></td>
+<td><code>type: total_knee_arthroplasty</code>、<code>approach: {orif: "…"}</code>。<code>type: "ORIF or hemiarthroplasty"</code>、<code>Total knee arthroplasty</code> は不可</td>
+<td>読み込み時の検査 (<code>ProcedureBlock</code>)、<code>test_procedure_type_ids_5360.py</code></td>
+</tr>
+<tr>
 <td>抽選する数・受け付ける数の範囲は <code>min</code> / <code>max</code>。<code>low</code> / <code>high</code> は目盛りの両側の名前で、基準範囲・正常範囲の限界 (検査報告書の語)、水準 (<code>low</code> / <code>moderate</code> / <code>high</code>)、所見が限界のどちら側かに使う。</td>
 <td><code>min</code> / <code>max</code>、<code>low</code> / <code>high</code></td>
 <td><code>draw_minutes: {min: 10, max: 30}</code>、<code>ranges.K: {low: 3.5, high: 5.0}</code>、<code>limits.heart_rate: {low: bradycardia, high: tachycardia}</code></td>
@@ -4216,7 +4222,7 @@
 <td>#5361</td>
 </tr>
 <tr>
-<td>YAML の列挙値(<code>route</code> は Issue #5367 で確定): <code>frequency</code> のラベルの大文字・小文字は確定 (§3)。<code>frequency</code> と <code>type</code> にはコードと文が並び、一つのキーが薬剤・モニタリング検査・予防接種の頻度を持つ。用途ごとの語彙を、出力値の変化を明記したうえでそこで決める</td>
+<td>YAML の列挙値(<code>route</code> は Issue #5367 で確定): <code>frequency</code> のラベルの大文字・小文字は確定 (§3)。<code>frequency</code> にはコードと文が並び (モニタリング検査の頻度)、手術以外の処置には ID でなく英語名で記録されるものがある (<code>Abdominal ultrasound</code>、<code>Hemodialysis</code>、<code>CPAP therapy</code>)。また、一つのキーが薬剤・モニタリング検査・予防接種の頻度を持つ。用途ごとの語彙を、出力値の変化を明記したうえでそこで決める</td>
 <td>#5360</td>
 </tr>
 <tr>

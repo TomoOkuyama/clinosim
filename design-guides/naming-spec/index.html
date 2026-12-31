@@ -4218,6 +4218,12 @@
 <td>load check (<code>validate_yaml_frequency_label</code>), <code>test_frequency_labels_5360.py</code></td>
 </tr>
 <tr>
+<td>An operation is named by its id in the procedure catalog (<code>codes/data/clinosim-procedure-catalog.yaml</code>), snake_case like every id; its name in each language is the catalog's <code>name</code>. A description is not an id: the tables keyed by the operation (approach, implants, specimens, body site) use the same id.</td>
+<td><code>type: &lt;catalog id&gt;</code></td>
+<td><code>type: total_knee_arthroplasty</code>, <code>approach: {orif: "…"}</code>; not <code>type: "ORIF or hemiarthroplasty"</code>, not <code>Total knee arthroplasty</code></td>
+<td>load check (<code>ProcedureBlock</code>), <code>test_procedure_type_ids_5360.py</code></td>
+</tr>
+<tr>
 <td>The bounds of a number that is drawn or accepted are <code>min</code> / <code>max</code>. <code>low</code> / <code>high</code> name the two sides of a scale: the limits of a reference or normal interval (the words of a laboratory report), a level (<code>low</code> / <code>moderate</code> / <code>high</code>), or which side of a limit a finding is on.</td>
 <td><code>min</code> / <code>max</code>; <code>low</code> / <code>high</code></td>
 <td><code>draw_minutes: {min: 10, max: 30}</code>; <code>ranges.K: {low: 3.5, high: 5.0}</code>; <code>limits.heart_rate: {low: bradycardia, high: tachycardia}</code></td>
@@ -4363,7 +4369,7 @@
 <td>#5361</td>
 </tr>
 <tr>
-<td>Enumerated values in YAML (the <code>route</code> is settled, Issue #5367): the letter case of a <code>frequency</code> label is settled (§3). <code>frequency</code> and <code>type</code> still hold sentences beside codes, and one key holds the frequency of a medication, of a monitoring lab and of a vaccination series; a vocabulary per use is decided there, with the change to exported values stated</td>
+<td>Enumerated values in YAML (the <code>route</code> is settled, Issue #5367): the letter case of a <code>frequency</code> label is settled (§3). <code>frequency</code> still holds sentences beside codes (the frequency of a monitoring lab), a procedure outside the operations is recorded under its English name (<code>Abdominal ultrasound</code>, <code>Hemodialysis</code>, <code>CPAP therapy</code>) where the others have an id, and one key holds the frequency of a medication, of a monitoring lab and of a vaccination series; a vocabulary per use is decided there, with the change to exported values stated</td>
 <td>#5360</td>
 </tr>
 <tr>
