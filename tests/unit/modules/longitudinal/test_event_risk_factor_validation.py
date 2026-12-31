@@ -28,6 +28,10 @@ def _spec(risk_factors: list[dict]) -> EventSpec:
         ({"condition": "hba1c > 9.0", "facture": 3.0}, "Extra inputs"),
         ({"condition": "hba1c > 9.0", "multiplier": -1.0}, "greater than or equal to 0"),
         ({"by": "smoking_status", "multipliers": {"current": 2.0}}, "a 'by' entry is not read here"),
+        (
+            {"condition": "diabetes", "multiplier": 2.0, "keeps_overall_rate": True},
+            "'keeps_overall_rate' is not read here",
+        ),
     ],
 )
 def test_a_wrong_line_stops_the_load(entry: dict, message: str) -> None:

@@ -800,25 +800,18 @@ def _sorted_age_rates(incidence: dict) -> dict[str, list[tuple[int, float]]]:
     return tables
 
 
-def _disease_event(
+def _calibrated_monthly_rate(
     person: PersonRecord,
     disease_id: str,
     disease_spec: dict,
     sorted_age_rates: list[tuple[int, float]] | None,
-    risk_factors: RiskFactors | None,
-    holds: dict[str, bool],
     demo: dict,
-    year: int,
     month: int,
-    rng: np.random.Generator,
     inpatient_departments: frozenset[str] | None,
-) -> LifeEvent | None:
-    """One person's draw for one ``disease_incidence`` entry in one month: the event, or ``None``.
-
-    ``risk_factors`` is the entry's compiled list (:func:`incidence_risk_factors`); ``holds`` is the person's
-    condition results of this month, shared by the entries.
-    """
-    seasonal = demo.get("seasonal_modifiers", {})
+) -> float | None:
+    """The monthly rate of one ``disease_incidence`` entry for a person before any risk factor: the rate of
+    the person's age band, sex and month. None when the person cannot have the event (the hospital has no
+    ward for it, or the person lacks the condition the entry requires)."""
     if not sorted_age_rates:
         return None
 
@@ -834,11 +827,88 @@ def _disease_event(
             return None
 
     sex_ratio = disease_spec.get("sex_ratio_female", 1.0)
-    disease_seasonal = seasonal.get(disease_id, {})
+    disease_seasonal = demo.get("seasonal_modifiers", {}).get(disease_id, {})
+    return _disease_monthly_rate_from_locale(person, month, sorted_age_rates, sex_ratio, disease_seasonal)
 
-    rate = _disease_monthly_rate_from_locale(person, month, sorted_age_rates, sex_ratio, disease_seasonal)
+
+def _age_band_start(sorted_age_rates: list[tuple[int, float]], age: int) -> int:
+    """The lower age of the ``age_rates`` band ``age`` falls in (the first band for a younger age)."""
+    start = sorted_age_rates[0][0] if sorted_age_rates else 0
+    for min_age, _rate in sorted_age_rates:
+        if age >= min_age:
+            start = min_age
+    return start
+
+
+def _rescaling_means(
+    registry: PopulationRegistry,
+    incidence: dict,
+    sorted_age_rates_by_disease: dict[str, list[tuple[int, float]]],
+    risk_factors_by_disease: dict[str, RiskFactors],
+    demo: dict,
+    month: int,
+    event_date: date,
+    inpatient_departments: frozenset[str] | None,
+) -> dict[str, dict[tuple[int, str], float]]:
+    """Per entry with a risk factor that keeps the overall rate (``keeps_overall_rate: true``): the mean
+    product of those lines over the people of each age band and sex who can have the event this month.
+
+    Dividing a person's rate by the mean of the person's band and sex leaves the sum of the rates of the
+    band, and so the calibrated ``age_rates``, where it was: the line moves the events between the people
+    of the band. Nothing is drawn. An entry without such a line is absent from the result.
+    """
+    means: dict[str, dict[tuple[int, str], float]] = {}
+    for disease_id, factors in risk_factors_by_disease.items():
+        spec = incidence.get(disease_id)
+        if spec is None or not factors.has_rescaled_entries:
+            continue
+        age_rates = sorted_age_rates_by_disease.get(disease_id) or []
+        sums: dict[tuple[int, str], float] = {}
+        counts: dict[tuple[int, str], int] = {}
+        for person in registry.persons.values():
+            if not person.is_in_population_at(event_date):
+                continue
+            base = _calibrated_monthly_rate(person, disease_id, spec, age_rates, demo, month, inpatient_departments)
+            if not base:
+                continue
+            cell = (_age_band_start(age_rates, person.age), person.sex)
+            sums[cell] = sums.get(cell, 0.0) + factors.rescaled_product(person, {})
+            counts[cell] = counts.get(cell, 0) + 1
+        # A band where every product is 0 has no rate to share out: it is left as it is.
+        means[disease_id] = {cell: total / counts[cell] for cell, total in sums.items() if total > 0.0}
+    return means
+
+
+def _disease_event(
+    person: PersonRecord,
+    disease_id: str,
+    disease_spec: dict,
+    sorted_age_rates: list[tuple[int, float]] | None,
+    risk_factors: RiskFactors | None,
+    holds: dict[str, bool],
+    demo: dict,
+    year: int,
+    month: int,
+    rng: np.random.Generator,
+    inpatient_departments: frozenset[str] | None,
+    rescaling: dict[tuple[int, str], float] | None = None,
+) -> LifeEvent | None:
+    """One person's draw for one ``disease_incidence`` entry in one month: the event, or ``None``.
+
+    ``risk_factors`` is the entry's compiled list (:func:`incidence_risk_factors`); ``holds`` is the person's
+    condition results of this month, shared by the entries. ``rescaling`` is the entry's mean product of the
+    lines that keep the overall rate, by age band and sex (:func:`_rescaling_means`); the rate is divided by it.
+    """
+    base = _calibrated_monthly_rate(
+        person, disease_id, disease_spec, sorted_age_rates, demo, month, inpatient_departments
+    )
+    if base is None:
+        return None
+    rate = base
     if risk_factors is not None:
         rate = risk_factors.apply(rate, person, holds)
+        if rescaling:
+            rate /= rescaling.get((_age_band_start(sorted_age_rates or [], person.age), person.sex), 1.0)
 
     # Prior hospitalization for the same disease increases recurrence risk
     if hasattr(person, "hospitalization_history"):
@@ -915,6 +985,17 @@ def generate_monthly_events(
 
     sorted_age_rates_by_disease = _sorted_age_rates(incidence)
     risk_factors_by_disease = incidence_risk_factors(demo)
+    monthly_incidence = {d: spec for d, spec in incidence.items() if spec.get("event_type") != ELECTIVE_ADMISSION_EVENT}
+    rescaling_by_disease = _rescaling_means(
+        registry,
+        monthly_incidence,
+        sorted_age_rates_by_disease,
+        risk_factors_by_disease,
+        demo,
+        month,
+        event_date,
+        inpatient_departments,
+    )
 
     for person in registry.persons.values():
         # Only persons in the population on this month's event date
@@ -940,6 +1021,7 @@ def generate_monthly_events(
                 month,
                 rng,
                 inpatient_departments,
+                rescaling_by_disease.get(disease_id),
             )
             if event is not None:
                 events.append(event)
@@ -1017,6 +1099,9 @@ def generate_elective_bookings(
     rates = _sorted_age_rates(incidence)
     risk_factors_by_disease = incidence_risk_factors(demo)
     event_date = date(year, month, EVENT_MID_OF_MONTH_DAY)
+    rescaling_by_disease = _rescaling_means(
+        registry, incidence, rates, risk_factors_by_disease, demo, month, event_date, inpatient_departments
+    )
     events: list[LifeEvent] = []
     for person in registry.persons.values():
         if not person.is_in_population_at(event_date):
@@ -1037,6 +1122,7 @@ def generate_elective_bookings(
                 month,
                 rng,
                 inpatient_departments,
+                rescaling_by_disease.get(disease_id),
             )
             if event is not None:
                 events.append(_upgraded_to_mixed(event, registry, demo, rng))

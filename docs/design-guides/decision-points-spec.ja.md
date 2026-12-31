@@ -28,7 +28,7 @@
 |---|---|---|---|---|---|---|
 | `chronic_prevalence` | 人口を作るとき、その人がどの慢性疾患を持つか | `clinosim.modules.population.engine:_sample_chronic_conditions` | 年齢、性別、BMI 区分、喫煙状態、既に引いた疾患 | `clinosim/locale/<country>/demographics.yaml: chronic_prevalence, comorbidity_correlations, lifestyle_risk_multipliers` | `own_tables` | 年齢と性別ごとの倍率の積の期待値で割る |
 | `chronic_onset` | ある年に、慢性疾患、その合併症、または治療の段階が始まるか | `clinosim.modules.longitudinal.patterns.event:step` | 抽選の年のその人: 記録、年齢、潜在値 (HbA1c、血圧など) | `clinosim/locale/shared/longitudinal/<kind>/<event>.yaml: risk_factors` | `risk_factors` | 無し: 因子は全体の率を上げる |
-| `acute_incidence` | ある月に、急性疾患または外傷が始まるか | `clinosim.modules.population.engine:_disease_event` | 人の記録一つ | `clinosim/locale/<country>/demographics.yaml: disease_incidence.<disease>.risk_factors` | `risk_factors` | 無し: 因子は全体の率を上げる |
+| `acute_incidence` | ある月に、急性疾患または外傷が始まるか | `clinosim.modules.population.engine:_disease_event` | 人の記録一つ | `clinosim/locale/<country>/demographics.yaml: disease_incidence.<disease>.risk_factors` | `risk_factors` | keeps_overall_rate の行は、同じ年齢帯・性別の人での平均で割る。他の行は全体の率を上げる |
 | `care_seeking` | 発症した人が病院に来るか | `clinosim.modules.population.engine:_disease_event` | 発症時に引いた重症度、その人の受診閾値、年齢 | `clinosim/locale/<country>/demographics.yaml: care_seeking, disease_incidence.<disease>.hospitalization_threshold_modifier` | `own_tables` | 無し: 因子は全体の率を上げる |
 | `severity` | 発症の重症度 | `clinosim.modules.disease.severity:sample_severity` | 人の記録一つ | `clinosim/modules/disease/reference_data/<disease>.yaml: severity.modifiers[].condition` | `conditions` | その人の履歴から読む条件は、測定した割合を中心に補正する |
 | `course_archetype` | 入院の経過の型 (順調な回復、反応が遅い、悪化など) | `clinosim.modules.clinical_course.engine:sample_archetype` | 生理プロファイル、患者、入院日 | `clinosim/modules/disease/reference_data/<disease>.yaml: archetype_modifiers[].condition` | `conditions` | 入院時の記録で決まる条件は、期待される割合を中心に補正する |
@@ -50,10 +50,11 @@
 | `by` に書ける属性は `occupation` と `smoking_status` (`PERSON_CATEGORIES`)。その国が宣言する水準 (`occupation_distribution` の就労年齢の職業と年齢で決まる職業、`lifestyle_distribution` の喫煙状態) に無い水準は読み込みを止める。 | `risk_factors.py` (`PERSON_CATEGORIES`、`compile_risk_factors(levels=...)`)、`clinosim/modules/population/engine.py` (`_risk_factor_levels`) | `tests/unit/modules/population/test_incidence_risk_factors_5361.py` |
 | 当てはまる項目の倍率を、書かれた順に掛ける。条件は、それを挙げる一覧がいくつあっても、人と時点ごとに一度だけ評価する。 | `risk_factors.py` (`RiskFactors.apply`) | `test_risk_factors_5361.py` |
 | 項目は `source` (その数を読んだ出版物) を持てる。空の source は「述べられていない」を意味し、推測で埋めない。 | `RiskFactor.source` | レビュー |
+| 項目は `keeps_overall_rate: true` を持てる。その行は、当てはまる人へイベントを寄せるだけで、較正された率を動かさない: 判定点は、各人の率を、その率が較正された人たちでのそうした行の積の平均で割る。月次の発症では、同じ `age_rates` の年齢帯・性別で、その月にそのイベントが起こりうる人たちがそれに当たるので、どの年齢帯・性別でも率の合計は変わらない。平均は毎月、生成された人口から取り、そのために乱数は引かない。人数のごく少ない年齢帯では平均がその少数の人に従うので、この行の効果が見えるのは現実的な規模のコホートである。すべての積が 0 の年齢帯はそのままにする。そうした平均を取れない判定点 (年次の発症) は、行がそう書いていると読み込みを止める。 | `risk_factors.py` (`RiskFactor.keeps_overall_rate`、`RiskFactors.rescaled_product`)、`clinosim/modules/population/engine.py` (`_rescaling_means`、`_calibrated_monthly_rate`) | `test_risk_factors_5361.py`、`tests/unit/modules/population/test_incidence_rescaling_5361.py` |
 | 一覧は `compile_risk_factors(<判定点>, ...)` で組み立て、挙げる判定点は §2 のうち「読むもの」が `risk_factors` のもの。§2 で `risk_factors` を読む判定点は、その決めるコードのモジュールにこの呼び出しを持つ。 | `risk_factors.py` (`compile_risk_factors`)、`decision_points.py` | `tests/unit/modules/clinical_course/test_decision_points_5361.py` |
 | §2 の表と `DECISION_POINTS` は一致し、挙げたコードはすべて存在する。 | `decision_points.py` | `test_decision_points_5361.py` |
 | 評価のたびに fired counter を数える (何も引かず、出力にも出ない)。`<判定点>.risk_factor.<kind>` を人・時点・条件ごとに一度 (成り立てば `.holds` も)、その人の水準が表にあれば `<判定点>.risk_factor.by_<属性>.listed`。 | `RiskFactors.apply` の中の `clinosim/fired_counters.py::count` | `scripts/refactor-diff.sh` (counter の表) |
-| **月次の発症** (`acute_incidence`)。一覧は `clinosim/locale/<country>/demographics.yaml` の `disease_incidence.<disease>.risk_factors`。月間の率 (年齢帯、性比、月) に一覧を掛け、同じ疾患で過去に入院した人にはさらに 1.5 を掛ける。倍率は補正しない。行を足すとその疾患の全体の率が上がるので、該当者の多い因子の行は `age_rates` の引き下げと合わせて足すか、較正を測り直す。`risk_factors: []` は「検討したが無い」を意味する。disease モジュールの疾患でこのキーが無いものは、allow-list が理由を述べない限り完全性の検査に落ちる。誤った行は、人口を作る時点で実行を止める。 | `clinosim/modules/population/engine.py` (`incidence_risk_factors`、`_disease_event`) | `test_incidence_risk_factors_5361.py`、`tests/unit/modules/disease/test_disease_entry_completeness.py` |
+| **月次の発症** (`acute_incidence`)。一覧は `clinosim/locale/<country>/demographics.yaml` の `disease_incidence.<disease>.risk_factors`。月間の率 (年齢帯、性比、月) に一覧を掛け、同じ疾患で過去に入院した人にはさらに 1.5 を掛ける。行は、`keeps_overall_rate: true` と書かない限り (上の行)、その疾患の全体の率を上げる。そう書かない、該当者の多い因子の行は、`age_rates` の引き下げと合わせて足すか、較正を測り直す。`risk_factors: []` は「検討したが無い」を意味する。disease モジュールの疾患でこのキーが無いものは、allow-list が理由を述べない限り完全性の検査に落ちる。誤った行は、人口を作る時点で実行を止める。 | `clinosim/modules/population/engine.py` (`incidence_risk_factors`、`_disease_event`) | `test_incidence_risk_factors_5361.py`、`tests/unit/modules/disease/test_disease_entry_completeness.py` |
 | **年次の発症** (`chronic_onset`)。一覧は `clinosim/locale/shared/longitudinal/` の下のイベントファイルの `risk_factors` (`event/`: 診断が始まる、`med/`: 治療の段階が始まる)。抽選の年のその人について評価する: `age` はその年の年齢、問題リストはその時点のもの (同じ年の先のイベントがコードを足しうるので、イベントのあいだで結果を持ち越さない)、他の属性は人の記録から読む。人の語彙の名前に加えて、同じ年の潜在値との比較を条件に書ける: `"<潜在値> <演算子> <数>"`、演算子は `<=`、`>=`、`<`、`>` (`"hba1c > 9.0"`)。その人が持たない潜在値との比較は成り立たない。どの属性も作らない潜在値との比較は読み込みを止める。年間の率 (国が年齢別の率を持てばそれ) に、成り立つ行をすべて掛け、0〜1 に収める。倍率 0.0 は、その人たちでイベントを止める。倍率は補正しない。`by` の項目はここでは読まず、読み込みを止める。 | `clinosim/modules/longitudinal/patterns/event.py` (`EventSpec`、`OnsetFacts`、`resolve_onset_condition`)、`clinosim/modules/longitudinal/loader.py` (`_check_latents_read`) | `tests/unit/modules/longitudinal/test_event_risk_factor_validation.py`、`tests/unit/longitudinal/test_risk_factor_named_condition.py` |
 | 国の表のキーは一種類の ID にする。`lifestyle_risk_multipliers` は慢性疾患コード (慢性疾患を引くときに読む)、`occupation_risk_multipliers` は救急受診の病態 (救急受診の抽選が読む)。どちらかに疾患 ID があるとテストが落ちる。 | `clinosim/locale/<country>/demographics.yaml` | `test_incidence_risk_factors_5361.py` |
 
@@ -63,7 +64,7 @@
 
 1. `clinosim/locale/<country>/demographics.yaml` を開き、`disease_incidence` の下の疾患を探す。
 2. その `risk_factors` に 1 行足す: `- {condition: ckd, multiplier: 1.8, source: "<出版物>"}`。水準のある属性なら `- {by: smoking_status, multipliers: {current: 2.0, former: 1.3}}`。`condition` に使える名前は、[`condition-vocabulary-spec.ja.md`](condition-vocabulary-spec.ja.md) §2 (重症度の修飾因子) のうち `planned` でないもの。
-3. この行は全体の率を上げる (§3)。その疾患の `age_rates` をそれに合わせて下げるか、1,000 人あたりの入院数を測り直し、両方を PR に書く。
+3. その行が全体の率に何をするかを決める (§3)。出版された数が人のあいだの相対リスクで、`age_rates` が既に全人口に較正されているなら、`keeps_overall_rate: true` を足す: 各年齢帯・性別の率はそのまま残る。足さなければその行は全体の率を上げるので、その疾患の `age_rates` をそれに合わせて下げるか、1,000 人あたりの入院数を測り直し、両方を PR に書く。
 4. `pytest tests/unit/modules/population tests/unit/modules/clinical_course -q` を実行する。誤った名前は、ファイルとキーの位置を示して落ちる。
 
 **慢性疾患の年次の発症に危険因子を足す** (コードは不要)。`clinosim/locale/shared/longitudinal/event/` の下のイベントファイルを開き、`risk_factors` に 1 行足す: `- {condition: ckd, multiplier: 1.5}` または `- {condition: "hba1c > 9.0", multiplier: 4.0}`。この行はその発症の全体の率を上げる (§3)。前後の年間の発症数を PR に書く。`pytest tests/unit/modules/longitudinal tests/unit/longitudinal -q` を実行する。
@@ -85,7 +86,7 @@
 | 未解決 | 場所 |
 |---|---|
 | 八つの判定点が自前の表を読む (§2 の「読むもの」が `own_tables`)。そこでは新しい種類の因子にコードが要る。 | #5357 |
-| 月次の発症も年次の発症も、因子の積の期待値で割れないので、どの行も全体の率を上げる。 | #5361 |
+| 年次の発症は、因子の積の期待値で割れない (エンジンは一人ずつ進めるので、その年の人たちでの平均が手元に無い)。そこではどの行も全体の率を上げる。 | #5357 |
 | 各国の `risk_factors` の行は、どれも `source` を述べていない。一覧は、表全体に対して組織名を挙げるコメントを持つ表から移した。 | `clinosim/locale/<country>/demographics.yaml` |
 | 同じ疾患での過去の入院に掛ける 1.5 は、一覧の行ではなくコードの定数。 | `PRIOR_HOSPITALIZATION_RECURRENCE_MULTIPLIER` |
 | 予防医療、フォローアップ受診、処方の受け取りの判定は未精査で、§2 に無い。 | #5357 |
