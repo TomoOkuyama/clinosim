@@ -9,7 +9,7 @@
 - 透析の実施には `PhysiologicalState`。
 
 ## 出力
-- 書き換えた抗菌薬 `Order` (用量・単位・頻度・表示名・意図の注記・`renal_crcl_ml_min`・`renal_dose_adjusted`)。
+- 書き換えた抗菌薬 `Order` (用量・単位・頻度・表示名・意図の注記・`renal_crcl_ml_per_minute`・`renal_dose_adjusted`)。
 - `AkiCourse`、検査で発症日を確定した AKI 合併症、退院判定の真偽値と延長日数。
 - 血液透析の実施 (`start_session` が `state.dialysis_clearance` を設定し、`decay_dialysis_clearance` で効果が薄れる)。
 - 乱数は引かず、CIF へ直接は書かない。

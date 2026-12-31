@@ -140,7 +140,7 @@ def test_admission_order_and_discharge_item_carry_one_renal_dose(
     (order,) = orders
     (item,) = items
     assert f"{order.dose_quantity:g}{order.dose_unit}" == ordered == item["dose"]
-    assert order.renal_crcl_ml_min == crcl == item["renal_crcl_ml_min"]
+    assert order.renal_crcl_ml_per_minute == crcl == item["renal_crcl_ml_per_minute"]
     assert order.renal_dose_adjusted is (ordered != dose)
     if ordered != dose:
         assert order.clinical_intent == (
@@ -159,14 +159,14 @@ def test_drug_without_a_band_keeps_the_home_dose(patient_factory, home_cr) -> No
     home_cr["cr"] = 6.0
     patient = _patient_on_home_drug(patient_factory, "Amlodipine", "5mg", "daily")
     (order,) = _home_orders(patient, "us")
-    assert (order.dose_quantity, order.renal_crcl_ml_min, order.renal_dose_adjusted) == (5.0, None, False)
+    assert (order.dose_quantity, order.renal_crcl_ml_per_minute, order.renal_dose_adjusted) == (5.0, None, False)
 
 
 def test_a_band_of_another_country_does_not_apply(patient_factory, home_cr) -> None:
     """The Japanese warfarin withhold is not a US rule (the US label states no renal dose)."""
     home_cr["cr"] = 6.0
     (order,) = _home_orders(_patient_on_home_drug(patient_factory, "Warfarin", "3mg", "daily"), "us")
-    assert (order.dose_quantity, order.renal_crcl_ml_min) == (3.0, None)
+    assert (order.dose_quantity, order.renal_crcl_ml_per_minute) == (3.0, None)
 
 
 def test_a_new_band_for_a_home_drug_is_a_data_change(patient_factory, home_cr, monkeypatch, tmp_path: Path) -> None:

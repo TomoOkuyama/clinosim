@@ -9,7 +9,7 @@ Decide what a patient's kidney function does to the care of an inpatient stay: t
 - A `PhysiologicalState` for the dialysis session.
 
 ## Outputs
-- A rewritten antibiotic `Order` (dose, unit, frequency, display name, intent note, `renal_crcl_ml_min`, `renal_dose_adjusted`).
+- A rewritten antibiotic `Order` (dose, unit, frequency, display name, intent note, `renal_crcl_ml_per_minute`, `renal_dose_adjusted`).
 - An `AkiCourse`, the AKI complication entries dated by the lab, and the booleans and day counts of the discharge gate.
 - A session of hemodialysis (`start_session` sets `state.dialysis_clearance`; `decay_dialysis_clearance` lets it wear off).
 - No random draw and nothing written to CIF directly.

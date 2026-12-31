@@ -71,7 +71,7 @@ def test_a_creatinine_resulted_after_placement_changes_the_regimen() -> None:
     assert marker.ordered_datetime == replacement.ordered_datetime == result.result_datetime
     assert replacement.prior_order_id == order.order_id
     assert (replacement.dose_quantity, replacement.dose_unit, replacement.frequency) == (1.0, "g", "Q12H")
-    assert replacement.renal_dose_adjusted and replacement.renal_crcl_ml_min == pytest.approx(16.2, abs=0.1)
+    assert replacement.renal_dose_adjusted and replacement.renal_crcl_ml_per_minute == pytest.approx(16.2, abs=0.1)
     assert "CrCl 16" in replacement.clinical_intent and "CCr 16" in replacement.clinical_intent_ja
     # Issue #4341: the order name states the regimen ordered after the change.
     assert order.display_name == "Meropenem 2g IV q8h"

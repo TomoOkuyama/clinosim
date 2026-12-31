@@ -15,7 +15,7 @@
 # Units: Counts of units, rooms or beds in resource_capacity and ward_capacity; fractions of full staffing
 #   (0.0-1.0) in staffing; clock hours 0-24 as [start, end) in `hours` (0 = midnight; [16, 0] runs to
 #   midnight) and weekday 0 = Monday in daily_patterns; queue and occupancy deltas are fractions of capacity
-#   added to the load; minutes in base_processing_time, reporting_time and max_delay_min; max_load_factor is
+#   added to the load; minutes in base_processing_time, reporting_time and max_delay_minutes; max_load_factor is
 #   a plain factor; recommended_population is a number of residents.
 # Source: Modelling choice of this simulator for the sizes, staffing and times; the turnaround ceilings
 #   (delay_limits) are calibrated to the College of American Pathologists Q-Probes benchmarks as summarised
@@ -182,7 +182,7 @@ base_processing_time:
 # the base processing time by congestion x staffing; without a ceiling a busy
 # night-shift laboratory returned routine chemistry after ~12 h. The lab's
 # combined slowdown is capped at `max_load_factor` and its delay (before the
-# +/-20% jitter) at `max_delay_min`, calibrated to CAP Q-Probes benchmarks as
+# +/-20% jitter) at `max_delay_minutes`, calibrated to CAP Q-Probes benchmarks as
 # summarised in Hawkins RC, "Laboratory turnaround time", Clin Biochem Rev
 # 2007;28:179-194:
 #   - routine early-morning inpatient collections, 657 institutions (Dale JC,
@@ -192,12 +192,12 @@ base_processing_time:
 #     Pathol Lab Med 2001;125:863-71): median laboratory 90%-completion time,
 #     order to report, 69 min (potassium) and 55 min (hemoglobin).
 # base x max_load_factor puts a saturated laboratory at the benchmark median
-# (routine) and inside the STAT 90%-completion time; max_delay_min bounds the
+# (routine) and inside the STAT 90%-completion time; max_delay_minutes bounds the
 # tail. Resources without an entry keep the generic 4 h / 12 h caps.
 delay_limits:
   lab:
     max_load_factor: 1.5
-    max_delay_min:
+    max_delay_minutes:
       stat: 60
       routine: 120
 

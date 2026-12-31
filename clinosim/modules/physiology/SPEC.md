@@ -38,7 +38,7 @@ This page describes what the code does. The public API and the file list are in 
 | `pain_level` | 0.0–1.0 | 0 = none, 1 = worst pain (NRS ≈ 10 × value) | pain score; HR / BP above 0.4 |
 | `oxygenation_impairment` | 0.0–1.0 | 0 = normal gas exchange, 1 = severe hypoxemia | SpO2, pO2, RR, HR, pCO2 (hyperventilation) |
 | `consciousness_impairment` | 0.0–1.0 | 0 = alert, 1 = unresponsive | AVPU (→ GCS, NEWS2, Braden, Morse), JCS phrases |
-| `respiratory_fraction` | 0.0–1.0 | routes `ph_status` between metabolic (0) and respiratory (1) axes | HCO3 vs pCO2 |
+| `respiratory_share` | 0.0–1.0 | routes `ph_status` between metabolic (0) and respiratory (1) axes | HCO3 vs pCO2 |
 | `glucose_status` | -1.0–+1.0 | acute glycemic drive (+ = hyperglycemia, e.g. DKA / HHS) | Glucose |
 | `sodium_status` | -1.0–+1.0 | - = hyponatremia, + = hypernatremia | Na, Cl, Ca |
 | `anion_gap_status` | -1.0–+1.0 | -1 = non-AG hyperchloremic, +1 = high-AG acidosis | Cl (anion gap) |
@@ -230,8 +230,8 @@ A stay can end with an acute offset left: a creatinine still above the home valu
 | Heart failure (`I50`) | `cardiac_function *= 1 - 0.4 s`; when `s > 0.3`: `volume_status += 0.3 s`; `sodium_status -= 0.30 s` |
 | Cirrhosis (`K74`) | `hepatic_function *= 1 - 0.5 s`; `coagulation_status += 0.2 s`; `sodium_status -= 0.40 s` |
 | Fatty liver / alcohol use (`K76.0`, `F10`) | `hepatic_function *= 1 - 0.9 s` |
-| COPD (`J44`) | `ph_status -= 0.05 s`; `respiratory_fraction = 1` |
-| Asthma (`J45`) | `ph_status -= 0.02 s`; `respiratory_fraction = 1` |
+| COPD (`J44`) | `ph_status -= 0.05 s`; `respiratory_share = 1` |
+| Asthma (`J45`) | `ph_status -= 0.02 s`; `respiratory_share = 1` |
 | Hip / knee osteoarthritis (`M16`, `M17`) | `pain_level += 0.1 + 0.8 s` |
 | Ischemic heart disease (`I25`) | `cardiac_function *= 1 - 0.2 s` |
 | Atrial fibrillation (`I48`) | `cardiac_function *= 1 - 0.1 s` |
@@ -239,7 +239,7 @@ A stay can end with an acute offset left: a creatinine still above the home valu
 
 - `perfusion_status` is set from the cardiac function (`cardiac * 0.8 + 0.2`); `perfusion_baseline`, `perfusion_healthy_reference` and the chronic baselines of the three baseline axes are recorded (see the sections above). `inflammation_level` starts at 0.03 (a trace) and all other variables at their neutral value (0, or 1 for `renal_function`, `cardiac_function`, `hepatic_function` before the profile sets them).
 
-The disease then adds its effect: `apply_disease_onset(state, severity, initial_impact, acid_base_type)` applies the disease's `initial_state_impact` for the severity, sets `respiratory_fraction` from the scenario's acid-base type (`metabolic` 0, `mixed` 0.5, `respiratory` 1), and calls the coupling rules. `update(state, directive, time_step)` applies a directive's daily deltas scaled by the step (a fraction of a day), shrinks the acute perfusion offset by the fraction the inflammation fell, and calls the coupling rules. `apply_state_delta` clamps each variable to its range (`state_variable_ranges.yaml`) and applies the chronic-baseline rule above.
+The disease then adds its effect: `apply_disease_onset(state, severity, initial_impact, acid_base_type)` applies the disease's `initial_state_impact` for the severity, sets `respiratory_share` from the scenario's acid-base type (`metabolic` 0, `mixed` 0.5, `respiratory` 1), and calls the coupling rules. `update(state, directive, time_step)` applies a directive's daily deltas scaled by the step (a fraction of a day), shrinks the acute perfusion offset by the fraction the inflammation fell, and calls the coupling rules. `apply_state_delta` clamps each variable to its range (`state_variable_ranges.yaml`) and applies the chronic-baseline rule above.
 
 ### Inter-variable coupling rules
 
@@ -271,7 +271,7 @@ The disease then adds its effect: `apply_disease_onset(state, severity, initial_
 | AST, ALT (U/L), T-Bil (mg/dL) | `25 / 20 / 0.8` + `hep_injury` x `500 / 400 / 15`, with `hep_injury = max(0, 0.7 - hepatic) / 0.7` |
 | Hb (g/dL) | `base * (1 - 0.7 * anemia)`, base 15 (male) / 13 (female), floor 3; Hct = 3 x Hb |
 | Lactate (mmol/L) | `1.0 + 12 * lactate_perfusion_deficit` |
-| HCO3, pCO2, pH | metabolic gain 31 on the metabolic share of `ph_status`; respiratory gain on the respiratory share (`respiratory_fraction`); Winter's-formula compensation (80 %) for a metabolic disturbance and renal compensation (0.35 per mmHg) for a respiratory one; pH from Henderson-Hasselbalch |
+| HCO3, pCO2, pH | metabolic gain 31 on the metabolic share of `ph_status`; respiratory gain on the respiratory share (`respiratory_share`); Winter's-formula compensation (80 %) for a metabolic disturbance and renal compensation (0.35 per mmHg) for a respiratory one; pH from Henderson-Hasselbalch |
 | Glucose (mg/dL) | non-diabetic baseline 95; diabetic baseline `122 + (1 - control) * 150`; plus glucose-status drive (500 per unit up, 55 per unit down), stress (50 * infl) and the post-meal lift |
 
 Further analytes (Troponin I and CK-MB, the liver enzymes ALP, GGT, TP and LDH, the lipid panel, PT-INR with warfarin, the coagulation panel, electrolytes, HbA1c, platelets and the differential with chemotherapy marrow suppression) are derived in the same module; see `engine.py` and the threshold files. A child's creatinine, Hb, WBC and ALP are scaled to the age-banded pediatric interval of `observation/reference_data/pediatric_reference_ranges.yaml` (`pediatric_lab_scale`).

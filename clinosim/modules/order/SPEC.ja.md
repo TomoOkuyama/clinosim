@@ -33,7 +33,7 @@
 
 ### 結果時刻
 病院の状態がないとき (`calculate_result_time_from_state` はこれに戻る):
-- 検査 (`calculate_lab_result_time`): 基本の遅延は正規分布で、`stat` は 45 分 (SD 15)、それ以外は 120 分 (SD 30)。週末は 1.5 倍 (`stat` でなければさらに 1.3 倍)。確率 0.15 で指数分布の追加遅延 (平均 30 分)。夕方 (17:00-22:00) は 1.2 倍。15 分を下回らない。夜間 (22:00-06:00) に採取した定時オーダーは朝の 06:30 の検査枠を待ち、その 90 分 (SD 30) 後に結果が出る。`stat` は繰り延べず、ED 入院の ED 相で採取した検体 (`ed_collected`) も繰り延べない。遅延は `lab_result_time` が病院運営設定の上限 (`delay_limits.lab.max_delay_min`) で抑える。これは二つの検査モデルに共通の規則である。
+- 検査 (`calculate_lab_result_time`): 基本の遅延は正規分布で、`stat` は 45 分 (SD 15)、それ以外は 120 分 (SD 30)。週末は 1.5 倍 (`stat` でなければさらに 1.3 倍)。確率 0.15 で指数分布の追加遅延 (平均 30 分)。夕方 (17:00-22:00) は 1.2 倍。15 分を下回らない。夜間 (22:00-06:00) に採取した定時オーダーは朝の 06:30 の検査枠を待ち、その 90 分 (SD 30) 後に結果が出る。`stat` は繰り延べず、ED 入院の ED 相で採取した検体 (`ed_collected`) も繰り延べない。遅延は `lab_result_time` が病院運営設定の上限 (`delay_limits.lab.max_delay_minutes`) で抑える。これは二つの検査モデルに共通の規則である。
 - 画像 (`calculate_imaging_result_time`): 緊急度とモダリティによる予約の遅延 (`stat` の CT/MRI 60 分 SD 20、`stat` のその他 30 分 SD 10、定時 MRI 24 時間 SD 8 時間、定時 CT 4 時間 SD 2 時間、定時の心エコー・超音波 3 時間 SD 1 時間、定時のその他 60 分 SD 30)。週末は 1.5 倍で、定時 MRI はさらに 24 時間後ろへ。夜間の定時オーダーは 06:00 を待つ。これに読影の遅延 (`stat` 30 分 SD 10、定時 4 時間 SD 2 時間) を加え、合計で 15 分を下回らない。
 病院の状態があるとき (通常はこちら。`HospitalState` は実行ごとに作る): 遅延は `facility.HospitalState.calculate_delay(resource, urgency, hospital_ops)` (資源の基本処理時間を、1 から待ち行列の利用率を引いた値とスタッフ配置で割り、資源の `delay_limits` で抑えた値) に `1 + N(0, 0.2)` を掛け、10 分以上とし、上限で抑え、定時検査は単独モデルと同様に朝の検査枠へ繰り延べる。資源は結果時刻まで使用中のままになる。`order_resource_type` はオーダーを `lab`・`ct`・`mri`・`xray`・`ultrasound` に対応づける。薬剤・食事などのオーダーは資源を持たず、結果のずれは 5 分。`replay_order_to_state` は、キャッシュされた入院のオーダーの待ち行列への影響を再現する。時間の定数はすべて `_lab_result_timing.py`・`_imaging_result_timing.py`・`_order_placement_timing.py`・`_state_delay_thresholds.py` にある。
 

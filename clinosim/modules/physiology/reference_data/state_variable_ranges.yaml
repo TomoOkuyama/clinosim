@@ -33,7 +33,7 @@
 # Range convention:
 #   * [0.0, 1.0]: a one-sided axis where 0 = baseline healthy and 1 =
 #     maximum perturbation (inflammation / renal / cardiac / hepatic /
-#     anemia / coagulation / perfusion / respiratory_fraction).
+#     anemia / coagulation / perfusion / respiratory_share).
 #   * [-1.0, 1.0]: a two-sided axis where negative and positive are
 #     clinically distinct phenotypes (volume_status: hypo- vs hyper-
 #     volemia; ph_status: acidosis vs alkalosis; glucose_status:
@@ -60,7 +60,7 @@ variables:
   volume_status:        {min: -1.0, max: 1.0}
   perfusion_status:     {min: 0.0, max: 1.0}
   ph_status:            {min: -1.0, max: 1.0}
-  respiratory_fraction: {min: 0.0, max: 1.0}
+  respiratory_share: {min: 0.0, max: 1.0}
   glucose_status:       {min: -1.0, max: 1.0}
   sodium_status:        {min: -1.0, max: 1.0}
   anion_gap_status:     {min: -1.0, max: 1.0}

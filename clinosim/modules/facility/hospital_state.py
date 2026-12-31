@@ -201,7 +201,7 @@ class HospitalState:
         Uses queueing theory: delay = base_time / (1 - utilization) * (1 / staff).
         A resource with a ``delay_limits`` entry in the hospital config caps the
         combined congestion x staffing slowdown (``max_load_factor``) and the
-        delay itself (``max_delay_min.<stat|routine>``) at its calibrated
+        delay itself (``max_delay_minutes.<stat|routine>``) at its calibrated
         turnaround benchmark (Issue #3287); other resources keep the generic caps.
         """
         base_times = hospital_ops.get("base_processing_time", {})
@@ -301,7 +301,7 @@ class HospitalState:
 def delay_cap_minutes(resource: str, urgency: str, hospital_ops: dict[str, Any]) -> float | None:
     """The configured turnaround cap of a resource, in minutes.
 
-    ``delay_limits.<resource>.max_delay_min.<stat|routine>`` of the hospital
+    ``delay_limits.<resource>.max_delay_minutes.<stat|routine>`` of the hospital
     configuration (Issue #3287); any urgency other than ``"stat"`` reads the
     routine cap. ``None`` when the configuration sets no cap for the resource.
     The state model (``HospitalState.calculate_delay``) and the result-time
@@ -309,7 +309,7 @@ def delay_cap_minutes(resource: str, urgency: str, hospital_ops: dict[str, Any])
     here (Issue #4082).
     """
     urgency_key = "stat" if urgency == "stat" else "routine"
-    caps = hospital_ops.get("delay_limits", {}).get(resource, {}).get("max_delay_min", {})
+    caps = hospital_ops.get("delay_limits", {}).get(resource, {}).get("max_delay_minutes", {})
     return float(caps[urgency_key]) if urgency_key in caps else None
 
 

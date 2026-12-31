@@ -61,7 +61,7 @@ def _place(order, results, country: str, home: float | None) -> bool:
 def test_a_creatinine_resulted_by_the_first_dose_wins_over_the_home_value() -> None:
     order = _placed("meropenem", "1g IV q8h", "JP")
     assert _place(order, [_creatinine(3.96)], "JP", home=1.0)
-    assert order.renal_crcl_ml_min == _crcl(3.96)
+    assert order.renal_crcl_ml_per_minute == _crcl(3.96)
     assert (order.dose_quantity, order.frequency) == (500.0, "Q12H")
 
 
@@ -73,7 +73,7 @@ def test_without_a_result_the_home_creatinine_decides_not_a_later_result() -> No
     reset()
     later = [_creatinine(3.96, _ADM + timedelta(hours=3))]
     assert _place(order, later, "JP", home=1.0)
-    assert order.renal_crcl_ml_min == _crcl(1.0)
+    assert order.renal_crcl_ml_per_minute == _crcl(1.0)
     assert not order.renal_dose_adjusted and (order.dose_quantity, order.frequency) == (1.0, "Q8H")
     assert snapshot().get("renal.antibiotic_dose.placement.home_creatinine") == 1
     assert not snapshot().get("renal.antibiotic_dose.placement.decided")
@@ -82,14 +82,14 @@ def test_without_a_result_the_home_creatinine_decides_not_a_later_result() -> No
 def test_a_low_home_creatinine_clearance_adjusts_at_placement() -> None:
     order = _placed("meropenem", "1g IV q8h", "JP")
     assert _place(order, [], "JP", home=3.96)
-    assert order.renal_dose_adjusted and order.renal_crcl_ml_min == _crcl(3.96)
+    assert order.renal_dose_adjusted and order.renal_crcl_ml_per_minute == _crcl(3.96)
 
 
 def test_nothing_known_leaves_the_order_as_written() -> None:
     order = _placed("meropenem", "1g IV q8h", "JP")
     reset()
     assert not _place(order, [_creatinine(3.96, _ADM + timedelta(hours=3))], "JP", home=None)
-    assert order.renal_crcl_ml_min is None and (order.dose_quantity, order.frequency) == (1.0, "Q8H")
+    assert order.renal_crcl_ml_per_minute is None and (order.dose_quantity, order.frequency) == (1.0, "Q8H")
     assert snapshot().get("renal.antibiotic_dose.placement.no_creatinine") == 1
 
 
@@ -107,4 +107,4 @@ def test_an_order_already_decided_is_not_decided_again() -> None:
     order = _placed("meropenem", "1g IV q8h", "JP")
     assert _place(order, [_creatinine(3.96)], "JP", home=None)
     assert not _place(order, [_creatinine(1.0)], "JP", home=None)
-    assert order.renal_crcl_ml_min == _crcl(3.96)
+    assert order.renal_crcl_ml_per_minute == _crcl(3.96)

@@ -57,7 +57,7 @@ def test_disease_list_no_longer_intubates(disease: str) -> None:
 
 
 def test_ventilator_needs_intubation_and_hypoxia_uses_oxygenation() -> None:
-    copd = PhysiologicalState(respiratory_fraction=1.0)
+    copd = PhysiologicalState(respiratory_share=1.0)
     assert "intubated" not in _evaluate_indications(copd, True, False, intubated=False)
     assert "intubated" in _evaluate_indications(copd, True, False, intubated=True)
     assert "hypoxia" in _evaluate_indications(

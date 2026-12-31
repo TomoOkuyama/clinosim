@@ -64,9 +64,9 @@ class PhysiologicalState:
     # axes: 0.0 = purely metabolic (e.g. DKA, lactic acidosis, uremia), 1.0 = purely
     # respiratory (e.g. COPD/asthma CO2 retention). Set from the disease scenario's
     # acid_base_type or the patient's chronic respiratory conditions. AD-57.
-    respiratory_fraction: float = 0.0  # 0.0–1.0
+    respiratory_share: float = 0.0  # 0.0–1.0
     # Anion gap axis. Distinct from ph_status (acid-base magnitude) and
-    # respiratory_fraction (metabolic vs respiratory routing). Drives the Cl
+    # respiratory_share (metabolic vs respiratory routing). Drives the Cl
     # axis only — does NOT mutate pH/HCO3/pCO2 or feed apply_coupling_rules.
     #  0.0 = normal AG (8-12 mEq/L), Cl follows HCO3 1:1 when HCO3 drops
     #        (default healthy and most non-acid-base diseases)

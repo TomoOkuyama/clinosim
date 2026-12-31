@@ -196,7 +196,7 @@ def _start_complication_treatment(
             order.clinical_intent = t(intent_key, "en", day=day, complication=complication["en"])
             order.clinical_intent_ja = t(intent_key, "ja", day=day, complication=complication["ja"])
             if crcl is not None:
-                order.renal_crcl_ml_min = round(crcl, 1)
+                order.renal_crcl_ml_per_minute = round(crcl, 1)
             if spec.course_days and not order.single_dose:
                 order.duration_days = spec.course_days
             candidates.append(order)
@@ -396,7 +396,7 @@ def _add_oral_after_lead_in(
             order.clinical_intent = t(intent_key, "en", day=day, complication=complication["en"])
             order.clinical_intent_ja = t(intent_key, "ja", day=day, complication=complication["ja"])
             if crcl is not None:
-                order.renal_crcl_ml_min = round(crcl, 1)
+                order.renal_crcl_ml_per_minute = round(crcl, 1)
         accepted_oral = ctx.gate_medication_orders_against(
             oral,
             when,
@@ -475,7 +475,7 @@ def _add_oral_step_down(
             order.clinical_intent = t(f"{intent_key}_step_down", "en", day=day, complication=complication["en"])
             order.clinical_intent_ja = t(f"{intent_key}_step_down", "ja", day=day, complication=complication["ja"])
             if crcl is not None:
-                order.renal_crcl_ml_min = round(crcl, 1)
+                order.renal_crcl_ml_per_minute = round(crcl, 1)
         count("complication.treatment.step_down_built")
         iv_names = {o.display_name for o in gated}
         accepted_oral = ctx.gate_medication_orders_against(

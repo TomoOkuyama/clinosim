@@ -1097,7 +1097,7 @@ def _anticoagulant_discharge_specs(
         return []
     protocol = load_disease_protocol(spec.protocol)
     stay_drugs = {o.drug_id for o in started}
-    crcl = next((o.renal_crcl_ml_min for o in started if o.renal_crcl_ml_min is not None), None)
+    crcl = next((o.renal_crcl_ml_per_minute for o in started if o.renal_crcl_ml_per_minute is not None), None)
     first_line = {e.get("drug_id"): e for e in candidates_in(protocol.drugs.get(spec.block), country_key)}
     for entry in candidates_in(protocol.drugs.get(spec.discharge_block), country_key):
         if spec.drug_class not in drug_classes(str(entry.get("drug_id") or "")):

@@ -57,7 +57,7 @@ def test_unknown_top_level_key_fails_naming_file_and_key(tmp_path: Path) -> None
         ("imaging", ()),
         ("perinatal_wards", ()),
         ("delay_limits", ("lab",)),
-        ("delay_limits", ("lab", "max_delay_min")),
+        ("delay_limits", ("lab", "max_delay_minutes")),
         ("daily_patterns", ("morning_lab_rush",)),
         ("reporting_time", ()),
     ],

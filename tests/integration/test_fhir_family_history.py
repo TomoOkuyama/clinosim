@@ -12,8 +12,8 @@ pytestmark = pytest.mark.integration
 
 def _ctx(country="US"):
     fams = [
-        FamilyMemberHistoryRecord("MTH", "female", True, ["E11", "C50"]),
-        FamilyMemberHistoryRecord("FTH", "male", False, ["I25"]),
+        FamilyMemberHistoryRecord("MTH", "F", True, ["E11", "C50"]),
+        FamilyMemberHistoryRecord("FTH", "M", False, ["I25"]),
     ]
     return BundleContext(
         record={"family_history": fams},

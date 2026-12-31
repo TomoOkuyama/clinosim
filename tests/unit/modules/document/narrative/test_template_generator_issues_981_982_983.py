@@ -91,9 +91,9 @@ def test_family_history_empty_returns_fallback_ja() -> None:
 
 def test_family_history_walks_ctx_entries_ja() -> None:
     fams = [
-        {"relationship": "MTH", "sex": "female", "deceased": True, "condition_codes": ["E11", "I63"]},
-        {"relationship": "FTH", "sex": "male", "deceased": False, "condition_codes": ["I10"]},
-        {"relationship": "NSIB", "sex": "female", "deceased": False, "condition_codes": ["C50"]},
+        {"relationship": "MTH", "sex": "F", "deceased": True, "condition_codes": ["E11", "I63"]},
+        {"relationship": "FTH", "sex": "M", "deceased": False, "condition_codes": ["I10"]},
+        {"relationship": "NSIB", "sex": "F", "deceased": False, "condition_codes": ["C50"]},
     ]
     ctx = _make_ctx(family_history=fams)
     gen = TemplateNarrativeGenerator()
@@ -115,8 +115,8 @@ def test_family_history_all_empty_conditions_falls_back() -> None:
     """A relative record with no condition_codes carries no clinical
     signal — must not render "母 – 。" empty entries; fall back."""
     fams = [
-        {"relationship": "MTH", "sex": "female", "deceased": False, "condition_codes": []},
-        {"relationship": "FTH", "sex": "male", "deceased": False, "condition_codes": []},
+        {"relationship": "MTH", "sex": "F", "deceased": False, "condition_codes": []},
+        {"relationship": "FTH", "sex": "M", "deceased": False, "condition_codes": []},
     ]
     ctx = _make_ctx(family_history=fams)
     gen = TemplateNarrativeGenerator()
@@ -126,7 +126,7 @@ def test_family_history_all_empty_conditions_falls_back() -> None:
 
 
 def test_family_history_en_locale_renders_english() -> None:
-    fams = [{"relationship": "MTH", "sex": "female", "deceased": True, "condition_codes": ["E11"]}]
+    fams = [{"relationship": "MTH", "sex": "F", "deceased": True, "condition_codes": ["E11"]}]
     ctx = _make_ctx(family_history=fams, target_lang="en", locale="us")
     gen = TemplateNarrativeGenerator()
     text, _ = build_family_history(gen, ctx)

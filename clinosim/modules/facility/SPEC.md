@@ -58,7 +58,7 @@ Every level rejects unknown keys. Required keys: `available_departments`, `depar
 | `daily_patterns` | named busy periods: `hours` window and/or `weekday`, plus `*_queue_delta`, `bed_occupancy_delta`, `ed_crowding_delta` |
 | `base_processing_time` | minutes per order with no queue and full staff, keyed `<resource>` or `<resource>_stat` / `<resource>_routine` |
 | `reporting_time` | minutes for a radiologist to report an imaging study (`stat`, `routine`) |
-| `delay_limits` | per resource, `max_load_factor` and `max_delay_min.{stat,routine}` |
+| `delay_limits` | per resource, `max_load_factor` and `max_delay_minutes.{stat,routine}` |
 | `perinatal_wards` | the `maternity` and `nursery` wards the delivery pathway admits to |
 
 Cross-field rules checked at load: every department in `wards` is in `available_departments`; the inpatient wards of `wards` (those that are not `ER`, `OPD`, `OPD-*`) are exactly the keys of `ward_capacity`; the `ward_capacity` values sum to `inpatient_beds + perinatal_beds`; each `perinatal_wards` ward has a capacity; every `department_rollup` target is in `available_departments`.
@@ -94,9 +94,9 @@ For a resource and urgency:
 3. `staff` = `radiology_staff` for CT, MRI, X-ray and ultrasound, `lab_staff` for lab, `or_staff` for OR; `staff_factor = 1 / max(0.1, staff)`, capped at 4.
 4. For imaging only, `reporting` = `reporting_time.stat` or `.routine` (fallback 15 / 120 minutes) times `staff_factor`; it is 0 for other resources.
 5. `delay = base * congestion_factor * staff_factor + reporting`. If `delay_limits.<resource>.max_load_factor` is set, the product `congestion_factor * staff_factor` is first capped at that value.
-6. The delay is capped at `delay_limits.<resource>.max_delay_min.stat` or `.routine` when set (read by `delay_cap_minutes`), otherwise at 240 minutes (stat) / 720 minutes (routine).
+6. The delay is capped at `delay_limits.<resource>.max_delay_minutes.stat` or `.routine` when set (read by `delay_cap_minutes`), otherwise at 240 minutes (stat) / 720 minutes (routine).
 
-The shipped files set `delay_limits` for `lab` only: `max_load_factor` 1.5, `max_delay_min` 60 (stat) / 120 (routine). The values are calibrated to published laboratory turnaround benchmarks cited in the YAML.
+The shipped files set `delay_limits` for `lab` only: `max_load_factor` 1.5, `max_delay_minutes` 60 (stat) / 120 (routine). The values are calibrated to published laboratory turnaround benchmarks cited in the YAML.
 
 ### 6. Consumers of the configuration
 

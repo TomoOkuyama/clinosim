@@ -98,7 +98,7 @@ def test_a_clearance_the_japanese_label_rules_out_stops_the_home_drug(
     home_cr["cr"] = 2.0
     patient = _admitted_on(patient_factory, drug, dose, frequency)
     order = _home_order(patient, "jp")
-    assert order.renal_crcl_ml_min == pytest.approx(38.9, abs=0.1)
+    assert order.renal_crcl_ml_per_minute == pytest.approx(38.9, abs=0.1)
     result = _creatinine(6.0, _day_start(1) + timedelta(hours=7))
     before = count_snapshot()
     (marker,) = _review(patient, [order], [result], "JP", 1)
@@ -185,7 +185,7 @@ def test_a_band_change_replaces_the_home_drug_and_a_recovery_restores_it(patient
         "mg",
         order.frequency,
     )
-    assert lower.renal_dose_adjusted and lower.renal_crcl_ml_min == pytest.approx(38.9, abs=0.1)
+    assert lower.renal_dose_adjusted and lower.renal_crcl_ml_per_minute == pytest.approx(38.9, abs=0.1)
     assert lower.clinical_intent.startswith("Home medication (continue): Edoxaban 30mg")
     assert "39 mL/min" in lower.clinical_intent and "60mg" in lower.clinical_intent
     assert "30mg" in lower.clinical_intent_ja and "39 mL/分" in lower.clinical_intent_ja

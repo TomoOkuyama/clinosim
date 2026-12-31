@@ -85,7 +85,7 @@ def _charted_weight(monkeypatch: pytest.MonkeyPatch) -> None:
 def _adjust(drug: str, dose: str, country: str, crcl: float) -> Order:
     order = _order(drug, dose, country)
     apply_renal_dose(order, _patient(), _ADM, _ADM + timedelta(hours=1), _context(crcl, country))
-    assert order.renal_crcl_ml_min == pytest.approx(crcl, abs=0.1)
+    assert order.renal_crcl_ml_per_minute == pytest.approx(crcl, abs=0.1)
     return order
 
 

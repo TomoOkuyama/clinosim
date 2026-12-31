@@ -276,7 +276,7 @@ def renal_dose_changes_in_period(ctx: NarrativeContext) -> list[str]:
 
     out: list[str] = []
     for marker, new in _renal_changes_in_period(ctx):
-        quantity, crcl = _o(new, "dose_quantity", None), _o(new, "renal_crcl_ml_min", None)
+        quantity, crcl = _o(new, "dose_quantity", None), _o(new, "renal_crcl_ml_per_minute", None)
         if quantity is None or crcl is None:
             continue
         frequency = str(_o(new, "frequency", "") or "").lower()

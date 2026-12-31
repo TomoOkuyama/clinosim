@@ -263,7 +263,7 @@ ASTHMA_PH_COUPLING: float = 0.02
 
 ``ph_status -= severity_score * ASTHMA_PH_COUPLING``. Very small because
 most stable asthma patients are eucapnic between exacerbations; the
-downstream ``respiratory_fraction = 1.0`` assignment carries the
+downstream ``respiratory_share = 1.0`` assignment carries the
 respiratory-axis effect, this coefficient just adds the residual mild
 metabolic drift the physiology model expects.
 """

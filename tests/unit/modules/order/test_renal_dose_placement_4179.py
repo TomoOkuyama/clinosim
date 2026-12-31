@@ -39,7 +39,7 @@ def test_an_undecided_order_is_charted_as_written() -> None:
     written regimen in the MAR (it used to be re-dosed at its first dose)."""
     order = _order("meropenem", "1g IV q8h", "JP")
     given = _chart(order)
-    assert order.renal_crcl_ml_min is None and (order.dose_quantity, order.frequency) == (1.0, "Q8H")
+    assert order.renal_crcl_ml_per_minute is None and (order.dose_quantity, order.frequency) == (1.0, "Q8H")
     assert given and all(m.dose.startswith("1") for m in given)
 
 

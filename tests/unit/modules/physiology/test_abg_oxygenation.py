@@ -42,6 +42,6 @@ def test_hypoxemia_drives_hyperventilation_without_co2_retention() -> None:
 
 
 def test_co2_retainers_do_not_hyperventilate() -> None:
-    copd = PhysiologicalState(oxygenation_impairment=0.44, ph_status=-0.2, respiratory_fraction=1.0)
-    baseline_copd = PhysiologicalState(ph_status=-0.2, respiratory_fraction=1.0)
+    copd = PhysiologicalState(oxygenation_impairment=0.44, ph_status=-0.2, respiratory_share=1.0)
+    baseline_copd = PhysiologicalState(ph_status=-0.2, respiratory_share=1.0)
     assert _abg(copd)["pCO2"] == pytest.approx(_abg(baseline_copd)["pCO2"])

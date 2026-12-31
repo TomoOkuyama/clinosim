@@ -163,7 +163,7 @@ from clinosim.modules.order.engine import (
     imaging_study_keys,                 # (orders) -> set of (modality, report group) of the imaging orders (Issue #3392)
     calculate_lab_result_time,          # (order, rng, hospital_ops=None, *, ed_collected=False) -> datetime
     lab_result_time,                    # (order, delay_minutes, cap_minutes, *, after_run_minutes=0.0, ed_collected=False) -> datetime; the one result-time rule of both lab models: cap, then the morning run of a routine night order (Issue #4082), not for a specimen collected in the ED (Issue #4099)
-    lab_turnaround_cap_minutes,             # (urgency, hospital_ops) -> delay_limits.lab.max_delay_min.<stat|routine> (the default hospital configuration when none is given), None when unset
+    lab_turnaround_cap_minutes,             # (urgency, hospital_ops) -> delay_limits.lab.max_delay_minutes.<stat|routine> (the default hospital configuration when none is given), None when unset
     morning_run_start,                  # (order) -> the morning run a routine night order waits for, None otherwise
     calculate_imaging_result_time,      # (order, rng) -> datetime
     calculate_result_time_from_state,   # (order, hospital_state, hospital_ops, rng, *, ed_collected=False) -> datetime

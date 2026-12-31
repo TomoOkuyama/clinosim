@@ -31,7 +31,7 @@ output/cif/
 
 `cif/metadata.json` holds `clinosim_version`, `cif_schema_version`, `generation_datetime`, `random_seed`, `country`, `hospital_scale`, `simulation_period_start`, `simulation_period_end`, `snapshot_date`, `total_patients`, `total_records`, `llm_mode` and the pointers `cohort_summary` and `used_codes_catalog` (the dataclass is `CIFMetadata` in `clinosim/types/output.py`).
 
-`cif_schema_version` is an integer (`1` in the current tree) that says which shape of record the CIF files hold. It is independent of `clinosim_version`, and it changes only when a reader written for the previous shape would misread a file (a field removed, renamed or changed in meaning); adding an optional field does not change it. A dataset written before the key existed has no `cif_schema_version`: read an absent key as unknown (the v0.7.5 dataset tarballs have none). The rule and the guard test are in `clinosim/modules/output/SPEC.md`, "CIF schema version".
+`cif_schema_version` is an integer (`4` in the current tree) that says which shape of record the CIF files hold. It is independent of `clinosim_version`, and it changes only when a reader written for the previous shape would misread a file (a field removed, renamed or changed in meaning); adding an optional field does not change it. A dataset written before the key existed has no `cif_schema_version`: read an absent key as unknown (the v0.7.5 dataset tarballs have none). The rule and the guard test are in `clinosim/modules/output/SPEC.md`, "CIF schema version".
 
 #### CIF record fields
 
@@ -566,7 +566,7 @@ The columns of each table, in file order. `record_id` (see above) is in every ta
 |---|---|
 | `patient_id` | Patient identifier. |
 | `relationship` | Relationship of the relative to the patient. |
-| `sex` | Sex of the relative. |
+| `sex` | Sex of the relative, `M` or `F`. |
 | `deceased` | `True` when the relative has died. |
 | `condition_code` | Code of the relative's condition. |
 

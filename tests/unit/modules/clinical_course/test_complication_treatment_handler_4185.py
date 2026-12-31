@@ -212,7 +212,7 @@ def test_an_entry_the_clearance_avoids_is_passed_over_without_a_gate_call() -> N
     ctx = _FakeContext(crcl=14.0)  # rivaroxaban: eGFR_below_30 avoid
     _treatment().run(_event(_DVT), ctx)
     assert {o.drug_id for o in ctx.orders} == {"heparin"}
-    assert all(o.renal_crcl_ml_min == 14.0 for o in ctx.orders)
+    assert all(o.renal_crcl_ml_per_minute == 14.0 for o in ctx.orders)
     assert all(o.order_id.startswith("ORD-E1-COMPTX-D4-dvt-") for o in ctx.orders)
     assert [g[1][0] for g in _gates(ctx)] == ["heparin"]
     assert ctx.calls[0] == ("creatinine_clearance", _WHEN)

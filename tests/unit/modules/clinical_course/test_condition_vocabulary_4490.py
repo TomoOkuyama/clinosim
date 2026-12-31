@@ -138,8 +138,8 @@ def test_device_load_check_reads_the_registry() -> None:
 
 
 def test_device_evaluator_produces_exactly_the_registered_names() -> None:
-    worst = PhysiologicalState(perfusion_status=0.1, oxygenation_impairment=0.9, respiratory_fraction=0.9)
-    best = PhysiologicalState(perfusion_status=1.0, oxygenation_impairment=0.0, respiratory_fraction=0.0)
+    worst = PhysiologicalState(perfusion_status=0.1, oxygenation_impairment=0.9, respiratory_share=0.9)
+    best = PhysiologicalState(perfusion_status=1.0, oxygenation_impairment=0.0, respiratory_share=0.0)
     produced: set[str] = set()
     for state in (worst, best):
         for flags in ((True, True, True), (False, False, False)):

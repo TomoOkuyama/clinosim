@@ -216,7 +216,7 @@ def test_a_dvt_in_the_us_gets_the_protocols_oral_anticoagulant_at_onset(monkeypa
     assert order.drug_id == "rivaroxaban" and order.status == OrderStatus.PLACED
     assert (order.dose_quantity, order.dose_unit, order.frequency_per_day) == (15.0, "mg", 2)
     assert order.ordered_datetime == ONSET_ORDER and order.route == "PO"
-    assert order.renal_crcl_ml_min is not None
+    assert order.renal_crcl_ml_per_minute is not None
     assert _given(run, order), "the doses of the onset day are charted"
 
 

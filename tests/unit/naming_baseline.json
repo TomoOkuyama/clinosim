@@ -11,13 +11,7 @@
     "predicate_prefix": {},
     "test_file_name": {},
     "time_field": {},
-    "unit_suffix": {
-      "unit_suffix::<module>::_ACID_BASE_RESPIRATORY_FRACTION": 1,
-      "unit_suffix::DelayLimit::max_delay_min": 1,
-      "unit_suffix::Order::renal_crcl_ml_min": 1,
-      "unit_suffix::PhysiologicalState::respiratory_fraction": 1,
-      "unit_suffix::_GlycemicThresholds::acid_base_respiratory_fraction": 1
-    },
+    "unit_suffix": {},
     "yaml_file_name": {},
     "yaml_key_synonym": {},
     "yaml_unit_suffix": {}
@@ -34,7 +28,7 @@
     "predicate_prefix": 0,
     "test_file_name": 0,
     "time_field": 0,
-    "unit_suffix": 5,
+    "unit_suffix": 0,
     "yaml_file_name": 0,
     "yaml_key_synonym": 0,
     "yaml_unit_suffix": 0

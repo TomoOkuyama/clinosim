@@ -38,7 +38,7 @@ default hospital-operations YAML の loader も本モジュールが持つ。
 from clinosim.modules.facility.hospital_state import (
     HospitalState,               # dataclass — queue / occupancy / staff / helper
     load_hospital_operations,    # () -> dict (clinosim/config/hospital_operations.yaml の cache 済 load)
-    delay_cap_minutes,               # (resource, urgency, hospital_ops) -> delay_limits.<resource>.max_delay_min.<stat|routine>、未設定なら None (Issue #4082)
+    delay_cap_minutes,               # (resource, urgency, hospital_ops) -> delay_limits.<resource>.max_delay_minutes.<stat|routine>、未設定なら None (Issue #4082)
 )
 ```
 
@@ -47,7 +47,7 @@ from clinosim.modules.facility.hospital_state import (
 | Method | 契約 |
 | --- | --- |
 | `update_for_time(dt, hospital_ops)` | shift-based staffing (`day` / `evening` / `night`) を設定、`weekday >= MIN_WEEKEND_WEEKDAY` なら lab / radiology / pharmacy / OR staff に weekend modifier 適用 (nursing は非適用)、完了時刻を過ぎた処理中の仕事を解放し、各 queue を「基準値 + 処理中の仕事 + `dt` 時点で有効な `daily_patterns.*` の delta」として計算し直す (delta は呼び出しごとに積み上がらない、#2196)。 |
-| `calculate_delay(resource, urgency, hospital_ops)` | resource + urgency に対する遅延 (分) を `base × (1 / (1 - utilization)) × (1 / staff) + reporting_time × (1 / staff)` で返す。congestion + staff factor は `DELAY_CONGESTION_CAP` + `DELAY_STAFF_CAP` で clamp、最終値は `DELAY_MAX_DELAY_{STAT,ROUTINE}_MIN` で cap。YAML に `delay_limits` を持つ resource は congestion × staff を `max_load_factor`、遅延を `max_delay_min.{stat,routine}` で cap (Issue #3287)。 |
+| `calculate_delay(resource, urgency, hospital_ops)` | resource + urgency に対する遅延 (分) を `base × (1 / (1 - utilization)) × (1 / staff) + reporting_time × (1 / staff)` で返す。congestion + staff factor は `DELAY_CONGESTION_CAP` + `DELAY_STAFF_CAP` で clamp、最終値は `DELAY_MAX_DELAY_{STAT,ROUTINE}_MIN` で cap。YAML に `delay_limits` を持つ resource は congestion × staff を `max_load_factor`、遅延を `max_delay_minutes.{stat,routine}` で cap (Issue #3287)。 |
 | `add_to_queue(resource, hospital_ops, until=None)` | resource に `1/capacity` の処理中の仕事を `until` まで追加 (既定は state の時刻から routine の基準処理時間)。`calculate_result_time_from_state` は結果時刻を渡すため、各オーダーは結果が出るまで resource を占有する (#2196)。 |
 | `release_from_queue(resource, hospital_ops)` | `1/capacity` の仕事を即時に解放。 |
 
@@ -106,7 +106,7 @@ docstring 参照)。
   - `reporting_time.{stat, routine}` — imaging reporting 分。
   - `delay_limits.<resource>` — 任意の較正済み TAT 上限 (Issue #3287):
     `max_load_factor` が congestion_factor × staff_factor を、
-    `max_delay_min.{stat, routine}` が汎用の遅延上限を置き換える。同梱
+    `max_delay_minutes.{stat, routine}` が汎用の遅延上限を置き換える。同梱
     config は `lab` に CAP Q-Probes の TAT ベンチマーク (出典は YAML に
     記載) から設定、imaging には無し。
   - `resource_capacity.{lab_analyzers, ct_scanners, mri_scanners,

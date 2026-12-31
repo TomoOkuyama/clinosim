@@ -101,9 +101,6 @@ YAML_KEY_SYNONYMS = frozenset({"age_lo", "age_hi", "age_min", "age_max", "refere
 # of a label vocabulary and of the gender-identity answers, which are not tables by sex.
 SEX_WORDS = frozenset({"male", "female"})
 SEX_WORD_KEY_FILES = frozenset({"narrative_labels.yaml", "sogi_demographics.yaml"})
-# The sex of a family member is ``male`` / ``female`` in the record, and these two files are keyed by that value;
-# they change with the record value (Issue #5360).
-SEX_WORD_RECORD_VALUE_FILES = frozenset({"family_history.yaml", "family_history_prevalence.yaml"})
 # Lists of a disease protocol whose ``condition`` is a name an evaluator resolves.
 CONDITION_LISTS = frozenset({"modifiers", "risk_factors", "archetype_modifiers"})
 _SNAKE = re.compile(r"[a-z0-9_]+")
@@ -259,14 +256,9 @@ def _walk_yaml(obj: Any, file_name: str, parent: str = "", disease: bool = False
             if isinstance(key, str):
                 if key in YAML_KEY_SYNONYMS:
                     yield "yaml_key_synonym", file_name, key
-                if key in SEX_WORDS and file_name not in SEX_WORD_KEY_FILES | SEX_WORD_RECORD_VALUE_FILES:
+                if key in SEX_WORDS and file_name not in SEX_WORD_KEY_FILES:
                     yield "yaml_key_synonym", file_name, key
-                if (
-                    key == "sex"
-                    and isinstance(value, str)
-                    and value in SEX_WORDS
-                    and file_name not in SEX_WORD_RECORD_VALUE_FILES
-                ):
+                if key == "sex" and isinstance(value, str) and value in SEX_WORDS:
                     yield "yaml_key_synonym", file_name, f"sex: {value}"
                 numeric = isinstance(value, (int, float)) and not isinstance(value, bool)
                 if numeric and _SNAKE.fullmatch(key) and UNIT_SUFFIX_DEVIATIONS.search(key):

@@ -370,7 +370,7 @@ def initialize_state(
             state.hepatic_function *= 1.0 - s * FATTY_LIVER_HEPATIC_COUPLING
         elif code.startswith("J44"):  # COPD
             state.ph_status -= s * COPD_PH_COUPLING
-            state.respiratory_fraction = 1.0  # chronic CO2 retention → respiratory axis
+            state.respiratory_share = 1.0  # chronic CO2 retention → respiratory axis
         elif code.startswith(("M16", "M17")):  # Hip / knee osteoarthritis
             state.pain_level += OA_PAIN_BASE + s * OA_PAIN_COUPLING  # chronic joint pain
         elif code.startswith("I25"):  # Ischemic heart disease
@@ -382,7 +382,7 @@ def initialize_state(
             pass
         elif code.startswith("J45"):  # Asthma
             state.ph_status -= s * ASTHMA_PH_COUPLING  # mild respiratory effect
-            state.respiratory_fraction = 1.0  # bronchospasm → respiratory axis
+            state.respiratory_share = 1.0  # bronchospasm → respiratory axis
         elif concept_group("diabetes").contains(code):  # Diabetes — chronic glycemic control axis
             # Longitudinal subsystem: HbA1c /
             # glycemic latent moved to PersonRecord.longitudinal_history
@@ -459,9 +459,9 @@ class _GlycemicThresholds(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
     hba1c: _HbA1c
     glucose: _Glucose
-    acid_base_respiratory_fraction: dict[str, float]
+    acid_base_respiratory_share: dict[str, float]
 
-    @field_validator("acid_base_respiratory_fraction")
+    @field_validator("acid_base_respiratory_share")
     @classmethod
     def _fractions(cls, table: dict[str, float]) -> dict[str, float]:
         if any(not 0.0 <= v <= 1.0 for v in table.values()):
@@ -569,11 +569,11 @@ def glycemic_control_from_hba1c(hba1c: float) -> float:
     return clamp(1.0 - (hba1c - HBA1C_BEST) / HBA1C_SPAN, 0.0, 1.0)
 
 
-# Acid-base phenotype → respiratory_fraction. Yaml authority
+# Acid-base phenotype → respiratory_share. Yaml authority
 # `reference_data/chronic_glycemic_thresholds.yaml`.
-_ACID_BASE_RESPIRATORY_FRACTION: dict[str, float] = {
+_ACID_BASE_RESPIRATORY_SHARE: dict[str, float] = {
     str(k): float(v)
-    for k, v in (_load_chronic_glycemic_thresholds().get("acid_base_respiratory_fraction", {}) or {}).items()
+    for k, v in (_load_chronic_glycemic_thresholds().get("acid_base_respiratory_share", {}) or {}).items()
 }
 
 
@@ -664,8 +664,8 @@ def apply_disease_onset(
     impact = initial_impact.get(severity, {})
     for var, delta in impact.items():
         apply_state_delta(state, var, delta)
-    if acid_base_type in _ACID_BASE_RESPIRATORY_FRACTION:
-        state.respiratory_fraction = _ACID_BASE_RESPIRATORY_FRACTION[acid_base_type]
+    if acid_base_type in _ACID_BASE_RESPIRATORY_SHARE:
+        state.respiratory_share = _ACID_BASE_RESPIRATORY_SHARE[acid_base_type]
     apply_coupling_rules(state)
     return state
 
@@ -1455,14 +1455,14 @@ def _add_blood_gas_labs(labs: dict[str, float], state: PhysiologicalState, sao2_
     of the draw; the pO2 follows it instead of the room-air saturation."""
     # Issue #3830: a renal replacement session corrects the metabolic disturbance.
     ph = _dialysis_adjusted(
-        state.ph_status, 0.0, state.dialysis_clearance * (1.0 - clamp(state.respiratory_fraction, 0.0, 1.0))
+        state.ph_status, 0.0, state.dialysis_clearance * (1.0 - clamp(state.respiratory_share, 0.0, 1.0))
     )
-    # `ph` is the acid-base disturbance magnitude (neg = acidemia); respiratory_fraction
+    # `ph` is the acid-base disturbance magnitude (neg = acidemia); respiratory_share
     # routes it between the metabolic (bicarbonate) and respiratory (CO2) axes. pH then
     # follows Henderson-Hasselbalch on the resulting HCO3/pCO2, with partial compensation
     # by the opposing system — so DKA shows Kussmaul (low pCO2) and chronic COPD shows a
     # raised, compensating HCO3 rather than both moving the same way off one axis.
-    rf = clamp(state.respiratory_fraction, 0.0, 1.0)
+    rf = clamp(state.respiratory_share, 0.0, 1.0)
     mf = 1.0 - rf
     # Metabolic-axis gain, BNP-pattern surgical calibration (2026-06-22). 24 left
     # DKA moderate (ph_status=-0.35) at HCO3 ~15.6, outside the ADA moderate band

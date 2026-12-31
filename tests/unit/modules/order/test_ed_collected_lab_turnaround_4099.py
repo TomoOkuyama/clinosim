@@ -31,7 +31,7 @@ _DAYTIME = [datetime(2026, 1, 10, 11, 0), datetime(2026, 1, 13, 18, 30), datetim
 
 
 def _routine_cap() -> float:
-    return float(load_hospital_operations()["delay_limits"]["lab"]["max_delay_min"]["routine"])
+    return float(load_hospital_operations()["delay_limits"]["lab"]["max_delay_minutes"]["routine"])
 
 
 def _order(at: datetime, urgency: str = "routine") -> Order:

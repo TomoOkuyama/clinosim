@@ -31,7 +31,7 @@ _TRUE_LABS = {"Na": 140.0, "LDL": 120.0, "Triglycerides": 150.0}
 
 
 def _routine_cap() -> float:
-    return float(load_hospital_operations()["delay_limits"]["lab"]["max_delay_min"]["routine"])
+    return float(load_hospital_operations()["delay_limits"]["lab"]["max_delay_minutes"]["routine"])
 
 
 def _lab(order_id: str, test: str, at: datetime) -> Order:

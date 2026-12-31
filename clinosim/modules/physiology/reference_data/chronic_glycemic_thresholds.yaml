@@ -9,14 +9,14 @@
 #   clinosim/locale/shared/longitudinal/hba1c_trajectory.yaml; change both files together (a test checks
 #   they agree). Control runs from 0 (worst) to 1 (perfect); HbA1c at control 0 is best + span.
 # Units: HbA1c in percent; glucose in mg/dL; measurement_noise_sd in HbA1c percent; control and
-#   respiratory_fraction are unitless 0 to 1.
+#   respiratory_share are unitless 0 to 1.
 # Source: Fasting glucose line fitted to the ADAG study (Wei N, Zheng H, Nathan DM. Diabetes Care
 #   2014;37:1048-51; Nathan DM et al. Diabetes Care 2008;31:1473-8). The HbA1c values and acid-base
 #   categories are modelling choices tuned by the physiology audit (the three categories follow MHLW
 #   convention).
 # Terms: HbA1c = glycated haemoglobin, the 3-month average blood-sugar marker. Glycemic control = how
 #   well blood sugar is managed. Acid-base phenotype = metabolic, mixed or respiratory cause of an
-#   acid-base disturbance; respiratory_fraction is the respiratory share. Clamp = hard lower and upper
+#   acid-base disturbance; respiratory_share is the respiratory share. Clamp = hard lower and upper
 #   limit. General medical words are in docs/reference/glossary.md.
 #
 # History (kept from earlier maintainers):
@@ -39,7 +39,7 @@
 # sigma + clamp; `tests/unit/modules/physiology/test_physiology_longitudinal_sync.py`
 # pins the agreement).
 #
-# Acid-base `respiratory_fraction` is the share of the acid-base
+# Acid-base `respiratory_share` is the share of the acid-base
 # disturbance attributable to respiration vs metabolism; the three
 # categories (metabolic / mixed / respiratory) are MHLW convention.
 
@@ -47,7 +47,7 @@ metadata:
   kind: reference
   source: >-
     clinosim/modules/physiology/engine.py (HBA1C_* + GLU_DM_* +
-    GLYCEMIC_CONTROL_DEFAULT + _ACID_BASE_RESPIRATORY_FRACTION) prior
+    GLYCEMIC_CONTROL_DEFAULT + _ACID_BASE_RESPIRATORY_SHARE) prior
     to hardcoded-review Phase A12.
   sources:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
@@ -90,10 +90,10 @@ glucose:
   # Fallback when has_diabetes but no HbA1c latent and no protocol control.
   default_glycemic_control: 0.5
 
-# Acid-base phenotype → respiratory_fraction. The share of the
+# Acid-base phenotype → respiratory_share. The share of the
 # acid-base disturbance attributable to respiratory vs metabolic
 # component. Keys are the phenotype labels authored on PhysiologicalState.
-acid_base_respiratory_fraction:
+acid_base_respiratory_share:
   metabolic: 0.0
   mixed: 0.5
   respiratory: 1.0

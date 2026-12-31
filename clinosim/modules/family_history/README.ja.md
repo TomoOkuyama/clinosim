@@ -95,7 +95,7 @@ uppercase + `.` 分割で ICD ベースを抽出する。与えられた `rng` �
 - [`clinosim/locale/us/family_history_prevalence.yaml`](../../locale/us/family_history_prevalence.yaml)
   および
   [`clinosim/locale/jp/family_history_prevalence.yaml`](../../locale/jp/family_history_prevalence.yaml)
-  — `{icd_code: {age_band: {female: rate, male: rate}}}`。
+  — `{icd_code: {age_band: {F: rate, M: rate}}}`。
   `load_prevalence` は unsupported country に対し `{}` を返し
   、engine は空 map を「全員 unaffected」
   として扱う。

@@ -444,7 +444,7 @@ def _decidable_rule(order: Order, country: str) -> _CountryRule | None:
     """The rule that decides ``order``'s renal dose; ``None`` for an order
     already decided, without a parsed dose, a one-time dose, an oral order or
     a drug and country whose label was not read."""
-    if order.renal_crcl_ml_min is not None or order.dose_quantity is None or order.single_dose:
+    if order.renal_crcl_ml_per_minute is not None or order.dose_quantity is None or order.single_dose:
         return None  # a one-time dose has no interval to adjust (the labels' tables follow the initial dose)
     if str(order.route or "").upper() == "PO":
         return None  # the labels' tables are for the injections (oral vancomycin is not absorbed)
@@ -556,7 +556,7 @@ def review_renal_dose(
     order's (dose, unit or frequency: a band change in either direction, a
     recovered clearance giving the written regimen again), else ``None``: no
     result after ``decided_at``, the same regimen, an order never decided
-    (``renal_crcl_ml_min`` unset: a minor, or nothing known at placement), a
+    (``renal_crcl_ml_per_minute`` unset: a minor, or nothing known at placement), a
     one-time or rule-less order, or no clearance. An oral order of a drug
     with an oral band (Issue #4422: a continued home drug) is reviewed by that
     band instead (``_review_oral_band``), from every result of the stay.
@@ -570,7 +570,7 @@ def review_renal_dose(
     clinosim (see the YAML). Draws nothing."""
     from clinosim.modules.renal.aki_response import load_aki_response_rules
 
-    if order.renal_crcl_ml_min is None:
+    if order.renal_crcl_ml_per_minute is None:
         return None
     oral = _is_oral_band_order(order, context.country)
     later = [
@@ -584,7 +584,7 @@ def review_renal_dose(
         order,
         **order.renal_written_regimen,
         notes=list(order.notes),
-        renal_crcl_ml_min=None,
+        renal_crcl_ml_per_minute=None,
         renal_dose_adjusted=False,
         renal_first_dose="",
         renal_first_dose_name="",
@@ -611,7 +611,7 @@ def review_renal_dose(
         count("renal.antibiotic_dose.review.same_regimen")
         return None
     if last_change_at is not None and _is_held_by_dwell(
-        rule, regimen, order.renal_crcl_ml_min, crcl, resulted_at - last_change_at
+        rule, regimen, order.renal_crcl_ml_per_minute, crcl, resulted_at - last_change_at
     ):
         count("renal.antibiotic_dose.review.dwell_held")
         return None
@@ -657,7 +657,7 @@ def _apply_band(
     in (or keep it as written) and record the clearance. ``counted``: whether
     the decision counts as one of an order (a review's candidate regimen,
     Issue #4316, counts its own paths)."""
-    order.renal_crcl_ml_min = round(crcl, 1)
+    order.renal_crcl_ml_per_minute = round(crcl, 1)
     count("renal.antibiotic_dose.clearance_recorded", when=counted)
     reference_dose_mg, bands, hemodialysis = _column(rule, order)
     ordered_bands = sorted(bands, key=lambda b: b.max_crcl)
@@ -962,7 +962,7 @@ def _review_oral_band(
     if decision.withhold:
         _count_oral_band("renal.home_medication_dose.review", outcome, rule, crcl)
         return RenalDoseReview(resulted_at, crcl, None, withhold=True)
-    regimen.renal_crcl_ml_min = round(crcl, 1)
+    regimen.renal_crcl_ml_per_minute = round(crcl, 1)
     crcl_text = f"{crcl:.0f}"
     if decision.adjusted:
         regimen.renal_written_regimen = written_renal_regimen(regimen)

@@ -7,7 +7,7 @@
 #   country are in the country's own file locale/<country>/family_history_prevalence.yaml.
 # How to edit: Text edit. sibling_count_weights are relative weights for 0, 1 and 2 siblings (they need a
 #   positive sum). Offsets are {min, max} with min not above max. Add a disease as a new ICD-10 prefix key
-#   with a heritability multiplier and, if it affects only one sex, sex: male or female.
+#   with a heritability multiplier and, if it affects only one sex, sex: M or F.
 # Units: ages and offsets in years; parent_deceased_* parameters in years (age) and as a fraction between 0
 #   and 1 (the maximum); heritability is a multiplier (2.0 = twice as likely).
 # Source: modelling choice of this simulator: the sibling mix, the age offsets, the parent death curve and the
@@ -51,7 +51,7 @@ conditions:
   I63: {heritability: 1.5}                # ischemic stroke
   I64: {heritability: 1.5}                # stroke, unspecified
   E78: {heritability: 1.8}                # dyslipidemia
-  C50: {heritability: 2.0, sex: female}   # breast cancer
+  C50: {heritability: 2.0, sex: F}   # breast cancer
   C18: {heritability: 1.8}                # colorectal cancer
   C34: {heritability: 1.5}                # lung cancer
-  C61: {heritability: 2.0, sex: male}     # prostate cancer
+  C61: {heritability: 2.0, sex: M}     # prostate cancer

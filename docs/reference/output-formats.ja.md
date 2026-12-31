@@ -40,7 +40,7 @@ output/cif/
 
 `cif/metadata.json` には `clinosim_version`、`cif_schema_version`、`generation_datetime`、`random_seed`、`country`、`hospital_scale`、`simulation_period_start`、`simulation_period_end`、`snapshot_date`、`total_patients`、`total_records`、`llm_mode` と、ポインタの `cohort_summary`、`used_codes_catalog` が入ります (データクラスは `clinosim/types/output.py` の `CIFMetadata`)。
 
-`cif_schema_version` は整数 (現行ツリーでは `1`) で、CIF ファイルがどの形のレコードを持つかを表します。`clinosim_version` とは独立で、前の形を想定して書かれた読み手がファイルを読み違える変更 (フィールドの削除・改名・意味の変更) のときだけ変わります。任意フィールドの追加では変わりません。このキーが導入される前に書かれたデータセットには `cif_schema_version` がありません。キーが無いときは「不明」として読んでください (v0.7.5 のデータセット tarball にはありません)。規則とガードテストは `clinosim/modules/output/SPEC.md` の「CIF schema version」にあります。
+`cif_schema_version` は整数 (現行ツリーでは `4`) で、CIF ファイルがどの形のレコードを持つかを表します。`clinosim_version` とは独立で、前の形を想定して書かれた読み手がファイルを読み違える変更 (フィールドの削除・改名・意味の変更) のときだけ変わります。任意フィールドの追加では変わりません。このキーが導入される前に書かれたデータセットには `cif_schema_version` がありません。キーが無いときは「不明」として読んでください (v0.7.5 のデータセット tarball にはありません)。規則とガードテストは `clinosim/modules/output/SPEC.md` の「CIF schema version」にあります。
 
 #### CIF レコードのフィールド
 
@@ -573,7 +573,7 @@ output/csv/
 |---|---|
 | `patient_id` | 患者の識別子。 |
 | `relationship` | 患者から見た続柄。 |
-| `sex` | 家族の性別。 |
+| `sex` | 家族の性別。`M` または `F`。 |
 | `deceased` | 家族が死亡しているとき `True`。 |
 | `condition_code` | 家族の病名のコード。 |
 

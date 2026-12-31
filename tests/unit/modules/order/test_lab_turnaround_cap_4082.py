@@ -1,6 +1,6 @@
 """Issue #4082: one turnaround rule for lab results, with or without a hospital state.
 
-The documented cap is ``delay_limits.lab.max_delay_min.<stat|routine>`` of the
+The documented cap is ``delay_limits.lab.max_delay_minutes.<stat|routine>`` of the
 hospital configuration. It bounds the analytic turnaround of a lab result: from
 the collection, or, for a routine specimen collected at night and deferred to
 the morning run, from the start of that run. The stand-alone timing model (no
@@ -45,7 +45,7 @@ _NIGHT = [datetime(2026, 1, 10, 0, 34), datetime(2026, 1, 9, 23, 10)]
 
 def _cap(urgency: str, ops: dict | None = None) -> float:
     ops = load_hospital_operations() if ops is None else ops
-    return float(ops["delay_limits"]["lab"]["max_delay_min"][urgency])
+    return float(ops["delay_limits"]["lab"]["max_delay_minutes"][urgency])
 
 
 def _order(urgency: str, at: datetime) -> Order:
@@ -80,7 +80,7 @@ def test_stand_alone_turnaround_never_exceeds_the_configured_cap(urgency: str, a
 
 def test_stand_alone_cap_is_read_from_the_given_hospital_configuration() -> None:
     at = _DAYTIME[0]
-    ops = {"delay_limits": {"lab": {"max_delay_min": {"stat": 30, "routine": 90}}}}
+    ops = {"delay_limits": {"lab": {"max_delay_minutes": {"stat": 30, "routine": 90}}}}
     worst = max(
         _minutes(at, calculate_result_time_from_state(_order("routine", at), None, ops, determinism.default_rng(s)))
         for s in _SEEDS
@@ -114,7 +114,7 @@ def test_state_model_jitter_never_carries_a_result_past_the_cap(urgency: str) ->
     # A configuration whose cap the saturated delay reaches, so the jitter acts on the cap itself.
     ops = {
         **load_hospital_operations(),
-        "delay_limits": {"lab": {"max_load_factor": 1.5, "max_delay_min": _LOW_CAPS}},
+        "delay_limits": {"lab": {"max_load_factor": 1.5, "max_delay_minutes": _LOW_CAPS}},
     }
     at = _DAYTIME[0]
     cap = _cap(urgency, ops)

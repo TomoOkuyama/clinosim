@@ -9,7 +9,7 @@ from pathlib import Path
 
 from clinosim.modules.output.csv_adapter import convert_cif_to_csv
 
-FAMILY = [{"relationship": "MTH", "sex": "female", "deceased": False, "condition_codes": ["I10"]}]
+FAMILY = [{"relationship": "MTH", "sex": "F", "deceased": False, "condition_codes": ["I10"]}]
 
 
 def _cif(directory: Path, records: dict[str, dict]) -> str:

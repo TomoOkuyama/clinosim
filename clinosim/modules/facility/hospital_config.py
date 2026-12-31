@@ -116,7 +116,7 @@ class DelayLimit(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     max_load_factor: float | None = None
-    max_delay_min: StatRoutineMinutes | None = None
+    max_delay_minutes: StatRoutineMinutes | None = None
 
 
 class PerinatalWards(BaseModel):

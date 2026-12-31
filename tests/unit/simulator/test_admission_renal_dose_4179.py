@@ -59,7 +59,7 @@ def test_an_admission_order_placed_before_the_panel_is_decided_on_the_home_creat
     dl._decide_admission_renal_doses(stay, run)
     home = baseline_creatinine(stay.patient)
     assert home is not None and home < 1.5
-    assert order.renal_crcl_ml_min is not None and order.renal_crcl_ml_min > 50
+    assert order.renal_crcl_ml_per_minute is not None and order.renal_crcl_ml_per_minute > 50
     assert not order.renal_dose_adjusted and (order.dose_quantity, order.frequency) == (2.0, "Q8H")
 
 
@@ -68,7 +68,7 @@ def test_an_admission_order_placed_after_a_result_reads_it() -> None:
     order = _admission("meropenem", "2g IV q8h", minutes=120)
     run = _run(orders=[order], creatinine=4.0)
     dl._decide_admission_renal_doses(stay, run)
-    assert order.renal_dose_adjusted and order.renal_crcl_ml_min == pytest.approx(17.0, abs=0.1)
+    assert order.renal_dose_adjusted and order.renal_crcl_ml_per_minute == pytest.approx(17.0, abs=0.1)
     assert (order.dose_quantity, order.frequency) == (1.0, "Q12H")
 
 
