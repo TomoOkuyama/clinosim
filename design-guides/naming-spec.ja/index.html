@@ -4071,10 +4071,10 @@
 <td>読み込み時の検査 (<code>validate_yaml_frequency_label</code>)、<code>test_frequency_labels_5360.py</code></td>
 </tr>
 <tr>
-<td>手術は処置カタログ (<code>codes/data/clinosim-procedure-catalog.yaml</code>) の ID で名指す。ID は他の ID と同じ snake_case。各言語の名称はカタログの <code>name</code>。説明文は ID ではない。手術をキーにする表 (アプローチ、インプラント、検体、部位) も同じ ID を使う。</td>
+<td>処置は処置カタログ (<code>codes/data/clinosim-procedure-catalog.yaml</code>) の ID で名指す。ID は他の ID と同じ snake_case で、各言語の名前はカタログの <code>name</code> が持つ。疾患プロトコルの手術 (<code>procedure.type</code>) も、フォローアップや定期受診の処置 (<code>procedures[].type</code>) も同じ。記録に残るのはこの ID (<code>procedure_type</code>)。説明文や表示名は ID ではない。処置をキーにする表 (アプローチ、インプラント、検体、部位、カテゴリ、JP のレセプトコード) も同じ ID を使う。</td>
 <td><code>type: &lt;カタログの ID&gt;</code></td>
-<td><code>type: total_knee_arthroplasty</code>、<code>approach: {orif: "…"}</code>。<code>type: "ORIF or hemiarthroplasty"</code>、<code>Total knee arthroplasty</code> は不可</td>
-<td>読み込み時の検査 (<code>ProcedureBlock</code>)、<code>test_procedure_type_ids_5360.py</code></td>
+<td><code>type: total_knee_arthroplasty</code>、<code>approach: {orif: "…"}</code>、<code>type: cpap_therapy</code>。<code>type: "ORIF or hemiarthroplasty"</code>、<code>name: {en: "CPAP therapy"}</code> は不可</td>
+<td>読み込み時の検査 (<code>ProcedureBlock</code>、<code>VisitProcedure</code>、<code>_check_followup_procedure_types</code>)、<code>test_procedure_type_ids_5360.py</code>、<code>test_visit_procedure_type_ids_5360.py</code></td>
 </tr>
 <tr>
 <td>支持療法オーダーの <code>type</code> は、小文字の語を <code>_</code> でつなぐ。<code>supportive_type_abbreviations</code> (<code>modules/order/reference_data/admission_order_sets.yaml</code>) に挙げた略語は大文字のまま書く (type は記録されるオーダー名の先頭になるため: <code>NPO: Nothing by mouth</code>)。一つの type の綴りは一つ。type を名指す一覧 (<code>care_supportive_types</code>、<code>always_skipped_supportive_types</code>、分類のヒント) も同じ綴りで書く。</td>
@@ -4234,7 +4234,7 @@
 <td>#5361</td>
 </tr>
 <tr>
-<td>二つの語彙が、まだ他の文と混ざっている。日々のモニタリング検査の <code>frequency</code> は <code>daily</code>、<code>every_3_days</code>、それ以外の文 (<code>q6h_first_24h_then_daily</code>、<code>POD1</code>) のいずれかで、オーダーを変えるのは前の二つだけ (§3)。手術以外の処置には、ID でなく英語名で記録されるものがある (<code>Abdominal ultrasound</code>、<code>Hemodialysis</code>、<code>CPAP therapy</code>。手術は処置カタログの ID を持つ)。どちらも、解消すると生成データが変わる</td>
+<td>日々のモニタリング検査の <code>frequency</code> は <code>daily</code>、<code>every_3_days</code>、それ以外の文 (<code>q6h_first_24h_then_daily</code>、<code>POD1</code>) のいずれかで、オーダーを変えるのは前の二つだけ (§3)。残りの文に、オーダーエンジンが従う語彙を与えると生成データが変わる</td>
 <td>#5360</td>
 </tr>
 <tr>

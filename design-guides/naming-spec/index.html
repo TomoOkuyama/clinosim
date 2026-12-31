@@ -4218,10 +4218,10 @@
 <td>load check (<code>validate_yaml_frequency_label</code>), <code>test_frequency_labels_5360.py</code></td>
 </tr>
 <tr>
-<td>An operation is named by its id in the procedure catalog (<code>codes/data/clinosim-procedure-catalog.yaml</code>), snake_case like every id; its name in each language is the catalog's <code>name</code>. A description is not an id: the tables keyed by the operation (approach, implants, specimens, body site) use the same id.</td>
+<td>A procedure is named by its id in the procedure catalog (<code>codes/data/clinosim-procedure-catalog.yaml</code>), snake_case like every id; its name in each language is the catalog's <code>name</code>. This holds for the operation of a disease protocol (<code>procedure.type</code>) and for the procedure of a follow-up or of a scheduled visit (<code>procedures[].type</code>); the id is what the record keeps (<code>procedure_type</code>). A description or a display name is not an id: the tables keyed by the procedure (approach, implants, specimens, body site, category, JP receipt code) use the same id.</td>
 <td><code>type: &lt;catalog id&gt;</code></td>
-<td><code>type: total_knee_arthroplasty</code>, <code>approach: {orif: "…"}</code>; not <code>type: "ORIF or hemiarthroplasty"</code>, not <code>Total knee arthroplasty</code></td>
-<td>load check (<code>ProcedureBlock</code>), <code>test_procedure_type_ids_5360.py</code></td>
+<td><code>type: total_knee_arthroplasty</code>, <code>approach: {orif: "…"}</code>, <code>type: cpap_therapy</code>; not <code>type: "ORIF or hemiarthroplasty"</code>, not <code>name: {en: "CPAP therapy"}</code></td>
+<td>load checks (<code>ProcedureBlock</code>, <code>VisitProcedure</code>, <code>_check_followup_procedure_types</code>), <code>test_procedure_type_ids_5360.py</code>, <code>test_visit_procedure_type_ids_5360.py</code></td>
 </tr>
 <tr>
 <td>A supportive order <code>type</code> is lower-case words joined by <code>_</code>; an abbreviation listed in <code>supportive_type_abbreviations</code> (<code>modules/order/reference_data/admission_order_sets.yaml</code>) keeps its capitals, because the type is the head of the order's name as it is recorded (<code>NPO: Nothing by mouth</code>). A type has one spelling; a list that names a type (<code>care_supportive_types</code>, <code>always_skipped_supportive_types</code>, the classifier hints) writes the same one.</td>
@@ -4381,7 +4381,7 @@
 <td>#5361</td>
 </tr>
 <tr>
-<td>Two vocabularies are still mixed with other text: a daily monitoring lab writes <code>frequency</code> as <code>daily</code>, <code>every_3_days</code> or any other text (<code>q6h_first_24h_then_daily</code>, <code>POD1</code>), and only the first two change the orders (§3); a procedure outside the operations is recorded under its English name (<code>Abdominal ultrasound</code>, <code>Hemodialysis</code>, <code>CPAP therapy</code>) where an operation has an id of the procedure catalog. Closing either one changes generated data</td>
+<td>A daily monitoring lab writes <code>frequency</code> as <code>daily</code>, <code>every_3_days</code> or any other text (<code>q6h_first_24h_then_daily</code>, <code>POD1</code>), and only the first two change the orders (§3). Giving the other texts a vocabulary that the order engine follows changes generated data</td>
 <td>#5360</td>
 </tr>
 <tr>
