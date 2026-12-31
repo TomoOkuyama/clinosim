@@ -412,8 +412,8 @@
   },
   "prior_stroke": {
    "accepted": true,
-   "sha256": "9e978077914a883e",
-   "true": 770
+   "sha256": "e9bdef276f264597",
+   "true": 1144
   },
   "prior_stroke_or_tia": {
    "accepted": true,
@@ -444,6 +444,11 @@
    "accepted": true,
    "sha256": "fd9079e628677e23",
    "true": 902
+  },
+  "stroke_sequelae": {
+   "accepted": true,
+   "sha256": "12196fb50e093d06",
+   "true": 770
   },
   "treatment_sensitivity < 0.8": {
    "accepted": true,
@@ -477,7 +482,7 @@
   },
   "valvular_heart_disease": {
    "accepted": true,
-   "sha256": "12196fb50e093d06",
+   "sha256": "9e978077914a883e",
    "true": 770
   },
   "wpw_syndrome": {
@@ -521,7 +526,7 @@
   },
   "atrial_fibrillation_rvr": {
    "archetypes": "1d2143bef0ce110e",
-   "severity": "cd9c1a0bcd887f6f"
+   "severity": "8372b3646eed3db6"
   },
   "bacterial_pneumonia": {
    "archetypes": "bd736e95971f9f3f",
@@ -532,7 +537,7 @@
    "severity": "3cf62fd16367d9e7"
   },
   "cerebral_infarction": {
-   "archetypes": "3a476b5464e022ee",
+   "archetypes": "5aa80de6ee00d152",
    "severity": "ee094c1bbab7db2b"
   },
   "copd_exacerbation": {
@@ -976,8 +981,8 @@
   },
   "prior_stroke": {
    "accepted": true,
-   "sha256": "757ce31092c65549",
-   "true": 384
+   "sha256": "cf465f86edb9d012",
+   "true": 576
   },
   "prior_stroke_or_tia": {
    "accepted": true,
@@ -1003,6 +1008,11 @@
    "accepted": true,
    "sha256": "3f4b9a626b278562",
    "true": 448
+  },
+  "stroke_sequelae": {
+   "accepted": true,
+   "sha256": "28060a08521cd267",
+   "true": 384
   },
   "symptom_duration_hours > 48": {
    "accepted": true,
@@ -1031,7 +1041,7 @@
   },
   "valvular_heart_disease": {
    "accepted": true,
-   "sha256": "28060a08521cd267",
+   "sha256": "757ce31092c65549",
    "true": 384
   },
   "wpw_syndrome": {

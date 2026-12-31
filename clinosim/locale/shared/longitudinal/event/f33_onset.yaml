@@ -36,15 +36,11 @@ base_annual_rate: 0.0
 base_rate_by_age_band:
   - {min_age: 40, max_age: 59, rate: 0.000000}
   - {min_age: 60, max_age: 99, rate: 0.000000}
-rate_modifiers:
-  - when: {has_chronic_prefix: ['E10', 'E11']}
-    factor: 2.0   # diabetes_depression (R3 revisit: prefix match covers E11.9 / E10.9 sub-codes)
-  - when: {has_chronic_prefix: ['I50']}
-    factor: 2.0   # heart_failure_depression (R3: prefix covers I50.9 sub-codes)
-  - when: {has_chronic_prefix: ['C']}
-    factor: 2.5   # cancer_depression
-  - when: {has_chronic: ['I69.3', 'I69.1']}
-    factor: 2.0   # post_stroke_depression
+risk_factors:
+  - {condition: diabetes, multiplier: 2.0}   # depression with diabetes
+  - {condition: heart_failure, multiplier: 2.0}   # depression with heart failure
+  - {condition: malignancy, multiplier: 2.5}   # depression with cancer
+  - {condition: stroke_sequelae, multiplier: 2.0}   # depression after a stroke
 one_shot: true
 narrative_label: f33_onset
 source: >

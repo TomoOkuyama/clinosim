@@ -74,14 +74,6 @@ class RiskFactor(BaseModel):
         if self.condition is not None:
             if self.multiplier is None or self.multipliers is not None or self.otherwise is not None:
                 raise ValueError("a 'condition' entry takes 'multiplier' (and no 'multipliers' / 'otherwise')")
-            if resolve_person_risk_condition(self.condition) is None:
-                planned = SEVERITY_MODIFIER_PREDICATES.resolve(self.condition) is not None
-                why = (
-                    "is not evaluated yet (planned), so it would never hold"
-                    if planned
-                    else "is not a condition of the person vocabulary" + retired_name_hint(self.condition)
-                )
-                raise ValueError(f"condition {self.condition!r} {why}")
             return self
         if self.multiplier is not None or not self.multipliers:
             raise ValueError("a 'by' entry takes a non-empty 'multipliers' table (and no 'multiplier')")
@@ -96,14 +88,20 @@ class RiskFactors:
     """The compiled ``risk_factors`` list of one place of a decision point (one disease of the incidence
     table), applied to a value per person."""
 
-    def __init__(self, point: str, entries: Iterable[RiskFactor]) -> None:
+    def __init__(
+        self,
+        point: str,
+        entries: Iterable[RiskFactor],
+        resolve: Callable[[str], Predicate[Any] | None] | None = None,
+    ) -> None:
+        resolve = resolve or resolve_person_risk_condition
         self.point = point
         self.entries: tuple[RiskFactor, ...] = tuple(entries)
         steps: list[tuple[str, str, str, Callable[[Any], Any], Mapping[str, float], float]] = []
         for entry in self.entries:
             if entry.condition is not None:
-                predicate = resolve_person_risk_condition(entry.condition)
-                if predicate is None or entry.multiplier is None:  # RiskFactor has checked both
+                predicate = resolve(entry.condition)
+                if predicate is None or entry.multiplier is None:  # compile_risk_factors has checked both
                     raise ValueError(f"risk factor {entry.condition!r} cannot be evaluated")
                 counter = f"{point}.risk_factor.{predicate.kind}"
                 steps.append((counter, counter + ".holds", entry.condition, predicate.evaluate, {}, entry.multiplier))
@@ -148,13 +146,19 @@ def compile_risk_factors(
     where: str,
     *,
     levels: Mapping[str, Iterable[str]] | None = None,
+    resolve: Callable[[str], Predicate[Any] | None] | None = None,
 ) -> RiskFactors:
     """The checked ``risk_factors`` list written at ``where`` (a file and key path, used in the error) for
     the decision point ``point``.
 
     ``levels`` gives, per attribute, the levels a ``by`` table may list; a level outside them stops the
     load. An attribute without an entry in ``levels`` is not checked.
+
+    ``resolve`` gives the predicate of a condition name on the facts of the decision point, or None for a
+    name it does not evaluate. The default is the person vocabulary (:func:`resolve_person_risk_condition`);
+    a decision point whose facts hold more than a person record passes its own, which adds its forms.
     """
+    resolve = resolve or resolve_person_risk_condition
     spec = decision_point(point)
     if spec.reads != RISK_FACTORS:
         raise ValueError(f"decision point {point!r} does not read a risk_factors list ({spec.reads})")
@@ -169,10 +173,18 @@ def compile_risk_factors(
         except ValidationError as exc:
             detail = "; ".join(str(err.get("msg", "")).removeprefix("Value error, ") for err in exc.errors())
             raise ValueError(f"{where}[{i}]: {detail}") from exc
+        if entry.condition is not None and resolve(entry.condition) is None:
+            planned = SEVERITY_MODIFIER_PREDICATES.resolve(entry.condition) is not None
+            why = (
+                "is not evaluated yet (planned), so it would never hold"
+                if planned
+                else f"is not a condition {point} evaluates" + retired_name_hint(entry.condition)
+            )
+            raise ValueError(f"{where}[{i}]: condition {entry.condition!r} {why}")
         allowed = None if entry.by is None or levels is None else levels.get(entry.by)
         if allowed is not None and entry.multipliers is not None:
             unknown = sorted(set(entry.multipliers) - set(allowed))
             if unknown:
                 raise ValueError(f"{where}[{i}].multipliers: {unknown} are not levels of {entry.by!r}")
         compiled.append(entry)
-    return RiskFactors(point, compiled)
+    return RiskFactors(point, compiled, resolve)

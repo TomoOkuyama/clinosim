@@ -51,7 +51,7 @@ def _load_spec() -> EventSpec:
         "fire_marker",
         "base_annual_rate",
         "base_rate_by_age_band",
-        "rate_modifiers",
+        "risk_factors",
         "one_shot",
     }
     return EventSpec(**{k: v for k, v in raw.items() if k in keep})

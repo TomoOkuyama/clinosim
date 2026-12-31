@@ -15,7 +15,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules.longitudinal.patterns import PATTERN_REGISTRY
@@ -123,7 +123,7 @@ def _build_event_body(body_dict: dict[str, Any]) -> tuple[EventSpec, dict[str, A
         "fire_marker": body_dict.pop("fire_marker", "") or "",
         "base_annual_rate": body_dict.pop("base_annual_rate", 0.0),
         "base_rate_by_age_band": body_dict.pop("base_rate_by_age_band", []) or [],
-        "rate_modifiers": body_dict.pop("rate_modifiers", []) or [],
+        "risk_factors": body_dict.pop("risk_factors", []) or [],
         "one_shot": body_dict.pop("one_shot", True),
         "latent_effect": body_dict.pop("latent_effect", None),  # Issue #4550
     }
@@ -151,7 +151,10 @@ def _load_one(path: Path) -> AttributeSpec:
     elif pattern == "markov":
         body, aux = _build_markov_body(body_dict)
     elif pattern == "event":
-        body, aux = _build_event_body(body_dict)
+        try:
+            body, aux = _build_event_body(body_dict)
+        except ValidationError as exc:
+            raise ValueError(f"{path.name}: {exc}") from exc
     else:  # pragma: no cover — guarded by _IMPLEMENTED_PATTERNS
         raise ValueError(f"{path.name}: unhandled pattern {pattern!r} in _load_one dispatch")
     # Phase 4b.2.β Final-review M3: fail-fast on unknown keys left in
@@ -185,6 +188,20 @@ def _load_one(path: Path) -> AttributeSpec:
     return spec
 
 
+def _check_latents_read(specs: dict[str, AttributeSpec]) -> None:
+    """Stop the load when a risk factor of an event compares a latent no attribute produces: the
+    comparison would never hold, and the line would be silently without effect."""
+    latents = {spec.body.latent_name for spec in specs.values() if isinstance(spec.body, AR1Spec)}
+    for spec in specs.values():
+        if isinstance(spec.body, EventSpec):
+            unknown = sorted(spec.body.latents_read() - latents)
+            if unknown:
+                raise ValueError(
+                    f"longitudinal event {spec.body.event_name}: risk_factors compares {unknown}, "
+                    f"not a latent of the longitudinal attributes ({sorted(latents)})"
+                )
+
+
 @cache
 def load_attribute_specs() -> dict[str, AttributeSpec]:
     """Return every registered attribute keyed by ``attribute_id``.
@@ -195,6 +212,7 @@ def load_attribute_specs() -> dict[str, AttributeSpec]:
     for path in sorted(_LONGITUDINAL_DIR.rglob("*.yaml")):
         spec = _load_one(path)
         specs[spec.attribute_id] = spec
+    _check_latents_read(specs)
     return specs
 
 

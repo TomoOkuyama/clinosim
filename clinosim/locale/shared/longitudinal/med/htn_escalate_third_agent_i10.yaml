@@ -4,16 +4,16 @@
 #   prescriptions and later lab or blood-pressure values that follow from it.
 # Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
 #   (the keys are explained in the "How to read these files" section of the directory README.md).
-# How to edit: Text edit only. Change base_annual_rate or a factor in rate_modifiers; a factor of
-#   0.0 switches the event off under that condition. Drug keys in emits_meds / removes_meds must
-#   exist in the drug catalogue.
-# Units: base_annual_rate: probability per person per year (0.0 to 1.0). factor: multiplier.
-#   Thresholds in the "when" conditions: HbA1c in %, systolic blood pressure in mmHg.
+# How to edit: Text edit only. Change base_annual_rate or the multiplier of a risk_factors line; a
+#   multiplier of 0.0 switches the event off for the people the condition holds for. Drug keys in
+#   emits_meds / removes_meds must exist in the drug catalogue.
+# Units: base_annual_rate: probability per person per year (0.0 to 1.0). multiplier: a number the
+#   rate is multiplied by. Thresholds in the conditions: HbA1c in %, systolic blood pressure in mmHg.
 #   latent_effect.delta: change of the tracked value, in its own unit (HbA1c percentage points).
 # Source: Guidelines and drug labels listed in the source: key at the bottom of this file; the rates
 #   are modelling choices of this simulator.
 # Terms: Escalation = adding or intensifying a drug when control is poor. SGLT2i = sodium-glucose
-#   cotransporter-2 inhibitor. HTN = hypertension. Latent, rate modifier, one_shot: see the
+#   cotransporter-2 inhibitor. HTN = hypertension. Latent, risk factor, one_shot: see the
 #   directory README.md. See docs/reference/glossary.md.
 #
 # Notes:
@@ -21,7 +21,7 @@
 #
 #   Part of the longitudinal state-evolution feature, which tracks long-term disease state year by year (Issue #1697).
 #   Base rate 55 %/yr under uncontrolled SBP (> 140 mmHg), gated OUT when
-#   SBP ≤ 140 via a factor-zero modifier.
+#   SBP ≤ 140 via a risk factor with multiplier 0.0.
 #
 #   Clinical basis: ACC-AHA 2017 Hypertension Guideline + JNC 8. Thiazide
 #   diuretic is the preferred third agent on top of a CCB + ARB/ACEi
@@ -46,9 +46,8 @@ emits_icd: ""
 emits_meds: ["hydrochlorothiazide"]
 fire_marker: htn_escalate_third_agent_i10
 base_annual_rate: 0.55
-rate_modifiers:
-  - when: {attribute: sbp, operator: "<=", value: 140.0}
-    factor: 0.0
+risk_factors:
+  - {condition: "sbp <= 140.0", multiplier: 0.0}
 one_shot: true
 narrative_label:
   en: "HTN third-agent escalation"

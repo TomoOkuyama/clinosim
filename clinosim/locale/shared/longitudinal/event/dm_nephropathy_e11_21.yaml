@@ -5,14 +5,14 @@
 #   diagnosis, and the care and results that follow.
 # Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
 #   (the keys are explained in the "How to read these files" section of the directory README.md).
-# How to edit: Text edit only. Change base_annual_rate or the factor of a rate_modifiers entry; each
-#   entry applies its factor when its "when" condition on the HbA1c latent value holds.
-# Units: base_annual_rate: probability per person per year (0.0 to 1.0). factor: multiplier
-#   (dimensionless). HbA1c thresholds in the conditions: percent (%).
+# How to edit: Text edit only. Change base_annual_rate or the multiplier of a risk_factors line; each
+#   line multiplies the rate when its condition on the HbA1c latent value holds.
+# Units: base_annual_rate: probability per person per year (0.0 to 1.0). multiplier: a number the
+#   rate is multiplied by. HbA1c thresholds in the conditions: percent (%).
 # Source: Published diabetes studies listed in the source: key at the bottom of this file (and in
 #   the Notes below).
 # Terms: HbA1c = glycated haemoglobin, the average blood sugar over about 3 months. Latent = a
-#   hidden yearly value the simulator tracks (here HbA1c). Rate modifier, one_shot: see the
+#   hidden yearly value the simulator tracks (here HbA1c). Risk factor, one_shot: see the
 #   directory README.md. E11 = type 2 diabetes in ICD-10. See docs/reference/glossary.md.
 #
 # Notes:
@@ -41,11 +41,9 @@ clinical_scope:
 event_name: dm_nephropathy_onset
 emits_icd: E11.21
 base_annual_rate: 0.015
-rate_modifiers:
-  - when: {attribute: hba1c, operator: ">", value: 9.0}
-    factor: 3.0
-  - when: {attribute: hba1c, operator: ">", value: 7.5}
-    factor: 1.5
+risk_factors:
+  - {condition: "hba1c > 9.0", multiplier: 3.0}
+  - {condition: "hba1c > 7.5", multiplier: 1.5}
 one_shot: true
 narrative_label:
   en: "Diabetic nephropathy onset"

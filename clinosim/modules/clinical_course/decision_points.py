@@ -73,11 +73,11 @@ DECISION_POINTS: tuple[DecisionPoint, ...] = (
     ),
     DecisionPoint(
         "chronic_onset",
-        "whether a chronic condition or a complication of one starts in a year",
+        "whether a chronic condition, a complication of one or a step of its treatment starts in a year",
         "clinosim.modules.longitudinal.patterns.event:step",
-        "the year's latent values (HbA1c, blood pressure, ...) and the problem list",
-        "clinosim/locale/shared/longitudinal/event/<event>.yaml: rate_modifiers[].when",
-        OWN_TABLES,
+        "the person in the year of the draw: the record, the age and the latent values (HbA1c, blood pressure, ...)",
+        "clinosim/locale/shared/longitudinal/<kind>/<event>.yaml: risk_factors",
+        RISK_FACTORS,
         _NONE,
     ),
     DecisionPoint(

@@ -13,7 +13,7 @@ def test_step_fires_at_base_rate():
         event_name="x",
         emits_icd="E11.21",
         base_annual_rate=1.0,
-        rate_modifiers=[],
+        risk_factors=[],
         one_shot=True,
     )
     rng = np.random.default_rng(0)
@@ -27,7 +27,7 @@ def test_step_zero_rate_never_fires():
         event_name="x",
         emits_icd="E11.21",
         base_annual_rate=0.0,
-        rate_modifiers=[],
+        risk_factors=[],
         one_shot=True,
     )
     rng = np.random.default_rng(0)
@@ -41,7 +41,7 @@ def test_step_one_shot_guard_against_chronic():
         event_name="x",
         emits_icd="E11.21",
         base_annual_rate=1.0,
-        rate_modifiers=[],
+        risk_factors=[],
         one_shot=True,
     )
     rng = np.random.default_rng(0)
@@ -54,7 +54,7 @@ def test_step_one_shot_guard_against_prior_new_complications():
         event_name="x",
         emits_icd="E11.21",
         base_annual_rate=1.0,
-        rate_modifiers=[],
+        risk_factors=[],
         one_shot=True,
     )
     rng = np.random.default_rng(0)
@@ -63,12 +63,12 @@ def test_step_one_shot_guard_against_prior_new_complications():
     assert not result.fired
 
 
-def test_step_rate_modifier_multiplies():
+def test_step_risk_factor_multiplies():
     spec = EventSpec(
         event_name="x",
         emits_icd="E11.21",
         base_annual_rate=0.1,
-        rate_modifiers=[{"when": {"attribute": "hba1c", "operator": ">", "value": 9.0}, "factor": 3.0}],
+        risk_factors=[{"condition": "hba1c > 9.0", "multiplier": 3.0}],
         one_shot=True,
     )
     hits = 0
@@ -81,14 +81,14 @@ def test_step_rate_modifier_multiplies():
     assert 0.26 < rate < 0.34, f"3.0 * 0.1 = 0.3 expected, got {rate:.3f}"
 
 
-def test_step_rate_modifier_absent_latent_ignored():
+def test_step_risk_factor_on_an_absent_latent_does_not_hold():
     """Review Focus #2: context has no continuous["hba1c"] (non-DM person)
     → modifier is a no-op, base rate applies."""
     spec = EventSpec(
         event_name="x",
         emits_icd="E11.21",
         base_annual_rate=0.1,
-        rate_modifiers=[{"when": {"attribute": "hba1c", "operator": ">", "value": 9.0}, "factor": 3.0}],
+        risk_factors=[{"condition": "hba1c > 9.0", "multiplier": 3.0}],
         one_shot=True,
     )
     hits = 0
@@ -107,7 +107,7 @@ def test_step_rate_clamp_to_one():
         event_name="x",
         emits_icd="E11.21",
         base_annual_rate=0.5,
-        rate_modifiers=[{"when": {"attribute": "hba1c", "operator": ">", "value": 9.0}, "factor": 3.0}],
+        risk_factors=[{"condition": "hba1c > 9.0", "multiplier": 3.0}],
         one_shot=True,
     )
     rng = np.random.default_rng(0)

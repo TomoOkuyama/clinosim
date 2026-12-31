@@ -110,7 +110,7 @@ def test_longitudinal_f33_onset_removes_pre_existing_f32():
         emits_icd="F33",
         base_annual_rate=1.0,
         base_rate_by_age_band=[],
-        rate_modifiers=[],
+        risk_factors=[],
         one_shot=True,
     )
     forced_spec = f33_spec.model_copy(update={"body": forced_body})
@@ -136,7 +136,7 @@ def test_longitudinal_f33_onset_leaves_person_without_f32_alone():
         emits_icd="F33",
         base_annual_rate=1.0,
         base_rate_by_age_band=[],
-        rate_modifiers=[],
+        risk_factors=[],
         one_shot=True,
     )
     forced_spec = f33_spec.model_copy(update={"body": forced_body})

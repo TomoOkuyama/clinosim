@@ -77,7 +77,7 @@ A module may import the foundation packages and the public names of the modules 
 | `imaging` | `output` | `clinical_course`, `disease`, `document` |
 | `immunization` | `pediatric` | `document`, `encounter`, `observation`, `physiology`, `population`, `staff` |
 | `llm_service` | — | `document` |
-| `longitudinal` | — | `drug_safety`, `observation`, `patient`, `physiology`, `population`, `renal` |
+| `longitudinal` | `clinical_course` | `drug_safety`, `observation`, `patient`, `physiology`, `population`, `renal` |
 | `metabolic` | `longitudinal`, `order`, `population` | `drug_safety` |
 | `monitoring` | `immunization`, `observation`, `patient` | `physiology` |
 | `newborn` | — | `order`, `output` |

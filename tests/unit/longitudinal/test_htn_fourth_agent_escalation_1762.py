@@ -72,7 +72,7 @@ def test_fires_when_sbp_above_150():
 
 
 def test_does_not_fire_when_sbp_at_or_below_150():
-    """The ``sbp <= 150`` rate_modifier zeros the rate; 2000 trials → 0 fires."""
+    """The ``sbp <= 150`` risk factor zeros the rate; 2000 trials → 0 fires."""
     specs = load_attribute_specs()
     spec = specs["htn_escalate_fourth_agent_i10"]
     rng = np.random.default_rng(42)

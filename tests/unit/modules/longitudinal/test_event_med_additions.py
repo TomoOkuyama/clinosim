@@ -17,7 +17,7 @@ def test_event_spec_emits_meds_default_empty():
         event_name="x",
         emits_icd="E11.21",
         base_annual_rate=1.0,
-        rate_modifiers=[],
+        risk_factors=[],
         one_shot=True,
     )
     assert spec.emits_meds == []
@@ -31,7 +31,7 @@ def test_event_spec_rejects_fully_empty_event():
             event_name="x",
             emits_icd="",
             base_annual_rate=1.0,
-            rate_modifiers=[],
+            risk_factors=[],
             one_shot=True,
         )
 
@@ -44,7 +44,7 @@ def test_event_spec_accepts_med_only_event():
         emits_meds=["Empagliflozin"],
         fire_marker="dm_escalate_sglt2i",
         base_annual_rate=1.0,
-        rate_modifiers=[],
+        risk_factors=[],
         one_shot=True,
     )
     assert spec.emits_meds == ["Empagliflozin"]
@@ -60,7 +60,7 @@ def test_step_med_only_fire_populates_med_additions():
         emits_meds=["Empagliflozin"],
         fire_marker="x",
         base_annual_rate=1.0,
-        rate_modifiers=[],
+        risk_factors=[],
         one_shot=True,
     )
     rng = np.random.default_rng(0)
@@ -77,7 +77,7 @@ def test_step_med_only_no_fire_returns_empty_med_additions():
         emits_meds=["Empagliflozin"],
         fire_marker="x",
         base_annual_rate=0.0,
-        rate_modifiers=[],
+        risk_factors=[],
         one_shot=True,
     )
     rng = np.random.default_rng(0)
@@ -94,7 +94,7 @@ def test_event_spec_rejects_unknown_field():
             emits_icd="E11.21",
             typo_field="oops",
             base_annual_rate=1.0,
-            rate_modifiers=[],
+            risk_factors=[],
             one_shot=True,
         )
 
@@ -110,7 +110,7 @@ def test_step_med_only_one_shot_dedup_against_prior_med_additions():
         emits_meds=["Empagliflozin"],
         fire_marker="dm_escalate_sglt2i",
         base_annual_rate=1.0,
-        rate_modifiers=[],
+        risk_factors=[],
         one_shot=True,
     )
     rng = np.random.default_rng(0)
@@ -131,7 +131,7 @@ def test_step_med_only_dedup_requires_fire_marker():
         emits_meds=["Empagliflozin"],
         fire_marker="",  # intentionally empty
         base_annual_rate=1.0,
-        rate_modifiers=[],
+        risk_factors=[],
         one_shot=True,
     )
     rng = np.random.default_rng(0)
@@ -152,7 +152,7 @@ def test_step_med_only_dedup_does_not_affect_icd_only_events():
         event_name="x",
         emits_icd="E11.21",
         base_annual_rate=1.0,
-        rate_modifiers=[],
+        risk_factors=[],
         one_shot=True,
     )
     rng = np.random.default_rng(0)

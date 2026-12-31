@@ -65,9 +65,8 @@ emits_icd: ""
 emits_meds: ["Empagliflozin"]
 fire_marker: dm_escalate_sglt2i_e11
 base_annual_rate: 1.0
-rate_modifiers:
-  - when: {attribute: hba1c, operator: "<=", value: 9.0}
-    factor: 0.0
+risk_factors:
+  - {condition: "hba1c <= 9.0", multiplier: 0.0}
 one_shot: true
 """,
         encoding="utf-8",

@@ -47,6 +47,7 @@ from clinosim.modules.longitudinal import (
 - `clinosim.modules.population.condition_mutex` — `apply_depression_mutex` (lazy import。F33 onset で F32 を除去)。
 - `clinosim.locale.loader` — `load_chronic_medications`、`clinosim.codes.drugs` — `drug_key`, `find_drug`。
 - `clinosim.datafiles` — `load_data_yaml` (loader)。
+- `clinosim.modules.clinical_course` — `risk_factors` (`compile_risk_factors`, `resolve_person_risk_condition`) と `predicates` (`parse_comparison`, `compare`)。イベントの `risk_factors` の一覧 (`docs/design-guides/decision-points-spec.ja.md` §3)。
 - `clinosim.locale.shared.longitudinal/` — 属性別 yaml。
 - `pydantic` — yaml schema 検証。
 - `numpy` — RNG + math。

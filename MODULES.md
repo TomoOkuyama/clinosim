@@ -230,7 +230,7 @@ immunization/      └── modules: pediatric; lazy: document, encounter, obse
                        L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, seeding, types; also: next_change
 llm_service/       └── lazy: document
                        L0: codes, datafiles, types
-longitudinal/      └── lazy: drug_safety, observation, patient, physiology, population, renal
+longitudinal/      └── modules: clinical_course; lazy: drug_safety, observation, patient, physiology, population, renal
                        L0: age_bands, codes, datafiles, determinism, locale, seeding, timeutil, types
 metabolic/         └── modules: longitudinal, order, population; lazy: drug_safety
                        L0: age_bands, codes, countries, datafiles, determinism, locale, seeding, types; also: fired_counters
