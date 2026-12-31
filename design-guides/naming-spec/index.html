@@ -17,7 +17,7 @@
         <link rel="prev" href="../country-profile-spec/">
       
       
-        <link rel="next" href="../configuration-and-reference-data-spec/">
+        <link rel="next" href="../decision-points-spec/">
       
       
         
@@ -1085,6 +1085,8 @@
       
         
       
+        
+      
     
     
     
@@ -1459,6 +1461,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decision-points-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decision points
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -4266,10 +4296,10 @@
 <td><code>yaml_key_synonym</code> (<code>cutoff</code>); review</td>
 </tr>
 <tr>
-<td>A list of conditions that change a rate or a weight is <code>risk_factors</code>; an entry is <code>{condition, multiplier, source}</code>.</td>
+<td>A list of conditions that change a rate or a weight is <code>risk_factors</code>; an entry is <code>{condition, multiplier, source}</code>, or <code>{by, multipliers, otherwise, source}</code> for an attribute with one multiplier per level (<a href="../decision-points-spec/"><code>decision-points-spec.md</code></a> §3).</td>
 <td><code>risk_factors[].multiplier</code></td>
 <td>not <code>rate_modifiers</code>, not <code>factor</code></td>
-<td>review until the lists are migrated (Issue #5361)</td>
+<td>load check (<code>RiskFactor</code>) where a decision point reads the list; review until the other lists are migrated (Issue #5361)</td>
 </tr>
 <tr>
 <td>A reference to a drug, a disease, a lab or a procedure is the internal id under <code>&lt;thing&gt;_id</code>. A table is keyed by one kind of id.</td>
@@ -4446,13 +4476,13 @@
         
         
           
-          <a href="../configuration-and-reference-data-spec/" class="md-footer__link md-footer__link--next" aria-label="Next: Configuration and reference data">
+          <a href="../decision-points-spec/" class="md-footer__link md-footer__link--next" aria-label="Next: Decision points">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Configuration and reference data
+                Decision points
               </div>
             </div>
             <div class="md-footer__button md-icon">

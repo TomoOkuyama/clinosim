@@ -1074,6 +1074,8 @@
       
         
       
+        
+      
     
     
     
@@ -1304,6 +1306,34 @@
     
   
     Naming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decision-points-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decision points
   
 
     
@@ -3905,6 +3935,13 @@
 <td><code>clinosim/modules/clinical_course/modifier_conditions.py::SEVERITY_MODIFIER_PREDICATES</code></td>
 <td><code>clinosim/modules/disease/severity.py::evaluate_condition</code> (読む事実: 人の記録一つ)</td>
 <td>完全一致の名前、履歴の名前と過去の入院数の比較式 (Issue #4676)、<code>planned</code> の名前</td>
+</tr>
+<tr>
+<td>判定点の危険因子</td>
+<td><code>clinosim/locale/&lt;country&gt;/demographics.yaml</code>: <code>disease_incidence.&lt;disease&gt;.risk_factors[i].condition</code></td>
+<td>重症度の修飾因子のレジストリ (<code>SEVERITY_MODIFIER_PREDICATES</code>)。<code>clinosim/modules/clinical_course/risk_factors.py::resolve_person_risk_condition</code> を通して読む</td>
+<td><code>clinosim/modules/clinical_course/risk_factors.py::RiskFactors.apply</code> (読む事実: 人の記録一つ)</td>
+<td>重症度の修飾因子の名前と形のうち評価されるもの。<code>planned</code> の名前は決して成り立たないので、読み込み時に拒否する (<a href="../decision-points-spec.ja/"><code>decision-points-spec.ja.md</code></a> §3)</td>
 </tr>
 <tr>
 <td>アーキタイプの修飾因子</td>

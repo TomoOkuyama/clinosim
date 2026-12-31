@@ -1074,6 +1074,8 @@
       
         
       
+        
+      
     
     
     
@@ -1304,6 +1306,34 @@
     
   
     Naming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/decision-points-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decision points
   
 
     
@@ -3914,7 +3944,7 @@
 <tr>
 <td>8</td>
 <td><code>tests/unit/modules/disease/test_disease_entry_completeness.py</code> (<code>_DISEASE_TABLES</code>)</td>
-<td><code>demographics.yaml</code> の <code>disease_incidence</code>、<code>seasonal_modifiers</code>、<code>disease_risk_multipliers</code> を <code>us</code> と <code>jp</code> と同様に宣言し、国に値が無い疾患は理由付きで allow-list に</td>
+<td><code>demographics.yaml</code> の <code>disease_incidence</code> (各項目の <code>risk_factors</code> を含む) と <code>seasonal_modifiers</code> を <code>us</code> と <code>jp</code> と同様に宣言し、国に値が無い疾患は理由付きで allow-list に</td>
 <td><code>test_every_per_disease_table_is_declared</code>: "a YAML mapping keyed by disease ids is not declared in _DISEASE_TABLES: [('clinosim/locale/<cc>/demographics.yaml', ('disease_incidence',)), ...]"</td>
 </tr>
 <tr>

@@ -1196,6 +1196,8 @@
       
         
       
+        
+      
     
     
     
@@ -1429,6 +1431,34 @@
     
   
     Naming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decision-points-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decision points
   
 
     
@@ -4030,6 +4060,13 @@
 <td><code>clinosim/modules/clinical_course/modifier_conditions.py::SEVERITY_MODIFIER_PREDICATES</code></td>
 <td><code>clinosim/modules/disease/severity.py::evaluate_condition</code> (facts: one person record)</td>
 <td>exact names; the history names and the comparison on the number of earlier stays (Issue #4676); <code>planned</code> names</td>
+</tr>
+<tr>
+<td>Risk factors of a decision point</td>
+<td><code>clinosim/locale/&lt;country&gt;/demographics.yaml</code>: <code>disease_incidence.&lt;disease&gt;.risk_factors[i].condition</code></td>
+<td>the severity-modifier registry (<code>SEVERITY_MODIFIER_PREDICATES</code>), read through <code>clinosim/modules/clinical_course/risk_factors.py::resolve_person_risk_condition</code></td>
+<td><code>clinosim/modules/clinical_course/risk_factors.py::RiskFactors.apply</code> (facts: one person record)</td>
+<td>the names and forms of the severity modifiers that are evaluated; a <code>planned</code> name is rejected at load, because it would never hold (<a href="../decision-points-spec/"><code>decision-points-spec.md</code></a> §3)</td>
 </tr>
 <tr>
 <td>Archetype modifiers</td>

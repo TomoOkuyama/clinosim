@@ -1074,6 +1074,8 @@
       
         
       
+        
+      
     
     
     
@@ -1304,6 +1306,34 @@
     
   
     Naming
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/decision-points-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decision points
   
 
     
@@ -3902,8 +3932,8 @@
 </tr>
 <tr>
 <td>3</td>
-<td>同じ 2 ファイルの <code>seasonal_modifiers</code>、<code>disease_risk_multipliers</code></td>
-<td>実質任意だが gate は必須とする。allow-list が理由を述べない限り、一律の modifier を書く (省かない)</td>
+<td>同じ 2 ファイルの <code>seasonal_modifiers</code> と、その疾患の <code>disease_incidence</code> の項目の <code>risk_factors</code> (<a href="../../design-guides/decision-points-spec.ja/">判定点</a> §3)</td>
+<td>実質任意だが gate は必須とする。allow-list が理由を述べない限り、一律の modifier と <code>risk_factors: []</code> を書く (省かない)</td>
 </tr>
 <tr>
 <td>4</td>
