@@ -4075,7 +4075,7 @@ rather than resampling from static distributions each visit.</p>
 <tr>
 <td><strong>Event firing</strong></td>
 <td><code>event/&lt;code&gt;_onset.yaml</code> (30+ files)</td>
-<td>Annual Bernoulli roll for chronic onset — DM E11 complications (<code>dm_nephropathy_e11_21</code>, <code>dm_neuropathy_e11_42</code>, <code>dm_retinopathy_e11_311</code>), 20+ adult-chronic ICDs sampled through locale-specific rate yaml with age / sex gating and <code>has_chronic_prefix</code> + <code>requires_sex</code> triggers (Phase 4b.2.β).</td>
+<td>Annual Bernoulli roll for chronic onset — DM E11 complications (<code>dm_nephropathy_e11_21</code>, <code>dm_neuropathy_e11_42</code>, <code>dm_retinopathy_e11_311</code>), 20+ adult-chronic ICDs sampled through locale-specific rate yaml with age / sex gating the <code>requires_sex</code> trigger, and <code>risk_factors</code> lines that multiply the rate for a condition of the person or a latent value of the year (<a href="../../design-guides/decision-points-spec/">decision points</a> §3).</td>
 </tr>
 <tr>
 <td><strong>Treatment escalation event</strong></td>

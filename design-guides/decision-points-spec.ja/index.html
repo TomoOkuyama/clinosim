@@ -3938,11 +3938,11 @@
 </tr>
 <tr>
 <td><code>chronic_onset</code></td>
-<td>ある年に、慢性疾患またはその合併症が始まるか</td>
+<td>ある年に、慢性疾患、その合併症、または治療の段階が始まるか</td>
 <td><code>clinosim.modules.longitudinal.patterns.event:step</code></td>
-<td>その年の潜在値 (HbA1c、血圧など) と問題リスト</td>
-<td><code>clinosim/locale/shared/longitudinal/event/&lt;event&gt;.yaml: rate_modifiers[].when</code></td>
-<td><code>own_tables</code></td>
+<td>抽選の年のその人: 記録、年齢、潜在値 (HbA1c、血圧など)</td>
+<td><code>clinosim/locale/shared/longitudinal/&lt;kind&gt;/&lt;event&gt;.yaml: risk_factors</code></td>
+<td><code>risk_factors</code></td>
 <td>無し: 因子は全体の率を上げる</td>
 </tr>
 <tr>
@@ -4064,8 +4064,8 @@
 <td><code>tests/unit/modules/clinical_course/test_risk_factors_5361.py</code></td>
 </tr>
 <tr>
-<td><code>condition</code> は、人の記録一つで評価される人の語彙の名前 (<code>copd</code>、<code>obesity</code>、<code>age &gt;= 75</code>、<code>prior_stroke</code>)。未知の名前、廃止した綴り、<code>planned</code> の名前 (決して成り立たない) は読み込みを止める。はい/いいえで決まる事実は <code>condition</code>、一つの属性の水準ごとに倍率がある場合は一つの <code>by</code> 項目にする。</td>
-<td><code>risk_factors.py</code> (<code>resolve_person_risk_condition</code>)、<code>modifier_conditions.py</code> (<code>SEVERITY_MODIFIER_PREDICATES</code>)</td>
+<td><code>condition</code> は、人の記録一つで評価される人の語彙の名前 (<code>copd</code>、<code>obesity</code>、<code>age &gt;= 75</code>、<code>prior_stroke</code>)。未知の名前、廃止した綴り、<code>planned</code> の名前 (決して成り立たない) は読み込みを止める。はい/いいえで決まる事実は <code>condition</code>、一つの属性の水準ごとに倍率がある場合は一つの <code>by</code> 項目にする。人の記録より多くの事実を持つ判定点は、自前の形を足せる (下のその判定点の行に述べる)。</td>
+<td><code>risk_factors.py</code> (<code>resolve_person_risk_condition</code>、<code>compile_risk_factors(resolve=...)</code>)、<code>modifier_conditions.py</code> (<code>SEVERITY_MODIFIER_PREDICATES</code>)</td>
 <td><code>test_risk_factors_5361.py</code></td>
 </tr>
 <tr>
@@ -4104,6 +4104,11 @@
 <td><code>test_incidence_risk_factors_5361.py</code>、<code>tests/unit/modules/disease/test_disease_entry_completeness.py</code></td>
 </tr>
 <tr>
+<td><strong>年次の発症</strong> (<code>chronic_onset</code>)。一覧は <code>clinosim/locale/shared/longitudinal/</code> の下のイベントファイルの <code>risk_factors</code> (<code>event/</code>: 診断が始まる、<code>med/</code>: 治療の段階が始まる)。抽選の年のその人について評価する: <code>age</code> はその年の年齢、問題リストはその時点のもの (同じ年の先のイベントがコードを足しうるので、イベントのあいだで結果を持ち越さない)、他の属性は人の記録から読む。人の語彙の名前に加えて、同じ年の潜在値との比較を条件に書ける: <code>"&lt;潜在値&gt; &lt;演算子&gt; &lt;数&gt;"</code>、演算子は <code>&lt;=</code>、<code>&gt;=</code>、<code>&lt;</code>、<code>&gt;</code> (<code>"hba1c &gt; 9.0"</code>)。その人が持たない潜在値との比較は成り立たない。どの属性も作らない潜在値との比較は読み込みを止める。年間の率 (国が年齢別の率を持てばそれ) に、成り立つ行をすべて掛け、0〜1 に収める。倍率 0.0 は、その人たちでイベントを止める。倍率は補正しない。<code>by</code> の項目はここでは読まず、読み込みを止める。</td>
+<td><code>clinosim/modules/longitudinal/patterns/event.py</code> (<code>EventSpec</code>、<code>OnsetFacts</code>、<code>resolve_onset_condition</code>)、<code>clinosim/modules/longitudinal/loader.py</code> (<code>_check_latents_read</code>)</td>
+<td><code>tests/unit/modules/longitudinal/test_event_risk_factor_validation.py</code>、<code>tests/unit/longitudinal/test_risk_factor_named_condition.py</code></td>
+</tr>
+<tr>
 <td>国の表のキーは一種類の ID にする。<code>lifestyle_risk_multipliers</code> は慢性疾患コード (慢性疾患を引くときに読む)、<code>occupation_risk_multipliers</code> は救急受診の病態 (救急受診の抽選が読む)。どちらかに疾患 ID があるとテストが落ちる。</td>
 <td><code>clinosim/locale/&lt;country&gt;/demographics.yaml</code></td>
 <td><code>test_incidence_risk_factors_5361.py</code></td>
@@ -4118,6 +4123,7 @@
 <li>この行は全体の率を上げる (§3)。その疾患の <code>age_rates</code> をそれに合わせて下げるか、1,000 人あたりの入院数を測り直し、両方を PR に書く。</li>
 <li><code>pytest tests/unit/modules/population tests/unit/modules/clinical_course -q</code> を実行する。誤った名前は、ファイルとキーの位置を示して落ちる。</li>
 </ol>
+<p><strong>慢性疾患の年次の発症に危険因子を足す</strong> (コードは不要)。<code>clinosim/locale/shared/longitudinal/event/</code> の下のイベントファイルを開き、<code>risk_factors</code> に 1 行足す: <code>- {condition: ckd, multiplier: 1.5}</code> または <code>- {condition: "hba1c &gt; 9.0", multiplier: 4.0}</code>。この行はその発症の全体の率を上げる (§3)。前後の年間の発症数を PR に書く。<code>pytest tests/unit/modules/longitudinal tests/unit/longitudinal -q</code> を実行する。</p>
 <p><strong>判定点を <code>risk_factors</code> に移す。</strong> <code>DECISION_POINTS</code> と §2 の「読むもの」を変え、決めるコードのモジュールで <code>compile_risk_factors</code> により一覧を組み立て、出力を変えずに表を一覧へ移し (<code>scripts/refactor-diff.sh</code> とコホートの比較)、§6 からその行を消す。</p>
 <p><strong>判定点を足す。</strong> コードを足す PR で、<code>DECISION_POINTS</code> と §2 (英語と日本語) に足す。人の属性が変えうる判定で一覧に無いものは、レビューの指摘事項である。</p>
 <h2 id="5-禁止パターン">5. 禁止パターン<a class="headerlink" href="#5-禁止パターン" title="Permanent link">&para;</a></h2>
@@ -4138,15 +4144,11 @@
 </thead>
 <tbody>
 <tr>
-<td>九つの判定点が自前の表を読む (§2 の「読むもの」が <code>own_tables</code>)。そこでは新しい種類の因子にコードが要る。</td>
+<td>八つの判定点が自前の表を読む (§2 の「読むもの」が <code>own_tables</code>)。そこでは新しい種類の因子にコードが要る。</td>
 <td>#5357</td>
 </tr>
 <tr>
-<td>慢性疾患の年次の発症は、語彙の条件を名指せない (<code>rate_modifiers[].when</code> は潜在値の比較か慢性疾患コードの検査)。</td>
-<td>#5361</td>
-</tr>
-<tr>
-<td>月次の発症は、因子の積の期待値で割れないので、どの行も全体の率を上げる。</td>
+<td>月次の発症も年次の発症も、因子の積の期待値で割れないので、どの行も全体の率を上げる。</td>
 <td>#5361</td>
 </tr>
 <tr>

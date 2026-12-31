@@ -3941,7 +3941,7 @@ AR(1) で drift し、慢性 staging ladder は Markov 遷移で進行、
 <tr>
 <td><strong>イベント発火</strong></td>
 <td><code>event/&lt;code&gt;_onset.yaml</code> (30+ ファイル)</td>
-<td>慢性発症の年次 Bernoulli roll — DM E11 合併症 (<code>dm_nephropathy_e11_21</code>、<code>dm_neuropathy_e11_42</code>、<code>dm_retinopathy_e11_311</code>)、20+ 本の成人慢性 ICD を locale 別の rate yaml で、年齢 / 性別 gating + <code>has_chronic_prefix</code> + <code>requires_sex</code> trigger (Phase 4b.2.β) 付きでサンプリング。</td>
+<td>慢性発症の年次 Bernoulli roll — DM E11 合併症 (<code>dm_nephropathy_e11_21</code>、<code>dm_neuropathy_e11_42</code>、<code>dm_retinopathy_e11_311</code>)、20+ 本の成人慢性 ICD を locale 別の rate yaml で、年齢 / 性別 gating + <code>requires_sex</code> trigger、および人の条件やその年の潜在値で率に掛ける <code>risk_factors</code> の行 (<a href="../../design-guides/decision-points-spec.ja/">判定点</a> §3) 付きでサンプリング。</td>
 </tr>
 <tr>
 <td><strong>治療 escalation イベント</strong></td>

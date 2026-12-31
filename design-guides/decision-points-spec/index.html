@@ -4063,11 +4063,11 @@
 </tr>
 <tr>
 <td><code>chronic_onset</code></td>
-<td>whether a chronic condition or a complication of one starts in a year</td>
+<td>whether a chronic condition, a complication of one or a step of its treatment starts in a year</td>
 <td><code>clinosim.modules.longitudinal.patterns.event:step</code></td>
-<td>the year's latent values (HbA1c, blood pressure, ...) and the problem list</td>
-<td><code>clinosim/locale/shared/longitudinal/event/&lt;event&gt;.yaml: rate_modifiers[].when</code></td>
-<td><code>own_tables</code></td>
+<td>the person in the year of the draw: the record, the age and the latent values (HbA1c, blood pressure, ...)</td>
+<td><code>clinosim/locale/shared/longitudinal/&lt;kind&gt;/&lt;event&gt;.yaml: risk_factors</code></td>
+<td><code>risk_factors</code></td>
 <td>none: a factor raises the overall rate</td>
 </tr>
 <tr>
@@ -4189,8 +4189,8 @@
 <td><code>tests/unit/modules/clinical_course/test_risk_factors_5361.py</code></td>
 </tr>
 <tr>
-<td>A <code>condition</code> is a name of the person vocabulary that is evaluated on one person record (<code>copd</code>, <code>obesity</code>, <code>age &gt;= 75</code>, <code>prior_stroke</code>). An unknown name, a retired spelling and a <code>planned</code> name (it would never hold) stop the load. A yes/no fact is a <code>condition</code>; the levels of one attribute with a multiplier each are one <code>by</code> entry.</td>
-<td><code>risk_factors.py</code> (<code>resolve_person_risk_condition</code>), <code>modifier_conditions.py</code> (<code>SEVERITY_MODIFIER_PREDICATES</code>)</td>
+<td>A <code>condition</code> is a name of the person vocabulary that is evaluated on one person record (<code>copd</code>, <code>obesity</code>, <code>age &gt;= 75</code>, <code>prior_stroke</code>). An unknown name, a retired spelling and a <code>planned</code> name (it would never hold) stop the load. A yes/no fact is a <code>condition</code>; the levels of one attribute with a multiplier each are one <code>by</code> entry. A decision point whose facts hold more than a person record may add forms of its own, stated in its row below.</td>
+<td><code>risk_factors.py</code> (<code>resolve_person_risk_condition</code>, <code>compile_risk_factors(resolve=...)</code>), <code>modifier_conditions.py</code> (<code>SEVERITY_MODIFIER_PREDICATES</code>)</td>
 <td><code>test_risk_factors_5361.py</code></td>
 </tr>
 <tr>
@@ -4229,6 +4229,11 @@
 <td><code>test_incidence_risk_factors_5361.py</code>, <code>tests/unit/modules/disease/test_disease_entry_completeness.py</code></td>
 </tr>
 <tr>
+<td><strong>Yearly onset</strong> (<code>chronic_onset</code>). The list is <code>risk_factors</code> of an event file under <code>clinosim/locale/shared/longitudinal/</code> (<code>event/</code>: a diagnosis starts; <code>med/</code>: a step of a treatment starts). It is evaluated on the person in the year of the draw: <code>age</code> is the age in that year, the problem list is the one of that moment (an earlier event of the same year may have added a code, so nothing is kept between events), and every other attribute is read from the person record. Besides the names of the person vocabulary, a condition may compare a latent value of the same year: <code>"&lt;latent&gt; &lt;op&gt; &lt;number&gt;"</code> with <code>&lt;=</code>, <code>&gt;=</code>, <code>&lt;</code> or <code>&gt;</code> (<code>"hba1c &gt; 9.0"</code>). A comparison on a latent the person does not have does not hold; a comparison on a latent no attribute produces stops the load. The yearly rate (the country's rate by age when it has one) is multiplied by every line that holds and limited to 0–1; a multiplier of 0.0 switches the event off for those people. The multipliers are not rescaled. A <code>by</code> entry is not read here and stops the load.</td>
+<td><code>clinosim/modules/longitudinal/patterns/event.py</code> (<code>EventSpec</code>, <code>OnsetFacts</code>, <code>resolve_onset_condition</code>), <code>clinosim/modules/longitudinal/loader.py</code> (<code>_check_latents_read</code>)</td>
+<td><code>tests/unit/modules/longitudinal/test_event_risk_factor_validation.py</code>, <code>tests/unit/longitudinal/test_risk_factor_named_condition.py</code></td>
+</tr>
+<tr>
 <td>The tables of a country are keyed by one kind of id: <code>lifestyle_risk_multipliers</code> by chronic codes (read when the chronic conditions are drawn), <code>occupation_risk_multipliers</code> by emergency-visit conditions (read by the emergency-visit draw). A disease id in either stops the test.</td>
 <td><code>clinosim/locale/&lt;country&gt;/demographics.yaml</code></td>
 <td><code>test_incidence_risk_factors_5361.py</code></td>
@@ -4243,6 +4248,7 @@
 <li>The line raises the overall rate (§3). Lower the <code>age_rates</code> of the disease accordingly, or measure the admissions per 1,000 people again and state both in the pull request.</li>
 <li>Run <code>pytest tests/unit/modules/population tests/unit/modules/clinical_course -q</code>; a wrong name fails with the file and the key path.</li>
 </ol>
+<p><strong>Add a risk factor to the yearly onset of a chronic condition</strong> (no code). Open the event file under <code>clinosim/locale/shared/longitudinal/event/</code> and add a line to its <code>risk_factors</code>: <code>- {condition: ckd, multiplier: 1.5}</code> or <code>- {condition: "hba1c &gt; 9.0", multiplier: 4.0}</code>. The line raises the overall rate of that onset (§3); state the yearly onsets before and after in the pull request. Run <code>pytest tests/unit/modules/longitudinal tests/unit/longitudinal -q</code>.</p>
 <p><strong>Move a decision point to <code>risk_factors</code>.</strong> Change its "Reads" in <code>DECISION_POINTS</code> and in §2, compile its list with <code>compile_risk_factors</code> in the module of its owner, move its tables to lists with the output unchanged (<code>scripts/refactor-diff.sh</code> and a cohort comparison), and remove its line from §6.</p>
 <p><strong>Add a decision point.</strong> Add it to <code>DECISION_POINTS</code> and to §2 (English and Japanese) in the pull request that adds the code. A decision that an attribute of a person can change, and that is not in the list, is a finding of review.</p>
 <h2 id="5-prohibited-patterns">5. Prohibited patterns<a class="headerlink" href="#5-prohibited-patterns" title="Permanent link">&para;</a></h2>
@@ -4263,15 +4269,11 @@
 </thead>
 <tbody>
 <tr>
-<td>Nine decision points read tables of their own (§2, "Reads" = <code>own_tables</code>): a new kind of factor there needs code.</td>
+<td>Eight decision points read tables of their own (§2, "Reads" = <code>own_tables</code>): a new kind of factor there needs code.</td>
 <td>#5357</td>
 </tr>
 <tr>
-<td>The yearly onset of a chronic condition cannot name a condition of the vocabulary (<code>rate_modifiers[].when</code> compares a latent value or tests a chronic code).</td>
-<td>#5361</td>
-</tr>
-<tr>
-<td>The monthly incidence cannot divide by what its factors are expected to multiply to, so every line raises the overall rate.</td>
+<td>Neither the monthly incidence nor the yearly onset can divide by what its factors are expected to multiply to, so every line raises the overall rate.</td>
 <td>#5361</td>
 </tr>
 <tr>

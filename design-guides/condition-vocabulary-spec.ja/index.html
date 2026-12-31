@@ -3944,6 +3944,13 @@
 <td>重症度の修飾因子の名前と形のうち評価されるもの。<code>planned</code> の名前は決して成り立たないので、読み込み時に拒否する (<a href="../decision-points-spec.ja/"><code>decision-points-spec.ja.md</code></a> §3)</td>
 </tr>
 <tr>
+<td>年次の発症の危険因子</td>
+<td><code>clinosim/locale/shared/longitudinal/&lt;kind&gt;/&lt;event&gt;.yaml</code>: <code>risk_factors[i].condition</code></td>
+<td>上の行と同じ人の語彙と、その年の潜在値との比較 <code>&lt;潜在値&gt; &lt;演算子&gt; &lt;数&gt;</code> (<code>clinosim/modules/longitudinal/patterns/event.py::resolve_onset_condition</code>)</td>
+<td><code>clinosim/modules/clinical_course/risk_factors.py::RiskFactors.apply</code> (読む事実: <code>OnsetFacts</code>、抽選の年のその人)</td>
+<td>上の行の名前。比較の潜在値は <code>clinosim/locale/shared/longitudinal/</code> の属性が作るもので、読み込み時に検査する (<a href="../decision-points-spec.ja/"><code>decision-points-spec.ja.md</code></a> §3)</td>
+</tr>
+<tr>
 <td>アーキタイプの修飾因子</td>
 <td>疾患 YAML: <code>archetype_modifiers[i].condition</code></td>
 <td><code>clinosim/modules/clinical_course/modifier_conditions.py::ARCHETYPE_MODIFIER_PREDICATES</code></td>

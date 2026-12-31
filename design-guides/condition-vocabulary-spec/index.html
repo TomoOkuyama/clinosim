@@ -4069,6 +4069,13 @@
 <td>the names and forms of the severity modifiers that are evaluated; a <code>planned</code> name is rejected at load, because it would never hold (<a href="../decision-points-spec/"><code>decision-points-spec.md</code></a> §3)</td>
 </tr>
 <tr>
+<td>Risk factors of the yearly onset</td>
+<td><code>clinosim/locale/shared/longitudinal/&lt;kind&gt;/&lt;event&gt;.yaml</code>: <code>risk_factors[i].condition</code></td>
+<td>the person vocabulary as in the row above, and the comparison <code>&lt;latent&gt; &lt;op&gt; &lt;number&gt;</code> on a latent value of the year (<code>clinosim/modules/longitudinal/patterns/event.py::resolve_onset_condition</code>)</td>
+<td><code>clinosim/modules/clinical_course/risk_factors.py::RiskFactors.apply</code> (facts: <code>OnsetFacts</code>, the person in the year of the draw)</td>
+<td>the names of the row above; the latent of a comparison is one an attribute of <code>clinosim/locale/shared/longitudinal/</code> produces, checked at load (<a href="../decision-points-spec/"><code>decision-points-spec.md</code></a> §3)</td>
+</tr>
+<tr>
 <td>Archetype modifiers</td>
 <td>disease YAML: <code>archetype_modifiers[i].condition</code></td>
 <td><code>clinosim/modules/clinical_course/modifier_conditions.py::ARCHETYPE_MODIFIER_PREDICATES</code></td>
