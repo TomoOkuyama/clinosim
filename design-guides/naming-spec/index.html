@@ -4133,9 +4133,9 @@
 <td><code>enum_value</code></td>
 </tr>
 <tr>
-<td>The prefix of the id of a simulated record is upper case (<code>ENC-</code>, <code>ORD-</code>, <code>PROC-</code>, <code>RX-</code>); the prefix of a FHIR <code>Resource.id</code> is lower case (<code>obs-</code>, <code>enc-</code>). One record type has one prefix.</td>
-<td>—</td>
-<td><code>ORD-…</code> in the record, <code>sr-…</code> in FHIR</td>
+<td>The prefix of the id of a record the encounter simulators write is upper case (<code>ENC-</code>, <code>ORD-</code>, <code>PROC-</code>, <code>RX-</code>, <code>COND-</code>). The prefix of a FHIR <code>Resource.id</code>, and of a record a module adds whose id is also its <code>Resource.id</code> (<code>hai-</code>, <code>dev-</code>, <code>doc-</code>, <code>abx-</code>), is lower case. A lower-case prefix outside the FHIR builders is a module constant, not a literal in the f-string, so writers and readers share it. One record type has one prefix.</td>
+<td><code>&lt;WHAT&gt;_ID_PREFIX</code></td>
+<td><code>ORD-…</code> in the record, <code>sr-…</code> in FHIR; <code>f"{HAI_EVENT_ID_PREFIX}{…}"</code>, not <code>f"hai-{…}"</code></td>
 <td><code>id_prefix</code></td>
 </tr>
 <tr>

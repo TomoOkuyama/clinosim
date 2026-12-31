@@ -3986,9 +3986,9 @@
 <td><code>enum_value</code></td>
 </tr>
 <tr>
-<td>シミュレーションの記録の ID の接頭語は大文字(<code>ENC-</code>、<code>ORD-</code>、<code>PROC-</code>、<code>RX-</code>)、FHIR の <code>Resource.id</code> の接頭語は小文字(<code>obs-</code>、<code>enc-</code>)。一つの記録の種類に接頭語は一つ。</td>
-<td>—</td>
-<td>記録では <code>ORD-…</code>、FHIR では <code>sr-…</code></td>
+<td>受診シミュレータが書く記録の ID の接頭語は大文字(<code>ENC-</code>、<code>ORD-</code>、<code>PROC-</code>、<code>RX-</code>、<code>COND-</code>)。FHIR の <code>Resource.id</code> の接頭語と、モジュールが足す記録のうち ID がそのまま <code>Resource.id</code> になるもの(<code>hai-</code>、<code>dev-</code>、<code>doc-</code>、<code>abx-</code>)の接頭語は小文字。FHIR ビルダーの外の小文字の接頭語は、f-string のリテラルでなくモジュールの定数にし、書く側と読む側が同じものを使う。一つの記録の種類に接頭語は一つ。</td>
+<td><code>&lt;対象&gt;_ID_PREFIX</code></td>
+<td>記録では <code>ORD-…</code>、FHIR では <code>sr-…</code>。<code>f"{HAI_EVENT_ID_PREFIX}{…}"</code>、<code>f"hai-{…}"</code> は不可</td>
 <td><code>id_prefix</code></td>
 </tr>
 <tr>
