@@ -40,7 +40,7 @@ initial:
   clamp: [4.0, 15.0]
 """
 
-# Event depends on hba1c; fires only when hba1c > 9.0 (modifier factor=1000
+# Event depends on hba1c; fires only when hba1c > 9.0 (risk factor multiplier=1000
 # ensures effectively 100 % fire if the condition is met).
 _EVENT_READS_HBA1C_YAML = """\
 attribute_id: test_dm_event
@@ -52,9 +52,8 @@ clinical_scope:
 event_name: test_dm_event
 emits_icd: E11.21
 base_annual_rate: 0.001
-rate_modifiers:
-  - when: {attribute: hba1c, operator: ">", value: 9.0}
-    factor: 1000.0
+risk_factors:
+  - {condition: "hba1c > 9.0", multiplier: 1000.0}
 one_shot: true
 """
 

@@ -4,26 +4,48 @@ Third pattern of the longitudinal engine (§4.2.3 of the spec). An
 event attribute fires at most once per patient (``one_shot: true``,
 the default) and emits an ICD onto
 ``YearSnapshot.new_complications`` + ``person.chronic_conditions``
-through the engine dispatch. Rate = ``base_annual_rate`` scaled by
-each matching ``rate_modifiers`` factor, clamped to ``[0.0, 1.0]``.
+through the engine dispatch. Rate = ``base_annual_rate`` times the
+multiplier of every line of ``risk_factors`` that holds, clamped to
+``[0.0, 1.0]``.
 
-Rate modifiers address a referenced attribute's current-year value in
-``context["continuous"]`` (populated by the engine before dispatching
-each event, so same-year AR(1) latents are visible). A modifier whose
-referenced attribute is missing from the context is a no-op — not an
-error, not a zero-multiplier — so a non-DM person with an HbA1c modifier
-simply falls through to the base rate.
+A risk factor names a condition of the person in the year of the draw
+(``docs/design-guides/decision-points-spec.md`` section 3): a name of
+the person vocabulary (``diabetes``, ``heart_failure``, ``age >= 75``)
+or a comparison on a latent value of the same year (``hba1c > 9.0``;
+the engine fills ``context["continuous"]`` before it dispatches an
+event, so the same-year AR(1) latents are visible). A comparison on a
+latent the person does not have does not hold — not an error, not a
+zero multiplier — so a person without diabetes falls through to the
+base rate of a file with an HbA1c line.
 
 Spec: docs/superpowers/specs/2026-10-20-longitudinal-state-evolution-design.md §4.2.3
 """
 
 from __future__ import annotations
 
-import operator as _op
 from typing import Any, NamedTuple
 
 import numpy as np
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
+
+from clinosim.modules.clinical_course.predicates import Predicate, compare, parse_comparison
+from clinosim.modules.clinical_course.risk_factors import (
+    RiskFactor,
+    RiskFactors,
+    compile_risk_factors,
+    resolve_person_risk_condition,
+)
+
+CHRONIC_ONSET = "chronic_onset"
+"""Name of this decision point (``clinical_course.decision_points.DECISION_POINTS``)."""
+
+LATENT_COMPARISON = "latent_comparison"
+"""Kind of a risk-factor condition that compares a latent value of the year (``hba1c > 9.0``)."""
+
+LATENT_COMPARISON_OPS: tuple[str, ...] = ("<=", ">=", "<", ">")
+"""Operators of the comparison on a latent value."""
+
+_LATENT_NAME = r"[a-z][a-z0-9_]*"
 
 
 class EventResult(NamedTuple):
@@ -35,23 +57,13 @@ class EventResult(NamedTuple):
     med_removals: list[str]
 
 
-_OPERATORS = {
-    ">": _op.gt,
-    "<": _op.lt,
-    ">=": _op.ge,
-    "<=": _op.le,
-    "==": _op.eq,
-    "!=": _op.ne,
-}
-
-
 def _chronic_codes(chronic: Any) -> set[str]:
     """Normalise a chronic-conditions container to a set of ICD code
     strings. Accepts either bare ``str`` entries (the shape
     ``PersonRecord.chronic_conditions`` carries) or ``ChronicCondition``-
     shaped objects with a ``.code`` attribute (the shape
     ``PatientProfile.chronic_conditions`` carries). Issue #1757: the
-    one_shot dedup and the ``has_chronic`` rate-modifier matcher must
+    one_shot dedup and the risk-factor conditions must
     accept both shapes so that a caller passing the Patient-side view by
     mistake, or a mixed list, cannot silently bypass the self-ICD guard.
     """
@@ -67,55 +79,54 @@ def _chronic_codes(chronic: Any) -> set[str]:
     return out
 
 
-class RateModifierWhen(BaseModel):
-    """Trigger clause for a rate modifier.
+class OnsetFacts:
+    """What a risk factor of this decision point is evaluated on: the person in the year of the draw.
 
-    Three mutually exclusive trigger shapes, exactly one must be populated:
-    * ``attribute + operator + value`` — same-year AR(1) latent threshold.
-      Fires when ``continuous[attribute] <op> value``.
-    * ``has_chronic`` — any-of-list EXACT membership check on the person's
-      ``chronic_conditions``. Fires when the person
-      carries ANY of the listed ICD codes verbatim.
-    * ``has_chronic_prefix`` — any-of-list STARTSWITH check on the
-      person's ``chronic_conditions``. Fires when any of
-      the person's codes starts with any listed prefix (e.g. ``["C"]``
-      matches any cancer family; ``["I69"]`` matches every stroke
-      sequela sub-code). Mirrors the retired Python helper
-      ``_mental_health_onset_multiplier``'s ``requires_any_chronic_prefix``.
+    ``age`` is the age in that year, ``chronic_conditions`` the problem list as plain codes and
+    ``continuous`` the latent values of the year; any other attribute (``bmi``, ``smoking_status``, ...) is
+    read from the person record when the caller gave one.
     """
 
-    model_config = ConfigDict(extra="forbid")
+    __slots__ = ("_person", "age", "chronic_conditions", "continuous")
 
-    attribute: str | None = None
-    operator: str | None = None
-    value: float | None = None
-    has_chronic: list[str] = Field(default_factory=list)
-    has_chronic_prefix: list[str] = Field(default_factory=list)
+    def __init__(self, context: dict[str, Any]) -> None:
+        self._person = context.get("person")
+        self.continuous: dict[str, Any] = context.get("continuous") or {}
+        self.chronic_conditions: list[str] = sorted(_chronic_codes(context.get("chronic_conditions")))
+        if "age" in context:
+            self.age = context["age"]
 
-    def model_post_init(self, _ctx: Any) -> None:
-        """Check after loading that the condition of a rate modifier has exactly one trigger: an
-        attribute comparison, a chronic condition, or a chronic-condition prefix.
-        """
-        has_attribute_trigger = self.attribute is not None and self.operator is not None and self.value is not None
-        has_chronic_trigger = bool(self.has_chronic)
-        has_prefix_trigger = bool(self.has_chronic_prefix)
-        populated = sum((has_attribute_trigger, has_chronic_trigger, has_prefix_trigger))
-        if populated != 1:
-            raise ValueError(
-                "RateModifierWhen requires exactly one of "
-                "(attribute + operator + value), has_chronic, or has_chronic_prefix"
-            )
-        if has_attribute_trigger and self.operator not in _OPERATORS:
-            raise ValueError(f"RateModifier.when.operator {self.operator!r} not in {sorted(_OPERATORS)}")
+    def __getattr__(self, name: str) -> Any:
+        # Reached only for an attribute this object does not hold itself.
+        return getattr(self._person, name)
 
 
-class RateModifier(BaseModel):
-    """One multiplicative factor on an event's base annual rate."""
+def latent_of(condition: str) -> str | None:
+    """The latent a risk-factor condition compares (``"hba1c > 9.0"`` gives ``"hba1c"``), or None when the
+    condition is a name of the person vocabulary or not a comparison."""
+    if resolve_person_risk_condition(condition) is not None:
+        return None
+    comparison = parse_comparison(condition, allowed_vars=_LATENT_NAME, allowed_ops=LATENT_COMPARISON_OPS)
+    return None if comparison is None else comparison.var
 
-    model_config = ConfigDict(extra="forbid")
 
-    when: RateModifierWhen
-    factor: float = Field(..., ge=0.0)
+def resolve_onset_condition(name: str) -> Predicate[Any] | None:
+    """The predicate of a risk-factor condition of this decision point: a name of the person vocabulary,
+    or a comparison on a latent value of the year. The loader checks that the latent exists
+    (``longitudinal.loader.load_attribute_specs``)."""
+    predicate = resolve_person_risk_condition(name)
+    if predicate is not None:
+        return predicate
+    comparison = parse_comparison(name, allowed_vars=_LATENT_NAME, allowed_ops=LATENT_COMPARISON_OPS)
+    if comparison is None:
+        return None
+    latent, op, limit = comparison
+
+    def holds(facts: Any) -> bool:
+        value = facts.continuous.get(latent)
+        return value is not None and compare(op, float(value), limit)
+
+    return Predicate(name, LATENT_COMPARISON, holds)
 
 
 class AgeBandRate(BaseModel):
@@ -170,10 +181,13 @@ class EventSpec(BaseModel):
     fire_marker: str = ""
     base_annual_rate: float = Field(default=0.0, ge=0.0, le=1.0)
     base_rate_by_age_band: list[AgeBandRate] = Field(default_factory=list)
-    rate_modifiers: list[RateModifier] = Field(default_factory=list)
+    # Issue #5361: the conditions that multiply the rate, in the order written
+    # (docs/design-guides/decision-points-spec.md section 3).
+    risk_factors: list[RiskFactor] = Field(default_factory=list)
     one_shot: bool = True
     # Issue #4550: the effect of the event's drug on an AR(1) latent.
     latent_effect: LatentEffect | None = None
+    _risk_factors: RiskFactors = PrivateAttr()
 
     def model_post_init(self, _ctx: Any) -> None:
         """Check after loading that the event emits a diagnosis or a medication, and that every drug
@@ -182,6 +196,12 @@ class EventSpec(BaseModel):
         """
         if self.emits_icd == "" and not self.emits_meds:
             raise ValueError(f"EventSpec {self.event_name!r}: emits_icd and emits_meds cannot both be empty")
+        where = f"longitudinal event {self.event_name}: risk_factors"
+        self._risk_factors = compile_risk_factors(
+            CHRONIC_ONSET, self.risk_factors, where, resolve=resolve_onset_condition
+        )
+        if any(entry.by is not None for entry in self._risk_factors.entries):
+            raise ValueError(f"{where}: a 'by' entry is not read here; write one 'condition' line per level")
         # Issue #2292: drugs are referenced by catalog drug_id and stored as
         # the catalog English name, which is what HomeMedication.drug_name
         # carries; an unknown drug fails here, at load.
@@ -200,34 +220,18 @@ class EventSpec(BaseModel):
         # purposes). The resolution precedence is: band + age-in-context first,
         # then scalar base_annual_rate.
 
+    def multiplied_rate(self, rate: float, facts: OnsetFacts) -> float:
+        """``rate`` times the multiplier of every risk factor that holds on ``facts``, in the order written.
 
-def _modifier_matches(modifier: RateModifier, context: dict[str, Any]) -> bool:
-    """Evaluate one ``when:`` trigger against ``context``.
+        Every condition is evaluated afresh: an earlier event of the same year may have added a code to
+        the problem list.
+        """
+        return self._risk_factors.apply(rate, facts, {})
 
-    Two trigger shapes (RateModifierWhen enforces exactly-one):
-    * ``attribute`` triggers — same-year AR(1) latent threshold.
-      An ``attribute`` absent from ``context["continuous"]`` returns
-      False (no-op) — e.g. a non-DM person running against a yaml with
-      an hba1c modifier.
-    * ``has_chronic`` triggers — fire when the person
-      carries ANY of the listed codes in ``context["chronic_conditions"]``.
-      Absent context key is treated as empty list (no match).
-    """
-    when = modifier.when
-    if when.has_chronic:
-        chronic_set = _chronic_codes((context or {}).get("chronic_conditions"))
-        return any(code in chronic_set for code in when.has_chronic)
-    if when.has_chronic_prefix:
-        chronic_set = _chronic_codes((context or {}).get("chronic_conditions"))
-        return any(code.startswith(p) for code in chronic_set for p in when.has_chronic_prefix)
-    # attribute trigger branch (validated: attribute/op/value all set).
-    continuous = (context or {}).get("continuous") or {}
-    if when.attribute not in continuous:
-        return False
-    op_fn = _OPERATORS.get(when.operator or "")
-    if op_fn is None:  # pragma: no cover — EventSpec validation catches this earlier
-        return False
-    return bool(op_fn(float(continuous[when.attribute]), float(when.value or 0.0)))
+    def latents_read(self) -> set[str]:
+        """The latents the risk factors of this event compare."""
+        names = (latent_of(entry.condition) for entry in self._risk_factors.entries if entry.condition)
+        return {name for name in names if name is not None}
 
 
 def step(
@@ -243,8 +247,9 @@ def step(
     ``person_chronic`` is the person's current ``chronic_conditions`` list.
     ``prev_history`` is the person's ``longitudinal_history`` prior to the
     current year (used to enforce ``one_shot`` against re-fires in a
-    later year). ``context`` carries ``{"continuous": {latent: value}}``
-    where modifiers resolve.
+    later year). ``context`` carries what the risk factors are evaluated on
+    (:class:`OnsetFacts`): ``continuous`` (the latents of the year), ``age``,
+    ``chronic_conditions`` and, from the engine, ``person``.
     """
     if spec.one_shot:
         # ICD-emitting event: dedup against chronic_conditions + prior new_complications.
@@ -265,9 +270,7 @@ def step(
                 if spec.fire_marker in getattr(snap, "med_additions", []):
                     return EventResult(False, spec.emits_icd, [], [])
     rate = _resolve_base_rate(spec, context or {})
-    for modifier in spec.rate_modifiers:
-        if _modifier_matches(modifier, context or {}):
-            rate *= float(modifier.factor)
+    rate = spec.multiplied_rate(rate, OnsetFacts(context or {}))
     rate = min(1.0, max(0.0, rate))
     fired = float(rng.random()) < rate
     if fired:

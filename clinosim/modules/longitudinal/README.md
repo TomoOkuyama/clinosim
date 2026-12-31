@@ -44,6 +44,7 @@ Internals under `patterns/` (`ar1.py`, `markov.py`, `event.py`, dispatched throu
 - `clinosim.seeding` — `longitudinal_stage_seed` (the first stage of a code added mid-run, `seed_missing_stages`); `clinosim.determinism` — `default_rng`.
 - `clinosim.modules.patient.activator` — `derive_home_medications`, `sample_chronic_stage` (lazy import; base home meds for a newly acquired ICD, and the fixed-stage draw).
 - `clinosim.modules._shared` — `get_attr_or_key`.
+- `clinosim.modules.clinical_course` — `risk_factors` (`compile_risk_factors`, `resolve_person_risk_condition`) and `predicates` (`parse_comparison`, `compare`): the `risk_factors` list of an event (`docs/design-guides/decision-points-spec.md` §3).
 - `clinosim.modules.drug_safety` — `discharge_reconciliation_rules`, `check_candidate_against_active` (lazy import; a new med that duplicates a held class is not added).
 - `clinosim.modules.population.condition_mutex` — `apply_depression_mutex` (lazy import; F33 onset drops F32).
 - `clinosim.locale.loader` — `load_chronic_medications`; `clinosim.codes.drugs` — `drug_key`, `find_drug`.

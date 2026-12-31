@@ -78,7 +78,7 @@ def test_an_empty_or_absent_list_changes_nothing() -> None:
 @pytest.mark.parametrize(
     ("entry", "message"),
     [
-        ({"condition": "no_such_condition", "multiplier": 2.0}, "is not a condition of the person vocabulary"),
+        ({"condition": "no_such_condition", "multiplier": 2.0}, "is not a condition acute_incidence evaluates"),
         ({"condition": "CKD", "multiplier": 2.0}, "write 'ckd'"),
         ({"condition": "N18", "multiplier": 2.0}, "write 'ckd'"),
         ({"condition": "sepsis", "multiplier": 2.0}, "is not evaluated yet"),

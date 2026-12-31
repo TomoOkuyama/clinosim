@@ -1,7 +1,7 @@
 """Phase 4b.2.β Final-review C1 regression — `_build_event_body` must
 carry `base_rate_by_age_band` through to the EventSpec.
 
-Reviewer caught: the loader popped `base_annual_rate` + `rate_modifiers`
+Reviewer caught: the loader popped `base_annual_rate` + `risk_factors`
 etc. but never popped `base_rate_by_age_band`, so every migrated 30-ICD
 yaml parsed with an empty band + base_annual_rate=0.0 → zero fire rate
 at runtime. This test pins the end-to-end wire: a yaml declaration

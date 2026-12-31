@@ -77,9 +77,9 @@ def test_pediatric_person_cannot_acquire_i10_via_engine_dispatch():
 
 def test_f32_onset_fires_more_often_for_diabetic_cancer_adult_than_clean_adult():
     """F32 base rate × DM-prefix multiplier × cancer-prefix multiplier.
-    After the Phase 4b.2.β R3 revisit, DM and HF rules use
-    `has_chronic_prefix` so `E11.9` + `C18` person compounds all 3
-    rules (DM 2.0 × cancer 2.5 = 5.0× base vs clean person).
+    The conditions `diabetes` and `malignancy` are value sets matched by
+    code prefix, so a person with `E11.9` + `C18` compounds both lines
+    (DM 2.0 × cancer 2.5 = 5.0× base vs clean person).
 
     Fire a Monte-Carlo over 400 draws of the 40-59 age band
     (base rate 0 in the yaml for 40-59 band — ends up at the terminal

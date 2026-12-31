@@ -23,7 +23,7 @@ clinical_scope:
 event_name: test_dm_complication
 emits_icd: E11.21
 base_annual_rate: 1.0
-rate_modifiers: []
+risk_factors: []
 one_shot: true
 """
 

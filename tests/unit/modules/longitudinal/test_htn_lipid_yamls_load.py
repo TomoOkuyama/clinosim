@@ -2,7 +2,7 @@
 
 Loader picks up all three new event-pattern yamls under
 clinosim/locale/shared/longitudinal/med/; step() respects the HbA1c-
-analog rate_modifiers (SBP / LDL gates).
+analog risk_factors (SBP / LDL gates).
 """
 
 from __future__ import annotations

@@ -3,9 +3,8 @@
 * ``base_rate_by_age_band``: ``[AgeBandRate(min_age, max_age, rate)]`` list.
   When populated, ``step()`` picks the band's rate using ``context["age"]``
   instead of the scalar ``base_annual_rate``.
-* ``RateModifierWhen.has_chronic``: alternative trigger to
-  ``attribute + operator + value``. Fires when the person carries ANY of
-  the listed chronic codes (available via ``context["chronic_conditions"]``).
+* a ``risk_factors`` line may name a condition of the problem list (``diabetes``),
+  evaluated on ``context["chronic_conditions"]`` (Issue #5361).
 
 These extensions prepare the migration of ``_annual_chronic_onset``
 (aging pass) into the longitudinal engine's event pattern (Phase 4b.2.β),
@@ -25,8 +24,6 @@ import pytest
 from clinosim.modules.longitudinal.patterns.event import (
     AgeBandRate,
     EventSpec,
-    RateModifier,
-    RateModifierWhen,
     step,
 )
 
@@ -142,73 +139,37 @@ def test_step_zero_rate_when_age_outside_all_bands():
     assert result.fired is False
 
 
-# === has_chronic trigger ===
+# === a condition of the problem list ===
 
 
-def test_rate_modifier_when_has_chronic_fires_when_person_carries_any():
-    """A modifier with ``has_chronic: [E11.9, I50]`` fires when the person's
-    chronic_conditions carries either code."""
-    spec = EventSpec(
+def _diabetes_spec() -> EventSpec:
+    return EventSpec(
         event_name="depression_onset",
         emits_icd="F32",
         base_annual_rate=0.01,
-        rate_modifiers=[
-            RateModifier(
-                when=RateModifierWhen(has_chronic=["E11.9", "I50"]),
-                factor=3.0,
-            )
-        ],
+        risk_factors=[{"condition": "diabetes", "multiplier": 3.0}],
     )
-    # Base 0.01 × 3.0 = 0.03; seed=34 draws 0.0040 < 0.03 → fires.
-    rng = np.random.default_rng(34)
+
+
+def test_a_condition_multiplies_the_rate_of_a_person_who_has_it():
+    # Base 0.01 x 3.0 = 0.03; seed=34 draws 0.0040 < 0.03: fires.
     result = step(
         person_chronic=["E11.9"],
         prev_history=[],
-        rng=rng,
-        spec=spec,
+        rng=np.random.default_rng(34),
+        spec=_diabetes_spec(),
         context={"continuous": {}, "chronic_conditions": ["E11.9"]},
     )
     assert result.fired is True
 
 
-def test_rate_modifier_when_has_chronic_does_not_fire_without_match():
-    """Person without any of the listed chronics → modifier does NOT apply."""
-    spec = EventSpec(
-        event_name="depression_onset",
-        emits_icd="F32",
-        base_annual_rate=0.01,
-        rate_modifiers=[
-            RateModifier(
-                when=RateModifierWhen(has_chronic=["E11.9", "I50"]),
-                factor=3.0,
-            )
-        ],
-    )
-    # seed=53 draws 0.0111; base rate 0.01 (unmodified since person lacks the
-    # trigger chronics) → 0.0111 > 0.01, so no fire.
-    rng = np.random.default_rng(53)
+def test_a_condition_leaves_the_rate_of_a_person_who_lacks_it():
+    # seed=53 draws 0.0111 > base 0.01: no fire.
     result = step(
         person_chronic=["J44"],
         prev_history=[],
-        rng=rng,
-        spec=spec,
+        rng=np.random.default_rng(53),
+        spec=_diabetes_spec(),
         context={"continuous": {}, "chronic_conditions": ["J44"]},
     )
     assert result.fired is False
-
-
-def test_rate_modifier_when_mutually_exclusive_trigger_fields():
-    """``attribute+operator+value`` and ``has_chronic`` cannot both be set."""
-    with pytest.raises(ValueError, match="exactly one of"):
-        RateModifierWhen(
-            attribute="hba1c",
-            operator=">",
-            value=9.0,
-            has_chronic=["E11.9"],
-        )
-
-
-def test_rate_modifier_when_requires_exactly_one_trigger():
-    """Neither trigger populated → validation error."""
-    with pytest.raises(ValueError, match="exactly one of"):
-        RateModifierWhen()

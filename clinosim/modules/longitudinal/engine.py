@@ -296,15 +296,16 @@ def _apply_pattern(
         if person is None:
             raise ValueError("event pattern dispatch requires person argument")
         prior = person.longitudinal_history or []
-        # Phase 4b.2.α: context carries ``age`` (for age-band base rates)
-        # and ``chronic_conditions`` (for has_chronic rate modifiers)
-        # alongside the Phase 3 ``continuous`` latents. Keys unused by a
-        # given yaml are inert; Phase 3/4a/4b.1 yamls stay byte-identical.
+        # The context is what the risk factors of the event are evaluated on
+        # (``patterns.event.OnsetFacts``): the latents and the age of the year,
+        # the problem list and the person record. ``age`` also selects the
+        # age-band base rate.
         _age = snapshot.year - person.date_of_birth.year if person.date_of_birth else 0
         context = {
             "continuous": dict(snapshot.continuous),
             "age": _age,
             "chronic_conditions": list(person.chronic_conditions),
+            "person": person,
         }
         event_body = spec.body
         if not isinstance(event_body, EventSpec):

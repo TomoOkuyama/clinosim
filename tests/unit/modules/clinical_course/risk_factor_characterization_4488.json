@@ -925,9 +925,9 @@
   "true": 0
  },
  "prior_stroke": {
-  "sha256": "5993fd05ef7f7b1a",
+  "sha256": "491d111ed172fe9a",
   "supported": true,
-  "true": 840
+  "true": 1260
  },
  "prior_stroke_or_tia": {
   "sha256": "5993fd05ef7f7b1a",
@@ -1064,6 +1064,11 @@
   "supported": false,
   "true": 0
  },
+ "stroke_sequelae": {
+  "sha256": "9f6d88a08066a6b3",
+  "supported": true,
+  "true": 840
+ },
  "subtherapeutic_anticoagulation": {
   "sha256": "2378046a02a0fc80",
   "supported": false,
@@ -1145,7 +1150,7 @@
   "true": 0
  },
  "valvular_heart_disease": {
-  "sha256": "9f6d88a08066a6b3",
+  "sha256": "5993fd05ef7f7b1a",
   "supported": true,
   "true": 840
  },

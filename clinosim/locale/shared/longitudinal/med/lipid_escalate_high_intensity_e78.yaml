@@ -4,16 +4,16 @@
 #   prescriptions and later lab or blood-pressure values that follow from it.
 # Read by: clinosim/modules/longitudinal/loader.py, which loads every YAML in this directory tree
 #   (the keys are explained in the "How to read these files" section of the directory README.md).
-# How to edit: Text edit only. Change base_annual_rate or a factor in rate_modifiers; a factor of
-#   0.0 switches the event off under that condition. Drug keys in emits_meds / removes_meds must
-#   exist in the drug catalogue.
-# Units: base_annual_rate: probability per person per year (0.0 to 1.0). factor: multiplier.
-#   Thresholds in the "when" conditions: HbA1c in %, systolic blood pressure in mmHg.
+# How to edit: Text edit only. Change base_annual_rate or the multiplier of a risk_factors line; a
+#   multiplier of 0.0 switches the event off for the people the condition holds for. Drug keys in
+#   emits_meds / removes_meds must exist in the drug catalogue.
+# Units: base_annual_rate: probability per person per year (0.0 to 1.0). multiplier: a number the
+#   rate is multiplied by. Thresholds in the conditions: HbA1c in %, systolic blood pressure in mmHg.
 #   latent_effect.delta: change of the tracked value, in its own unit (HbA1c percentage points).
 # Source: Guidelines and drug labels listed in the source: key at the bottom of this file; the rates
 #   are modelling choices of this simulator.
 # Terms: Escalation = adding or intensifying a drug when control is poor. SGLT2i = sodium-glucose
-#   cotransporter-2 inhibitor. HTN = hypertension. Latent, rate modifier, one_shot: see the
+#   cotransporter-2 inhibitor. HTN = hypertension. Latent, risk factor, one_shot: see the
 #   directory README.md. See docs/reference/glossary.md.
 #
 # Notes:

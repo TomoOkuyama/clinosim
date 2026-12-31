@@ -63,6 +63,9 @@ groups:
   atrial_fibrillation: {space: internal, match: prefix, members: [I48]}
   prior_mi: {space: internal, match: prefix, members: [I25, I21]}
   prior_stroke_or_tia: {space: internal, match: prefix, members: [I63, I64, G45]}
+  # Issue #5361: the lasting effects of a brain haemorrhage (I69.1) or a brain infarction (I69.3);
+  # the group the post-stroke depression risk of the onset files is selected by.
+  stroke_sequelae: {space: internal, match: prefix, members: [I69.1, I69.3]}
   peripheral_vascular_disease: {space: internal, match: prefix, members: [I73]}
   valvular_heart_disease: {space: internal, match: prefix, members: [I34, I35, I05, I06]}
   hyperthyroidism: {space: internal, match: prefix, members: [E05]}
