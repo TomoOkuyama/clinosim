@@ -68,8 +68,8 @@ discharge_instructions:
 follow_up: {en: "primary care physician within 1 week; ENT referral if persistent", ja: "1週間以内にかかりつけ医を受診、持続すれば耳鼻咽喉科へ紹介"}
 
 discharge_prescriptions:
-  - {drug: "Meclizine 25mg", locale_name: {jp: "Betahistine 6mg"}, route: "PO", frequency: "TID PRN", duration_days: 7, probability: 0.6}
-  - {drug: "Ondansetron 4mg ODT", route: "PO", frequency: "Q8H PRN", duration_days: 5, probability: 0.3}
+  - {drug_name: "Meclizine 25mg", locale_name: {jp: "Betahistine 6mg"}, route: "PO", frequency: "TID PRN", duration_days: 7, probability: 0.6}
+  - {drug_name: "Ondansetron 4mg ODT", route: "PO", frequency: "Q8H PRN", duration_days: 5, probability: 0.3}
 
 probability: 0.05
 age_distribution: adults

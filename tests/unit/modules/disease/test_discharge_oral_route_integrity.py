@@ -86,7 +86,7 @@ def test_no_shipped_entry_contradicts_its_block_fallback():
             dose = str(entry.get("dose", ""))
             if dose_contradicts_fallback(dose, fallback):
                 offenders.append(
-                    f"  {fname} [{block_name}/{ck}] {entry.get('drug', '')!r} "
+                    f"  {fname} [{block_name}/{ck}] {entry.get('drug_name', '')!r} "
                     f"dose={dose!r} would be assigned route={fallback!r} "
                     f"but dose names {sorted(dose_route_tokens(dose))}"
                 )
@@ -112,7 +112,7 @@ def test_known_subcutaneous_discharge_entries_declare_sc():
     }
     seen = set()
     for _fname, _ck, entry in _block_entries("discharge_oral"):
-        drug_name = str(entry.get("drug", ""))
+        drug_name = str(entry.get("drug_name", ""))
         if not drug_name and entry.get("drug_id"):
             try:
                 drug_name = resolve_drug(str(entry["drug_id"])).names.get("en", "") or ""
@@ -237,7 +237,7 @@ def test_escalation_iv_entries_do_not_trip_the_guard():
         f"expected the escalation IV-dose corpus to be substantial; found {len(iv_dose_entries)}"
     )
     fired = [
-        f"{fname}: {entry.get('drug')!r} dose={entry.get('dose')!r}"
+        f"{fname}: {entry.get('drug_name')!r} dose={entry.get('dose')!r}"
         for fname, entry in iv_dose_entries
         if dose_contradicts_fallback(str(entry.get("dose", "")), "IV")
     ]
@@ -248,13 +248,13 @@ def test_escalation_iv_entries_do_not_trip_the_guard():
 
 
 def test_validator_rejects_nonoral_dose_without_route():
-    drugs = {"discharge_oral": {"japan": [{"drug": "Enoxaparin", "dose": "2000IU SC daily"}]}}
+    drugs = {"discharge_oral": {"japan": [{"drug_name": "Enoxaparin", "dose": "2000IU SC daily"}]}}
     with pytest.raises(ValueError, match="contradicts"):
         _validate_drug_route_consistency("test_disease", drugs)
 
 
 def test_validator_accepts_nonoral_dose_with_explicit_route():
-    drugs = {"discharge_oral": {"japan": [{"drug": "Enoxaparin", "dose": "2000IU SC daily", "route": "SC"}]}}
+    drugs = {"discharge_oral": {"japan": [{"drug_name": "Enoxaparin", "dose": "2000IU SC daily", "route": "SC"}]}}
     _validate_drug_route_consistency("test_disease", drugs)  # must not raise
 
 
@@ -263,8 +263,8 @@ def test_validator_accepts_prn_dose_without_route():
     drugs = {
         "discharge_oral": {
             "us": [
-                {"drug": "Acetaminophen", "dose": "500mg PO q6h PRN"},
-                {"drug": "Prednisone", "dose": "40mg PO daily (remaining days of 5-day course)"},
+                {"drug_name": "Acetaminophen", "dose": "500mg PO q6h PRN"},
+                {"drug_name": "Prednisone", "dose": "40mg PO daily (remaining days of 5-day course)"},
             ]
         }
     }
@@ -273,12 +273,12 @@ def test_validator_accepts_prn_dose_without_route():
 
 def test_validator_accepts_escalation_iv_dose_without_route():
     """The escalation IV fallback agrees with an IV dose — must not raise."""
-    drugs = {"escalation": {"japan": [{"drug": "Piperacillin/Tazobactam", "dose": "4.5g IV q8h"}]}}
+    drugs = {"escalation": {"japan": [{"drug_name": "Piperacillin/Tazobactam", "dose": "4.5g IV q8h"}]}}
     _validate_drug_route_consistency("test_disease", drugs)  # must not raise
 
 
 def test_validator_rejects_escalation_dose_contradicting_iv():
-    drugs = {"escalation": {"us": [{"drug": "Someting", "dose": "40mg SC daily"}]}}
+    drugs = {"escalation": {"us": [{"drug_name": "Someting", "dose": "40mg SC daily"}]}}
     with pytest.raises(ValueError, match="contradicts"):
         _validate_drug_route_consistency("test_disease", drugs)
 
@@ -293,9 +293,9 @@ def test_validator_ignores_blocks_without_a_known_fallback():
     string), so there is likewise no assertion to contradict.
     """
     drugs = {
-        "post_op": {"japan": [{"drug": "Enoxaparin", "dose": "2000IU SC daily"}]},
-        "alternative_penicillin_allergy": {"us": [{"drug": "Clindamycin", "dose": "600mg IV q8h"}]},
-        "first_line": {"japan": [{"drug": "Methylprednisolone", "dose": "40-80mg IV q6-8h"}]},
+        "post_op": {"japan": [{"drug_name": "Enoxaparin", "dose": "2000IU SC daily"}]},
+        "alternative_penicillin_allergy": {"us": [{"drug_name": "Clindamycin", "dose": "600mg IV q8h"}]},
+        "first_line": {"japan": [{"drug_name": "Methylprednisolone", "dose": "40-80mg IV q6-8h"}]},
     }
     _validate_drug_route_consistency("test_disease", drugs)  # must not raise
 
@@ -310,7 +310,7 @@ def test_fallback_table_matches_the_readers_in_the_simulator():
 
 
 def test_validator_error_names_the_offending_entry():
-    drugs = {"discharge_oral": {"us": [{"drug": "Denosumab", "dose": "60mg SC q6months"}]}}
+    drugs = {"discharge_oral": {"us": [{"drug_name": "Denosumab", "dose": "60mg SC q6months"}]}}
     with pytest.raises(ValueError) as exc:
         _validate_drug_route_consistency("vertebral_compression_fracture", drugs)
     msg = str(exc.value)

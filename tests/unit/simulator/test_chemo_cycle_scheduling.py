@@ -292,7 +292,7 @@ def test_chemo_visit_emits_per_cycle_medication_order_and_admin() -> None:
             "cycle_interval_days": 28,
             "course_cycles": 12,
             "cycle_orders": [
-                {"drug": "Leuprorelin", "drug_ja": "リュープロレリン", "dose": "3.75mg", "route": "SC"},
+                {"drug_name": "Leuprorelin", "drug_ja": "リュープロレリン", "dose": "3.75mg", "route": "SC"},
             ],
         },
         "chemo_procedure": {"jp_code": "G004", "us_code": "96413", "duration_minutes": 60},
@@ -352,9 +352,9 @@ def test_chemo_visit_multi_drug_regimen_emits_one_order_and_mar_per_drug() -> No
             "cycle_interval_days": 14,
             "course_cycles": 12,
             "cycle_orders": [
-                {"drug": "Oxaliplatin", "drug_ja": "オキサリプラチン", "dose": "85mg/m2", "route": "IV"},
-                {"drug": "Leucovorin", "drug_ja": "ロイコボリン", "dose": "400mg/m2", "route": "IV"},
-                {"drug": "5-FU", "drug_ja": "フルオロウラシル", "dose": "400mg/m2 bolus", "route": "IV"},
+                {"drug_name": "Oxaliplatin", "drug_ja": "オキサリプラチン", "dose": "85mg/m2", "route": "IV"},
+                {"drug_name": "Leucovorin", "drug_ja": "ロイコボリン", "dose": "400mg/m2", "route": "IV"},
+                {"drug_name": "5-FU", "drug_ja": "フルオロウラシル", "dose": "400mg/m2 bolus", "route": "IV"},
             ],
         },
         "chemo_procedure": {"jp_code": "G004", "us_code": "96413", "duration_minutes": 60},

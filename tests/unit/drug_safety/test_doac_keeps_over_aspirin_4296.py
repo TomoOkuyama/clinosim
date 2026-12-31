@@ -93,7 +93,7 @@ def test_no_acs_plan_protocol_starts_a_doac() -> None:
     for disease_id, protocol in plan.items():
         for node in _walk(protocol.model_dump()):
             if isinstance(node, dict):
-                name = str(node.get("drug_id") or node.get("drug") or "")
+                name = str(node.get("drug_id") or node.get("drug_name") or "")
                 assert "anticoagulant.doac" not in drug_safety.resolve_classes(name), f"{disease_id}: {name}"
             elif isinstance(node, str):
                 assert not node.startswith("start_anticoagulation"), disease_id

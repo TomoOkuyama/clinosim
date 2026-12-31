@@ -93,7 +93,7 @@ class DeliveryOrderRow(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     id_suffix: str
-    drug: str
+    drug_name: str
     dose: float
     unit: str
     route: str

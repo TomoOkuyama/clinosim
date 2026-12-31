@@ -58,9 +58,9 @@ def resolve_med_name(drug_ref: str) -> HomeMedication:
                 )
             # Legacy entry (drug_id absent — Rivaroxaban dose-embedded,
             # Tegafur-Gimeracil-Oteracil combo). Match by legacy drug field.
-            if entry.get("drug") == drug_ref:
+            if entry.get("drug_name") == drug_ref:
                 return HomeMedication(
-                    drug_name=str(entry["drug"]),
+                    drug_name=str(entry["drug_name"]),
                     drug_name_ja=str(entry.get("drug_ja", "")),
                     route=str(entry.get("route", "PO")),
                     dose=str(entry.get("dose", "")),

@@ -21,13 +21,13 @@ _ROOT = Path(clinosim.__file__).parent
 
 def test_protocol_drug_name() -> None:
     assert protocol_drug_name({"drug_id": "ceftriaxone"}) == get_drug("ceftriaxone").names["en"]
-    assert protocol_drug_name({"drug": "Hemodialysis"}) == "Hemodialysis"
+    assert protocol_drug_name({"drug_name": "Hemodialysis"}) == "Hemodialysis"
     assert protocol_drug_name({}) == ""
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_drug_id_entry_gives_the_same_order_code(country: str) -> None:
-    by_name = {"drug": "Ceftriaxone", "dose": "1g IV q24h"}
+    by_name = {"drug_name": "Ceftriaxone", "dose": "1g IV q24h"}
     by_id = {"drug_id": "ceftriaxone", "dose": "1g IV q24h"}
     assert protocol_drug_order_code(by_id, country) == protocol_drug_order_code(by_name, country)
 
@@ -50,7 +50,7 @@ def test_no_drug_name_that_is_exactly_a_catalog_name() -> None:
 
     def walk(x: Any) -> None:
         if isinstance(x, dict):
-            name = x.get("drug")
+            name = x.get("drug_name")
             if isinstance(name, str):
                 rec = get_drug(drug_ref(name))
                 if rec is not None and rec.names["en"] == name:

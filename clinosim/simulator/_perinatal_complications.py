@@ -118,7 +118,7 @@ def drug_orders(
     out: list[Order] = []
     for _code, effect in effects:
         for spec in effect.get("orders") or []:
-            name = str(spec["drug"])
+            name = str(spec["drug_name"])
             if not allowed(name):
                 continue
             base = encounter.admission_datetime if spec["anchor"] == "admission" else delivered_at

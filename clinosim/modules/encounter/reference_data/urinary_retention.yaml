@@ -77,8 +77,8 @@ discharge_instructions:
 follow_up: {en: "urology within 3-5 days for a trial without catheter", ja: "3〜5日以内に泌尿器科でカテーテル抜去試験"}
 
 discharge_prescriptions:
-  - {drug: "Tamsulosin 0.4mg", route: "PO", frequency: "daily", duration_days: 14, probability: 0.8}
-  - {drug: "Ciprofloxacin 500mg", route: "PO", frequency: "bid", duration_days: 7, probability: 0.3}
+  - {drug_name: "Tamsulosin 0.4mg", route: "PO", frequency: "daily", duration_days: 14, probability: 0.8}
+  - {drug_name: "Ciprofloxacin 500mg", route: "PO", frequency: "bid", duration_days: 7, probability: 0.3}
 
 probability: 0.03
 age_distribution: elderly  # predominantly men 60+

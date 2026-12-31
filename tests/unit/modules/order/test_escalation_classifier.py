@@ -13,39 +13,39 @@ from clinosim.types.encounter import OrderType
 
 
 def test_explicit_type_procedure_wins_over_medication_default():
-    esc = {"drug": "Mystery drug", "type": "procedure"}
+    esc = {"drug_name": "Mystery drug", "type": "procedure"}
     assert classify_escalation_treatment(esc) == OrderType.PROCEDURE
 
 
 def test_explicit_type_medication_wins_over_keyword_hit():
     # keyword "hemodialysis" would hit, but explicit medication wins
-    esc = {"drug": "Hemodialysis-adjacent drug", "type": "medication"}
+    esc = {"drug_name": "Hemodialysis-adjacent drug", "type": "medication"}
     assert classify_escalation_treatment(esc) == OrderType.MEDICATION
 
 
 def test_keyword_fallback_when_type_absent():
-    esc = {"drug": "Hemodialysis", "dose": "3-4h"}
+    esc = {"drug_name": "Hemodialysis", "dose": "3-4h"}
     assert classify_escalation_treatment(esc) == OrderType.PROCEDURE
 
 
 def test_vertebroplasty_keyword_fallback():
-    esc = {"drug": "Vertebroplasty", "dose": "under fluoroscopy"}
+    esc = {"drug_name": "Vertebroplasty", "dose": "under fluoroscopy"}
     assert classify_escalation_treatment(esc) == OrderType.PROCEDURE
 
 
 def test_default_medication_when_no_type_no_keyword():
-    esc = {"drug": "Vancomycin 1g", "dose": "q12h"}
+    esc = {"drug_name": "Vancomycin 1g", "dose": "q12h"}
     assert classify_escalation_treatment(esc) == OrderType.MEDICATION
 
 
 def test_kyphoplasty_saved_by_explicit_type():
     # PROCEDURE_KEYWORDS does not cover "kyphoplasty" as of session 82.
     # Without explicit type, falls to (3) MEDICATION default.
-    esc_no_type = {"drug": "Kyphoplasty", "dose": "under fluoroscopy"}
+    esc_no_type = {"drug_name": "Kyphoplasty", "dose": "under fluoroscopy"}
     assert classify_escalation_treatment(esc_no_type) == OrderType.MEDICATION
     # With explicit type, routes to PROCEDURE.
     esc_with_type = {
-        "drug": "Kyphoplasty",
+        "drug_name": "Kyphoplasty",
         "type": "procedure",
         "dose": "under fluoroscopy",
     }
@@ -55,11 +55,11 @@ def test_kyphoplasty_saved_by_explicit_type():
 def test_catheter_directed_thrombolysis_saved_by_explicit_type():
     # No keyword coverage for "catheter-directed thrombolysis" (Issue #460).
     esc_no_type = {
-        "drug": "Catheter-directed thrombolysis",
+        "drug_name": "Catheter-directed thrombolysis",
         "dose": "Urokinase via catheter",
     }
     assert classify_escalation_treatment(esc_no_type) == OrderType.MEDICATION
-    esc_with_type = {"drug": "Catheter-directed thrombolysis", "type": "procedure"}
+    esc_with_type = {"drug_name": "Catheter-directed thrombolysis", "type": "procedure"}
     assert classify_escalation_treatment(esc_with_type) == OrderType.PROCEDURE
 
 
@@ -76,7 +76,7 @@ def test_empty_dict_returns_medication_default():
 def test_display_name_built_from_drug_and_dose_for_keyword_match():
     # Uses "drug + dose" for keyword match — same string inpatient.py:1229 builds
     # for the Order display_name. "continuous renal replacement" spans the join.
-    esc = {"drug": "Continuous", "dose": "renal replacement therapy"}
+    esc = {"drug_name": "Continuous", "dose": "renal replacement therapy"}
     assert classify_escalation_treatment(esc) == OrderType.PROCEDURE
 
 

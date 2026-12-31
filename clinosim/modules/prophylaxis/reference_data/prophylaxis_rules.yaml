@@ -60,7 +60,7 @@ dvt_prophylaxis:
     # prophylaxis in medical patients is "30 mg administered subcutaneously
     # once daily"; no adjustment at 30 to < 50 or 50 to 80 mL/min.
     US:
-      drug: "Enoxaparin"
+      drug_name: "Enoxaparin"
       dose_quantity: 40.0
       dose_unit: "mg"
       route: "SC"
@@ -82,7 +82,7 @@ dvt_prophylaxis:
     # or 12 hours, "時期と基礎疾患を問わず予防目的で使用する". The insert's own
     # SC regimen (5,000 units every 4 hours) is a treatment regimen.
     JP:
-      drug: "Heparin"
+      drug_name: "Heparin"
       dose_quantity: 5000.0
       dose_unit: "IU"
       route: "SC"

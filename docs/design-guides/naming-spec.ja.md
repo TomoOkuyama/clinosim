@@ -48,6 +48,7 @@
 | 年齢帯は `min_age` / `max_age`(キーが別の単位で終わらない限り年: `min_age_days`)。 | `min_age` / `max_age` | `age_lo` / `age_hi` / `age_min` / `age_max` は不可 | `yaml_key_synonym` |
 | ICD-10 のコード 1 つは `icd_code`。複数を持つ対応表 (疾患の `primary` とその細分) は `icd_codes`。コードの用途を言うキーは用途を前に付ける (`emits_icd`、`sequela_code`)。 | `icd_code` / `icd_codes` | `{disease: "sepsis", icd_code: "A41.9", prior: 0.5}`。`icd:` / `icd10_code:` は不可 | `yaml_key_synonym` |
 | ファイルを編集する人への注記は `note`。文が一つでも複数でも文字列一つ。 | `note` | `note: "Hold pre-surgery"`。`notes:` は不可 | `yaml_key_synonym` |
+| 薬剤は `drug_id` にカタログの ID で書く。文字で名指す項目 (規格つきの製品名、カタログに無い薬) のキーは `drug_name`。`drug` だけの語はコード体系の種類の名前 (`code_systems.drug`) であり、項目の薬剤には使わない。 | `drug_id`、`drug_name` | `{drug_id: amoxicillin, dose: "500mg"}`、`{drug_name: "Acetaminophen 500mg", route: "PO"}`。`drug:` は不可 | `yaml_key_synonym` |
 | 抽選する数・受け付ける数の範囲は `min` / `max`。`low` / `high` は目盛りの両側の名前で、基準範囲・正常範囲の限界 (検査報告書の語)、水準 (`low` / `moderate` / `high`)、所見が限界のどちら側かに使う。 | `min` / `max`、`low` / `high` | `draw_minutes: {min: 10, max: 30}`、`ranges.K: {low: 3.5, high: 5.0}`、`limits.heart_rate: {low: bradycardia, high: tachycardia}` | review |
 | 性別ごとの表のキーは行政上の性別コード `M` / `F` (人の `sex` が持つ値) にし、読む側は変換せずに引く。`sex:` の値も同じコードで、記録でも同じ (患者の `sex`、家族の `sex`)。`male` / `female` は語であり、ラベル語彙 (`narrative_labels.yaml`) と性自認の回答 (`sogi_demographics.yaml`) のキー、および FHIR の `gender` に使う。 | `M` / `F` | `sex_ratio: {M: 0.49}`、`bmi: {M: {…}, F: {…}}`、`sex: M`。`male:` / `female:` は不可 | `yaml_key_synonym` |
 | 値を一つ持つキーは単数形、リストを持つキーは複数形。 | — | `source: "…"`、`sources: [ … ]`、`icd_code`、`icd_codes` | レビュー |
@@ -96,7 +97,7 @@
 | 未対応 | Issue |
 |---|---|
 | 疾患プロトコルの `triggers` のリストとオーダー規則の `condition` キーは、どのコードも評価しない文を持つ (178 件)。判定点のレジストリの導入時に、判定点の評価される名前にするか `description` に移す | #5361 |
-| `drug_id` と並ぶ `drug`: `drug` は薬を文字で名指す古いキーで、`drug_id` が解決しないところで読まれる。一つのキーに決める前にすべての用例を読み、出力を比較する。ハイフン入りの `kind` の値 | #5360 |
+| ハイフン入りの `kind` の値 | #5360 |
 | YAML の列挙値(`route` は Issue #5367 で確定): `frequency` は同じコードが大文字と小文字で並び(`bid` / `BID`)、コードと文も並ぶ。`type` も同様。値ごとの綴りを一つにし読み込み時に検査することを、出力値の変化を明記したうえでそこで決める | #5360 |
 | 単位の文字列: `mmHg` と `mm[Hg]`、`/min` と `bpm`、`x10^3/uL` と `10*3/uL` | #5360 |
 | すべての判定点でのリストのキー `risk_factors` と数値 `multiplier` | #5361 |

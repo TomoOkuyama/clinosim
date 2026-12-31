@@ -28,7 +28,7 @@ Each `*.yaml` file here describes one kind of short visit: an emergency-departme
 | `acid_base_type` | Acid-base picture of the condition (affects blood gas values). | text |
 | `workup` | Tests ordered: `labs` and `imaging`, each with a `probability` (0 to 1); labs may repeat (`serial`, `interval_hours`) or carry value by severity; imaging may list `required_if` red-flag rules and an `abnormal_rate_by_severity` (fraction of abnormal results). | per item |
 | `treatment` | Treatments given in the ED: `name`, `probability`, `route`, `intent`, optional `drug_id`, `dose`. | `route`: PO by mouth, IV into a vein, IM into a muscle, topical on the skin |
-| `discharge_prescriptions` | Medicines prescribed on discharge: `drug`, `route`, `frequency`, `duration_days`, `probability`. | days supplied |
+| `discharge_prescriptions` | Medicines prescribed on discharge: `drug_name`, `route`, `frequency`, `duration_days`, `probability`. | days supplied |
 | `discharge_instructions`, `follow_up` | Advice and follow-up given on discharge, in `en` and `ja`. | text |
 | `prescriptions_renewed` | An outpatient renewal visit re-issues the current medicines. | true / false |
 | `screening_schedule`, `screening_labs`, `procedures` | Screening visits: who is offered the screening (`eligible_age`, `sex`), how often (`interval_years`), uptake (`annual_uptake`, fraction), extra tests by age / sex / body-mass index, and procedures every visit performs. | years; fraction |

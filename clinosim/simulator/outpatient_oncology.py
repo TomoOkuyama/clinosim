@@ -384,7 +384,7 @@ def chemo_cycle(
             else:
                 from clinosim.codes.drugs import drug_display
 
-                _drug_name = str(_drug.get("drug") or "")
+                _drug_name = str(_drug.get("drug_name") or "")
                 _drug_ja = drug_display(_drug_name, "ja") or _drug_name
             if not _drug_name:
                 continue
@@ -393,7 +393,7 @@ def chemo_cycle(
             _dose = str((_drug.get("locale_dose") or {}).get(country.upper()) or _drug.get("dose") or "")
             _route = str(_drug.get("route") or "IV")
             # Issue #4665: the dose follows the blood count of the day (label dose levels).
-            _drug_key = str(_drug.get("drug_id") or _drug.get("drug") or "")
+            _drug_key = str(_drug.get("drug_id") or _drug.get("drug_name") or "")
             _governing = next(((r, d) for r, d in _count_dose.values() if _drug_key in r["drugs"]), None)
             _decision = _governing[1] if _governing else None
             if _governing and _governing[1].level:

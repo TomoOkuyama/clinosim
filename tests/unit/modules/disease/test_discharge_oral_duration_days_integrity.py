@@ -56,7 +56,7 @@ def test_dose_names_long_interval(dose, expected):
 
 @pytest.mark.unit
 def test_validator_rejects_long_interval_dose_without_duration_days():
-    drugs = {"discharge_oral": {"japan": [{"drug": "Denosumab", "dose": "60mg SC q6months", "route": "SC"}]}}
+    drugs = {"discharge_oral": {"japan": [{"drug_name": "Denosumab", "dose": "60mg SC q6months", "route": "SC"}]}}
     with pytest.raises(ValueError, match="Issue #462"):
         _validate_drug_block_duration_days("test_disease", drugs)
 
@@ -65,7 +65,7 @@ def test_validator_rejects_long_interval_dose_without_duration_days():
 def test_validator_accepts_long_interval_dose_with_explicit_duration_days():
     drugs = {
         "discharge_oral": {
-            "japan": [{"drug": "Denosumab", "dose": "60mg SC q6months", "route": "SC", "duration_days": 180}]
+            "japan": [{"drug_name": "Denosumab", "dose": "60mg SC q6months", "route": "SC", "duration_days": 180}]
         }
     }
     _validate_drug_block_duration_days("test_disease", drugs)  # must not raise
@@ -78,8 +78,8 @@ def test_validator_accepts_daily_dose_without_duration_days():
     drugs = {
         "discharge_oral": {
             "us": [
-                {"drug": "Acetaminophen", "dose": "650mg PO TID PRN"},
-                {"drug": "Amoxicillin", "dose": "500mg PO q8h"},
+                {"drug_name": "Acetaminophen", "dose": "650mg PO TID PRN"},
+                {"drug_name": "Amoxicillin", "dose": "500mg PO q8h"},
             ]
         }
     }
@@ -92,9 +92,9 @@ def test_validator_ignores_non_discharge_oral_blocks():
     titration) — the 7-day fallback does not apply to them. The validator must
     stay scoped to `discharge_oral`."""
     drugs = {
-        "escalation": {"japan": [{"drug": "Furosemide drip", "dose": "10mg/h IV continuous"}]},
+        "escalation": {"japan": [{"drug_name": "Furosemide drip", "dose": "10mg/h IV continuous"}]},
         "first_line": {
-            "us": [{"drug": "Depo-Medrol", "dose": "40mg IM weekly"}]  # weekly IM, no fallback
+            "us": [{"drug_name": "Depo-Medrol", "dose": "40mg IM weekly"}]  # weekly IM, no fallback
         },
     }
     _validate_drug_block_duration_days("test_disease", drugs)  # must not raise

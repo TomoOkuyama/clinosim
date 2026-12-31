@@ -173,7 +173,7 @@ def test_no_protocol_entry_of_a_ruled_out_class_is_marked_pregnancy_safe() -> No
     def walk(node: object, where: str) -> list[str]:
         bad: list[str] = []
         if isinstance(node, dict):
-            name = node.get("drug_id") or node.get("drug")
+            name = node.get("drug_id") or node.get("drug_name")
             if isinstance(name, str) and blocked(name) and node.get("pregnancy_safe") is not False:
                 bad.append(f"{where}: {name}")
             for k, v in node.items():

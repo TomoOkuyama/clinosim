@@ -136,7 +136,7 @@ def test_spironolactone_registered_in_i10_with_zero_probability():
         (
             m
             for m in i10_meds
-            if (m.get("drug_id") or "") == "spironolactone" or (m.get("drug") or "").lower() == "spironolactone"
+            if (m.get("drug_id") or "") == "spironolactone" or (m.get("drug_name") or "").lower() == "spironolactone"
         ),
         None,
     )

@@ -60,7 +60,7 @@ class _Procedure(BaseModel):
 class _Epinephrine(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    drug: str = Field(min_length=1)
+    drug_name: str = Field(min_length=1)
     dose_quantity: float = Field(gt=0)
     dose_unit: str = Field(min_length=1)
     route: str = Field(min_length=1)
@@ -74,8 +74,8 @@ class _Epinephrine(BaseModel):
     def _known_drug(self) -> _Epinephrine:
         from clinosim.codes.drugs import drug_ref
 
-        if not drug_ref(self.drug):
-            raise ValueError(f"resuscitation_rules.yaml: drug {self.drug!r} is not in the drug catalog")
+        if not drug_ref(self.drug_name):
+            raise ValueError(f"resuscitation_rules.yaml: drug {self.drug_name!r} is not in the drug catalog")
         return self
 
 
@@ -166,7 +166,7 @@ def build_epinephrine(
         encounter_id=encounter_id,
         patient_id=patient_id,
         order_type=OrderType.MEDICATION,
-        display_name=rule.drug,
+        display_name=rule.drug_name,
         urgency="stat",
         clinical_intent=localized_field(rule.model_dump(), "clinical_intent", "en"),
         clinical_intent_ja=language_slot(rule.clinical_intent, "ja"),
@@ -187,7 +187,7 @@ def build_epinephrine(
     mars = [
         MedicationAdministration(
             order_id=order.order_id,
-            drug_name=rule.drug,
+            drug_name=rule.drug_name,
             scheduled_datetime=t,
             actual_datetime=t,
             status="given",

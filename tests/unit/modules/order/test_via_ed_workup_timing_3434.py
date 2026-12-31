@@ -43,7 +43,7 @@ def _protocol() -> dict:
                 "imaging": [{"test": "Chest_Xray", "urgency": "stat"}],
             }
         },
-        "drugs": {"first_line": {"us": [{"drug": "Aspirin", "dose": "325mg PO once"}]}},
+        "drugs": {"first_line": {"us": [{"drug_name": "Aspirin", "dose": "325mg PO once"}]}},
     }
 
 

@@ -30,7 +30,7 @@
 #       E66.* chronic conditions these entries respond to.
 #
 #   Fields:
-#   drug: Generic drug name (English, bare — no dose)
+#   drug_id — the key of the drug in the drug catalog (a hold_conditions entry names the drug by drug_name)
 #   dose: Dose string (language-neutral numeric+unit, e.g. "5mg", "100/25mg", "1000IU")
 #   route: PO | IV | SC | INH
 #   frequency: daily | bid | tid | qid | prn | weekly | monthly
@@ -43,7 +43,7 @@
 #     `fill_class` is added by a SHA-salted weighted choice (no RNG draw).
 #
 #   Issue #442 (bare-name + separate dose migration): dose was formerly baked
-#   into `drug` / `drug_ja` strings (e.g. "Atorvastatin 10mg"). It's now a
+#   into the drug name strings (e.g. "Atorvastatin 10mg"). It's now a
 #   separate field so downstream dedup can collapse the chronic path and the
 #   disease-protocol `discharge_oral` path (which always used bare names +
 #   separate dose). The activator copies `dose` into `HomeMedication.dose`
@@ -92,8 +92,8 @@ I10:  # Hypertension
     # adds it via resolve_med_name.
     - {drug_id: spironolactone, dose: "25mg", drug_class: "diuretic.k_sparing", route: "PO", frequency: "daily", probability: 0.0}
   hold_conditions:
-    - {drug: "Amlodipine", condition: "SBP < 90", field: "systolic_bp", threshold: 90, direction: "below"}
-    - {drug: "Candesartan", condition: "SBP < 90", field: "systolic_bp", threshold: 90, direction: "below"}
+    - {drug_name: "Amlodipine", condition: "SBP < 90", field: "systolic_bp", threshold: 90, direction: "below"}
+    - {drug_name: "Candesartan", condition: "SBP < 90", field: "systolic_bp", threshold: 90, direction: "below"}
 
 E11.9:  # Type 2 Diabetes
   medications:
@@ -174,9 +174,9 @@ I50:  # Heart failure
     - {test: "K", frequency: "daily", intent: "Electrolyte monitoring (diuretic)"}
     - {test: "Creatinine", frequency: "daily", intent: "Renal function monitoring (diuretic)"}
   hold_conditions:
-    - {drug: "Furosemide", condition: "SBP < 90", field: "systolic_bp", threshold: 90, direction: "below"}
-    - {drug: "Carvedilol", condition: "HR < 50", field: "heart_rate", threshold: 50, direction: "below"}
-    - {drug: "Enalapril", condition: "SBP < 90 or K > 5.5", field: "systolic_bp", threshold: 90, direction: "below"}
+    - {drug_name: "Furosemide", condition: "SBP < 90", field: "systolic_bp", threshold: 90, direction: "below"}
+    - {drug_name: "Carvedilol", condition: "HR < 50", field: "heart_rate", threshold: 50, direction: "below"}
+    - {drug_name: "Enalapril", condition: "SBP < 90 or K > 5.5", field: "systolic_bp", threshold: 90, direction: "below"}
 
 I48:  # Atrial fibrillation
   # Anticoagulant selection is mutually exclusive (categorical): a patient
@@ -189,7 +189,7 @@ I48:  # Atrial fibrillation
   monitoring:
     - {test: "PT-INR", frequency: "daily", intent: "Anticoagulation monitoring"}
   hold_conditions:
-    - {drug: "Warfarin", condition: "Pre-surgical", note: "Hold 5 days before surgery, bridge with heparin"}
+    - {drug_name: "Warfarin", condition: "Pre-surgical", note: "Hold 5 days before surgery, bridge with heparin"}
 
 I25:  # Ischemic heart disease / Coronary artery disease
   medications:
@@ -221,8 +221,8 @@ I25:  # Ischemic heart disease / Coronary artery disease
     # activator picks up first, avoiding dual-emit.
     - {drug_id: atorvastatin, dose: "40mg", route: "PO", frequency: "daily", probability: 0.90, note: "CAD secondary prevention (Class I)"}
   hold_conditions:
-    - {drug: "Aspirin", condition: "Pre-surgical", note: "Hold pre-surgery"}
-    - {drug: "Clopidogrel", condition: "Pre-surgical", note: "Hold pre-surgery"}
+    - {drug_name: "Aspirin", condition: "Pre-surgical", note: "Hold pre-surgery"}
+    - {drug_name: "Clopidogrel", condition: "Pre-surgical", note: "Hold pre-surgery"}
 
 M81:  # Osteoporosis
   medications:
@@ -297,7 +297,7 @@ G20:  # Parkinson's disease
   medications:
     - {drug_id: levodopa_carbidopa, dose: "100/25mg", route: "PO", frequency: "tid"}
   hold_conditions:
-    - {drug: "Levodopa/Carbidopa", condition: "CRITICAL — must continue on schedule, never abruptly stop"}
+    - {drug_name: "Levodopa/Carbidopa", condition: "CRITICAL — must continue on schedule, never abruptly stop"}
 
 E03:  # Hypothyroidism
   medications:
@@ -339,7 +339,7 @@ N40:  # BPH
   medications:
     - {drug_id: tamsulosin, dose: "0.2mg", route: "PO", frequency: "daily"}
   hold_conditions:
-    - {drug: "Tamsulosin", condition: "Pre-surgical", note: "Hold pre-surgery (risk of floppy iris syndrome)"}
+    - {drug_name: "Tamsulosin", condition: "Pre-surgical", note: "Hold pre-surgery (risk of floppy iris syndrome)"}
 
 M17:  # Osteoarthritis
   medications:
@@ -348,7 +348,7 @@ M17:  # Osteoarthritis
   monitoring:
     - {test: "Creatinine", frequency: "every_3_days", intent: "Renal function monitoring (if on NSAID)"}
   hold_conditions:
-    - {drug: "Celecoxib", condition: "Renal impairment", note: "Hold if renal impairment"}
+    - {drug_name: "Celecoxib", condition: "Renal impairment", note: "Hold if renal impairment"}
 
 # --- Oncology chronic medications (Issue #943) ----------------------------
 # Sampled representative regimens per cancer type. Not exhaustive — the

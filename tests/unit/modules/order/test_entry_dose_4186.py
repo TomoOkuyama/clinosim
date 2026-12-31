@@ -51,7 +51,7 @@ def test_resume_continues_the_home_regimen_by_drug_key() -> None:
 
 
 def test_resume_matches_the_japanese_name_of_the_home_drug() -> None:
-    spec = {"drug": "Amlodipine", "home_dose": "resume", "start_dose": {"dose": "2.5mg", "frequency": "daily"}}
+    spec = {"drug_name": "Amlodipine", "home_dose": "resume", "start_dose": {"dose": "2.5mg", "frequency": "daily"}}
     home = [HomeMedication(drug_name="アムロジピン", route="PO", dose="5mg", frequency="daily")]
     assert resolve_entry_dose(spec, home, _no_weight) == {"dose": "5mg", "route": "PO", "frequency": "daily"}
 

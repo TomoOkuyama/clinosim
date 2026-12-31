@@ -160,14 +160,14 @@ class TestKeyTypoValidator:
     def test_dose_jp_typo_rejected(self):
         from clinosim.modules.disease.protocol import _validate_drug_entry_localized_dose_keys
 
-        drugs = {"discharge_oral": {"japan": [{"drug": "X", "dose_jp": "typo"}]}}
+        drugs = {"discharge_oral": {"japan": [{"drug_name": "X", "dose_jp": "typo"}]}}
         with pytest.raises(ValueError, match="Issue #476"):
             _validate_drug_entry_localized_dose_keys("test_disease", drugs)
 
     def test_dose_us_typo_rejected(self):
         from clinosim.modules.disease.protocol import _validate_drug_entry_localized_dose_keys
 
-        drugs = {"discharge_oral": {"us": [{"drug": "X", "dose_us": "typo"}]}}
+        drugs = {"discharge_oral": {"us": [{"drug_name": "X", "dose_us": "typo"}]}}
         with pytest.raises(ValueError, match="Issue #476"):
             _validate_drug_entry_localized_dose_keys("test_disease", drugs)
 
@@ -176,8 +176,8 @@ class TestKeyTypoValidator:
 
         drugs = {
             "discharge_oral": {
-                "japan": [{"drug": "X", "dose_text": {"en": "OK", "ja": "OK"}}],
-                "us": [{"drug": "Y", "dose_text": {"en": "OK"}}],
+                "japan": [{"drug_name": "X", "dose_text": {"en": "OK", "ja": "OK"}}],
+                "us": [{"drug_name": "Y", "dose_text": {"en": "OK"}}],
             }
         }
         _validate_drug_entry_localized_dose_keys("test_disease", drugs)  # must not raise

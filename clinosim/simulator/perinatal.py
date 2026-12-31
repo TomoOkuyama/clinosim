@@ -910,7 +910,7 @@ def simulate_delivery_encounter(
             # (id_suffix, display_name, intent_en, intent_ja, dose, unit, route, timing_delta)
             (
                 r["id_suffix"],
-                r["drug"],
+                r["drug_name"],
                 t(f"perinatal_intent.{r['intent_key']}", "en"),
                 t(f"perinatal_intent.{r['intent_key']}", "ja"),
                 r["dose"],
@@ -962,7 +962,7 @@ def simulate_delivery_encounter(
             # (id_suffix, display_name, intent_en, intent_ja, dose, unit, route, timing_delta)
             (
                 r["id_suffix"],
-                r["drug"],
+                r["drug_name"],
                 t(f"perinatal_intent.{r['intent_key']}", "en"),
                 t(f"perinatal_intent.{r['intent_key']}", "ja"),
                 r["dose"],

@@ -318,7 +318,7 @@ drugs:
     # Note: the legacy code_rxnorm 6918 (ingredient metoprolol) is
     # intentionally replaced by the catalog's metoprolol_succinate
     # pointer 221124 (PIN precise ingredient), which better reflects
-    # the long-acting succinate salt the yaml names in `drug:`.
+    # the long-acting succinate salt the yaml names in `drug_name:`.
     japan:
       - drug_id: bisoprolol
         dose: "2.5-5mg PO daily"

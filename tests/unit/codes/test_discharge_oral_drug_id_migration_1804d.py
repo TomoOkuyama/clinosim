@@ -84,7 +84,7 @@ def test_append_item_dual_path_resolver_drug_id_wins() -> None:
     # inspecting its source would be fragile; instead we exercise the
     # resolver semantic via resolve_drug, which is what _append_item
     # calls when a drug_id is present.
-    spec = {"drug_id": "prednisone", "drug": "WRONG", "drug_ja": "まちがい"}
+    spec = {"drug_id": "prednisone", "drug_name": "WRONG", "drug_ja": "まちがい"}
     sub_drug_id = str(spec.get("drug_id") or "")
     assert sub_drug_id == "prednisone"
     rec = resolve_drug(sub_drug_id)
@@ -97,8 +97,8 @@ def test_append_item_dual_path_resolver_legacy_fallback() -> None:
     """When drug_id is absent, the resolver falls back to the legacy
     drug/drug_ja fields — this is what keeps 23 unmigrated disease
     yamls functional during the Phase 2.d rollout."""
-    spec = {"drug": "LegacyName", "drug_ja": "レガシー名"}
+    spec = {"drug_name": "LegacyName", "drug_ja": "レガシー名"}
     sub_drug_id = str(spec.get("drug_id") or "")
     assert sub_drug_id == ""  # dual-path falls through to legacy fields
-    assert spec.get("drug") == "LegacyName"
+    assert spec.get("drug_name") == "LegacyName"
     assert spec.get("drug_ja") == "レガシー名"

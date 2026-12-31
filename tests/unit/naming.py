@@ -258,6 +258,8 @@ def _walk_yaml(obj: Any, file_name: str, parent: str = "", disease: bool = False
             if isinstance(key, str):
                 if key in YAML_KEY_SYNONYMS:
                     yield "yaml_key_synonym", file_name, key
+                if key == "drug" and parent != "code_systems":
+                    yield "yaml_key_synonym", file_name, key
                 if key in SEX_WORDS and file_name not in SEX_WORD_KEY_FILES:
                     yield "yaml_key_synonym", file_name, key
                 if key == "sex" and isinstance(value, str) and value in SEX_WORDS:

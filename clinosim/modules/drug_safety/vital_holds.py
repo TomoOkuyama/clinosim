@@ -74,7 +74,7 @@ def mar_vital_hold_reason(drug_name: str, vitals: Any) -> str | None:
         field = rule.get("field")
         if field not in _VITAL_HOLD_LABELS or rule.get("direction") != "below":
             continue
-        if not is_same_drug(str(rule.get("drug", "")), drug_name):
+        if not is_same_drug(str(rule.get("drug_name", "")), drug_name):
             continue
         value = getattr(vitals, field, None)
         threshold = rule.get("threshold")

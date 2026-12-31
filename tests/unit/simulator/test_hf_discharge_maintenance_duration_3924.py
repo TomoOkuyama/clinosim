@@ -44,7 +44,7 @@ def _drug_name(entry: dict) -> str:
 
     if entry.get("drug_id"):
         return resolve_drug(entry["drug_id"]).names["en"]
-    return str(entry.get("drug") or "")
+    return str(entry.get("drug_name") or "")
 
 
 def test_maintenance_discharge_oral_entries_declare_their_supply() -> None:

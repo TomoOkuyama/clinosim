@@ -80,15 +80,27 @@ def _make_stub_protocol_with_dapt() -> SimpleNamespace:
         drugs={
             "discharge_oral": {
                 "us": [
-                    {"drug": "Apixaban", "dose": "5mg", "route": "PO", "frequency": "bid"},
-                    {"drug": "Aspirin", "dose": "81mg", "route": "PO", "frequency": "daily"},
-                    {"drug": "Clopidogrel", "dose": "75mg", "route": "PO", "frequency": "daily"},
+                    {"drug_name": "Apixaban", "dose": "5mg", "route": "PO", "frequency": "bid"},
+                    {"drug_name": "Aspirin", "dose": "81mg", "route": "PO", "frequency": "daily"},
+                    {"drug_name": "Clopidogrel", "dose": "75mg", "route": "PO", "frequency": "daily"},
                 ],
                 "japan": [
-                    {"drug": "Apixaban", "drug_ja": "アピキサバン", "dose": "5mg", "route": "PO", "frequency": "bid"},
-                    {"drug": "Aspirin", "drug_ja": "アスピリン", "dose": "81mg", "route": "PO", "frequency": "daily"},
                     {
-                        "drug": "Clopidogrel",
+                        "drug_name": "Apixaban",
+                        "drug_ja": "アピキサバン",
+                        "dose": "5mg",
+                        "route": "PO",
+                        "frequency": "bid",
+                    },
+                    {
+                        "drug_name": "Aspirin",
+                        "drug_ja": "アスピリン",
+                        "dose": "81mg",
+                        "route": "PO",
+                        "frequency": "daily",
+                    },
+                    {
+                        "drug_name": "Clopidogrel",
                         "drug_ja": "クロピドグレル",
                         "dose": "75mg",
                         "route": "PO",
@@ -148,13 +160,19 @@ def test_discharge_rx_gate_allows_aspirin_plus_clopidogrel_without_doac():
         drugs={
             "discharge_oral": {
                 "us": [
-                    {"drug": "Aspirin", "dose": "81mg", "route": "PO", "frequency": "daily"},
-                    {"drug": "Clopidogrel", "dose": "75mg", "route": "PO", "frequency": "daily"},
+                    {"drug_name": "Aspirin", "dose": "81mg", "route": "PO", "frequency": "daily"},
+                    {"drug_name": "Clopidogrel", "dose": "75mg", "route": "PO", "frequency": "daily"},
                 ],
                 "japan": [
-                    {"drug": "Aspirin", "drug_ja": "アスピリン", "dose": "81mg", "route": "PO", "frequency": "daily"},
                     {
-                        "drug": "Clopidogrel",
+                        "drug_name": "Aspirin",
+                        "drug_ja": "アスピリン",
+                        "dose": "81mg",
+                        "route": "PO",
+                        "frequency": "daily",
+                    },
+                    {
+                        "drug_name": "Clopidogrel",
                         "drug_ja": "クロピドグレル",
                         "dose": "75mg",
                         "route": "PO",

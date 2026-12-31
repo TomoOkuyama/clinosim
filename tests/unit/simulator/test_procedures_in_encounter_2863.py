@@ -135,7 +135,7 @@ def test_simulated_ed_visits_keep_their_procedures_in_the_stay(condition: str, c
 def test_a_chemo_visit_lasts_until_the_infusion_ends() -> None:
     spec = {
         "labs": [],
-        "chemo_regimen": {"cycle_orders": [{"drug": "Leuprorelin", "dose": "3.75mg", "route": "SC"}]},
+        "chemo_regimen": {"cycle_orders": [{"drug_name": "Leuprorelin", "dose": "3.75mg", "route": "SC"}]},
         "chemo_procedure": {"jp_code": "G004", "us_code": "96413", "duration_minutes": 60},
     }
     record = _simulate_outpatient_visit(

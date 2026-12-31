@@ -108,7 +108,7 @@ def complication_stop_orders(
         and ctx.is_dvt_prophylaxis_planned
         and not is_prophylaxis_ended_by_anticoagulation(ctx.orders, when)
     ):
-        prophylaxis = str(dvt_regimen(country_code(ctx.country))["drug"])
+        prophylaxis = str(dvt_regimen(country_code(ctx.country))["drug_name"])
         if not any(is_same_drug(prophylaxis, key) for key in held):
             held.setdefault(prophylaxis, prophylaxis)
     complication = {lang: localize_complication_name(complication_name, lang) for lang in ("en", "ja")}

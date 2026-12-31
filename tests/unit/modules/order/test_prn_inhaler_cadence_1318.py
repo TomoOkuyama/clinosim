@@ -104,7 +104,7 @@ def test_salbutamol_yaml_entry_carries_prn_frequency():
     j44 = data.get("J44", {})
     meds = j44.get("medications", [])
     salbutamol_entries = [
-        m for m in meds if (m.get("drug_id") or "") == "albuterol" or (m.get("drug") or "") == "Salbutamol"
+        m for m in meds if (m.get("drug_id") or "") == "albuterol" or (m.get("drug_name") or "") == "Salbutamol"
     ]
     assert salbutamol_entries, "J44 chronic block must list Salbutamol"
     for m in salbutamol_entries:

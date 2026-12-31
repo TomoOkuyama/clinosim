@@ -81,8 +81,8 @@ discharge_instructions:
 follow_up: {en: "primary care physician within 3-5 days", ja: "3〜5日以内にかかりつけ医を受診"}
 
 discharge_prescriptions:
-  - {drug: "Acetaminophen 500mg", route: "PO", frequency: "q6h PRN", duration_days: 5, probability: 0.5}
-  - {drug: "Buscopan 10mg", route: "PO", frequency: "tid PRN", duration_days: 3, probability: 0.3}
+  - {drug_name: "Acetaminophen 500mg", route: "PO", frequency: "q6h PRN", duration_days: 5, probability: 0.5}
+  - {drug_name: "Buscopan 10mg", route: "PO", frequency: "tid PRN", duration_days: 3, probability: 0.3}
 
 probability: 0.08
 age_distribution: all

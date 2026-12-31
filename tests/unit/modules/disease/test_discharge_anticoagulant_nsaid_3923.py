@@ -22,7 +22,9 @@ pytestmark = pytest.mark.unit
 
 
 def _protocol(*drugs: str) -> SimpleNamespace:
-    entries = [{"drug": d, "dose": "1 unit", "route": "PO", "frequency": "daily", "duration_days": 14} for d in drugs]
+    entries = [
+        {"drug_name": d, "dose": "1 unit", "route": "PO", "frequency": "daily", "duration_days": 14} for d in drugs
+    ]
     return SimpleNamespace(disease_id="t3923", drugs={"discharge_oral": {"us": entries, "japan": entries}})
 
 
@@ -109,7 +111,7 @@ def test_no_protocol_declares_an_anticoagulant_and_an_nsaid_in_its_discharge_lis
             continue
         for country in ("japan", "us"):
             names = [
-                resolve_drug(e["drug_id"]).names["en"] if e.get("drug_id") else str(e.get("drug") or "")
+                resolve_drug(e["drug_id"]).names["en"] if e.get("drug_id") else str(e.get("drug_name") or "")
                 for e in block.get(country) or []
             ]
             classes = [set(drug_safety.resolve_classes(n)) for n in names]

@@ -44,7 +44,7 @@ def _iv_entries() -> list[tuple[str, int, dict]]:
 def test_every_iv_regimen_drug_resolves_to_its_own_table_entry() -> None:
     default = load_iv_infusion_defaults()["default"]
     for name, i, entry in _iv_entries():
-        display = str(entry.get("drug") or entry["drug_id"])
+        display = str(entry.get("drug_name") or entry["drug_id"])
         resolved = resolve_iv_infusion_default(display, str(entry.get("drug_id") or ""))
         assert resolved is not None and resolved is not default, (name, i, display)
 

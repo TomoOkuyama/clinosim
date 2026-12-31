@@ -61,7 +61,7 @@ class _Regimen(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    drug: str = Field(min_length=1)
+    drug_name: str = Field(min_length=1)
     dose_quantity: float = Field(gt=0)
     dose_unit: str = Field(min_length=1)
     route: str = Field(min_length=1)
@@ -258,7 +258,7 @@ def should_skip_dvt_prophylaxis(
     # (Enoxaparin) would create a major/contraindicated pair with an
     # already-active med (chronic aspirin, in-encounter NSAID, etc.).
     if not candidate_drug:
-        candidate_drug = _default_dvt_regimen()["drug"]
+        candidate_drug = _default_dvt_regimen()["drug_name"]
     active_names = [
         m if isinstance(m, str) else str(getattr(m, "drug_name", None) or getattr(m, "drug", None) or "") for m in meds
     ]
@@ -384,7 +384,7 @@ def dvt_prophylaxis_skip(
         encounter=encounter,
         admission_dx_code=admission_dx_code,
         active_medications=[m for m in chronic + in_encounter if m],
-        candidate_drug=dvt_regimen(country)["drug"],
+        candidate_drug=dvt_regimen(country)["drug_name"],
     )
 
 
@@ -560,7 +560,7 @@ def build_dvt_prophylaxis_orders(
         periods = [p for p in periods if p[0] < therapeutic_start]
     # Issue #4384: a bleed's hold of the prophylaxis drug holds it for the rest
     # of the stay: no order (a renal dose change included) starts at or after it.
-    held_at = bleed_hold_time(stay_orders, regimen["drug"])
+    held_at = bleed_hold_time(stay_orders, regimen["drug_name"])
     if held_at is not None:
         periods = [p for p in periods if p[0] < held_at]
 
@@ -576,7 +576,7 @@ def build_dvt_prophylaxis_orders(
             patient_id=getattr(patient, "patient_id", "") if patient else "",
             order_type=OrderType.MEDICATION,
             order_code="",
-            display_name=regimen["drug"],
+            display_name=regimen["drug_name"],
             urgency="routine",
             clinical_intent=localized_field(rule, "clinical_intent", "en"),
             clinical_intent_ja=language_slot(rule.get("clinical_intent"), "ja"),

@@ -22,7 +22,7 @@ _DISEASES = Path(clinosim.__file__).parent / "modules/disease/reference_data"
 
 def _name_only(node: object) -> list[str]:
     if isinstance(node, dict):
-        found = [node["drug"]] if isinstance(node.get("drug"), str) and not node.get("drug_id") else []
+        found = [node["drug_name"]] if isinstance(node.get("drug_name"), str) and not node.get("drug_id") else []
         return found + [n for v in node.values() for n in _name_only(v)]
     if isinstance(node, list):
         return [n for v in node for n in _name_only(v)]
@@ -36,7 +36,9 @@ def test_no_name_only_drug_entry_outside_the_exemption() -> None:
 
 def test_loader_rejects_a_name_only_drug() -> None:
     with pytest.raises(ValueError, match="without a drug_id"):
-        _validate_no_name_only_drug("x", {"drugs": {"first_line": {"us": [{"drug": "Some drug", "dose": "1 mg"}]}}})
+        _validate_no_name_only_drug(
+            "x", {"drugs": {"first_line": {"us": [{"drug_name": "Some drug", "dose": "1 mg"}]}}}
+        )
     _validate_no_name_only_drug("x", {"drugs": {"first_line": {"us": [{"drug_id": "heparin"}]}}})
 
 

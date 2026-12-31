@@ -206,7 +206,9 @@ def test_discharge_rx_replaces_ibuprofen_in_aspirin_allergy() -> None:
     patient = _patient(_allergy(ASPIRIN))
     protocol = SimpleNamespace(
         disease_id="fixture",
-        drugs={"discharge_oral": {"us": [{"drug": "Ibuprofen", "dose": "400mg", "route": "PO", "frequency": "tid"}]}},
+        drugs={
+            "discharge_oral": {"us": [{"drug_name": "Ibuprofen", "dose": "400mg", "route": "PO", "frequency": "tid"}]}
+        },
     )
     rx = build_discharge_rx(
         patient=patient,

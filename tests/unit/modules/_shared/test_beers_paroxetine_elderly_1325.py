@@ -21,11 +21,11 @@ from clinosim.modules._shared import sample_with_exclusive_classes
 
 def _f41_specs():
     return [
-        {"drug": "Escitalopram", "drug_class": "ssri", "probability": 0.28},
-        {"drug": "Sertraline", "drug_class": "ssri", "probability": 0.22},
-        {"drug": "Paroxetine", "drug_class": "ssri", "probability": 0.10, "max_age": 64},
-        {"drug": "Venlafaxine", "drug_class": "snri", "probability": 0.15},
-        {"drug": "Duloxetine", "drug_class": "snri", "probability": 0.10},
+        {"drug_name": "Escitalopram", "drug_class": "ssri", "probability": 0.28},
+        {"drug_name": "Sertraline", "drug_class": "ssri", "probability": 0.22},
+        {"drug_name": "Paroxetine", "drug_class": "ssri", "probability": 0.10, "max_age": 64},
+        {"drug_name": "Venlafaxine", "drug_class": "snri", "probability": 0.15},
+        {"drug_name": "Duloxetine", "drug_class": "snri", "probability": 0.10},
     ]
 
 
@@ -38,7 +38,7 @@ def test_paroxetine_never_picked_for_age_70():
             np.random.default_rng(seed),
             patient_age=70,
         )
-        names = {d["drug"] for d in picked}
+        names = {d["drug_name"] for d in picked}
         assert "Paroxetine" not in names, f"seed={seed} picked Paroxetine at age 70"
 
 
@@ -54,7 +54,7 @@ def test_paroxetine_still_picked_for_age_40():
             np.random.default_rng(seed),
             patient_age=40,
         )
-        if any(d["drug"] == "Paroxetine" for d in picked):
+        if any(d["drug_name"] == "Paroxetine" for d in picked):
             hits += 1
     assert hits > 20, f"Paroxetine picked only {hits}/500 at age 40 — expected ≈ 50"
 
@@ -69,7 +69,7 @@ def test_paroxetine_picked_at_age_64_boundary():
             np.random.default_rng(seed),
             patient_age=64,
         )
-        if any(d["drug"] == "Paroxetine" for d in picked):
+        if any(d["drug_name"] == "Paroxetine" for d in picked):
             hits += 1
     assert hits > 20, f"Paroxetine picked only {hits}/500 at age 64 — expected ≈ 50 (boundary inclusive)"
 
@@ -83,7 +83,7 @@ def test_paroxetine_dropped_at_age_65_boundary():
             np.random.default_rng(seed),
             patient_age=65,
         )
-        assert "Paroxetine" not in {d["drug"] for d in picked}
+        assert "Paroxetine" not in {d["drug_name"] for d in picked}
 
 
 def test_elderly_still_receive_geriatric_first_line_ssri():
@@ -97,7 +97,7 @@ def test_elderly_still_receive_geriatric_first_line_ssri():
             np.random.default_rng(seed),
             patient_age=80,
         )
-        names = {d["drug"] for d in picked}
+        names = {d["drug_name"] for d in picked}
         if names & {"Sertraline", "Escitalopram"}:
             ssri_hits += 1
     # 0.28 + 0.22 = 0.50 residual ssri probability after Paroxetine drop
@@ -115,6 +115,6 @@ def test_no_age_parameter_preserves_pre_1325_behavior():
             {"ssri", "snri"},
             np.random.default_rng(seed),
         )
-        if any(d["drug"] == "Paroxetine" for d in picked):
+        if any(d["drug_name"] == "Paroxetine" for d in picked):
             hits += 1
     assert hits > 20, f"Paroxetine picked only {hits}/500 with no age gate — regression"

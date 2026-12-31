@@ -530,7 +530,7 @@ class _Unavailable(BaseModel):
 class _Prescription(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    drug: str
+    drug_name: str
     dose: str | None = None
     route: str | None = None
     frequency: str | None = None
@@ -1073,7 +1073,7 @@ class EncounterConditionProtocol(BaseModel):
         for rx in self.discharge_prescriptions:
             spec = rx.model_dump()
             for key in [None, *spec["locale_name"], *spec["locale_dose"]]:
-                name = spec["locale_name"].get(key or "") or spec["drug"]
+                name = spec["locale_name"].get(key or "") or spec["drug_name"]
                 if not prescription_dose(spec, name, key):
                     where = f" ({key})" if key else ""
                     raise ValueError(f"{self.condition_id}: discharge prescription {name!r}{where} has no dose or sig")

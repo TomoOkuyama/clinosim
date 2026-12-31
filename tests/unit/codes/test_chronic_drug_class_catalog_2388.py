@@ -47,9 +47,9 @@ def _exclusive(node: Any):
 
 def test_every_drug_class_is_a_catalog_class_of_its_drug() -> None:
     bad = [
-        (e.get("drug_id") or e.get("drug"), e["drug_class"])
+        (e.get("drug_id") or e.get("drug_name"), e["drug_class"])
         for e in _entries(_yaml("locale/shared/chronic_medications.yaml"))
-        if e["drug_class"] not in drug_classes(str(e.get("drug_id") or e.get("drug")))
+        if e["drug_class"] not in drug_classes(str(e.get("drug_id") or e.get("drug_name")))
     ]
     assert not bad, bad
 

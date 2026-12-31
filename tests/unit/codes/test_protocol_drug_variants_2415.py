@@ -35,7 +35,7 @@ def test_no_resolvable_drug_name_in_protocols() -> None:
 
     def walk(x: Any) -> None:
         if isinstance(x, dict):
-            name = x.get("drug")
+            name = x.get("drug_name")
             if isinstance(name, str) and drug_ref(name):
                 hits.append(name)
             for v in x.values():

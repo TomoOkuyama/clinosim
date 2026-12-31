@@ -89,9 +89,9 @@ discharge_instructions:
 follow_up: {en: "urology within 1-2 weeks", ja: "1〜2週間以内に泌尿器科を受診"}
 
 discharge_prescriptions:
-  - {drug: "Tamsulosin 0.4mg", route: "PO", frequency: "daily", duration_days: 14, probability: 0.7}
-  - {drug: "Ibuprofen 600mg", locale_name: {jp: "Ibuprofen 200mg"}, route: "PO", frequency: "tid PRN", duration_days: 7, probability: 0.8}
-  - {drug: "Oxycodone 5mg", locale_exclude: [JP], route: "PO", frequency: "q6h PRN", duration_days: 3, probability: 0.3}
+  - {drug_name: "Tamsulosin 0.4mg", route: "PO", frequency: "daily", duration_days: 14, probability: 0.7}
+  - {drug_name: "Ibuprofen 600mg", locale_name: {jp: "Ibuprofen 200mg"}, route: "PO", frequency: "tid PRN", duration_days: 7, probability: 0.8}
+  - {drug_name: "Oxycodone 5mg", locale_exclude: [JP], route: "PO", frequency: "q6h PRN", duration_days: 3, probability: 0.3}
 
 probability: 0.04
 age_distribution: adults

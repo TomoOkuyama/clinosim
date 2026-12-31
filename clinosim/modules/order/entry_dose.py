@@ -45,7 +45,7 @@ def resolve_entry_dose(
     if not start:
         return own
     if spec.get("home_dose") == "resume":
-        wanted = drug_key(str(spec.get("drug_id") or spec.get("drug") or ""))
+        wanted = drug_key(str(spec.get("drug_id") or spec.get("drug_name") or ""))
         for med in home_meds:
             if med.dose and drug_key(med.drug_name) == wanted:
                 return {"dose": med.dose, "route": med.route or own["route"], "frequency": med.frequency}

@@ -82,8 +82,8 @@ discharge_instructions:
 follow_up: {en: "primary care physician if not improving after 48 hours", ja: "48時間で改善しなければかかりつけ医を受診"}
 
 discharge_prescriptions:
-  - {drug: "Ondansetron 4mg", route: "PO", frequency: "q8h PRN", duration_days: 3, probability: 0.5}
-  - {drug: "Loperamide 2mg", route: "PO", frequency: "PRN after each loose stool (max 4/day)", duration_days: 3, probability: 0.2}
+  - {drug_name: "Ondansetron 4mg", route: "PO", frequency: "q8h PRN", duration_days: 3, probability: 0.5}
+  - {drug_name: "Loperamide 2mg", route: "PO", frequency: "PRN after each loose stool (max 4/day)", duration_days: 3, probability: 0.2}
 
 probability: 0.05  # relative frequency among ED visits
 age_distribution: all

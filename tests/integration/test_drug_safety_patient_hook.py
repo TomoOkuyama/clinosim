@@ -47,7 +47,7 @@ def test_derive_home_meds_skip_log_populated_with_synthetic_data(monkeypatch) ->
         "TEST_CODE": {
             "medications": [
                 {
-                    "drug": "Warfarin",
+                    "drug_name": "Warfarin",
                     "drug_ja": "ワルファリン",
                     "route": "PO",
                     "dose": "3mg",
@@ -55,7 +55,7 @@ def test_derive_home_meds_skip_log_populated_with_synthetic_data(monkeypatch) ->
                     "probability": 1.0,
                 },
                 {
-                    "drug": "Aspirin",
+                    "drug_name": "Aspirin",
                     "drug_ja": "アスピリン",
                     "route": "PO",
                     "dose": "100mg",

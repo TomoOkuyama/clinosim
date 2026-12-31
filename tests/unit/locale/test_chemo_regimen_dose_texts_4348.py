@@ -21,7 +21,7 @@ _AMOUNT = re.compile(
     re.IGNORECASE,
 )
 _KEYS = {
-    "drug",
+    "drug_name",
     "drug_id",
     "dose",
     "locale_dose",

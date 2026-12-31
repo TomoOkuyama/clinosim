@@ -118,8 +118,8 @@ follow_up_by_closure:
 follow_up: {en: "wound check in 2-3 days or sooner for signs of infection", ja: "2〜3日後に創部の確認（感染徴候があれば早めに受診）"}
 
 discharge_prescriptions:
-  - {drug: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, route: "PO", frequency: "tid PRN", duration_days: 5, probability: 0.6}
-  - {drug: "Cephalexin 500mg", route: "PO", frequency: "qid", duration_days: 7, probability: 0.15}
+  - {drug_name: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, route: "PO", frequency: "tid PRN", duration_days: 5, probability: 0.6}
+  - {drug_name: "Cephalexin 500mg", route: "PO", frequency: "qid", duration_days: 7, probability: 0.15}
 
 probability: 0.12  # relative frequency among ED visits
 age_distribution: all
