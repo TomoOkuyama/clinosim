@@ -112,7 +112,7 @@ def _charted_weight(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_us_famotidine_is_halved_below_crcl_50() -> None:
     order = _adjust("US", 3.0)  # CrCl about 22
-    assert (order.dose_quantity, order.dose_unit, order.frequency) == (10.0, "mg", "Q12H")
+    assert (order.dose_quantity, order.dose_unit, order.frequency) == (10.0, "mg", "q12h")
     assert order.renal_dose_adjusted
 
 
@@ -123,9 +123,9 @@ def test_us_famotidine_unchanged_at_normal_clearance() -> None:
 
 def test_jp_famotidine_bands() -> None:
     mid = _adjust("JP", 1.7)  # CrCl about 43: 10 mg twice daily
-    assert (mid.dose_quantity, mid.frequency) == (10.0, "Q12H")
+    assert (mid.dose_quantity, mid.frequency) == (10.0, "q12h")
     low = _adjust("JP", 3.5)  # CrCl about 19: 5 mg once daily, the written interval follows
-    assert (low.dose_quantity, low.frequency) == (5.0, "DAILY")
+    assert (low.dose_quantity, low.frequency) == (5.0, "daily")
     assert "q12h" not in low.display_name.lower()
 
 

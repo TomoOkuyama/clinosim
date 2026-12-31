@@ -45,7 +45,7 @@ def _placed(drug: str, dose: str, creatinine: float | None):
 def test_a_day_loop_start_is_placed_with_its_renal_dose_decided() -> None:
     # 70-year-old man, 70 kg, creatinine 4.0: Cockcroft-Gault about 17 mL/min.
     order = _placed("meropenem", "2g IV q8h", 4.0)
-    assert (order.dose_quantity, order.dose_unit, order.frequency) == (1.0, "g", "Q12H")
+    assert (order.dose_quantity, order.dose_unit, order.frequency) == (1.0, "g", "q12h")
     assert order.renal_dose_adjusted and order.renal_crcl_ml_per_minute == pytest.approx(17.0, abs=0.1)
     assert "CrCl 17" in order.clinical_intent
     assert snapshot().get("renal.antibiotic_dose.placement.decided") == 1
@@ -56,7 +56,7 @@ def test_a_start_without_a_creatinine_is_decided_on_the_home_creatinine() -> Non
     (renal reserve 0.8: about 1.0 mg/dL, above every band) decides."""
     order = _placed("meropenem", "2g IV q8h", None)
     assert order.renal_crcl_ml_per_minute is not None and order.renal_crcl_ml_per_minute > 50
-    assert not order.renal_dose_adjusted and (order.dose_quantity, order.frequency) == (2.0, "Q8H")
+    assert not order.renal_dose_adjusted and (order.dose_quantity, order.frequency) == (2.0, "q8h")
     assert snapshot().get("renal.antibiotic_dose.placement.home_creatinine") == 1
 
 

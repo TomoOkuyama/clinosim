@@ -63,14 +63,14 @@ def test_a_creatinine_resulted_after_placement_changes_the_regimen() -> None:
     later puts the clearance at about 16 mL/min (10-25: half the dose every
     12 hours), so the running order is stopped and replaced from then."""
     order = _placed("meropenem", "2g IV q8h", "US")
-    assert not order.renal_dose_adjusted and (order.dose_quantity, order.frequency) == (2.0, "Q8H")
+    assert not order.renal_dose_adjusted and (order.dose_quantity, order.frequency) == (2.0, "q8h")
     result = _creatinine(4.0, _ADM + timedelta(hours=2))
     marker, replacement = _review([order], [result], "US", 0)
     assert sm.is_stop_marker(marker) and sm.is_stop_order_id(marker)
     assert (marker.stops_order_id, marker.stop_reason) == (order.order_id, "renal_dose_change")
     assert marker.ordered_datetime == replacement.ordered_datetime == result.result_datetime
     assert replacement.prior_order_id == order.order_id
-    assert (replacement.dose_quantity, replacement.dose_unit, replacement.frequency) == (1.0, "g", "Q12H")
+    assert (replacement.dose_quantity, replacement.dose_unit, replacement.frequency) == (1.0, "g", "q12h")
     assert replacement.renal_dose_adjusted and replacement.renal_crcl_ml_per_minute == pytest.approx(16.2, abs=0.1)
     assert "CrCl 16" in replacement.clinical_intent and "CCr 16" in replacement.clinical_intent_ja
     # Issue #4341: the order name states the regimen ordered after the change.
@@ -80,7 +80,7 @@ def test_a_creatinine_resulted_after_placement_changes_the_regimen() -> None:
     # first, STAT-free dose was at 16:00 on the admission day).
     assert replacement.first_dose_at_start and replacement.administration_start == _day_start(1)
     # The running order is not rewritten: its doses before the change stand.
-    assert (order.dose_quantity, order.frequency) == (2.0, "Q8H")
+    assert (order.dose_quantity, order.frequency) == (2.0, "q8h")
 
 
 def test_a_result_in_the_same_band_keeps_the_order() -> None:
@@ -106,11 +106,11 @@ def test_a_result_known_at_placement_is_not_reviewed_again() -> None:
 def test_a_recovered_clearance_gives_the_written_regimen_again() -> None:
     first = _creatinine(4.0, _ADM + timedelta(minutes=30))
     order = _placed("meropenem", "2g IV q8h", "US", [first])
-    assert (order.dose_quantity, order.frequency) == (1.0, "Q12H")
+    assert (order.dose_quantity, order.frequency) == (1.0, "q12h")
     recovered = _creatinine(0.9, _ADM + timedelta(days=2, hours=1))
     marker, replacement = _review([order], [first, recovered], "US", 2)
     assert marker.stops_order_id == order.order_id
-    assert (replacement.dose_quantity, replacement.dose_unit, replacement.frequency) == (2.0, "g", "Q8H")
+    assert (replacement.dose_quantity, replacement.dose_unit, replacement.frequency) == (2.0, "g", "q8h")
     assert not replacement.renal_dose_adjusted and replacement.renal_written_regimen == {}
     assert order.display_name == "Meropenem 1g IV q12h"
     assert order.renal_written_regimen["display_name"] == "Meropenem 2g IV q8h"
@@ -161,7 +161,7 @@ def test_a_change_before_the_first_dose_gives_the_first_dose() -> None:
     _marker, replacement = _review([order], [early], "US", 0)
     stat_dose = generate_mar(_patient(), [order], 0, _ADM, roster=StaffRoster(), rng=np.random.default_rng(0))[0]
     assert replacement.administration_start == stat_dose.scheduled_datetime > early.result_datetime
-    assert (replacement.dose_quantity, replacement.dose_unit, replacement.frequency) == (1.0, "g", "Q12H")
+    assert (replacement.dose_quantity, replacement.dose_unit, replacement.frequency) == (1.0, "g", "q12h")
     # The first dose is given as written, under the written regimen's name;
     # the order names the band regimen (Issues #3961, #4341).
     assert replacement.renal_first_dose == "2.0g" and replacement.renal_first_dose_name == "Cefazolin 2g IV q8h"

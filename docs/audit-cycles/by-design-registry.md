@@ -314,8 +314,8 @@ Each entry has six fields:
 
 - **id**: `cy8-20-mar-device-iv-infusion-only`
 - **observation**: Most (96.5%) of `MedicationAdministration.ndjson` records lack `device`. Only IV continuous-infusion admins emit it, at ~3.5%.
-- **by_design_reason**: `device` is the field that references the administration equipment such as an infusion pump. Oral / IM / SC / SL / topical admins do not need a pump, so clinically-accurate operation is to reference `Device/dev-infusion-pump` only for IV continuous-infusion admins (dose_text contains CONTINUOUS/DRIP/`/h` + route=IV). Fabrication avoided (no fictional Device pinned to oral drugs).
-- **signature**: An MAR missing device has `dosage.route.text != "IV"` OR `dosage.text` does not contain CONTINUOUS/DRIP/`/h`. Missing device on IV + CONTINUOUS = a real bug (out of scope for this registry).
+- **by_design_reason**: `device` is the field that references the administration equipment such as an infusion pump. Oral / IM / SC / SL / topical admins do not need a pump, so clinically-accurate operation is to reference `Device/dev-infusion-pump` only for IV continuous-infusion admins (dose_text contains `continuous` / `drip` / `/h` in any letter case + route=IV). Fabrication avoided (no fictional Device pinned to oral drugs).
+- **signature**: An MAR missing device has `dosage.route.text != "IV"` OR `dosage.text` does not contain `continuous` / `drip` / `/h` (in any letter case). Missing device on IV + continuous = a real bug (out of scope for this registry).
 - **established**: 2026-07-13 (Cycle 8)
 - **established_pr**: cycle 8 close
 - **revalidation_check**: Aggregate route + dose_text across MARs missing device; confirm the condition above. Guarantee 100% device fire on IV continuous infusion.

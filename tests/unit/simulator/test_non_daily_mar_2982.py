@@ -50,26 +50,26 @@ def _given(order: Order, days: int) -> list:
 
 
 def test_weekly_order_yields_one_administration_in_a_5_day_stay() -> None:
-    assert len(_given(_order("WEEKLY", "35mg"), 5)) == 1
+    assert len(_given(_order("weekly", "35mg"), 5)) == 1
 
 
 def test_weekly_order_is_given_every_seventh_day() -> None:
-    doses = sorted(m.scheduled_datetime for m in _given(_order("WEEKLY", "35mg"), 15))
+    doses = sorted(m.scheduled_datetime for m in _given(_order("weekly", "35mg"), 15))
     assert [d.date() for d in doses] == [(_ADM + timedelta(days=n)).date() for n in (0, 7, 14)]
 
 
 def test_monthly_injection_is_given_once_in_a_two_week_stay() -> None:
-    assert len(_given(_order("MONTHLY", "380mg", name="Naltrexone", route="IM"), 14)) == 1
+    assert len(_given(_order("monthly", "380mg", name="Naltrexone", route="IM"), 14)) == 1
 
 
 def test_weekly_dose_text_is_not_turned_into_a_daily_order() -> None:
-    assert parse_dose_string("70mg PO weekly")["frequency"] == "WEEKLY"
+    assert parse_dose_string("70mg PO weekly")["frequency"] == "weekly"
     order = _order("", "70mg PO weekly")
-    assert (order.frequency, order.frequency_per_day) == ("WEEKLY", None)
+    assert (order.frequency, order.frequency_per_day) == ("weekly", None)
 
 
 def test_daily_order_is_unchanged() -> None:
-    assert len(_given(_order("DAILY", "10mg", name="Amlodipine"), 3)) == 3
+    assert len(_given(_order("daily", "10mg", name="Amlodipine"), 3)) == 3
 
 
 def test_alendronate_is_held_for_renal_impairment() -> None:

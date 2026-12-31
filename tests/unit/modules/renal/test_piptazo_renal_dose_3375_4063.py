@@ -84,13 +84,13 @@ def _regimen(order: Order) -> tuple:
         # Table 1, All Indications (except nosocomial pneumonia): greater than 40
         # mL/min 3.375 every 6 hours (unchanged); 20 to 40 2.25 every 6 hours;
         # less than 20 2.25 every 8 hours.
-        (60, (3.375, "g", "Q6H", 4, False)),
-        (41, (3.375, "g", "Q6H", 4, False)),
-        (40, (2.25, "g", "Q6H", 4, True)),
-        (30, (2.25, "g", "Q6H", 4, True)),
-        (20, (2.25, "g", "Q6H", 4, True)),
-        (19, (2.25, "g", "Q8H", 3, True)),
-        (10, (2.25, "g", "Q8H", 3, True)),
+        (60, (3.375, "g", "q6h", 4, False)),
+        (41, (3.375, "g", "q6h", 4, False)),
+        (40, (2.25, "g", "q6h", 4, True)),
+        (30, (2.25, "g", "q6h", 4, True)),
+        (20, (2.25, "g", "q6h", 4, True)),
+        (19, (2.25, "g", "q8h", 3, True)),
+        (10, (2.25, "g", "q8h", 3, True)),
     ],
 )
 def test_us_3375_order_follows_the_all_indications_column(_dosed, crcl: float, regimen: tuple) -> None:
@@ -105,9 +105,9 @@ def test_us_3375_order_follows_the_all_indications_column(_dosed, crcl: float, r
     ("crcl", "regimen"),
     [
         # The 4.5 g order keeps the nosocomial pneumonia column.
-        (41, (4.5, "g", "Q6H", 4, False)),
-        (30, (3.375, "g", "Q6H", 4, True)),
-        (15, (2.25, "g", "Q6H", 4, True)),
+        (41, (4.5, "g", "q6h", 4, False)),
+        (30, (3.375, "g", "q6h", 4, True)),
+        (15, (2.25, "g", "q6h", 4, True)),
     ],
 )
 def test_us_4500_order_keeps_the_nosocomial_pneumonia_column(_dosed, crcl: float, regimen: tuple) -> None:
@@ -115,7 +115,7 @@ def test_us_4500_order_keeps_the_nosocomial_pneumonia_column(_dosed, crcl: float
 
 
 def test_a_dose_of_no_column_and_jp_are_not_adjusted(_dosed) -> None:
-    assert _regimen(_dosed("2.25g IV q6h", 15)) == (2.25, "g", "Q6H", 4, False)
+    assert _regimen(_dosed("2.25g IV q6h", 15)) == (2.25, "g", "q6h", 4, False)
     jp = _dosed("3.375g IV q6h", 15, "JP")
     assert not jp.renal_dose_adjusted and jp.renal_crcl_ml_per_minute is None
 

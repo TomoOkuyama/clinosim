@@ -82,7 +82,7 @@ def test_alcohol_withdrawal_orders_iv_thiamine_ahead_of_the_saline(country: str)
     (thiamine,) = [o for o in meds if o.drug_id == "thiamine"]
     (saline,) = [o for o in meds if o.supportive_type == "IV_fluid"]
     assert thiamine.route == "IV"
-    assert thiamine.frequency == "DAILY"
+    assert thiamine.frequency == "daily"
     # Placed in the first-line block, which precedes the supportive block.
     assert names.index(thiamine.display_name) < names.index(saline.display_name)
 

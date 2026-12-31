@@ -93,23 +93,23 @@ def test_cockcroft_gault_matches_the_issue_example() -> None:
 
 def test_jp_meropenem_1g_q8h_at_crcl_16_becomes_500mg_q12h() -> None:
     order = _adjust(_order("meropenem", "1g IV q8h", "JP"), 3.96, "JP")
-    assert (order.dose_quantity, order.dose_unit, order.frequency, order.frequency_per_day) == (500.0, "mg", "Q12H", 2)
+    assert (order.dose_quantity, order.dose_unit, order.frequency, order.frequency_per_day) == (500.0, "mg", "q12h", 2)
     assert order.renal_dose_adjusted and order.renal_crcl_ml_per_minute == pytest.approx(16.4, abs=0.1)
     assert "CrCl 16" in order.clinical_intent and "CCr 16" in order.clinical_intent_ja
 
 
 def test_us_meropenem_2g_q8h_at_crcl_11_becomes_1g_q12h() -> None:
     order = _adjust(_order("meropenem", "2g IV q8h", "US"), 5.33, "US", _patient(98, "M", 99.8))
-    assert (order.dose_quantity, order.dose_unit, order.frequency) == (1.0, "g", "Q12H")
+    assert (order.dose_quantity, order.dose_unit, order.frequency) == (1.0, "g", "q12h")
 
 
 @pytest.mark.parametrize(
     ("creatinine", "dose", "unit", "frequency"),
     [
-        (0.9, 1.0, "g", "Q8H"),  # CrCl > 50: unchanged
-        (1.5, 1.0, "g", "Q12H"),  # 26-50: the dose, every 12 hours
-        (3.0, 500.0, "mg", "Q12H"),  # 10-25: half dose, every 12 hours
-        (7.5, 500.0, "mg", "DAILY"),  # < 10: half dose, every 24 hours
+        (0.9, 1.0, "g", "q8h"),  # CrCl > 50: unchanged
+        (1.5, 1.0, "g", "q12h"),  # 26-50: the dose, every 12 hours
+        (3.0, 500.0, "mg", "q12h"),  # 10-25: half dose, every 12 hours
+        (7.5, 500.0, "mg", "daily"),  # < 10: half dose, every 24 hours
     ],
 )
 def test_meropenem_label_bands(creatinine: float, dose: float, unit: str, frequency: str) -> None:
@@ -119,18 +119,18 @@ def test_meropenem_label_bands(creatinine: float, dose: float, unit: str, freque
 
 def test_normal_renal_function_keeps_the_standard_dose_and_is_decided_once() -> None:
     order = _adjust(_order("meropenem", "1g IV q8h", "JP"), 0.8, "JP")
-    assert (order.dose_quantity, order.frequency, order.renal_dose_adjusted) == (1.0, "Q8H", False)
+    assert (order.dose_quantity, order.frequency, order.renal_dose_adjusted) == (1.0, "q8h", False)
     assert order.renal_crcl_ml_per_minute is not None
     # A later, worse creatinine does not re-dose the decided order.
     _adjust(order, 5.0, "JP")
-    assert (order.dose_quantity, order.frequency) == (1.0, "Q8H")
+    assert (order.dose_quantity, order.frequency) == (1.0, "q8h")
 
 
 def test_us_piperacillin_tazobactam_bands_follow_the_nosocomial_pneumonia_column() -> None:
     mid = _adjust(_order("piperacillin_tazobactam", "4.5g IV q6h", "US"), 2.0, "US")  # CrCl about 31
-    assert (mid.dose_quantity, mid.dose_unit, mid.frequency) == (3.375, "g", "Q6H")
+    assert (mid.dose_quantity, mid.dose_unit, mid.frequency) == (3.375, "g", "q6h")
     low = _adjust(_order("piperacillin_tazobactam", "4.5g IV q6h", "US"), 4.0, "US")  # about 16
-    assert (low.dose_quantity, low.frequency) == (2.25, "Q6H")
+    assert (low.dose_quantity, low.frequency) == (2.25, "q6h")
 
 
 def test_other_dose_of_pip_tazo_is_not_adjusted() -> None:

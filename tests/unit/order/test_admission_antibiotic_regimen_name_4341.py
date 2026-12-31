@@ -40,7 +40,7 @@ def test_the_naming_rule_is_the_drug_then_its_written_dose() -> None:
 def test_an_admission_antibiotic_is_named_with_its_regimen() -> None:
     (order,) = _orders({"drug_id": "piperacillin_tazobactam", "dose": "4.5g IV q6h"})
     assert order.display_name == "Piperacillin/Tazobactam 4.5g IV q6h"
-    assert (order.dose_quantity, order.frequency) == (4.5, "Q6H")
+    assert (order.dose_quantity, order.frequency) == (4.5, "q6h")
 
 
 def test_an_admission_antibiotic_is_named_as_the_day_loop_names_it() -> None:

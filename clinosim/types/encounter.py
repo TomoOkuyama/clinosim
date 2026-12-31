@@ -275,7 +275,7 @@ class Order:
     # Structured medication fields (populated when order_type=MEDICATION)
     dose_quantity: float | None = None  # numeric dose value
     dose_unit: str = ""  # "mg" | "g" | "mL" | "unit"
-    frequency: str = ""  # "BID" | "TID" | "q8h" | "once" | "continuous"
+    frequency: str = ""  # "daily" | "bid" | "q8h" | "q6h PRN" | "once" | "continuous"
     frequency_per_day: int | None = None  # times per day for FHIR timing
     route: str = ""  # "PO" | "IV" | "SC" | "IM" | "SL" | "topical"
     duration_days: int | None = None

@@ -99,9 +99,9 @@ def test_the_stability_rule_is_stated_in_the_yaml() -> None:
 def test_a_creatinine_oscillating_across_a_boundary_gives_one_change_not_three() -> None:
     # Creatinine 1.0 (clearance 68) places the written 1 g q8h; 2.0 (34) is the q12h band.
     placed = _placed(1.0)
-    assert (placed.dose_quantity, placed.frequency) == (1.0, "Q8H")
+    assert (placed.dose_quantity, placed.frequency) == (1.0, "q8h")
     first = _review(placed, [(0, 1.0), (24, 2.0)])
-    assert first is not None and first.regimen is not None and first.regimen.frequency == "Q12H"
+    assert first is not None and first.regimen is not None and first.regimen.frequency == "q12h"
     running = _replaced(first)
     fired_counters.reset()
     # The next day's result is back across the boundary (68 again): held.
@@ -119,7 +119,7 @@ def test_a_sustained_change_is_applied_once_the_dwell_is_over() -> None:
     # Creatinine back to 1.0 and staying there: applied from the first result after the dwell.
     after = _review(running, [(24, 2.0), (48, 1.0), (24 + 24 * 3 + 1, 1.0)], first.result_datetime)
     assert after is not None and after.regimen is not None
-    assert (after.regimen.dose_quantity, after.regimen.frequency) == (1.0, "Q8H")
+    assert (after.regimen.dose_quantity, after.regimen.frequency) == (1.0, "q8h")
 
 
 def test_a_clearance_two_band_edges_away_is_applied_inside_the_dwell() -> None:
@@ -130,7 +130,7 @@ def test_a_clearance_two_band_edges_away_is_applied_inside_the_dwell() -> None:
     # Creatinine 9.0 gives a clearance of 7: below the edges 25 and 9 from 34 (two steps).
     worse = _review(running, [(24, 2.0), (48, 9.0)], first.result_datetime)
     assert worse is not None and worse.regimen is not None
-    assert (worse.regimen.dose_quantity, worse.regimen.frequency) == (500.0, "DAILY")
+    assert (worse.regimen.dose_quantity, worse.regimen.frequency) == (500.0, "daily")
 
 
 def test_an_order_no_review_has_replaced_is_not_held() -> None:

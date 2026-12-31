@@ -40,16 +40,16 @@ _ADM = datetime(2025, 10, 10, 9, 0)
 @pytest.mark.parametrize(
     ("label", "days"),
     [
-        ("Q6MONTHS", 182),
         ("q6months", 182),
+        ("Q6MONTHS", 182),
         ("every 6 months", 182),
         ("Q3MONTHS", 91),
         ("quarterly", 91),
         ("Q12MONTHS", 365),
         ("yearly", 365),
         ("annual", 365),
-        ("WEEKLY", 7),
-        ("MONTHLY", 30),
+        ("weekly", 7),
+        ("monthly", 30),
     ],
 )
 def test_long_interval_tokens_resolve_to_days(label: str, days: int) -> None:
@@ -57,7 +57,7 @@ def test_long_interval_tokens_resolve_to_days(label: str, days: int) -> None:
 
 
 def test_q6months_dose_text_keeps_its_cadence_not_a_daily_default() -> None:
-    assert parse_dose_string("60mg SC q6months")["frequency"] == "Q6MONTHS"
+    assert parse_dose_string("60mg SC q6months")["frequency"] == "q6months"
     order = Order(
         order_id="O1",
         encounter_id="E1",
@@ -68,8 +68,8 @@ def test_q6months_dose_text_keeps_its_cadence_not_a_daily_default() -> None:
         status=OrderStatus.PLACED,
     )
     enrich_medication_order(order, "60mg SC q6months")
-    assert order.frequency == "Q6MONTHS"
-    assert order.frequency != "DAILY"
+    assert order.frequency == "q6months"
+    assert order.frequency != "daily"
 
 
 def _given(order: Order, days: int) -> list:
@@ -145,7 +145,7 @@ def test_weekly_and_monthly_home_medications_are_still_ordered(patient_factory) 
 def test_hour_range_cadence_is_given_at_its_longer_interval(dose: str, per_day: int) -> None:
     parsed = parse_dose_string(dose)
     assert parsed["frequency_per_day"] == per_day
-    assert parsed["frequency"].startswith("Q")
+    assert parsed["frequency"].startswith("q")
 
 
 def test_a_protocol_bolus_series_is_one_bolus_not_a_scheduled_order() -> None:

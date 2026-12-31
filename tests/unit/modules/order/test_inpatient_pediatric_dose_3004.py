@@ -33,7 +33,7 @@ def _order(name: str, dose_str: str = "", drug_id: str = "") -> Order:
 def test_an_18_9_kg_childs_inpatient_oseltamivir_is_38_mg() -> None:
     o = _order("Oseltamivir", "75mg PO BID", drug_id="oseltamivir")
     redose_order_for_child(o, _SEVEN_YEARS, 18.9, country="US")
-    assert (o.dose_quantity, o.dose_unit, o.frequency) == (38.0, "mg", "BID")
+    assert (o.dose_quantity, o.dose_unit, o.frequency) == (38.0, "mg", "bid")
 
 
 def test_a_supportive_order_is_redosed_in_its_name_too() -> None:

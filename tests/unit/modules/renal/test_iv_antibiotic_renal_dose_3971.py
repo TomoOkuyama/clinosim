@@ -97,44 +97,44 @@ def _regimen(order: Order) -> tuple[float | None, str, str | None, int | None]:
 _BANDS = [
     # US cefazolin: 35-54 full dose at >= 8 h (the q8h order stands); 11-34
     # half the dose every 12 h; <= 10 half the dose every 18 to 24 h (24 h).
-    ("cefazolin", "2g IV q8h", "US", 34, 1.0, "g", "Q12H", 2),
-    ("cefazolin", "2g IV q8h", "US", 11, 1.0, "g", "Q12H", 2),
-    ("cefazolin", "2g IV q8h", "US", 10, 1.0, "g", "DAILY", 1),
-    ("cefazolin", "2g IV q8h", "US", 5, 1.0, "g", "DAILY", 1),
+    ("cefazolin", "2g IV q8h", "US", 34, 1.0, "g", "q12h", 2),
+    ("cefazolin", "2g IV q8h", "US", 11, 1.0, "g", "q12h", 2),
+    ("cefazolin", "2g IV q8h", "US", 10, 1.0, "g", "daily", 1),
+    ("cefazolin", "2g IV q8h", "US", 5, 1.0, "g", "daily", 1),
     # US ampicillin / sulbactam: 15-29 every 12 h; 5-14 every 24 h.
-    ("ampicillin_sulbactam", "3g IV q6h", "US", 29, 3.0, "g", "Q12H", 2),
-    ("ampicillin_sulbactam", "3g IV q6h", "US", 15, 3.0, "g", "Q12H", 2),
-    ("ampicillin_sulbactam", "3g IV q6h", "US", 14, 3.0, "g", "DAILY", 1),
-    ("ampicillin_sulbactam", "3g IV q6h", "US", 5, 3.0, "g", "DAILY", 1),
+    ("ampicillin_sulbactam", "3g IV q6h", "US", 29, 3.0, "g", "q12h", 2),
+    ("ampicillin_sulbactam", "3g IV q6h", "US", 15, 3.0, "g", "q12h", 2),
+    ("ampicillin_sulbactam", "3g IV q6h", "US", 14, 3.0, "g", "daily", 1),
+    ("ampicillin_sulbactam", "3g IV q6h", "US", 5, 3.0, "g", "daily", 1),
     # US levofloxacin 750 mg: 20-49 750 mg every 48 h; 10-19 500 mg every 48 h.
-    ("levofloxacin", "750mg IV daily", "US", 49, 750.0, "mg", "Q48H", None),
-    ("levofloxacin", "750mg IV daily", "US", 20, 750.0, "mg", "Q48H", None),
-    ("levofloxacin", "750mg IV daily", "US", 19, 500.0, "mg", "Q48H", None),
-    ("levofloxacin", "750mg IV daily", "US", 10, 500.0, "mg", "Q48H", None),
+    ("levofloxacin", "750mg IV daily", "US", 49, 750.0, "mg", "q48h", None),
+    ("levofloxacin", "750mg IV daily", "US", 20, 750.0, "mg", "q48h", None),
+    ("levofloxacin", "750mg IV daily", "US", 19, 500.0, "mg", "q48h", None),
+    ("levofloxacin", "750mg IV daily", "US", 10, 500.0, "mg", "q48h", None),
     # JP levofloxacin 500 mg: 20-49 250 mg daily; < 20 250 mg every 2 days.
-    ("levofloxacin", "500mg IV daily", "JP", 49, 250.0, "mg", "DAILY", 1),
-    ("levofloxacin", "500mg IV daily", "JP", 20, 250.0, "mg", "DAILY", 1),
-    ("levofloxacin", "500mg IV daily", "JP", 19, 250.0, "mg", "Q48H", None),
+    ("levofloxacin", "500mg IV daily", "JP", 49, 250.0, "mg", "daily", 1),
+    ("levofloxacin", "500mg IV daily", "JP", 20, 250.0, "mg", "daily", 1),
+    ("levofloxacin", "500mg IV daily", "JP", 19, 250.0, "mg", "q48h", None),
     # US ciprofloxacin IV 400 mg: 5-29 200 to 400 mg every 18 to 24 h (400 mg, 24 h).
-    ("ciprofloxacin", "400mg IV q12h", "US", 29, 400.0, "mg", "DAILY", 1),
-    ("ciprofloxacin", "400mg IV q8h", "US", 5, 400.0, "mg", "DAILY", 1),
+    ("ciprofloxacin", "400mg IV q12h", "US", 29, 400.0, "mg", "daily", 1),
+    ("ciprofloxacin", "400mg IV q8h", "US", 5, 400.0, "mg", "daily", 1),
     # JP ciprofloxacin IV: 30-60 200 mg every 12 h; < 30 200 mg every 24 h.
-    ("ciprofloxacin", "400mg IV q8h", "JP", 60, 200.0, "mg", "Q12H", 2),
-    ("ciprofloxacin", "400mg IV q8h", "JP", 30, 200.0, "mg", "Q12H", 2),
-    ("ciprofloxacin", "400mg IV q8h", "JP", 29, 200.0, "mg", "DAILY", 1),
+    ("ciprofloxacin", "400mg IV q8h", "JP", 60, 200.0, "mg", "q12h", 2),
+    ("ciprofloxacin", "400mg IV q8h", "JP", 30, 200.0, "mg", "q12h", 2),
+    ("ciprofloxacin", "400mg IV q8h", "JP", 29, 200.0, "mg", "daily", 1),
     # US cefotaxime: < 20 half the dose.
-    ("cefotaxime", "2g IV q8h", "US", 19, 1.0, "g", "Q8H", 3),
+    ("cefotaxime", "2g IV q8h", "US", 19, 1.0, "g", "q8h", 3),
     # US aztreonam: 10-30 half the dose; < 10 a quarter, at the usual interval.
-    ("aztreonam", "2g IV q8h", "US", 30, 1.0, "g", "Q8H", 3),
-    ("aztreonam", "2g IV q8h", "US", 10, 1.0, "g", "Q8H", 3),
-    ("aztreonam", "2g IV q8h", "US", 9, 500.0, "mg", "Q8H", 3),
+    ("aztreonam", "2g IV q8h", "US", 30, 1.0, "g", "q8h", 3),
+    ("aztreonam", "2g IV q8h", "US", 10, 1.0, "g", "q8h", 3),
+    ("aztreonam", "2g IV q8h", "US", 9, 500.0, "mg", "q8h", 3),
     # US imipenem / cilastatin 500 mg q6h: 60-89 400 mg; 30-59 300 mg; 15-29 200 mg.
-    ("imipenem_cilastatin", "500mg IV q6h", "US", 89, 400.0, "mg", "Q6H", 4),
-    ("imipenem_cilastatin", "500mg IV q6h", "US", 60, 400.0, "mg", "Q6H", 4),
-    ("imipenem_cilastatin", "500mg IV q6h", "US", 59, 300.0, "mg", "Q6H", 4),
-    ("imipenem_cilastatin", "500mg IV q6h", "US", 30, 300.0, "mg", "Q6H", 4),
-    ("imipenem_cilastatin", "500mg IV q6h", "US", 29, 200.0, "mg", "Q6H", 4),
-    ("imipenem_cilastatin", "500mg IV q6h", "US", 15, 200.0, "mg", "Q6H", 4),
+    ("imipenem_cilastatin", "500mg IV q6h", "US", 89, 400.0, "mg", "q6h", 4),
+    ("imipenem_cilastatin", "500mg IV q6h", "US", 60, 400.0, "mg", "q6h", 4),
+    ("imipenem_cilastatin", "500mg IV q6h", "US", 59, 300.0, "mg", "q6h", 4),
+    ("imipenem_cilastatin", "500mg IV q6h", "US", 30, 300.0, "mg", "q6h", 4),
+    ("imipenem_cilastatin", "500mg IV q6h", "US", 29, 200.0, "mg", "q6h", 4),
+    ("imipenem_cilastatin", "500mg IV q6h", "US", 15, 200.0, "mg", "q6h", 4),
 ]
 
 
@@ -197,9 +197,9 @@ def test_an_order_given_less_often_than_the_band_is_not_made_more_frequent() -> 
     """A once-daily cefazolin order is not turned into 1 g every 12 hours (the
     11-34 band); below 10 mL/min it is halved at its own 24-hour interval."""
     daily = _adjust("cefazolin", "2g IV", "US", 20)
-    assert _regimen(daily) == (2.0, "g", "DAILY", 1) and not daily.renal_dose_adjusted
+    assert _regimen(daily) == (2.0, "g", "daily", 1) and not daily.renal_dose_adjusted
     low = _adjust("cefazolin", "2g IV", "US", 8)
-    assert _regimen(low) == (1.0, "g", "DAILY", 1)
+    assert _regimen(low) == (1.0, "g", "daily", 1)
 
 
 def test_a_single_dose_is_not_adjusted() -> None:
@@ -211,7 +211,7 @@ def test_a_single_dose_is_not_adjusted() -> None:
 
 def test_an_order_of_another_dose_than_the_label_table_is_not_adjusted() -> None:
     order = _adjust("imipenem_cilastatin", "1000mg IV q8h", "US", 40)
-    assert (order.dose_quantity, order.frequency, order.renal_dose_adjusted) == (1000.0, "Q8H", False)
+    assert (order.dose_quantity, order.frequency, order.renal_dose_adjusted) == (1000.0, "q8h", False)
 
 
 def test_the_renamed_order_states_the_new_interval() -> None:

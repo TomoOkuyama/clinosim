@@ -39,14 +39,14 @@ def test_an_undecided_order_is_charted_as_written() -> None:
     written regimen in the MAR (it used to be re-dosed at its first dose)."""
     order = _order("meropenem", "1g IV q8h", "JP")
     given = _chart(order)
-    assert order.renal_crcl_ml_per_minute is None and (order.dose_quantity, order.frequency) == (1.0, "Q8H")
+    assert order.renal_crcl_ml_per_minute is None and (order.dose_quantity, order.frequency) == (1.0, "q8h")
     assert given and all(m.dose.startswith("1") for m in given)
 
 
 def test_a_placed_order_is_decided_and_the_mar_does_not_change_it() -> None:
     order = _order("meropenem", "1g IV q8h", "JP")
     decide_renal_dose_at_placement(order, _patient(), _ADM, RenalDoseContext([_creatinine(3.96)], "JP"))
-    assert order.renal_dose_adjusted and (order.dose_quantity, order.frequency) == (500.0, "Q12H")
+    assert order.renal_dose_adjusted and (order.dose_quantity, order.frequency) == (500.0, "q12h")
     assert (order.renal_first_dose, order.renal_first_dose_name) == ("", "")
     decided = replace(order)
     given = _chart(order)

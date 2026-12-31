@@ -102,7 +102,7 @@ def test_the_start_is_compared_as_placed_with_its_renal_dose_decided() -> None:
     stay, run = _stay(), _run(creatinine=4.0)
     dl._start_archetype_treatments(stay, run, 2, _start("meropenem", "2g IV q8h"))
     (running,) = run.orders
-    assert (running.dose_quantity, running.frequency) == (1.0, "Q12H")
+    assert (running.dose_quantity, running.frequency) == (1.0, "q12h")
     reset()
     dl._start_archetype_treatments(stay, run, 3, _start("meropenem", "2g IV q8h"))
     assert _ids(run) == ["ORD-E1-START-D2-Meropene"]

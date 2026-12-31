@@ -60,7 +60,7 @@ def test_an_admission_order_placed_before_the_panel_is_decided_on_the_home_creat
     home = baseline_creatinine(stay.patient)
     assert home is not None and home < 1.5
     assert order.renal_crcl_ml_per_minute is not None and order.renal_crcl_ml_per_minute > 50
-    assert not order.renal_dose_adjusted and (order.dose_quantity, order.frequency) == (2.0, "Q8H")
+    assert not order.renal_dose_adjusted and (order.dose_quantity, order.frequency) == (2.0, "q8h")
 
 
 def test_an_admission_order_placed_after_a_result_reads_it() -> None:
@@ -69,7 +69,7 @@ def test_an_admission_order_placed_after_a_result_reads_it() -> None:
     run = _run(orders=[order], creatinine=4.0)
     dl._decide_admission_renal_doses(stay, run)
     assert order.renal_dose_adjusted and order.renal_crcl_ml_per_minute == pytest.approx(17.0, abs=0.1)
-    assert (order.dose_quantity, order.frequency) == (1.0, "Q12H")
+    assert (order.dose_quantity, order.frequency) == (1.0, "q12h")
 
 
 def test_the_admission_decision_follows_the_first_day_results() -> None:
@@ -87,7 +87,7 @@ def test_a_complication_antibiotic_is_decided_when_placed() -> None:
     run = _run(creatinine=4.0)
     order = _admission("meropenem", "2g IV q8h", minutes=60 * 24 * 2)
     dl._StayComplicationActions(stay, run, 2).decide_doses_at_placement([order])
-    assert order.renal_dose_adjusted and (order.dose_quantity, order.frequency) == (1.0, "Q12H")
+    assert order.renal_dose_adjusted and (order.dose_quantity, order.frequency) == (1.0, "q12h")
 
 
 def test_baseline_creatinine_follows_the_chronic_state() -> None:

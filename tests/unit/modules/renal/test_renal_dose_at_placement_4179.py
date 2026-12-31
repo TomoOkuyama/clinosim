@@ -50,7 +50,7 @@ def test_an_order_placed_after_a_creatinine_result_is_decided_at_placement() -> 
     order = _placed("meropenem", "1g IV q8h", "JP")
     results = [_creatinine(3.96)]  # resulted 30 minutes before the order
     _place(order, results, "JP")
-    assert (order.dose_quantity, order.dose_unit, order.frequency) == (500.0, "mg", "Q12H")
+    assert (order.dose_quantity, order.dose_unit, order.frequency) == (500.0, "mg", "q12h")
     assert order.renal_dose_adjusted and order.renal_crcl_ml_per_minute == pytest.approx(16.4, abs=0.1)
     decided = replace(order)
     given = _chart(order)
@@ -63,9 +63,9 @@ def test_a_creatinine_resulted_after_the_first_dose_is_not_read_and_the_mar_does
     order = _placed("meropenem", "1g IV q8h", "JP")
     later = [_creatinine(3.96, _ADM + timedelta(hours=2))]  # resulted after the order
     _place(order, later, "JP")
-    assert order.renal_crcl_ml_per_minute is None and (order.dose_quantity, order.frequency) == (1.0, "Q8H")
+    assert order.renal_crcl_ml_per_minute is None and (order.dose_quantity, order.frequency) == (1.0, "q8h")
     _chart(order)
-    assert order.renal_crcl_ml_per_minute is None and (order.dose_quantity, order.frequency) == (1.0, "Q8H")
+    assert order.renal_crcl_ml_per_minute is None and (order.dose_quantity, order.frequency) == (1.0, "q8h")
 
 
 def test_a_label_fixed_first_dose_drug_is_decided_at_placement() -> None:

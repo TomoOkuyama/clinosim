@@ -60,7 +60,7 @@ def test_an_ed_dose_given_once_is_a_single_dose() -> None:
             country="JP",
             force_severity="moderate",
         )
-        once += [o for o in record.orders if o.order_type == OrderType.MEDICATION and o.frequency == "ONCE"]
+        once += [o for o in record.orders if o.order_type == OrderType.MEDICATION and o.frequency == "once"]
     assert once, "no ED dose given once in 40 visits"
     assert all(o.single_dose for o in once), [o.display_name for o in once if not o.single_dose]
 
@@ -103,10 +103,10 @@ def test_an_order_superseded_before_its_first_dose_ends_at_the_switch() -> None:
 
     from clinosim.modules.order.supersede import close_orders_at_discharge, supersede_orders
 
-    oral = _med("ADM-M02", _ADMIT + timedelta(minutes=28), "PO", "DAILY", dose_quantity=40.0, dose_unit="mg")
+    oral = _med("ADM-M02", _ADMIT + timedelta(minutes=28), "PO", "daily", dose_quantity=40.0, dose_unit="mg")
     switch = _ADMIT + timedelta(minutes=33)
     bolus = _med("ADM-M01", switch, "IV", "once", single_dose=True, dose_quantity=80.0, dose_unit="mg")
-    infusion = _med("ADM-M01-INFUSION", switch, "IV", "CONTINUOUS", prior_order_id="ADM-M01")
+    infusion = _med("ADM-M01-INFUSION", switch, "IV", "continuous", prior_order_id="ADM-M01")
     orders = [oral, bolus, infusion]
     mars = [_dose("ADM-M01", switch + timedelta(minutes=30))] + [
         _dose("ADM-M01-INFUSION", switch + timedelta(hours=h)) for h in range(1, 48, 4)
@@ -132,9 +132,9 @@ def test_a_superseded_order_that_was_given_still_ends_at_its_last_dose() -> None
 
     from clinosim.modules.order.supersede import close_orders_at_discharge, supersede_orders
 
-    first = _med("D0", _ADMIT, "PO", "DAILY", dose_quantity=40.0, dose_unit="mg")
+    first = _med("D0", _ADMIT, "PO", "daily", dose_quantity=40.0, dose_unit="mg")
     switch = _ADMIT + timedelta(days=2)
-    second = _med("D2", switch, "IV", "DAILY", dose_quantity=40.0, dose_unit="mg")
+    second = _med("D2", switch, "IV", "daily", dose_quantity=40.0, dose_unit="mg")
     mars = [_dose("D0", _ADMIT + timedelta(hours=1)), _dose("D0", _ADMIT + timedelta(days=1, hours=1))]
     mars += [_dose("D2", switch + timedelta(hours=1))]
     orders = [first, second]
@@ -175,18 +175,18 @@ def _apap(order_id: str, at: datetime, frequency: str, *, route: str = "PO", nam
     ("running_id", "frequency", "route", "country", "note"),
     [
         # The continued home acetaminophen (JP cohort, three stays).
-        ("ORD-E1-HM-00", "TID", "PO", "jp", "アセトアミノフェン 500mg を定時で継続し、別の頓用指示は出さない"),
+        ("ORD-E1-HM-00", "tid", "PO", "jp", "アセトアミノフェン 500mg を定時で継続し、別の頓用指示は出さない"),
         # The admission's scheduled acetaminophen, oral or intravenous.
         (
             "ORD-E1-ADM-M01",
-            "Q6H",
+            "q6h",
             "PO",
             "us",
             "Scheduled Acetaminophen 500mg continued; no separate as-needed order written",
         ),
         (
             "ORD-E1-ADM-M02",
-            "Q6H",
+            "q6h",
             "IV",
             "us",
             "Scheduled Acetaminophen 500mg continued; no separate as-needed order written",
@@ -205,7 +205,7 @@ def test_a_late_as_needed_order_beside_a_scheduled_order_is_not_placed(
     stay = _stay(country)
     scheduled = _apap(running_id, ADMIT, frequency, route=route)
     run = _run([scheduled])
-    prn = _apap("ORD-E1-ADM-CS02", ADMIT + timedelta(days=2, hours=3), "Q6H PRN", name=_PRN_TEXT)
+    prn = _apap("ORD-E1-ADM-CS02", ADMIT + timedelta(days=2, hours=3), "q6h PRN", name=_PRN_TEXT)
 
     placed = dl._place_medication_orders(stay, run, [prn])
 
@@ -223,7 +223,7 @@ def test_an_as_needed_order_is_placed_once_the_scheduled_order_is_stopped() -> N
     from tests.unit.simulator.test_complication_treatment_3864 import ADMIT, _run, _stay
 
     stay = _stay()
-    scheduled = _apap("ORD-E1-ADM-M01", ADMIT, "Q6H")
+    scheduled = _apap("ORD-E1-ADM-M01", ADMIT, "q6h")
     marker = stop_marker_order(
         "Acetaminophen",
         stops_order_id=scheduled.order_id,
@@ -238,7 +238,7 @@ def test_an_as_needed_order_is_placed_once_the_scheduled_order_is_stopped() -> N
         clinical_intent_ja="",
     )
     run = _run([scheduled, marker])
-    prn = _apap("ORD-E1-ADM-CS02", ADMIT + timedelta(days=2), "Q6H PRN", name=_PRN_TEXT)
+    prn = _apap("ORD-E1-ADM-CS02", ADMIT + timedelta(days=2), "q6h PRN", name=_PRN_TEXT)
 
     assert dl._place_medication_orders(stay, run, [prn]) == [prn]
     assert scheduled.notes == []
@@ -251,9 +251,9 @@ def test_an_as_needed_order_beside_an_as_needed_order_is_left_to_the_supersede_s
     from tests.unit.simulator.test_complication_treatment_3864 import ADMIT, _run, _stay
 
     stay = _stay()
-    earlier = _apap("ORD-E1-ADM-S01", ADMIT, "Q6H PRN", name="Acetaminophen 500mg PO q6h PRN")
+    earlier = _apap("ORD-E1-ADM-S01", ADMIT, "q6h PRN", name="Acetaminophen 500mg PO q6h PRN")
     run = _run([earlier])
-    prn = _apap("ORD-E1-ADM-CS02", ADMIT + timedelta(days=2), "Q6H PRN", name=_PRN_TEXT)
+    prn = _apap("ORD-E1-ADM-CS02", ADMIT + timedelta(days=2), "q6h PRN", name=_PRN_TEXT)
     assert dl._place_medication_orders(stay, run, [prn]) == [prn]
 
 
@@ -265,7 +265,7 @@ def test_a_co_disease_as_needed_order_on_the_admission_day_is_left_out() -> None
     from clinosim.simulator.mixed_condition import CO_DISEASE_ID_INFIX, co_disease_orders
 
     admit = datetime(2024, 2, 8, 8, 11)
-    scheduled = _apap("ORD-E1-ADM-M01", admit, "Q6H")
+    scheduled = _apap("ORD-E1-ADM-M01", admit, "q6h")
     kwargs = dict(
         patient_id="P1",
         encounter_id="E1",
