@@ -549,7 +549,10 @@ class MonitoringLab(AdmissionLab):
     """One ``order_protocols.daily_monitoring.labs`` entry
     (``order.engine.place_daily_monitoring_orders``)."""
 
-    # Free text (``daily``, ``q6h x 24h``, ``POD1``); no code reads it.
+    # ``daily`` (also when absent): the lab is ordered each day, thinned by the country's lab frequency
+    # multiplier. ``every_3_days``: every third day. Any other text (``q6h_first_24h_then_daily``, ``POD1``)
+    # is ordered each day without thinning; its wording is a note for the reader
+    # (``order.engine.place_daily_lab_orders``).
     frequency: str | None = None
 
 
