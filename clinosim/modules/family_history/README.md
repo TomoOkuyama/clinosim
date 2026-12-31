@@ -105,7 +105,7 @@ the ICD base by uppercase-splitting on `.`. Deterministic for a given
     `max_parent_deceased` — parent-deceased probability formula.
 - [`clinosim/locale/us/family_history_prevalence.yaml`](../../locale/us/family_history_prevalence.yaml)
   and [`clinosim/locale/jp/family_history_prevalence.yaml`](../../locale/jp/family_history_prevalence.yaml)
-  — `{icd_code: {age_band: {female: rate, male: rate}}}`. `load_prevalence`
+  — `{icd_code: {age_band: {F: rate, M: rate}}}`. `load_prevalence`
   returns `{}` for unsupported countries — the engine treats an empty map as "everyone unaffected".
 - Module-level constants (in `engine.py`):
   - `SIBLING_COUNT_OPTIONS = (0, 1, 2)` — matches OECD 2020 average

@@ -94,7 +94,7 @@ def test_cockcroft_gault_matches_the_issue_example() -> None:
 def test_jp_meropenem_1g_q8h_at_crcl_16_becomes_500mg_q12h() -> None:
     order = _adjust(_order("meropenem", "1g IV q8h", "JP"), 3.96, "JP")
     assert (order.dose_quantity, order.dose_unit, order.frequency, order.frequency_per_day) == (500.0, "mg", "Q12H", 2)
-    assert order.renal_dose_adjusted and order.renal_crcl_ml_min == pytest.approx(16.4, abs=0.1)
+    assert order.renal_dose_adjusted and order.renal_crcl_ml_per_minute == pytest.approx(16.4, abs=0.1)
     assert "CrCl 16" in order.clinical_intent and "CCr 16" in order.clinical_intent_ja
 
 
@@ -120,7 +120,7 @@ def test_meropenem_label_bands(creatinine: float, dose: float, unit: str, freque
 def test_normal_renal_function_keeps_the_standard_dose_and_is_decided_once() -> None:
     order = _adjust(_order("meropenem", "1g IV q8h", "JP"), 0.8, "JP")
     assert (order.dose_quantity, order.frequency, order.renal_dose_adjusted) == (1.0, "Q8H", False)
-    assert order.renal_crcl_ml_min is not None
+    assert order.renal_crcl_ml_per_minute is not None
     # A later, worse creatinine does not re-dose the decided order.
     _adjust(order, 5.0, "JP")
     assert (order.dose_quantity, order.frequency) == (1.0, "Q8H")
@@ -141,7 +141,7 @@ def test_other_dose_of_pip_tazo_is_not_adjusted() -> None:
 
 def test_unlisted_country_drug_or_a_child_is_unchanged() -> None:
     jp_pip = _adjust(_order("piperacillin_tazobactam", "4.5g IV q8h", "JP"), 4.0, "JP")
-    assert not jp_pip.renal_dose_adjusted and jp_pip.renal_crcl_ml_min is None
+    assert not jp_pip.renal_dose_adjusted and jp_pip.renal_crcl_ml_per_minute is None
     ceftriaxone = _adjust(_order("ceftriaxone", "1g IV daily", "US"), 4.0, "US")
     assert not ceftriaxone.renal_dose_adjusted
     child = _adjust(_order("meropenem", "1g IV q8h", "US"), 4.0, "US", _patient(age=9, weight=28.0))

@@ -57,7 +57,7 @@ class _Heritable(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     heritability: float = Field(gt=0)
-    sex: Literal["female", "male"] | None = None
+    sex: Literal["F", "M"] | None = None
 
 
 class _FamilyHistoryConfig(BaseModel):
@@ -97,7 +97,16 @@ def load_prevalence(country: str) -> dict:
     """Load family-history prevalence for ``country``. Returns ``{}`` for
     a country without the file or without a profile, rather than silently
     falling back to US data."""
-    return load_optional_country_yaml(country, "family_history_prevalence.yaml").get("prevalence", {})
+    prevalence = load_optional_country_yaml(country, "family_history_prevalence.yaml").get("prevalence", {})
+    for code, bands in prevalence.items():
+        for band, by_sex in bands.items():
+            words = sorted({"male", "female"} & set(by_sex))
+            if words:
+                raise ValueError(
+                    f"family_history_prevalence.yaml ({country}): {code} {band} is keyed {words}; "
+                    "a table by sex is keyed M / F"
+                )
+    return prevalence
 
 
 def _condition_code(c) -> str:
@@ -151,7 +160,7 @@ def generate_family_history(
 
     po = ref["parent_age_offset"]
     out: list[FamilyMemberHistoryRecord] = []
-    for rel, sex in (("MTH", "female"), ("FTH", "male")):
+    for rel, sex in (("MTH", "F"), ("FTH", "M")):
         age = patient_age + int(rng.integers(po["min"], po["max"] + 1))
         dp = min(
             ref["max_parent_deceased"], max(0.0, (age - ref["parent_deceased_base_age"]) / ref["parent_deceased_span"])
@@ -163,7 +172,7 @@ def generate_family_history(
     n_sib = int(rng.choice(SIBLING_COUNT_OPTIONS, p=_sib_probs))
     so = ref["sibling_age_offset"]
     for _ in range(n_sib):
-        sex = "male" if rng.random() < SIBLING_SEX_MALE_PROBABILITY else "female"
+        sex = "M" if rng.random() < SIBLING_SEX_MALE_PROBABILITY else "F"
         age = max(0, patient_age + int(rng.integers(so["min"], so["max"] + 1)))
         out.append(_relative(prev, conditions, patient_codes, "NSIB", sex, age, False, rng))
     return out

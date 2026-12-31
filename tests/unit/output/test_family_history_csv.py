@@ -27,7 +27,7 @@ def test_family_history_csv_written(tmp_path):
             "patient": {"patient_id": "P1"},
             "encounters": [{"encounter_id": "E1", "encounter_type": "outpatient"}],
             "family_history": [
-                {"relationship": "MTH", "sex": "female", "deceased": True, "condition_codes": ["E11", "C50"]},
+                {"relationship": "MTH", "sex": "F", "deceased": True, "condition_codes": ["E11", "C50"]},
             ],
         },
     )

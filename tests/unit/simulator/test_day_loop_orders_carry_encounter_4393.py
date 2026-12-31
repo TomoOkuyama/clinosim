@@ -45,7 +45,7 @@ def test_an_archetype_start_antibiotic_is_dosed_with_the_weight_charted_on_the_s
     on_stay = clearance_of_creatinine(stay.patient, "E1", stay.admission_datetime, 4.0, "us")
     on_empty = clearance_of_creatinine(stay.patient, "", stay.admission_datetime, 4.0, "us")
     assert round(on_stay, 1) != round(on_empty, 1)
-    assert order.renal_crcl_ml_min == round(on_stay, 1)
+    assert order.renal_crcl_ml_per_minute == round(on_stay, 1)
 
 
 def test_every_order_built_by_the_archetype_steps_carries_the_stay_encounter_id() -> None:

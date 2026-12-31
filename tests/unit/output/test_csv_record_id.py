@@ -25,7 +25,7 @@ def _cif_file(enc_id: str, with_family: bool = False) -> dict:
     }
     if with_family:
         rec["family_history"] = [
-            {"relationship": "MTH", "sex": "female", "deceased": False, "condition_codes": ["E11"]},
+            {"relationship": "MTH", "sex": "F", "deceased": False, "condition_codes": ["E11"]},
         ]
     return rec
 

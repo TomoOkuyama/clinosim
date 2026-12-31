@@ -347,7 +347,7 @@ class TestAcidBase:
 
     def test_metabolic_acidosis_has_respiratory_compensation(self):
         """DKA-style metabolic acidosis: low HCO3 AND low pCO2 (Kussmaul)."""
-        state = PhysiologicalState(ph_status=-0.5, respiratory_fraction=0.0)
+        state = PhysiologicalState(ph_status=-0.5, respiratory_share=0.0)
         labs = derive_lab_values(state, sex="M", age=50)
         assert labs["pH"] < 7.35
         assert labs["HCO3"] < 18  # primary metabolic drop
@@ -355,16 +355,16 @@ class TestAcidBase:
 
     def test_respiratory_acidosis_has_metabolic_compensation(self):
         """COPD-style respiratory acidosis: high pCO2 AND compensating high HCO3."""
-        state = PhysiologicalState(ph_status=-0.25, respiratory_fraction=1.0)
+        state = PhysiologicalState(ph_status=-0.25, respiratory_share=1.0)
         labs = derive_lab_values(state, sex="M", age=50)
         assert labs["pCO2"] > 45  # CO2 retention
         assert labs["HCO3"] > 25  # renal compensation (NOT a drop)
         assert labs["pH"] > 7.30  # chronic compensation keeps pH near-normal
 
     def test_axis_distinguishes_same_magnitude(self):
-        """Same ph_status magnitude routes differently by respiratory_fraction."""
-        met = derive_lab_values(PhysiologicalState(ph_status=-0.3, respiratory_fraction=0.0), sex="M", age=50)
-        resp = derive_lab_values(PhysiologicalState(ph_status=-0.3, respiratory_fraction=1.0), sex="M", age=50)
+        """Same ph_status magnitude routes differently by respiratory_share."""
+        met = derive_lab_values(PhysiologicalState(ph_status=-0.3, respiratory_share=0.0), sex="M", age=50)
+        resp = derive_lab_values(PhysiologicalState(ph_status=-0.3, respiratory_share=1.0), sex="M", age=50)
         assert met["HCO3"] < resp["HCO3"]  # metabolic drops bicarb, respiratory raises it
         assert met["pCO2"] < resp["pCO2"]  # metabolic lowers CO2, respiratory raises it
 
@@ -373,12 +373,12 @@ class TestAcidBase:
         profile = PatientPhysiologicalProfile(renal_reserve=0.9, cardiac_reserve=0.9, hepatic_reserve=0.9)
         copd = ChronicCondition(code="J44.9", severity="moderate", severity_score=0.5)
         state = initialize_state(profile, [copd])
-        assert state.respiratory_fraction == 1.0
+        assert state.respiratory_share == 1.0
 
     def test_disease_onset_sets_axis_from_type(self):
         state = PhysiologicalState()
         apply_disease_onset(state, "severe", {"severe": {"ph_status": -0.3}}, acid_base_type="respiratory")
-        assert state.respiratory_fraction == 1.0
+        assert state.respiratory_share == 1.0
         labs = derive_lab_values(state, sex="M", age=50)
         assert labs["pCO2"] > 45 and labs["HCO3"] > 25
 
@@ -648,7 +648,7 @@ def test_aki_creatinine_not_anuric_on_elderly_baseline():
 @pytest.mark.unit
 def test_hco3_metabolic_axis_matches_ada_bands():
     """Pin the (state.ph_status -> HCO3) curve on the pure metabolic axis
-    (respiratory_fraction=0). Guards the DKA / sepsis / CKD HCO3 calibration."""
+    (respiratory_share=0). Guards the DKA / sepsis / CKD HCO3 calibration."""
     # state.ph_status -> HCO3 (mEq/L), tolerance 0.10
     expected = {
         0.00: 24.00,  # no disturbance
@@ -659,7 +659,7 @@ def test_hco3_metabolic_axis_matches_ada_bands():
     }
     for ph, target in expected.items():
         st = PhysiologicalState(patient_id="pt")
-        st.respiratory_fraction = 0.0  # pure metabolic axis
+        st.respiratory_share = 0.0  # pure metabolic axis
         st.ph_status = ph
         labs = derive_lab_values(st, sex="M", age=55)
         assert abs(labs["HCO3"] - target) < 0.10, f"ph_status={ph:.2f} HCO3={labs['HCO3']:.2f} expected≈{target}"
@@ -709,7 +709,7 @@ def _dka_state() -> PhysiologicalState:
     """DKA: severe metabolic acidosis with high AG (ketone bodies)."""
     return PhysiologicalState(
         ph_status=-0.5,
-        respiratory_fraction=0.0,
+        respiratory_share=0.0,
         anion_gap_status=1.0,
         glucose_status=0.6,
         volume_status=-0.4,
@@ -722,7 +722,7 @@ def _sepsis_state() -> PhysiologicalState:
     return PhysiologicalState(
         inflammation_level=0.85,
         ph_status=-0.30,
-        respiratory_fraction=0.0,
+        respiratory_share=0.0,
         anion_gap_status=0.7,
         perfusion_status=0.5,
     )
@@ -733,7 +733,7 @@ def _diarrhea_state() -> PhysiologicalState:
     return PhysiologicalState(
         inflammation_level=0.08,
         ph_status=-0.25,
-        respiratory_fraction=0.0,
+        respiratory_share=0.0,
         anion_gap_status=-0.5,
         volume_status=-0.22,
     )
@@ -745,7 +745,7 @@ def _ckd_state() -> PhysiologicalState:
         renal_function=0.3,
         anion_gap_status=0.4,
         ph_status=-0.1,
-        respiratory_fraction=0.0,
+        respiratory_share=0.0,
     )
 
 

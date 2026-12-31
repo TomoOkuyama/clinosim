@@ -169,25 +169,25 @@ class TestValidateCourseArchetypes:
                 {"smooth_recovery": {"trajectory": {"neurological_status": {0: -0.05}}}},
             )
 
-    def test_respiratory_fraction_rejected_as_trajectory(self) -> None:
-        """respiratory_fraction is a routing axis, not day-evolving."""
+    def test_respiratory_share_rejected_as_trajectory(self) -> None:
+        """respiratory_share is a routing axis, not day-evolving."""
         from clinosim.modules.clinical_course.engine import validate_course_archetypes
 
-        with pytest.raises(ValueError, match=r"respiratory_fraction"):
+        with pytest.raises(ValueError, match=r"respiratory_share"):
             validate_course_archetypes(
                 "test_disease",
-                {"arch": {"trajectory": {"respiratory_fraction": {0: 0.5}}}},
+                {"arch": {"trajectory": {"respiratory_share": {0: 0.5}}}},
             )
 
 
 class TestTrajectoryStateVarsDerivedFromCanonical:
-    def test_trajectory_set_is_canonical_minus_respiratory_fraction(self) -> None:
+    def test_trajectory_set_is_canonical_minus_respiratory_share(self) -> None:
         """Set equality: tuple ordering is load-bearing for determinism (AD-16)
-        but membership must match canonical minus respiratory_fraction."""
+        but membership must match canonical minus respiratory_share."""
         from clinosim.modules.clinical_course.engine import TRAJECTORY_STATE_VARS
         from clinosim.modules.physiology.engine import canonical_state_vars
 
-        assert frozenset(TRAJECTORY_STATE_VARS) == canonical_state_vars() - {"respiratory_fraction"}
+        assert frozenset(TRAJECTORY_STATE_VARS) == canonical_state_vars() - {"respiratory_share"}
 
     def test_trajectory_iteration_order_is_pinned(self) -> None:
         """AD-16: get_state_changes consumes rng inside the loop, so trajectory

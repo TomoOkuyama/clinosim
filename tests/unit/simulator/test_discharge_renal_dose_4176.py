@@ -99,7 +99,7 @@ def test_jp_edoxaban_reduced_for_a_clearance_of_15_to_50(patient_factory, weight
     assert item is not None
     assert item["dose"] == "30mg PO daily"
     assert not item.get("dose_ja") and not item.get("dose_en"), "the structured dose states the new dose"
-    assert item["renal_crcl_ml_min"] == round(_crcl(patient, results), 1)
+    assert item["renal_crcl_ml_per_minute"] == round(_crcl(patient, results), 1)
     assert item["renal_dose_adjusted"] is True
     assert fired.get("renal.discharge_dose.adjusted") == 1
 
@@ -110,7 +110,7 @@ def test_jp_edoxaban_kept_above_50(patient_factory, weight) -> None:
     item = _item(rx, "edoxaban")
     assert item is not None and item["dose"] == "60mg PO daily"
     assert "renal_dose_adjusted" not in item
-    assert item["renal_crcl_ml_min"] > 50
+    assert item["renal_crcl_ml_per_minute"] > 50
     assert not fired.get("renal.discharge_dose.adjusted")
 
 
@@ -124,7 +124,7 @@ def test_weight_and_renal_reduction_state_one_dose(patient_factory, weight) -> N
     items = [it for it in rx.items if drug_key(it["drug_name"]) == "edoxaban"]
     assert len(items) == 1
     assert items[0]["dose"] == "30mg PO daily"
-    assert items[0]["renal_crcl_ml_min"] <= 50
+    assert items[0]["renal_crcl_ml_per_minute"] <= 50
     assert not fired.get("renal.discharge_dose.adjusted"), "already at the band dose"
 
 
@@ -178,7 +178,7 @@ def test_without_the_stays_results_nothing_changes(patient_factory, weight) -> N
     rx, fired = _rx(patient, "atrial_fibrillation_rvr", "japan", _results(1.3), renal=False)
     item = _item(rx, "edoxaban")
     assert item is not None and item["dose"] == "60mg PO daily"
-    assert "renal_crcl_ml_min" not in item
+    assert "renal_crcl_ml_per_minute" not in item
     assert not any(k.startswith("renal.discharge_dose") for k in fired)
 
 
@@ -186,7 +186,7 @@ def test_a_child_has_no_clearance(patient_factory, weight) -> None:
     patient = patient_factory(age=12, sex="M")
     rx, _ = _rx(patient, "atrial_fibrillation_rvr", "japan", _results(1.3))
     item = _item(rx, "edoxaban")
-    assert item is None or "renal_crcl_ml_min" not in item
+    assert item is None or "renal_crcl_ml_per_minute" not in item
 
 
 def test_the_inpatient_stay_hands_its_results_to_the_discharge(monkeypatch: pytest.MonkeyPatch) -> None:

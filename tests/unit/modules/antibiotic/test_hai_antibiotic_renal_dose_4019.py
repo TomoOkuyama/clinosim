@@ -162,7 +162,7 @@ def _regimen(order: Order) -> tuple:
 def test_forced_hai_stay_with_low_clearance_gets_the_banded_meropenem_regimen(patient_factory) -> None:
     # US meropenem label, 10-25 mL/min: one-half the recommended dose every 12 hours.
     order, mars = _hai_orders(patient_factory, "meropenem", 20, "US")
-    assert order.renal_crcl_ml_min == pytest.approx(20, abs=0.1)
+    assert order.renal_crcl_ml_per_minute == pytest.approx(20, abs=0.1)
     assert _regimen(order) == (500.0, "mg", "Q12H", 2)
     assert order.renal_dose_adjusted
     assert {m.dose for m in mars} == {"500mg"}
@@ -191,7 +191,7 @@ def test_hai_cefepime_follows_the_label_bands(patient_factory, country, crcl, re
 
 def test_hai_cefepime_above_the_bands_is_unchanged(patient_factory) -> None:
     order, mars = _hai_orders(patient_factory, "cefepime", 80, "US")
-    assert order.renal_crcl_ml_min == pytest.approx(80, abs=0.1)
+    assert order.renal_crcl_ml_per_minute == pytest.approx(80, abs=0.1)
     assert not order.renal_dose_adjusted
     assert _regimen(order) == (1.0, "g", "Q8H", 3)
     assert {m.dose for m in mars} == {"1g"}
@@ -264,7 +264,7 @@ def test_protocol_and_hai_paths_give_the_same_regimen(patient_factory, drug, cou
     protocol = _protocol_order(patient_factory, drug, f"{dose} IV {frequency}", crcl, country)
     assert protocol.renal_dose_adjusted and hai.renal_dose_adjusted
     assert _regimen(hai) == _regimen(protocol)
-    assert hai.renal_crcl_ml_min == protocol.renal_crcl_ml_min
+    assert hai.renal_crcl_ml_per_minute == protocol.renal_crcl_ml_per_minute
 
 
 def test_hai_drug_bands_are_given_within_a_day() -> None:

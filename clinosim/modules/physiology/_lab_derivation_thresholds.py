@@ -815,7 +815,7 @@ PCO2_BASELINE_MMHG: float = 40.0
 matches the healthy reference (35-45)."""
 
 PCO2_RESPIRATORY_GAIN: float = 40.0
-"""Respiratory-axis gain: pCO2 = 40 - ph_status * respiratory_fraction * 40.
+"""Respiratory-axis gain: pCO2 = 40 - ph_status * respiratory_share * 40.
 
 Empirical tuning for the synthetic simulator: at ph_status=-1.0 (extreme
 respiratory acidosis) on the respiratory axis, pCO2 = 40 + 40 = 80
@@ -878,7 +878,7 @@ Severinghaus dissociation curve, i.e. ``PO2_BASELINE_MMHG``."""
 PCO2_HYPOXIC_HYPERVENTILATION_MMHG: float = 18.0
 """pCO2 fall (mmHg) at full ``oxygenation_impairment`` from hypoxic
 hyperventilation, scaled by the metabolic fraction so CO2 retainers
-(COPD / severe asthma, respiratory_fraction 1) do not hyperventilate.
+(COPD / severe asthma, respiratory_share 1) do not hyperventilate.
 PE with impairment 0.44 → pCO2 ~32 mmHg (Issue #2088)."""
 
 MIN_PO2_CLAMP: float = 45.0

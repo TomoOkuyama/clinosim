@@ -40,7 +40,7 @@
 | `pain_level` | 0.0–1.0 | 0 = なし、1 = 最悪の痛み (NRS ≈ 10 × 値) | 疼痛スコア。0.4 を超えると HR / BP |
 | `oxygenation_impairment` | 0.0–1.0 | 0 = ガス交換正常、1 = 重度の低酸素血症 | SpO2, pO2, RR, HR, pCO2 (過換気) |
 | `consciousness_impairment` | 0.0–1.0 | 0 = 清明、1 = 反応なし | AVPU (→ GCS, NEWS2, Braden, Morse)、JCS の文言 |
-| `respiratory_fraction` | 0.0–1.0 | `ph_status` を代謝性 (0) と呼吸性 (1) の軸に振り分ける | HCO3 と pCO2 |
+| `respiratory_share` | 0.0–1.0 | `ph_status` を代謝性 (0) と呼吸性 (1) の軸に振り分ける | HCO3 と pCO2 |
 | `glucose_status` | -1.0–+1.0 | 急性の血糖の駆動 (+ = 高血糖、例: DKA / HHS) | Glucose |
 | `sodium_status` | -1.0–+1.0 | - = 低ナトリウム血症、+ = 高ナトリウム血症 | Na, Cl, Ca |
 | `anion_gap_status` | -1.0–+1.0 | -1 = 非アニオンギャップ性の高クロール血症、+1 = 高アニオンギャップ性アシドーシス | Cl (アニオンギャップ) |
@@ -219,8 +219,8 @@ pH の結合 (Issue #4540) は 2 つの規則である。乳酸の項は、一�
 | 心不全 (`I50`) | `cardiac_function *= 1 - 0.4 s`。`s > 0.3` のとき: `volume_status += 0.3 s`。`sodium_status -= 0.30 s` |
 | 肝硬変 (`K74`) | `hepatic_function *= 1 - 0.5 s`。`coagulation_status += 0.2 s`。`sodium_status -= 0.40 s` |
 | 脂肪肝・アルコール使用 (`K76.0`, `F10`) | `hepatic_function *= 1 - 0.9 s` |
-| COPD (`J44`) | `ph_status -= 0.05 s`。`respiratory_fraction = 1` |
-| 喘息 (`J45`) | `ph_status -= 0.02 s`。`respiratory_fraction = 1` |
+| COPD (`J44`) | `ph_status -= 0.05 s`。`respiratory_share = 1` |
+| 喘息 (`J45`) | `ph_status -= 0.02 s`。`respiratory_share = 1` |
 | 股関節・膝関節症 (`M16`, `M17`) | `pain_level += 0.1 + 0.8 s` |
 | 虚血性心疾患 (`I25`) | `cardiac_function *= 1 - 0.2 s` |
 | 心房細動 (`I48`) | `cardiac_function *= 1 - 0.1 s` |
@@ -228,7 +228,7 @@ pH の結合 (Issue #4540) は 2 つの規則である。乳酸の項は、一�
 
 - `perfusion_status` は心機能から設定される (`cardiac * 0.8 + 0.2`)。`perfusion_baseline`、`perfusion_healthy_reference`、3 つのベースライン軸の慢性ベースラインが記録される (上の節参照)。`inflammation_level` は 0.03 (痕跡) で始まり、他のすべての変数は中立の値 (0。`renal_function`、`cardiac_function`、`hepatic_function` はプロファイルが設定する前は 1) で始まる。
 
-そのあと疾患が、その効果を加える。`apply_disease_onset(state, severity, initial_impact, acid_base_type)` は、重症度に応じた疾患の `initial_state_impact` を適用し、シナリオの酸塩基の型から `respiratory_fraction` を設定し (`metabolic` 0、`mixed` 0.5、`respiratory` 1)、結合規則を呼ぶ。`update(state, directive, time_step)` は、directive の日次の変化量を (日の一部である) ステップで縮尺して適用し、炎症が下がった割合だけ急性の灌流のオフセットを縮め、結合規則を呼ぶ。`apply_state_delta` は、各変数を範囲 (`state_variable_ranges.yaml`) に clamp し、上記の慢性ベースラインの規則を適用する。
+そのあと疾患が、その効果を加える。`apply_disease_onset(state, severity, initial_impact, acid_base_type)` は、重症度に応じた疾患の `initial_state_impact` を適用し、シナリオの酸塩基の型から `respiratory_share` を設定し (`metabolic` 0、`mixed` 0.5、`respiratory` 1)、結合規則を呼ぶ。`update(state, directive, time_step)` は、directive の日次の変化量を (日の一部である) ステップで縮尺して適用し、炎症が下がった割合だけ急性の灌流のオフセットを縮め、結合規則を呼ぶ。`apply_state_delta` は、各変数を範囲 (`state_variable_ranges.yaml`) に clamp し、上記の慢性ベースラインの規則を適用する。
 
 ### 変数間の結合規則
 
@@ -260,7 +260,7 @@ pH の結合 (Issue #4540) は 2 つの規則である。乳酸の項は、一�
 | AST, ALT (U/L), T-Bil (mg/dL) | `25 / 20 / 0.8` + `hep_injury` x `500 / 400 / 15`。`hep_injury = max(0, 0.7 - hepatic) / 0.7` |
 | Hb (g/dL) | `base * (1 - 0.7 * anemia)`。base は 15 (男性) / 13 (女性)、下限 3。Hct = 3 x Hb |
 | 乳酸 (mmol/L) | `1.0 + 12 * lactate_perfusion_deficit` |
-| HCO3, pCO2, pH | `ph_status` の代謝性の割合に対する代謝性のゲイン 31。呼吸性の割合 (`respiratory_fraction`) に対する呼吸性のゲイン。代謝性の障害には Winter の式による代償 (80 %)、呼吸性の障害には腎による代償 (mmHg あたり 0.35)。pH は Henderson-Hasselbalch から |
+| HCO3, pCO2, pH | `ph_status` の代謝性の割合に対する代謝性のゲイン 31。呼吸性の割合 (`respiratory_share`) に対する呼吸性のゲイン。代謝性の障害には Winter の式による代償 (80 %)、呼吸性の障害には腎による代償 (mmHg あたり 0.35)。pH は Henderson-Hasselbalch から |
 | Glucose (mg/dL) | 非糖尿病のベースライン 95。糖尿病のベースライン `122 + (1 - control) * 150`。加えて、血糖状態の駆動 (上向き 1 単位あたり 500、下向き 55)、ストレス (50 * infl)、食後の上昇 |
 
 その他の検査 (トロポニン I と CK-MB、肝酵素の ALP・GGT・TP・LDH、脂質、warfarin 時の PT-INR、凝固系、電解質、HbA1c、血小板、化学療法の骨髄抑制を含む分画) は同じモジュールで導出される。`engine.py` と閾値ファイルを参照。小児の Creatinine、Hb、WBC、ALP は、`observation/reference_data/pediatric_reference_ranges.yaml` の年齢別の小児の区間に縮尺される (`pediatric_lab_scale`)。

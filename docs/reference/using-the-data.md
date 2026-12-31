@@ -148,7 +148,7 @@ In the FHIR export, a `DocumentReference` whose text a language model wrote carr
 
 ## CIF schema version and release compatibility
 
-`cif/metadata.json` carries `cif_schema_version` (an integer, `1` in the current tree), which changes only when a reader written for the previous shape would misread a file. A dataset written before the key was introduced does not carry it; read an absent key as unknown. The record fields are listed in [Output formats](output-formats.md#cif-record-fields).
+`cif/metadata.json` carries `cif_schema_version` (an integer, `4` in the current tree), which changes only when a reader written for the previous shape would misread a file. A dataset written before the key was introduced does not carry it; read an absent key as unknown. The record fields are listed in [Output formats](output-formats.md#cif-record-fields).
 
 What a release number means for the data is set out in [Versioning and releases](../getting-started/versioning.md#what-a-release-means-for-your-data).
 

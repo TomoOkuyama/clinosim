@@ -345,7 +345,7 @@ FP の **Status 列を更新**(OPEN → IN-PROGRESS → DONE)し、DONE 時に P
      `canonical_state_vars() -> frozenset[str]` helper(single source of truth)。
   2. `physiology.engine._validate_initial_state_impact` + `_validate_complications_state_impact`
      新設(disease_id / severity / 該当 state_var を含む詳細 error message)。
-  3. `clinical_course.engine.TRAJECTORY_STATE_VARS` を `canonical_state_vars() - {respiratory_fraction}`
+  3. `clinical_course.engine.TRAJECTORY_STATE_VARS` を `canonical_state_vars() - {respiratory_share}`
      由来の pinned tuple 化(順序は AD-16 で load-bearing — 内部 RNG 消費順に影響、e2e で検証済)+
      module-level `assert` で drift catch。`_validate_course_archetypes` 新設。
   4. `disease.protocol.load_disease_protocol` に 3 validator を wire(既存 severity / archetype_modifiers

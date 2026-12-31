@@ -30,14 +30,14 @@ def test_deterministic():
 def test_sex_restriction_prostate_male_only():
     for s in range(200):
         for f in _gen(["C61"], seed=s):
-            if f.sex == "female":
+            if f.sex == "F":
                 assert "C61" not in f.condition_codes
 
 
 def test_sex_restriction_breast_female_only():
     for s in range(200):
         for f in _gen(["C50"], seed=s):
-            if f.sex == "male":
+            if f.sex == "M":
                 assert "C50" not in f.condition_codes
 
 
@@ -79,7 +79,7 @@ def test_jp_us_differ():
         hits = tot = 0
         for s in range(400):
             for f in generate_family_history(75, [], country, np.random.default_rng(s)):
-                if f.sex == "male" and f.relationship == "FTH":
+                if f.sex == "M" and f.relationship == "FTH":
                     tot += 1
                     hits += "C61" in f.condition_codes
         return hits / max(tot, 1)

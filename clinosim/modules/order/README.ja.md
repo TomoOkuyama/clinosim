@@ -151,7 +151,7 @@ from clinosim.modules.order.engine import (
     imaging_study_keys,                 # (orders) -> 画像オーダーの (modality, report group) の集合 (Issue #3392)
     calculate_lab_result_time,          # (order, rng, hospital_ops=None, *, ed_collected=False) -> datetime
     lab_result_time,                    # (order, delay_minutes, cap_minutes, *, after_run_minutes=0.0, ed_collected=False) -> datetime。両検体検査モデルの結果時刻の唯一の規則: 上限、次に routine の夜間オーダーの朝の測定待ち (Issue #4082)。ED で採取した検体は待たせない (Issue #4099)
-    lab_turnaround_cap_minutes,             # (urgency, hospital_ops) -> delay_limits.lab.max_delay_min.<stat|routine> (設定が無ければ既定の病院設定)、未設定なら None
+    lab_turnaround_cap_minutes,             # (urgency, hospital_ops) -> delay_limits.lab.max_delay_minutes.<stat|routine> (設定が無ければ既定の病院設定)、未設定なら None
     morning_run_start,                  # (order) -> routine の夜間オーダーが待つ朝の測定開始、それ以外は None
     calculate_imaging_result_time,      # (order, rng) -> datetime
     calculate_result_time_from_state,   # (order, hospital_state, hospital_ops, rng, *, ed_collected=False) -> datetime

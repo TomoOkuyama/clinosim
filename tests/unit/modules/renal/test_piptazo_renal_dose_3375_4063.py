@@ -95,7 +95,7 @@ def _regimen(order: Order) -> tuple:
 )
 def test_us_3375_order_follows_the_all_indications_column(_dosed, crcl: float, regimen: tuple) -> None:
     order = _dosed("3.375g IV q6h", crcl)
-    assert order.renal_crcl_ml_min == pytest.approx(crcl, abs=0.1)
+    assert order.renal_crcl_ml_per_minute == pytest.approx(crcl, abs=0.1)
     assert _regimen(order) == regimen
     if order.renal_dose_adjusted:
         assert order.display_name.endswith("2.25g IV " + order.frequency.lower())
@@ -117,7 +117,7 @@ def test_us_4500_order_keeps_the_nosocomial_pneumonia_column(_dosed, crcl: float
 def test_a_dose_of_no_column_and_jp_are_not_adjusted(_dosed) -> None:
     assert _regimen(_dosed("2.25g IV q6h", 15)) == (2.25, "g", "Q6H", 4, False)
     jp = _dosed("3.375g IV q6h", 15, "JP")
-    assert not jp.renal_dose_adjusted and jp.renal_crcl_ml_min is None
+    assert not jp.renal_dose_adjusted and jp.renal_crcl_ml_per_minute is None
 
 
 def test_the_3375_column_is_loaded_as_the_label_states() -> None:

@@ -1591,7 +1591,7 @@ def place_daily_lab_orders(
 def lab_turnaround_cap_minutes(urgency: str, hospital_ops: dict | None) -> float | None:
     """The configured lab turnaround cap (minutes) for an order's urgency.
 
-    ``delay_limits.lab.max_delay_min.<stat|routine>`` of ``hospital_ops``; with
+    ``delay_limits.lab.max_delay_minutes.<stat|routine>`` of ``hospital_ops``; with
     no hospital configuration (``None`` or empty: forced scenarios and
     unknown-condition admissions run without a hospital state) the default
     hospital configuration applies, read through its loader (Issue #4082).

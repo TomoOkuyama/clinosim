@@ -58,7 +58,7 @@ clinosim/config/
 | `daily_patterns` | 名前付きの混雑時間帯。`hours` の窓かつ/または `weekday`、および `*_queue_delta`、`bed_occupancy_delta`、`ed_crowding_delta` |
 | `base_processing_time` | 待ちなし・人員充足時のオーダー 1 件の分数。キーは `<resource>` か `<resource>_stat` / `<resource>_routine` |
 | `reporting_time` | 放射線科医が画像を読影して報告する分数 (`stat`、`routine`) |
-| `delay_limits` | 資源ごとの `max_load_factor` と `max_delay_min.{stat,routine}` |
+| `delay_limits` | 資源ごとの `max_load_factor` と `max_delay_minutes.{stat,routine}` |
 | `perinatal_wards` | 分娩の経路が入院させる `maternity` と `nursery` の病棟 |
 
 読み込み時に検査するキー間の規則: `wards` の診療科はすべて `available_departments` にある。`wards` の入院病棟 (`ER`、`OPD`、`OPD-*` でないもの) は `ward_capacity` のキーと過不足なく一致する。`ward_capacity` の合計は `inpatient_beds + perinatal_beds` に等しい。`perinatal_wards` の各病棟には病床数がある。`department_rollup` の対応先はすべて `available_departments` にある。
@@ -94,9 +94,9 @@ clinosim/config/
 3. `staff` は、CT・MRI・X 線・超音波では `radiology_staff`、検査では `lab_staff`、手術室では `or_staff`。`staff_factor = 1 / max(0.1, staff)` で、上限は 4。
 4. 画像のみ、`reporting` は `reporting_time.stat` または `.routine` (フォールバック 15 / 120 分) に `staff_factor` を掛けた値。ほかの資源では 0。
 5. `delay = base * congestion_factor * staff_factor + reporting`。`delay_limits.<resource>.max_load_factor` があれば、先に積 `congestion_factor * staff_factor` をその値で頭打ちにする。
-6. 遅延は、`delay_limits.<resource>.max_delay_min.stat` または `.routine` があればそれで頭打ちにし (`delay_cap_minutes` が読む)、なければ 240 分 (stat) / 720 分 (通常) で頭打ちにする。
+6. 遅延は、`delay_limits.<resource>.max_delay_minutes.stat` または `.routine` があればそれで頭打ちにし (`delay_cap_minutes` が読む)、なければ 240 分 (stat) / 720 分 (通常) で頭打ちにする。
 
-同梱ファイルが `delay_limits` を置くのは `lab` だけで、`max_load_factor` は 1.5、`max_delay_min` は 60 (stat) / 120 (通常)。値は YAML に引用した、公表されている検査所要時間のベンチマークに合わせてある。
+同梱ファイルが `delay_limits` を置くのは `lab` だけで、`max_load_factor` は 1.5、`max_delay_minutes` は 60 (stat) / 120 (通常)。値は YAML に引用した、公表されている検査所要時間のベンチマークに合わせてある。
 
 ### 6. コンフィグの利用側
 

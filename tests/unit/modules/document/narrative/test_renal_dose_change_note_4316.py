@@ -66,7 +66,7 @@ def _ctx(lang: str, authored: datetime) -> SimpleNamespace:
             "dose_unit": "g",
             "frequency": "Q6H",
             "single_dose": False,
-            "renal_crcl_ml_min": 14.6,
+            "renal_crcl_ml_per_minute": 14.6,
         },
     ]
     return SimpleNamespace(

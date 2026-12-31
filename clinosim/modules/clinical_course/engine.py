@@ -90,12 +90,12 @@ from clinosim.types.clinical import StateChangeDirective
 from clinosim.types.patient import PatientPhysiologicalProfile
 
 # Trajectory-able state vars are the delta-driven canonical set minus
-# ``respiratory_fraction``, which is a one-shot routing axis
+# ``respiratory_share``, which is a one-shot routing axis
 # (metabolic/mixed/respiratory) set at disease onset — not day-evolving.
 # Iteration order is LOAD-BEARING for determinism (AD-16): ``get_state_changes``
 # consumes ``rng`` inside the loop, so shuffling the order shifts RNG draws.
 # The tuple pins the pre-FP-DELTA-VALIDATE order; the trailing
-# invariant check keeps it equal to ``canonical_state_vars() - {respiratory_fraction}``
+# invariant check keeps it equal to ``canonical_state_vars() - {respiratory_share}``
 # so a physiology-model addition surfaces here as a fail-loud drift instead of a
 # silent trajectory-drop.
 TRAJECTORY_STATE_VARS: tuple[str, ...] = (
@@ -120,9 +120,9 @@ TRAJECTORY_STATE_VARS: tuple[str, ...] = (
     # Appended (Issue #4783): absent keys draw no RNG.
     "potassium_status",
 )
-assert frozenset(TRAJECTORY_STATE_VARS) == canonical_state_vars() - {"respiratory_fraction"}, (
+assert frozenset(TRAJECTORY_STATE_VARS) == canonical_state_vars() - {"respiratory_share"}, (
     "TRAJECTORY_STATE_VARS drifted from canonical_state_vars — extend the tuple "
-    "with any new physiology axis (except respiratory_fraction) to preserve "
+    "with any new physiology axis (except respiratory_share) to preserve "
     "the fail-loud validator gate."
 )
 

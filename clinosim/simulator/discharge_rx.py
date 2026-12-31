@@ -1373,7 +1373,7 @@ def _dose_for_renal(state: _DischargeDraft, discharge_datetime: datetime) -> Non
     creatinine clearance at ``discharge_datetime`` (Issue #4176), after every
     source has added its items: the clearance is the inpatient antibiotic
     dose's (``creatinine_clearance``, the stay's results of ``state.renal``),
-    recorded on the item (``renal_crcl_ml_min``); a lowered dose replaces the
+    recorded on the item (``renal_crcl_ml_per_minute``); a lowered dose replaces the
     item's dose and its authored dose texts (``renal_dose_adjusted``); a drug
     the label rules out at that clearance is left off and queued as a
     discharge hold under ``DISCHARGE_RENAL_WITHHOLD_RULE``, logged even for a
@@ -1418,7 +1418,7 @@ def _dose_for_renal(state: _DischargeDraft, discharge_datetime: datetime) -> Non
         if decision is None:
             continue
         count("renal.discharge_dose.clearance_recorded")
-        item["renal_crcl_ml_min"] = round(crcl, 1)
+        item["renal_crcl_ml_per_minute"] = round(crcl, 1)
         if decision.withhold:
             # Issue #4266: a planned drug the stay never gave is logged too.
             count("renal.discharge_dose.withheld_not_taken", when=_dedup_key(item["drug_name"]) not in state.taken)

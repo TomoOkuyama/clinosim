@@ -475,7 +475,7 @@ def _generate_home_medication_orders(
         elif med.dose:
             enrich_medication_order(order, med.dose)
         if renal is not None:
-            order.renal_crcl_ml_min = round(renal.crcl, 1)
+            order.renal_crcl_ml_per_minute = round(renal.crcl, 1)
             order.renal_dose_adjusted = renal.decision.adjusted
             if renal.decision.adjusted:
                 written = replace(

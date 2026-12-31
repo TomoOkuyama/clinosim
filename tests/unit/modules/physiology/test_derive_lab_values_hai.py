@@ -29,7 +29,7 @@ def _state(infl: float) -> PhysiologicalState:
         volume_status=0.0,
         perfusion_status=1.0,
         ph_status=0.0,
-        respiratory_fraction=0.0,
+        respiratory_share=0.0,
         anion_gap_status=0.0,
         glucose_status=0.0,
         sodium_status=0.0,

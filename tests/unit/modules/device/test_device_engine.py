@@ -95,7 +95,7 @@ def test_evaluate_indications_hypoxia_proxy_perfusion_low():
 
 
 def test_evaluate_indications_high_respiratory_demand():
-    state = PhysiologicalState(respiratory_fraction=0.8)
+    state = PhysiologicalState(respiratory_share=0.8)
     indications = _evaluate_indications(
         state,
         severity_moderate_plus=False,
@@ -154,7 +154,7 @@ def test_place_devices_for_encounter_includes_ventilator_when_intubated():
     cfg = load_devices_config()
     rec = CIFPatientRecord()
     rec.icu_transferred = True
-    rec.physiological_states = [PhysiologicalState(respiratory_fraction=0.8)]
+    rec.physiological_states = [PhysiologicalState(respiratory_share=0.8)]
     out = place_devices_for_encounter(rec, enc, cfg)
     assert not any(d.device_type == "mechanical_ventilator" for d in out)
     rec.procedures = [

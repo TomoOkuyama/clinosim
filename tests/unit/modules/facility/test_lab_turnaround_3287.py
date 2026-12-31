@@ -105,5 +105,5 @@ def test_resource_without_limits_keeps_the_generic_caps() -> None:
     state.update_for_time(_SAT_EARLY_MORNING, ops)
     for _ in range(20):
         state.add_to_queue("ct", ops, until=_SAT_EARLY_MORNING + timedelta(hours=6))
-    lab_limit = ops["delay_limits"]["lab"]["max_delay_min"]["routine"]
+    lab_limit = ops["delay_limits"]["lab"]["max_delay_minutes"]["routine"]
     assert state.calculate_delay("ct", "routine", ops) > lab_limit

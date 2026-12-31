@@ -114,7 +114,7 @@ def _evaluate_indications(
                                read it (``perfusion_acute_reading``, Issue
                                #4539; proxy for severe-illness hypoxia) or
                                oxygenation impairment >= 0.6
-      high_respiratory_demand — state.respiratory_fraction > 0.7
+      high_respiratory_demand — state.respiratory_share > 0.7
                                 (COPD/asthma CO2 retention pattern; no
                                 devices.yaml criterion names it yet)
 
@@ -133,7 +133,7 @@ def _evaluate_indications(
         indications.add("hypoxia")
     if intubated:
         indications.add("intubated")
-    if state.respiratory_fraction > 0.7:
+    if state.respiratory_share > 0.7:
         indications.add("high_respiratory_demand")
     count_each("device.placement_condition", sorted(indications))
     return indications
@@ -176,7 +176,7 @@ def _peak_state_for_encounter(record: CIFPatientRecord, encounter: Encounter) ->
         perfusion_baseline=states[0].perfusion_baseline,
         perfusion_healthy_reference=states[0].perfusion_healthy_reference,
         oxygenation_impairment=max(s.oxygenation_impairment for s in states),
-        respiratory_fraction=max(s.respiratory_fraction for s in states),
+        respiratory_share=max(s.respiratory_share for s in states),
     )
 
 

@@ -18,6 +18,6 @@ class FamilyMemberHistoryRecord:
     their conditions."""
 
     relationship: str  # v3-RoleCode: MTH | FTH | NSIB
-    sex: str  # "male" | "female"
+    sex: str  # "M" | "F", as PatientProfile.sex
     deceased: bool = False
     condition_codes: list[str] = field(default_factory=list)  # ICD base codes

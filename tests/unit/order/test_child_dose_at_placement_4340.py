@@ -64,7 +64,7 @@ def test_a_child_with_a_renal_rule_antibiotic_is_dosed_by_weight_and_not_renally
     order = _order("meropenem", "2g IV q8h", "B")
     dl._place_medication_orders(stay, run, [order])
     assert (order.dose_quantity, order.dose_unit) == (320.0, "mg")
-    assert not order.renal_dose_adjusted and order.renal_crcl_ml_min is None
+    assert not order.renal_dose_adjusted and order.renal_crcl_ml_per_minute is None
 
 
 def test_admission_orders_of_a_child_are_dosed_at_the_admission_decision() -> None:

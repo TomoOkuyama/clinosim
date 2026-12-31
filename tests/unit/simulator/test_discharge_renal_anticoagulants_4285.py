@@ -109,7 +109,7 @@ def test_jp_home_anticoagulant_kept_above_15(patient_factory, drug, dose, freque
     rx = _rx(patient, "bacterial_pneumonia", "japan", 1.3)
     assert _anticoagulants(rx) == [drug_key(drug)]
     item = next(it for it in rx.items if drug_key(it["drug_name"]) == drug_key(drug))
-    assert item["renal_crcl_ml_min"] == 44.9
+    assert item["renal_crcl_ml_per_minute"] == 44.9
     assert item["dose"] == dose and not item.get("renal_dose_adjusted")
     assert _renal_holds(patient) == []
 

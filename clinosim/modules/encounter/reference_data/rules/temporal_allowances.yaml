@@ -97,7 +97,7 @@ allowances:
       Encounter (the ED bridge Encounter of a stay admitted through the ED),
       and the laboratory may report it after the patient has moved to the
       ward. The bound is the routine lab turnaround cap of the hospital
-      configuration (config/hospital_*.yaml delay_limits.lab.max_delay_min
+      configuration (config/hospital_*.yaml delay_limits.lab.max_delay_minutes
       routine 120 minutes, Issue #3287), the stated limit of the delay from the
       collection to the result. A result later than that is not covered: the
       forced-scenario runner has no hospital state and uses the stand-alone
