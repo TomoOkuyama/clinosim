@@ -34,7 +34,7 @@
 
 - **年齢と性別**: `age_distribution` から年齢帯 (入力の目標は、診療を受けた患者集団ではなく一般の国勢調査人口。README 参照)、帯の中の一様な整数年齢、`sex_ratio` (年齢別の表があればそれ、なければ単一の値) による男性確率。生年月日は、開始日時点の年齢が抽選した年齢にちょうど一致するよう置いた一様な月日 (誕生日の年は、その月日が開始日の月日以前なら `start.year - age`、そうでなければその 1 年前。閏日のない年の 2 月 29 日は 2 月 28 日にする)。そのため 0 歳の人は開始日までの 12 か月に生まれており、初期コホートの全員が開始時点で既に生まれている。保存される年齢は開始日時点の年齢で、実行中は進めないため、後の受診日では `birthDate` から求めた年齢より 1 歳遅れることがある。
 - **血液型** は locale の分布から。**Rh 因子** は抽選ではなく `sha256(person_id + 国の salt)` から導出する。
-- **BMI**: `demographics.yaml` の `physiology.bmi.<male|female>` の `Normal(mean, std)` を `physiology.bmi.clamp` に clamp する。小児 (18 歳未満) は国・性別・年齢の成長曲線の平均と SD (`pediatric_anthropometry`) を使う。身長は人物には保存しない (patient activator が抽選する)。
+- **BMI**: `demographics.yaml` の `physiology.bmi.<M|F>` の `Normal(mean, std)` を `physiology.bmi.clamp` に clamp する。小児 (18 歳未満) は国・性別・年齢の成長曲線の平均と SD (`pediatric_anthropometry`) を使う。身長は人物には保存しない (patient activator が抽選する)。
 - **生活習慣**: 20 歳以上 (`LEGAL_ADULT_AGE`) の人は、性別ごとの `lifestyle_distribution` から喫煙と飲酒を抽選する。それより若い人は抽選なしで `never` / `none`。
 - **氏名・電話・職業**: 性別に合う名と、国の命名規則による姓。15 歳以上 (`MOBILE_PHONE_MIN_AGE`) は携帯電話。職業は `occupation_distribution` から。未成年は発達段階のラベル (3 歳未満 `infant`、3〜5 歳 `preschool`、6〜11 歳 `elementary_student`、12〜14 歳 `middle_school_student`、15〜17 歳 `high_school_student`、65 歳以上 `retired`)。
 - **受診閾値**: `Normal(mean, sd)`。平均は locale の `care_seeking` の年齢帯別の表、SD は `threshold_sd` (既定 0.12)。0.05〜0.90 に clamp する。出来事の重症度が閾値を超えると、人は病院での受診を求める。

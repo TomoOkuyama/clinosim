@@ -96,7 +96,7 @@ def _sex_ratio_male_probability(demo: dict, age: int) -> float:
 
     Lookup order (Issue #741):
       1. ``sex_ratio.age_conditional[<band>]`` where <band> covers ``age``
-      2. ``sex_ratio.male`` (top-level fallback)
+      2. ``sex_ratio.M`` (top-level fallback)
       3. ``SEX_RATIO_MALE_DEFAULT`` (constant)
 
     Bands are inclusive ranges declared as ``"lo-hi"`` strings. The block
@@ -109,7 +109,7 @@ def _sex_ratio_male_probability(demo: dict, age: int) -> float:
     prob = lookup_age_band(age_cond, age, None)
     if prob is not None:
         return float(prob)
-    return float(sr.get("male", SEX_RATIO_MALE_DEFAULT))
+    return float(sr.get("M", SEX_RATIO_MALE_DEFAULT))
 
 
 def _care_seeking_threshold_mean(demo: dict, age: int) -> float:

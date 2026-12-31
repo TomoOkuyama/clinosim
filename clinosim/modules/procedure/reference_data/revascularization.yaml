@@ -51,8 +51,8 @@ diseases: [acute_mi]
 countries:
   us:
     # Share of stays treated with a stent procedure / a bypass operation, by sex.
-    pci: {male: 0.538, female: 0.460}
-    cabg: {male: 0.102, female: 0.060}
+    pci: {M: 0.538, F: 0.460}
+    cabg: {M: 0.102, F: 0.060}
     # Share of the stays treated with drugs only that still get an angiogram. Every PCI and CABG stay gets one;
     # (0.735 - 0.596) / (1 - 0.596) = 0.34 (0.596 is the US share of stays with PCI or CABG).
     angiography_without_revascularization: 0.34
@@ -67,8 +67,8 @@ countries:
     cabg_time_to_surgery: {mean_hours: 72, sd_hours: 24}
     cabg_postoperative_days: 6
   japan:
-    pci: {male: 0.857, female: 0.857}
-    cabg: {male: 0.026, female: 0.026}
+    pci: {M: 0.857, F: 0.857}
+    cabg: {M: 0.026, F: 0.026}
     # No Japanese figure was read: the US share of medically treated stays with an angiogram is used.
     angiography_without_revascularization: 0.34
     pci_delay_hours:

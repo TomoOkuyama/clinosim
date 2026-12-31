@@ -20,11 +20,11 @@ TOLERANCE = 0.01
 
 def test_us_heavy_share_matches_nsduh_aud_by_sex() -> None:
     alcohol = load_demographics("US")["lifestyle_distribution"]["alcohol"]
-    assert abs(alcohol["male"]["heavy"] - NSDUH_2024_AUD_MALE) <= TOLERANCE
-    assert abs(alcohol["female"]["heavy"] - NSDUH_2024_AUD_FEMALE) <= TOLERANCE
+    assert abs(alcohol["M"]["heavy"] - NSDUH_2024_AUD_MALE) <= TOLERANCE
+    assert abs(alcohol["F"]["heavy"] - NSDUH_2024_AUD_FEMALE) <= TOLERANCE
 
 
 def test_us_alcohol_distributions_sum_to_one() -> None:
     alcohol = load_demographics("US")["lifestyle_distribution"]["alcohol"]
-    for sex in ("male", "female"):
+    for sex in ("M", "F"):
         assert abs(sum(alcohol[sex].values()) - 1.0) < 1e-9

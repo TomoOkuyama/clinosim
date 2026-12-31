@@ -32,7 +32,7 @@
 
 手順 (順序どおり):
 
-1. **身長と体重。** `age_bands.pediatric_upper_age_years` (18) 未満の小児は、国・性別・年齢の成長曲線の平均と SD (`pediatric_height_params`) から身長を引く。成人は `demographics.yaml` の `physiology.height_cm.<male|female>` (`mean`、`std`) から引く。キーが無いときはコード側の既定値 (男性 170.0 cm、女性 157.5 cm、SD 5.5) を使い、60 歳を超えると身長を `(age - 60) / 10 * shrinkage_per_decade_after_60` (既定 0.5 cm) だけ減らす。どちらも `rng.normal` を 1 回引く。BMI は Layer 1 の BMI。人物の longitudinal history に BMI の潜在値 (Layer 1 の BMI から seed したもの) があるときは `as_of_year` の潜在値 (`longitudinal/anthropometry/bmi_drift.yaml`) を使う。体重 = BMI x (身長 m)²。
+1. **身長と体重。** `age_bands.pediatric_upper_age_years` (18) 未満の小児は、国・性別・年齢の成長曲線の平均と SD (`pediatric_height_params`) から身長を引く。成人は `demographics.yaml` の `physiology.height_cm.<M|F>` (`mean`、`std`) から引く。キーが無いときはコード側の既定値 (男性 170.0 cm、女性 157.5 cm、SD 5.5) を使い、60 歳を超えると身長を `(age - 60) / 10 * shrinkage_per_decade_after_60` (既定 0.5 cm) だけ減らす。どちらも `rng.normal` を 1 回引く。BMI は Layer 1 の BMI。人物の longitudinal history に BMI の潜在値 (Layer 1 の BMI から seed したもの) があるときは `as_of_year` の潜在値 (`longitudinal/anthropometry/bmi_drift.yaml`) を使う。体重 = BMI x (身長 m)²。
 2. **生理学的プロファイル** (下の表)。
 3. **慢性疾患**。人物の各コードにつき 1 つの `ChronicCondition` (下記)。
 4. CKD stage G5 の **維持透析マーカー** (`dialysis_marker.py`、下記)。

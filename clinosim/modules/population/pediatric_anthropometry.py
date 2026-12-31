@@ -102,8 +102,8 @@ class _GrowthRow(BaseModel):
 
 class _BySex(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    male: dict[int, _GrowthRow] = Field(min_length=1)
-    female: dict[int, _GrowthRow] = Field(min_length=1)
+    M: dict[int, _GrowthRow] = Field(min_length=1)
+    F: dict[int, _GrowthRow] = Field(min_length=1)
 
 
 class _Sampling(BaseModel):
@@ -138,7 +138,7 @@ class _AnthropometricReference(BaseModel):
         tables = [(f"pediatric_growth.{k}", v, True) for k, v in self.pediatric_growth.items()]
         tables.append(("pediatric_growth_infant", self.pediatric_growth_infant, False))
         for where, by_sex, yearly in tables:
-            for sex in ("male", "female"):
+            for sex in ("M", "F"):
                 rows = getattr(by_sex, sex)
                 if yearly and set(rows) != ages:
                     raise ValueError(f"{where}.{sex}: ages must be 0..{max(ages)}")
@@ -171,7 +171,7 @@ def _load_reference() -> dict[str, Any]:
 def _lookup_median(country: str, sex: str, age_years: int) -> dict[str, float] | None:
     ref = _load_reference()
     tables = (ref.get("pediatric_growth") or {}).get(_country_code(country)) or {}
-    sex_key = "male" if str(sex or "").upper().startswith("M") else "female"
+    sex_key = "M" if str(sex or "").upper().startswith("M") else "F"
     row = (tables.get(sex_key) or {}).get(int(age_years))
     if not row:
         return None

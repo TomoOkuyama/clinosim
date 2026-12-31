@@ -58,7 +58,7 @@ def test_sex_ratio_male_probability_age_conditional_lookup():
 
     demo = {
         "sex_ratio": {
-            "male": 0.49,
+            "M": 0.49,
             "age_conditional": {
                 "0-59": 0.510,
                 "60-69": 0.490,
@@ -89,7 +89,7 @@ def test_sex_ratio_male_probability_boundary_ages():
 def test_sex_ratio_male_probability_falls_back_to_flat_male():
     from clinosim.modules.population.engine import _sex_ratio_male_probability
 
-    demo = {"sex_ratio": {"male": 0.42}}  # no age_conditional
+    demo = {"sex_ratio": {"M": 0.42}}  # no age_conditional
     assert _sex_ratio_male_probability(demo, 40) == 0.42
     assert _sex_ratio_male_probability(demo, 90) == 0.42
 
@@ -100,12 +100,12 @@ def test_sex_ratio_male_probability_falls_back_to_default_when_yaml_missing():
 
     assert _sex_ratio_male_probability({}, 40) == SEX_RATIO_MALE_DEFAULT
     # Empty age_conditional block also falls through to the single-male fallback.
-    assert _sex_ratio_male_probability({"sex_ratio": {"male": 0.47, "age_conditional": {}}}, 40) == 0.47
+    assert _sex_ratio_male_probability({"sex_ratio": {"M": 0.47, "age_conditional": {}}}, 40) == 0.47
 
 
 def test_sex_ratio_age_conditional_out_of_range_falls_back():
     from clinosim.modules.population.engine import _sex_ratio_male_probability
 
-    demo = {"sex_ratio": {"male": 0.49, "age_conditional": {"0-89": 0.500}}}
+    demo = {"sex_ratio": {"M": 0.49, "age_conditional": {"0-89": 0.500}}}
     # 90 is outside any declared band → falls back to top-level `male`.
     assert _sex_ratio_male_probability(demo, 90) == 0.49

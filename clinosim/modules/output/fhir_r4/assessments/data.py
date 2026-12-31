@@ -78,8 +78,8 @@ class _BySex(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    female: dict[str, float]
-    male: dict[str, float]
+    F: dict[str, float]
+    M: dict[str, float]
     basis: str
 
 

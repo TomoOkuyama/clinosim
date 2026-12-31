@@ -795,7 +795,7 @@ occupation_risk_multipliers:
 
 # Sex ratio
 sex_ratio:
-  male: 0.49
+  M: 0.49
 
 # Physiology — body metrics distributions by sex
 # Source: NCHS Data Brief 508, NHANES August 2021-August 2023: obesity (BMI >= 30)
@@ -806,12 +806,12 @@ sex_ratio:
 # 77 % of adults carried an E66 Condition).
 physiology:
   bmi:
-    male:   {mean: 28.4, std: 6.0}
-    female: {mean: 28.7, std: 6.0}
+    M:   {mean: 28.4, std: 6.0}
+    F: {mean: 28.7, std: 6.0}
     clamp:  [15.0, 45.0]
   height_cm:
-    male:   {mean: 175.5, std: 7.0}
-    female: {mean: 162.0, std: 7.0}
+    M:   {mean: 175.5, std: 7.0}
+    F: {mean: 162.0, std: 7.0}
     shrinkage_per_decade_after_60: 0.5
 
 # Lifestyle distribution — smoking and alcohol by sex
@@ -829,11 +829,11 @@ physiology:
 # is unchanged).
 lifestyle_distribution:
   smoking:
-    male:   {never: 0.568, former: 0.30, current: 0.132}
-    female: {never: 0.633, former: 0.267, current: 0.10}
+    M:   {never: 0.568, former: 0.30, current: 0.132}
+    F: {never: 0.633, former: 0.267, current: 0.10}
   alcohol:
-    male:   {none: 0.30, social: 0.571, heavy: 0.129}
-    female: {none: 0.45, social: 0.47, heavy: 0.08}
+    M:   {none: 0.30, social: 0.571, heavy: 0.129}
+    F: {none: 0.45, social: 0.47, heavy: 0.08}
 
 # Lifestyle -> disease risk multipliers
 # Applied at chronic prevalence sampling AND monthly acute event generation

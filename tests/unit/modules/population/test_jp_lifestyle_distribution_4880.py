@@ -18,18 +18,18 @@ TOL = 0.005
 
 def test_jp_current_smoking_matches_nhns_2024_by_sex() -> None:
     smoking = load_demographics("JP")["lifestyle_distribution"]["smoking"]
-    assert abs(smoking["male"]["current"] - 0.245) <= TOL
-    assert abs(smoking["female"]["current"] - 0.065) <= TOL
+    assert abs(smoking["M"]["current"] - 0.245) <= TOL
+    assert abs(smoking["F"]["current"] - 0.065) <= TOL
 
 
 def test_jp_heavy_alcohol_matches_osaki_dependence_by_sex() -> None:
     alcohol = load_demographics("JP")["lifestyle_distribution"]["alcohol"]
-    assert abs(alcohol["male"]["heavy"] - 0.019) <= TOL
-    assert abs(alcohol["female"]["heavy"] - 0.002) <= TOL
+    assert abs(alcohol["M"]["heavy"] - 0.019) <= TOL
+    assert abs(alcohol["F"]["heavy"] - 0.002) <= TOL
 
 
 def test_jp_lifestyle_distributions_sum_to_one() -> None:
     lifestyle = load_demographics("JP")["lifestyle_distribution"]
     for behavior in ("smoking", "alcohol"):
-        for sex in ("male", "female"):
+        for sex in ("M", "F"):
             assert abs(sum(lifestyle[behavior][sex].values()) - 1.0) < 1e-9

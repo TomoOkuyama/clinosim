@@ -330,7 +330,7 @@ def _sample_bmi(src: _PopulationSources, age: int, sex: str, rng: np.random.Gene
     """BMI from the physiology section (height is not stored on the person)."""
     phys = src.demo.get("physiology") or {}
     bmi_cfg = phys.get("bmi") or {}
-    sex_key = "male" if sex == "M" else "female"
+    sex_key = "M" if sex == "M" else "F"
 
     # Pediatric branch (age below the pediatric cut-off): sample
     # BMI from the growth-chart median at this age / sex instead
@@ -364,7 +364,7 @@ def _sample_lifestyle(src: _PopulationSources, age: int, sex: str, rng: np.rando
     """
     if age < LEGAL_ADULT_AGE:
         return "never", "none"
-    sex_key = "male" if sex == "M" else "female"
+    sex_key = "M" if sex == "M" else "F"
     lifestyle = src.demo.get("lifestyle_distribution") or {}
     smoking_dist = (lifestyle.get("smoking") or {}).get(sex_key, {})
     if smoking_dist:
@@ -428,7 +428,7 @@ def _sample_chronic_conditions(
         "obese": BMI_OBESE_THRESHOLD,
     }
     smoking_cfg_lm = lifestyle_mults.get("smoking") or {}
-    sex_key = "male" if sex == "M" else "female"
+    sex_key = "M" if sex == "M" else "F"
 
     bmi_cat: str | None = None
     if bmi >= bmi_thresholds.get("obese", BMI_OBESE_THRESHOLD):

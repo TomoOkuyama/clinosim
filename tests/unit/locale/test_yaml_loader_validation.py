@@ -105,6 +105,23 @@ def test_validate_demographics_rejects_non_dict():
         _validate_demographics([])  # type: ignore[arg-type]
 
 
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"sex_ratio": {"male": 0.49}},
+        {"physiology": {"bmi": {"male": {"mean": 28.0, "std": 6.0}, "F": {"mean": 28.0, "std": 6.0}}}},
+        {"physiology": {"height_cm": {"M": {"mean": 175.0, "std": 7.0}, "female": {"mean": 162.0, "std": 7.0}}}},
+        {"lifestyle_distribution": {"alcohol": {"female": {"none": 1.0}}}},
+    ],
+)
+def test_validate_demographics_rejects_a_table_by_sex_keyed_by_the_word(data: dict) -> None:
+    """A ``male`` / ``female`` key would be read as absent and replaced by the built-in default."""
+    from clinosim.locale.loader import _validate_demographics
+
+    with pytest.raises(ValueError, match="a table by sex is keyed M / F"):
+        _validate_demographics(data)
+
+
 def test_validate_demographics_rejects_zero_sum_smoking_dist():
     from clinosim.locale.loader import _validate_demographics
 

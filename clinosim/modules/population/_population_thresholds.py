@@ -53,7 +53,7 @@ __all__ = [
 
 BMI_MEAN_MALE_DEFAULT: float = 23.5
 """Fallback mean BMI (kg/m²) for adult males when the demographics YAML
-does not provide ``physiology.bmi.male.mean``.
+does not provide ``physiology.bmi.M.mean``.
 
 23.5 sits at the midpoint of the US (~28) / JP (~23) adult male means;
 locale YAMLs override it, so this default only fires for unfamiliar
@@ -61,7 +61,7 @@ locales or partial YAML fixtures."""
 
 BMI_MEAN_FEMALE_DEFAULT: float = 22.0
 """Fallback mean BMI (kg/m²) for adult females when the demographics YAML
-does not provide ``physiology.bmi.female.mean``.
+does not provide ``physiology.bmi.F.mean``.
 
 22.0 sits at the midpoint of the US (~27) / JP (~21) adult female means;
 same override contract as ``BMI_MEAN_MALE_DEFAULT``."""
@@ -89,14 +89,14 @@ tails from the normal distribution rather than as a clinical cutoff."""
 
 HEIGHT_MEAN_MALE_CM_DEFAULT: float = 170.0
 """Fallback mean adult male height (cm) when demographics YAML does not
-provide ``physiology.height_cm.male.mean``.
+provide ``physiology.height_cm.M.mean``.
 
 170 cm is a rough US/JP midpoint for adult males; both locale YAMLs
 override it."""
 
 HEIGHT_MEAN_FEMALE_CM_DEFAULT: float = 157.5
 """Fallback mean adult female height (cm) when demographics YAML does
-not provide ``physiology.height_cm.female.mean``.
+not provide ``physiology.height_cm.F.mean``.
 
 157.5 cm is a rough US/JP midpoint for adult females; both locale YAMLs
 override it."""

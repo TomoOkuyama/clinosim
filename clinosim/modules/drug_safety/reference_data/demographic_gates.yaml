@@ -101,7 +101,7 @@ rules:
   - id: tamsulosin-adult-male-bph
     drug_names: [Tamsulosin, "タムスロシン", "ハルナール", "flomax"]
     min_age: 50
-    sex: male
+    sex: M
     exception_indications:
       # Issue #2155: medical expulsive therapy for a ureteral stone is
       # indicated in adults of either sex (AUA 2016 surgical management

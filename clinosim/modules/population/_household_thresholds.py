@@ -74,7 +74,7 @@ The observed mean (1+2+2+3+3+4)/6 = 2.5 also matches
 
 SEX_RATIO_MALE_DEFAULT: float = 0.49
 """Fallback male proportion when ``demographics.yaml`` does not provide
-``sex_ratio.male``.
+``sex_ratio.M``.
 
 49% male / 51% female matches the observed adult-population sex ratio
 in both US and JP national statistics (slight female skew driven by

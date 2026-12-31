@@ -67,7 +67,7 @@ metadata:
 
 annual_mortality_qx:
   us:
-    male:
+    M:
       0: 0.001375   # ages 0-4  (0-1 alone is 0.005849; infant mortality dominates)
       5: 0.000120   # ages 5-9
       10: 0.000199  # ages 10-14
@@ -88,7 +88,7 @@ annual_mortality_qx:
       85: 0.132854  # ages 85-89
       90: 0.221796  # ages 90-94
       95: 0.333963  # ages 95-99 (99-100 alone: 0.380747)
-    female:
+    F:
       0: 0.001142   # ages 0-4
       5: 0.0000976  # ages 5-9
       10: 0.000127  # ages 10-14
@@ -110,7 +110,7 @@ annual_mortality_qx:
       90: 0.181939  # ages 90-94
       95: 0.289655  # ages 95-99 (99-100 alone: 0.337151)
   jp:
-    male:
+    M:
       0: 0.000488   # ages 0-4 (0-1 alone is 0.00184)
       5: 0.0000540  # ages 5-9
       10: 0.0000940 # ages 10-14
@@ -131,7 +131,7 @@ annual_mortality_qx:
       85: 0.102270  # ages 85-89
       90: 0.177538  # ages 90-94
       95: 0.274620  # ages 95-99 (99-100 alone: 0.31329)
-    female:
+    F:
       0: 0.000434   # ages 0-4 (0-1 alone is 0.00172)
       5: 0.0000620  # ages 5-9
       10: 0.0000700 # ages 10-14

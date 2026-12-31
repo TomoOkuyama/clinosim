@@ -74,7 +74,7 @@ age_distribution:
 # age-conditional block get the previous behaviour (RNG-shape neutral —
 # same rng.random() call, only the probability changes).
 sex_ratio:
-  male: 0.49
+  M: 0.49
   age_conditional:
     "0-59":  0.510
     "60-69": 0.490
@@ -431,11 +431,11 @@ chronic_prevalence:
 # is available.
 lifestyle_distribution:
   smoking:
-    male:   {never: 0.489, former: 0.266, current: 0.245}
-    female: {never: 0.605, former: 0.330, current: 0.065}
+    M:   {never: 0.489, former: 0.266, current: 0.245}
+    F: {never: 0.605, former: 0.330, current: 0.065}
   alcohol:
-    male:   {none: 0.654, social: 0.327, heavy: 0.019}
-    female: {none: 0.665, social: 0.333, heavy: 0.002}
+    M:   {none: 0.654, social: 0.327, heavy: 0.019}
+    F: {none: 0.665, social: 0.333, heavy: 0.002}
 
 # Lifestyle -> disease risk multipliers (Issue #3648). Only smoking x COPD (J44)
 # is modelled for JP; the acute-event keys of the US block (bacterial_pneumonia,
