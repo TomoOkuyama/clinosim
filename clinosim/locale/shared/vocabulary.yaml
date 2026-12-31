@@ -32,7 +32,7 @@
 #   (office: 事務・専門職 vs 事務職, walk-in: 自来院（Walk-in） vs 独歩来院, ...).
 
 metadata:
-  kind: display-table
+  kind: display_table
   name: vocabulary
   source: clinosim
   sources:

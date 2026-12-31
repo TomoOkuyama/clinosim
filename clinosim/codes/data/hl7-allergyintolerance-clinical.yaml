@@ -19,7 +19,7 @@
 # (only allergen/manifestation display are JA-localized).
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 FHIR AllergyIntolerance Clinical Status
   uri: http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical
   version: "7.5.0"

@@ -29,7 +29,7 @@ def _source(sid: str, check: UpdateCheck | None, edition: str = "1.0.0") -> Sour
     )
 
 
-REGISTRY = UpdateCheck(kind="fhir-package-registry", package_id="p.core")
+REGISTRY = UpdateCheck(kind="fhir_package_registry", package_id="p.core")
 MANUAL = UpdateCheck(kind="none", expected_months=[1, 7], note="no listing")
 
 

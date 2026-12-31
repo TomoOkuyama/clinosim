@@ -18,7 +18,7 @@
 # to indicate sex-specific reference ranges.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 v3 Administrative Gender
   uri: http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender
   version: "7.5.0"

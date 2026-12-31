@@ -20,7 +20,7 @@
 # emitter in simulator/inpatient.py.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 FHIR Discharge Disposition
   uri: http://terminology.hl7.org/CodeSystem/discharge-disposition
   version: "7.5.0"

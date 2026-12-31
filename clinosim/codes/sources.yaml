@@ -35,7 +35,7 @@
 
 metadata:
   schema_version: 1
-  kind: terminology-sources
+  kind: terminology_sources
   note: >-
     Handling classes: bundled-registry, bundled-snapshot, bundled-upstream,
     fetched-package, user-imported, reference-only (spec section 2). A source that is fetched
@@ -82,7 +82,7 @@ sources:
               (60), blank, long description to the end of the line. The display is the long description; Valid is the
               billable flag.
     update_check:
-      kind: url-regex
+      kind: url_regex
       scheme: year
       url: https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/
       pattern: 'ICD10CM/(\d{4})/"'
@@ -374,7 +374,7 @@ sources:
       - {file: rxnorm_rxnav_snapshot.json}
     refresh_script: scripts/refresh_rxnorm_scd.py
     update_check:
-      kind: url-regex
+      kind: url_regex
       scheme: date
       url: https://rxnav.nlm.nih.gov/REST/version.json
       pattern: '"version":\s*"([^"]+)"'
@@ -541,7 +541,7 @@ sources:
           The tgz as the FHIR package registry serves it, byte for byte (the same bytes as
           https://hl7.org/fhir/us/core/STU9/package.tgz).
     update_check:
-      kind: fhir-package-registry
+      kind: fhir_package_registry
       scheme: semver
       package_id: hl7.fhir.us.core
       note: >-
@@ -621,7 +621,7 @@ sources:
           The address redirects to the file (6,451,016 bytes, retrieved 2026-12-23). package.json: name fhir.tx.support.r4,
           version 0.37.0, license CC0-1.0, author FHIR Project.
     update_check:
-      kind: fhir-package-registry
+      kind: fhir_package_registry
       scheme: semver
       package_id: fhir.tx.support.r4
       note: >-
@@ -946,7 +946,7 @@ sources:
         format: json
         note: "CodeSystem v3-substanceAdminSubstitution 5.0.0 (http://terminology.hl7.org/CodeSystem/v3-substanceAdminSubstitution); the concept list gives each code's display."
     update_check:
-      kind: fhir-package-registry
+      kind: fhir_package_registry
       scheme: semver
       package_id: hl7.terminology.r4
       note: >-
@@ -1376,7 +1376,7 @@ sources:
           is added and no name clinosim reads differs). The sha256 is information:
           a later edition has another hash and is accepted when `rolling.verifier` passes.
     update_check:
-      kind: url-regex
+      kind: url_regex
       scheme: date
       date_format: "%Y%m%d"
       url: https://www.hpdx.or.jp/seikyushiharai/tensuhyo/kihonmasta/kihonmasta_01.html

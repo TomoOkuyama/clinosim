@@ -361,9 +361,9 @@ class UpdateCheck(_Model):
 
     ``kind``:
 
-    * ``fhir-package-registry``: ask the FHIR package registry (``registry_url``, default
+    * ``fhir_package_registry``: ask the FHIR package registry (``registry_url``, default
       ``https://packages.fhir.org``) for ``package_id``; its JSON lists every published version.
-    * ``url-regex``: fetch ``url`` and read every match of ``pattern`` (one capture group) as an edition.
+    * ``url_regex``: fetch ``url`` and read every match of ``pattern`` (one capture group) as an edition.
     * ``none``: the owner publishes no stable machine-readable listing; ``note`` says what was tried.
 
     ``expected_months`` (for ``kind: none``): the calendar months (1 to 12) in which the owner is expected to
@@ -375,7 +375,7 @@ class UpdateCheck(_Model):
     ``%d-%b-%Y``) or ``year`` (the first four digits, e.g. ``FY2027`` or ``2027``).
     """
 
-    kind: Literal["fhir-package-registry", "url-regex", "none"]
+    kind: Literal["fhir_package_registry", "url_regex", "none"]
     scheme: Literal["semver", "date", "year"] = "semver"
     package_id: str | None = None
     registry_url: str = "https://packages.fhir.org"
@@ -389,9 +389,9 @@ class UpdateCheck(_Model):
     def _check_kind(self) -> UpdateCheck:
         if any(m not in _CALENDAR_MONTHS for m in self.expected_months):
             raise ValueError("update_check expected_months are calendar months, 1 to 12")
-        if self.kind == "fhir-package-registry" and not self.package_id:
+        if self.kind == "fhir_package_registry" and not self.package_id:
             raise ValueError("update_check kind fhir-package-registry needs package_id")
-        if self.kind == "url-regex":
+        if self.kind == "url_regex":
             if not self.url or not self.pattern:
                 raise ValueError("update_check kind url-regex needs url and pattern")
             if re.compile(self.pattern).groups != 1:

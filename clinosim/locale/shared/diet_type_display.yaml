@@ -24,7 +24,7 @@
 #   (`zh`, `ko`, …) is a column add here, not a Python edit.
 
 metadata:
-  kind: display-table
+  kind: display_table
   name: diet_type_display
   source: clinosim
   sources:

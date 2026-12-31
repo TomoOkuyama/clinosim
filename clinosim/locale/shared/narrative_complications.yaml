@@ -17,7 +17,7 @@
 #   Load via ``clinosim.locale.loader.load_narrative_complications()``.
 
 metadata:
-  kind: display-table
+  kind: display_table
   name: narrative_complications
   source: clinosim
   sources:

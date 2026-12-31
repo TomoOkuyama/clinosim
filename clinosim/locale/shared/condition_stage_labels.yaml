@@ -30,7 +30,7 @@
 #   A guard test requires every stage label to be listed here.
 
 metadata:
-  kind: display-table
+  kind: display_table
   name: condition_stage_labels
   source: clinosim
   sources:

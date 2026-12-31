@@ -16,7 +16,7 @@
 #   Welfare. 統一名収載 = a product the list names by its ingredient, with no maker. More: docs/reference/glossary.md.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: YJ Code
   uri: http://capstandard.jp/iyaku.info/CodeSystem/YJ-code
   version: '2026-12-15'  # the application date of the bundled price list (source yj-mhlw-price-list)

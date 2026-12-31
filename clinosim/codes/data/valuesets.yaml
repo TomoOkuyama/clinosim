@@ -35,7 +35,7 @@
 # liver_cirrhosis vs liver_disease).
 
 metadata:
-  kind: value-set
+  kind: value_set
   name: valuesets
   source: clinosim
   sources:

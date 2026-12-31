@@ -32,7 +32,7 @@
 #   Read through `clinosim.locale.loader.lab_display(name, lang, style=...)`.
 
 metadata:
-  kind: display-table
+  kind: display_table
   name: lab_display
   source: clinosim
   sources:

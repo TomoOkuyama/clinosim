@@ -31,7 +31,7 @@
 # verbatim; migrated from Python, not newly authored).
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: Clinical Short Name (Condition.code.text abbreviation)
   uri: "urn:clinosim:condition-short-name"
 codes:

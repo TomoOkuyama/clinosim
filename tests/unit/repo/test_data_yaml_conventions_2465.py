@@ -28,10 +28,10 @@ _FILES = sorted(
         *_ROOT.glob("**/reference_data/*.yaml"),
     ]
 )
-_CODES_KINDS = {"code-system", "map", "crosswalk", "catalog", "value-set"}
+_CODES_KINDS = {"code_system", "map", "crosswalk", "catalog", "value_set"}
 # `reference` in locale/shared: country and clinical defaults the locale layer
 # serves through its loaders (spec §3.2, Issue #2495).
-_LOCALE_KINDS = {"display-table", "translation-table", "phrase-catalog", "reference"}
+_LOCALE_KINDS = {"display_table", "translation_table", "phrase_catalog", "reference"}
 
 
 # Files that parse YAML that is not data YAML — user configuration, dataset
@@ -70,7 +70,7 @@ def test_the_kind_belongs_where_the_file_lives(path: Path) -> None:
     elif rel.startswith("codes/data/"):
         assert kind in _CODES_KINDS, (rel, kind)
     elif "/code_mapping_" in rel:
-        assert kind == "country-mapping", (rel, kind)
+        assert kind == "country_mapping", (rel, kind)
     else:
         assert kind in _LOCALE_KINDS, (rel, kind)
 

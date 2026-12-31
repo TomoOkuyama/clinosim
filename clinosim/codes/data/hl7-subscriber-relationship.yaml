@@ -18,7 +18,7 @@
 # emitting display-less coding on 4,825 records.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 FHIR Coverage Subscriber Relationship
   uri: http://terminology.hl7.org/CodeSystem/subscriber-relationship
   version: "7.5.0"

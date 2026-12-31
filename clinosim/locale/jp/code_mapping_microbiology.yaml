@@ -29,7 +29,7 @@
 # represents specimen type (in the 17-digit full code's material segment, not
 # the 5-character analyte code clinosim stores).
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: code_mapping_microbiology
   source: clinosim
 

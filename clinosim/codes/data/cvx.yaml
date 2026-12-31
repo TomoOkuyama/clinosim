@@ -17,7 +17,7 @@
 # Issue #2629 / #3685: the earlier products a historical dose is coded with in its era (CVX 140 / 208 / 300).
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: CVX
   uri: http://hl7.org/fhir/sid/cvx
   version: '2026-09-10'

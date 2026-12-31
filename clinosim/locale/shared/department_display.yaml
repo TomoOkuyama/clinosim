@@ -29,7 +29,7 @@
 # Read through `department_display()`; a missing language falls back to
 # English and a missing key is humanised (never title-cased).
 metadata:
-  kind: display-table
+  kind: display_table
   name: department_display
   source: clinosim
 

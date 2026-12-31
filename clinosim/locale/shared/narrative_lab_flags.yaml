@@ -17,7 +17,7 @@
 #   Load via ``clinosim.locale.loader.load_narrative_lab_flags()``.
 
 metadata:
-  kind: translation-table
+  kind: translation_table
   name: narrative_lab_flags
   source: clinosim
   sources:

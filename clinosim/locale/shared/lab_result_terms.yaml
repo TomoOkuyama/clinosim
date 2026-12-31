@@ -29,7 +29,7 @@
 #   Japanese: JSLM / 臨床検査 wording (尿蛋白(±), 尿潜血(2+), 白血球(1+)).
 
 metadata:
-  kind: display-table
+  kind: display_table
   name: lab_result_terms
   source: clinosim
 

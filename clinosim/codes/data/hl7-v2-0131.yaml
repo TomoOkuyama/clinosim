@@ -21,7 +21,7 @@
 # label carried in `text`.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 v2 Contact Role
   uri: http://terminology.hl7.org/CodeSystem/v2-0131
   version: "7.5.0"

@@ -6,7 +6,7 @@
 
 各 YAML の先頭には平易なヘッダ (内容・影響する出力・読み込み元・編集方法・単位・出典・用語) がある。以下の構造は多数のファイルで繰り返されるため、ここで 1 度だけ説明する。
 
-- `metadata:` ブロック。多くのファイルは `metadata:` (`kind`, `name`, `source`) で始まる。`kind` は表の種類 (`display-table`, `translation-table`, `reference`, `phrase-catalog`) で、読み込み時に検査される。`source: clinosim` は内容がこのシミュレータのモデリング上の選択であることを示す。
+- `metadata:` ブロック。多くのファイルは `metadata:` (`kind`, `name`, `source`) で始まる。`kind` は表の種類 (`display_table`, `translation_table`, `reference`, `phrase_catalog`) で、読み込み時に検査される。`source: clinosim` は内容がこのシミュレータのモデリング上の選択であることを示す。
 - 表示・翻訳テーブル。エントリは `<キー>: {en: <英語>, ja: <日本語>}` の形 (英語出力がキーをそのまま使う場合は `ja:` のみ)。言語が欠けた場合は英語にフォールバックし、キーやコードにはならない。言語を追加するには各エントリに `<lang>:` を足す。変わるのは文言だけで、臨床内容は変わらない。
 - プレースホルダ。文言カタログ (`narrative_phrases.yaml`) の `{age}` のような波括弧の語は、文章生成時に値で置き換えられる。同じエントリの全言語で同じプレースホルダを保つこと。
 - ルールテーブル (`specialty_routing.yaml`, `discharge_outcomes.yaml`, `comorbidity_progression_multipliers.yaml`)。上から順に評価し、ヘッダに断りがなければ最初に一致したものが採用されるため、順序に意味がある。ルールは条件がすべて成り立つときだけ適用される。

@@ -26,7 +26,7 @@
 
 # Hematology / coagulation
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: code_mapping_lab
   source: clinosim
 

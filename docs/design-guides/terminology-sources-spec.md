@@ -54,7 +54,7 @@ A **source**:
 | `refresh_script` | the repository script that rebuilds the bundled extract from the owner's public service or download (§4d); `refresh_args` are its fixed arguments |
 | `refresh_procedure` | the manual procedure for a bundled source without a script, or for the extracts bundled from a fetched package (§4d) |
 | `later_editions` | editions other than `edition` that some bundled concepts were read from (a mixed snapshot); empty when the snapshot has one edition |
-| `update_check` | how to find the newest published edition (§4c): `kind` (`fhir-package-registry`, `url-regex`, `none`), `scheme` (`semver`, `date`, `year`), `package_id` / `registry_url`, `url` / `pattern`, `date_format`, `expected_months` (for `none`: the calendar months of the owner's releases, for which the update watch opens a check-by-hand reminder), `note`; omitted = the source was not examined |
+| `update_check` | how to find the newest published edition (§4c): `kind` (`fhir_package_registry`, `url_regex`, `none`), `scheme` (`semver`, `date`, `year`), `package_id` / `registry_url`, `url` / `pattern`, `date_format`, `expected_months` (for `none`: the calendar months of the owner's releases, for which the update watch opens a check-by-hand reminder), `note`; omitted = the source was not examined |
 | `license` | `name` (the license the owner names, or `not confirmed`), `url`, `read_date`, `statements` (`where`, `text`, `url`: verbatim), `handled_as` (§6), `note` |
 | `attribution` | the attribution text the owner asks for, where known; NOTICE carries it |
 | `notes` | anything a maintainer needs (a deviation, a decision) |
@@ -98,8 +98,8 @@ The validation workflows (`jp-validate.yml`, `us-validate.yml`) and `scripts/val
 
 `clinosim terminology update --check` (`clinosim/codes/update_check.py`, standard library only) compares each source's `edition` with the newest edition its owner publishes, using the source's `update_check` field. Nothing is downloaded into the cache and nothing is changed.
 
-- `kind: fhir-package-registry`: `GET <registry_url>/<package_id>` (default registry `https://packages.fhir.org`); the JSON `versions` object lists every published version. The newest stable version wins (a `-ballot` or other `-suffix` version counts only when no stable one exists).
-- `kind: url-regex`: `GET url`; every match of `pattern` (exactly one capture group) is an edition and the newest under `scheme` wins.
+- `kind: fhir_package_registry`: `GET <registry_url>/<package_id>` (default registry `https://packages.fhir.org`); the JSON `versions` object lists every published version. The newest stable version wins (a `-ballot` or other `-suffix` version counts only when no stable one exists).
+- `kind: url_regex`: `GET url`; every match of `pattern` (exactly one capture group) is an edition and the newest under `scheme` wins.
 - `kind: none`: the owner publishes no stable machine-readable listing; `note` records what was tried and when. A source with no `update_check` at all was not examined. Both print `unknown`.
 - `scheme`: `semver` (numeric `major.minor.patch`; a release sorts after its pre-releases), `date` (ISO `2026-10-28`; `date_format` is the `strptime` format when the listing writes it differently, e.g. `%d-%b-%Y`), `year` (the first four digits: `FY2027` and `2027` compare equal).
 - Output: a table `source / current / latest / status`, or `--json` (`{"sources": [{source_id, current, latest, status, reason}]}`). `status` is `up-to-date`, `newer available` or `unknown` with a `reason`. A network failure, a non-JSON answer, a listing that names no edition or an edition that does not fit the scheme makes that source `unknown`; the other sources are still checked. One request per source, no retry, a 10 s default timeout, `User-Agent: clinosim/<version>`.

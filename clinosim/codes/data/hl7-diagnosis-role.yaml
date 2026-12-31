@@ -15,7 +15,7 @@
 # verified on tx.fhir.org $lookup (THO).
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 FHIR Diagnosis Role
   uri: http://terminology.hl7.org/CodeSystem/diagnosis-role
   version: "7.5.0"

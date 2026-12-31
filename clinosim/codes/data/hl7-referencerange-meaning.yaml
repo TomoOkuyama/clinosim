@@ -18,7 +18,7 @@
 # translation (the CodeSystem has no Japanese designation).
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 Reference Range Meaning
   uri: http://terminology.hl7.org/CodeSystem/referencerange-meaning
   version: "7.5.0"

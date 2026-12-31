@@ -20,7 +20,7 @@
 # Only the codes clinosim emits are registered.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 Immunization Origin Codes
   uri: http://terminology.hl7.org/CodeSystem/immunization-origin
   version: "7.5.0"

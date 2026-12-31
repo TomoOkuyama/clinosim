@@ -103,9 +103,9 @@ def _where(source: Source) -> str:
     check = source.update_check
     if check is None:
         return "the manifest declares no listing"
-    if check.kind == "fhir-package-registry":
+    if check.kind == "fhir_package_registry":
         return f"{check.registry_url.rstrip('/')}/{check.package_id} (FHIR package registry listing)"
-    if check.kind == "url-regex":
+    if check.kind == "url_regex":
         return str(check.url)
     return "no machine-readable listing"
 

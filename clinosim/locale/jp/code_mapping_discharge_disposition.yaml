@@ -27,7 +27,7 @@
 #     system_key: code-system registry key (clinosim/codes/data)
 #     codes: outcome key -> code (concept: outcome only)
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: code_mapping_discharge_disposition
   source: "JP-CLINS 1.13.0 JP_Encounter_eCS; DPC 様式1 退院時転帰"
 

@@ -54,7 +54,7 @@
 | `refresh_script` | 提供元の公開サービスまたはダウンロードから同梱抜粋を作り直すリポジトリ内のスクリプト (§4d)。`refresh_args` はその固定引数 |
 | `refresh_procedure` | スクリプトの無い同梱ソース、または取得パッケージから同梱する抜粋の手作業の手順 (§4d) |
 | `later_editions` | `edition` 以外の版から読んだ同梱コンセプトがある場合のその版 (版が混在するスナップショット)。版が 1 つなら空 |
-| `update_check` | 公開されている最新版の調べ方 (§4c): `kind` (`fhir-package-registry` / `url-regex` / `none`)、`scheme` (`semver` / `date` / `year`)、`package_id` / `registry_url`、`url` / `pattern`、`date_format`、`expected_months` (`none` の場合: 提供元がリリースする暦月。更新監視がその月に手作業確認のリマインダー Issue を立てる)、`note`。省略 = その出典は未調査 |
+| `update_check` | 公開されている最新版の調べ方 (§4c): `kind` (`fhir_package_registry` / `url_regex` / `none`)、`scheme` (`semver` / `date` / `year`)、`package_id` / `registry_url`、`url` / `pattern`、`date_format`、`expected_months` (`none` の場合: 提供元がリリースする暦月。更新監視がその月に手作業確認のリマインダー Issue を立てる)、`note`。省略 = その出典は未調査 |
 | `license` | `name` (所有者が名指すライセンス、なければ `not confirmed`)、`url`、`read_date`、`statements` (`where`、`text`、`url`、原文どおり)、`handled_as` (§6)、`note` |
 | `attribution` | 所有者が求める表示文 (判明している場合)。NOTICE に載せる |
 | `notes` | メンテナーが知るべきこと (逸脱、判断) |
@@ -98,8 +98,8 @@
 
 `clinosim terminology update --check` (`clinosim/codes/update_check.py`、標準ライブラリのみ) は、各出典の `edition` を、その出典の `update_check` が指す提供元の一覧にある最新版と比べる。キャッシュへのダウンロードも、ファイルの変更も行わない。
 
-- `kind: fhir-package-registry`: `GET <registry_url>/<package_id>` (既定のレジストリは `https://packages.fhir.org`)。JSON の `versions` に公開済みの全版が並ぶ。最新の安定版を採る (`-ballot` などの接尾辞付きは、安定版が無いときだけ対象)。
-- `kind: url-regex`: `GET url` し、`pattern` (捕捉グループはちょうど 1 つ) の一致をすべて版とみなし、`scheme` で最新を採る。
+- `kind: fhir_package_registry`: `GET <registry_url>/<package_id>` (既定のレジストリは `https://packages.fhir.org`)。JSON の `versions` に公開済みの全版が並ぶ。最新の安定版を採る (`-ballot` などの接尾辞付きは、安定版が無いときだけ対象)。
+- `kind: url_regex`: `GET url` し、`pattern` (捕捉グループはちょうど 1 つ) の一致をすべて版とみなし、`scheme` で最新を採る。
 - `kind: none`: 提供元が安定した機械可読の一覧を出していない。`note` に試した内容と日付を残す。`update_check` 自体が無い出典は未調査。どちらも `unknown` と表示する。
 - `scheme`: `semver` (数値の `major.minor.patch`、リリースはプレリリースより新しい)、`date` (ISO の `2026-10-28`。一覧の書式が違うときは `date_format` に `strptime` 書式、例 `%d-%b-%Y`)、`year` (先頭の 4 桁: `FY2027` と `2027` は同じ)。
 - 出力: `source / current / latest / status` の表、または `--json` (`{"sources": [{source_id, current, latest, status, reason}]}`)。`status` は `up-to-date`、`newer available`、`reason` 付きの `unknown`。通信失敗・JSON でない応答・版が書かれていない一覧・方式に合わない版は、その出典だけ `unknown` にし、他の出典は引き続き確認する。出典ごとに 1 リクエスト、再試行なし、既定タイムアウト 10 秒、`User-Agent: clinosim/<version>`。

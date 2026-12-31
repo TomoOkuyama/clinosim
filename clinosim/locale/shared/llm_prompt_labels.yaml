@@ -37,7 +37,7 @@
 #     carry both ``ja`` and ``en`` slots.
 
 metadata:
-  kind: display-table
+  kind: display_table
   name: llm_prompt_labels
   source: clinosim
   sources:

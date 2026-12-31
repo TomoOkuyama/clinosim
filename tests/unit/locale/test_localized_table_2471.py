@@ -51,7 +51,7 @@ def test_entry_points_delegate_to_tables() -> None:
 def test_every_display_table_entry_has_english() -> None:
     found = {}
     for name, table in localized_tables().items():
-        if table.kind != "display-table":
+        if table.kind != "display_table":
             continue
         missing = [
             k

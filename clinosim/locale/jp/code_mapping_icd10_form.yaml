@@ -25,7 +25,7 @@
 #   of ICD-10. See docs/reference/glossary.md.
 
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: code_mapping_icd10_form
   source: "jpfhir-terminology 2.2608.0 mhlw-codesystem-icd10-2013-jp"
 

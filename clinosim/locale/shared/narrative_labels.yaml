@@ -26,7 +26,7 @@
 #   Loader: ``clinosim.locale.loader.load_narrative_labels()``.
 
 metadata:
-  kind: display-table
+  kind: display_table
   name: narrative_labels
   source: clinosim
   sources:

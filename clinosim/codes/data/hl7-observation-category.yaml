@@ -15,7 +15,7 @@
 # $lookup (THO).
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 FHIR Observation Category
   uri: http://terminology.hl7.org/CodeSystem/observation-category
   version: "7.5.0"

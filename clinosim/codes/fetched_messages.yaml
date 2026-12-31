@@ -13,7 +13,7 @@
 #   redistribution; the user downloads it first. Acknowledgement = the user's recorded statement that they hold
 #   the owner's licence. Cache = the local folder the downloads are kept in. More: docs/reference/glossary.md.
 metadata:
-  kind: phrase-catalog
+  kind: phrase_catalog
   name: fetched-messages
   schema_version: 1
   source: "wording written by this project"

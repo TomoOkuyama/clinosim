@@ -45,15 +45,15 @@ __all__ = [
 # The kinds of data file (spec §3.2).
 DATA_KINDS = frozenset(
     {
-        "code-system",
+        "code_system",
         "map",
         "crosswalk",
         "catalog",
-        "value-set",
-        "country-mapping",
-        "display-table",
-        "translation-table",
-        "phrase-catalog",
+        "value_set",
+        "country_mapping",
+        "display_table",
+        "translation_table",
+        "phrase_catalog",
         "reference",
         "protocol",
     }

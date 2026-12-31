@@ -26,7 +26,7 @@
 #   Load via ``clinosim.locale.loader.load_narrative_op_approach()``.
 
 metadata:
-  kind: translation-table
+  kind: translation_table
   name: narrative_op_approach
   source: clinosim
   sources:

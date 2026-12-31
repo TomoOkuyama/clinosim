@@ -24,7 +24,7 @@
 # generator and its validators check that a code exists without needing the fetched files).
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: ICD-10
   uri: http://hl7.org/fhir/sid/icd-10
   version: WHO 2019

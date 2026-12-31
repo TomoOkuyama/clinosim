@@ -36,7 +36,7 @@
 # dict (ampicillin/cefazolin/ceftriaxone/cefepime/ciprofloxacin/gentamicin/
 # vancomycin/piperacillin_tazobactam/meropenem/trimethoprim_sulfamethoxazole).
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: code_mapping_microbiology_susceptibility
   source: clinosim
 

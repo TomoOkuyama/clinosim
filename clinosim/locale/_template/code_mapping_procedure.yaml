@@ -18,7 +18,7 @@
 #   Maps internal procedure name → national procedure coding scheme (CPT / K-code / national).
 
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: code_mapping_procedure
   source: clinosim
 

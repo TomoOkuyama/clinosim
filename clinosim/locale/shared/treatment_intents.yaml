@@ -16,7 +16,7 @@
 # Translation table (code-mapping spec §3.8): English keeps the protocol text;
 # a guard test requires every protocol intent to be listed.
 metadata:
-  kind: translation-table
+  kind: translation_table
   name: treatment_intents
   source: clinosim
   sources:

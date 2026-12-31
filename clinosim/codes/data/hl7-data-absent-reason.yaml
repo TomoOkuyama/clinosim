@@ -10,7 +10,7 @@
 # Terms: CodeSystem = a named list of codes. FHIR = the healthcare data-exchange standard the output follows.
 #   Other terms: see docs/reference/glossary.md.
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 Data Absent Reason
   uri: http://terminology.hl7.org/CodeSystem/data-absent-reason
   version: "7.5.0"

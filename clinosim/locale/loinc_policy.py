@@ -2,7 +2,7 @@
 
 LOINC is the international laboratory and document vocabulary; a country whose practice codes these elements in another
 system (Japan: JLAC10 for laboratory tests, the JP Core document codes for documents) lists them in
-``locale/<cc>/code_mapping_loinc.yaml`` (kind ``country-mapping``). This module loads and validates that file; the FHIR
+``locale/<cc>/code_mapping_loinc.yaml`` (kind ``country_mapping``). This module loads and validates that file; the FHIR
 walker that applies it is ``modules/output/fhir_r4/post_process/loinc_policy.py``. A country with no such file keeps
 every LOINC coding.
 """

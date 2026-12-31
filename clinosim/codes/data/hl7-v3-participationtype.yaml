@@ -16,7 +16,7 @@
 # verified on tx.fhir.org $lookup (THO).
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 v3 ParticipationType
   uri: http://terminology.hl7.org/CodeSystem/v3-ParticipationType
   version: "7.5.0"

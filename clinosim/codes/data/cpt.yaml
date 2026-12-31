@@ -29,7 +29,7 @@
 #   * Not machine-verified: there is no free public CPT service to check codes
 #     against; do not invent a code.
 metadata:
-  kind: code-system
+  kind: code_system
   name: CPT
   uri: http://www.ama-assn.org/go/cpt
   version: '2024'

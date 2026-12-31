@@ -34,7 +34,7 @@
 #   ---------------------------------------------------------------------
 
 metadata:
-  kind: phrase-catalog
+  kind: phrase_catalog
   name: narrative_phrases
   source: clinosim
   sources:

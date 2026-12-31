@@ -47,7 +47,7 @@
 #     `clinosim-imaging-exam-name.yaml`.
 
 metadata:
-  kind: translation-table
+  kind: translation_table
   name: clinosim Procedure Phrase Display Catalog
   description: >
     EN → JA display mapping for free-text procedure phrases used in CIF
