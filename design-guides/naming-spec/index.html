@@ -4212,7 +4212,7 @@
 <td><code>yaml_key_synonym</code></td>
 </tr>
 <tr>
-<td>A frequency label keeps the cadence word as <code>codes/data/frequency-tokens.yaml</code> spells it (lower case: <code>daily</code>, <code>bid</code>, <code>q6h</code>, an interval range <code>q4-6h</code>) and writes as-needed as the upper-case word <code>PRN</code>. The record keeps the label as written. Words outside the table (a condition, a cap such as <code>(max 2/day)</code>) are free.</td>
+<td>A frequency label keeps the cadence word as <code>codes/data/frequency-tokens.yaml</code> spells it (lower case: <code>daily</code>, <code>bid</code>, <code>q6h</code>, an interval range <code>q4-6h</code>) and writes as-needed as the upper-case word <code>PRN</code>. The record keeps the label as written, and a label the code writes into an order itself (read from a dose text, a default, a renal interval) has the same spelling, so one cadence has one spelling in the record. Words outside the table (a condition, a cap such as <code>(max 2/day)</code>) are free.</td>
 <td><code>&lt;cadence&gt; [PRN]</code></td>
 <td><code>frequency: "q6h PRN"</code>, <code>frequency: bid</code>; not <code>BID</code>, <code>Q6H PRN</code>, <code>prn</code></td>
 <td>load check (<code>validate_yaml_frequency_label</code>), <code>test_frequency_labels_5360.py</code></td>
@@ -4363,7 +4363,7 @@
 <td>#5361</td>
 </tr>
 <tr>
-<td>Enumerated values in YAML (the <code>route</code> is settled, Issue #5367): the letter case of a <code>frequency</code> label in YAML is settled (§3); the labels the code writes into an order itself are still upper case (<code>DAILY</code>, <code>CONTINUOUS</code>, <code>ONCE</code>, <code>Q48H</code>) and move to the same spelling there. <code>frequency</code> and <code>type</code> still hold sentences beside codes, and one key holds the frequency of a medication, of a monitoring lab and of a vaccination series; a vocabulary per use is decided there, with the change to exported values stated</td>
+<td>Enumerated values in YAML (the <code>route</code> is settled, Issue #5367): the letter case of a <code>frequency</code> label is settled (§3). <code>frequency</code> and <code>type</code> still hold sentences beside codes, and one key holds the frequency of a medication, of a monitoring lab and of a vaccination series; a vocabulary per use is decided there, with the change to exported values stated</td>
 <td>#5360</td>
 </tr>
 <tr>

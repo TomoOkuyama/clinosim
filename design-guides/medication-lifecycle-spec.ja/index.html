@@ -4489,7 +4489,7 @@
 <td><code>tests/unit/modules/order/test_step_down_nil_by_mouth_4466.py</code>、<code>tests/integration/test_ventilated_asthma_steroid_4466.py</code></td>
 </tr>
 <tr>
-<td>救急外来の受診で 1 回だけ投与する薬剤(頻度 <code>ONCE</code>。頻度の記載がない救急の治療の既定値、Issue #2866)は、他の単回投与と同じく <code>single_dose</code> とする(Issue #4569)。投与経過を持たないので、同じ薬剤の他のオーダーと並んで動いているオーダーにはならない(受診では 1 つの薬剤を 1 回だけ投与する。上の Issue #4571 の行)。置き換えの処理、重複の確認、叙述も 1 回の投与として扱う。1 回の投与記録と FHIR のタイミング(<code>count</code> 1)は変わらない。乱数は引かない。</td>
+<td>救急外来の受診で 1 回だけ投与する薬剤(頻度 <code>once</code>。頻度の記載がない救急の治療の既定値、Issue #2866)は、他の単回投与と同じく <code>single_dose</code> とする(Issue #4569)。投与経過を持たないので、同じ薬剤の他のオーダーと並んで動いているオーダーにはならない(受診では 1 つの薬剤を 1 回だけ投与する。上の Issue #4571 の行)。置き換えの処理、重複の確認、叙述も 1 回の投与として扱う。1 回の投与記録と FHIR のタイミング(<code>count</code> 1)は変わらない。乱数は引かない。</td>
 <td><code>simulator/emergency.py::_simulate_ed_visit</code></td>
 <td><code>tests/unit/simulator/test_one_running_order_in_stay_4569.py</code></td>
 </tr>

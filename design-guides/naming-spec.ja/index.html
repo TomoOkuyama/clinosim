@@ -4065,7 +4065,7 @@
 <td><code>yaml_key_synonym</code></td>
 </tr>
 <tr>
-<td>頻度のラベルは、周期の語を <code>codes/data/frequency-tokens.yaml</code> の綴り (小文字: <code>daily</code>、<code>bid</code>、<code>q6h</code>、間隔の幅 <code>q4-6h</code>) で書き、頓用は大文字の <code>PRN</code> と書く。記録は書かれたラベルをそのまま持つ。表に無い語 (条件、<code>(max 2/day)</code> のような上限) は自由。</td>
+<td>頻度のラベルは、周期の語を <code>codes/data/frequency-tokens.yaml</code> の綴り (小文字: <code>daily</code>、<code>bid</code>、<code>q6h</code>、間隔の幅 <code>q4-6h</code>) で書き、頓用は大文字の <code>PRN</code> と書く。記録は書かれたラベルをそのまま持ち、コードがオーダーに直接書くラベル (用量文字列から読んだもの、既定値、腎機能による間隔) も同じ綴りにするので、記録の中で一つの周期の綴りは一つになる。表に無い語 (条件、<code>(max 2/day)</code> のような上限) は自由。</td>
 <td><code>&lt;周期&gt; [PRN]</code></td>
 <td><code>frequency: "q6h PRN"</code>、<code>frequency: bid</code>。<code>BID</code>、<code>Q6H PRN</code>、<code>prn</code> は不可</td>
 <td>読み込み時の検査 (<code>validate_yaml_frequency_label</code>)、<code>test_frequency_labels_5360.py</code></td>
@@ -4216,7 +4216,7 @@
 <td>#5361</td>
 </tr>
 <tr>
-<td>YAML の列挙値(<code>route</code> は Issue #5367 で確定): YAML の <code>frequency</code> のラベルの大文字・小文字は確定 (§3)。コードがオーダーに直接書くラベルはまだ大文字 (<code>DAILY</code>、<code>CONTINUOUS</code>、<code>ONCE</code>、<code>Q48H</code>) で、そこで同じ綴りに揃える。<code>frequency</code> と <code>type</code> にはコードと文が並び、一つのキーが薬剤・モニタリング検査・予防接種の頻度を持つ。用途ごとの語彙を、出力値の変化を明記したうえでそこで決める</td>
+<td>YAML の列挙値(<code>route</code> は Issue #5367 で確定): <code>frequency</code> のラベルの大文字・小文字は確定 (§3)。<code>frequency</code> と <code>type</code> にはコードと文が並び、一つのキーが薬剤・モニタリング検査・予防接種の頻度を持つ。用途ごとの語彙を、出力値の変化を明記したうえでそこで決める</td>
 <td>#5360</td>
 </tr>
 <tr>

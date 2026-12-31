@@ -4636,7 +4636,7 @@
 <td><code>tests/unit/modules/order/test_step_down_nil_by_mouth_4466.py</code>, <code>tests/integration/test_ventilated_asthma_steroid_4466.py</code></td>
 </tr>
 <tr>
-<td>A medication an ED visit gives once (frequency <code>ONCE</code>, the default of an ED treatment without a stated frequency, Issue #2866) is flagged <code>single_dose</code> (Issue #4569), like every other one-time dose: it runs no course, so it is not a running order beside another order of its drug (a visit gives a drug once, the row of Issue #4571 above), and the supersede step, the repeat check and the narrative treat it as one dose. Its single administration and its FHIR timing (<code>count</code> 1) are unchanged. Draws nothing.</td>
+<td>A medication an ED visit gives once (frequency <code>once</code>, the default of an ED treatment without a stated frequency, Issue #2866) is flagged <code>single_dose</code> (Issue #4569), like every other one-time dose: it runs no course, so it is not a running order beside another order of its drug (a visit gives a drug once, the row of Issue #4571 above), and the supersede step, the repeat check and the narrative treat it as one dose. Its single administration and its FHIR timing (<code>count</code> 1) are unchanged. Draws nothing.</td>
 <td><code>simulator/emergency.py::_simulate_ed_visit</code></td>
 <td><code>tests/unit/simulator/test_one_running_order_in_stay_4569.py</code></td>
 </tr>
