@@ -83,7 +83,7 @@ discharge_instructions:
 follow_up: {en: "primary care physician for anxiety management", ja: "不安症状の管理のためかかりつけ医を受診"}
 
 discharge_prescriptions:
-  - {drug: "Hydroxyzine 25mg", route: "PO", frequency: "q8h PRN", duration_days: 7, probability: 0.3}
+  - {drug_name: "Hydroxyzine 25mg", route: "PO", frequency: "q8h PRN", duration_days: 7, probability: 0.3}
 
 probability: 0.05  # relative frequency among ED visits
 age_distribution: adults

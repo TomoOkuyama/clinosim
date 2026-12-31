@@ -66,7 +66,7 @@ def test_every_entry_has_either_drug_id_or_is_legacy_ok():
     for icd, entry in _iter_medication_entries():
         if entry.get("drug_id"):
             continue
-        legacy_drug = str(entry.get("drug") or "")
+        legacy_drug = str(entry.get("drug_name") or "")
         if legacy_drug in _LEGACY_OK_DRUGS:
             continue
         offenders.append((icd, legacy_drug))

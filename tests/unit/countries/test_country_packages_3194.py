@@ -52,12 +52,12 @@ def test_country_package_modules_are_registered_explicitly() -> None:
 def test_protocol_drug_order_code() -> None:
     from clinosim.modules.order.engine import protocol_drug_order_code, protocol_drug_order_code_system
 
-    spec = {"drug": "ceftriaxone", "route": "IV"}
+    spec = {"drug_name": "ceftriaxone", "route": "IV"}
     us = protocol_drug_order_code(spec, "US")
     jp = protocol_drug_order_code(spec, "JP")
     assert us.isdigit() and protocol_drug_order_code_system(spec, "US") == "rxnorm"
     assert jp and not jp.isdigit() and protocol_drug_order_code_system(spec, "JP") == "yj"
-    assert protocol_drug_order_code({"drug": "no-such-drug"}, "US") == ""
+    assert protocol_drug_order_code({"drug_name": "no-such-drug"}, "US") == ""
 
 
 def test_copay_rules() -> None:

@@ -47,7 +47,7 @@ def test_overdose_protocol() -> None:
     assert all(v["respiratory_depression"] > 0 for v in spec["initial_state_impact"].values())
     names = [t["name"] for t in spec["treatment"]]
     assert any(n.startswith("Naloxone") for n in names)
-    kits = [rx["drug"] for rx in spec["discharge_prescriptions"]]
+    kits = [rx["drug_name"] for rx in spec["discharge_prescriptions"]]
     assert any("Naloxone" in k and "nasal" in k for k in kits)
 
 

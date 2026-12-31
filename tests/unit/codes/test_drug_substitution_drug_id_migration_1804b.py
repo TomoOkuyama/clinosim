@@ -88,8 +88,8 @@ def test_resolve_substitution_display_prefers_drug_id() -> None:
 def test_resolve_substitution_display_takes_the_catalog_name_for_a_legacy_entry() -> None:
     """A legacy ``drug`` entry takes its Japanese name from the drug catalog;
     an uncatalogued name stays in English (Issue #2271: no ``drug_ja``)."""
-    assert _resolve_substitution_display({"drug": "Diazepam"}) == ("Diazepam", "ジアゼパム")
-    assert _resolve_substitution_display({"drug": "Legacy-Drug", "drug_ja": "レガシー薬"}) == (
+    assert _resolve_substitution_display({"drug_name": "Diazepam"}) == ("Diazepam", "ジアゼパム")
+    assert _resolve_substitution_display({"drug_name": "Legacy-Drug", "drug_ja": "レガシー薬"}) == (
         "Legacy-Drug",
         "Legacy-Drug",
     )

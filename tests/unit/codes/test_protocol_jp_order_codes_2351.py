@@ -32,12 +32,15 @@ def test_no_disease_yaml_carries_code_yj() -> None:
 @pytest.mark.parametrize(
     ("spec", "expected"),
     [
-        ({"drug": "Furosemide", "dose": "20mg IV", "route": "IV"}, "2139401A2137"),
-        ({"drug": "Furosemide", "dose": "40mg PO daily"}, "2139005F1052"),
-        ({"drug": "Unfractionated Heparin", "dose": "5000U IV", "route": "IV"}, jp_drug_code_for_name("Heparin", "IV")),
+        ({"drug_name": "Furosemide", "dose": "20mg IV", "route": "IV"}, "2139401A2137"),
+        ({"drug_name": "Furosemide", "dose": "40mg PO daily"}, "2139005F1052"),
+        (
+            {"drug_name": "Unfractionated Heparin", "dose": "5000U IV", "route": "IV"},
+            jp_drug_code_for_name("Heparin", "IV"),
+        ),
         # Issue #3013: norepinephrine has one JP product (injection), so an
         # order with no route takes it.
-        ({"drug": "Norepinephrine", "dose": "0.05ug/kg/min IV drip"}, "2451401A1018"),
+        ({"drug_name": "Norepinephrine", "dose": "0.05ug/kg/min IV drip"}, "2451401A1018"),
     ],
 )
 def test_jp_order_code_is_the_catalog_product_for_the_route(spec: dict, expected: str) -> None:
@@ -45,7 +48,7 @@ def test_jp_order_code_is_the_catalog_product_for_the_route(spec: dict, expected
 
 
 def test_us_order_code_is_the_rxnorm_field() -> None:
-    assert protocol_drug_order_code({"drug": "Furosemide", "code_rxnorm": "4603"}, "us") == "4603"
+    assert protocol_drug_order_code({"drug_name": "Furosemide", "code_rxnorm": "4603"}, "us") == "4603"
 
 
 @pytest.mark.parametrize("name", ["Furosemide 20mg", "Unfractionated Heparin", "Normal_saline", "Alteplase (tPA)"])

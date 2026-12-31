@@ -58,7 +58,7 @@ def test_every_order_built_by_the_archetype_steps_carries_the_stay_encounter_id(
             "start": {
                 "all": [
                     {"drug_id": "meropenem", "dose": "1g IV q8h"},
-                    {"drug": "NIV_BiPAP", "dose": ""},
+                    {"drug_name": "NIV_BiPAP", "dose": ""},
                     {"procedure": "Thoracentesis", "detail": "ultrasound guided"},
                 ]
             }

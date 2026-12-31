@@ -330,7 +330,7 @@ def protocol_drug_name(spec: Any) -> str:
     rec = _load_catalog().get(drug_id) if drug_id else None
     if rec is not None:
         return rec.names.get("en", "")
-    return str(spec.get("drug") or "")
+    return str(spec.get("drug_name") or "")
 
 
 @cache

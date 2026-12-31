@@ -104,7 +104,7 @@ def _protocol_drugs() -> list[tuple[str, str, str]]:
             for country in ("US", "JP"):
                 if country in (rx.get("locale_exclude") or []):
                     continue
-                name = (rx.get("locale_name") or {}).get(country.lower()) or rx["drug"]
+                name = (rx.get("locale_name") or {}).get(country.lower()) or rx["drug_name"]
                 out.add((country, name, str(rx.get("route") or "")))
     return sorted(out)
 

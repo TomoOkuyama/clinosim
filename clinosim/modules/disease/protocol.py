@@ -183,7 +183,7 @@ def _validate_no_inline_jp_drug_codes(disease_id: str, node: Any) -> None:
     if isinstance(node, dict):
         if "code_yj" in node:
             raise ValueError(
-                f"disease {disease_id!r}: drug entry {node.get('drug', '')!r} carries code_yj; "
+                f"disease {disease_id!r}: drug entry {node.get('drug_name', '')!r} carries code_yj; "
                 "JP drug codes come from codes/data/drugs.yaml (Issue #2351)"
             )
         for value in node.values():
@@ -221,7 +221,7 @@ def _validate_drug_block_duration_days(disease_id: str, drugs: dict[str, Any]) -
             dose = str(entry.get("dose", "") or "")
             if dose_names_long_interval(dose):
                 offenders.append(
-                    f"  drugs.discharge_oral.{country_key}: drug={entry.get('drug', '')!r} "
+                    f"  drugs.discharge_oral.{country_key}: drug={entry.get('drug_name', '')!r} "
                     f"dose={dose!r} names an interval longer than the 7-day fallback "
                     f"but omits `duration_days`, so the reader would substitute `7`."
                 )
@@ -264,7 +264,7 @@ def _validate_drug_route_consistency(disease_id: str, drugs: dict[str, Any]) -> 
                 dose = str(entry.get("dose", "") or "")
                 if dose_contradicts_fallback(dose, fallback):
                     offenders.append(
-                        f"  drugs.{block_name}.{country_key}: drug={entry.get('drug', '')!r} "
+                        f"  drugs.{block_name}.{country_key}: drug={entry.get('drug_name', '')!r} "
                         f"dose={dose!r} names route(s) {sorted(dose_route_tokens(dose))} "
                         f"but omits `route`, so the reader would assert route={fallback!r}"
                     )
@@ -437,7 +437,7 @@ def _validate_escalation_type_signal(disease_id: str, drugs: dict[str, Any]) -> 
         for entry in entry_list:
             if not isinstance(entry, dict):
                 continue
-            drug_label = entry.get("drug") or entry.get("procedure", "")
+            drug_label = entry.get("drug_name") or entry.get("procedure", "")
             type_signal = entry.get("type")
 
             # Layer 1
@@ -480,7 +480,7 @@ def _validate_no_name_only_drug(disease_id: str, node: Any, path: str = "") -> N
     without `drug_id` is an uncatalogued name and is rejected at load.
     """
     if isinstance(node, dict):
-        name = node.get("drug")
+        name = node.get("drug_name")
         if isinstance(name, str) and not node.get("drug_id") and name not in _NAME_ONLY_DRUG_EXEMPT:
             raise ValueError(
                 f"disease {disease_id!r}: protocol entry {path or '<root>'} names drug {name!r} without a "
@@ -596,7 +596,7 @@ def _validate_discharge_dose_schema(disease_id: str, drugs: dict[str, Any]) -> N
         for entry in entries if isinstance(entries, list) else []:
             if not isinstance(entry, dict):
                 continue
-            where = f"drugs.discharge_oral.{country_key}: drug={entry.get('drug_id') or entry.get('drug')!r}"
+            where = f"drugs.discharge_oral.{country_key}: drug={entry.get('drug_id') or entry.get('drug_name')!r}"
             start = entry.get("start_dose")
             home = entry.get("home_dose")
             if home is not None and home != "resume":
@@ -656,7 +656,7 @@ def _validate_drug_entry_localized_dose_keys(disease_id: str, drugs: dict[str, A
                 for typo, canonical in _LOCALIZED_DOSE_KEY_TYPOS.items():
                     if typo in entry:
                         offenders.append(
-                            f"  drugs.{block_name}.{country_key}: drug={entry.get('drug', '')!r} "
+                            f"  drugs.{block_name}.{country_key}: drug={entry.get('drug_name', '')!r} "
                             f"has key {typo!r} — did you mean {canonical!r}? "
                             f"(Issue #476 localized dose instruction key)"
                         )

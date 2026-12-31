@@ -770,7 +770,7 @@ class DrugEntry(BaseModel):
     drug_id: str | None = None
     # The legacy name key (``codes.drugs.protocol_drug_name`` reads it when no
     # ``drug_id`` resolves); a shipped protocol names every drug by ``drug_id``.
-    drug: str | None = None
+    drug_name: str | None = None
     procedure: str | None = None
     # Not read: a transfusion block has no reader.
     blood_product: str | None = None

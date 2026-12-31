@@ -398,7 +398,7 @@ def first_line_antibiotics(first_line_block: Any, country_key: str) -> list[dict
         if (
             isinstance(e, dict)
             and e.get("probability") is None
-            and "antibiotic" in drug_classes(str(e.get("drug_id") or e.get("drug") or ""))
+            and "antibiotic" in drug_classes(str(e.get("drug_id") or e.get("drug_name") or ""))
         ):
             return [e]
     return []
@@ -544,7 +544,7 @@ def treatment_candidates(
         for e in entries
         if isinstance(e, dict)
         and e.get("probability") is None
-        and spec.drug_class in drug_classes(str(e.get("drug_id") or e.get("drug") or ""))
+        and spec.drug_class in drug_classes(str(e.get("drug_id") or e.get("drug_name") or ""))
         and (spec.route is None or str(e.get("route", "")).upper() == spec.route)
     ]
     return out[:1] if spec.first_only else out
@@ -726,7 +726,7 @@ def step_down_candidates(action: str, country_key: str) -> list[dict[str, Any]]:
         e
         for e in entries
         if e.get("probability") is None
-        and spec.drug_class in drug_classes(str(e.get("drug_id") or e.get("drug") or ""))
+        and spec.drug_class in drug_classes(str(e.get("drug_id") or e.get("drug_name") or ""))
         and str(e.get("route", "")).upper() == spec.step_down.route.upper()
     ][:1]
 

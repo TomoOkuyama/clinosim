@@ -41,7 +41,7 @@ CHECK_COUNTERS = (
 
 
 def _protocol(*drugs: str, holds: list[dict] | None = None) -> SimpleNamespace:
-    entries = [{"drug": d, "dose": "1 tab", "route": "PO", "frequency": "daily"} for d in drugs]
+    entries = [{"drug_name": d, "dose": "1 tab", "route": "PO", "frequency": "daily"} for d in drugs]
     return SimpleNamespace(
         disease_id="t4189",
         drugs={"discharge_oral": {"us": entries}},

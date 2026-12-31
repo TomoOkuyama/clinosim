@@ -303,9 +303,9 @@ complications:
         - {lab: ALT, value: [20, 80], digits: 0, offset_minutes: 15}
         - {lab: Creatinine, value: [0.6, 1.0], digits: 2, offset_minutes: 15}
       orders:
-        - {suffix: CXMG, drug: Magnesium Sulfate, dose: 4.0, unit: g, route: IV, frequency: once, per_day: 1, anchor: admission, offset_minutes: 15, urgency: stat}
-        - {suffix: CXMM, drug: Magnesium Sulfate, dose: 1.0, unit: g/h, route: IV, frequency: continuous, per_day: 24, anchor: admission, offset_minutes: 30, urgency: stat}
-        - {suffix: CXLB, drug: Labetalol, dose: 100.0, unit: mg, route: PO, frequency: bid, per_day: 2, anchor: delivery, offset_minutes: 120, urgency: routine}
+        - {suffix: CXMG, drug_name: Magnesium Sulfate, dose: 4.0, unit: g, route: IV, frequency: once, per_day: 1, anchor: admission, offset_minutes: 15, urgency: stat}
+        - {suffix: CXMM, drug_name: Magnesium Sulfate, dose: 1.0, unit: g/h, route: IV, frequency: continuous, per_day: 24, anchor: admission, offset_minutes: 30, urgency: stat}
+        - {suffix: CXLB, drug_name: Labetalol, dose: 100.0, unit: mg, route: PO, frequency: bid, per_day: 2, anchor: delivery, offset_minutes: 120, urgency: routine}
     "O24.9":
       labs:
         - {lab: Glucose, value: [110, 190], digits: 0, offset_minutes: 15}
@@ -398,11 +398,11 @@ cesarean:
   # perinatal_intent.<key> catalog text. Pure deterministic emission: fixed
   # doses and timing anchors, no RNG consumption.
   intraoperative_orders:
-    - {id_suffix: CSCF, drug: Cefazolin, dose: 2.0, unit: g, route: IV, offset_minutes: -30, intent_key: CSCF}
-    - {id_suffix: CSBP, drug: Bupivacaine, dose: 12.0, unit: mg, route: IT, offset_minutes: 0, intent_key: CSBP}
-    - {id_suffix: CSFN, drug: Fentanyl, dose: 25.0, unit: mcg, route: IT, offset_minutes: 0, intent_key: CSFN}
-    - {id_suffix: CSOD, drug: Ondansetron, dose: 4.0, unit: mg, route: IV, offset_minutes: 0, intent_key: CSOD}
-    - {id_suffix: CSOX, drug: Oxytocin, dose: 10.0, unit: U, route: IV, offset_minutes: 10, intent_key: CSOX}
+    - {id_suffix: CSCF, drug_name: Cefazolin, dose: 2.0, unit: g, route: IV, offset_minutes: -30, intent_key: CSCF}
+    - {id_suffix: CSBP, drug_name: Bupivacaine, dose: 12.0, unit: mg, route: IT, offset_minutes: 0, intent_key: CSBP}
+    - {id_suffix: CSFN, drug_name: Fentanyl, dose: 25.0, unit: mcg, route: IT, offset_minutes: 0, intent_key: CSFN}
+    - {id_suffix: CSOD, drug_name: Ondansetron, dose: 4.0, unit: mg, route: IV, offset_minutes: 0, intent_key: CSOD}
+    - {id_suffix: CSOX, drug_name: Oxytocin, dose: 10.0, unit: U, route: IV, offset_minutes: 10, intent_key: CSOX}
 
 # ---------------------------------------------------------------------------
 # Vaginal delivery intrapartum medication bundle (Issue #1336 / #4199). Before
@@ -417,8 +417,8 @@ cesarean:
 # continuous infusion. No RNG consumption.
 vaginal:
   intrapartum_orders:
-    - {id_suffix: VDIV, drug: Lactated Ringer, dose: 125.0, unit: mL/h, route: IV, offset_minutes: -120, intent_key: VDIV}
-    - {id_suffix: VDOX, drug: Oxytocin, dose: 10.0, unit: U, route: IM, offset_minutes: 0, intent_key: VDOX}
+    - {id_suffix: VDIV, drug_name: Lactated Ringer, dose: 125.0, unit: mL/h, route: IV, offset_minutes: -120, intent_key: VDIV}
+    - {id_suffix: VDOX, drug_name: Oxytocin, dose: 10.0, unit: U, route: IM, offset_minutes: 0, intent_key: VDOX}
 
 # ---------------------------------------------------------------------------
 # Abortion outcome for Z34 pregnancies (Issue #957 Tier-3-B slice 3).

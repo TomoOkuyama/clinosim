@@ -28,7 +28,7 @@
 | `acid_base_type` | その条件の酸塩基平衡の型 (血液ガス値に影響)。 | 文字列 |
 | `workup` | 出す検査。`labs` と `imaging`。それぞれ `probability` (0〜1)。検査は繰り返し (`serial`, `interval_hours`) や重症度別の値を持てる。画像は `required_if` (危険な徴候の規則) と `abnormal_rate_by_severity` (異常率) を持てる。 | 項目ごと |
 | `treatment` | ED で行う治療。`name`, `probability`, `route`, `intent`、任意で `drug_id`, `dose`。 | `route`: PO 経口、IV 静脈内、IM 筋肉内、topical 外用 |
-| `discharge_prescriptions` | 退院時の処方。`drug`, `route`, `frequency`, `duration_days`, `probability`。 | 処方日数 |
+| `discharge_prescriptions` | 退院時の処方。`drug_name`, `route`, `frequency`, `duration_days`, `probability`。 | 処方日数 |
 | `discharge_instructions`, `follow_up` | 退院時の説明・フォローアップ (`en` と `ja`)。 | 文字列 |
 | `prescriptions_renewed` | 外来の継続処方の受診で、現在の薬を再発行する。 | true / false |
 | `screening_schedule`, `screening_labs`, `procedures` | 健診系の受診。対象 (`eligible_age`, `sex`)、頻度 (`interval_years`)、受診率 (`annual_uptake`、割合)、年齢・性別・BMI による追加検査、毎回行う処置。 | 年、割合 |

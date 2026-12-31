@@ -1532,7 +1532,7 @@ def derive_home_medications(
                     medications = [
                         (
                             {**m, "probability": 0.0}
-                            if _conflict_classes & set(drug_classes(str(m.get("drug_id") or m.get("drug") or "")))
+                            if _conflict_classes & set(drug_classes(str(m.get("drug_id") or m.get("drug_name") or "")))
                             or str(m.get("drug_class") or "") in _conflict_classes
                             else m
                         )
@@ -1579,7 +1579,7 @@ def derive_home_medications(
             else:
                 from clinosim.codes.drugs import drug_display
 
-                drug_en = picked.get("drug", "")
+                drug_en = picked.get("drug_name", "")
                 drug_ja = drug_display(drug_en, "ja") or drug_en
             # CIF stores English drug names (AD-30). JP display picks up drug_ja
             # at output time. Selection key uses the string that reaches the

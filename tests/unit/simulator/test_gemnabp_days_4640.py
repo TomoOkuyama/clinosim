@@ -28,7 +28,7 @@ def test_each_of_the_three_days_gives_nab_paclitaxel_then_gemcitabine() -> None:
     assert chemo_regimen_days(reg) == [1, 8, 15]
     for day in (1, 8, 15):
         entries = chemo_orders_of_day(reg, day)
-        assert [(e.get("drug") or e.get("drug_id"), e["dose"], e.get("starts")) for e in entries] == [
+        assert [(e.get("drug_name") or e.get("drug_id"), e["dose"], e.get("starts")) for e in entries] == [
             ("Nab-paclitaxel", "125mg/m2", None),
             ("gemcitabine", "1000mg/m2", "after_previous"),
         ]

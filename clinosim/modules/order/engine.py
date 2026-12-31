@@ -687,7 +687,7 @@ def _catalog_drug_order_code(spec: dict, country: str) -> str:
     YAMLs); ``""`` when the drug is not catalogued."""
     from clinosim.codes.drugs import get_drug
 
-    rec = get_drug(str(spec.get("drug_id") or "") or drug_ref(str(spec.get("drug") or "")))
+    rec = get_drug(str(spec.get("drug_id") or "") or drug_ref(str(spec.get("drug_name") or "")))
     return rec.codes.get(system_key_for("drug", country), "") if rec is not None else ""
 
 

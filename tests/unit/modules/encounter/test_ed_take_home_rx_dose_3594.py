@@ -31,7 +31,7 @@ def test_every_take_home_prescription_resolves_to_a_dose_or_a_sig(country: str) 
     key = country_slot(country)
     missing = []
     for cid, spec in _entries():
-        name = (spec.get("locale_name") or {}).get(key) or spec["drug"]
+        name = (spec.get("locale_name") or {}).get(key) or spec["drug_name"]
         if not prescription_dose(spec, name, key):
             missing.append(f"{cid}: {name}")
     assert not missing, f"take-home prescriptions with neither dose nor sig ({country}): {missing}"
@@ -39,16 +39,16 @@ def test_every_take_home_prescription_resolves_to_a_dose_or_a_sig(country: str) 
 
 def test_protocol_rejects_a_take_home_prescription_without_dose_or_sig() -> None:
     raw = copy.deepcopy(load_encounter_condition("viral_uri"))
-    raw["discharge_prescriptions"] = [{"drug": "Dextromethorphan/Guaifenesin", "route": "PO"}]
+    raw["discharge_prescriptions"] = [{"drug_name": "Dextromethorphan/Guaifenesin", "route": "PO"}]
     with pytest.raises(ValueError, match="no dose or sig"):
         EncounterConditionProtocol.model_validate(raw)
 
 
 def test_locale_dose_overrides_the_strength_written_in_the_name() -> None:
-    spec = {"drug": "X", "dose": "10mL", "locale_dose": {"jp": "15mg"}}
+    spec = {"drug_name": "X", "dose": "10mL", "locale_dose": {"jp": "15mg"}}
     assert prescription_dose(spec, "X", "us") == "10mL"
     assert prescription_dose(spec, "X", "jp") == "15mg"
-    assert prescription_dose({"drug": "X"}, "X 15mg", "us") == "15mg"
+    assert prescription_dose({"drug_name": "X"}, "X 15mg", "us") == "15mg"
 
 
 @pytest.mark.parametrize(

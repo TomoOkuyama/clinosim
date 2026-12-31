@@ -98,9 +98,9 @@ discharge_instructions:
 follow_up: {en: "primary care physician or neurology for preventive therapy if frequent", ja: "頻回であれば予防治療のためかかりつけ医または脳神経内科を受診"}
 
 discharge_prescriptions:
-  - {drug: "Sumatriptan 50mg", route: "PO", frequency: "PRN (max 2/day)", duration_days: 30, probability: 0.6}
-  - {drug: "Naproxen 500mg", route: "PO", frequency: "bid PRN", duration_days: 7, probability: 0.5}
-  - {drug: "Ondansetron 4mg", route: "PO", frequency: "q8h PRN", duration_days: 5, probability: 0.3}
+  - {drug_name: "Sumatriptan 50mg", route: "PO", frequency: "PRN (max 2/day)", duration_days: 30, probability: 0.6}
+  - {drug_name: "Naproxen 500mg", route: "PO", frequency: "bid PRN", duration_days: 7, probability: 0.5}
+  - {drug_name: "Ondansetron 4mg", route: "PO", frequency: "q8h PRN", duration_days: 5, probability: 0.3}
 
 probability: 0.08  # relative frequency among ED visits
 age_distribution: adults  # predominantly 20-50

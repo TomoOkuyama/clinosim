@@ -49,7 +49,7 @@ def test_every_discharge_antibiotic_is_listed_for_some_organism() -> None:
         for country in ("us", "japan"):
             entries = block.get(country) or []
             for entry in [entries] if isinstance(entries, dict) else entries:
-                name = entry.get("drug_id") or entry.get("drug")
+                name = entry.get("drug_id") or entry.get("drug_name")
                 if is_judged(name):
                     assert drug_key(name) in listed, f"{path.stem} {country}: {name}"
 

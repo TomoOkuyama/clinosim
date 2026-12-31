@@ -119,7 +119,7 @@ def test_every_day_loop_anticoagulant_start_is_a_therapeutic_dose() -> None:
                 e for e in (by_country if isinstance(by_country, list) else [by_country]) if isinstance(e, dict)
             )
         for entry in entries:
-            ref = str(entry.get("drug_id") or entry.get("drug") or "")
+            ref = str(entry.get("drug_id") or entry.get("drug_name") or "")
             if "anticoagulant" not in {c.split(".")[0] for c in drug_classes(ref)}:
                 continue
             seen += 1

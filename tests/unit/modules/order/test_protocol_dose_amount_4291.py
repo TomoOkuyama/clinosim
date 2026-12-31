@@ -45,7 +45,7 @@ def _protocol_entries() -> list[tuple[str, str, str, dict]]:
                 if country_key not in _COUNTRIES:
                     continue
                 for entry in [entries] if isinstance(entries, dict) else entries or []:
-                    if isinstance(entry, dict) and (entry.get("drug_id") or entry.get("drug")):
+                    if isinstance(entry, dict) and (entry.get("drug_id") or entry.get("drug_name")):
                         out.append((path.stem, block, country_key, entry))
     return out
 

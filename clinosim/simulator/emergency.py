@@ -450,7 +450,7 @@ def _ed_discharge_prescription(
         return str((spec.get("locale_frequency") or {}).get(country_key) or spec.get("frequency", ""))
 
     def _name(spec: dict) -> str:
-        written = str((spec.get("locale_name") or {}).get(country_key) or spec.get("drug", ""))
+        written = str((spec.get("locale_name") or {}).get(country_key) or spec.get("drug_name", ""))
         # Issue #2857: a child's script is weight-based ("" when below the drug's minimum age).
         # Issue #3594: below the age the product is labelled for, none is written.
         if _age_months(patient, issued) < 12 * int(spec.get("min_age_years") or 0):

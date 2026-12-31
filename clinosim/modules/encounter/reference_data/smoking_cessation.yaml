@@ -76,7 +76,7 @@ treatment:
 # rows of the bundled 薬価基準収載品目リスト (チャンピックス錠1mg 7990003F2024, ニコチネルTTS30 7990712S3025).
 discharge_prescriptions:
   # The dose is the patch strength: 21 mg released over 24 hours (US); the TTS30 patch holds 52.5 mg (Japan).
-  - drug: "Nicotine patch"
+  - drug_name: "Nicotine patch"
     dose: "21 mg"
     locale_dose: {jp: "52.5 mg"}
     route: "TRANSDERMAL"
@@ -84,7 +84,7 @@ discharge_prescriptions:
     duration_days: 28
     probability: 0.68
     choose_one: cessation_drug
-  - drug: "Varenicline"
+  - drug_name: "Varenicline"
     dose: "1 mg"
     route: "PO"
     frequency: "BID"

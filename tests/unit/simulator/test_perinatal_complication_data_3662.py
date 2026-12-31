@@ -87,5 +87,5 @@ def test_effect_rows_resolve_in_both_countries() -> None:
                 assert lab["lab"] in load_code_mapping("lab", country), (lab["lab"], country)
             assert lab["value"][0] <= lab["value"][1]
         for order in effect.get("orders") or []:
-            assert drug_ref(order["drug"]), order["drug"]
+            assert drug_ref(order["drug_name"]), order["drug_name"]
             assert order["anchor"] in ("admission", "delivery")

@@ -56,7 +56,7 @@ def test_migrated_entries_have_drug_id() -> None:
         for idx, order in enumerate((spec or {}).get("cycle_orders", []) or []):
             if "drug_id" in order:
                 continue
-            if order.get("drug") in legacy_exceptions:
+            if order.get("drug_name") in legacy_exceptions:
                 continue
             offenders.append(f"{name}[{idx}] has no drug_id and is not a documented legacy exception")
     assert not offenders, "; ".join(offenders)

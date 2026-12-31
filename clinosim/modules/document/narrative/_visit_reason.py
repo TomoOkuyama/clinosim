@@ -472,7 +472,7 @@ def _visit_regimen(ctx: Any) -> dict[str, Any] | None:
         # A visit gives the drugs of one day of the cycle (Issue #4620).
         for day in chemo_regimen_days(regimen):
             ids = {
-                str(o.get("drug_id") or "") or drug_ref(str(o.get("drug") or ""))
+                str(o.get("drug_id") or "") or drug_ref(str(o.get("drug_name") or ""))
                 for o in chemo_orders_of_day(regimen, day)
             }
             if ids and "" not in ids and ids <= given:

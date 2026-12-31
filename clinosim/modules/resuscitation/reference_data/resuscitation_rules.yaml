@@ -47,7 +47,7 @@ procedure:
 duration_minutes: {min: 15, max: 45}
 
 epinephrine:
-  drug: "Epinephrine"
+  drug_name: "Epinephrine"
   dose_quantity: 1.0
   dose_unit: "mg"
   route: "IV"

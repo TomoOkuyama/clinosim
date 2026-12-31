@@ -82,7 +82,7 @@ def _jp_regimens() -> list[tuple[str, str, str]]:
             if drug_ref(name) == "ibuprofen" and "JP" not in (tx.get("locale_exclude") or []):
                 out.append((cid, name, ""))
         for rx in cond.get("discharge_prescriptions") or []:
-            name = str((rx.get("locale_name") or {}).get("jp") or rx.get("drug", ""))
+            name = str((rx.get("locale_name") or {}).get("jp") or rx.get("drug_name", ""))
             freq = str((rx.get("locale_frequency") or {}).get("jp") or rx.get("frequency", ""))
             if drug_ref(name) == "ibuprofen" and "JP" not in (rx.get("locale_exclude") or []):
                 out.append((cid, name, freq))

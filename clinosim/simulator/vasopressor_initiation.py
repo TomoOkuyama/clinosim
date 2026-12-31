@@ -112,7 +112,7 @@ def first_line_vasopressor(protocol: DiseaseProtocol, archetype: str, country_ke
 
 
 def _drug_of(order: Order) -> str:
-    return order.drug_id or protocol_drug_name({"drug": order.display_name})
+    return order.drug_id or protocol_drug_name({"drug_name": order.display_name})
 
 
 def _is_vasopressor_infusion(order: Order) -> bool:
@@ -124,7 +124,7 @@ def _is_vasopressor_infusion(order: Order) -> bool:
         and is_vasopressor_start(
             {
                 "drug_id": order.drug_id,
-                "drug": order.display_name,
+                "drug_name": order.display_name,
                 "dose": f"{order.display_name} {order.frequency or ''}",
             }
         )

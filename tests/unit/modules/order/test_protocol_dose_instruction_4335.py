@@ -43,7 +43,7 @@ def _first_line_entries() -> list[tuple[str, str, dict]]:
             if country_key not in _COUNTRIES:
                 continue
             for entry in [entries] if isinstance(entries, dict) else entries or []:
-                if isinstance(entry, dict) and (entry.get("drug_id") or entry.get("drug")):
+                if isinstance(entry, dict) and (entry.get("drug_id") or entry.get("drug_name")):
                     out.append((path.stem, country_key, entry))
     return out
 
@@ -81,7 +81,7 @@ def _states_a_dose(order: Order) -> bool:
 
 def test_every_first_line_order_states_a_dose_or_an_instruction() -> None:
     missing = [
-        (disease, country_key, entry.get("drug_id") or entry.get("drug"), entry.get("dose"))
+        (disease, country_key, entry.get("drug_id") or entry.get("drug_name"), entry.get("dose"))
         for disease, country_key, entry in _first_line_entries()
         for o in _first_line_orders(entry, country_key)
         if not _states_a_dose(o)
@@ -199,7 +199,7 @@ def _drug_block_entries() -> list[tuple[str, str, str, dict]]:
                 by_country = [(c, value) for c in _COUNTRIES.values()]
             for country, entries in by_country:
                 for entry in [entries] if isinstance(entries, dict) else entries or []:
-                    if isinstance(entry, dict) and (entry.get("drug_id") or entry.get("drug")):
+                    if isinstance(entry, dict) and (entry.get("drug_id") or entry.get("drug_name")):
                         out.append((path.stem, block, country, entry))
     return out
 
@@ -220,7 +220,7 @@ def _protocol_orders(entry: dict, country: str) -> list[Order]:
 
 
 def _entry_key(disease: str, block: str, entry: dict) -> tuple[str, str, str]:
-    return (disease, block, str(entry.get("drug_id") or entry.get("drug")))
+    return (disease, block, str(entry.get("drug_id") or entry.get("drug_name")))
 
 
 def test_drug_block_scan_reaches_the_ordered_blocks() -> None:

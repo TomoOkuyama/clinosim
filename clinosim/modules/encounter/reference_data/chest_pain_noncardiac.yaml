@@ -83,7 +83,7 @@ discharge_instructions:
 follow_up: {en: "primary care physician within 1 week", ja: "1週間以内にかかりつけ医を受診"}
 
 discharge_prescriptions:
-  - {drug: "Omeprazole 20mg", route: "PO", frequency: "daily", duration_days: 14, probability: 0.4}
+  - {drug_name: "Omeprazole 20mg", route: "PO", frequency: "daily", duration_days: 14, probability: 0.4}
 
 probability: 0.15  # relative frequency among ED visits
 age_distribution: adults  # predominantly 40+

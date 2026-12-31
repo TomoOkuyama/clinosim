@@ -24,7 +24,7 @@ def _drug_specs() -> list[dict[str, Any]]:
 
     def walk(x: Any) -> None:
         if isinstance(x, dict):
-            if isinstance(x.get("drug"), str):
+            if isinstance(x.get("drug_name"), str):
                 out.append(x)
             for v in x.values():
                 walk(v)
@@ -47,7 +47,7 @@ def test_every_protocol_drug_code_is_registered_in_its_system(country: str) -> N
             assert system == ""
             continue
         if not code_exists(system, code, exact=True):
-            bad.append((spec.get("drug"), system, code))
+            bad.append((spec.get("drug_name"), system, code))
     assert not bad, bad[:20]
 
 
@@ -60,7 +60,7 @@ def test_chronic_entries_reference_the_catalog() -> None:
         if isinstance(x, dict):
             if "drug_class" in x:
                 if "drug" in x:
-                    names.append(str(x["drug"]))
+                    names.append(str(x["drug_name"]))
                 ids.append(str(x.get("drug_id") or ""))
             for v in x.values():
                 walk(v)
@@ -83,6 +83,6 @@ def test_chronic_entries_reference_the_catalog() -> None:
     ],
 )
 def test_us_order_code_is_the_catalog_rxcui(name: str, rxcui: str) -> None:
-    spec = {"drug": name}
+    spec = {"drug_name": name}
     assert protocol_drug_order_code(spec, "US") == rxcui
     assert protocol_drug_order_code_system(spec, "US") == "rxnorm"

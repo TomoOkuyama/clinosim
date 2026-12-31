@@ -97,10 +97,10 @@ discharge_instructions:
 follow_up: {en: "addiction medicine appointment", ja: "依存症専門外来を受診"}
 
 discharge_prescriptions:
-  - {drug: "Buprenorphine/Naloxone 8mg/2mg", locale_exclude: [JP], route: "SL", frequency: "daily", duration_days: 7, probability: 0.45}
-  - {drug: "Clonidine 0.1mg", locale_exclude: [JP], route: "PO", frequency: "q6h PRN", duration_days: 5, probability: 0.3}
-  - {drug: "Ondansetron 4mg", route: "PO", frequency: "q8h PRN", duration_days: 5, probability: 0.4}
-  - {drug: "Naloxone 4mg nasal spray", locale_exclude: [JP], route: "NASAL", frequency: "once PRN overdose (may repeat)", duration_days: 30, probability: 0.4}
+  - {drug_name: "Buprenorphine/Naloxone 8mg/2mg", locale_exclude: [JP], route: "SL", frequency: "daily", duration_days: 7, probability: 0.45}
+  - {drug_name: "Clonidine 0.1mg", locale_exclude: [JP], route: "PO", frequency: "q6h PRN", duration_days: 5, probability: 0.3}
+  - {drug_name: "Ondansetron 4mg", route: "PO", frequency: "q8h PRN", duration_days: 5, probability: 0.4}
+  - {drug_name: "Naloxone 4mg nasal spray", locale_exclude: [JP], route: "NASAL", frequency: "once PRN overdose (may repeat)", duration_days: 30, probability: 0.4}
 
 # The visit's resident is drawn before the condition, so a chronic-gated
 # weight only re-mixes the visits of F11 residents (~0.7% of the population):

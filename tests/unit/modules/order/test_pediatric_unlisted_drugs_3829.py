@@ -131,7 +131,7 @@ def _unhandled_child_drugs() -> set[str]:
             for spec in proto.get(block) or []:
                 if not isinstance(spec, dict) or int(spec.get("min_age_years") or 0) >= 18:
                     continue
-                names = [spec.get("name") or spec.get("drug"), *(spec.get("locale_name") or {}).values()]
+                names = [spec.get("name") or spec.get("drug_name"), *(spec.get("locale_name") or {}).values()]
                 for name in filter(None, names):
                     if re.search(r"\d\s*(mg|g|mcg)\b", name, re.IGNORECASE) and drug_key(name) not in handled:
                         gaps.add(drug_key(name))

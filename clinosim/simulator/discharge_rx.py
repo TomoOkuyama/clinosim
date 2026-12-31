@@ -507,7 +507,7 @@ def _has_allergy_conflict(state: _DischargeDraft, drug_name: str, chronic_contin
     if alt is not None and (alt.default_route or "PO").upper() == "PO":
         _append_item(
             state,
-            {"drug": alt.drug, "dose": alt.default_dose, "frequency": alt.default_frequency, "route": "PO"},
+            {"drug_name": alt.drug, "dose": alt.default_dose, "frequency": alt.default_frequency, "route": "PO"},
             chronic_continuation=chronic_continuation,
         )
     return True
@@ -596,7 +596,7 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
         drug_name = _rec.names.get("en", "") or ""
         drug_name_ja = _rec.names.get("ja", "") or drug_name
     else:
-        drug_name = drug_spec.get("drug", "")
+        drug_name = drug_spec.get("drug_name", "")
         drug_name_ja = drug_display(drug_name, "ja") or drug_name
     if not drug_name:
         return
@@ -785,7 +785,7 @@ def _substitute_for_minor(state: _DischargeDraft, entry: Any) -> Any | None:
 
     if not isinstance(entry, dict):
         return entry
-    drug = str(entry.get("drug_id") or entry.get("drug") or "")
+    drug = str(entry.get("drug_id") or entry.get("drug_name") or "")
     months = age_in_completed_months(getattr(state.patient, "date_of_birth", None), state.admission_datetime)
     if not drug or months is None or not is_withheld_from_child(drug, months):
         return entry
@@ -794,7 +794,7 @@ def _substitute_for_minor(state: _DischargeDraft, entry: Any) -> Any | None:
     count("discharge.pediatric_withheld_dropped", when=replacement is None)
     if replacement is None:
         return None
-    substituted = {k: v for k, v in entry.items() if k != "drug"}
+    substituted = {k: v for k, v in entry.items() if k != "drug_name"}
     substituted["drug_id"] = replacement.drug_id
     substituted["dose"] = replacement.dose
     substituted["note"] = replacement.note
@@ -868,7 +868,7 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
             if left <= 0:
                 continue
             picked = {**picked, "duration_days": left}
-        name = str(picked.get("drug_id") or picked.get("drug") or "")
+        name = str(picked.get("drug_id") or picked.get("drug_name") or "")
         if state.culture.isolates and is_judged(name) and not is_supported(name, state.culture.isolates, oral=True):
             _append_culture_supported(state, picked, discharge_drugs)
             continue
@@ -880,7 +880,7 @@ def _append_culture_supported(state: _DischargeDraft, refused: dict, protocol_en
     drug that passes the checks of ``_append_item``: the protocol's other oral drugs, then
     ``oral_alternatives``, then an intravenous one (``parenteral``, then the stay's own). An organism
     of ``blood_parenteral_only`` sets the days left; with none left no antibiotic is prescribed."""
-    name = str(refused.get("drug_id") or refused.get("drug"))
+    name = str(refused.get("drug_id") or refused.get("drug_name"))
     count("discharge.culture.drug_refused")
     decision_log.decision(
         "discharge.culture.drug_refused",
@@ -909,7 +909,7 @@ def _append_culture_supported(state: _DischargeDraft, refused: dict, protocol_en
     oral = [e for e in protocol_entries if isinstance(e, dict)]
     oral += [e.model_dump() for e in rules.oral_alternatives.get(state.country_key, [])]
     for entry in oral:
-        candidate = str(entry.get("drug_id") or entry.get("drug") or "")
+        candidate = str(entry.get("drug_id") or entry.get("drug_name") or "")
         if is_judged(candidate) and is_supported(candidate, state.culture.isolates, oral=True):
             if _is_appended(state, {**entry, "duration_days": entry.get("duration_days", course)}):
                 return
@@ -950,7 +950,7 @@ def _is_home_drug_of_class_taken(state: _DischargeDraft, entry: dict) -> bool:
     at discharge, are not replaced."""
     from clinosim.modules import drug_safety
 
-    name = str(entry.get("drug_id") or entry.get("drug") or "")
+    name = str(entry.get("drug_id") or entry.get("drug_name") or "")
     given = {_dedup_key(n) for n in state.ordered_drugs if n}
     if not name or _dedup_key(name) in given:
         return False

@@ -27,7 +27,9 @@ class _Cond:
 
 
 def _block(drug: str) -> dict:
-    return {"medications": [{"drug": drug, "route": "PO", "dose": "1mg", "frequency": "daily", "probability": 1.0}]}
+    return {
+        "medications": [{"drug_name": drug, "route": "PO", "dose": "1mg", "frequency": "daily", "probability": 1.0}]
+    }
 
 
 _DATA = {

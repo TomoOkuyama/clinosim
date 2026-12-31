@@ -31,7 +31,7 @@ _VAGINAL = [
 
 def _tuples(rows):
     return [
-        (r["id_suffix"], r["drug"], r["dose"], r["unit"], r["route"], timedelta(minutes=r["offset_minutes"]))
+        (r["id_suffix"], r["drug_name"], r["dose"], r["unit"], r["route"], timedelta(minutes=r["offset_minutes"]))
         for r in rows
     ]
 

@@ -803,7 +803,7 @@ def _resolve_substitution_display(entry: dict[str, Any]) -> tuple[str, str]:
         return en, ja
     from clinosim.codes.drugs import drug_display
 
-    legacy_en = str(entry.get("drug", "") or "")
+    legacy_en = str(entry.get("drug_name", "") or "")
     return legacy_en, drug_display(legacy_en, "ja") or legacy_en
 
 
@@ -837,7 +837,7 @@ def _alternative_name(entry: dict[str, Any]) -> str:
         from clinosim.codes.drugs import drug_display
 
         return drug_display(drug_id, "en") or ""
-    return str(entry.get("drug") or "")
+    return str(entry.get("drug_name") or "")
 
 
 def suggest_alternative(

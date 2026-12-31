@@ -26,7 +26,7 @@ def _entry_drug_name(entry: dict) -> str:
         rec = get_drug(str(drug_id))
         if rec is not None:
             return rec.names.get("en", "") or drug_id
-    return str(entry.get("drug") or "")
+    return str(entry.get("drug_name") or "")
 
 
 @pytest.mark.unit
