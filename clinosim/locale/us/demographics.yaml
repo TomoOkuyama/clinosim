@@ -366,8 +366,9 @@ chronic_prevalence:
 #     The name (copd, ckd, obesity = BMI of 30 or more, age >= 75) is one of the person vocabulary,
 #     see docs/design-guides/condition-vocabulary-spec.md. A bare ICD-10 code is not a name: write
 #     the condition (ckd, not N18).
-#   - {by: occupation, multipliers: {<level>: <number>}, otherwise: <number>} (also
-#     by: smoking_status): one multiplier by the person's level; a level that is not listed takes
+#   - {by: occupation, multipliers: {<level>: <number>}, otherwise: <number>}: one
+#     multiplier by the person's level of a declared attribute that has levels (occupation, smoking_status,
+#     alcohol_use, marital_status; clinical_course/reference_data/person_attributes/); a level that is not listed takes
 #     `otherwise` (1.0 when absent).
 #   A line may add source: "<publication>". The multipliers of the lines that apply are multiplied
 #   together. A line raises the overall rate of the disease, unless it says

@@ -1,0 +1,76 @@
+# What it is: The declaration of a person's occupation: its levels, where its numbers are, and the decisions of the
+#   simulation it changes.
+# Affects: The occupation of generated people and, through the files listed under `acts_on`, who has a work injury.
+# Read by: clinosim/modules/clinical_course/person_attributes.py (load_person_attributes); checked by
+#   `clinosim check-attributes`.
+# How to edit: Text edit only. Keep every key. The numbers a person is drawn from are not here: they are in the
+#   country file named under `distribution`. To make the attribute act somewhere new, write its condition name
+#   or a `by` table in the file of that decision point, then add the line under `acts_on`; the check fails for
+#   a line no file backs. Guide: docs/clinical/person-attributes.md.
+# Units: none.
+# Source: none read for this file. The shares of the working-age occupations and their sources are in each country's
+#   demographics.yaml.
+# Terms: A level is one of the values the attribute can take. A decision point is a place where the simulation
+#   decides something about a person (docs/design-guides/decision-points-spec.md).
+
+metadata:
+  kind: reference
+  name: person_attribute_occupation
+  source: clinosim
+
+id: occupation
+description: What the person does for work, or the stage of life of a child or a retired person.
+field: occupation
+value_type: category
+levels:
+  # Given by age, without a draw.
+  infant: Younger than 3.
+  preschool: 3 to 5 years old.
+  elementary_student: 6 to 11 years old.
+  middle_school_student: 12 to 14 years old.
+  high_school_student: 15 to 17 years old.
+  student: A student of 18 or more (most people up to 21).
+  retired: At or above the retirement age of the country file.
+  # Drawn for people of working age from the table of the country file.
+  office: Office, administrative and professional work.
+  service: Retail, food and customer service.
+  healthcare: Health care and social assistance.
+  manufacturing: Manufacturing.
+  construction: Construction.
+  transportation: Transportation.
+  education: Education.
+  agriculture: Agriculture, forestry and fishing.
+  homemaker: Homemaker.
+  unemployed: Not working.
+  other: Any other work, and the value of a country file without the table.
+
+distribution:
+  # Drawn by code of its own: the stage of life by age, then the working-age table.
+  form: own_code
+  file: demographics.yaml
+  key: occupation_distribution
+  varies_by: [age]
+  sampled_by: "clinosim.modules.population.person_identity:_sample_occupation"
+
+change_over_time:
+  kind: fixed
+  description: The occupation given when the person is created is kept; nobody changes work or retires during a run.
+
+acts_on:
+  - decision_point: acute_incidence
+    through: by
+    description: "A by-level table in disease_incidence.<disease>.risk_factors (work injuries that are admitted)."
+  - decision_point: ed_visit_condition
+    through: own_table
+    read_in: clinosim/simulator/phases/_ed_slot.py
+    description: "Work-related emergency visits by occupation (demographics.yaml: occupation_risk_multipliers)."
+
+exported_as:
+  - "clinosim/types/patient.py: the patient of every CIF record (patient.occupation)"
+  - "clinosim/modules/output/fhir_r4/demographics/smoking_alcohol.py: occupation Observation"
+
+effect_indicators:
+  - measure: encounters_per_1000_patients
+    icd_code: S
+    description: Visits and stays for an injury coded S per 1,000 patients.
+    expected: construction, manufacturing and agriculture above office (compare within one age range).

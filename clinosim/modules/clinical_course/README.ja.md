@@ -343,6 +343,9 @@ clinosim/modules/clinical_course/
   predicates.py                      条件語彙の名前付き述語レジストリ + 比較式パーサ (Issue #4488)、device / document が評価する名前 (Issue #4490)
   stay_risk_conditions.py            その入院自身の記録で判定する合併症リスク因子名 (これまでの検査結果・有効な薬剤) と期待乗数 (Issue #4555)
   modifier_conditions.py             レジストリ上の severity modifier / archetype modifier 語彙 (Issue #4489)
+  decision_points.py                 判定点の一覧 (Issue #5361)
+  risk_factors.py                    判定点が組み立てて適用する共通の risk_factors リスト (Issue #5361)
+  person_attributes.py               個人の属性の宣言のローダー: 条件名、by 表に使える水準、水準の慢性疾患コード (Issue #5362)
   complications.py       合併症イベントスキーマヘルパー (simulator/ から移動, Issue #3991)
   complication_labels.py             complication_label: 合併症トークンの表示ラベル (Issue #3992)
   complication_entry.py              ComplicationEntry: disease プロトコルの合併症ブロック 1 件のモデル (Issue #4138)
@@ -407,6 +410,7 @@ clinosim/modules/clinical_course/
   reference_data/
     fallback_archetypes.yaml         built-in 6 archetype (trajectory + 確率)
     condition_thresholds.yaml        疾患ファイルの条件名の背後にあるカットオフと薬効分類 (modifier_conditions.py)
+    person_attributes/<id>.yaml      個人の属性ごとの宣言 (smoking_status, alcohol_use, bmi, occupation, marital_status)。docs/design-guides/person-attributes-spec.ja.md
     stay_risk_factors.yaml           入院の記録から判定する合併症リスク因子の検査・薬剤条件 (stay_risk_conditions.py)
     treatment_response.yaml          悪化型経過が反転する時点: 反応遅延日数と炎症の最小低下量
                                      (Issue #3838)

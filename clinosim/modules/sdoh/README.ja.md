@@ -13,9 +13,11 @@ category `social-history` の `Observation` を出力する。
 ([`docs/CONTRIBUTING-modules.md`](../../../docs/CONTRIBUTING-modules.ja.md)
 「データ専用モジュール (variant)」節参照): `enricher.py` なし、
 `assign_*` 関数なし、乱数使用なし。属性の割り当ては population 生成時に
-`population/engine.py` が行う (`locale/{country}/demographics.yaml` の
-性別別 `lifestyle_distribution`、無ければ `SMOKING_FALLBACK_*` /
-`ALCOHOL_FALLBACK_*` 定数。未成年は `never` / `none` に上書き)。
+`population/attributes.py` が 2 つの属性の宣言
+(`clinical_course/reference_data/person_attributes/smoking_status.yaml` と
+`alcohol_use.yaml`) に従って行う (`locale/{country}/demographics.yaml` の
+性別別 `lifestyle_distribution`、表が無ければ宣言の `fallback`。`min_age`
+未満は `never` / `none`)。
 `patient/activator.py` は `PersonRecord` の値を `PatientProfile` に
 コピーする。
 

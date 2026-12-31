@@ -169,6 +169,18 @@ clinosim test-encounter migraine --age 35 --sex F
 + 48 ED / 外来 encounter 症状
 (`clinosim/modules/encounter/reference_data/*.yaml`) を表示。
 
+## `clinosim check-attributes` — 個人の属性
+
+個人の属性の宣言 (`clinosim/modules/clinical_course/reference_data/person_attributes/*.yaml`: 喫煙状況、飲酒、BMI、職業、婚姻状況) を検査する。宣言が挙げる判定点がすべて YAML の行または名指ししたコードで裏付けられていること、出力ファイルがそのフィールドを書いていること、国の表が宣言済みの水準だけを抽選することを確かめる。属性ごとに 1 行を表示し、不備ごとに `FAIL <file>: <key>: <what is wrong>` を表示する。不備があれば終了コード 1。
+
+| Option | Default | 説明 |
+| --- | --- | --- |
+| `--cohort DIR` | — | 生成済みコホート (`--format cif`) から、各属性の宣言済み指標を水準ごとに表示 |
+| `--attribute ID` | 全属性 | この属性だけ |
+| `--min-age N`, `--max-age N` | — | `--cohort` 指定時: この年齢範囲の患者だけ |
+
+コホートに含まれるのは期間中に病院に来た人なので、割合は患者の中での値である。ガイド: [個人の属性](../clinical/person-attributes.ja.md)。
+
 ## `clinosim enumerate` — 網羅的デバッグ
 
 (疾患 × severity × course_archetype) と (encounter × severity) の

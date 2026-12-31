@@ -17,9 +17,9 @@ in this order:
    physiology state variable;
 3. :data:`STATE_ALIASES`, :data:`CONTEXT_RESOLVED`, the stay durations
    ``<duration> <op> <number>`` (:data:`STAY_DURATION_STARTS`: ``icu_days > 7``),
-   :data:`PATIENT_CONDITIONS`, ``malnutrition``;
+   :data:`PATIENT_CONDITIONS`;
 4. the patient-level vocabulary shared with the severity and archetype
-   modifiers (``modifier_conditions.PERSON_CONDITIONS``: ``obesity``,
+   modifiers (``modifier_conditions.PERSON_CONDITIONS``: ``obesity``, ``malnutrition``,
    ``smoking_current``, ``multiple_comorbidities``, ...);
 5. the names of ``reference_data/stay_risk_factors.yaml`` (:mod:`stay_risk_conditions`): the stay's laboratory
    results and medications decide them (kinds ``stay_lab`` and ``stay_medication``, Issue #4555), and the
@@ -60,6 +60,7 @@ from clinosim.modules.clinical_course.modifier_conditions import (
     person_count_comparison,
     person_history_condition,
 )
+from clinosim.modules.clinical_course.person_attributes import load_person_attributes
 from clinosim.modules.clinical_course.predicates import (
     PLANNED,
     Comparison,
@@ -85,9 +86,6 @@ _THRESHOLDS = load_condition_thresholds()
 
 IMMOBILITY_DEFAULT_DAYS: int = _THRESHOLDS.immobility_default_days
 """Bare ``immobility``: bed-bound beyond this many hospital days (``condition_thresholds.yaml``)."""
-
-MAX_MALNUTRITION_BMI: float = _THRESHOLDS.malnutrition_bmi_below
-"""``malnutrition`` / ``malnutrition``: BMI below this (``condition_thresholds.yaml``)."""
 
 STATE_ALIASES: dict[str, tuple[str, str, float]] = {
     name: (alias.variable, alias.operator, alias.value) for name, alias in _THRESHOLDS.state_aliases.items()
@@ -347,11 +345,11 @@ PROFILE_SUSCEPTIBILITIES: tuple[str, ...] = ("delirium_susceptibility", "dvt_sus
 def _person_view(patient: Any) -> Any:
     """``modifier_conditions.evaluate_person_condition`` expects ICD strings in ``chronic_conditions``;
     inpatient patients carry ``ChronicCondition`` objects."""
+    declared = {a.field: getattr(patient, a.field, None) for a in load_person_attributes().values()}
     return SimpleNamespace(
+        **declared,
         age=getattr(patient, "age", 0),
         sex=getattr(patient, "sex", ""),
-        bmi=getattr(patient, "bmi", 0.0),
-        smoking_status=getattr(patient, "smoking_status", "never"),
         chronic_conditions=[
             str(getattr(c, "code", c) or "") for c in (getattr(patient, "chronic_conditions", None) or [])
         ],
@@ -489,11 +487,6 @@ def build_risk_factor_registry(state_vars: frozenset[str]) -> PredicateRegistry[
     registry.add_names("context", CONTEXT_RESOLVED, lambda n: lambda f: resolve_context_condition(n, f.context, f.day))
     registry.add_family("<stay duration> <op> <number>", "context", _stay_duration)
     registry.add_names("patient_condition", PATIENT_CONDITIONS, lambda n: lambda f: has_condition(f.patient, n))
-    registry.add_names(
-        "malnutrition",
-        ["malnutrition"],
-        lambda _n: lambda f: 0 < float(getattr(f.patient, "bmi", 0.0) or 0.0) < MAX_MALNUTRITION_BMI,
-    )
     registry.add_names(
         "person", PERSON_CONDITIONS, lambda n: lambda f: evaluate_person_condition(n, _person_view(f.patient))
     )

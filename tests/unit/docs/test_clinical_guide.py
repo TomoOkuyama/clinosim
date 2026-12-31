@@ -47,12 +47,13 @@ def _resolve(path: str) -> Path:
     return _ROOT / path
 
 
-def test_guide_has_the_six_pages() -> None:
+def test_guide_has_the_seven_pages() -> None:
     assert [p.name for p in _pages()] == [
         "README.md",
         "cross-cutting.md",
         "editing-and-checking.md",
         "nursing.md",
+        "person-attributes.md",
         "specialties.md",
         "when-a-check-fails.md",
     ]

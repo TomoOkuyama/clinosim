@@ -54,7 +54,7 @@
 ## 4. 述語の追加
 
 1. **所有者を見つける。** 名前は、その入力を持つモジュールが評価する。生理状態や患者の事実は `clinical_course` (名前付きの患者の病態は値集合)、入院中のデバイスは `device`、文書の事実は `document`。レジストリのモジュールで評価してはならない。
-2. **名前を登録する。** 疾患プロトコルの語彙: 語彙の組み立て関数 (`build_risk_factor_registry`、`build_severity_modifier_registry`、`build_archetype_modifier_registry`) の、その種類の段に解決順を守って足す。数値は名前の族か比較式に入れ、値ごとに新しい完全一致の名前を作らない。デバイスの条件や矛盾規則: 同じ変更で `NAMED_CONDITIONS` に `NamedCondition` を足し、所有者の評価関数に評価を足す。まだ評価できない名前は語彙の `planned` の集合に入れ、評価関数に定数 False として書かない。
+2. **名前を登録する。** 個人の属性の水準や数値の限界である名前 (`smoking_current`、`obesity`、`malnutrition`) はコードでは登録しない。属性の宣言の `conditions` に書くと、そこから個人の語彙が組み立てられ、種別は属性の id になる ([`person-attributes-spec.ja.md`](person-attributes-spec.ja.md) §3)。それ以外の疾患プロトコルの語彙の名前: 語彙の組み立て関数 (`build_risk_factor_registry`、`build_severity_modifier_registry`、`build_archetype_modifier_registry`) の、その種類の段に解決順を守って足す。数値は名前の族か比較式に入れ、値ごとに新しい完全一致の名前を作らない。デバイスの条件や矛盾規則: 同じ変更で `NAMED_CONDITIONS` に `NamedCondition` を足し、所有者の評価関数に評価を足す。まだ評価できない名前は語彙の `planned` の集合に入れ、評価関数に定数 False として書かない。
 3. **テストする。** 所有者の単体テストが、名前が成り立つ事実と成り立たない事実で評価する。上のレジストリのガード (評価関数が登録された名前をちょうど生成する) も通ること。
 4. **仕様に書く。** 読み手が知るべき規則 (新しい種類、新しい形、新しい語彙) を伴う名前なら、§3 か §2 の行を保留中の断片 (`docs/design-guides/pending-rows/`) として英語と日本語で足す。
 

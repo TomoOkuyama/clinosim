@@ -1,0 +1,79 @@
+# What it is: The declaration of a person's alcohol use: its levels, where its numbers are, and the decisions of the
+#   simulation it changes.
+# Affects: Which people drink and how much, the alcohol-dependence entry on the problem list of a heavy drinker, and
+#   through that entry the falls, the severity and the complications the disease files tie to alcohol dependence.
+# Read by: clinosim/modules/clinical_course/person_attributes.py (load_person_attributes); checked by
+#   `clinosim check-attributes`.
+# How to edit: Text edit only. Keep every key. The numbers a person is drawn from are not here: they are in the
+#   country file named under `distribution`. To make the attribute act somewhere new, write its condition name
+#   or a `by` table in the file of that decision point, then add the line under `acts_on`; the check fails for
+#   a line no file backs. Guide: docs/clinical/person-attributes.md.
+# Units: min_age in years; `fallback` holds shares of adults (they add up to 1).
+# Source: none read for this file. The shares by sex and their sources are in each country's demographics.yaml. The
+#   `fallback` shares are the values the simulator already used for a country file without the table; no source
+#   states them.
+# Terms: A level is one of the values the attribute can take. A decision point is a place where the simulation
+#   decides something about a person (docs/design-guides/decision-points-spec.md).
+
+metadata:
+  kind: reference
+  name: person_attribute_alcohol_use
+  source: clinosim
+
+id: alcohol_use
+description: How much alcohol the person drinks.
+field: alcohol_use
+value_type: category
+levels:
+  none: Does not drink.
+  social: Drinks without dependence.
+  heavy: Alcohol use disorder (the level that carries the alcohol-dependence diagnosis).
+
+distribution:
+  form: by_sex
+  file: demographics.yaml
+  key: lifestyle_distribution.alcohol
+  varies_by: [sex]
+  # A person younger than this is "none" and nothing is drawn.
+  min_age: 20
+  level_below_min_age: none
+  # Drawn when a country file has no table.
+  fallback: {none: 0.60, social: 0.30, heavy: 0.10}
+
+change_over_time:
+  kind: fixed
+  description: The level drawn when the person is created is kept during a run.
+
+# A heavy drinker carries alcohol dependence on the problem list. The attribute has no condition name of its
+# own yet: it acts through this code, which the condition "alcohol_dependence" tests.
+derived_conditions:
+  - {level: heavy, icd_code: F10.20}
+
+acts_on:
+  - decision_point: acute_incidence
+    through: condition
+    description: "alcohol_dependence in disease_incidence.<disease>.risk_factors (a fall from height)."
+  - decision_point: severity
+    through: condition
+    description: "alcohol_dependence in severity.modifiers of a disease file."
+  - decision_point: course_archetype
+    through: condition
+    description: "alcohol_dependence in archetype_modifiers of a disease file."
+  - decision_point: complication
+    through: condition
+    description: "alcohol_dependence in the risk_factors of a complication (withdrawal, delirium, bleeding)."
+
+exported_as:
+  - "clinosim/types/patient.py: the patient of every CIF record (patient.alcohol_use)"
+  - "clinosim/modules/output/fhir_r4/demographics/smoking_alcohol.py: social-history Observation (LOINC 11331-6)"
+  - "clinosim/modules/output/csv_adapter.py: patients.csv alcohol_use"
+
+effect_indicators:
+  - measure: chronic_condition_share
+    icd_code: F10
+    description: Share of patients with alcohol dependence on the problem list.
+    expected: all of heavy, none of the other levels.
+  - measure: encounters_per_1000_patients
+    icd_code: W
+    description: Visits and stays for a fall or another accident coded W per 1,000 patients.
+    expected: heavy above the other levels (a rare event; needs a large cohort).

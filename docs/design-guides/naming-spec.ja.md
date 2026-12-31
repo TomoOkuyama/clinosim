@@ -71,7 +71,7 @@
 | 評価される条件名は、略語も含めて小文字の snake_case。 | — | `ckd`、`prior_mi`、`nsaid_use`。`CKD` / `prior_MI` は不可 | `condition_name` |
 | 一つの意味に名前は一つ。同じ判定の二つ目の名前は削除し、読み込み時に正準名を示して拒否する。 | — | `ckd`。`N18` / `CKD_baseline` / `pre_existing_CKD` を併存させない | Issue #5359 の値集合ガード |
 | 数値の閾値は比較式 `<変数> <演算子> <数値>`(演算子は `<`、`<=`、`>`、`>=`)で書く。限界を含むかどうかが読め、小数と負の数も書ける。演算子・数字・空白は半角 (ASCII) で書く。`>=` は `>` と `=` の 2 つのキーである。全角や 1 文字の形 (`＞＝`、`≥`、`≧`、`７５`) と逆順の演算子 (`=>`) は、書くべき文字列を示して読み込みを止める。限界を名前に埋め込んだ名前は使わない。変数は語彙が宣言したものに限る: `age`、生理状態変数、`stay_risk_factors.yaml` の入院中の検査値 (`bun`、`inr`)、入院中の日数 (`icu_days`)、過去の入院の回数、まだ読まれていないと宣言した変数 (`ejection_fraction`。この比較式は受け付けられ、planned として報告される)。二つの限界を同時に持つ条件 (ある値未満、または別の値超) は、限界を表に持つ名前にする (`potassium_derangement`)。 | `age >= 75`、`bun > 80`、`icu_days > 7` | `age_over_75` / `bun_above_80` / `icu_stay_over_7_days` は不可 | `condition_name` (基準値 0) |
-| 属性の水準は `<属性>_<水準>`、入院前の出来事は `prior_<出来事>`、現在の慢性疾患は疾患名、薬効群の服用は `<薬効群>_use`。 | — | `alcohol_use_heavy`、`prior_stroke`、`heart_failure`、`anticoagulant_use` | 条件語彙の仕様のレジストリテスト |
+| 属性の水準は `<属性>_<水準>` (属性 id 末尾の `_status` は省く) で、属性とともに宣言する ([`person-attributes-spec.ja.md`](person-attributes-spec.ja.md))。入院前の出来事は `prior_<出来事>`、現在の慢性疾患は疾患名、薬効群の服用は `<薬効群>_use`。 | — | `alcohol_use_heavy`、`smoking_current`、`prior_stroke`、`heart_failure`、`anticoagulant_use` | 宣言の読み込み時検査 (`load_person_attributes`)、条件語彙の仕様のレジストリテスト |
 | キー `condition` には評価される名前だけを書く。読み手向けの文(監視トリガー)は `description` に書く。 | — | — | 移行(Issue #5361)まではレビュー |
 
 ## 5. テストと文書

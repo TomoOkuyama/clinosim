@@ -240,8 +240,9 @@ derived from yaml `chronic_prevalence`, `comorbidity_correlations`,
   none.
 - `_bmi_category_probabilities(demo, sex_key)` — analytical Normal CDF
   on `(mean, std)` against the `overweight` / `obese` thresholds.
-- `_smoking_status_probabilities(demo, sex_key, age)` — normalized
-  yaml distribution; forced to `{never:1.0}` under `LEGAL_ADULT_AGE`.
+- `_smoking_status_probabilities(demo, sex_key, age)` — the probabilities
+  the declared attribute is drawn with (`attributes.category_probabilities`);
+  `{never:1.0}` under the `min_age` of the declaration.
 - `_expected_lifestyle_multiplier(demo, code, sex_key, age)` —
   `E[bmi_mult] * E[smoking_mult]`.
 - `_expected_comorbidity_multiplier(chronic_data, code, age, sex,
@@ -397,6 +398,7 @@ clinosim/modules/population/
   _chronic.py                          ChronicConditionSpec + marginal-preserving prevalence helpers
   _demographics.py                     age / sex / race / blood-type / care-seeking sampling
   person_identity.py                   name / occupation / address / phone sampling (public names listed under Public API)
+  attributes.py                        draws a declared person attribute whose numbers are a table by sex (smoking status, alcohol use; Issue #5362)
   _pregnancy.py                        pregnancy lifecycle scheduler + the pregnancy outcome (delivery or abortion) of a conception
   _chemo.py                            chemotherapy regimen pick + cycle events
   _condition_visits.py                 yearly calendar visits of a person with a fixed attribute (smoking cessation for a current smoker, orthopedic injection for knee osteoarthritis; Issue #4679)

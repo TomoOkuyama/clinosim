@@ -45,6 +45,7 @@ Adding something new (a disease, a lab test, a drug, a complication, an interact
 | Laboratory, medications and drug safety, imaging and procedures, critical care, infection control, documents and narrative, diagnosis codes, Japan versus the United States | [Cross-cutting content](cross-cutting.md) |
 | What to do when a check on your PR fails; how to see the effect of an edit | [When your change fails a check](when-a-check-fails.md) |
 | How a disease file is organized, how to cite sources, how to check a change, what needs a developer, how to submit | [Editing and checking](editing-and-checking.md) |
+| Smoking, alcohol use, body mass index, occupation, marital status: making one act on a disease, adding a new one, seeing its effect | [Person attributes](person-attributes.md) |
 
 ## The five steps
 

@@ -218,8 +218,9 @@ JP は独自の `lifestyle_distribution` を持つ (Issue #4880: 現在喫煙は
   返す (`augment_sex_bands` は無視)、無ければ 0。
 - `_bmi_category_probabilities(demo, sex_key)` — `(mean, std)` の解析的
   Normal CDF を `overweight` / `obese` 閾値に当てる。
-- `_smoking_status_probabilities(demo, sex_key, age)` — yaml 分布を正規化。
-  `LEGAL_ADULT_AGE` 未満は `{never:1.0}` に固定。
+- `_smoking_status_probabilities(demo, sex_key, age)` — 宣言された属性を
+  抽選するときの確率 (`attributes.category_probabilities`)。宣言の `min_age`
+  未満は `{never:1.0}`。
 - `_expected_lifestyle_multiplier(demo, code, sex_key, age)` —
   `E[bmi_mult] * E[smoking_mult]`。
 - `_expected_comorbidity_multiplier(chronic_data, code, age, sex,
@@ -365,6 +366,7 @@ clinosim/modules/population/
   _chronic.py                          ChronicConditionSpec + marginal 保存 prevalence helper
   _demographics.py                     年齢 / 性別 / 人種 / 血液型 / care-seeking サンプリング
   person_identity.py                   氏名 / 職業 / 住所 / 電話 サンプリング (公開名は Public API 参照)
+  attributes.py                        性別ごとの表で宣言された個人の属性 (喫煙状況、飲酒) を抽選 (Issue #5362)
   _pregnancy.py                        妊娠ライフサイクル scheduler + 受胎の妊娠転帰 (分娩 / 中絶)
   _chemo.py                            化学療法 regimen 選択 + cycle event
   _condition_visits.py                 固定の属性を持つ人の年次カレンダー受診 (現在喫煙者の禁煙外来、膝 OA の整形外科注射) (Issue #4679)

@@ -290,6 +290,11 @@
    "sha256": "e9bdef276f264597",
    "true": 1144
   },
+  "malnutrition": {
+   "accepted": true,
+   "sha256": "3de7fa3a6c35defe",
+   "true": 682
+  },
   "medication_noncompliance": {
    "accepted": false,
    "sha256": "78e93120bbe8a6ec",
@@ -873,6 +878,11 @@
    "accepted": true,
    "sha256": "cf465f86edb9d012",
    "true": 576
+  },
+  "malnutrition": {
+   "accepted": true,
+   "sha256": "de7908017fa0b3eb",
+   "true": 336
   },
   "medication_noncompliance": {
    "accepted": true,

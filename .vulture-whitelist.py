@@ -1270,3 +1270,7 @@ _.due_datetime  # QueuedEvent field (simulator/phases/_forward_loop.py): the hea
 _.decides  # DecisionPoint field read by the specification guard (tests/unit/modules/clinical_course/test_decision_points_5361.py)
 _.written_at  # DecisionPoint field read by the specification guard
 _.normalization  # DecisionPoint field read by the specification guard
+_.malnutrition_bmi_below  # condition_thresholds.yaml key: read by name from a person-attribute declaration (clinical_course/person_attributes.py, Issue #5362)
+_.obesity_bmi_from  # the same, for the condition "obesity"
+_.varies_by  # PersonAttribute.distribution field: states what the country table varies by; validated at load (Issue #5362)
+_.change_over_time  # PersonAttribute field: states how the attribute changes after creation; validated at load (Issue #5362)

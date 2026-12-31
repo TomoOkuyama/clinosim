@@ -14,6 +14,7 @@ import sys
 
 from clinosim.simulator import (
     cli_catalog_codes,
+    cli_check_attributes,
     cli_diff,
     cli_enumerate,
     cli_export_fhir,
@@ -50,6 +51,7 @@ def main() -> None:
     cli_test_disease.register(sub)
     cli_validate.register(sub)
     cli_list_diseases.register(sub)
+    cli_check_attributes.register(sub)
     cli_narrate.register_narrate(sub)
     cli_export_fhir.register(sub)
     cli_catalog_codes.register(sub)

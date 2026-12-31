@@ -1,0 +1,83 @@
+# What it is: The declaration of a person's smoking status: its levels, where its numbers are, the condition name it
+#   gives the disease files, and the decisions of the simulation it changes.
+# Affects: Which people smoke, the nicotine-dependence entry on their problem list, and through the files listed under
+#   `acts_on` how often they fall ill and how severe an illness is.
+# Read by: clinosim/modules/clinical_course/person_attributes.py (load_person_attributes); checked by
+#   `clinosim check-attributes`.
+# How to edit: Text edit only. Keep every key. The numbers a person is drawn from are not here: they are in the
+#   country file named under `distribution`. To make the attribute act somewhere new, write its condition name
+#   or a `by` table in the file of that decision point, then add the line under `acts_on`; the check fails for
+#   a line no file backs. Guide: docs/clinical/person-attributes.md.
+# Units: min_age in years; `fallback` holds shares of adults (they add up to 1).
+# Source: none read for this file. The shares by sex and their sources are in each country's demographics.yaml. The
+#   `fallback` shares are the values the simulator already used for a country file without the table; no source
+#   states them.
+# Terms: A level is one of the values the attribute can take. A decision point is a place where the simulation
+#   decides something about a person (docs/design-guides/decision-points-spec.md).
+
+metadata:
+  kind: reference
+  name: person_attribute_smoking_status
+  source: clinosim
+
+id: smoking_status
+description: Whether the person smokes cigarettes now, used to, or never did.
+# The field of the person record (and of the patient) that holds the value.
+field: smoking_status
+value_type: category
+levels:
+  never: Has never smoked.
+  former: Smoked in the past and has stopped.
+  current: Smokes now.
+
+distribution:
+  # A table {M: {level: share}, F: {...}} in the country file; no code is needed to draw it.
+  form: by_sex
+  file: demographics.yaml
+  key: lifestyle_distribution.smoking
+  varies_by: [sex]
+  # A person younger than this is "never" and nothing is drawn.
+  min_age: 20
+  level_below_min_age: never
+  # Drawn when a country file has no table.
+  fallback: {never: 0.55, former: 0.30, current: 0.15}
+
+change_over_time:
+  kind: fixed
+  description: The status drawn when the person is created is kept; nobody starts or stops smoking during a run.
+
+# The chronic code a level puts on the problem list, so that the record agrees with the social history.
+derived_conditions:
+  - {level: current, icd_code: F17.210}
+
+# The condition names a disease file can write. A level is named <attribute>_<level> ("status" left out).
+conditions:
+  - {name: smoking_current, level: current}
+
+acts_on:
+  - decision_point: chronic_prevalence
+    through: own_table
+    read_in: clinosim/modules/population/engine.py
+    description: "COPD is more common in current and former smokers (demographics.yaml: lifestyle_risk_multipliers.smoking)."
+  - decision_point: acute_incidence
+    through: by
+    description: "A by-level table in disease_incidence.<disease>.risk_factors (COPD exacerbation, pneumonia, heart attack, ...)."
+  - decision_point: severity
+    through: condition
+    description: "smoking_current in severity.modifiers of a disease file."
+
+exported_as:
+  - "clinosim/types/patient.py: the patient of every CIF record (patient.smoking_status)"
+  - "clinosim/modules/output/fhir_r4/demographics/smoking_alcohol.py: social-history Observation (LOINC 72166-2)"
+  - "clinosim/modules/output/csv_adapter.py: patients.csv smoking_status"
+
+# What `clinosim check-attributes --cohort <dir> --attribute smoking_status` prints per level.
+effect_indicators:
+  - measure: chronic_condition_share
+    icd_code: J44
+    description: Share of patients with COPD on the problem list.
+    expected: current above former above never.
+  - measure: encounters_per_1000_patients
+    icd_code: J44
+    description: Visits and stays for COPD per 1,000 patients.
+    expected: current above former above never.
