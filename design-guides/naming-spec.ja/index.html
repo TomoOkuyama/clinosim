@@ -4047,6 +4047,18 @@
 <td><code>yaml_key_synonym</code></td>
 </tr>
 <tr>
+<td>ファイルを編集する人への注記は <code>note</code>。文が一つでも複数でも文字列一つ。</td>
+<td><code>note</code></td>
+<td><code>note: "Hold pre-surgery"</code>。<code>notes:</code> は不可</td>
+<td><code>yaml_key_synonym</code></td>
+</tr>
+<tr>
+<td>抽選する数・受け付ける数の範囲は <code>min</code> / <code>max</code>。<code>low</code> / <code>high</code> は目盛りの両側の名前で、基準範囲・正常範囲の限界 (検査報告書の語)、水準 (<code>low</code> / <code>moderate</code> / <code>high</code>)、所見が限界のどちら側かに使う。</td>
+<td><code>min</code> / <code>max</code>、<code>low</code> / <code>high</code></td>
+<td><code>draw_minutes: {min: 10, max: 30}</code>、<code>ranges.K: {low: 3.5, high: 5.0}</code>、<code>limits.heart_rate: {low: bradycardia, high: tachycardia}</code></td>
+<td>review</td>
+</tr>
+<tr>
 <td>性別ごとの表のキーは行政上の性別コード <code>M</code> / <code>F</code> (人の <code>sex</code> が持つ値) にし、読む側は変換せずに引く。<code>sex:</code> の値も同じコードで、記録でも同じ (患者の <code>sex</code>、家族の <code>sex</code>)。<code>male</code> / <code>female</code> は語であり、ラベル語彙 (<code>narrative_labels.yaml</code>) と性自認の回答 (<code>sogi_demographics.yaml</code>) のキー、および FHIR の <code>gender</code> に使う。</td>
 <td><code>M</code> / <code>F</code></td>
 <td><code>sex_ratio: {M: 0.49}</code>、<code>bmi: {M: {…}, F: {…}}</code>、<code>sex: M</code>。<code>male:</code> / <code>female:</code> は不可</td>
@@ -4186,7 +4198,7 @@
 <td>#5361</td>
 </tr>
 <tr>
-<td>一つのキーに決める前にすべての用例を読む必要があるキーの系統: <code>drug</code> / <code>drug_id</code>、<code>min</code> / <code>max</code> と <code>low</code> / <code>high</code>、<code>note</code> / <code>notes</code>、<code>enabled</code> / <code>active</code>、ハイフン入りの <code>kind</code> の値</td>
+<td><code>drug_id</code> と並ぶ <code>drug</code>: <code>drug</code> は薬を文字で名指す古いキーで、<code>drug_id</code> が解決しないところで読まれる。一つのキーに決める前にすべての用例を読み、出力を比較する。ハイフン入りの <code>kind</code> の値</td>
 <td>#5360</td>
 </tr>
 <tr>

@@ -4194,6 +4194,18 @@
 <td><code>yaml_key_synonym</code></td>
 </tr>
 <tr>
+<td>A remark for the person who edits the file is <code>note</code>, one string, whether it holds one sentence or several.</td>
+<td><code>note</code></td>
+<td><code>note: "Hold pre-surgery"</code>; not <code>notes:</code></td>
+<td><code>yaml_key_synonym</code></td>
+</tr>
+<tr>
+<td>The bounds of a number that is drawn or accepted are <code>min</code> / <code>max</code>. <code>low</code> / <code>high</code> name the two sides of a scale: the limits of a reference or normal interval (the words of a laboratory report), a level (<code>low</code> / <code>moderate</code> / <code>high</code>), or which side of a limit a finding is on.</td>
+<td><code>min</code> / <code>max</code>; <code>low</code> / <code>high</code></td>
+<td><code>draw_minutes: {min: 10, max: 30}</code>; <code>ranges.K: {low: 3.5, high: 5.0}</code>; <code>limits.heart_rate: {low: bradycardia, high: tachycardia}</code></td>
+<td>review</td>
+</tr>
+<tr>
 <td>A table by sex is keyed by the administrative sex code, <code>M</code> / <code>F</code>, the value a person's <code>sex</code> holds, so the reader looks the person up without translating; a <code>sex:</code> value is the same code, in a record too (a patient's <code>sex</code>, a family member's <code>sex</code>). <code>male</code> / <code>female</code> are words: the keys of a label vocabulary (<code>narrative_labels.yaml</code>) and of the gender-identity answers (<code>sogi_demographics.yaml</code>), and the FHIR <code>gender</code>.</td>
 <td><code>M</code> / <code>F</code></td>
 <td><code>sex_ratio: {M: 0.49}</code>, <code>bmi: {M: {…}, F: {…}}</code>, <code>sex: M</code>; not <code>male:</code> / <code>female:</code></td>
@@ -4333,7 +4345,7 @@
 <td>#5361</td>
 </tr>
 <tr>
-<td>Key families whose every use must be read before one key is fixed: <code>drug</code> / <code>drug_id</code>, <code>min</code> / <code>max</code> against <code>low</code> / <code>high</code>, <code>note</code> / <code>notes</code>, <code>enabled</code> / <code>active</code>; hyphenated <code>kind</code> values</td>
+<td><code>drug</code> beside <code>drug_id</code>: <code>drug</code> is the older key that names a drug by its text, read where no <code>drug_id</code> resolves; every use is read, and the output compared, before one key is fixed; hyphenated <code>kind</code> values</td>
 <td>#5360</td>
 </tr>
 <tr>
