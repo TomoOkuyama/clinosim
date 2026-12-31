@@ -145,7 +145,7 @@ def test_otitis_media_is_treated_with_amoxicillin_per_aap_2013(dob: date, days: 
     # 80-90 mg/kg/day in two divided doses; 10 days under 2 years, 7 days at 2-5 years.
     assert (item["drug_name"], item["drug_id"]) == ("Amoxicillin", "amoxicillin")
     assert item["drug_name_ja"] == "アモキシシリン"
-    assert (item["dose"], item["route"], item["frequency"]) == ("45mg/kg", "PO", "BID")
+    assert (item["dose"], item["route"], item["frequency"]) == ("45mg/kg", "PO", "bid")
     assert item["duration_days"] == days
     assert item["course"] == ACUTE_COURSE
 
@@ -187,7 +187,7 @@ def test_fhir_marks_the_course_acute_and_never_a_renewal() -> None:
     from clinosim.modules.output.fhir_r4.medications.medications import _build_discharge_medication_request
 
     def _rec(enc_id: str, issued: datetime):
-        item = {"drug_name": "Amoxicillin", "dose": "45mg/kg", "frequency": "BID", "duration_days": 10}
+        item = {"drug_name": "Amoxicillin", "dose": "45mg/kg", "frequency": "bid", "duration_days": 10}
         item["course"] = ACUTE_COURSE
         enc = SimpleNamespace(encounter_id=enc_id, encounter_type="outpatient")
         return SimpleNamespace(
@@ -236,7 +236,7 @@ _OK = {
         ({"state_impact": {"afebrile": {"inflammation_level": 0.1}}}, "state_impact.febrile"),
         ({"state_impact": {"febrile": {"fever": 0.7}}}, "non-canonical"),
         (
-            {"prescriptions": [{"drug_id": "no_such_drug", "dose": "1mg", "route": "PO", "frequency": "BID"}]},
+            {"prescriptions": [{"drug_id": "no_such_drug", "dose": "1mg", "route": "PO", "frequency": "bid"}]},
             "drug catalog",
         ),
     ],

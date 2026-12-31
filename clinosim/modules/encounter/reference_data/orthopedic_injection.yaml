@@ -90,7 +90,7 @@ discharge_instructions:
   - "Return if joint becomes hot, swollen, or red (rare infection risk)"
 
 discharge_prescriptions:
-  - {drug_name: "acetaminophen", dose: "500mg", route: "PO", frequency: "Q6H PRN", probability: 0.5}
+  - {drug_name: "acetaminophen", dose: "500mg", route: "PO", frequency: "q6h PRN", probability: 0.5}
 
 # Calendar visit of a person with knee osteoarthritis (Issue #4679).
 # Interval: AAFP, FPIN Clinical Inquiries, Am Fam Physician 2014;90(2):115

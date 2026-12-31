@@ -137,6 +137,10 @@ def _validate_drug_route_vocabulary(disease_id: str, data: dict[str, Any]) -> No
 
     for raw in iter_route_values(data):
         validate_yaml_route_value(raw, source=f"disease {disease_id!r}")
+    from clinosim.codes.frequency import iter_frequency_values, validate_yaml_frequency_label
+
+    for raw in iter_frequency_values(data):
+        validate_yaml_frequency_label(raw, source=f"disease {disease_id!r}")
 
 
 # ---------------------------------------------------------------------------

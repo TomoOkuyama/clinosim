@@ -1104,6 +1104,10 @@ def _validate_encounter_route_vocabulary(condition_id: str, data: Any) -> None:
 
     for raw in iter_route_values(data):
         validate_yaml_route_value(raw, source=f"encounter {condition_id!r}")
+    from clinosim.codes.frequency import iter_frequency_values, validate_yaml_frequency_label
+
+    for raw in iter_frequency_values(data):
+        validate_yaml_frequency_label(raw, source=f"encounter {condition_id!r}")
 
 
 _ED_TREATMENT_ORDER_ID = re.compile(r"-ED-T(\d+)$")

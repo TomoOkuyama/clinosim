@@ -175,6 +175,6 @@ planned:
     - "Monitor daily weight; report gain >2kg between sessions"
     - "Report symptoms: dyspnea, chest pain, severe fatigue"
   prescriptions:
-    - {drug_name: "Sevelamer 800mg", route: "PO", frequency: "TID with meals", duration_days: 30, probability: 0.4}
+    - {drug_name: "Sevelamer 800mg", route: "PO", frequency: "tid with meals", duration_days: 30, probability: 0.4}
     - {drug_name: "Calcitriol 0.25mcg", route: "PO", frequency: "daily", duration_days: 30, probability: 0.3}
   sex_ratio_female: 0.45

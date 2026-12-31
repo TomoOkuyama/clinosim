@@ -60,7 +60,7 @@ def test_penicillin_allergic_child_gets_the_declared_alternative() -> None:
     items = _items(_child(PENICILLIN))
     assert [i["drug_id"] for i in items] == ["cefdinir"]
     assert items[0]["dose"] == "7mg/kg"
-    assert items[0]["frequency"] == "BID"
+    assert items[0]["frequency"] == "bid"
     assert items[0]["duration_days"] == 7  # age 2: the "2+" band
     assert items[0]["drug_name_ja"]
 

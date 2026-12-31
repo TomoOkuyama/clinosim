@@ -170,7 +170,7 @@ def test_a_fluid_name_reads_in_the_country_language(country: str) -> None:
 def test_a_titrated_trauma_infusion_runs_continuously(disease: str) -> None:
     (fluid,) = [o for o in _fluid_orders(disease, "US") if o.supportive_type == "IV_fluid"]
     assert fluid.fluid_regimen == "titrated"
-    assert (fluid.frequency, fluid.frequency_per_day) == ("CONTINUOUS", 24)
+    assert (fluid.frequency, fluid.frequency_per_day) == ("continuous", 24)
 
 
 def test_a_line_frequency_must_be_a_known_token() -> None:
@@ -189,5 +189,5 @@ def test_a_line_frequency_must_be_a_known_token() -> None:
     }
     with pytest.raises(ValueError, match="frequency"):
         protocol_module._validate_supportive_drug_identity("x", node)
-    node["admission_orders"]["supportive"][0]["frequency"] = "CONTINUOUS"
+    node["admission_orders"]["supportive"][0]["frequency"] = "continuous"
     protocol_module._validate_supportive_drug_identity("x", node)
