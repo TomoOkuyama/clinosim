@@ -5,7 +5,7 @@
 # How to edit: Text edit only. The key is the CIF `procedure_type` exactly as recorded. `category` is a key of
 #   `procedure_category` in codes/data/snomed-maps.yaml (surgical, evaluation = diagnostic, therapeutic).
 #   `by_code` gives the category for a type whose procedure codes differ in category; a code not listed there
-#   takes `category`, and a type with no `category` then has none. A new procedure name in
+#   takes `category`, and a type with no `category` then has none. A new procedure type in
 #   locale/shared/chronic_followup.yaml, chemo_regimens.yaml or sleep_study.yaml needs a row here.
 # Units: n/a (no numeric values).
 # Source: modelling choice of this simulator; the codes are the SNOMED CT procedure category concepts.
@@ -18,14 +18,14 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 procedures:
-  Abdominal ultrasound: {category: evaluation}
-  CT of chest: {category: evaluation}
-  Colonoscopy: {category: evaluation}
-  Esophagogastroduodenoscopy: {category: evaluation}
-  Mammography: {category: evaluation}
-  Polysomnography: {category: evaluation}
-  CPAP therapy: {category: therapeutic}
-  Hemodialysis: {category: therapeutic}
+  abdominal_ultrasound: {category: evaluation}
+  ct_chest: {category: evaluation}
+  colonoscopy: {category: evaluation}
+  esophagogastroduodenoscopy: {category: evaluation}
+  mammography: {category: evaluation}
+  polysomnography: {category: evaluation}
+  cpap_therapy: {category: therapeutic}
+  hemodialysis: {category: therapeutic}
   bladder_instillation: {category: therapeutic}
   chemotherapy_administration: {category: therapeutic}
   chemotherapy_injection: {category: therapeutic}

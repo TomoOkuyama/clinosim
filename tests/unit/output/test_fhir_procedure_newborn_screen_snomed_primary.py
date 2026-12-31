@@ -111,7 +111,7 @@ def test_us_cpt_only_procedure_unchanged_by_fix() -> None:
         "procedure_id": "proc-m2-cpt",
         "patient_id": "pt-adult",
         "encounter_id": "enc-adult",
-        "procedure_type": "Polysomnography",
+        "procedure_type": "polysomnography",
         "procedure_code": "95810",
         "procedure_code_us": "95810",
         "start_datetime": "2026-06-15T09:00:00",

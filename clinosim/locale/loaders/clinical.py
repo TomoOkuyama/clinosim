@@ -297,11 +297,26 @@ def _check_followup_procedure_cadences(data: dict[str, Any]) -> None:
                 )
 
 
+def _check_followup_procedure_types(data: dict[str, Any]) -> None:
+    """A follow-up procedure is named by its id in the procedure catalog, which gives its name in each
+    language; the id is what the record keeps (``ProcedureRecord.procedure_type``)."""
+    from clinosim.codes.procedures import catalog_procedure_types
+
+    for code, block in data.items():
+        for entry in (block.get("procedures") or []) if isinstance(block, dict) else []:
+            if entry.get("type") not in catalog_procedure_types():
+                raise ValueError(
+                    f"chronic_followup.yaml {code}: procedure type {entry.get('type')!r} is not an id of the "
+                    "procedure catalog (codes/data/clinosim-procedure-catalog.yaml); add it there with its names"
+                )
+
+
 @cache
 def load_chronic_followup() -> dict[str, Any]:
     """Load chronic disease outpatient follow-up schedules."""
     data = _load_yaml(_LOCALE_DIR / "shared" / "chronic_followup.yaml", fallback={})
     _check_followup_procedure_cadences(data)
+    _check_followup_procedure_types(data)
     return data
 
 

@@ -144,5 +144,5 @@ def test_prose_name_is_the_catalog_name(lang: str, expected: str) -> None:
 
 
 def test_prose_name_of_an_uncatalogued_type_is_its_code_display() -> None:
-    proc = {"procedure_type": "CT of chest", "procedure_code": "", "procedure_code_us": "71250"}
+    proc = {"procedure_type": "CT thorax", "procedure_code": "", "procedure_code_us": "71250"}
     assert procedure_prose_name(proc, "ja") == resolve_procedure_display(proc, "ja") == "胸部CT（造影なし）"

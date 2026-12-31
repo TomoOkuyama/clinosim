@@ -46,17 +46,17 @@ def _proc(code_jp: str, proc_type: str, minutes: int, code_us: str) -> dict:
         ("K597", "pacemaker_implant", 75, "150140210"),
         ("K920", "blood_transfusion", 120, "150224910"),
         ("K636", "exploratory_laparotomy", 60, "150160010"),
-        ("", "Abdominal ultrasound", 20, "160072210"),
-        ("", "abdominal ultrasound", 20, "160072210"),
-        ("", "Esophagogastroduodenoscopy", 20, "160093810"),
+        ("", "abdominal_ultrasound", 20, "160072210"),
+        ("", "Abdominal_Ultrasound", 20, "160072210"),
+        ("", "esophagogastroduodenoscopy", 20, "160093810"),
         # Sections the master splits by something that is not recorded stay without a row.
         ("K898", "delivery", 60, ""),
         ("K909", "pregnancy_termination", 90, ""),
         ("M001", "radiation_therapy", 30, ""),
         ("K002", "wound_debridement", 30, ""),
-        ("", "CT of chest", 15, ""),
-        ("", "Colonoscopy", 30, ""),
-        ("", "CPAP therapy", 480, ""),
+        ("", "ct_chest", 15, ""),
+        ("", "colonoscopy", 30, ""),
+        ("", "cpap_therapy", 480, ""),
         ("", "iv_line", 5, ""),
     ],
 )
@@ -65,7 +65,7 @@ def test_resolver(section: str, proc_type: str, minutes: int, expected: str) -> 
 
 
 def test_a_section_row_wins_over_the_type_row() -> None:
-    assert jp_receipt_code("JP", "J063", "Abdominal ultrasound", 7) == "140013810"
+    assert jp_receipt_code("JP", "J063", "abdominal_ultrasound", 7) == "140013810"
 
 
 def test_every_table_code_is_in_the_master_with_a_japanese_name() -> None:
@@ -79,7 +79,7 @@ def test_every_table_code_is_in_the_master_with_a_japanese_name() -> None:
 
 def test_an_examination_with_only_a_cpt_code_carries_the_receipt_code() -> None:
     try:
-        res = _build_procedure(_proc("", "Abdominal ultrasound", 20, "76700"), "pt", 0, "JP")
+        res = _build_procedure(_proc("", "abdominal_ultrasound", 20, "76700"), "pt", 0, "JP")
         apply_country_snomed_policy(res, "JP")
     except FetchedContentMissingError:
         pytest.skip("the JP packages are not fetched")
@@ -90,7 +90,7 @@ def test_an_examination_with_only_a_cpt_code_carries_the_receipt_code() -> None:
 
 
 def test_an_examination_without_a_line_stays_text_only() -> None:
-    res = _build_procedure(_proc("", "CPAP therapy", 480, "94660"), "pt", 0, "JP")
+    res = _build_procedure(_proc("", "cpap_therapy", 480, "94660"), "pt", 0, "JP")
     apply_country_snomed_policy(res, "JP")
     assert "coding" not in res["code"]
     assert res["code"]["text"]
@@ -107,7 +107,7 @@ def test_a_section_procedure_carries_the_master_name() -> None:
 
 
 def test_us_is_unchanged() -> None:
-    for code_jp, proc_type, code_us in (("D208", "ecg_12lead", "93000"), ("", "Abdominal ultrasound", "76700")):
+    for code_jp, proc_type, code_us in (("D208", "ecg_12lead", "93000"), ("", "abdominal_ultrasound", "76700")):
         proc = {**_proc(code_jp, proc_type, 10, code_us), "procedure_code": code_us}
         res = _build_procedure(proc, "pt", 0, "US")
         assert _MEDICAL not in [c["system"] for c in res["code"]["coding"]]

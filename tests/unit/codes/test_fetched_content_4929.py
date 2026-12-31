@@ -467,7 +467,7 @@ def test_a_us_run_and_the_us_registry_need_no_master(monkeypatch: pytest.MonkeyP
             "code": "90935",
             "jp_code": "J038",
             "snomed": "302497006",
-            "name": {"en": "Hemodialysis", "ja": "血液透析"},
+            "type": "hemodialysis",
             "duration_minutes": 240,
         }
     )

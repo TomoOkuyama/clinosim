@@ -136,6 +136,8 @@ entries:
   # if one is added later — first-match-wins ordering is load-bearing.
   - match: "ct of chest"
     snomed: "169069000"
+  - match: "ct_chest"   # the id of the procedure catalog
+    snomed: "169069000"
   - match: "胸部 ct"
     snomed: "169069000"
 
@@ -154,6 +156,8 @@ entries:
   # §HCC-G, Issue #1701 Phase 4e horizontal). SNOMED 45036003 verified
   # 2026-10-21 via tx.fhir.org $lookup against SCT 20250201 Intl Edition.
   - match: "abdominal ultrasound"
+    snomed: "45036003"
+  - match: "abdominal_ultrasound"   # the id of the procedure catalog
     snomed: "45036003"
   - match: "ultrasonography of abdomen"
     snomed: "45036003"

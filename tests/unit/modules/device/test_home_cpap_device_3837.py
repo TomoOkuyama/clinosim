@@ -37,7 +37,7 @@ def test_osa_patient_gets_a_home_cpap_unit_from_the_onset() -> None:
 
 def test_unit_is_placed_at_the_first_recorded_cpap_therapy_when_it_is_in_the_record() -> None:
     proc = SimpleNamespace(
-        procedure_type="CPAP therapy",
+        procedure_type="cpap_therapy",
         procedure_code_us="94660",
         start_datetime=datetime(2025, 8, 4, 9, 0),
         encounter_id="ENC-1",

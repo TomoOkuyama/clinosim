@@ -16,7 +16,7 @@ _K = get_system_uri("k-codes")
 _JA = re.compile(r"[぀-ヿ一-鿿]")
 
 
-def _proc(code_us: str, code_jp: str = "", proc_type: str = "Colonoscopy") -> dict:
+def _proc(code_us: str, code_jp: str = "", proc_type: str = "colonoscopy") -> dict:
     return {
         "procedure_id": "proc-3009",
         "patient_id": "pt",
@@ -42,7 +42,7 @@ def test_a_jp_procedure_with_a_k_code_keeps_it_and_drops_the_cpt() -> None:
 
 
 def test_a_jp_procedure_pinned_to_cpt_drops_the_coding() -> None:
-    proc = {**_proc("94660", proc_type="CPAP therapy"), "procedure_system_key": "cpt"}
+    proc = {**_proc("94660", proc_type="cpap_therapy"), "procedure_system_key": "cpt"}
     res = _build_procedure(proc, "pt", 0, "JP")
     assert _CPT not in [c["system"] for c in res["code"].get("coding", [])]
 

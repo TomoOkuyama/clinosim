@@ -793,15 +793,6 @@ class _DischargeInstruction(_InstructionText):
         return self
 
 
-class _ProcedureName(BaseModel):
-    """The procedure's English and Japanese names (both required)."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    en: str = Field(min_length=1)
-    ja: str = Field(min_length=1)
-
-
 class VisitProcedure(BaseModel):
     """A procedure performed at every visit of the protocol: CPT, SNOMED CT
     and, when one is registered, the JP 診療行為 code."""
@@ -811,12 +802,20 @@ class VisitProcedure(BaseModel):
     code: str = Field(min_length=1)
     jp_code: str = ""
     snomed: str = Field(min_length=1)
-    name: _ProcedureName
+    # The id of the procedure in the procedure catalog, which gives its name in each language.
+    type: str = Field(min_length=1)
     duration_minutes: int = Field(ge=1)
 
     @model_validator(mode="after")
     def _registered(self) -> VisitProcedure:
         from clinosim.codes import code_exists
+        from clinosim.codes.procedures import catalog_procedure_types
+
+        if self.type not in catalog_procedure_types():
+            raise ValueError(
+                f"procedures: type {self.type!r} is not an id of the procedure catalog "
+                "(codes/data/clinosim-procedure-catalog.yaml); add it there with its names"
+            )
 
         if not code_exists("cpt", self.code, exact=True):
             raise ValueError(f"procedures: CPT {self.code!r} not in codes/data/cpt.yaml")

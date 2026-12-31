@@ -116,7 +116,7 @@ procedures:
   - code: "90935"
     jp_code: "J038"
     snomed: "302497006"
-    name: {en: "Hemodialysis", ja: "血液透析"}
+    type: hemodialysis
     duration_minutes: 240
 
 # Weekly schedule of a patient on maintenance hemodialysis (Issue #4645).
