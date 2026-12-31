@@ -25,7 +25,7 @@
 #   time between routine visits. ICD-10: See docs/reference/glossary.md.
 
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: chronic_followup_interval
   source: clinosim
 

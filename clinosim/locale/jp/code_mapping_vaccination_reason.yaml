@@ -23,7 +23,7 @@
 # COVID-19 は 2013年版に専用の予防接種コード (WHO 2019 の U11) がないため
 # 「その他の明示された単独のウイルス性疾患」(Z25.8) とする。
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: code_mapping_vaccination_reason
   source: "MHLW 基本分類表 (ICD-10 2013年版準拠); WHO ICD-10"
 

@@ -17,7 +17,7 @@
 
 # Antibiotics
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: code_mapping_drug
   source: clinosim
 

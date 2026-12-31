@@ -122,7 +122,7 @@ def _newest(candidates: list[str], check: UpdateCheck) -> str | None:
 
 def _discover(check: UpdateCheck, timeout: float) -> str | None:
     """The newest published edition named by the listing; None if the listing names no usable edition."""
-    if check.kind == "fhir-package-registry":
+    if check.kind == "fhir_package_registry":
         body = json.loads(_http_get(f"{check.registry_url.rstrip('/')}/{check.package_id}", timeout))
         versions = list((body.get("versions") or {}).keys()) if isinstance(body, dict) else []
         return _newest([str(v) for v in versions], check)

@@ -27,7 +27,7 @@
 #   set (its codes are LOINC-style values with Japanese names). See docs/reference/glossary.md.
 
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: code_mapping_loinc
   source: clinosim
 

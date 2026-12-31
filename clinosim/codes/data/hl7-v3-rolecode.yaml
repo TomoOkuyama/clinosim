@@ -29,7 +29,7 @@
 # v3-ServiceDeliveryLocationRoleType; the JP Core Location profile binds no type.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 v3 RoleCode
   uri: http://terminology.hl7.org/CodeSystem/v3-RoleCode
   version: "7.5.0"

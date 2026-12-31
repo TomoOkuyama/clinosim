@@ -27,7 +27,7 @@
 
 # Internal → national code
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: code_mapping_diagnosis
   source: clinosim
   sources:

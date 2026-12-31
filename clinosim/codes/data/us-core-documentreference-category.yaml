@@ -11,7 +11,7 @@
 # Terms: US Core = the US national FHIR profile set. DocumentReference = the FHIR record that points to a document.
 #   More: docs/reference/glossary.md.
 metadata:
-  kind: code-system
+  kind: code_system
   name: US Core DocumentReference Category
   uri: http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category
   source: "HL7 US Core 9.0.0 (hl7.org/fhir/us/core), codes only"

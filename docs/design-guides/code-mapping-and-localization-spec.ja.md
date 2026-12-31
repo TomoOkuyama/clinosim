@@ -94,25 +94,25 @@
 
 | `kind` | 中身 | 置き場所と名前 |
 |---|---|---|
-| `code-system` | 1 つの体系のコードと表示名 | `codes/data/<system-key>.yaml` (§3.3) |
+| `code_system` | 1 つの体系のコードと表示名 | `codes/data/<system-key>.yaml` (§3.3) |
 | `map` | 内部キー → 1 つの体系のコード | `codes/data/<system-key>-maps.yaml` |
 | `crosswalk` | コードや語句 → 別の体系のコード | `codes/data/<from>-to-<to>.yaml` または `<from>-<subject>-crosswalk.yaml` |
 | `catalog` | コードと名称を持つ内部識別子 | `codes/data/` (§3.5) |
-| `value-set` | コードの名前付きグループ | `codes/data/valuesets.yaml` (§3.6) |
-| `country-mapping` | 内部名 → その国が出力するコード | `locale/<cc>/code_mapping_<domain>.yaml` (§3.4) |
-| `display-table` | 内部 slug → 表示名 (コードを持たない語彙) | `locale/shared/<vocabulary>.yaml` (§3.7) |
-| `translation-table` | 英語の元文字列 → 他の言語 (生成器が英語の自由文字列で書くもの) | `locale/shared/` |
-| `phrase-catalog` | 文テンプレート | `locale/shared/narrative_phrases.yaml` (§3.8) |
+| `value_set` | コードの名前付きグループ | `codes/data/valuesets.yaml` (§3.6) |
+| `country_mapping` | 内部名 → その国が出力するコード | `locale/<cc>/code_mapping_<domain>.yaml` (§3.4) |
+| `display_table` | 内部 slug → 表示名 (コードを持たない語彙) | `locale/shared/<vocabulary>.yaml` (§3.7) |
+| `translation_table` | 英語の元文字列 → 他の言語 (生成器が英語の自由文字列で書くもの) | `locale/shared/` |
+| `phrase_catalog` | 文テンプレート | `locale/shared/narrative_phrases.yaml` (§3.8) |
 | `protocol` | 疾患・encounter のプロトコル (§3.9) | `modules/disease/reference_data/`、`modules/encounter/reference_data/` |
 | `reference` | 閾値、キーワード一覧、コードでも表示でもない内容 | 規則を持つモジュールの `<module>/reference_data/`。locale 層がローダー (`load_chronic_followup` など) で多くのモジュールに提供するものは `locale/shared/` |
 
-`codes/data` に置くのは `code-system`、`map`、`crosswalk`、`catalog`、`value-set` だけとする。
+`codes/data` に置くのは `code_system`、`map`、`crosswalk`、`catalog`、`value_set` だけとする。
 
 ### 3.3 コード体系レジストリ
 
 ```yaml
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 FHIR Discharge Disposition
   uri: http://terminology.hl7.org/CodeSystem/discharge-disposition   # 正規 URI (仕様の fixedUri)
   source: "HL7 Terminology (THO)"                                    # 照合した権威ソース
@@ -145,15 +145,15 @@ CRP: "5C070"
 
 #### 日本向けの診療行為コード (レセプト電算コード)
 
-日本向けの Procedure は点数表の区分番号 (`J038`) で記録されるが、日本のレセプトと JP Core の `Procedure.code` スライス `medical` (体系 `http://jpfhir.jp/fhir/core/CodeSystem/JP_ProcedureCodesMedical_CS`、レジストリキー `jp-procedure-medical`) は、医科診療行為マスターの 9 桁のレセプト電算コード (診療行為コード) を使う。`locale/jp/code_mapping_procedure_receipt.yaml` (種別 `country-mapping`、解決関数 `clinosim.locale.procedure_receipt.jp_receipt_code(country, section, procedure_type, minutes)`) が、区分番号 (記録された処置の種類と所要時間で絞れる) をそのコードに対応付ける。`_build_procedure` はそのコードを、`coding.display` にマスターの日本語名 (取得済みの jpfhir-terminology の CodeSystem から `fetched_systems.yaml` 経由で読む。対応表には書かない)、`code.text` に記録された処置の名称を入れて出力する。行のない区分は従来どおり区分番号のまま。SNOMED CT の概念しか持たない処置は、`code_mapping_snomed.yaml` の `jp_at: {Procedure.code: ...}` でレセプト電算コードを得る。ビルダーが書いたスライスの体系の coding は置き換えより優先し、スライスの coding は 1 つになる。行を置くのは、記録された処置に合うマスターの行があるときだけ。clinosim が記録しない事項 (創の面積、施設の区分) でマスターの行が分かれるときは、選択の理由を行の隣に書く (ふつうの読みが 1 行ならその行を既定にする)。既定にできない区分は、理由を付けてファイル末尾の「Left without a row」コメントに挙げ、区分番号またはテキストのままにする。区分番号を持たず CPT コードだけの検査は、表の `types` 部分で処置種別から引く。コードは完全なマスター (jpfhir-terminology 2.2608.0 の CodeSystem の全 9,569 行) の行で、行の選択は支払基金の `s_ALL<日付>.csv` (基本名称と点数表区分番号の列) で確かめる (Issue #4982、#4990、ガード: `tests/unit/output/test_fhir_procedure_jp_receipt_code_4982.py`、`tests/unit/output/test_fhir_procedure_jp_receipt_code_4990.py`)。
+日本向けの Procedure は点数表の区分番号 (`J038`) で記録されるが、日本のレセプトと JP Core の `Procedure.code` スライス `medical` (体系 `http://jpfhir.jp/fhir/core/CodeSystem/JP_ProcedureCodesMedical_CS`、レジストリキー `jp-procedure-medical`) は、医科診療行為マスターの 9 桁のレセプト電算コード (診療行為コード) を使う。`locale/jp/code_mapping_procedure_receipt.yaml` (種別 `country_mapping`、解決関数 `clinosim.locale.procedure_receipt.jp_receipt_code(country, section, procedure_type, minutes)`) が、区分番号 (記録された処置の種類と所要時間で絞れる) をそのコードに対応付ける。`_build_procedure` はそのコードを、`coding.display` にマスターの日本語名 (取得済みの jpfhir-terminology の CodeSystem から `fetched_systems.yaml` 経由で読む。対応表には書かない)、`code.text` に記録された処置の名称を入れて出力する。行のない区分は従来どおり区分番号のまま。SNOMED CT の概念しか持たない処置は、`code_mapping_snomed.yaml` の `jp_at: {Procedure.code: ...}` でレセプト電算コードを得る。ビルダーが書いたスライスの体系の coding は置き換えより優先し、スライスの coding は 1 つになる。行を置くのは、記録された処置に合うマスターの行があるときだけ。clinosim が記録しない事項 (創の面積、施設の区分) でマスターの行が分かれるときは、選択の理由を行の隣に書く (ふつうの読みが 1 行ならその行を既定にする)。既定にできない区分は、理由を付けてファイル末尾の「Left without a row」コメントに挙げ、区分番号またはテキストのままにする。区分番号を持たず CPT コードだけの検査は、表の `types` 部分で処置種別から引く。コードは完全なマスター (jpfhir-terminology 2.2608.0 の CodeSystem の全 9,569 行) の行で、行の選択は支払基金の `s_ALL<日付>.csv` (基本名称と点数表区分番号の列) で確かめる (Issue #4982、#4990、ガード: `tests/unit/output/test_fhir_procedure_jp_receipt_code_4982.py`、`tests/unit/output/test_fhir_procedure_jp_receipt_code_4990.py`)。
 
 #### 日本向けの ICD-10 コードの形
 
-clinosim は ICD-10 コードを WHO 形式 (`I50.9`) で保持し、US 出力 (ICD-10-CM) もその形で書く。jpfhir-terminology の MHLW ICD-10 (2013) CodeSystem (`http://jpfhir.jp/fhir/core/mhlw/CodeSystem/ICD10-2013-full`、レジストリキー `icd-10-mhlw`、2.2608.0 から `content: complete`) は小数点なし (`I509`) で収録し、一部のコードは dagger / asterisk の記号をコードに含み (`E112†`、`F00*`)、一部の損傷コードは第 5 桁で閉鎖性 0 と開放性 1 に分かれる (`S7200` / `S7201`)。`clinosim.locale.icd10_form.icd10_emit_code(system_key, code, *, open_wound=False)` が、コードをその体系の収録形に変える唯一の場所 (ほかの体系はコードをそのまま返す) で、例外は `locale/jp/code_mapping_icd10_form.yaml` (種別 `country-mapping`、`suffixed` と `injury_fifth_character`、コードのみ) に置く。損傷コードは、呼び出し側が開放創を示さない限り閉鎖性とする (記録にその項目は今のところ無いため、閉鎖性が既定)。ICD-10 の coding を作る builder はすべてこの関数を通してコードを書き (`system_coding`、`build_diagnosis_codeable_concept`、予防接種と通常の `Procedure.reasonCode`、HAI の Condition)、表示名は WHO 形式で引くため、日本語の表示名は変わらない。出力済みのコードを読む側 (MEDIS 病名管理番号の検索 `medis_disease_keyno`) は両方の形を受け付ける。ガード: `tests/unit/output/test_jp_icd10_mhlw_form_4994.py` (`icd-10.yaml` の全コードが取得済み CodeSystem のコードに解決する。閉鎖性・開放性とも) (Issue #4994)。
+clinosim は ICD-10 コードを WHO 形式 (`I50.9`) で保持し、US 出力 (ICD-10-CM) もその形で書く。jpfhir-terminology の MHLW ICD-10 (2013) CodeSystem (`http://jpfhir.jp/fhir/core/mhlw/CodeSystem/ICD10-2013-full`、レジストリキー `icd-10-mhlw`、2.2608.0 から `content: complete`) は小数点なし (`I509`) で収録し、一部のコードは dagger / asterisk の記号をコードに含み (`E112†`、`F00*`)、一部の損傷コードは第 5 桁で閉鎖性 0 と開放性 1 に分かれる (`S7200` / `S7201`)。`clinosim.locale.icd10_form.icd10_emit_code(system_key, code, *, open_wound=False)` が、コードをその体系の収録形に変える唯一の場所 (ほかの体系はコードをそのまま返す) で、例外は `locale/jp/code_mapping_icd10_form.yaml` (種別 `country_mapping`、`suffixed` と `injury_fifth_character`、コードのみ) に置く。損傷コードは、呼び出し側が開放創を示さない限り閉鎖性とする (記録にその項目は今のところ無いため、閉鎖性が既定)。ICD-10 の coding を作る builder はすべてこの関数を通してコードを書き (`system_coding`、`build_diagnosis_codeable_concept`、予防接種と通常の `Procedure.reasonCode`、HAI の Condition)、表示名は WHO 形式で引くため、日本語の表示名は変わらない。出力済みのコードを読む側 (MEDIS 病名管理番号の検索 `medis_disease_keyno`) は両方の形を受け付ける。ガード: `tests/unit/output/test_jp_icd10_mhlw_form_4994.py` (`icd-10.yaml` の全コードが取得済み CodeSystem のコードに解決する。閉鎖性・開放性とも) (Issue #4994)。
 
 #### 日本向け出力の SNOMED CT
 
-日本向け出力には `http://snomed.info/sct` の coding を入れない。米国向けは SNOMED CT を保つ (国の機能 `snomed_ct`、`locale/_root/country.yaml`。US は `true`、JP は `false`)。生成では SNOMED の識別子を内部に保持する (CIF は変わらない)。FHIR 出力の最終段 (`post_process/snomed_policy.py`、`_finalize_resource` から呼ぶ) が、`snomed_ct` が false の国の SNOMED coding をすべて `locale/<country>/code_mapping_snomed.yaml` (kind `country-mapping`、モデルは `locale/snomed_policy.py`) に従って書き換える。
+日本向け出力には `http://snomed.info/sct` の coding を入れない。米国向けは SNOMED CT を保つ (国の機能 `snomed_ct`、`locale/_root/country.yaml`。US は `true`、JP は `false`)。生成では SNOMED の識別子を内部に保持する (CIF は変わらない)。FHIR 出力の最終段 (`post_process/snomed_policy.py`、`_finalize_resource` から呼ぶ) が、`snomed_ct` が false の国の SNOMED coding をすべて `locale/<country>/code_mapping_snomed.yaml` (kind `country_mapping`、モデルは `locale/snomed_policy.py`) に従って書き換える。
 
 - `concepts.<slug>.snomed`: 概念が覆う SNOMED 識別子。`text.<lang>`: clinosim 独自の語 (SNOMED の表示名に付けた訳ではない)。`jp` / `jp_at.<要素パス>`: SNOMED coding を置き換える日本のコード (`fetched_systems.yaml` のコード体系キーとコード。`display: false` は display を付けない)。`jp` が無い概念は text のみとし、要素に text が無いとき、または text が SNOMED の表示名と同じときに、独自の語を `CodeableConcept.text` に入れる (builder が書いた text が優先)。
 - `elements.<パス>`: 要素全体の規則。`uncoded: omit` は SNOMED coding だけが残る要素を省く (`DiagnosticReport.category`、`ServiceRequest.category`)。`jp_code: false` は `jp` コードがあっても、その要素では text のみにする (`Specimen.condition`)。
@@ -163,7 +163,7 @@ clinosim は ICD-10 コードを WHO 形式 (`I50.9`) で保持し、US 出力 (
 
 #### 日本向け出力の LOINC
 
-日本の診療では検査を JLAC10 で、文書を JP Core の文書コードセットで、バイタルサインを MEDIS の看護観察コードで、社会歴を JP Core の社会歴コードで表す。そのため FHIR 出力は、日本のプロファイルが求めない箇所の LOINC を外す。`locale/<country>/code_mapping_loinc.yaml` (kind `country-mapping`、モデルは `locale/loinc_policy.py`) を持つ国は、仕上がったリソースを `post_process/loinc_policy.py` (`_finalize_resource` から呼ぶ) が書き換える。このファイルを持たない国 (US) は LOINC coding をすべて保つ。builder は国際的な coding を出し続け、国で分岐しない。
+日本の診療では検査を JLAC10 で、文書を JP Core の文書コードセットで、バイタルサインを MEDIS の看護観察コードで、社会歴を JP Core の社会歴コードで表す。そのため FHIR 出力は、日本のプロファイルが求めない箇所の LOINC を外す。`locale/<country>/code_mapping_loinc.yaml` (kind `country_mapping`、モデルは `locale/loinc_policy.py`) を持つ国は、仕上がったリソースを `post_process/loinc_policy.py` (`_finalize_resource` から呼ぶ) が書き換える。このファイルを持たない国 (US) は LOINC coding をすべて保つ。builder は国際的な coding を出し続け、国で分岐しない。
 
 - `rules`: リソース種別、リソースの category コード (任意)、ドット区切りの要素パス、動作。`drop_if_coded` は他の coding が残るときだけ LOINC を外す (他に coding が無い結果は LOINC を保つ)。`drop` は外す。`replace` は外して `to` のコード (`JP_DiagnosticReport_LabResult` の検体検査報告書スライス 11502-2) を足す。`map` は `table` で指す表からそのコードの項目を引いて置き換え (`tables.document_codes`: 同種の文書の `JP_DocumentCodes_CS` のコード、`tables.vital_signs`: `JP_ObservationVitalSignsCode_VS` の看護観察項目コード、`tables.social_history`: `JP_ObservationSocialHistoryCode_CS` のコード)、表に無ければ外す。`map_or_keep` は同じだが表に無いとき LOINC を残す (日本のコードが無いバイタルサイン・社会歴の項目。身長、体重、BMI、疼痛スケール、要介護度など)。最初に合う規則を使う。panel・検査・文書の名前は `CodeableConcept.text` (または section の title) に残る。
 - 日本のプロファイルが固定または必須とする LOINC はどの規則にも名前が出ないので残る。報告書の category LP29693-6 と LP29684-5 (`JP_DiagnosticReportCategory_VS`)、質問票スコアの instrument コード、日本のコードセットをまだ使っていない要素 (規則を導入した pull request に一覧、Issue #4981 と #4980)。
@@ -397,7 +397,7 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 - **JP 出力**: `coding.display` は英語の正規表示名にし、日本語のラベルは `CodeableConcept.text` に入れる。coding の中に日本語の display を入れると検証エラーになる。
 - **それ以外の体系**: JP Core、JP-CLINS、MEDIS、YJ、clinosim 独自の体系は、出力言語の表示名をそのまま使う。
 - **作る場所**: 出力する箇所で `dual_slot_concept` を使って作る。後処理の walker で後から埋めることはしない。
-- **読みにくい推奨用語の言い換え**: SNOMED CT の推奨用語が人には読みにくい場合 ("Non - drinker") は、`locale/shared/snomed_text_wording.yaml` (kind `display-table`、概念の識別子をキーにした言語マップ) に clinosim の文言を置く。`CodeableConcept.text` (`dual_slot_concept` の既定) と本文 (`snomed_text`) はこの文言を使い、無ければ推奨用語を使う。`coding.display` は常に推奨用語のまま (Issue #4954。ガード: `tests/unit/locale/test_snomed_text_wording_4954.py`)。
+- **読みにくい推奨用語の言い換え**: SNOMED CT の推奨用語が人には読みにくい場合 ("Non - drinker") は、`locale/shared/snomed_text_wording.yaml` (kind `display_table`、概念の識別子をキーにした言語マップ) に clinosim の文言を置く。`CodeableConcept.text` (`dual_slot_concept` の既定) と本文 (`snomed_text`) はこの文言を使い、無ければ推奨用語を使う。`coding.display` は常に推奨用語のまま (Issue #4954。ガード: `tests/unit/locale/test_snomed_text_wording_4954.py`)。
 - **Coding 型の要素**: 型が `Coding` の要素 (`Encounter.class`、`classHistory.class`) には `text` がない。`system_coding` で作り、どのロケールでも英語の表示名を入れる。
 - **HL7 の語彙**: 生成器が出力する HL7 CodeSystem には、それぞれコードをキーにしたレジストリファイルがある (`hl7-v3-actcode`、`hl7-v3-actpriority`、`hl7-observation-category`、`hl7-condition-category`、`hl7-v3-participationtype`、`hl7-diagnosis-role`、`hl7-organization-type`、`hl7-observation-interpretation` …)。日本語ラベルはコードで引き、英語の表示名では引かない。
 - **LOINC**: `loinc.yaml` は LOINC の文言も翻訳も持たない (英語名は同梱の LOINC ファイルから読む)。LOINC のライセンスは、LOINC の内容を翻訳する前に Regenstrief への通知を求め、翻訳を Regenstrief に帰属させるため (Issue #4932)。LOINC コードの横に出す日本語は、clinosim 自身の概念に対する clinosim 自身の表現である。`clinosim-observation-label.yaml` は clinosim の概念キーで引き、その概念に付ける LOINC コードを持つ。`codes.loader.display` は、英語以外の言語で LOINC コードを引くときにこれを読む (`clinosim.codes.concept_labels`)。使うのは `CodeableConcept.text` とナラティブの文言だけで、`coding.display` にはしない。CIF には英語の LOINC 表示名だけを保存する。第三者の `EXTERNAL_COPYRIGHT_NOTICE` を持つコード (同梱した `LoincTableCore.csv` の `EXTERNAL_COPYRIGHT_NOTICE` 列。PHQ-9 とその項目、GAD-7、Braden、Barthel など) の日本語は、clinosim が付けた尺度や合計点の短い名前か、番号つきの項目ラベル (「PHQ-9 項目1」) だけである。尺度の項目や選択肢の文言は日本語にせず、Braden の下位項目は英語の LOINC 名を表示する。質問コードと選択肢コードには、LOINC の文言の訳ではなく短い概念ラベルを付ける。実行時の引きは互換のため LOINC コードの逆引きで、保存するデータは clinosim の概念をキーにする。告知は `NOTICE` (`clinosim/codes/third_party_notices.yaml`) にある。

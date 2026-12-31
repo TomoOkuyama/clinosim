@@ -65,6 +65,7 @@ RULES = {
     "clinosim/codes/data named after a code-system key keeps the key's hyphens",
     "yaml_key_synonym": "One key per meaning: min_age / max_age, sources, threshold, M / F for a table by sex",
     "yaml_unit_suffix": "A numeric YAML key follows the unit-suffix rule of Python names",
+    "yaml_kind_value": "A kind value is lower-case snake_case (code_system, not code-system)",
     "condition_name": "An evaluated condition name is lower-case snake_case; a threshold is the "
     "comparison <variable> <operator> <number>, not a name with _over_ / _under_ / _above_ / _below_",
     "test_file_name": "A test file is test_<subject>.py or test_<subject>_<issue>.py, the issue numbers last",
@@ -264,6 +265,8 @@ def _walk_yaml(obj: Any, file_name: str, parent: str = "", disease: bool = False
                     yield "yaml_key_synonym", file_name, key
                 if key == "sex" and isinstance(value, str) and value in SEX_WORDS:
                     yield "yaml_key_synonym", file_name, f"sex: {value}"
+                if key == "kind" and isinstance(value, str) and not _SNAKE.fullmatch(value):
+                    yield "yaml_kind_value", file_name, value
                 numeric = isinstance(value, (int, float)) and not isinstance(value, bool)
                 if numeric and _SNAKE.fullmatch(key) and UNIT_SUFFIX_DEVIATIONS.search(key):
                     yield "yaml_unit_suffix", file_name, key

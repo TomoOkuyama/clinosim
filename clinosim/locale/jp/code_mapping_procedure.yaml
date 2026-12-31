@@ -15,7 +15,7 @@
 #   Source: 診療報酬点数表
 
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: code_mapping_procedure
   source: clinosim
 

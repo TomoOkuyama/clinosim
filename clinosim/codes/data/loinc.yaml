@@ -37,7 +37,7 @@
 # belongs in CodeableConcept.text, not in the coding display.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: LOINC
   uri: http://loinc.org
   version: '2.83'  # edition of the LOINC files bundled in codes/upstream/ (Issue #4027)

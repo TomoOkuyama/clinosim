@@ -96,7 +96,7 @@ def _fhir_text_table(section: str) -> LocalizedTable:
     from clinosim.locale.table import section_table
 
     return LocalizedTable(
-        f"fhir_text_translations.{section}", section_table(load_fhir_text_translations, section), "translation-table"
+        f"fhir_text_translations.{section}", section_table(load_fhir_text_translations, section), "translation_table"
     )
 
 

@@ -18,7 +18,7 @@
 # Do not fabricate a code (AD-57). NOTE: not yet machine-verified end-to-end.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: RxNorm
   uri: http://www.nlm.nih.gov/research/umls/rxnorm
   version: RxNav 2026-12-07  # edition of codes/authoritative/rxnorm_rxnav_snapshot.json: the RxNav data date (/REST/version.json), no RxNorm release is recorded (Issue #4027)

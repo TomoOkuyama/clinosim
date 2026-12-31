@@ -15,7 +15,7 @@
 #   media type of a file, such as text/plain (see docs/reference/glossary.md).
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: IHE format code
   uri: "http://ihe.net/fhir/ihe.formatcode.fhir/CodeSystem/formatcode"
   source: "IHE format code CodeSystem"

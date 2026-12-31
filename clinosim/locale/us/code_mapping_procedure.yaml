@@ -14,7 +14,7 @@
 #   Source: CPT (AMA)
 
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: code_mapping_procedure
   source: clinosim
 

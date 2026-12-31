@@ -16,7 +16,7 @@
 #   that says what kind of place a Location is (see docs/reference/glossary.md).
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: CDC Healthcare Service Location (HSLOC)
   uri: "https://www.cdc.gov/nhsn/cdaportal/terminology/codesystem/hsloc.html"
   source: "CDC NHSN Healthcare Service Location code system"

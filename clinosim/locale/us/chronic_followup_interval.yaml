@@ -25,7 +25,7 @@
 # ischemic heart disease and the others.
 
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: chronic_followup_interval
   source: clinosim
 

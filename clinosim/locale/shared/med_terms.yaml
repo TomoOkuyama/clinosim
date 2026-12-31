@@ -38,7 +38,7 @@
 #   Loader: ``clinosim.locale.loader.load_med_terms``.
 
 metadata:
-  kind: translation-table
+  kind: translation_table
   name: med_terms
   source: clinosim
   sources:

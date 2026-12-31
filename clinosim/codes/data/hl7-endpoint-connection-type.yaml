@@ -17,7 +17,7 @@
 # only — Endpoint has no JA output path in this project.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 FHIR Endpoint Connection Type
   uri: http://terminology.hl7.org/CodeSystem/endpoint-connection-type
   version: "7.5.0"

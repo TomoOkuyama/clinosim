@@ -18,7 +18,7 @@
 # display (`clinosim.locale.loader.hold_reason_display`). A reason not listed
 # displays as written.
 metadata:
-  kind: display-table
+  kind: display_table
   name: medication_hold_reasons
   source: clinosim
   sources:

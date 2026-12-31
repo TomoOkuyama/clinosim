@@ -12,7 +12,7 @@
 #   Global Patient Set = the subset of SNOMED CT that may be redistributed. Preferred term = its name for a concept.
 #   More: docs/design-guides/code-mapping-and-localization-spec.md section 5.3, docs/reference/glossary.md.
 metadata:
-  kind: display-table
+  kind: display_table
   name: snomed_text_wording
   source: clinosim
 

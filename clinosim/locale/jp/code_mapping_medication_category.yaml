@@ -20,7 +20,7 @@
 # outpatient prescription in Japan, so both map to OHP.
 
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: code_mapping_medication_category
   source: "JP Core 1.2.0 JP_MedicationRequest.category; JP_MedicationCategoryMERIT9_CS (jpfhir-terminology 2.2608.0)"
 

@@ -18,7 +18,7 @@
 # emitting display-less coding.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 FHIR Practitioner Role
   uri: http://terminology.hl7.org/CodeSystem/practitioner-role
   version: "7.5.0"

@@ -26,7 +26,7 @@
 # via resolve_localized_display's standard chain.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: OMB Race Categories (CDC race+ethnicity CodeSystem)
   uri: urn:oid:2.16.840.1.113883.6.238
   version: '2024'

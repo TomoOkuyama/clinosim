@@ -24,7 +24,7 @@
 # the only spec-conformant option.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: JP Long-term Care Need Level
   uri: http://clinosim.dev/fhir/CodeSystem/jp-care-level
   source: "MHLW 介護保険 (要支援/要介護 区分)"

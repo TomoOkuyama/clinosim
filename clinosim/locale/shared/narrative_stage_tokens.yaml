@@ -16,7 +16,7 @@
 #   Load via ``clinosim.locale.loader.load_narrative_stage_tokens()``.
 
 metadata:
-  kind: translation-table
+  kind: translation_table
   name: narrative_stage_tokens
   source: clinosim
   sources:

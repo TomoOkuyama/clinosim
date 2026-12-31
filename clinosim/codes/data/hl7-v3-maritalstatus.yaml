@@ -15,7 +15,7 @@
 # CodeSystem v3-MaritalStatus (http://terminology.hl7.org/CodeSystem/v3-MaritalStatus).
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 v3 Marital Status
   uri: http://terminology.hl7.org/CodeSystem/v3-MaritalStatus
   version: "7.5.0"

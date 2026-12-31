@@ -10,7 +10,7 @@
 # Terms: CodeSystem = a named list of codes. FHIR = the healthcare data-exchange standard the output follows.
 #   Other terms: see docs/reference/glossary.md.
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 v3 NullFlavor
   uri: http://terminology.hl7.org/CodeSystem/v3-NullFlavor
   version: "7.5.0"

@@ -15,7 +15,7 @@
 # on tx.fhir.org $lookup (THO).
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 FHIR Organization Type
   uri: http://terminology.hl7.org/CodeSystem/organization-type
   version: "7.5.0"

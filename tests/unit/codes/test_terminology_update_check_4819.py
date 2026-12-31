@@ -27,15 +27,15 @@ def _source(sid: str, edition: str | None, check: UpdateCheck | None) -> Source:
     )
 
 
-REGISTRY = UpdateCheck(kind="fhir-package-registry", package_id="p.core")
+REGISTRY = UpdateCheck(kind="fhir_package_registry", package_id="p.core")
 RXNAV = UpdateCheck(
-    kind="url-regex",
+    kind="url_regex",
     scheme="date",
     url="https://rxnav.example/version.json",
     pattern='"version":\\s*"([^"]+)"',
     date_format="%d-%b-%Y",
 )
-ICD = UpdateCheck(kind="url-regex", scheme="year", url="https://cms.example/icd", pattern="(\\d{4}) ICD-10-CM files")
+ICD = UpdateCheck(kind="url_regex", scheme="year", url="https://cms.example/icd", pattern="(\\d{4}) ICD-10-CM files")
 
 
 def _serve(monkeypatch: pytest.MonkeyPatch, bodies: dict[str, str | Exception]) -> list[str]:
@@ -143,13 +143,13 @@ def test_user_agent_is_versioned_and_anonymous(monkeypatch: pytest.MonkeyPatch) 
 
 def test_manifest_declarations_are_valid_and_scoped() -> None:
     checks = {s.id: s.update_check for s in load_sources().sources if s.update_check}
-    assert checks["us-core"] and checks["us-core"].kind == "fhir-package-registry"
+    assert checks["us-core"] and checks["us-core"].kind == "fhir_package_registry"
     assert checks["rxnorm"] and checks["rxnorm"].scheme == "date"
     assert checks["icd10cm"] and checks["icd10cm"].scheme == "year"
     for bad in (
-        {"kind": "fhir-package-registry"},
-        {"kind": "url-regex", "url": "https://x"},
-        {"kind": "url-regex", "url": "https://x", "pattern": "a(b)(c)"},
+        {"kind": "fhir_package_registry"},
+        {"kind": "url_regex", "url": "https://x"},
+        {"kind": "url_regex", "url": "https://x", "pattern": "a(b)(c)"},
         {"kind": "none"},
         {"kind": "none", "note": "n", "typo": 1},
     ):

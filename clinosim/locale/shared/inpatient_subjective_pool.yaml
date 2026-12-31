@@ -38,7 +38,7 @@
 #   Loader: ``clinosim.locale.loader.load_inpatient_subjective_pool()``.
 
 metadata:
-  kind: phrase-catalog
+  kind: phrase_catalog
   name: inpatient_subjective_pool
   source: clinosim
   sources:

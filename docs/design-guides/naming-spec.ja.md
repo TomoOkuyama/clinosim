@@ -45,6 +45,7 @@
 | YAML のファイル名は snake_case。一つのファイルの変種は `<名前>.<変種>.yaml`。`clinosim/codes/data/` でコード体系のキーを名前にしたファイルは、キーのハイフンを残す。 | `snake_case.yaml` | `dose_rounding.yaml`、`icd-10-cm.yaml`(コード体系のキー) | `yaml_file_name` |
 | キーは小文字の snake_case。キー自体がデータであるもの(コード、定着した綴りの検査名 `pH`・`eGFR`、薬剤 ID)は、データの綴りのままにする。 | `snake_case` | `risk_factors`、`J44`、`pH` | レビュー |
 | 数値のキーは §2 の単位・確率・上限下限の規則に従う。 | — | `duration_minutes`、`order_probability`、`min_age_days` | `yaml_unit_suffix` |
+| `kind` の値 (`metadata.kind` のデータファイルの種類、出典の種類、更新確認の種類) は、キーと同じ小文字の snake_case。ハイフンはコード体系のキー (`icd-10-cm`) のもので、そちらは別の語彙の識別子。 | `snake_case` | `kind: code_system`、`kind: url_regex`。`code-system` は不可 | `yaml_kind_value` |
 | 年齢帯は `min_age` / `max_age`(キーが別の単位で終わらない限り年: `min_age_days`)。 | `min_age` / `max_age` | `age_lo` / `age_hi` / `age_min` / `age_max` は不可 | `yaml_key_synonym` |
 | ICD-10 のコード 1 つは `icd_code`。複数を持つ対応表 (疾患の `primary` とその細分) は `icd_codes`。コードの用途を言うキーは用途を前に付ける (`emits_icd`、`sequela_code`)。 | `icd_code` / `icd_codes` | `{disease: "sepsis", icd_code: "A41.9", prior: 0.5}`。`icd:` / `icd10_code:` は不可 | `yaml_key_synonym` |
 | ファイルを編集する人への注記は `note`。文が一つでも複数でも文字列一つ。 | `note` | `note: "Hold pre-surgery"`。`notes:` は不可 | `yaml_key_synonym` |
@@ -98,7 +99,6 @@
 | 未対応 | Issue |
 |---|---|
 | 疾患プロトコルの `triggers` のリストとオーダー規則の `condition` キーは、どのコードも評価しない文を持つ (178 件)。判定点のレジストリの導入時に、判定点の評価される名前にするか `description` に移す | #5361 |
-| ハイフン入りの `kind` の値 | #5360 |
 | YAML の列挙値(`route` は Issue #5367 で確定): YAML の `frequency` のラベルの大文字・小文字は確定 (§3)。コードがオーダーに直接書くラベルはまだ大文字 (`DAILY`、`CONTINUOUS`、`ONCE`、`Q48H`) で、そこで同じ綴りに揃える。`frequency` と `type` にはコードと文が並び、一つのキーが薬剤・モニタリング検査・予防接種の頻度を持つ。用途ごとの語彙を、出力値の変化を明記したうえでそこで決める | #5360 |
 | 単位の文字列: `mmHg` と `mm[Hg]`、`/min` と `bpm`、`x10^3/uL` と `10*3/uL` | #5360 |
 | すべての判定点でのリストのキー `risk_factors` と数値 `multiplier` | #5361 |

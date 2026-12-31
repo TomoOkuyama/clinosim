@@ -16,7 +16,7 @@
 #   Load via ``clinosim.locale.loader.load_narrative_archetypes()``.
 
 metadata:
-  kind: display-table
+  kind: display_table
   name: narrative_archetypes
   source: clinosim
   sources:

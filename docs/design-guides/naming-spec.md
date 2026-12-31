@@ -45,6 +45,7 @@ Related specs, linked rather than restated:
 | A YAML file name is snake_case. A variant of one file is `<name>.<variant>.yaml`. A file of `clinosim/codes/data/` named after a code-system key keeps the key's hyphens. | `snake_case.yaml` | `dose_rounding.yaml`, `icd-10-cm.yaml` (code-system key) | `yaml_file_name` |
 | A key is lower-case snake_case. A key that is itself data — a code, a lab name in its established spelling (`pH`, `eGFR`), a drug id — keeps the spelling of the data. | `snake_case` | `risk_factors`, `J44`, `pH` | review |
 | A numeric key follows the unit, probability and bound rules of §2. | — | `duration_minutes`, `order_probability`, `min_age_days` | `yaml_unit_suffix` |
+| A `kind` value (the kind of a data file in `metadata.kind`, of a source, of an update check) is lower-case snake_case, like a key. A hyphen belongs to a code-system key (`icd-10-cm`), which is an identifier of another vocabulary. | `snake_case` | `kind: code_system`, `kind: url_regex`; not `code-system` | `yaml_kind_value` |
 | An age band is `min_age` / `max_age` (years unless the key ends in another unit: `min_age_days`). | `min_age` / `max_age` | not `age_lo` / `age_hi` / `age_min` / `age_max` | `yaml_key_synonym` |
 | One ICD-10 code is `icd_code`; a mapping that holds several (the `primary` code of a disease and its refinements) is `icd_codes`. A key that says what the code is for carries that in front (`emits_icd`, `sequela_code`). | `icd_code` / `icd_codes` | `{disease: "sepsis", icd_code: "A41.9", prior: 0.5}`; not `icd:` / `icd10_code:` | `yaml_key_synonym` |
 | A remark for the person who edits the file is `note`, one string, whether it holds one sentence or several. | `note` | `note: "Hold pre-surgery"`; not `notes:` | `yaml_key_synonym` |
@@ -98,7 +99,6 @@ Rules stated here whose guard is review only, with the issue that adds the guard
 | Gap | Issue |
 |---|---|
 | The `condition` key of the `triggers` lists and of the order rules of a disease protocol holds sentences no code evaluates (178 entries). They become evaluated names of a decision point, or move to `description`, with the decision-point registry | #5361 |
-| Hyphenated `kind` values | #5360 |
 | Enumerated values in YAML (the `route` is settled, Issue #5367): the letter case of a `frequency` label in YAML is settled (§3); the labels the code writes into an order itself are still upper case (`DAILY`, `CONTINUOUS`, `ONCE`, `Q48H`) and move to the same spelling there. `frequency` and `type` still hold sentences beside codes, and one key holds the frequency of a medication, of a monitoring lab and of a vaccination series; a vocabulary per use is decided there, with the change to exported values stated | #5360 |
 | Unit strings: `mmHg` beside `mm[Hg]`, `/min` beside `bpm`, `x10^3/uL` beside `10*3/uL` | #5360 |
 | The list key `risk_factors` and the number `multiplier` at every decision point | #5361 |

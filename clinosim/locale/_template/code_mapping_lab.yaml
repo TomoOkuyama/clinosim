@@ -20,7 +20,7 @@
 #   Maps internal lab name → national lab coding system (LOINC / JLAC10 / national).
 
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: code_mapping_lab
   source: clinosim
 

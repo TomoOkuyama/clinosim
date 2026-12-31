@@ -15,7 +15,7 @@
 # (home / exp / snf / psy / other-hcf) for every encounter class. See
 # locale/jp/code_mapping_discharge_disposition.yaml for the table shape.
 metadata:
-  kind: country-mapping
+  kind: country_mapping
   name: code_mapping_discharge_disposition
   source: "HL7 Terminology (THO) discharge-disposition"
 

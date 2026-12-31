@@ -24,7 +24,7 @@
 # in `master_names` has its row there (the fetch checks this for the edition it downloads).
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: K-codes
   uri: urn:oid:1.2.392.200119.4.401
   version: '2026-10-13'  # the fee-table edition the codes were last checked against (Issue #4027)

@@ -18,7 +18,7 @@
 # display-less coding on 70,348 Condition records.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 FHIR Condition Verification Status
   uri: http://terminology.hl7.org/CodeSystem/condition-ver-status
   version: "7.5.0"

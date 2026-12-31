@@ -45,7 +45,7 @@
 # The `ja` on CM-only codes is a clinosim translation, not an authority display.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: ICD-10-CM
   uri: http://hl7.org/fhir/sid/icd-10-cm
   version: FY2027  # edition of the CDC file clinosim/codes/upstream/icd10cm-code-descriptions-2027.zip

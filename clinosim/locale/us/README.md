@@ -67,7 +67,7 @@ automatically.
 
 Every YAML here starts with a plain-language header (what it is, what it affects, who reads it, how to edit it, units, source, terms). Structures that repeat across files:
 
-- Code-mapping files (`code_mapping_*.yaml`): a `metadata:` block (`kind: country-mapping`) and then `<internal name or code>: "<US code>"` lines. A name that is not listed is written out unchanged. A target code must also exist in the matching `clinosim/codes/data/` file so that it has a display name.
+- Code-mapping files (`code_mapping_*.yaml`): a `metadata:` block (`kind: country_mapping`) and then `<internal name or code>: "<US code>"` lines. A name that is not listed is written out unchanged. A target code must also exist in the matching `clinosim/codes/data/` file so that it has a display name.
 - Age-band tables (`code_status_rates.yaml`, `family_history_prevalence.yaml`, `ckd_under60_prevalence.yaml`): keys such as `"50-69"` are age ranges in years (both ends included); rows of weights are relative and only their ratios matter, rows of probabilities are between 0.0 and 1.0.
 - Visit-length tables (`ambulatory_visit_length.yaml`): `min`, `mode`, `max` are minutes of a triangular distribution (values near `mode` are drawn most often).
 - Population tables (`demographics.yaml`, `names.yaml`, `addresses.yaml`): a larger weight means a more common value; weights are normalised at load.

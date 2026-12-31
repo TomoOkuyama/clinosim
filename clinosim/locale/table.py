@@ -31,13 +31,13 @@ __all__ = ["ImagingExamTable", "LocalizedTable", "localized_table", "localized_t
 
 @dataclass(frozen=True)
 class LocalizedTable:
-    """One display table (``kind="display-table"``, keyed by internal slug,
-    ``en`` required) or translation table (``kind="translation-table"``,
+    """One display table (``kind="display_table"``, keyed by internal slug,
+    ``en`` required) or translation table (``kind="translation_table"``,
     keyed by the English source text)."""
 
     name: str  # "<file stem>.<section>"
     source: Callable[[], Mapping[str, Any] | None]  # the section's entries
-    kind: str = "display-table"
+    kind: str = "display_table"
     # Whether an unknown key is humanised (underscores → spaces) instead of
     # returning the caller's fallback; only for tables whose slug coverage is
     # tested (spec §6.4).
@@ -93,7 +93,7 @@ def section_table(loader: Callable[[], Mapping[str, Any]], section: str) -> Call
 
 
 def _bundle_tables(
-    stem: str, loader: Callable[[], Mapping[str, Any]], kind: str = "display-table"
+    stem: str, loader: Callable[[], Mapping[str, Any]], kind: str = "display_table"
 ) -> list[LocalizedTable]:
     return [LocalizedTable(f"{stem}.{section}", section_table(loader, section), kind) for section in loader()]
 
@@ -105,14 +105,14 @@ def localized_tables() -> dict[str, LocalizedTable]:
     tables: list[LocalizedTable] = [
         ImagingExamTable("narrative_imaging.imaging", n.load_narrative_imaging, humanize_unknown=True),
         LocalizedTable("lab_display.lab_names", n.load_lab_display),
-        LocalizedTable("narrative_lab_flags.lab_flags", n.load_narrative_lab_flags, "translation-table"),
-        LocalizedTable("narrative_stage_tokens.stage_tokens", n.load_narrative_stage_tokens, "translation-table"),
-        LocalizedTable("narrative_op_approach.op_approach", n.load_narrative_op_approach, "translation-table"),
-        LocalizedTable("narrative_op_implants.op_implants", n.load_narrative_op_implants, "translation-table"),
+        LocalizedTable("narrative_lab_flags.lab_flags", n.load_narrative_lab_flags, "translation_table"),
+        LocalizedTable("narrative_stage_tokens.stage_tokens", n.load_narrative_stage_tokens, "translation_table"),
+        LocalizedTable("narrative_op_approach.op_approach", n.load_narrative_op_approach, "translation_table"),
+        LocalizedTable("narrative_op_implants.op_implants", n.load_narrative_op_implants, "translation_table"),
         LocalizedTable("narrative_archetypes.archetypes", n.load_narrative_archetypes),
         LocalizedTable("narrative_complications.complications", n.load_narrative_complications, humanize_unknown=True),
     ]
-    tables += _bundle_tables("fhir_text_translations", n.load_fhir_text_translations, "translation-table")
+    tables += _bundle_tables("fhir_text_translations", n.load_fhir_text_translations, "translation_table")
     tables += _bundle_tables("vocabulary", n.load_vocabulary)
     tables += _bundle_tables("narrative_labels", n.load_narrative_labels)
     tables += _bundle_tables("llm_prompt_labels", n.load_llm_prompt_labels)

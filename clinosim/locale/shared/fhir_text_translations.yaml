@@ -32,7 +32,7 @@
 #   data directory).
 
 metadata:
-  kind: translation-table
+  kind: translation_table
   name: FHIR text translations
   source: clinosim
   sources:

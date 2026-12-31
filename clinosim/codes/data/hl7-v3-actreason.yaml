@@ -21,7 +21,7 @@
 # add new reason codes.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: HL7 v3 ActReason
   uri: http://terminology.hl7.org/CodeSystem/v3-ActReason
   version: "7.5.0"

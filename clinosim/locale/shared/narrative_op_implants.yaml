@@ -17,7 +17,7 @@
 #   Load via ``clinosim.locale.loader.load_narrative_op_implants()``.
 
 metadata:
-  kind: translation-table
+  kind: translation_table
   name: narrative_op_implants
   source: clinosim
   sources:

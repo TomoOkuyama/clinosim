@@ -6,7 +6,7 @@ Files here hold data that does not depend on the country: display-name tables, w
 
 Every YAML starts with a plain-language header (what it is, what it affects, who reads it, how to edit it, units, source, terms). The structures below repeat in many files, so they are explained here once.
 
-- `metadata:` block. Most files begin with `metadata:` (`kind`, `name`, `source`). `kind` says what sort of table it is (`display-table`, `translation-table`, `reference`, `phrase-catalog`); the loader checks it. `source: clinosim` means the content is a modelling choice of this simulator.
+- `metadata:` block. Most files begin with `metadata:` (`kind`, `name`, `source`). `kind` says what sort of table it is (`display_table`, `translation_table`, `reference`, `phrase_catalog`); the loader checks it. `source: clinosim` means the content is a modelling choice of this simulator.
 - Display and translation tables. An entry has the form `<key>: {en: <English>, ja: <Japanese>}` (or only `ja:` where English output keeps the key as written). A missing language falls back to English, never to the key or a code. To add a language, add a `<lang>:` slot to each entry. These files only change wording; they do not change the clinical content.
 - Placeholders. In the phrase catalogue (`narrative_phrases.yaml`) a word in braces such as `{age}` is filled in when the text is written; keep the same placeholders in every language of an entry.
 - Rule tables (`specialty_routing.yaml`, `discharge_outcomes.yaml`, `comorbidity_progression_multipliers.yaml`). Rules are checked from the top and, unless the header says otherwise, the first match wins, so order matters. A rule applies only when all of its conditions hold.

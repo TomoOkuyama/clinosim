@@ -15,7 +15,7 @@
 #   release centre. Concept identifier = the number that names one concept. More: docs/reference/glossary.md.
 
 metadata:
-  kind: code-system
+  kind: code_system
   name: SNOMED CT
   uri: http://snomed.info/sct
   version: ''

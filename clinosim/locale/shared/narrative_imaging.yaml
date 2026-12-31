@@ -26,7 +26,7 @@
 #   Load via ``clinosim.locale.loader.load_narrative_imaging()``.
 
 metadata:
-  kind: display-table
+  kind: display_table
   name: narrative_imaging
   source: clinosim
   sources:
