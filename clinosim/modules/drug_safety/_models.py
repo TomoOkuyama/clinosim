@@ -212,6 +212,14 @@ class _Alternative(BaseModel):
     default_frequency: str = Field(min_length=1)
     default_route: str = Field(min_length=1)
 
+    @field_validator("default_frequency")
+    @classmethod
+    def _written_as_its_label(cls, value: str) -> str:
+        from clinosim.codes.frequency import validate_yaml_frequency_label
+
+        validate_yaml_frequency_label(value, source="drug_substitution.yaml")
+        return value
+
     @field_validator("drug_id")
     @classmethod
     def _catalog_drug(cls, v: str) -> str:

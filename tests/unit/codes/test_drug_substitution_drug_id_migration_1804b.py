@@ -116,7 +116,7 @@ def test_shared_pool_pick_returns_catalog_display_for_pain_management() -> None:
     assert alt.drug_ja == "アセトアミノフェン"
     assert alt.default_dose == "500mg"
     assert alt.default_route == "PO"
-    assert alt.default_frequency == "q6h_prn"
+    assert alt.default_frequency == "q6h PRN"
 
 
 def test_shared_pool_pick_returns_catalog_display_for_hypertension() -> None:

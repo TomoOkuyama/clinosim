@@ -33,13 +33,18 @@ def _word_as_written(word: str) -> str:
         return "PRN"
     if lower in _load_cadence_tokens() or _INTERVAL_RANGE.fullmatch(word):
         return lower
+    cadence, joined, tail = lower.rpartition("_")
+    if joined and tail == "prn" and (cadence in _load_cadence_tokens() or _INTERVAL_RANGE.fullmatch(cadence)):
+        return f"{cadence} PRN"
     return word
 
 
 def frequency_label_as_written(label: str) -> str:
     """``label`` with each cadence word in the spelling of the token table and as-needed as ``PRN``.
 
-    Other words (a condition, a day of the course, a cap such as "(max 2/day)") are returned unchanged."""
+    A cadence joined to as-needed with an underscore ("q6h_prn") is split, because the reader of a label
+    takes as-needed from a separate word. Other words (a condition, a day of the course, a cap such as
+    "(max 2/day)") are returned unchanged."""
     return " ".join(_word_as_written(word) for word in label.split(" "))
 
 

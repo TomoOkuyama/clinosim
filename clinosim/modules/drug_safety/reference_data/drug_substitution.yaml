@@ -12,7 +12,7 @@
 #   patient's other drugs is used. not_for_classes lists drug classes for which no replacement is
 #   offered.
 # Units: Doses are text with the unit written in (for example 500mg). Frequencies are the codes daily,
-#   bid (twice a day), tid (three times a day), q6h_prn (every 6 hours when needed). Routes are PO (by
+#   bid (twice a day), tid (three times a day), q6h PRN (every 6 hours when needed). Routes are PO (by
 #   mouth), IV, SC (under the skin), INH (inhaled).
 # Source: modelling choice of this simulator (the alternatives are common first-line choices; no
 #   citation is attached to them).
@@ -52,7 +52,7 @@ indications:
       - drug_id: acetaminophen
         default_dose: "500mg"
         default_route: "PO"
-        default_frequency: "q6h_prn"  # q6h_prn = every 6 hours, only when needed
+        default_frequency: "q6h PRN"  # every 6 hours, only when needed
 
   hypertension_or_rate_control:
     description: "BP or heart-rate control when a specific antihypertensive class is contraindicated."

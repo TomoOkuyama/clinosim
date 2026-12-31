@@ -38,6 +38,8 @@ def test_every_yaml_frequency_is_written_as_its_label():
         ("Q4-6H PRN", "q4-6h PRN"),
         ("tid prn", "tid PRN"),
         ("prn", "PRN"),
+        ("q6h_prn", "q6h PRN"),
+        ("Q4-6H_PRN", "q4-6h PRN"),
         ("CONTINUOUS", "continuous"),
         ("TID with meals", "tid with meals"),
     ],
