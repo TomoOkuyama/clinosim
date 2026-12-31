@@ -4230,6 +4230,12 @@
 <td>load check (<code>validate_supportive_type</code>), <code>test_supportive_type_spelling_5360.py</code></td>
 </tr>
 <tr>
+<td>The key <code>frequency</code> is read by code, in the vocabulary of its block: the label of a medication (the row above); the schedule kind of a vaccine (<code>annual</code>, <code>every_n_years</code>, <code>once</code>, <code>pediatric_series</code>) and the cadence of a follow-up procedure (<code>every_visit</code>, <code>baseline_only</code>, <code>annual</code>, <code>semi_annual</code>), both checked at load; the cadence of a daily monitoring lab, where <code>daily</code> (also when absent) is thinned by the country's lab frequency multiplier, <code>every_3_days</code> is every third day, and any other text is ordered each day. A new block does not reuse a word of another block for another meaning.</td>
+<td>—</td>
+<td>a vaccine with <code>frequency: annual</code>; a follow-up procedure with <code>frequency: semi_annual</code></td>
+<td>load checks (<code>_check_schedule_kinds</code>, <code>_check_followup_procedure_cadences</code>), <code>test_frequency_key_per_use_5360.py</code></td>
+</tr>
+<tr>
 <td>The bounds of a number that is drawn or accepted are <code>min</code> / <code>max</code>. <code>low</code> / <code>high</code> name the two sides of a scale: the limits of a reference or normal interval (the words of a laboratory report), a level (<code>low</code> / <code>moderate</code> / <code>high</code>), or which side of a limit a finding is on.</td>
 <td><code>min</code> / <code>max</code>; <code>low</code> / <code>high</code></td>
 <td><code>draw_minutes: {min: 10, max: 30}</code>; <code>ranges.K: {low: 3.5, high: 5.0}</code>; <code>limits.heart_rate: {low: bradycardia, high: tachycardia}</code></td>
@@ -4375,7 +4381,7 @@
 <td>#5361</td>
 </tr>
 <tr>
-<td>Enumerated values in YAML (the <code>route</code> is settled, Issue #5367): the letter case of a <code>frequency</code> label is settled (§3). <code>frequency</code> still holds sentences beside codes (the frequency of a monitoring lab), a procedure outside the operations is recorded under its English name (<code>Abdominal ultrasound</code>, <code>Hemodialysis</code>, <code>CPAP therapy</code>) where the others have an id, and one key holds the frequency of a medication, of a monitoring lab and of a vaccination series; a vocabulary per use is decided there, with the change to exported values stated</td>
+<td>Two vocabularies are still mixed with other text: a daily monitoring lab writes <code>frequency</code> as <code>daily</code>, <code>every_3_days</code> or any other text (<code>q6h_first_24h_then_daily</code>, <code>POD1</code>), and only the first two change the orders (§3); a procedure outside the operations is recorded under its English name (<code>Abdominal ultrasound</code>, <code>Hemodialysis</code>, <code>CPAP therapy</code>) where an operation has an id of the procedure catalog. Closing either one changes generated data</td>
 <td>#5360</td>
 </tr>
 <tr>
