@@ -156,8 +156,8 @@ phq9:
   # `undiagnosed_share`, because the published rate already contains the people whose
   # depression the clinic knows about.
   positive_rate:
-    female: {"12-19": 0.265, "20-39": 0.19, "40-59": 0.138, "60-120": 0.106}
-    male: {"12-19": 0.122, "20-39": 0.143, "40-59": 0.079, "60-120": 0.065}
+    F: {"12-19": 0.265, "20-39": 0.19, "40-59": 0.138, "60-120": 0.106}
+    M: {"12-19": 0.122, "20-39": 0.143, "40-59": 0.079, "60-120": 0.065}
     basis: nchs-db527
   undiagnosed_share: {value: 0.5, basis: modelling-choice}
   # Positive screens of a patient without a diagnosis score 10 to 19; the other patients

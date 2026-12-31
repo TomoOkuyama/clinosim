@@ -37,7 +37,7 @@ age_distribution:                            # population share by age band
   # ... contiguous bands up to the oldest band
 
 sex_ratio:
-  male: __TODO__                             # share of males, e.g. 0.49
+  M: __TODO__                             # share of males, e.g. 0.49
 
 blood_type:                                  # ABO phenotype shares (Rh is derived)
   O: __TODO__
@@ -47,11 +47,11 @@ blood_type:                                  # ABO phenotype shares (Rh is deriv
 
 physiology:                                  # anthropometrics by sex
   bmi:
-    male: {mean: __TODO__, std: __TODO__}
-    female: {mean: __TODO__, std: __TODO__}
+    M: {mean: __TODO__, std: __TODO__}
+    F: {mean: __TODO__, std: __TODO__}
   height_cm:
-    male: {mean: __TODO__, std: __TODO__}
-    female: {mean: __TODO__, std: __TODO__}
+    M: {mean: __TODO__, std: __TODO__}
+    F: {mean: __TODO__, std: __TODO__}
 
 chronic_prevalence:                          # ICD-10 code -> {age band: prevalence}
   I10:
@@ -76,11 +76,11 @@ comorbidity_correlations:                    # optional: chronic code -> {chroni
 
 lifestyle_distribution:                      # smoking / alcohol shares by sex
   smoking:
-    male: {never: __TODO__, former: __TODO__, current: __TODO__}
-    female: {never: __TODO__, former: __TODO__, current: __TODO__}
+    M: {never: __TODO__, former: __TODO__, current: __TODO__}
+    F: {never: __TODO__, former: __TODO__, current: __TODO__}
   alcohol:
-    male: {none: __TODO__, social: __TODO__, heavy: __TODO__}
-    female: {none: __TODO__, social: __TODO__, heavy: __TODO__}
+    M: {none: __TODO__, social: __TODO__, heavy: __TODO__}
+    F: {none: __TODO__, social: __TODO__, heavy: __TODO__}
 
 lifestyle_risk_multipliers:                  # optional: see us/demographics.yaml
   smoking:

@@ -752,7 +752,7 @@ def activate_patient(
     # Height from physiology section; BMI already set in Layer 1
     phys = demo.get("physiology") or {}
     ht_cfg = phys.get("height_cm") or {}
-    sex_key = "male" if sex == "M" else "female"
+    sex_key = "M" if sex == "M" else "F"
 
     # Derive country up front so the pediatric branch below can key
     # the correct growth-chart row before the per-age sampling runs.

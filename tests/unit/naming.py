@@ -63,7 +63,7 @@ RULES = {
     "and has no final period",
     "yaml_file_name": "A YAML file name is snake_case (a variant is <name>.<variant>.yaml); a file of "
     "clinosim/codes/data named after a code-system key keeps the key's hyphens",
-    "yaml_key_synonym": "One key per meaning: min_age / max_age, sources, threshold",
+    "yaml_key_synonym": "One key per meaning: min_age / max_age, sources, threshold, M / F for a table by sex",
     "yaml_unit_suffix": "A numeric YAML key follows the unit-suffix rule of Python names",
     "condition_name": "An evaluated condition name is lower-case snake_case; a threshold is the "
     "comparison <variable> <operator> <number>, not a name with _over_ / _under_ / _above_ / _below_",
@@ -97,6 +97,13 @@ DATETIME_TYPES = frozenset({"datetime", "datetime.datetime", "dt.datetime"})
 # A name that ends in one of these spells a unit or a bound in a form the rule does not use.
 UNIT_SUFFIX_DEVIATIONS = re.compile(r"_(min|max|mins|h|hr|hrs|prob|percent|percentage|fraction|frac|proportion)$")
 YAML_KEY_SYNONYMS = frozenset({"age_lo", "age_hi", "age_min", "age_max", "references", "cutoff"})
+# A table by sex is keyed by the administrative sex code (M / F), and ``sex:`` holds it. The words are the keys
+# of a label vocabulary and of the gender-identity answers, which are not tables by sex.
+SEX_WORDS = frozenset({"male", "female"})
+SEX_WORD_KEY_FILES = frozenset({"narrative_labels.yaml", "sogi_demographics.yaml"})
+# The sex of a family member is ``male`` / ``female`` in the record, and these two files are keyed by that value;
+# they change with the record value (Issue #5360).
+SEX_WORD_RECORD_VALUE_FILES = frozenset({"family_history.yaml", "family_history_prevalence.yaml"})
 # Lists of a disease protocol whose ``condition`` is a name an evaluator resolves.
 CONDITION_LISTS = frozenset({"modifiers", "risk_factors", "archetype_modifiers"})
 _SNAKE = re.compile(r"[a-z0-9_]+")
@@ -252,6 +259,15 @@ def _walk_yaml(obj: Any, file_name: str, parent: str = "", disease: bool = False
             if isinstance(key, str):
                 if key in YAML_KEY_SYNONYMS:
                     yield "yaml_key_synonym", file_name, key
+                if key in SEX_WORDS and file_name not in SEX_WORD_KEY_FILES | SEX_WORD_RECORD_VALUE_FILES:
+                    yield "yaml_key_synonym", file_name, key
+                if (
+                    key == "sex"
+                    and isinstance(value, str)
+                    and value in SEX_WORDS
+                    and file_name not in SEX_WORD_RECORD_VALUE_FILES
+                ):
+                    yield "yaml_key_synonym", file_name, f"sex: {value}"
                 numeric = isinstance(value, (int, float)) and not isinstance(value, bool)
                 if numeric and _SNAKE.fullmatch(key) and UNIT_SUFFIX_DEVIATIONS.search(key):
                     yield "yaml_unit_suffix", file_name, key

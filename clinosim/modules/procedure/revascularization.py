@@ -40,8 +40,8 @@ _FILE = Path(__file__).resolve().parent / "reference_data" / "revascularization.
 class _Share(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    male: float = Field(ge=0, le=1)
-    female: float = Field(ge=0, le=1)
+    M: float = Field(ge=0, le=1)
+    F: float = Field(ge=0, le=1)
 
 
 class _Band(BaseModel):
@@ -71,7 +71,7 @@ class _Country(BaseModel):
 
     @model_validator(mode="after")
     def _shares_fit(self) -> _Country:
-        if max(self.pci.male + self.cabg.male, self.pci.female + self.cabg.female) > 1:
+        if max(self.pci.M + self.cabg.M, self.pci.F + self.cabg.F) > 1:
             raise ValueError("revascularization.yaml: pci + cabg of a sex exceeds 1")
         if any(b.to <= b.start for b in self.pci_delay_hours):
             raise ValueError("revascularization.yaml: a delay band ends before it starts")
@@ -118,7 +118,7 @@ class _Config(BaseModel):
     def _scaled_shares_fit(self) -> _Config:
         eligible = 1 - self.cabg_exclusions.excluded_share_of_stays
         for name, rules in self.countries.items():
-            if max(rules.pci.male + rules.cabg.male / eligible, rules.pci.female + rules.cabg.female / eligible) > 1:
+            if max(rules.pci.M + rules.cabg.M / eligible, rules.pci.F + rules.cabg.F / eligible) > 1:
                 raise ValueError(f"revascularization.yaml: pci + scaled cabg of a sex exceeds 1 ({name})")
         return self
 
@@ -191,7 +191,7 @@ def plan_revascularization(
     if disease_id not in cfg.diseases:
         return None
     rules = _country(country)
-    key = "female" if str(sex).upper().startswith("F") else "male"
+    key = "F" if str(sex).upper().startswith("F") else "M"
     cabg, pci = getattr(rules.cabg, key), getattr(rules.pci, key)
     excluded = cfg.cabg_exclusions
     if age >= excluded.from_age or any(c.startswith(tuple(excluded.chronic_code_prefixes)) for c in chronic_codes):

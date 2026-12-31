@@ -157,7 +157,7 @@ _MEASURES = ("height", "weight", "head_circumference")
 
 
 def _sex_key(sex: str) -> str:
-    return "male" if str(sex or "").upper().startswith("M") else "female"
+    return "M" if str(sex or "").upper().startswith("M") else "F"
 
 
 def _pediatric_medians(country: str, sex: str, age_years: int) -> dict[str, float] | None:

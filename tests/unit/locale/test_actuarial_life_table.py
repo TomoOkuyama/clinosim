@@ -25,11 +25,11 @@ def test_top_level_shape(actuarial: dict) -> None:
     qx = actuarial["annual_mortality_qx"]
     assert set(qx.keys()) == {"us", "jp"}
     for country in ("us", "jp"):
-        assert set(qx[country].keys()) == {"male", "female"}
+        assert set(qx[country].keys()) == {"M", "F"}
 
 
 @pytest.mark.parametrize("country", ["us", "jp"])
-@pytest.mark.parametrize("sex", ["male", "female"])
+@pytest.mark.parametrize("sex", ["M", "F"])
 def test_all_age_bands_present(actuarial: dict, country: str, sex: str) -> None:
     band_data = actuarial["annual_mortality_qx"][country][sex]
     assert set(band_data.keys()) == set(_AGE_BANDS)
@@ -38,7 +38,7 @@ def test_all_age_bands_present(actuarial: dict, country: str, sex: str) -> None:
 
 
 @pytest.mark.parametrize("country", ["us", "jp"])
-@pytest.mark.parametrize("sex", ["male", "female"])
+@pytest.mark.parametrize("sex", ["M", "F"])
 def test_mortality_monotonic_from_late_adulthood(actuarial: dict, country: str, sex: str) -> None:
     """qx should rise monotonically (non-decreasing) from age 20 onward.
     Infant mortality creates the only legitimate dip below age 10; the
@@ -56,15 +56,15 @@ def test_mortality_monotonic_from_late_adulthood(actuarial: dict, country: str, 
     "country, sex, age, expected_low, expected_high",
     [
         # Sanity anchors: infant mortality (0-4 band, dominated by <1 yr)
-        ("us", "male", 0, 0.0010, 0.0020),
-        ("us", "female", 0, 0.0008, 0.0016),
-        ("jp", "male", 0, 0.0003, 0.0007),
-        ("jp", "female", 0, 0.0003, 0.0006),
+        ("us", "M", 0, 0.0010, 0.0020),
+        ("us", "F", 0, 0.0008, 0.0016),
+        ("jp", "M", 0, 0.0003, 0.0007),
+        ("jp", "F", 0, 0.0003, 0.0006),
         # Elderly (85-89 band): rising fast, JP < US at older ages
-        ("us", "male", 85, 0.11, 0.16),
-        ("us", "female", 85, 0.08, 0.13),
-        ("jp", "male", 85, 0.08, 0.13),
-        ("jp", "female", 85, 0.05, 0.08),
+        ("us", "M", 85, 0.11, 0.16),
+        ("us", "F", 85, 0.08, 0.13),
+        ("jp", "M", 85, 0.08, 0.13),
+        ("jp", "F", 85, 0.05, 0.08),
     ],
 )
 def test_anchor_values_in_realistic_range(
@@ -80,8 +80,8 @@ def test_female_mortality_lower_than_male_in_working_ages(actuarial: dict, count
     ages (20-64) in both countries — a well-established epidemiological
     fact. Catches accidental sex-column swaps."""
     for age in (20, 30, 40, 50, 60):
-        m = float(actuarial["annual_mortality_qx"][country]["male"][age])
-        f = float(actuarial["annual_mortality_qx"][country]["female"][age])
+        m = float(actuarial["annual_mortality_qx"][country]["M"][age])
+        f = float(actuarial["annual_mortality_qx"][country]["F"][age])
         assert f < m, f"{country} age {age}: female qx {f} not < male qx {m}"
 
 

@@ -95,7 +95,7 @@ def _life_table() -> dict:
 def qx_for(country: str, sex: str, age: int) -> float:
     """All-cause annual death probability for (country, sex, age)."""
     block = (_life_table().get("annual_mortality_qx") or {}).get(_locale_key(country, "annual_mortality_qx")) or {}
-    sex_key = "male" if sex == "M" else "female" if sex == "F" else None
+    sex_key = sex if sex in ("M", "F") else None
     if sex_key is None:
         return 0.0
     bands = block.get(sex_key) or {}

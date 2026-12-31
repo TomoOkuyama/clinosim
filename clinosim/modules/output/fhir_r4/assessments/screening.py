@@ -178,7 +178,7 @@ def _phq9_total(visit: Visit) -> int:
     if depressed:
         low, high = cfg.stage_bands.get(stage, cfg.default_stage_band)
         return low + int(sha_quantile(f"phq9-score|{pid}") * (high - low + 1))
-    rates = cfg.positive_rate.female if visit.sex == "F" else cfg.positive_rate.male
+    rates = cfg.positive_rate.F if visit.sex == "F" else cfg.positive_rate.M
     published = float(lookup_age_band(rates, visit.age or 0, 0.0, skip_malformed=True))
     if select_sha_bernoulli(f"phq9-positive|{pid}", published * cfg.undiagnosed_share.value):
         low, high = cfg.positive_band

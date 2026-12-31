@@ -19,8 +19,8 @@ from statistics import NormalDist
 
 from clinosim.locale.loaders.demographics import load_demographics
 
-NHANES_2021_2023_OBESE = {"male": 0.392, "female": 0.413}
-NHIS_2022_CURRENT_SMOKING = {"male": 0.132, "female": 0.100}
+NHANES_2021_2023_OBESE = {"M": 0.392, "F": 0.413}
+NHIS_2022_CURRENT_SMOKING = {"M": 0.132, "F": 0.100}
 OBESE_BMI = 30.0
 
 
@@ -42,5 +42,5 @@ def test_us_current_smoking_matches_nhis_by_sex() -> None:
 
 def test_us_smoking_distributions_sum_to_one() -> None:
     smoking = load_demographics("US")["lifestyle_distribution"]["smoking"]
-    for sex in ("male", "female"):
+    for sex in ("M", "F"):
         assert abs(sum(smoking[sex].values()) - 1.0) < 1e-9

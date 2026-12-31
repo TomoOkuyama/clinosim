@@ -16,7 +16,7 @@ _LOCALE = Path(__file__).resolve().parents[4] / "clinosim" / "locale"
 
 def test_country_with_its_own_life_table_block_uses_it(monkeypatch) -> None:
     table = {
-        "annual_mortality_qx": {"us": {"male": {80: 0.08}}, "de": {"male": {80: 0.05}}},
+        "annual_mortality_qx": {"us": {"M": {80: 0.08}}, "de": {"M": {80: 0.05}}},
         "community_death_share": {"us": 0.72, "de": 0.6},
     }
     monkeypatch.setattr(mortality, "_life_table", lambda: table)
@@ -25,7 +25,7 @@ def test_country_with_its_own_life_table_block_uses_it(monkeypatch) -> None:
 
 
 def test_country_without_a_block_falls_back_to_us(monkeypatch) -> None:
-    table = {"annual_mortality_qx": {"us": {"male": {80: 0.08}}}, "community_death_share": {"us": 0.72}}
+    table = {"annual_mortality_qx": {"us": {"M": {80: 0.08}}}, "community_death_share": {"us": 0.72}}
     monkeypatch.setattr(mortality, "_life_table", lambda: table)
     assert mortality.qx_for("DE", "M", 82) == 0.08
 

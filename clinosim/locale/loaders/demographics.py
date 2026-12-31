@@ -29,6 +29,26 @@ from clinosim.locale._io import (
     _load_yaml,
 )
 
+_TABLES_BY_SEX = (
+    ("sex_ratio",),
+    ("physiology", "bmi"),
+    ("physiology", "height_cm"),
+    ("lifestyle_distribution", "smoking"),
+    ("lifestyle_distribution", "alcohol"),
+)
+
+
+def _reject_sex_word_keys(data: dict) -> None:
+    """A table by sex is keyed ``M`` / ``F`` (naming specification). A ``male`` / ``female`` key would be read as
+    absent and the built-in default used in its place, so it is an error here."""
+    for path in _TABLES_BY_SEX:
+        table: Any = data
+        for key in path:
+            table = table.get(key) if isinstance(table, dict) else None
+        words = sorted({"male", "female"} & set(table)) if isinstance(table, dict) else []
+        if words:
+            raise ValueError(f"demographics.yaml: {'.'.join(path)} is keyed {words}; a table by sex is keyed M / F")
+
 
 def _validate_demographics(data: dict) -> None:
     """Validate demographics.yaml at load time — fail loud on weight violations.
@@ -43,6 +63,7 @@ def _validate_demographics(data: dict) -> None:
     """
     if not isinstance(data, dict):
         raise ValueError(f"demographics.yaml: top-level must be a dict, got {type(data).__name__}")
+    _reject_sex_word_keys(data)
     lifestyle = data.get("lifestyle_distribution")
     if lifestyle is None:
         return  # OK: optional block absent

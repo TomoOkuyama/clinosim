@@ -186,7 +186,7 @@ class _DemographicRule(BaseModel):
     rationale: _Rationale
     source: str = Field(min_length=1)
     min_age: StrictInt | None = Field(default=None, ge=0)
-    sex: Literal["male", "female"] | None = None
+    sex: Literal["M", "F"] | None = None
     exception_indications: list[str] = []
 
     @model_validator(mode="after")

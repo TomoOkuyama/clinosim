@@ -87,9 +87,9 @@ def _normalize_sex(sex: str | None) -> str | None:
         return None
     s = sex.strip().lower()
     if s in ("m", "male"):
-        return "male"
+        return "M"
     if s in ("f", "female"):
-        return "female"
+        return "F"
     return s or None
 
 

@@ -58,27 +58,27 @@ def _us_demo_minimal() -> dict:
             "working_age": {"office": 1.0},
         },
         "occupation_risk_multipliers": {},
-        "sex_ratio": {"male": 0.50},
+        "sex_ratio": {"M": 0.50},
         "physiology": {
             "bmi": {
-                "male": {"mean": 29.0, "std": 0.001},
-                "female": {"mean": 29.5, "std": 0.001},
+                "M": {"mean": 29.0, "std": 0.001},
+                "F": {"mean": 29.5, "std": 0.001},
                 "clamp": [15.0, 45.0],
             },  # noqa: E501
             "height_cm": {
-                "male": {"mean": 175.5, "std": 0.001},
-                "female": {"mean": 162.0, "std": 0.001},
+                "M": {"mean": 175.5, "std": 0.001},
+                "F": {"mean": 162.0, "std": 0.001},
                 "shrinkage_per_decade_after_60": 0.5,
             },  # noqa: E501
         },
         "lifestyle_distribution": {
             "smoking": {
-                "male": {"never": 0.0, "former": 0.0, "current": 1.0},
-                "female": {"never": 1.0, "former": 0.0, "current": 0.0},
+                "M": {"never": 0.0, "former": 0.0, "current": 1.0},
+                "F": {"never": 1.0, "former": 0.0, "current": 0.0},
             },
             "alcohol": {
-                "male": {"none": 1.0, "social": 0.0, "heavy": 0.0},
-                "female": {"none": 1.0, "social": 0.0, "heavy": 0.0},
+                "M": {"none": 1.0, "social": 0.0, "heavy": 0.0},
+                "F": {"none": 1.0, "social": 0.0, "heavy": 0.0},
             },
         },
         "lifestyle_risk_multipliers": {},
@@ -174,8 +174,8 @@ def test_lifestyle_risk_multiplier_shapes_within_cohort():
         "smoking": {},
     }
     # Wide BMI distribution — roughly a third obese, a third normal, a third overweight.
-    demo["physiology"]["bmi"]["male"] = {"mean": 28.0, "std": 6.0}
-    demo["physiology"]["bmi"]["female"] = {"mean": 28.0, "std": 6.0}
+    demo["physiology"]["bmi"]["M"] = {"mean": 28.0, "std": 6.0}
+    demo["physiology"]["bmi"]["F"] = {"mean": 28.0, "std": 6.0}
     demo["physiology"]["bmi"]["clamp"] = [15.0, 50.0]
 
     rng = np.random.default_rng(42)
@@ -285,10 +285,10 @@ def _minimal_demo_for_activate(country_hint: str = "US") -> dict:
     return {
         "_country": country_hint,
         "physiology": {
-            "bmi": {"male": {"mean": 29.0, "std": 6.0}, "female": {"mean": 29.5, "std": 6.0}, "clamp": [15.0, 45.0]},
+            "bmi": {"M": {"mean": 29.0, "std": 6.0}, "F": {"mean": 29.5, "std": 6.0}, "clamp": [15.0, 45.0]},
             "height_cm": {
-                "male": {"mean": 175.5, "std": 7.0},
-                "female": {"mean": 162.0, "std": 7.0},
+                "M": {"mean": 175.5, "std": 7.0},
+                "F": {"mean": 162.0, "std": 7.0},
                 "shrinkage_per_decade_after_60": 0.5,
             },  # noqa: E501
         },
@@ -367,8 +367,8 @@ def test_us_population_bmi_distribution_matches_yaml():
     females = [p.bmi for p in registry.persons.values() if p.sex == "F"]
     assert males, "No male persons generated"
     assert females, "No female persons generated"
-    m_cfg = demo["physiology"]["bmi"]["male"]
-    f_cfg = demo["physiology"]["bmi"]["female"]
+    m_cfg = demo["physiology"]["bmi"]["M"]
+    f_cfg = demo["physiology"]["bmi"]["F"]
     assert abs(np.mean(males) - m_cfg["mean"]) < m_cfg["std"] * 2, (
         f"Male BMI mean {np.mean(males):.1f} not within 2 std of {m_cfg['mean']}"
     )
@@ -624,8 +624,8 @@ def test_marginal_prevalence_preserved_with_lifestyle_multiplier():
         "smoking": {},
     }
     # Half obese, half thin (interpolate BMI mean per sex)
-    demo["physiology"]["bmi"]["male"] = {"mean": 32.0, "std": 4.0}
-    demo["physiology"]["bmi"]["female"] = {"mean": 32.0, "std": 4.0}
+    demo["physiology"]["bmi"]["M"] = {"mean": 32.0, "std": 4.0}
+    demo["physiology"]["bmi"]["F"] = {"mean": 32.0, "std": 4.0}
     demo["physiology"]["bmi"]["clamp"] = [15.0, 50.0]
     rng = np.random.default_rng(42)
     registry = generate_population(size=2000, country="US", rng=rng, demo=demo)

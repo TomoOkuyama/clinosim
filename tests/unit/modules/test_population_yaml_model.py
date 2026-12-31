@@ -33,11 +33,11 @@ def _fails(mutate) -> None:
 
 
 def test_a_missing_pediatric_age_fails() -> None:
-    _fails(lambda d: d["pediatric_growth"]["JP"]["female"].pop(9))
+    _fails(lambda d: d["pediatric_growth"]["JP"]["F"].pop(9))
 
 
 def test_a_median_outside_the_clamps_fails() -> None:
-    _fails(lambda d: d["pediatric_growth"]["US"]["male"][5].update(height=300.0))
+    _fails(lambda d: d["pediatric_growth"]["US"]["M"][5].update(height=300.0))
 
 
 def test_an_inverted_clamp_fails() -> None:
@@ -49,4 +49,4 @@ def test_a_misspelled_key_fails() -> None:
 
 
 def test_a_head_circumference_is_required_in_early_childhood() -> None:
-    _fails(lambda d: d["pediatric_growth"]["US"]["female"][2].pop("head_circumference"))
+    _fails(lambda d: d["pediatric_growth"]["US"]["F"][2].pop("head_circumference"))

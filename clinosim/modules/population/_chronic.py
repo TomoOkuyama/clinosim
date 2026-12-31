@@ -81,7 +81,7 @@ def _bmi_category_probabilities(demo: dict, sex_key: str) -> dict[str, float]:
         "obese": BMI_OBESE_THRESHOLD,
     }
     mean = float(
-        (phys.get(sex_key) or {}).get("mean", BMI_MEAN_MALE_DEFAULT if sex_key == "male" else BMI_MEAN_FEMALE_DEFAULT)
+        (phys.get(sex_key) or {}).get("mean", BMI_MEAN_MALE_DEFAULT if sex_key == "M" else BMI_MEAN_FEMALE_DEFAULT)
     )
     std = float((phys.get(sex_key) or {}).get("std", BMI_STD_DEFAULT))
     if std <= 0.0:
