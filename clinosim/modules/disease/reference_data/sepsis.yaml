@@ -835,13 +835,13 @@ planned:
         iqr: [0.8, 3.0]
         range: [0.3, 20.0]
       Plt:
-        unit: "x10^3/uL"
+        unit: "10*3/uL"
         median: 140
         iqr: [80, 220]
         range: [10, 400]
         note: "thrombocytopenia common; DIC if <50 with coagulopathy"
       PT_INR:
-        unit: ""
+        unit: "{INR}"
         median: 1.4
         iqr: [1.1, 1.8]
         range: [0.9, 5.0]
@@ -863,12 +863,12 @@ planned:
         range: [40, 500]
         note: "stress hyperglycemia common; hypoglycemia = severe"
       Na:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 138
         iqr: [134, 142]
         range: [120, 155]
       K:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 4.2
         iqr: [3.6, 5.0]
         range: [2.5, 7.0]

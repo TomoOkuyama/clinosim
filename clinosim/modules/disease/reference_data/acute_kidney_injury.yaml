@@ -661,18 +661,18 @@ planned:
         iqr: [30, 80]
         range: [15, 150]
       K:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 5.0
         iqr: [4.3, 5.8]
         range: [3.5, 7.5]
         note: "hyperkalemia is the most dangerous complication"
       Na:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 137
         iqr: [133, 141]
         range: [120, 150]
       CO2:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 20
         iqr: [16, 24]
         range: [8, 28]
@@ -704,7 +704,7 @@ planned:
         iqr: [1.0, 2.5]
         note: "may not return to baseline, especially if CKD"
       K:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 4.2
         iqr: [3.8, 4.8]
 

@@ -775,12 +775,12 @@ planned:
         iqr: [350, 600]
         range: [250, 1000]
       pH:
-        unit: ""
+        unit: "[pH]"
         median: 7.18
         iqr: [7.05, 7.28]
         range: [6.80, 7.35]
       HCO3:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 10
         iqr: [6, 15]
         range: [2, 20]
@@ -795,13 +795,13 @@ planned:
         iqr: [18, 28]
         range: [12, 40]
       K:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 5.0
         iqr: [4.2, 5.8]
         range: [2.5, 7.5]
         note: "Often normal/high on admission despite total body depletion; drops with insulin"
       Na:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 131
         iqr: [128, 135]
         range: [120, 145]
@@ -846,11 +846,11 @@ planned:
         median: 160
         iqr: [120, 200]
       pH:
-        unit: ""
+        unit: "[pH]"
         median: 7.40
         iqr: [7.37, 7.43]
       HCO3:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 22
         iqr: [20, 25]
       Anion_gap:
@@ -858,7 +858,7 @@ planned:
         median: 10
         iqr: [8, 12]
       K:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 4.0
         iqr: [3.8, 4.5]
       Creatinine:
