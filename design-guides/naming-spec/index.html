@@ -4182,6 +4182,12 @@
 <td><code>yaml_unit_suffix</code></td>
 </tr>
 <tr>
+<td>A <code>kind</code> value (the kind of a data file in <code>metadata.kind</code>, of a source, of an update check) is lower-case snake_case, like a key. A hyphen belongs to a code-system key (<code>icd-10-cm</code>), which is an identifier of another vocabulary.</td>
+<td><code>snake_case</code></td>
+<td><code>kind: code_system</code>, <code>kind: url_regex</code>; not <code>code-system</code></td>
+<td><code>yaml_kind_value</code></td>
+</tr>
+<tr>
 <td>An age band is <code>min_age</code> / <code>max_age</code> (years unless the key ends in another unit: <code>min_age_days</code>).</td>
 <td><code>min_age</code> / <code>max_age</code></td>
 <td>not <code>age_lo</code> / <code>age_hi</code> / <code>age_min</code> / <code>age_max</code></td>
@@ -4355,10 +4361,6 @@
 <tr>
 <td>The <code>condition</code> key of the <code>triggers</code> lists and of the order rules of a disease protocol holds sentences no code evaluates (178 entries). They become evaluated names of a decision point, or move to <code>description</code>, with the decision-point registry</td>
 <td>#5361</td>
-</tr>
-<tr>
-<td>Hyphenated <code>kind</code> values</td>
-<td>#5360</td>
 </tr>
 <tr>
 <td>Enumerated values in YAML (the <code>route</code> is settled, Issue #5367): the letter case of a <code>frequency</code> label in YAML is settled (§3); the labels the code writes into an order itself are still upper case (<code>DAILY</code>, <code>CONTINUOUS</code>, <code>ONCE</code>, <code>Q48H</code>) and move to the same spelling there. <code>frequency</code> and <code>type</code> still hold sentences beside codes, and one key holds the frequency of a medication, of a monitoring lab and of a vaccination series; a vocabulary per use is decided there, with the change to exported values stated</td>

@@ -4096,7 +4096,7 @@
 </tr>
 <tr>
 <td><code>update_check</code></td>
-<td>公開されている最新版の調べ方 (§4c): <code>kind</code> (<code>fhir-package-registry</code> / <code>url-regex</code> / <code>none</code>)、<code>scheme</code> (<code>semver</code> / <code>date</code> / <code>year</code>)、<code>package_id</code> / <code>registry_url</code>、<code>url</code> / <code>pattern</code>、<code>date_format</code>、<code>expected_months</code> (<code>none</code> の場合: 提供元がリリースする暦月。更新監視がその月に手作業確認のリマインダー Issue を立てる)、<code>note</code>。省略 = その出典は未調査</td>
+<td>公開されている最新版の調べ方 (§4c): <code>kind</code> (<code>fhir_package_registry</code> / <code>url_regex</code> / <code>none</code>)、<code>scheme</code> (<code>semver</code> / <code>date</code> / <code>year</code>)、<code>package_id</code> / <code>registry_url</code>、<code>url</code> / <code>pattern</code>、<code>date_format</code>、<code>expected_months</code> (<code>none</code> の場合: 提供元がリリースする暦月。更新監視がその月に手作業確認のリマインダー Issue を立てる)、<code>note</code>。省略 = その出典は未調査</td>
 </tr>
 <tr>
 <td><code>license</code></td>
@@ -4145,8 +4145,8 @@
 <h2 id="4c-新しい版の確認">4c. 新しい版の確認<a class="headerlink" href="#4c-新しい版の確認" title="Permanent link">&para;</a></h2>
 <p><code>clinosim terminology update --check</code> (<code>clinosim/codes/update_check.py</code>、標準ライブラリのみ) は、各出典の <code>edition</code> を、その出典の <code>update_check</code> が指す提供元の一覧にある最新版と比べる。キャッシュへのダウンロードも、ファイルの変更も行わない。</p>
 <ul>
-<li><code>kind: fhir-package-registry</code>: <code>GET &lt;registry_url&gt;/&lt;package_id&gt;</code> (既定のレジストリは <code>https://packages.fhir.org</code>)。JSON の <code>versions</code> に公開済みの全版が並ぶ。最新の安定版を採る (<code>-ballot</code> などの接尾辞付きは、安定版が無いときだけ対象)。</li>
-<li><code>kind: url-regex</code>: <code>GET url</code> し、<code>pattern</code> (捕捉グループはちょうど 1 つ) の一致をすべて版とみなし、<code>scheme</code> で最新を採る。</li>
+<li><code>kind: fhir_package_registry</code>: <code>GET &lt;registry_url&gt;/&lt;package_id&gt;</code> (既定のレジストリは <code>https://packages.fhir.org</code>)。JSON の <code>versions</code> に公開済みの全版が並ぶ。最新の安定版を採る (<code>-ballot</code> などの接尾辞付きは、安定版が無いときだけ対象)。</li>
+<li><code>kind: url_regex</code>: <code>GET url</code> し、<code>pattern</code> (捕捉グループはちょうど 1 つ) の一致をすべて版とみなし、<code>scheme</code> で最新を採る。</li>
 <li><code>kind: none</code>: 提供元が安定した機械可読の一覧を出していない。<code>note</code> に試した内容と日付を残す。<code>update_check</code> 自体が無い出典は未調査。どちらも <code>unknown</code> と表示する。</li>
 <li><code>scheme</code>: <code>semver</code> (数値の <code>major.minor.patch</code>、リリースはプレリリースより新しい)、<code>date</code> (ISO の <code>2026-10-28</code>。一覧の書式が違うときは <code>date_format</code> に <code>strptime</code> 書式、例 <code>%d-%b-%Y</code>)、<code>year</code> (先頭の 4 桁: <code>FY2027</code> と <code>2027</code> は同じ)。</li>
 <li>出力: <code>source / current / latest / status</code> の表、または <code>--json</code> (<code>{"sources": [{source_id, current, latest, status, reason}]}</code>)。<code>status</code> は <code>up-to-date</code>、<code>newer available</code>、<code>reason</code> 付きの <code>unknown</code>。通信失敗・JSON でない応答・版が書かれていない一覧・方式に合わない版は、その出典だけ <code>unknown</code> にし、他の出典は引き続き確認する。出典ごとに 1 リクエスト、再試行なし、既定タイムアウト 10 秒、<code>User-Agent: clinosim/&lt;version&gt;</code>。</li>
