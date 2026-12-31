@@ -43,7 +43,7 @@ def test_the_visit_diagnosis_is_an_injury_and_the_external_cause_is_secondary(
 def test_no_encounter_protocol_has_an_external_cause_as_its_diagnosis() -> None:
     for path in sorted(_REFERENCE.glob("*.yaml")):
         spec = load_encounter_condition(path.stem)
-        codes = [str(spec.get("icd10_code") or "")] + [
+        codes = [str(spec.get("icd_code") or "")] + [
             c for v in spec.get("diagnosis_variants") or [] for c in v["codes"].values()
         ]
         assert not [c for c in codes if c[:1] in _CHAPTER_XX], path.name
@@ -53,6 +53,6 @@ def test_a_chapter_xx_code_cannot_be_loaded_as_the_principal_diagnosis() -> None
     spec = copy.deepcopy(load_encounter_condition("traffic_accident_minor"))
     spec.pop("diagnosis_variants")
     spec.pop("external_cause")
-    spec["icd10_code"] = "V89.2XXA"
+    spec["icd_code"] = "V89.2XXA"
     with pytest.raises(ValidationError, match="cannot be the principal diagnosis"):
         EncounterConditionProtocol.model_validate(spec)

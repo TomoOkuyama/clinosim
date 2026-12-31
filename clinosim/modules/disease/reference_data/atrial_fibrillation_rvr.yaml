@@ -112,13 +112,13 @@ order_protocols:
 diagnostic:
   diagnostic_difficulty: 0.15  # ECG confirms AF immediately
   differential:
-    - {disease: "atrial_fibrillation_rvr", icd: "I48.91", name: "Atrial fibrillation with RVR", prior: 0.60}
-    - {disease: "atrial_flutter", icd: "I48.92", name: "Atrial flutter", prior: 0.10}
-    - {disease: "supraventricular_tachycardia", icd: "I47.1", name: "Supraventricular tachycardia", prior: 0.10}
-    - {disease: "acute_coronary_syndrome", icd: "I21.9", name: "Acute coronary syndrome", prior: 0.08}
-    - {disease: "pulmonary_embolism", icd: "I26.9", name: "Pulmonary embolism", prior: 0.05}
-    - {disease: "thyrotoxicosis", icd: "E05.9", name: "Thyrotoxicosis", prior: 0.04}
-    - {disease: "other", icd: "R00.0", name: "Other tachycardia", prior: 0.03}
+    - {disease: "atrial_fibrillation_rvr", icd_code: "I48.91", name: "Atrial fibrillation with RVR", prior: 0.60}
+    - {disease: "atrial_flutter", icd_code: "I48.92", name: "Atrial flutter", prior: 0.10}
+    - {disease: "supraventricular_tachycardia", icd_code: "I47.1", name: "Supraventricular tachycardia", prior: 0.10}
+    - {disease: "acute_coronary_syndrome", icd_code: "I21.9", name: "Acute coronary syndrome", prior: 0.08}
+    - {disease: "pulmonary_embolism", icd_code: "I26.9", name: "Pulmonary embolism", prior: 0.05}
+    - {disease: "thyrotoxicosis", icd_code: "E05.9", name: "Thyrotoxicosis", prior: 0.04}
+    - {disease: "other", icd_code: "R00.0", name: "Other tachycardia", prior: 0.03}
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE

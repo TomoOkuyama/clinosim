@@ -39,7 +39,7 @@ An ED or outpatient condition file, for example `clinosim/modules/encounter/refe
 
 | Key | Clinical meaning |
 |---|---|
-| `metadata`, `condition_id`, `icd10_code` | Identifier and diagnosis (burn and laceration have no code and are coded by severity elsewhere) |
+| `metadata`, `condition_id`, `icd_code` | Identifier and diagnosis (burn and laceration have no code and are coded by severity elsewhere) |
 | `chief_complaint` | Presenting complaint in `en` and `ja` |
 | `encounter_type`, `department`, `disposition`, `min_age` | Emergency or outpatient, owning specialty, usual disposition, youngest eligible age |
 | `severity_distribution`, `ed_stay_hours`, `initial_state_impact` | Severity mix, ED stay length, starting state (pain and others) |

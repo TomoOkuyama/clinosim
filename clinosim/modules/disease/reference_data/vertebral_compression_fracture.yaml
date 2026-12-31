@@ -296,13 +296,13 @@ outcome_benchmarks:
 diagnostic:
   diagnostic_difficulty: 0.2  # X-ray/MRI confirms; distinguishing cause takes more workup
   differential:
-    - {disease: "vertebral_compression_fracture", icd: "M80.08", name: "Osteoporotic VCF", prior: 0.60}
-    - {disease: "muscle_strain", icd: "M54.5", name: "Low back pain / muscle strain", prior: 0.10}
-    - {disease: "metastatic_spine", icd: "C79.51", name: "Metastatic bone disease", prior: 0.08}
-    - {disease: "spinal_infection", icd: "M46.20", name: "Spinal osteomyelitis / discitis", prior: 0.05}
-    - {disease: "multiple_myeloma", icd: "C90.0", name: "Multiple myeloma", prior: 0.05}
-    - {disease: "disc_herniation", icd: "M51.16", name: "Lumbar disc herniation", prior: 0.07}
-    - {disease: "other", icd: "M54.9", name: "Other dorsalgia", prior: 0.05}
+    - {disease: "vertebral_compression_fracture", icd_code: "M80.08", name: "Osteoporotic VCF", prior: 0.60}
+    - {disease: "muscle_strain", icd_code: "M54.5", name: "Low back pain / muscle strain", prior: 0.10}
+    - {disease: "metastatic_spine", icd_code: "C79.51", name: "Metastatic bone disease", prior: 0.08}
+    - {disease: "spinal_infection", icd_code: "M46.20", name: "Spinal osteomyelitis / discitis", prior: 0.05}
+    - {disease: "multiple_myeloma", icd_code: "C90.0", name: "Multiple myeloma", prior: 0.05}
+    - {disease: "disc_herniation", icd_code: "M51.16", name: "Lumbar disc herniation", prior: 0.07}
+    - {disease: "other", icd_code: "M54.9", name: "Other dorsalgia", prior: 0.05}
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES

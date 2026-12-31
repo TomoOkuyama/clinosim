@@ -303,11 +303,11 @@ target_los:
 diagnostic:
   diagnostic_difficulty: 0.15  # CT confirms, but timing/mechanism may be unclear
   differential:
-    - {disease: "subdural_hematoma", icd: "S06.5", name: "Subdural hematoma", prior: 0.65}
-    - {disease: "epidural_hematoma", icd: "S06.4", name: "Epidural hematoma", prior: 0.15}
-    - {disease: "subarachnoid_hemorrhage", icd: "I60.9", name: "Subarachnoid hemorrhage", prior: 0.10}
-    - {disease: "intracerebral_hemorrhage", icd: "I61.9", name: "Intracerebral hemorrhage", prior: 0.05}
-    - {disease: "other", icd: "S06.9", name: "Other intracranial injury", prior: 0.05}
+    - {disease: "subdural_hematoma", icd_code: "S06.5", name: "Subdural hematoma", prior: 0.65}
+    - {disease: "epidural_hematoma", icd_code: "S06.4", name: "Epidural hematoma", prior: 0.15}
+    - {disease: "subarachnoid_hemorrhage", icd_code: "I60.9", name: "Subarachnoid hemorrhage", prior: 0.10}
+    - {disease: "intracerebral_hemorrhage", icd_code: "I61.9", name: "Intracerebral hemorrhage", prior: 0.05}
+    - {disease: "other", icd_code: "S06.9", name: "Other intracranial injury", prior: 0.05}
   likelihood_ratios:
     ct_subdural_collection:
       subdural_hematoma: {pos: 40.0, neg: 0.05}

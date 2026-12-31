@@ -40,7 +40,7 @@ def test_naloxone_round_reverses_respiratory_depression() -> None:
 def test_overdose_protocol() -> None:
     spec = load_encounter_condition("opioid_overdose")
     assert spec["requires_chronic_prefix"] == ["F11"]
-    assert spec["icd10_code"] == "T40.411A"
+    assert spec["icd_code"] == "T40.411A"
     assert "fentanyl" in lookup("icd-10-cm", "T40.411A", "en")
     assert (spec["min_triage_level"], spec["max_triage_level"]) == (1, 2)
     assert set(spec["severity_distribution"]) == {"mild", "moderate"}  # severe overdoses are admitted
@@ -54,7 +54,7 @@ def test_overdose_protocol() -> None:
 def test_withdrawal_protocol() -> None:
     spec = load_encounter_condition("opioid_withdrawal")
     assert spec["requires_chronic_prefix"] == ["F11"]
-    assert spec["icd10_code"] == "F11.23"
+    assert spec["icd_code"] == "F11.23"
     assert lookup("icd-10-cm", "F11.23", "en") == "Opioid dependence with withdrawal"
     names = {t["name"].split()[0] for t in spec["treatment"]}
     assert {"Buprenorphine/Naloxone", "Clonidine", "Ondansetron"} <= names

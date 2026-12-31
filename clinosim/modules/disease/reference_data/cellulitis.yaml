@@ -113,14 +113,14 @@ order_protocols:
 diagnostic:
   diagnostic_difficulty: 0.15  # clinical diagnosis based on exam
   differential:
-    - {disease: "cellulitis", icd: "L03.90", name: "Cellulitis", prior: 0.65}
-    - {disease: "deep_vein_thrombosis", icd: "I82.40", name: "Deep vein thrombosis", prior: 0.08}
-    - {disease: "necrotizing_fasciitis", icd: "M72.6", name: "Necrotizing fasciitis", prior: 0.03}
-    - {disease: "abscess", icd: "L02.9", name: "Cutaneous abscess", prior: 0.10}
-    - {disease: "contact_dermatitis", icd: "L25.9", name: "Contact dermatitis", prior: 0.05}
-    - {disease: "venous_stasis_dermatitis", icd: "I87.2", name: "Venous stasis dermatitis", prior: 0.05}
-    - {disease: "gout", icd: "M10.9", name: "Gout", prior: 0.02}
-    - {disease: "other", icd: "L98.9", name: "Other skin disorder", prior: 0.02}
+    - {disease: "cellulitis", icd_code: "L03.90", name: "Cellulitis", prior: 0.65}
+    - {disease: "deep_vein_thrombosis", icd_code: "I82.40", name: "Deep vein thrombosis", prior: 0.08}
+    - {disease: "necrotizing_fasciitis", icd_code: "M72.6", name: "Necrotizing fasciitis", prior: 0.03}
+    - {disease: "abscess", icd_code: "L02.9", name: "Cutaneous abscess", prior: 0.10}
+    - {disease: "contact_dermatitis", icd_code: "L25.9", name: "Contact dermatitis", prior: 0.05}
+    - {disease: "venous_stasis_dermatitis", icd_code: "I87.2", name: "Venous stasis dermatitis", prior: 0.05}
+    - {disease: "gout", icd_code: "M10.9", name: "Gout", prior: 0.02}
+    - {disease: "other", icd_code: "L98.9", name: "Other skin disorder", prior: 0.02}
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE

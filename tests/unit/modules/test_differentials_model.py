@@ -21,14 +21,14 @@ def test_the_shipped_tables_validate() -> None:
 
 def test_an_unregistered_icd_code_fails() -> None:
     data = _yaml()
-    bad = {"sepsis": [{"disease": "sepsis", "icd": "A99.99", "prior": 0.5}]}
+    bad = {"sepsis": [{"disease": "sepsis", "icd_code": "A99.99", "prior": 0.5}]}
     with pytest.raises(ValidationError):
         engine._DifferentialsConfig.model_validate({**data, "differentials": bad})
 
 
 def test_a_prior_above_one_fails() -> None:
     data = _yaml()
-    bad = {"sepsis": [{"disease": "sepsis", "icd": "A41.9", "prior": 1.4}]}
+    bad = {"sepsis": [{"disease": "sepsis", "icd_code": "A41.9", "prior": 1.4}]}
     with pytest.raises(ValidationError):
         engine._DifferentialsConfig.model_validate({**data, "differentials": bad})
 

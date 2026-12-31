@@ -293,12 +293,12 @@ diagnostic:
   # 0.0 = trivial (fracture on X-ray), 1.0 = very difficult (rare disease)
   diagnostic_difficulty: 0.35  # BNP+echo helps but pneumonia overlap complicates
   differential:
-    - {disease: "heart_failure_exacerbation", icd: "I50.9", name: "Heart failure exacerbation", prior: 0.55}
-    - {disease: "pneumonia", icd: "J18.9", name: "Pneumonia", prior: 0.15}
-    - {disease: "acute_coronary_syndrome", icd: "I21.9", name: "Acute coronary syndrome", prior: 0.10}
-    - {disease: "pulmonary_embolism", icd: "I26.9", name: "Pulmonary embolism", prior: 0.05}
-    - {disease: "copd_exacerbation", icd: "J44.1", name: "COPD exacerbation", prior: 0.05}
-    - {disease: "other", icd: "R06.0", name: "Other dyspnea", prior: 0.10}
+    - {disease: "heart_failure_exacerbation", icd_code: "I50.9", name: "Heart failure exacerbation", prior: 0.55}
+    - {disease: "pneumonia", icd_code: "J18.9", name: "Pneumonia", prior: 0.15}
+    - {disease: "acute_coronary_syndrome", icd_code: "I21.9", name: "Acute coronary syndrome", prior: 0.10}
+    - {disease: "pulmonary_embolism", icd_code: "I26.9", name: "Pulmonary embolism", prior: 0.05}
+    - {disease: "copd_exacerbation", icd_code: "J44.1", name: "COPD exacerbation", prior: 0.05}
+    - {disease: "other", icd_code: "R06.0", name: "Other dyspnea", prior: 0.10}
   likelihood_ratios:
     bnp_elevated:
       heart_failure_exacerbation: {pos: 8.0, neg: 0.15}

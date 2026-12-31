@@ -179,6 +179,6 @@ def test_keyed_variants_must_match_the_diagnosis_variants() -> None:
         EncounterConditionProtocol.model_validate(data)
     data = copy.deepcopy(dict(proto))
     data["diagnosis_variants"] = []
-    data["icd10_code"] = "T30.0"
+    data["icd_code"] = "T30.0"
     with pytest.raises(ValueError, match="needs diagnosis_variants"):
         EncounterConditionProtocol.model_validate(data)

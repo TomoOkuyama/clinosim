@@ -16,8 +16,8 @@ Details: `clinosim/modules/disease/README.md`
 ### Add a new encounter type (ED/outpatient)
 
 1. Create `clinosim/modules/encounter/reference_data/<condition_id>.yaml`.
-2. Include `icd10_code` and `icd10_display` (for an `emergency` condition, set `min_age` / `max_age` to bound who can present — the ED draw gates on age in the visit year).
-3. Register `icd10_code` per "Add a new disease" step 3.
+2. Include `icd_code` and `icd10_display` (for an `emergency` condition, set `min_age` / `max_age` to bound who can present — the ED draw gates on age in the visit year).
+3. Register `icd_code` per "Add a new disease" step 3.
 4. Test: `clinosim test-encounter <condition_id>` and `pytest tests/unit/codes/test_diagnosis_code_coverage.py`.
 
 ### Add a new country

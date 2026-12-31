@@ -41,7 +41,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: suicidal_ideation_depression
-icd10_code: "F32.2"
+icd_code: "F32.2"
 # Recurrent depression (F33) codes the current severe episode as F33.2.
 by_chronic_prefix:
   F33: "F33.2"

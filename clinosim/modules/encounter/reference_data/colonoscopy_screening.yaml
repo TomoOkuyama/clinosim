@@ -31,7 +31,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: colonoscopy_screening
-icd10_code: "Z12.11"
+icd_code: "Z12.11"
 chief_complaint:
   en: "Screening colonoscopy for colorectal cancer"
   ja: "大腸癌スクリーニング大腸内視鏡"

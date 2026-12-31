@@ -952,9 +952,9 @@ similarly, and have consumers import it.
 - **English-first:** every entry in `codes/data/*.yaml` requires
   `en`; other languages (`ja`, etc.) are optional.
 - **Every emittable diagnosis code must be registered:** disease
-  `icd_codes` (primary + variants), encounter `icd10_code` or
+  `icd_codes` (primary + variants), encounter `icd_code` or
   per-country `diagnosis_variants` codes,
-  `builtin_differentials.yaml` `differentials[*].icd` +
+  `builtin_differentials.yaml` `differentials[*].icd_code` +
   `diagnosis_progression`, and every chronic code: locale
   `chronic_prevalence` / `comorbidity_correlations`, longitudinal
   onset events (`emits_icd`), disease `sequela_code` /

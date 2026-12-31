@@ -29,7 +29,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: urinary_retention
-icd10_code: "R33.9"
+icd_code: "R33.9"
 chief_complaint:
   en: "Unable to urinate, suprapubic pain and distension"
   ja: "排尿不能・恥骨上部痛・腹部膨満"

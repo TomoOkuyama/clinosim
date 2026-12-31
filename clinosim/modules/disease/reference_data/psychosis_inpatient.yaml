@@ -154,8 +154,8 @@ target_los:  # length of stay in days per severity: mean, sd, and the allowed mi
 diagnostic:  # how the diagnosis is reached in the record
   diagnostic_difficulty: 0.15  # 0 (obvious) to 1 (very hard)
   differential:  # candidate diagnoses with a prior probability (sum to 1)
-    - {disease: "psychosis_inpatient", icd: "F20.9", name: "Schizophrenia, unspecified", prior: 0.90}
-    - {disease: "generalized_anxiety", icd: "F41.1", name: "Generalized anxiety disorder", prior: 0.10}
+    - {disease: "psychosis_inpatient", icd_code: "F20.9", name: "Schizophrenia, unspecified", prior: 0.90}
+    - {disease: "generalized_anxiety", icd_code: "F41.1", name: "Generalized anxiety disorder", prior: 0.10}
   confirmation_threshold: 0.90  # probability at which the working diagnosis is confirmed
   diagnosis_progression:
     psychosis_inpatient:

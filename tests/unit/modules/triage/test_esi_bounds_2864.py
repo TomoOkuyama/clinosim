@@ -135,7 +135,7 @@ def test_epinephrine_makes_anaphylaxis_level_2() -> None:
 def test_high_risk_orders_must_name_a_treatment() -> None:
     base = {
         "condition_id": "x",
-        "icd10_code": "T78.40",
+        "icd_code": "T78.40",
         "chief_complaint": "x",
         "encounter_type": "emergency",
         "department": "emergency_medicine",

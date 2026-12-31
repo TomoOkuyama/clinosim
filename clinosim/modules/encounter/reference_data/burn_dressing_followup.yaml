@@ -33,7 +33,7 @@ condition_id: burn_dressing_followup
 # Z48.00 "Encounter for change or removal of nonsurgical wound dressing" (CDC ICD-10-CM FY2027
 # file, read). A burn dressing is not a surgical wound dressing (Z48.01) and no suture is removed
 # (Z48.02). JP: Z48.0 (locale/jp/code_mapping_diagnosis.yaml).
-icd10_code: "Z48.00"
+icd_code: "Z48.00"
 chief_complaint:
   en: "Burn dressing check and dressing change"
   ja: "熱傷部の確認・被覆材の交換"

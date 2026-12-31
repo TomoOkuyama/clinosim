@@ -247,7 +247,7 @@ target_los:
 diagnostic:
   diagnostic_difficulty: 0.0   # diagnosis established before the scheduled admission
   differential:
-    - {disease: "elective_knee_arthroplasty", icd: "M17.9", name: "Osteoarthritis of knee", prior: 1.0}
+    - {disease: "elective_knee_arthroplasty", icd_code: "M17.9", name: "Osteoarthritis of knee", prior: 1.0}
   confirmation_threshold: 0.95
   diagnosis_progression:
     elective_knee_arthroplasty:

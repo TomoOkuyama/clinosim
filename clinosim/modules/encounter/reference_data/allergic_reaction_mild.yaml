@@ -30,7 +30,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: allergic_reaction_mild
-icd10_code: "T78.40"
+icd_code: "T78.40"
 chief_complaint:
   en: "Urticaria, mild angioedema, itching"
   ja: "蕁麻疹・軽度血管浮腫・掻痒"

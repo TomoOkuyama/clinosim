@@ -29,7 +29,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: wrist_fracture
-icd10_code: "S62.90XA"
+icd_code: "S62.90XA"
 chief_complaint:
   en: "Fall on outstretched hand, wrist pain and swelling"
   ja: "転倒後の手関節痛・腫脹"

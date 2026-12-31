@@ -249,12 +249,12 @@ outcome_benchmarks:
 diagnostic:
   diagnostic_difficulty: 0.2  # rapid test confirms quickly
   differential:
-    - {disease: "influenza", icd: "J10.1", name: "Influenza", prior: 0.55}
-    - {disease: "bacterial_pneumonia", icd: "J18.9", name: "Bacterial pneumonia", prior: 0.15}
-    - {disease: "covid19", icd: "U07.1", name: "COVID-19", prior: 0.10}
-    - {disease: "rsv_infection", icd: "J20.5", name: "RSV infection", prior: 0.05}
-    - {disease: "adenovirus_pharyngitis", icd: "J06.9", name: "Acute upper respiratory infection", prior: 0.10}
-    - {disease: "other", icd: "R50.9", name: "Fever of unknown origin", prior: 0.05}
+    - {disease: "influenza", icd_code: "J10.1", name: "Influenza", prior: 0.55}
+    - {disease: "bacterial_pneumonia", icd_code: "J18.9", name: "Bacterial pneumonia", prior: 0.15}
+    - {disease: "covid19", icd_code: "U07.1", name: "COVID-19", prior: 0.10}
+    - {disease: "rsv_infection", icd_code: "J20.5", name: "RSV infection", prior: 0.05}
+    - {disease: "adenovirus_pharyngitis", icd_code: "J06.9", name: "Acute upper respiratory infection", prior: 0.10}
+    - {disease: "other", icd_code: "R50.9", name: "Fever of unknown origin", prior: 0.05}
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES

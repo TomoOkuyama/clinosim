@@ -243,7 +243,7 @@ def test_burn_attendance_is_the_stated_share() -> None:
 def test_burn_reason_and_diagnosis_name_a_dressing_check_not_suture_removal() -> None:
     reason = wf._visit_reason(wf.BURN_DRESSING_PROTOCOL, ())
     assert reason == {"en": "Burn dressing check", "ja": "熱傷部の確認・被覆材交換"}
-    assert load_encounter_condition(wf.BURN_DRESSING_PROTOCOL)["icd10_code"] == "Z48.00"
+    assert load_encounter_condition(wf.BURN_DRESSING_PROTOCOL)["icd_code"] == "Z48.00"
 
 
 def test_laceration_protocol_does_not_use_the_burn_rule() -> None:

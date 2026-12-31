@@ -39,10 +39,10 @@ class _Candidate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     disease: str = Field(min_length=1)
-    icd: str
+    icd_code: str
     prior: float = Field(ge=0, le=1)
 
-    @field_validator("icd")
+    @field_validator("icd_code")
     @classmethod
     def _registered(cls, code: str) -> str:
         return _icd(code)
@@ -133,8 +133,8 @@ def initialize_differential(
         candidates.append(
             DiagnosisCandidate(
                 disease_code=dx["disease"],
-                icd_code=dx["icd"],
-                display_name=_display(dx["icd"]),
+                icd_code=dx["icd_code"],
+                display_name=_display(dx["icd_code"]),
                 probability=prior,
             )
         )

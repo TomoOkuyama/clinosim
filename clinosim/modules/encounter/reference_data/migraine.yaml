@@ -31,7 +31,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: migraine
-icd10_code: "G43.909"
+icd_code: "G43.909"
 chief_complaint:
   en: "Severe headache, nausea, photophobia"
   ja: "激しい頭痛・嘔気・光過敏"

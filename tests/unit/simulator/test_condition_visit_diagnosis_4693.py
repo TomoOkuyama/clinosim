@@ -16,7 +16,7 @@ def test_injection_visit_is_coded_by_its_m17_trigger() -> None:
     assert trigger == "M17"
     code = _visit_diagnosis_code("orthopedic_injection", "", "protocol_visit")
     assert code == trigger
-    assert load_encounter_condition("orthopedic_injection")["icd10_code"] == "Z51.89"
+    assert load_encounter_condition("orthopedic_injection")["icd_code"] == "Z51.89"
 
 
 @pytest.mark.parametrize(("country", "expected"), [("US", "M17.9"), ("JP", "M17.9")])
@@ -28,5 +28,5 @@ def test_injection_visit_carries_the_m17_code_of_the_locale(country: str, expect
 def test_protocol_without_chronic_trigger_keeps_its_icd10_code() -> None:
     # A smoking-status trigger names no chronic condition.
     assert condition_schedule("smoking_cessation").chronic_condition is None
-    expected = load_encounter_condition("smoking_cessation")["icd10_code"]
+    expected = load_encounter_condition("smoking_cessation")["icd_code"]
     assert _visit_diagnosis_code("smoking_cessation", "", "protocol_visit") == expected

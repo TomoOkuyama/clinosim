@@ -29,7 +29,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: mammography_screening
-icd10_code: "Z12.31"
+icd_code: "Z12.31"
 chief_complaint:
   en: "Breast cancer screening mammography"
   ja: "乳癌スクリーニング・マンモグラフィ"

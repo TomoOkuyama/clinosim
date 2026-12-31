@@ -24,7 +24,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: flu_vaccination
-icd10_code: "Z23"
+icd_code: "Z23"
 chief_complaint:
   en: "Influenza vaccination"
   ja: "インフルエンザ予防接種"

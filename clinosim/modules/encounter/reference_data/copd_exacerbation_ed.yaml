@@ -35,7 +35,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: copd_exacerbation_ed
-icd10_code: "J44.1"
+icd_code: "J44.1"
 chief_complaint:
   en: "Worsening dyspnea, cough and sputum"
   ja: "呼吸困難・咳嗽・喀痰の増悪"

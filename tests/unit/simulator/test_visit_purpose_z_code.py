@@ -1,7 +1,7 @@
 """Encounter.reasonCode alignment via visit-purpose Z-codes (Issue #1186 F2, #1189 F4).
 
 Before the fix, preventive / screening / vaccination / pediatric
-visits whose encounter YAML lacked an explicit `icd10_code` fell
+visits whose encounter YAML lacked an explicit `icd_code` fell
 through to the generic `Z09` ("治療後フォローアップ" / "Follow-up
 examination after treatment"). This produced an
 `Encounter.reasonCode.text` of `治療後フォローアップ` on a pediatric
@@ -39,7 +39,7 @@ def _dummy_roster():
 
 
 def test_annual_health_screening_preserves_yaml_z00_00() -> None:
-    # `annual_health_screening.yaml` already provides `icd10_code: Z00.00`.
+    # `annual_health_screening.yaml` already provides `icd_code: Z00.00`.
     # JP FHIR emit maps Z00.00 → Z00.0 (`一般的医学的検査`) at reasonCode
     # emission time via `map_diagnosis_code`, so the outpatient CIF keeps
     # the US-CM code. PR E does NOT overwrite this — it only rescues

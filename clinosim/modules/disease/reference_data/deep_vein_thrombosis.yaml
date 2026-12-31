@@ -311,14 +311,14 @@ outcome_benchmarks:
 diagnostic:
   diagnostic_difficulty: 0.3  # D-dimer + ultrasound; clinical pretest probability assessment needed
   differential:
-    - {disease: "deep_vein_thrombosis", icd: "I82.40", name: "Deep vein thrombosis", prior: 0.40}
-    - {disease: "cellulitis", icd: "L03.11", name: "Cellulitis of lower limb", prior: 0.15}
-    - {disease: "baker_cyst_rupture", icd: "M71.2", name: "Baker cyst (ruptured)", prior: 0.10}
-    - {disease: "muscle_strain", icd: "S86.9", name: "Calf muscle strain / tear", prior: 0.10}
-    - {disease: "lymphedema", icd: "I89.0", name: "Lymphedema", prior: 0.05}
-    - {disease: "heart_failure", icd: "I50.9", name: "Heart failure (bilateral edema)", prior: 0.08}
-    - {disease: "superficial_thrombophlebitis", icd: "I80.0", name: "Superficial thrombophlebitis", prior: 0.07}
-    - {disease: "other", icd: "M79.6", name: "Other limb pain", prior: 0.05}
+    - {disease: "deep_vein_thrombosis", icd_code: "I82.40", name: "Deep vein thrombosis", prior: 0.40}
+    - {disease: "cellulitis", icd_code: "L03.11", name: "Cellulitis of lower limb", prior: 0.15}
+    - {disease: "baker_cyst_rupture", icd_code: "M71.2", name: "Baker cyst (ruptured)", prior: 0.10}
+    - {disease: "muscle_strain", icd_code: "S86.9", name: "Calf muscle strain / tear", prior: 0.10}
+    - {disease: "lymphedema", icd_code: "I89.0", name: "Lymphedema", prior: 0.05}
+    - {disease: "heart_failure", icd_code: "I50.9", name: "Heart failure (bilateral edema)", prior: 0.08}
+    - {disease: "superficial_thrombophlebitis", icd_code: "I80.0", name: "Superficial thrombophlebitis", prior: 0.07}
+    - {disease: "other", icd_code: "M79.6", name: "Other limb pain", prior: 0.05}
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES

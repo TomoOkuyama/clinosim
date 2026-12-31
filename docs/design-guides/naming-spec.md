@@ -46,6 +46,7 @@ Related specs, linked rather than restated:
 | A key is lower-case snake_case. A key that is itself data — a code, a lab name in its established spelling (`pH`, `eGFR`), a drug id — keeps the spelling of the data. | `snake_case` | `risk_factors`, `J44`, `pH` | review |
 | A numeric key follows the unit, probability and bound rules of §2. | — | `duration_minutes`, `order_probability`, `min_age_days` | `yaml_unit_suffix` |
 | An age band is `min_age` / `max_age` (years unless the key ends in another unit: `min_age_days`). | `min_age` / `max_age` | not `age_lo` / `age_hi` / `age_min` / `age_max` | `yaml_key_synonym` |
+| One ICD-10 code is `icd_code`; a mapping that holds several (the `primary` code of a disease and its refinements) is `icd_codes`. A key that says what the code is for carries that in front (`emits_icd`, `sequela_code`). | `icd_code` / `icd_codes` | `{disease: "sepsis", icd_code: "A41.9", prior: 0.5}`; not `icd:` / `icd10_code:` | `yaml_key_synonym` |
 | A table by sex is keyed by the administrative sex code, `M` / `F`, the value a person's `sex` holds, so the reader looks the person up without translating; a `sex:` value is the same code, in a record too (a patient's `sex`, a family member's `sex`). `male` / `female` are words: the keys of a label vocabulary (`narrative_labels.yaml`) and of the gender-identity answers (`sogi_demographics.yaml`), and the FHIR `gender`. | `M` / `F` | `sex_ratio: {M: 0.49}`, `bmi: {M: {…}, F: {…}}`, `sex: M`; not `male:` / `female:` | `yaml_key_synonym` |
 | A key that holds one value is singular; a key that holds a list is plural. | — | `source: "…"`, `sources: [ … ]`; `icd_code`, `icd_codes` | review |
 | Evidence is `source` (one citation) or `sources` (a list); not `reference` / `references` / `citation`. A value no source states is marked as a modelling choice as the configuration spec states. | `source` / `sources` | — | `yaml_key_synonym` |
@@ -93,7 +94,7 @@ Rules stated here whose guard is review only, with the issue that adds the guard
 | Gap | Issue |
 |---|---|
 | The `condition` key of the `triggers` lists and of the order rules of a disease protocol holds sentences no code evaluates (178 entries). They become evaluated names of a decision point, or move to `description`, with the decision-point registry | #5361 |
-| Key families whose every use must be read before one key is fixed: `drug` / `drug_id`, `icd` / `icd_code` / `icd_codes`, `min` / `max` against `low` / `high`, `note` / `notes`, `enabled` / `active`; hyphenated `kind` values | #5360 |
+| Key families whose every use must be read before one key is fixed: `drug` / `drug_id`, `min` / `max` against `low` / `high`, `note` / `notes`, `enabled` / `active`; hyphenated `kind` values | #5360 |
 | Enumerated values in YAML (the `route` is settled, Issue #5367): `frequency` holds the same code in two letter cases (`bid` / `BID`) and sentences beside codes, as does `type`. One spelling per value and a load check are decided there, with the change to exported values stated | #5360 |
 | Unit strings: `mmHg` beside `mm[Hg]`, `/min` beside `bpm`, `x10^3/uL` beside `10*3/uL` | #5360 |
 | The list key `risk_factors` and the number `multiplier` at every decision point | #5361 |

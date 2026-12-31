@@ -35,8 +35,8 @@
 
 1. `clinosim/modules/encounter/reference_data/<condition_id>.yaml`
    を作成。
-2. `icd10_code` と `icd10_display` を含める (`emergency` の condition で対象年齢を制限する場合は `min_age` / `max_age` を設定 — ED の抽選は受診年の年齢で gate する)。
-3. `icd10_code` を「新規疾患追加」ステップ 3 に従って登録。
+2. `icd_code` と `icd10_display` を含める (`emergency` の condition で対象年齢を制限する場合は `min_age` / `max_age` を設定 — ED の抽選は受診年の年齢で gate する)。
+3. `icd_code` を「新規疾患追加」ステップ 3 に従って登録。
 4. テスト: `clinosim test-encounter <condition_id>` および
    `pytest tests/unit/codes/test_diagnosis_code_coverage.py`。
 

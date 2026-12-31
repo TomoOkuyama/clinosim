@@ -31,7 +31,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: cardiac_rehabilitation
-icd10_code: "Z51.89"
+icd_code: "Z51.89"
 chief_complaint:
   en: "Cardiac rehabilitation session (post-MI/post-surgery)"
   ja: "心臓リハビリテーション（運動療法）"

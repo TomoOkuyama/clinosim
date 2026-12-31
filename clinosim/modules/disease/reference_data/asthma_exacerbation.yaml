@@ -286,13 +286,13 @@ outcome_benchmarks:
 diagnostic:
   diagnostic_difficulty: 0.25  # history + exam + peak flow; COPD overlap in elderly
   differential:
-    - {disease: "asthma_exacerbation", icd: "J45.41", name: "Asthma exacerbation", prior: 0.55}
-    - {disease: "copd_exacerbation", icd: "J44.1", name: "COPD exacerbation", prior: 0.15}
-    - {disease: "heart_failure_exacerbation", icd: "I50.9", name: "Heart failure (cardiac asthma)", prior: 0.10}
-    - {disease: "pulmonary_embolism", icd: "I26.9", name: "Pulmonary embolism", prior: 0.05}
-    - {disease: "vocal_cord_dysfunction", icd: "J38.3", name: "Vocal cord dysfunction", prior: 0.05}
-    - {disease: "anaphylaxis", icd: "T78.2", name: "Anaphylaxis", prior: 0.05}
-    - {disease: "other", icd: "R06.2", name: "Other causes of wheezing", prior: 0.05}
+    - {disease: "asthma_exacerbation", icd_code: "J45.41", name: "Asthma exacerbation", prior: 0.55}
+    - {disease: "copd_exacerbation", icd_code: "J44.1", name: "COPD exacerbation", prior: 0.15}
+    - {disease: "heart_failure_exacerbation", icd_code: "I50.9", name: "Heart failure (cardiac asthma)", prior: 0.10}
+    - {disease: "pulmonary_embolism", icd_code: "I26.9", name: "Pulmonary embolism", prior: 0.05}
+    - {disease: "vocal_cord_dysfunction", icd_code: "J38.3", name: "Vocal cord dysfunction", prior: 0.05}
+    - {disease: "anaphylaxis", icd_code: "T78.2", name: "Anaphylaxis", prior: 0.05}
+    - {disease: "other", icd_code: "R06.2", name: "Other causes of wheezing", prior: 0.05}
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES

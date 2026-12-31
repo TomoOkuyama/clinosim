@@ -320,10 +320,10 @@ target_los:
 diagnostic:
   diagnostic_difficulty: 0.30  # multiple injuries may obscure some findings
   differential:
-    - {disease: "traffic_accident_severe", icd: "T07", name: "Multiple injuries", prior: 0.70}
-    - {disease: "isolated_tbi", icd: "S06.9", name: "Isolated traumatic brain injury", prior: 0.15}
-    - {disease: "isolated_abdominal_trauma", icd: "S36.9", name: "Isolated abdominal organ injury", prior: 0.10}
-    - {disease: "other", icd: "T14.9", name: "Unspecified injury", prior: 0.05}
+    - {disease: "traffic_accident_severe", icd_code: "T07", name: "Multiple injuries", prior: 0.70}
+    - {disease: "isolated_tbi", icd_code: "S06.9", name: "Isolated traumatic brain injury", prior: 0.15}
+    - {disease: "isolated_abdominal_trauma", icd_code: "S36.9", name: "Isolated abdominal organ injury", prior: 0.10}
+    - {disease: "other", icd_code: "T14.9", name: "Unspecified injury", prior: 0.05}
   likelihood_ratios:
     ct_multiple_injuries:
       traffic_accident_severe: {pos: 20.0, neg: 0.2}

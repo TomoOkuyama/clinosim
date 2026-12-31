@@ -16,7 +16,7 @@ def test_well_formed_yaml_validates() -> None:
     data = load_encounter_condition("abdominal_pain_nonspecific")
     assert isinstance(data, dict)
     assert data["condition_id"] == "abdominal_pain_nonspecific"
-    assert data["icd10_code"] == "R10.9"
+    assert data["icd_code"] == "R10.9"
 
 
 def test_all_shipped_conditions_validate() -> None:
@@ -33,7 +33,7 @@ def test_malformed_dict_raises_not_silently_passes() -> None:
     """A malformed protocol (missing required field) raises, not swallowed."""
     bad = {
         "condition_id": "broken",
-        # icd10_code missing
+        # icd_code missing
         "chief_complaint": {"en": "x"},
         "encounter_type": "emergency",
         "department": "emergency_medicine",
@@ -44,7 +44,7 @@ def test_malformed_dict_raises_not_silently_passes() -> None:
 
 _MINIMAL = {
     "condition_id": "x",
-    "icd10_code": "R10.9",
+    "icd_code": "R10.9",
     "chief_complaint": {"en": "pain"},
     "encounter_type": "emergency",
     "department": "emergency_medicine",

@@ -236,10 +236,10 @@ target_los:
 diagnostic:
   diagnostic_difficulty: 0.05  # X-ray/CT confirms immediately
   differential:
-    - {disease: "wrist_fracture_surgical", icd: "S52.50", name: "Distal radius fracture", prior: 0.85}
-    - {disease: "scaphoid_fracture", icd: "S62.0", name: "Scaphoid fracture", prior: 0.08}
-    - {disease: "ulnar_styloid_fracture", icd: "S52.6", name: "Distal ulna fracture", prior: 0.05}
-    - {disease: "other", icd: "S63.0", name: "Wrist dislocation", prior: 0.02}
+    - {disease: "wrist_fracture_surgical", icd_code: "S52.50", name: "Distal radius fracture", prior: 0.85}
+    - {disease: "scaphoid_fracture", icd_code: "S62.0", name: "Scaphoid fracture", prior: 0.08}
+    - {disease: "ulnar_styloid_fracture", icd_code: "S52.6", name: "Distal ulna fracture", prior: 0.05}
+    - {disease: "other", icd_code: "S63.0", name: "Wrist dislocation", prior: 0.02}
   likelihood_ratios:
     xray_fracture_confirmed:
       wrist_fracture_surgical: {pos: 50.0, neg: 0.05}

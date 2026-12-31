@@ -29,7 +29,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: ankle_sprain
-icd10_code: "S93.40"  # ICD-10 diagnosis code of the visit (S93.40 = sprain of an unspecified ankle ligament)
+icd_code: "S93.40"  # ICD-10 diagnosis code of the visit (S93.40 = sprain of an unspecified ankle ligament)
 chief_complaint:
   en: "Ankle injury after fall, pain, swelling"
   ja: "足関節捻挫（転倒後）"

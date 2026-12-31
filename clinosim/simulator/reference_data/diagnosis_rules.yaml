@@ -43,7 +43,7 @@ visit_purpose_codes:
   # A follow-up visit after a hospital stay, for a patient without a chronic code.
   post_discharge: "Z09"
   by_visit_type:
-    # Screening visits (annual check, colonoscopy, mammography) carry the `icd10_code` of their own encounter
+    # Screening visits (annual check, colonoscopy, mammography) carry the `icd_code` of their own encounter
     # condition file; Z00.0 (general adult medical examination) is the fallback.
     health_screening:
       default: "Z00.0"
