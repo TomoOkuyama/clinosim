@@ -69,8 +69,8 @@ def test_the_remainder_of_a_regimen_after_days_taken() -> None:
 
 def test_rivaroxaban_is_two_orders_the_later_starting_at_day_21() -> None:
     first, later = _orders("rivaroxaban", "15mg PO BID x21 days, then 20mg PO daily")
-    assert (first.dose_quantity, first.frequency) == (15.0, "BID")
-    assert (later.dose_quantity, later.frequency) == (20.0, "DAILY")
+    assert (first.dose_quantity, first.frequency) == (15.0, "bid")
+    assert (later.dose_quantity, later.frequency) == (20.0, "daily")
     start = datetime(2026, 3, 2)
     assert first.administration_end == start + timedelta(days=21) == later.administration_start
     assert later.administration_end is None
@@ -80,8 +80,8 @@ def test_rivaroxaban_is_two_orders_the_later_starting_at_day_21() -> None:
 def test_amiodarone_is_a_bolus_then_two_infusion_rates() -> None:
     bolus, high, low = _orders("amiodarone", "150mg IV over 10min, then 1mg/min x6h, then 0.5mg/min", "IV")
     assert (bolus.dose_quantity, bolus.dose_unit, bolus.single_dose) == (150.0, "mg", True)
-    assert (high.dose_quantity, high.dose_unit, high.frequency) == (1.0, "mg/min", "CONTINUOUS")
-    assert (low.dose_quantity, low.dose_unit, low.frequency) == (0.5, "mg/min", "CONTINUOUS")
+    assert (high.dose_quantity, high.dose_unit, high.frequency) == (1.0, "mg/min", "continuous")
+    assert (low.dose_quantity, low.dose_unit, low.frequency) == (0.5, "mg/min", "continuous")
     assert high.administration_start == _AT + timedelta(minutes=10)
     assert high.administration_end == low.administration_start == high.administration_start + timedelta(hours=6)
     assert low.administration_end is None

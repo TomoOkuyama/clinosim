@@ -47,7 +47,7 @@ def test_an_aki_admission_antibiotic_is_changed_when_the_panel_is_resulted() -> 
     marker, replacement = run.orders[1:]
     assert marker.stops_order_id == order.order_id and marker.stop_reason == "renal_dose_change"
     assert replacement.prior_order_id == order.order_id and replacement.ordered_by == "DR1"
-    assert (replacement.dose_quantity, replacement.frequency) == (1.0, "Q12H")
+    assert (replacement.dose_quantity, replacement.frequency) == (1.0, "q12h")
     dl._review_renal_doses(stay, run, 0)
     assert len(run.orders) == 3
 

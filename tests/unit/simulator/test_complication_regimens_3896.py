@@ -116,7 +116,7 @@ def test_metronidazole_course_continues_at_discharge_and_is_not_held() -> None:
         status=OrderStatus.PLACED,
         dose_quantity=500.0,
         dose_unit="mg",
-        frequency="TID",
+        frequency="tid",
         frequency_per_day=3,
         route="PO",
         duration_days=10,
@@ -161,7 +161,7 @@ def test_the_stop_marker_says_no_replacement_antibiotic_is_ordered(monkeypatch) 
         status=OrderStatus.PLACED,
         dose_quantity=750.0,
         dose_unit="mg",
-        frequency="DAILY",
+        frequency="daily",
         frequency_per_day=1,
         route="IV",
     )
@@ -188,7 +188,7 @@ def test_the_iv_ppi_steps_down_to_the_protocols_oral_ppi_after_the_iv_course(mon
         "PO",
         dose,
         "mg",
-        "DAILY",
+        "daily",
     )
     # given from the end of the 3-day IV course, until 2 weeks after the onset
     assert oral.administration_start == ONSET_ORDER + timedelta(days=3)
@@ -609,7 +609,7 @@ def test_the_fidaxomicin_course_continues_at_discharge_and_is_not_held() -> None
         status=OrderStatus.PLACED,
         dose_quantity=200.0,
         dose_unit="mg",
-        frequency="BID",
+        frequency="bid",
         frequency_per_day=2,
         route="PO",
         duration_days=10,

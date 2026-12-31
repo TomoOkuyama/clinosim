@@ -47,15 +47,15 @@ def _placed(drug: str, dose: str, country: str, patient: SimpleNamespace, creati
     ("drug", "dose", "country", "regimen", "supplement"),
     [
         # "Hemodialysis 2.25 every 12 hours" (3.375 g column), "0.75 g ... following each hemodialysis session"
-        ("piperacillin_tazobactam", "3.375g IV q6h", "US", (2.25, "g", "Q12H"), "750 mg"),
-        ("piperacillin_tazobactam", "4.5g IV q6h", "US", (2.25, "g", "Q8H"), "750 mg"),
-        ("levofloxacin", "750mg IV daily", "US", (500.0, "mg", "Q48H"), None),
-        ("aztreonam", "2g IV q8h", "US", (500.0, "mg", "Q8H"), "250 mg"),
-        ("imipenem_cilastatin", "500mg IV q6h", "US", (200.0, "mg", "Q6H"), None),
-        ("cefepime", "1g IV q8h", "US", (500.0, "mg", "DAILY"), None),
-        ("cefepime", "1g IV q12h", "JP", (500.0, "mg", "DAILY"), None),
-        ("ciprofloxacin", "400mg IV q12h", "JP", (200.0, "mg", "DAILY"), None),
-        ("famotidine", "20mg IV q12h", "JP", (5.0, "mg", "DAILY"), None),
+        ("piperacillin_tazobactam", "3.375g IV q6h", "US", (2.25, "g", "q12h"), "750 mg"),
+        ("piperacillin_tazobactam", "4.5g IV q6h", "US", (2.25, "g", "q8h"), "750 mg"),
+        ("levofloxacin", "750mg IV daily", "US", (500.0, "mg", "q48h"), None),
+        ("aztreonam", "2g IV q8h", "US", (500.0, "mg", "q8h"), "250 mg"),
+        ("imipenem_cilastatin", "500mg IV q6h", "US", (200.0, "mg", "q6h"), None),
+        ("cefepime", "1g IV q8h", "US", (500.0, "mg", "daily"), None),
+        ("cefepime", "1g IV q12h", "JP", (500.0, "mg", "daily"), None),
+        ("ciprofloxacin", "400mg IV q12h", "JP", (200.0, "mg", "daily"), None),
+        ("famotidine", "20mg IV q12h", "JP", (5.0, "mg", "daily"), None),
     ],
 )
 def test_a_dialysis_patient_takes_the_label_hemodialysis_row(drug, dose, country, regimen, supplement) -> None:
@@ -73,12 +73,12 @@ def test_a_dialysis_patient_takes_the_label_hemodialysis_row(drug, dose, country
 @pytest.mark.parametrize(
     ("drug", "dose", "country", "regimen"),
     [
-        ("meropenem", "1g IV q8h", "US", (500.0, "mg", "DAILY")),  # US label: inadequate information on hemodialysis
-        ("meropenem", "1g IV q8h", "JP", (500.0, "mg", "DAILY")),  # JP insert: timing only
-        ("cefazolin", "2g IV q8h", "US", (1.0, "g", "DAILY")),
-        ("ampicillin_sulbactam", "3g IV q6h", "US", (3.0, "g", "DAILY")),
-        ("ciprofloxacin", "400mg IV q12h", "US", (400.0, "mg", "DAILY")),
-        ("famotidine", "20mg IV q12h", "US", (10.0, "mg", "Q12H")),
+        ("meropenem", "1g IV q8h", "US", (500.0, "mg", "daily")),  # US label: inadequate information on hemodialysis
+        ("meropenem", "1g IV q8h", "JP", (500.0, "mg", "daily")),  # JP insert: timing only
+        ("cefazolin", "2g IV q8h", "US", (1.0, "g", "daily")),
+        ("ampicillin_sulbactam", "3g IV q6h", "US", (3.0, "g", "daily")),
+        ("ciprofloxacin", "400mg IV q12h", "US", (400.0, "mg", "daily")),
+        ("famotidine", "20mg IV q12h", "US", (10.0, "mg", "q12h")),
     ],
 )
 def test_a_drug_without_a_hemodialysis_row_keeps_its_lowest_band(drug, dose, country, regimen) -> None:

@@ -378,11 +378,11 @@
   `device` が欠落。IV 持続点滴 admin のみ ~3.5% 前後で emit される。
 - **by_design_reason**: `device` は infusion pump 等の投与機器を参照する
   field。経口薬 / IM / SC / SL / topical admin にポンプ機器は不要で、
-  clinical 正確な運用として IV 持続点滴(dose_text に CONTINUOUS/DRIP/`/h`
-  含む + route=IV)のみ `Device/dev-infusion-pump` を参照。fabrication 回避
+  clinical 正確な運用として IV 持続点滴(dose_text に `continuous` / `drip` / `/h`
+  を大文字・小文字を問わず含む + route=IV)のみ `Device/dev-infusion-pump` を参照。fabrication 回避
   (経口薬に架空の Device を張らない)。
 - **signature**: device 欠落 MAR が `dosage.route.text != "IV"` または
-  `dosage.text` に CONTINUOUS/DRIP/`/h` を含まないこと。IV + CONTINUOUS で
+  `dosage.text` に `continuous` / `drip` / `/h` を (大文字・小文字を問わず) 含まないこと。IV + continuous で
   device 欠落 = 真のバグ(本レジストリ対象外)。
 - **established**: 2026-07-13 (Cycle 8)
 - **established_pr**: cycle 8 close

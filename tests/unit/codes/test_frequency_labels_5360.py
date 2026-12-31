@@ -72,6 +72,34 @@ def test_the_spelling_does_not_change_what_the_label_means(upper: str, lower: st
     assert resolve_timing_repeat(upper) == resolve_timing_repeat(lower)
 
 
+@pytest.mark.parametrize(
+    ("dose_text", "label"),
+    [
+        ("500mg PO BID", "bid"),
+        ("1g IV Q8H", "q8h"),
+        ("5mg PO daily", "daily"),
+        ("1g IV q12h PRN", "q12h PRN"),
+        ("40mg IV ONCE", "once"),
+        ("0.5mg NEB Q4-6H", "q4-6h"),
+        ("70mg PO WEEKLY", "weekly"),
+    ],
+)
+def test_the_label_read_from_a_dose_text_has_the_same_spelling(dose_text: str, label: str):
+    """The order engine writes the label of an order itself; it is the spelling the YAML files use."""
+    from clinosim.modules.order.engine import parse_dose_string
+
+    written = parse_dose_string(dose_text)["frequency"]
+    assert written == label
+    assert frequency_label_as_written(written) == written
+
+
+@pytest.mark.parametrize(("interval_hours", "label"), [(24, "daily"), (12, "q12h"), (48, "q48h")])
+def test_a_renal_interval_has_the_same_spelling(interval_hours: int, label: str):
+    from clinosim.modules.renal.renal_antibiotic_dose import _frequency
+
+    assert _frequency(interval_hours)[0] == label
+
+
 def test_default_frequency_is_walked_too():
     assert list(
         iter_frequency_values({"a": [{"default_frequency": "daily"}, {"frequency": "bid", "x": {"frequency": 3}}]})

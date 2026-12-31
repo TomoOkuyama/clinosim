@@ -92,7 +92,7 @@ def test_label_table_is_loaded_as_written() -> None:
 def test_crcl_12_gets_the_label_daily_dose_once_a_day() -> None:
     order = _adjust(_order(), 5.67)  # 70 y, 70 kg: CrCl 12.0
     assert order.renal_crcl_ml_per_minute == pytest.approx(12.0, abs=0.1)
-    assert (order.dose_quantity, order.dose_unit, order.frequency, order.frequency_per_day) == (310.0, "mg", "DAILY", 1)
+    assert (order.dose_quantity, order.dose_unit, order.frequency, order.frequency_per_day) == (310.0, "mg", "daily", 1)
     assert order.renal_dose_adjusted
     assert order.display_name == "Vancomycin 310mg IV daily"
     assert "CrCl 12" in order.clinical_intent
@@ -110,7 +110,7 @@ def test_clearance_above_100_leaves_the_order_unchanged() -> None:
     assert (order.dose_quantity, order.dose_unit, order.frequency, order.renal_dose_adjusted) == (
         15.0,
         "mg/kg",
-        "Q8-12H",
+        "q8-12h",
         False,
     )
 

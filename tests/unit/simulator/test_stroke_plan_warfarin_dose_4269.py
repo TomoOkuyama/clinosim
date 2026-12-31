@@ -64,7 +64,7 @@ def _plan_warfarin(country: str):
 def test_the_plan_warfarin_order_has_the_label_starting_dose_once_daily(country: str) -> None:
     _, order = _plan_warfarin(country)
     assert (order.dose_quantity, order.dose_unit, order.route) == (_START_MG[country], "mg", "PO")
-    assert (order.frequency, order.frequency_per_day) == ("DAILY", 1)
+    assert (order.frequency, order.frequency_per_day) == ("daily", 1)
     # The INR target is the order's instruction, in the output language.
     assert [n["text"] for n in order.notes] == [_INSTRUCTION[country]]
 
@@ -159,10 +159,10 @@ def _entry(**fields):
 
 def test_an_entry_frequency_is_carried_when_the_dose_states_none() -> None:
     (order,) = _entry(dose="20mg", frequency="daily")
-    assert (order.dose_quantity, order.frequency, order.frequency_per_day) == (20.0, "DAILY", 1)
+    assert (order.dose_quantity, order.frequency, order.frequency_per_day) == (20.0, "daily", 1)
     # A cadence written in the dose wins over the key.
     (order,) = _entry(dose="20mg PO BID", frequency="daily")
-    assert (order.frequency, order.frequency_per_day) == ("BID", 2)
+    assert (order.frequency, order.frequency_per_day) == ("bid", 2)
     (order,) = _entry(dose="20mg PO")
     assert (order.frequency, order.frequency_per_day) == ("", None)
     assert order.notes == []

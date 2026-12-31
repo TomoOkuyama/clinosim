@@ -468,7 +468,7 @@ def _generate_home_medication_orders(
             ordered_by=attending_id,
             status=OrderStatus.PLACED,
             route=med.route,
-            frequency=med.frequency.upper() if med.frequency else "",
+            frequency=med.frequency or "",
         )
         if label_dose is not None:
             enrich_medication_order(order, label_dose)

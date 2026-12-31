@@ -55,7 +55,7 @@ def load_iv_intake_rules() -> IvIntakeRules:
     )
 
 
-# "500.0mL/h CONTINUOUS", "1.5L/h", "15.0mL/kg/h"; any other "<n><unit>/h|min" is a drug rate.
+# "500.0mL/h continuous", "1.5L/h", "15.0mL/kg/h"; any other "<n><unit>/h|min" is a drug rate.
 _RATE = re.compile(r"^\s*([\d.]+)\s*(m?L)(/kg)?\s*/\s*h\b", re.IGNORECASE)
 _DRUG_RATE = re.compile(r"^\s*[\d.]+\s*\S*/(?:kg/)?(?:h|hr|min)\b", re.IGNORECASE)
 _VOLUME = re.compile(r"^\s*([\d.]+)\s*(m?L)\b(?!\s*/)", re.IGNORECASE)

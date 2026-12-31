@@ -27,7 +27,7 @@ pytestmark = pytest.mark.unit
 _DISEASES = Path(clinosim.__file__).parent / "modules" / "disease" / "reference_data"
 _KEYS = {"JP": "japan", "US": "us"}
 _EXPECTED = {
-    "US": ("oxycodone", 5.0, "mg", "PO", "Q6H PRN"),
+    "US": ("oxycodone", 5.0, "mg", "PO", "q6h PRN"),
     "JP": ("morphine", 5.0, "mg", "SC", "PRN"),
 }
 

@@ -116,7 +116,7 @@ def test_us_appendicitis_orders_each_analgesic_with_its_own_cadence() -> None:
     (acetaminophen,) = _medications(orders, "acetaminophen")
     (fentanyl,) = _medications(orders, "fentanyl")
     assert (acetaminophen.dose_quantity, acetaminophen.dose_unit, acetaminophen.route) == (1000.0, "mg", "IV")
-    assert (acetaminophen.frequency, acetaminophen.frequency_per_day) == ("Q6H", 4)
+    assert (acetaminophen.frequency, acetaminophen.frequency_per_day) == ("q6h", 4)
     assert (fentanyl.dose_quantity, fentanyl.dose_unit, fentanyl.route, fentanyl.frequency) == (
         50.0,
         "mcg",
@@ -136,4 +136,4 @@ def test_an_analgesic_the_first_line_orders_is_not_ordered_twice(disease: str, c
 
 def test_us_cholecystitis_acetaminophen_has_the_label_cadence() -> None:
     (acetaminophen,) = _medications(_orders("acute_cholecystitis", "US"), "acetaminophen")
-    assert (acetaminophen.dose_quantity, acetaminophen.frequency) == (1000.0, "Q6H")
+    assert (acetaminophen.dose_quantity, acetaminophen.frequency) == (1000.0, "q6h")

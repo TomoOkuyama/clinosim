@@ -49,7 +49,7 @@ def test_heparin_is_a_one_time_bolus_and_a_continuous_infusion_at_the_protocol_r
     assert (bolus.dose_quantity, bolus.dose_unit, bolus.single_dose, bolus.route) == (60.0, "U/kg", True, "IV")
     assert bolus.frequency.lower() == "once" and bolus.dose_max_quantity == 4000.0
     assert (infusion.dose_quantity, infusion.dose_unit, infusion.single_dose) == (12.0, "U/kg/h", False)
-    assert infusion.frequency == "CONTINUOUS" and infusion.dose_max_quantity == 1000.0
+    assert infusion.frequency == "continuous" and infusion.dose_max_quantity == 1000.0
     assert infusion.route == "IV"
     # the infusion starts with the bolus, not the next day, and follows its verdict in the drug-safety gate
     assert infusion.administration_start is None and infusion.prior_order_id == bolus.order_id
@@ -80,7 +80,7 @@ def test_a_protocol_without_a_stated_rate_keeps_the_infusion_default() -> None:
             "dose_unit": "U/kg",
             "dose_quantity": 80.0,
             "route": "IV",
-            "frequency": "CONTINUOUS",
+            "frequency": "continuous",
         },
         country="US",
     )
@@ -107,7 +107,7 @@ def test_a_percent_bolus_followed_by_a_timed_infusion_is_not_split() -> None:
 def test_other_bolus_then_infusion_protocols_are_split(dose: str, bolus: float, rate: float, rate_unit: str) -> None:
     first, second = _orders(dose, drug_id="octreotide")
     assert (first.dose_quantity, first.single_dose) == (bolus, True)
-    assert (second.dose_quantity, second.dose_unit, second.frequency) == (rate, rate_unit, "CONTINUOUS")
+    assert (second.dose_quantity, second.dose_unit, second.frequency) == (rate, rate_unit, "continuous")
 
 
 def _patient(weight: float) -> SimpleNamespace:
@@ -148,6 +148,6 @@ def test_an_administration_of_the_capped_infusion_states_the_rate_given() -> Non
         "status": "given",
         "scheduled_datetime": "2025-03-01T09:00:00",
     }
-    parent = {"dose_quantity": 12.0, "dose_unit": "U/kg/h", "frequency": "CONTINUOUS"}
+    parent = {"dose_quantity": 12.0, "dose_unit": "U/kg/h", "frequency": "continuous"}
     dosage = _build_medication_admin(mar, "P1", 1, country="US", encounter_id="E1", parent_order=parent)["dosage"]
     assert (dosage["rateQuantity"]["value"], dosage["rateQuantity"]["code"]) == (1000.0, "U/h")

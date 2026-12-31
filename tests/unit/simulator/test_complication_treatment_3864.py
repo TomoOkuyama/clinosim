@@ -225,7 +225,7 @@ def test_a_dvt_in_japan_gets_heparin_for_five_days_then_edoxaban(monkeypatch) ->
     _fire(monkeypatch, stay, run)
     bolus, infusion, oral = _meds(run, "anticoagulant")
     assert (bolus.drug_id, bolus.single_dose, bolus.dose_unit) == ("heparin", True, "U/kg")
-    assert (infusion.frequency, infusion.dose_unit, infusion.duration_days) == ("CONTINUOUS", "U/kg/h", 5)
+    assert (infusion.frequency, infusion.dose_unit, infusion.duration_days) == ("continuous", "U/kg/h", 5)
     # "60mg PO daily (after 5+ days heparin)": ordered with the heparin, given from the fifth day on,
     # 4 hours after the infusion stops (Issue #4088)
     assert (oral.drug_id, oral.dose_quantity, oral.route) == ("edoxaban", 60.0, "PO")
@@ -259,7 +259,7 @@ def test_a_running_therapeutic_anticoagulant_is_not_doubled(monkeypatch) -> None
         status=OrderStatus.PLACED,
         dose_quantity=5.0,
         dose_unit="mg",
-        frequency="BID",
+        frequency="bid",
     )
     run = _run([home], creatinine=0.9)
     _fire(monkeypatch, stay, run)
@@ -290,7 +290,7 @@ def _running_enoxaparin() -> Order:
         status=OrderStatus.PLACED,
         dose_quantity=30.0,
         dose_unit="mg",
-        frequency="DAILY",
+        frequency="daily",
         frequency_per_day=1,
         route="SC",
     )
@@ -306,7 +306,7 @@ def test_a_gi_bleed_orders_the_iv_ppi_and_a_stop_marker_for_each_running_anticoa
     bolus, infusion, oral = _meds(run, "ppi")  # the oral step-down (Issue #3896) follows the IV course
     assert (oral.route, oral.administration_start) == ("PO", ONSET_ORDER + timedelta(days=3))
     assert (bolus.drug_id, bolus.single_dose, bolus.route) == ("pantoprazole", True, "IV")
-    assert (infusion.frequency, infusion.duration_days) == ("CONTINUOUS", 3)
+    assert (infusion.frequency, infusion.duration_days) == ("continuous", 3)
     stops = [o for o in run.orders if o.display_name.startswith("DISCONTINUE:")]
     # the running order and the planned VTE prophylaxis (the same drug here: one marker per drug)
     assert [o.display_name for o in stops] == ["DISCONTINUE: Enoxaparin"]
@@ -455,7 +455,7 @@ def test_the_prophylaxis_runs_until_the_therapeutic_anticoagulant_starts() -> No
         status=OrderStatus.PLACED,
         dose_quantity=15.0,
         dose_unit="mg",
-        frequency="BID",
+        frequency="bid",
         frequency_per_day=2,
         route="PO",
     )
@@ -481,7 +481,7 @@ def test_a_phased_regimen_is_given_as_its_first_phase_without_a_stop() -> None:
     assert (parsed["dose_quantity"], parsed["dose_unit"], parsed["frequency"], parsed["frequency_per_day"]) == (
         15.0,
         "mg",
-        "BID",
+        "bid",
         2,
     )
     assert "duration_days" not in parsed  # the course continues with the later phase
@@ -523,7 +523,7 @@ def _running_antibiotic(name: str, dose: str, order_id: str, drug_id: str = "") 
         status=OrderStatus.PLACED,
         dose_quantity=float(dose.split("mg")[0].split("g")[0] or 1),
         dose_unit="mg",
-        frequency="DAILY",
+        frequency="daily",
         frequency_per_day=1,
         route="IV",
     )
@@ -594,7 +594,7 @@ def test_the_stopped_antibiotic_is_not_prescribed_at_discharge_and_the_cdiff_cou
         status=OrderStatus.PLACED,
         dose_quantity=125.0,
         dose_unit="mg",
-        frequency="QID",
+        frequency="qid",
         frequency_per_day=4,
         route="PO",
         duration_days=10,

@@ -113,7 +113,7 @@ def test_an_instruction_is_in_both_languages_and_reads_the_same_in_the_administr
     assert bad == []
 
 
-@pytest.mark.parametrize(("country_key", "frequency"), [("us", "BID"), ("japan", "DAILY")])
+@pytest.mark.parametrize(("country_key", "frequency"), [("us", "bid"), ("japan", "daily")])
 def test_silver_sulfadiazine_states_the_label_application(country_key: str, frequency: str) -> None:
     # US label: "applied once to twice daily to a thickness of approximately one
     # sixteenth of an inch"; JP insert (Geben Cream 1%): once a day, about 2-3 mm.

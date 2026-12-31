@@ -391,12 +391,12 @@ def _written_interval_hours(order: Order) -> float | None:
 
 def _frequency(interval_hours: int) -> tuple[str, int | None]:
     """The frequency label and per-day count of a band's interval; a cadence
-    longer than a day ("Q48H") has no per-day count, like a weekly order."""
+    longer than a day ("q48h") has no per-day count, like a weekly order."""
     if interval_hours == _HOURS_PER_DAY:
-        return "DAILY", 1
+        return "daily", 1
     if interval_hours > _HOURS_PER_DAY:
-        return f"Q{interval_hours}H", None
-    return f"Q{interval_hours}H", _HOURS_PER_DAY // interval_hours
+        return f"q{interval_hours}h", None
+    return f"q{interval_hours}h", _HOURS_PER_DAY // interval_hours
 
 
 def _column(rule: _CountryRule, order: Order) -> tuple[float | None, list[_Band], _HemodialysisRow | None]:

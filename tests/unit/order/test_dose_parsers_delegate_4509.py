@@ -208,11 +208,20 @@ def _with_route_token(parsed: dict[str, Any]) -> dict[str, Any]:
     return {**parsed, "route": canonical_route(parsed["route"])} if "route" in parsed else parsed
 
 
+def _with_frequency_label(parsed: dict[str, Any]) -> dict[str, Any]:
+    """The former body returned the cadence upper-cased; the parser now returns it in lower case and
+    keeps as-needed as PRN (Issue #5360: "Q6H PRN" → "q6h PRN")."""
+    if "frequency" not in parsed:
+        return parsed
+    words = [word if word == "PRN" else word.lower() for word in parsed["frequency"].split(" ")]
+    return {**parsed, "frequency": " ".join(words)}
+
+
 def test_parse_dose_string_equals_its_former_body_on_shipped_texts(shipped_texts: list[str]) -> None:
     seen = {"dose_quantity": 0, "route": 0, "frequency": 0, "duration_days": 0, "dose_max_quantity": 0}
     for text in shipped_texts:
         new = parse_dose_string(text)
-        assert new == _with_route_token(_old_parse_dose_string(text)), text
+        assert new == _with_frequency_label(_with_route_token(_old_parse_dose_string(text))), text
         for key in seen:
             seen[key] += key in new
     # every part of the parser is exercised by the shipped texts

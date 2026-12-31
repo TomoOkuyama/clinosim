@@ -800,10 +800,11 @@ def _simulate_ed_visit(
         if o.order_type == OrderType.MEDICATION:
             # Issue #2866: a dose given in the department is a one-time order
             # (not a daily schedule) and is recorded as administered.
-            if not o.frequency:
-                o.frequency = "ONCE"
+            given_once = not o.frequency
+            if given_once:
+                o.frequency = "once"
             enrich_medication_order(o)
-            if o.frequency == "ONCE":
+            if given_once and o.frequency == "once":
                 # Issue #4569: a dose given once runs no course, so it is not a
                 # running order beside another order of its drug.
                 o.single_dose = True

@@ -70,7 +70,7 @@ def test_a_childs_maintenance_saline_runs_at_the_holliday_segar_rate(country: st
     assert (order.dose_quantity, order.dose_unit) == (rate, "mL/h")
     mars = [m for m in record.medication_administrations if m.order_id == order.order_id]
     assert mars
-    assert all(m.dose == f"{float(rate)}mL/h CONTINUOUS" for m in mars), {m.dose for m in mars}
+    assert all(m.dose == f"{float(rate)}mL/h continuous" for m in mars), {m.dose for m in mars}
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])

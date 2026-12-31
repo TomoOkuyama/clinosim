@@ -100,7 +100,7 @@ def test_ketoacidosis_potassium_is_an_infusion_rate(country_key: str, rate: floa
     drugs = load_disease_protocol("diabetic_ketoacidosis").drugs
     (entry,) = [e for e in drugs["first_line"][country_key] if e.get("drug_id") == "potassium_chloride"]
     (order,) = _orders(entry, country_key)
-    assert (order.dose_quantity, order.dose_unit, order.frequency) == (rate, "mEq/h", "CONTINUOUS")
+    assert (order.dose_quantity, order.dose_unit, order.frequency) == (rate, "mEq/h", "continuous")
 
 
 class _StubRoster:
@@ -124,7 +124,7 @@ def _dose_less_order(**kw) -> Order:
         ordered_by="DR-1",
         status=OrderStatus.PLACED,
         route="topical",
-        frequency="BID",
+        frequency="bid",
         **kw,
     )
 
@@ -169,7 +169,7 @@ def test_a_missed_single_dose_never_records_the_drug_name_as_the_dose(patient_fa
     from clinosim.simulator.medication_pipeline import missed_single_doses
 
     order = _dose_less_order(single_dose=True, dose_text_en=dose_text)
-    order.frequency = "ONCE"
+    order.frequency = "once"
     (caught,) = missed_single_doses(
         patient_factory(patient_id="POP-4291"),
         [order],

@@ -32,13 +32,13 @@ def _enrich(name: str, dose: str = "") -> Order:
 )
 def test_an_infusion_rate_without_a_frequency_is_continuous(name: str, dose: str) -> None:
     order = _enrich(name, dose)
-    assert order.frequency == "CONTINUOUS"
+    assert order.frequency == "continuous"
     assert order.frequency_per_day == 24
 
 
 def test_a_dose_without_a_frequency_is_still_daily() -> None:
     order = _enrich("Furosemide", "40mg IV")
-    assert (order.frequency, order.frequency_per_day) == ("DAILY", 1)
+    assert (order.frequency, order.frequency_per_day) == ("daily", 1)
 
 
 def test_a_product_order_with_a_rate_unit_is_continuous() -> None:
@@ -55,4 +55,4 @@ def test_a_product_order_with_a_rate_unit_is_continuous() -> None:
         dose_unit="mL/h",
     )
     enrich_medication_order(order)
-    assert order.frequency == "CONTINUOUS"
+    assert order.frequency == "continuous"

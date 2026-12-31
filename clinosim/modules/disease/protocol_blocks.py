@@ -557,7 +557,7 @@ class SupportiveItem(BaseModel):
     # which the maintenance-fluid stop rule reads (Issue #4398).
     regimen: str | None = None
     # The cadence of a line whose detail states none: a titrated infusion with no
-    # rate ("NS ... titrate to SBP 80-90 mmHg") is ``CONTINUOUS``, not a few
+    # rate ("NS ... titrate to SBP 80-90 mmHg") is ``continuous``, not a few
     # bag changes a day. A token of ``codes/data/frequency-tokens.yaml``, checked
     # at load (Issue #4335).
     frequency: str | None = None

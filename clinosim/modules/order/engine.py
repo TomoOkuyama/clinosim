@@ -366,7 +366,7 @@ def enrich_medication_order(order: Order, dose_str: str = "") -> Order:
     if parsed.get("single_dose") and not order.single_dose:
         order.single_dose = True
         order.frequency_per_day = order.frequency_per_day or 1
-    # Issue #1337: chronic home meds arrive with ``order.frequency = "DAILY"``
+    # Issue #1337: chronic home meds arrive with ``order.frequency = "daily"``
     # (from ``HomeMedication.frequency = "daily"`` upstream), but
     # ``parse_dose_string("50mcg")`` finds no frequency token in the numeric
     # dose string, so ``frequency_per_day`` stays None. That defaults the
@@ -409,14 +409,14 @@ def enrich_medication_order(order: Order, dose_str: str = "") -> Order:
 
         # The rate unit may survive only in dose_unit (a renamed product order).
         if is_continuous_infusion(f"{dose_str} {order.display_name} {order.dose_unit or ''}"):
-            order.frequency = "CONTINUOUS"
+            order.frequency = "continuous"
             order.frequency_per_day = _freq_per_day().get("continuous")
         elif is_one_time_infusion(f"{dose_str} {order.display_name}"):
             order.frequency = "once"
             order.frequency_per_day = 1
             order.single_dose = True
         else:
-            order.frequency = "DAILY"
+            order.frequency = "daily"
             order.frequency_per_day = 1
     return order
 
@@ -477,12 +477,12 @@ def _apply_range_cadence(s_lower: str, result: dict[str, Any]) -> None:
     if m:
         longer = int(m.group(2))
         if longer > 0:
-            result["frequency"] = re.sub(r"\s+", "", m.group(0)).upper()
+            result["frequency"] = re.sub(r"\s+", "", m.group(0))
             result["frequency_per_day"] = max(1, _HOURS_PER_DAY // longer)
         return
     m = _MINUTE_CADENCE.search(s_lower)
     if m:
-        result["frequency"] = re.sub(r"\s+", "", m.group(0)).upper()
+        result["frequency"] = re.sub(r"\s+", "", m.group(0))
         result["single_dose"] = True
 
 
@@ -602,7 +602,7 @@ def parse_dose_string(dose_str: str) -> dict[str, Any]:
     for token, per_day in _freq_per_day().items():
         # Use word boundaries for safety
         if re.search(rf"\b{re.escape(token)}\b", s_lower):
-            result["frequency"] = token.upper()
+            result["frequency"] = token
             result["frequency_per_day"] = per_day
             break
     else:
@@ -610,11 +610,11 @@ def parse_dose_string(dose_str: str) -> dict[str, Any]:
         # label (no per-day count), so the order is not defaulted to daily.
         for token in _interval_days_by_token():
             if re.search(rf"\b{re.escape(token)}\b", s_lower):
-                result["frequency"] = token.upper()
+                result["frequency"] = token
                 break
         else:
             _apply_range_cadence(s_lower, result)
-    # Issue #2085: keep the PRN qualifier ("1000mg IV q6h PRN" -> "Q6H PRN") so
+    # Issue #2085: keep the PRN qualifier ("1000mg IV q6h PRN" -> "q6h PRN") so
     # the MAR gives the drug on demand and FHIR emits asNeededBoolean.
     if re.search(r"\bprn\b", s_lower):
         result["frequency"] = f"{result.get('frequency', '')} PRN".strip()
@@ -913,7 +913,7 @@ def protocol_medication_orders(
         order.dose_quantity = infusion_parsed.get("dose_quantity")
         order.dose_unit = infusion_parsed.get("dose_unit", "")
         order.dose_max_quantity = infusion_parsed.get("dose_max_quantity")
-        order.frequency = "CONTINUOUS"
+        order.frequency = "continuous"
         order.frequency_per_day = _freq_per_day().get("continuous")
         order.route = infusion_parsed.get("route") or order.route
         order.duration_days = med_spec.get("duration_days", infusion_parsed.get("duration_days"))
@@ -978,7 +978,7 @@ def phased_orders(order: Order, phases: list[Phase], drug_name: str, states_regi
         step.frequency = parsed.get("frequency", "")
         step.frequency_per_day = parsed.get("frequency_per_day")
         if _STATED_RATE.search(phase.text):
-            step.frequency = "CONTINUOUS"
+            step.frequency = "continuous"
             step.frequency_per_day = _freq_per_day().get("continuous")
         elif phase.length is not None and phase.length < timedelta(hours=1):
             step.frequency, step.frequency_per_day, step.single_dose = "once", 1, True
