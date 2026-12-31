@@ -1087,6 +1087,8 @@
       
         
       
+        
+      
     
     
     
@@ -1481,6 +1483,34 @@
     
   
     Decision points
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../person-attributes-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Person attributes
   
 
     
@@ -2709,6 +2739,8 @@
       
         
       
+        
+      
     
     
     
@@ -2864,6 +2896,34 @@
     
   
     Editing and checking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../clinical/person-attributes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Person attributes
   
 
     
@@ -4351,10 +4411,10 @@
 <td><code>condition_name</code> (baseline 0)</td>
 </tr>
 <tr>
-<td>A level of an attribute is <code>&lt;attribute&gt;_&lt;level&gt;</code>; an event before the stay is <code>prior_&lt;event&gt;</code>; a current chronic disease is the disease name; taking a drug class is <code>&lt;class&gt;_use</code>.</td>
+<td>A level of an attribute is <code>&lt;attribute&gt;_&lt;level&gt;</code>, a final <code>_status</code> of the attribute id left out, and is declared with the attribute (<a href="../person-attributes-spec/"><code>person-attributes-spec.md</code></a>); an event before the stay is <code>prior_&lt;event&gt;</code>; a current chronic disease is the disease name; taking a drug class is <code>&lt;class&gt;_use</code>.</td>
 <td>—</td>
-<td><code>alcohol_use_heavy</code>, <code>prior_stroke</code>, <code>heart_failure</code>, <code>anticoagulant_use</code></td>
-<td>registry tests of the condition-vocabulary spec</td>
+<td><code>alcohol_use_heavy</code>, <code>smoking_current</code>, <code>prior_stroke</code>, <code>heart_failure</code>, <code>anticoagulant_use</code></td>
+<td>load check of the declarations (<code>load_person_attributes</code>); registry tests of the condition-vocabulary spec</td>
 </tr>
 <tr>
 <td>The key <code>condition</code> holds an evaluated name only. A sentence for a reader (a monitoring trigger) is under <code>description</code>.</td>

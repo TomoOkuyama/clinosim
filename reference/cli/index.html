@@ -1082,6 +1082,8 @@
       
         
       
+        
+      
     
     
     
@@ -1340,6 +1342,34 @@
     
   
     Decision points
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/person-attributes-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Person attributes
   
 
     
@@ -1787,6 +1817,17 @@
     <span class="md-ellipsis">
       
         clinosim list-diseases
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clinosim-check-attributes--person-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clinosim check-attributes — person attributes
       
     </span>
   </a>
@@ -2827,6 +2868,8 @@
       
         
       
+        
+      
     
     
     
@@ -2982,6 +3025,34 @@
     
   
     Editing and checking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../clinical/person-attributes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Person attributes
   
 
     
@@ -4157,6 +4228,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#clinosim-check-attributes--person-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clinosim check-attributes — person attributes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#clinosim-enumerate--exhaustive-debug" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4722,6 +4804,35 @@ encounter YAML.</p>
 (<code>clinosim/modules/disease/reference_data/*.yaml</code>) + 48 ED /
 outpatient encounter conditions
 (<code>clinosim/modules/encounter/reference_data/*.yaml</code>).</p>
+<h2 id="clinosim-check-attributes--person-attributes"><code>clinosim check-attributes</code> — person attributes<a class="headerlink" href="#clinosim-check-attributes--person-attributes" title="Permanent link">&para;</a></h2>
+<p>Checks the declarations of the person attributes (<code>clinosim/modules/clinical_course/reference_data/person_attributes/*.yaml</code>: smoking status, alcohol use, body mass index, occupation, marital status): every decision point a declaration lists is backed by a line of YAML or by the code it names, every export file writes the field, and a country table draws only declared levels. Prints one line per attribute and <code>FAIL &lt;file&gt;: &lt;key&gt;: &lt;what is wrong&gt;</code> for each fault; exits 1 when there is one.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--cohort DIR</code></td>
+<td>—</td>
+<td>Also print each attribute's declared indicators per level from a generated cohort (<code>--format cif</code>)</td>
+</tr>
+<tr>
+<td><code>--attribute ID</code></td>
+<td>all</td>
+<td>Only this attribute</td>
+</tr>
+<tr>
+<td><code>--min-age N</code>, <code>--max-age N</code></td>
+<td>—</td>
+<td>With <code>--cohort</code>: only patients in this age range</td>
+</tr>
+</tbody>
+</table>
+<p>A cohort holds the people who came to the hospital in the period, so a share is among patients. Guide: <a href="../../clinical/person-attributes/">person attributes</a>.</p>
 <h2 id="clinosim-enumerate--exhaustive-debug"><code>clinosim enumerate</code> — exhaustive debug<a class="headerlink" href="#clinosim-enumerate--exhaustive-debug" title="Permanent link">&para;</a></h2>
 <p>Generates exactly one patient per (disease × severity ×
 course_archetype) plus per (encounter × severity). Population-driven

@@ -1076,6 +1076,8 @@
       
         
       
+        
+      
     
     
     
@@ -1334,6 +1336,34 @@
     
   
     Decision points
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/person-attributes-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Person attributes
   
 
     
@@ -2562,6 +2592,8 @@
       
         
       
+        
+      
     
     
     
@@ -2717,6 +2749,34 @@
     
   
     Editing and checking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../clinical/person-attributes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Person attributes
   
 
     
@@ -3892,6 +3952,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#clinosim-check-attributes--個人の属性" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clinosim check-attributes — 個人の属性
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#clinosim-enumerate--網羅的デバッグ" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4453,6 +4524,35 @@ narrative version が与える) から emit。</p>
 <p>全 36 入院疾患プロトコル (<code>clinosim/modules/disease/reference_data/*.yaml</code>)
 + 48 ED / 外来 encounter 症状
 (<code>clinosim/modules/encounter/reference_data/*.yaml</code>) を表示。</p>
+<h2 id="clinosim-check-attributes--個人の属性"><code>clinosim check-attributes</code> — 個人の属性<a class="headerlink" href="#clinosim-check-attributes--個人の属性" title="Permanent link">&para;</a></h2>
+<p>個人の属性の宣言 (<code>clinosim/modules/clinical_course/reference_data/person_attributes/*.yaml</code>: 喫煙状況、飲酒、BMI、職業、婚姻状況) を検査する。宣言が挙げる判定点がすべて YAML の行または名指ししたコードで裏付けられていること、出力ファイルがそのフィールドを書いていること、国の表が宣言済みの水準だけを抽選することを確かめる。属性ごとに 1 行を表示し、不備ごとに <code>FAIL &lt;file&gt;: &lt;key&gt;: &lt;what is wrong&gt;</code> を表示する。不備があれば終了コード 1。</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--cohort DIR</code></td>
+<td>—</td>
+<td>生成済みコホート (<code>--format cif</code>) から、各属性の宣言済み指標を水準ごとに表示</td>
+</tr>
+<tr>
+<td><code>--attribute ID</code></td>
+<td>全属性</td>
+<td>この属性だけ</td>
+</tr>
+<tr>
+<td><code>--min-age N</code>, <code>--max-age N</code></td>
+<td>—</td>
+<td><code>--cohort</code> 指定時: この年齢範囲の患者だけ</td>
+</tr>
+</tbody>
+</table>
+<p>コホートに含まれるのは期間中に病院に来た人なので、割合は患者の中での値である。ガイド: <a href="../../clinical/person-attributes.ja/">個人の属性</a>。</p>
 <h2 id="clinosim-enumerate--網羅的デバッグ"><code>clinosim enumerate</code> — 網羅的デバッグ<a class="headerlink" href="#clinosim-enumerate--網羅的デバッグ" title="Permanent link">&para;</a></h2>
 <p>(疾患 × severity × course_archetype) と (encounter × severity) の
 各組合わせをそれぞれ 1 患者ずつ生成。集団駆動サンプリングは大 <code>-p</code>

@@ -1076,6 +1076,8 @@
       
         
       
+        
+      
     
     
     
@@ -1334,6 +1336,34 @@
     
   
     Decision points
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../person-attributes-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Person attributes
   
 
     
@@ -2562,6 +2592,8 @@
       
         
       
+        
+      
     
     
     
@@ -2717,6 +2749,34 @@
     
   
     Editing and checking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../clinical/person-attributes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Person attributes
   
 
     
@@ -4204,10 +4264,10 @@
 <td><code>condition_name</code> (基準値 0)</td>
 </tr>
 <tr>
-<td>属性の水準は <code>&lt;属性&gt;_&lt;水準&gt;</code>、入院前の出来事は <code>prior_&lt;出来事&gt;</code>、現在の慢性疾患は疾患名、薬効群の服用は <code>&lt;薬効群&gt;_use</code>。</td>
+<td>属性の水準は <code>&lt;属性&gt;_&lt;水準&gt;</code> (属性 id 末尾の <code>_status</code> は省く) で、属性とともに宣言する (<a href="../person-attributes-spec.ja/"><code>person-attributes-spec.ja.md</code></a>)。入院前の出来事は <code>prior_&lt;出来事&gt;</code>、現在の慢性疾患は疾患名、薬効群の服用は <code>&lt;薬効群&gt;_use</code>。</td>
 <td>—</td>
-<td><code>alcohol_use_heavy</code>、<code>prior_stroke</code>、<code>heart_failure</code>、<code>anticoagulant_use</code></td>
-<td>条件語彙の仕様のレジストリテスト</td>
+<td><code>alcohol_use_heavy</code>、<code>smoking_current</code>、<code>prior_stroke</code>、<code>heart_failure</code>、<code>anticoagulant_use</code></td>
+<td>宣言の読み込み時検査 (<code>load_person_attributes</code>)、条件語彙の仕様のレジストリテスト</td>
 </tr>
 <tr>
 <td>キー <code>condition</code> には評価される名前だけを書く。読み手向けの文(監視トリガー)は <code>description</code> に書く。</td>

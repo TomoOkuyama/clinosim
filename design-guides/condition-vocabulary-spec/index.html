@@ -1198,6 +1198,8 @@
       
         
       
+        
+      
     
     
     
@@ -1459,6 +1461,34 @@
     
   
     Decision points
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../person-attributes-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Person attributes
   
 
     
@@ -2687,6 +2717,8 @@
       
         
       
+        
+      
     
     
     
@@ -2842,6 +2874,34 @@
     
   
     Editing and checking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../clinical/person-attributes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Person attributes
   
 
     
@@ -4184,7 +4244,7 @@
 <h2 id="4-adding-a-predicate">4. Adding a predicate<a class="headerlink" href="#4-adding-a-predicate" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Find the owner.</strong> The module that owns the inputs evaluates the name: a physiology state or a patient fact in <code>clinical_course</code> (or the value sets, for a named patient condition), the stay's devices in <code>device</code>, a document fact in <code>document</code>. Never evaluate it in the registry module.</li>
-<li><strong>Register the name.</strong> A disease-protocol vocabulary: add it to the step of its kind in the vocabulary's builder (<code>build_risk_factor_registry</code>, <code>build_severity_modifier_registry</code>, <code>build_archetype_modifier_registry</code>), in the resolution order; a number belongs in a name family or a comparison, never in a new exact name per value. A device criterion or a contradiction rule: add a <code>NamedCondition</code> to <code>NAMED_CONDITIONS</code> and the evaluation to the owner's evaluator, in the same change. A name that cannot be evaluated yet goes to the vocabulary's <code>planned</code> set, not into the evaluator as a constant False.</li>
+<li><strong>Register the name.</strong> A name that is a level of, or a limit on, an attribute of a person (<code>smoking_current</code>, <code>obesity</code>, <code>malnutrition</code>) is not registered in code: it is written under <code>conditions</code> of the attribute's declaration, from which the person vocabulary is built with the attribute id as the kind (<a href="../person-attributes-spec/"><code>person-attributes-spec.md</code></a> §3). Any other name of a disease-protocol vocabulary: add it to the step of its kind in the vocabulary's builder (<code>build_risk_factor_registry</code>, <code>build_severity_modifier_registry</code>, <code>build_archetype_modifier_registry</code>), in the resolution order; a number belongs in a name family or a comparison, never in a new exact name per value. A device criterion or a contradiction rule: add a <code>NamedCondition</code> to <code>NAMED_CONDITIONS</code> and the evaluation to the owner's evaluator, in the same change. A name that cannot be evaluated yet goes to the vocabulary's <code>planned</code> set, not into the evaluator as a constant False.</li>
 <li><strong>Test it.</strong> A unit test of the owner evaluates the name on facts where it holds and where it does not; the registry guards above must still pass (the evaluator produces exactly the registered names).</li>
 <li><strong>State it.</strong> When the name brings a rule a reader needs (a new kind, a new form, a new vocabulary), add a row to §3 or §2 as a pending fragment (<code>docs/design-guides/pending-rows/</code>), English and Japanese.</li>
 </ol>

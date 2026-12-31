@@ -1076,6 +1076,8 @@
       
         
       
+        
+      
     
     
     
@@ -1334,6 +1336,34 @@
     
   
     Decision points
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../person-attributes-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Person attributes
   
 
     
@@ -2562,6 +2592,8 @@
       
         
       
+        
+      
     
     
     
@@ -2717,6 +2749,34 @@
     
   
     Editing and checking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../clinical/person-attributes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Person attributes
   
 
     
@@ -4059,7 +4119,7 @@
 <h2 id="4-述語の追加">4. 述語の追加<a class="headerlink" href="#4-述語の追加" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>所有者を見つける。</strong> 名前は、その入力を持つモジュールが評価する。生理状態や患者の事実は <code>clinical_course</code> (名前付きの患者の病態は値集合)、入院中のデバイスは <code>device</code>、文書の事実は <code>document</code>。レジストリのモジュールで評価してはならない。</li>
-<li><strong>名前を登録する。</strong> 疾患プロトコルの語彙: 語彙の組み立て関数 (<code>build_risk_factor_registry</code>、<code>build_severity_modifier_registry</code>、<code>build_archetype_modifier_registry</code>) の、その種類の段に解決順を守って足す。数値は名前の族か比較式に入れ、値ごとに新しい完全一致の名前を作らない。デバイスの条件や矛盾規則: 同じ変更で <code>NAMED_CONDITIONS</code> に <code>NamedCondition</code> を足し、所有者の評価関数に評価を足す。まだ評価できない名前は語彙の <code>planned</code> の集合に入れ、評価関数に定数 False として書かない。</li>
+<li><strong>名前を登録する。</strong> 個人の属性の水準や数値の限界である名前 (<code>smoking_current</code>、<code>obesity</code>、<code>malnutrition</code>) はコードでは登録しない。属性の宣言の <code>conditions</code> に書くと、そこから個人の語彙が組み立てられ、種別は属性の id になる (<a href="../person-attributes-spec.ja/"><code>person-attributes-spec.ja.md</code></a> §3)。それ以外の疾患プロトコルの語彙の名前: 語彙の組み立て関数 (<code>build_risk_factor_registry</code>、<code>build_severity_modifier_registry</code>、<code>build_archetype_modifier_registry</code>) の、その種類の段に解決順を守って足す。数値は名前の族か比較式に入れ、値ごとに新しい完全一致の名前を作らない。デバイスの条件や矛盾規則: 同じ変更で <code>NAMED_CONDITIONS</code> に <code>NamedCondition</code> を足し、所有者の評価関数に評価を足す。まだ評価できない名前は語彙の <code>planned</code> の集合に入れ、評価関数に定数 False として書かない。</li>
 <li><strong>テストする。</strong> 所有者の単体テストが、名前が成り立つ事実と成り立たない事実で評価する。上のレジストリのガード (評価関数が登録された名前をちょうど生成する) も通ること。</li>
 <li><strong>仕様に書く。</strong> 読み手が知るべき規則 (新しい種類、新しい形、新しい語彙) を伴う名前なら、§3 か §2 の行を保留中の断片 (<code>docs/design-guides/pending-rows/</code>) として英語と日本語で足す。</li>
 </ol>
