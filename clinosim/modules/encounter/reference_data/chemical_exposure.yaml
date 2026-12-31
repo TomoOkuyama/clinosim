@@ -28,7 +28,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: chemical_exposure
-icd10_code: "T54.9"
+icd_code: "T54.9"
 chief_complaint:
   en: "Chemical exposure at workplace (skin/eye/inhalation)"
   ja: "化学物質曝露（労災・皮膚/眼/吸入）"

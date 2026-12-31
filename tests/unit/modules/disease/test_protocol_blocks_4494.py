@@ -110,7 +110,11 @@ def test_the_protocol_keeps_the_blocks_as_written(monkeypatch: pytest.MonkeyPatc
         ),
         ("diagnostic", {"diagnosis_progression": {"a": [["0.5", "I50.9"]]}}, "diagnosis_progression.a[0][0]"),
         ("diagnostic", {"likelihood_ratios": {"crp": {"a": {"pos": 2.0}}}}, "diagnostic.likelihood_ratios.crp.a"),
-        ("diagnostic", {"differential": [{"disease": "a", "icd": "pneumonia", "name": "x", "prior": 0.5}]}, "ICD-10"),
+        (
+            "diagnostic",
+            {"differential": [{"disease": "a", "icd_code": "pneumonia", "name": "x", "prior": 0.5}]},
+            "ICD-10",
+        ),
         ("likelihood_ratios", {"crp": {"a": "high"}}, "only `note` is text"),
         ("likelihood_ratios", {"crp": {"a": {"pos": 2.0, "neg": 0.5}}}, "likelihood_ratios.crp.a"),
         ("order_protocols", {"admission_orders": {"labs": [{"test": "CRP", "probability": 2}]}}, "probability"),

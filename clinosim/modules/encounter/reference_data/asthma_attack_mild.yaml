@@ -31,7 +31,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: asthma_attack_mild
-icd10_code: "J45.901"
+icd_code: "J45.901"
 chief_complaint:
   en: "Wheezing, dyspnea, chest tightness"
   ja: "喘鳴・呼吸困難・胸部絞扼感"

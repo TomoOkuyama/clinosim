@@ -137,14 +137,14 @@ order_protocols:
 diagnostic:
   diagnostic_difficulty: 0.30  # clinical + labs + imaging usually confirmatory, but cause identification varies
   differential:
-    - {disease: "liver_cirrhosis_decompensated", icd: "K74.60", name: "Decompensated cirrhosis", prior: 0.55}
-    - {disease: "heart_failure", icd: "I50.9", name: "Right heart failure with hepatic congestion", prior: 0.10}
-    - {disease: "budd_chiari_syndrome", icd: "I82.0", name: "Budd-Chiari syndrome", prior: 0.03}
-    - {disease: "hepatocellular_carcinoma", icd: "C22.0", name: "Hepatocellular carcinoma", prior: 0.08}
-    - {disease: "peritoneal_carcinomatosis", icd: "C78.6", name: "Peritoneal carcinomatosis", prior: 0.05}
-    - {disease: "nephrotic_syndrome", icd: "N04.9", name: "Nephrotic syndrome", prior: 0.03}
-    - {disease: "acute_hepatitis", icd: "K72.0", name: "Acute hepatic failure", prior: 0.05}
-    - {disease: "other", icd: "R18.8", name: "Other causes of ascites", prior: 0.11}
+    - {disease: "liver_cirrhosis_decompensated", icd_code: "K74.60", name: "Decompensated cirrhosis", prior: 0.55}
+    - {disease: "heart_failure", icd_code: "I50.9", name: "Right heart failure with hepatic congestion", prior: 0.10}
+    - {disease: "budd_chiari_syndrome", icd_code: "I82.0", name: "Budd-Chiari syndrome", prior: 0.03}
+    - {disease: "hepatocellular_carcinoma", icd_code: "C22.0", name: "Hepatocellular carcinoma", prior: 0.08}
+    - {disease: "peritoneal_carcinomatosis", icd_code: "C78.6", name: "Peritoneal carcinomatosis", prior: 0.05}
+    - {disease: "nephrotic_syndrome", icd_code: "N04.9", name: "Nephrotic syndrome", prior: 0.03}
+    - {disease: "acute_hepatitis", icd_code: "K72.0", name: "Acute hepatic failure", prior: 0.05}
+    - {disease: "other", icd_code: "R18.8", name: "Other causes of ascites", prior: 0.11}
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE

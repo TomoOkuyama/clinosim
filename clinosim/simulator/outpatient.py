@@ -1233,7 +1233,7 @@ def _visit_diagnosis_code(
     # Determine diagnosis code — prefer encounter YAML, fall back to chronic/Z-code
     dx_code = ""
 
-    # First priority: encounter YAML icd10_code (for screenings, vaccinations, etc.)
+    # First priority: encounter YAML icd_code (for screenings, vaccinations, etc.)
     if chronic_code:
         try:
             from clinosim.modules.encounter.protocol import load_encounter_condition
@@ -1241,9 +1241,9 @@ def _visit_diagnosis_code(
             enc_proto = load_encounter_condition(chronic_code)
             # Issue #4693: a visit scheduled by a chronic condition (knee
             # injection for M17) is coded by that condition, like a chronic
-            # follow-up; a protocol with no such trigger keeps its icd10_code.
+            # follow-up; a protocol with no such trigger keeps its icd_code.
             schedule = enc_proto.get("condition_schedule") or {}
-            dx_code = schedule.get("chronic_condition") or enc_proto.get("icd10_code", "")
+            dx_code = schedule.get("chronic_condition") or enc_proto.get("icd_code", "")
         except FileNotFoundError:
             pass
 
@@ -1655,7 +1655,7 @@ def _protocol_visit_prescription(
     protocol = load_encounter_condition(protocol_id)
     if not protocol.get("discharge_prescriptions"):
         return None
-    indications = [str(protocol["icd10_code"])] if protocol.get("icd10_code") else []
+    indications = [str(protocol["icd_code"])] if protocol.get("icd_code") else []
     for chronic in patient.chronic_conditions:
         code = getattr(chronic, "code", None) or getattr(chronic, "icd10_code", None)
         if code:

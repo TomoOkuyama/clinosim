@@ -28,7 +28,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: vertigo
-icd10_code: "R42"
+icd_code: "R42"
 chief_complaint:
   en: "Dizziness, room spinning, nausea"
   ja: "めまい・回転性めまい・嘔気"

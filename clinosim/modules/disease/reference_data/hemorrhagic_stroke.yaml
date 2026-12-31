@@ -376,12 +376,12 @@ outcome_benchmarks:
 diagnostic:
   diagnostic_difficulty: 0.15  # CT confirms ICH immediately
   differential:
-    - {disease: "hemorrhagic_stroke", icd: "I61.9", name: "Intracerebral hemorrhage", prior: 0.65}
-    - {disease: "cerebral_infarction", icd: "I63.9", name: "Ischemic stroke", prior: 0.15}
-    - {disease: "subarachnoid_hemorrhage", icd: "I60.9", name: "Subarachnoid hemorrhage", prior: 0.08}
-    - {disease: "brain_tumor", icd: "C71.9", name: "Brain tumor with hemorrhage", prior: 0.05}
-    - {disease: "subdural_hematoma", icd: "I62.0", name: "Subdural hematoma", prior: 0.04}
-    - {disease: "other", icd: "G93.4", name: "Other intracranial cause", prior: 0.03}
+    - {disease: "hemorrhagic_stroke", icd_code: "I61.9", name: "Intracerebral hemorrhage", prior: 0.65}
+    - {disease: "cerebral_infarction", icd_code: "I63.9", name: "Ischemic stroke", prior: 0.15}
+    - {disease: "subarachnoid_hemorrhage", icd_code: "I60.9", name: "Subarachnoid hemorrhage", prior: 0.08}
+    - {disease: "brain_tumor", icd_code: "C71.9", name: "Brain tumor with hemorrhage", prior: 0.05}
+    - {disease: "subdural_hematoma", icd_code: "I62.0", name: "Subdural hematoma", prior: 0.04}
+    - {disease: "other", icd_code: "G93.4", name: "Other intracranial cause", prior: 0.03}
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES

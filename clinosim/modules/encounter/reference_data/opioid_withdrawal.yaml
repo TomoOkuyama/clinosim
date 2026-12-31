@@ -41,7 +41,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: opioid_withdrawal
-icd10_code: "F11.23"
+icd_code: "F11.23"
 chief_complaint:
   en: "Opioid withdrawal: body aches, vomiting, anxiety"
   ja: "オピオイド離脱症状（全身痛・嘔吐・不安）"

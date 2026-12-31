@@ -156,7 +156,7 @@ def ed_diagnosis_code(spec: dict, patient: PatientProfile, *, country: str, enco
     prefix the patient carries (e.g. recurrent vs single-episode depression,
     Issue #2124), else the code in ``country`` of the protocol's drawn
     ``diagnosis_variants`` entry (:func:`ed_diagnosis_variant`), else
-    ``icd10_code``. Same key and helper as the disease protocols'
+    ``icd_code``. Same key and helper as the disease protocols'
     ``icd_codes.by_chronic_prefix`` (Issue #2290)."""
     refined = code_by_chronic_prefix(spec.get("by_chronic_prefix"), patient)
     if refined:
@@ -164,7 +164,7 @@ def ed_diagnosis_code(spec: dict, patient: PatientProfile, *, country: str, enco
     variant = ed_diagnosis_variant(spec, encounter_id)
     if variant is not None:
         return str(variant["codes"][country_slot(country)])
-    return str(spec.get("icd10_code") or "R69")  # R69 = Illness, unspecified
+    return str(spec.get("icd_code") or "R69")  # R69 = Illness, unspecified
 
 
 def ed_lab_result_time(visit_time: datetime, ordered_datetime: datetime, result_offset_minutes: int) -> datetime:

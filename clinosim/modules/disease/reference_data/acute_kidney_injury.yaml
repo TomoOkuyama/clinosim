@@ -215,13 +215,13 @@ diagnostic:
   # deferred (deliberately not modelled, Issue #1353) and would require its own
   # disease branch, not this AKI differential row.
   differential:
-    - {disease: "prerenal_aki", icd: "N17.9", name: "Prerenal AKI (dehydration, hypoperfusion)", prior: 0.55}
-    - {disease: "intrinsic_renal_atn", icd: "N17.0", name: "Acute tubular necrosis", prior: 0.20}
-    - {disease: "postrenal_obstruction", icd: "N13.9", name: "Obstructive uropathy", prior: 0.10}
-    - {disease: "glomerulonephritis", icd: "N05.9", name: "Rapidly progressive GN", prior: 0.05}
-    - {disease: "interstitial_nephritis", icd: "N14.1", name: "Drug-induced acute interstitial nephritis", prior: 0.05}
-    - {disease: "hepatorenal_syndrome", icd: "K76.7", name: "Hepatorenal syndrome", prior: 0.03}
-    - {disease: "other", icd: "N17.8", name: "Other causes of AKI", prior: 0.02}
+    - {disease: "prerenal_aki", icd_code: "N17.9", name: "Prerenal AKI (dehydration, hypoperfusion)", prior: 0.55}
+    - {disease: "intrinsic_renal_atn", icd_code: "N17.0", name: "Acute tubular necrosis", prior: 0.20}
+    - {disease: "postrenal_obstruction", icd_code: "N13.9", name: "Obstructive uropathy", prior: 0.10}
+    - {disease: "glomerulonephritis", icd_code: "N05.9", name: "Rapidly progressive GN", prior: 0.05}
+    - {disease: "interstitial_nephritis", icd_code: "N14.1", name: "Drug-induced acute interstitial nephritis", prior: 0.05}
+    - {disease: "hepatorenal_syndrome", icd_code: "K76.7", name: "Hepatorenal syndrome", prior: 0.03}
+    - {disease: "other", icd_code: "N17.8", name: "Other causes of AKI", prior: 0.02}
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE

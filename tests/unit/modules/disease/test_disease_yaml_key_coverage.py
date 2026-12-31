@@ -115,7 +115,7 @@ ENCOUNTER_TOP_KEYS = frozenset(
         "disposition",
         "disposition_by_severity",  # Issue #2124 (simulator/emergency.py ed_disposition)
         "encounter_type",
-        "icd10_code",
+        "icd_code",
         "by_chronic_prefix",  # Issue #2124/#2290 (simulator/emergency.py ed_diagnosis_code)
         "diagnosis_variants",  # Issue #3279 (simulator/emergency.py ed_diagnosis_code)
         "external_cause",  # Issue #5086 (simulator/emergency.py: the secondary external-cause code of an injury visit)

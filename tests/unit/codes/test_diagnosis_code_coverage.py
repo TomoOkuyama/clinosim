@@ -10,7 +10,7 @@ the subset is *closed over what is actually emittable*:
     (true WHO ICD-10 — JP no longer relies on ICD-10-CM cross-fallback; see AD/PR for
     JP WHO-granularity migration).
 
-C ranges over every disease icd_codes (primary + variants), every encounter icd10_code and
+C ranges over every disease icd_codes (primary + variants), every encounter icd_code and
 per-country diagnosis_variants code, the differential tables, family history, the locale
 chronic prevalence and comorbidity tables, chronic follow-up, the Python-written lifestyle
 codes, perinatal codes, the longitudinal onset events, stroke sequelae and implied chronic
@@ -60,8 +60,8 @@ def _emittable_internal_codes() -> set[str]:
                     codes.add(v["code"])
     for fp in glob.glob(os.path.join(ROOT, "clinosim/modules/encounter/reference_data/*.yaml")):
         d = yaml.safe_load(open(fp)) or {}
-        if d.get("icd10_code"):
-            codes.add(d["icd10_code"])
+        if d.get("icd_code"):
+            codes.add(d["icd_code"])
     return codes
 
 
@@ -94,8 +94,8 @@ def _engine_differential_codes() -> set[str]:
     codes: set[str] = set()
     for rows in data.get("differentials", {}).values():
         for entry in rows:
-            if entry.get("icd"):
-                codes.add(entry["icd"])
+            if entry.get("icd_code"):
+                codes.add(entry["icd_code"])
     for rows in data.get("diagnosis_progression", {}).values():
         for row in rows:
             if len(row) >= 2 and row[1]:

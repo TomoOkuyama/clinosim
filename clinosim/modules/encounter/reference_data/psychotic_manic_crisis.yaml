@@ -46,7 +46,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: psychotic_manic_crisis
-icd10_code: "F20.9"
+icd_code: "F20.9"
 # Bipolar disorder codes the crisis under F31.
 by_chronic_prefix:
   F31: "F31.9"

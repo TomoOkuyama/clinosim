@@ -37,7 +37,7 @@ def _codes(country: str, n: int = 400) -> list[str]:
 
 def test_minor_burn_protocol_no_longer_codes_t30() -> None:
     spec = load_encounter_condition("minor_burn")
-    assert "T30" not in str(spec.get("icd10_code", ""))
+    assert "T30" not in str(spec.get("icd_code", ""))
     assert all("T30" not in code for v in spec["diagnosis_variants"] for code in v["codes"].values())
 
 
@@ -118,7 +118,7 @@ def test_validator_rejects_a_non_positive_weight() -> None:
 
 def test_validator_takes_exactly_one_of_code_or_variants() -> None:
     both = _base()
-    both["icd10_code"] = "T23.201A"
+    both["icd_code"] = "T23.201A"
     with pytest.raises(ValidationError, match="exactly one"):
         EncounterConditionProtocol.model_validate(both)
     neither = _base()
@@ -129,4 +129,4 @@ def test_validator_takes_exactly_one_of_code_or_variants() -> None:
 
 def test_single_code_protocols_unchanged() -> None:
     spec = load_encounter_condition("anxiety_panic_attack")
-    assert ed_diagnosis_code(spec, _patient(), country="US", encounter_id="ENC-1") == spec["icd10_code"]
+    assert ed_diagnosis_code(spec, _patient(), country="US", encounter_id="ENC-1") == spec["icd_code"]

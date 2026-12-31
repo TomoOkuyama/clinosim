@@ -30,7 +30,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: shoulder_dislocation
-icd10_code: "S43.006A"
+icd_code: "S43.006A"
 chief_complaint:
   en: "Shoulder injury after fall, unable to move arm"
   ja: "転倒後の肩関節損傷（上肢挙上不能）"

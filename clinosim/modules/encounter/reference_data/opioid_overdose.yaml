@@ -44,7 +44,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: opioid_overdose
-icd10_code: "T40.411A"
+icd_code: "T40.411A"
 chief_complaint:
   en: "Unresponsive, suspected opioid overdose"
   ja: "意識障害（オピオイド過量摂取疑い）"

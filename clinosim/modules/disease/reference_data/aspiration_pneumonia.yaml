@@ -131,14 +131,14 @@ order_protocols:
 diagnostic:
   diagnostic_difficulty: 0.25  # clinical history + CXR pattern, but overlap with CAP
   differential:
-    - {disease: "aspiration_pneumonia", icd: "J69.0", name: "Aspiration pneumonia", prior: 0.50}
-    - {disease: "bacterial_pneumonia", icd: "J18.9", name: "Community-acquired pneumonia", prior: 0.20}
-    - {disease: "chemical_pneumonitis", icd: "J68.0", name: "Chemical pneumonitis (sterile aspiration)", prior: 0.08}
-    - {disease: "heart_failure_exacerbation", icd: "I50.9", name: "Heart failure with pulmonary edema", prior: 0.07}
-    - {disease: "pulmonary_embolism", icd: "I26.9", name: "Pulmonary embolism", prior: 0.04}
-    - {disease: "lung_abscess", icd: "J85.2", name: "Lung abscess", prior: 0.03}
-    - {disease: "tuberculosis", icd: "A15.0", name: "Pulmonary tuberculosis", prior: 0.03}
-    - {disease: "other", icd: "J98.4", name: "Other disorders of lung", prior: 0.05}
+    - {disease: "aspiration_pneumonia", icd_code: "J69.0", name: "Aspiration pneumonia", prior: 0.50}
+    - {disease: "bacterial_pneumonia", icd_code: "J18.9", name: "Community-acquired pneumonia", prior: 0.20}
+    - {disease: "chemical_pneumonitis", icd_code: "J68.0", name: "Chemical pneumonitis (sterile aspiration)", prior: 0.08}
+    - {disease: "heart_failure_exacerbation", icd_code: "I50.9", name: "Heart failure with pulmonary edema", prior: 0.07}
+    - {disease: "pulmonary_embolism", icd_code: "I26.9", name: "Pulmonary embolism", prior: 0.04}
+    - {disease: "lung_abscess", icd_code: "J85.2", name: "Lung abscess", prior: 0.03}
+    - {disease: "tuberculosis", icd_code: "A15.0", name: "Pulmonary tuberculosis", prior: 0.03}
+    - {disease: "other", icd_code: "J98.4", name: "Other disorders of lung", prior: 0.05}
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE

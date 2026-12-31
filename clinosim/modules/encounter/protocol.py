@@ -870,11 +870,11 @@ class EncounterConditionProtocol(BaseModel):
     condition_id: str
     # The visit's diagnosis code, or ``diagnosis_variants`` when the code
     # varies per visit (Issue #3279); a protocol has exactly one of them.
-    icd10_code: str | None = None
+    icd_code: str | None = None
     diagnosis_variants: list[_DiagnosisVariant] = []
     # Issue #5086: the secondary external-cause code of an injury visit, per
     # country slot (``us`` / ``jp``). The visit's principal diagnosis is the
-    # injury (``icd10_code`` / ``diagnosis_variants``); a chapter XX code is
+    # injury (``icd_code`` / ``diagnosis_variants``); a chapter XX code is
     # never the first-listed diagnosis.
     external_cause: dict[str, list[_ExternalCause]] = {}
     chief_complaint: str | dict[str, str]  # str or {en: "...", ja: "..."}
@@ -1021,7 +1021,7 @@ class EncounterConditionProtocol(BaseModel):
         """A chapter XX (V, W, X, Y) code is never the visit's principal
         diagnosis (ICD-10-CM Official Guidelines I.C.20; WHO ICD-10 chapter XX
         note): it is listed under ``external_cause`` beside an injury code."""
-        principal = [self.icd10_code or ""] + [c for v in self.diagnosis_variants for c in v.codes.values()]
+        principal = [self.icd_code or ""] + [c for v in self.diagnosis_variants for c in v.codes.values()]
         bad = sorted({c for c in principal if c[:1].upper() in {"V", "W", "X", "Y"}})
         if bad:
             raise ValueError(f"{self.condition_id}: external-cause code(s) {bad} cannot be the principal diagnosis")
@@ -1029,8 +1029,8 @@ class EncounterConditionProtocol(BaseModel):
 
     @model_validator(mode="after")
     def _one_diagnosis_source(self) -> EncounterConditionProtocol:
-        if bool(self.icd10_code) == bool(self.diagnosis_variants):
-            raise ValueError(f"{self.condition_id}: give exactly one of icd10_code and diagnosis_variants")
+        if bool(self.icd_code) == bool(self.diagnosis_variants):
+            raise ValueError(f"{self.condition_id}: give exactly one of icd_code and diagnosis_variants")
         return self
 
     @model_validator(mode="after")

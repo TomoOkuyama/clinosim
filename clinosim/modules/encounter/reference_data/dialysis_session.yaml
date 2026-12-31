@@ -33,7 +33,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: dialysis_session
-icd10_code: "Z99.2"
+icd_code: "Z99.2"
 chief_complaint:
   en: "Scheduled hemodialysis session"
   ja: "定期血液透析"

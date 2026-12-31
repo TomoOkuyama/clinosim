@@ -8,7 +8,7 @@
 |---|---|---|
 | `metadata` | ファイルの種別 (`protocol`)、名前、出典。 | 文字列 |
 | `condition_id` | 条件の識別子 (ファイル名と同じ)。 | 文字列 |
-| `icd10_code` または `diagnosis_variants` | 受診の診断コード。受診ごとにコードが変わる場合は重み付きの一覧。どちらか一方のみ。 | ICD-10 コード |
+| `icd_code` または `diagnosis_variants` | 受診の診断コード。受診ごとにコードが変わる場合は重み付きの一覧。どちらか一方のみ。 | ICD-10 コード |
 | `chief_complaint` | 来院理由 (`en` と `ja`)。 | 文字列 |
 | `encounter_type` | 受診の種類 (`emergency`、`outpatient` など)。 | 文字列 |
 | `department` | 担当診療科。 | 文字列 |
@@ -40,7 +40,7 @@
 | `at_least_one` | 治療項目で使う。同じグループ名の項目 (痛みを伴う受診の鎮痛薬) はこれまでどおり `probability` で 1 つずつ抽選し、どれも処方されなかったときは `probability` を相対的な重みとして 1 つを追加する (安全ゲートで除外された薬は次の薬に譲る)。この選択は受診 ID を種とする専用の乱数列を使うので、他の抽選はずれない。 | グループ名 |
 | `drug_id`, `locale_drug_id`, `given_as`, `given_when`, `purpose` | 予定受診の薬で使う。`drug_id` は受診が薬を指示・投与することを表す。`locale_drug_id` は、国 (`us` / `jp`) ごとに代わりに投与する薬を指定する。`given_as` は `sedation` (鎮静) か `treatment` (治療)。`purpose` は理由を各言語で述べる。`given_when` は、確率ではなく検査値 (`lab`) が限界値 (`below`) を下回る間だけ投与する。 | 文字列 |
 | `diagnosis_variants` の各項目 (`weight`, `codes`, `site`, `body_site_snomed`) | 受診の診断候補 1 つ。相対的な重み、国ごとのコード (`us`, `jp`)、創傷では検査の条件となる部位グループと身体部位の SNOMED CT コード。記録文テンプレートの `group__name` 形式のリスト (例 `wound__site`) は、候補と同じ順序で対応する。 | 重み; コード |
-| `external_cause` | 外傷の受診で、国ごと (`us`, `jp`) に、傷病コードの横に副診断として記録する外因コード (`code`) と重み (`weight`) の一覧。外因コード (第 XX 章: V, W, X, Y) は主診断にならないため、`icd10_code` や `diagnosis_variants` には置けない (置くと読み込みに失敗する)。 | コード; 重み |
+| `external_cause` | 外傷の受診で、国ごと (`us`, `jp`) に、傷病コードの横に副診断として記録する外因コード (`code`) と重み (`weight`) の一覧。外因コード (第 XX 章: V, W, X, Y) は主診断にならないため、`icd_code` や `diagnosis_variants` には置けない (置くと読み込みに失敗する)。 | コード; 重み |
 | `follow_up_by_closure` | 創の閉鎖方法 (縫合・ステープラー・接着剤) ごとの退院時の指示。`return_days` は再診の目安を `[最初, 最後]` の日数で表す。 | 日 |
 | `follow_up_return_days` | `follow_up` が勧める再診の目安を `[最初, 最後]` の日数で表す。閉鎖方法によらない助言に使う (`minor_burn`: 2〜3日)。 | 日 |
 | `condition_schedule`, `preadmission_schedule`, `scheduled_after` の項目 | `annual_probability`: 疾患のある人が 1 年にこの受診をする確率。`min_interval_days`: 2 回の受診の最短間隔。`attendance`: 予定受診に来院する確率。`source`: 数値の出典。`condition_schedule` には `locale_annual_probability` と `locale_source` (国ごとの年間確率とその出典)、`locale_probability_min_age` (国ごとの確率を適用する下限年齢。それ未満は `annual_probability`)、`follow_up` (`min_days`、`max_days`、`attendance`、`source`: 実施した受診の後の再診 1 回。新しい処方は書かない) も書ける。この種類の受診はファイルの `discharge_prescriptions` を処方する。 | 年あたりの割合; 日; 割合 |

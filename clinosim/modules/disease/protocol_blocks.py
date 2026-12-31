@@ -609,7 +609,7 @@ class DifferentialCandidate(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
     disease: str = Field(min_length=1)
-    icd: IcdCode
+    icd_code: IcdCode
     name: str
     prior: Probability
 

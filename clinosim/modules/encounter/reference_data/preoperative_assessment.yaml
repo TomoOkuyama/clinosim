@@ -31,7 +31,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: preoperative_assessment
-icd10_code: "Z01.818"
+icd_code: "Z01.818"
 chief_complaint:
   en: "Pre-operative assessment for scheduled surgery"
   ja: "術前検査・術前評価"

@@ -28,7 +28,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: eye_foreign_body
-icd10_code: "T15.0"
+icd_code: "T15.0"
 chief_complaint:
   en: "Foreign body sensation in eye, work-related"
   ja: "眼内異物（労災・作業中に発生）"

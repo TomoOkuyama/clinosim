@@ -196,10 +196,10 @@ target_los:
 diagnostic:
   diagnostic_difficulty: 0.1
   differential:
-    - {disease: "alcohol_withdrawal", icd: "F10.239", name: "Alcohol withdrawal", prior: 0.85}
-    - {disease: "hepatic_encephalopathy", icd: "K72.90", name: "Hepatic encephalopathy", prior: 0.05}
-    - {disease: "hypoglycemia", icd: "E16.2", name: "Hypoglycemia", prior: 0.05}
-    - {disease: "other", icd: "R41.0", name: "Disorientation, unspecified", prior: 0.05}
+    - {disease: "alcohol_withdrawal", icd_code: "F10.239", name: "Alcohol withdrawal", prior: 0.85}
+    - {disease: "hepatic_encephalopathy", icd_code: "K72.90", name: "Hepatic encephalopathy", prior: 0.05}
+    - {disease: "hypoglycemia", icd_code: "E16.2", name: "Hypoglycemia", prior: 0.05}
+    - {disease: "other", icd_code: "R41.0", name: "Disorientation, unspecified", prior: 0.05}
   confirmation_threshold: 0.90
   diagnosis_progression:
     alcohol_withdrawal:

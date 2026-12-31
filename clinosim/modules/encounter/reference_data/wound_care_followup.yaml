@@ -33,7 +33,7 @@ condition_id: wound_care_followup
 # Tables lists Z48.01 as "Encounter for change or removal of surgical wound
 # dressing", the code this file carried, which is not the removal of the
 # sutures of a traumatic laceration). JP: Z48.0 (locale/jp/code_mapping_diagnosis.yaml).
-icd10_code: "Z48.02"
+icd_code: "Z48.02"
 chief_complaint:
   en: "Wound care follow-up, suture/staple removal"
   ja: "創傷ケア・抜糸・抜鉤"

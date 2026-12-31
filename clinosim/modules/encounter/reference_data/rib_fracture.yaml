@@ -28,7 +28,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: rib_fracture
-icd10_code: "S22.39XA"
+icd_code: "S22.39XA"
 chief_complaint:
   en: "Chest wall pain after fall/trauma, worse with breathing"
   ja: "外傷後の胸壁痛（呼吸時増悪）"

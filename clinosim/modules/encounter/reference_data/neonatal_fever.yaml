@@ -66,7 +66,7 @@ metadata:
 
 condition_id: neonatal_fever
 # ICD-10-CM codes fever of a newborn as P81.9 (index: Fever, newborn).
-icd10_code: "P81.9"
+icd_code: "P81.9"
 chief_complaint:
   en: "Fever in a newborn"
   ja: "新生児の発熱"

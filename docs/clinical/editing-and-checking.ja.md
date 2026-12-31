@@ -39,7 +39,7 @@
 
 | キー | 臨床的な意味 |
 |---|---|
-| `metadata`、`condition_id`、`icd10_code` | 識別子と診断 (熱傷と裂傷にはコードがなく、別の場所で重症度に応じてコード化される) |
+| `metadata`、`condition_id`、`icd_code` | 識別子と診断 (熱傷と裂傷にはコードがなく、別の場所で重症度に応じてコード化される) |
 | `chief_complaint` | 主訴 (`en` と `ja`) |
 | `encounter_type`、`department`、`disposition`、`min_age` | 救急か外来か、担当診療科、通常の転帰、対象となる最低年齢 |
 | `severity_distribution`、`ed_stay_hours`、`initial_state_impact` | 重症度の割合、ED の滞在時間、開始時の状態 (疼痛など) |

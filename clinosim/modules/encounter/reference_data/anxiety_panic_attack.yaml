@@ -29,7 +29,7 @@ metadata:
     - {id: clinosim-modelling-choice, kind: modelling_choice, title: "The values that the comments of this file mark as a modelling choice or convention of this simulator"}
 
 condition_id: anxiety_panic_attack
-icd10_code: "F41.0"
+icd_code: "F41.0"
 chief_complaint:
   en: "Palpitations, dyspnea, chest tightness, anxiety"
   ja: "動悸・呼吸困難・胸部圧迫感・不安"

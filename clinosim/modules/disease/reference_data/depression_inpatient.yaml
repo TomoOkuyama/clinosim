@@ -130,8 +130,8 @@ target_los:
 diagnostic:
   diagnostic_difficulty: 0.1
   differential:
-    - {disease: "depression_inpatient", icd: "F32.2", name: "Severe depressive episode", prior: 0.90}
-    - {disease: "generalized_anxiety", icd: "F41.1", name: "Generalized anxiety disorder", prior: 0.10}
+    - {disease: "depression_inpatient", icd_code: "F32.2", name: "Severe depressive episode", prior: 0.90}
+    - {disease: "generalized_anxiety", icd_code: "F41.1", name: "Generalized anxiety disorder", prior: 0.10}
   confirmation_threshold: 0.90
   diagnosis_progression:
     depression_inpatient:
