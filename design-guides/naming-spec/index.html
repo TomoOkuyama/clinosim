@@ -4296,7 +4296,7 @@
 <td><code>yaml_key_synonym</code> (<code>cutoff</code>); review</td>
 </tr>
 <tr>
-<td>A list of conditions that change a rate or a weight is <code>risk_factors</code>; an entry is <code>{condition, multiplier, source}</code>, or <code>{by, multipliers, otherwise, source}</code> for an attribute with one multiplier per level (<a href="../decision-points-spec/"><code>decision-points-spec.md</code></a> §3).</td>
+<td>A list of conditions that change a rate or a weight is <code>risk_factors</code>; an entry is <code>{condition, multiplier, source}</code>, or <code>{by, multipliers, otherwise, source}</code> for an attribute with one multiplier per level; either may add <code>keeps_overall_rate: true</code> (<a href="../decision-points-spec/"><code>decision-points-spec.md</code></a> §3).</td>
 <td><code>risk_factors[].multiplier</code></td>
 <td>not <code>rate_modifiers</code>, not <code>factor</code></td>
 <td>load check (<code>RiskFactor</code>) where a decision point reads the list; review until the other lists are migrated (Issue #5361)</td>

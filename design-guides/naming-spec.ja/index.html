@@ -4149,7 +4149,7 @@
 <td><code>yaml_key_synonym</code>(<code>cutoff</code>)、レビュー</td>
 </tr>
 <tr>
-<td>率や重みを変える条件のリストは <code>risk_factors</code>、項目は <code>{condition, multiplier, source}</code>、または水準ごとに倍率を持つ属性のための <code>{by, multipliers, otherwise, source}</code> (<a href="../decision-points-spec.ja/"><code>decision-points-spec.ja.md</code></a> §3)。</td>
+<td>率や重みを変える条件のリストは <code>risk_factors</code>、項目は <code>{condition, multiplier, source}</code>、または水準ごとに倍率を持つ属性のための <code>{by, multipliers, otherwise, source}</code>。どちらも <code>keeps_overall_rate: true</code> を足せる (<a href="../decision-points-spec.ja/"><code>decision-points-spec.ja.md</code></a> §3)。</td>
 <td><code>risk_factors[].multiplier</code></td>
 <td><code>rate_modifiers</code> は不可、<code>factor</code> は不可</td>
 <td>判定点が一覧を読む箇所では読み込み時の検査 (<code>RiskFactor</code>)。他のリストの移行(Issue #5361)まではレビュー</td>
