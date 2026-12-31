@@ -71,8 +71,9 @@
 | 未対応 | 追跡 |
 |---|---|
 | `bmi`、`occupation`、`marital_status` は独自のコードで抽選する (`form: own_code`)。年齢帯ごとの分布や、他の属性・慢性疾患に条件付けた分布は、まだ宣言できる形になっていない。 | #5357 |
-| 条件が読む `bmi` は生成時に抽選した値である。年ごとの値は各年のスナップショットにあり、年次発症だけが読む。 | #5357 |
-| 日本の `demographics.yaml` には `physiology.bmi` の表がない。日本の成人の平均とばらつきは `population/_population_thresholds.py` の既定値である。 | #5357 |
+| 条件 `obesity` と `malnutrition` は成人の限界値を小児にも当てはめる。年齢相応の BMI の小児の大半が 18.5 未満になる。 | #5402 |
+| 条件が読む `bmi` は生成時に抽選した値である。年ごとの値は各年のスナップショットにあり、年次発症だけが読む。 | #5404 |
+| 日本の `demographics.yaml` には `physiology.bmi` の表がない。日本の成人の平均とばらつきは `population/_population_thresholds.py` の既定値である。 | #5403 |
 | `alcohol_use` は自前の条件名を持たず、`heavy` 水準のアルコール依存コードを通じて作用する。`health_literacy`、家族歴、日本の要介護度は宣言していない (判定点から読まれていない)。 | #5357 (段階 1) |
 | 慢性疾患の病期の進行は `smoking_status` を読む (`population/aging.py` の `requires_smoking_in`) が、判定点として登録されていない。 | #5357 |
 | `own_table` の行は、コードのファイルにフィールド名があるかで検査しており、どの表を読むかまでは見ていない。 | #5357 |

@@ -71,8 +71,9 @@ The guide [`docs/clinical/person-attributes.md`](../clinical/person-attributes.m
 | Gap | Tracked by |
 |---|---|
 | `bmi`, `occupation` and `marital_status` are drawn by code of their own (`form: own_code`); a distribution by age band, or conditional on another attribute or a chronic condition, is not a declared form yet. | #5357 |
-| The value of `bmi` that the conditions read is the one drawn at creation; the yearly value lives in the snapshot of each year and is read only by the yearly onset. | #5357 |
-| Japan's `demographics.yaml` has no `physiology.bmi` table: the mean and spread of Japanese adults are defaults in `population/_population_thresholds.py`. | #5357 |
+| The conditions `obesity` and `malnutrition` apply the adult limits to children: most children with a normal BMI for age are below 18.5. | #5402 |
+| The value of `bmi` that the conditions read is the one drawn at creation; the yearly value lives in the snapshot of each year and is read only by the yearly onset. | #5404 |
+| Japan's `demographics.yaml` has no `physiology.bmi` table: the mean and spread of Japanese adults are defaults in `population/_population_thresholds.py`. | #5403 |
 | `alcohol_use` has no condition name of its own; it acts through the alcohol-dependence code of its `heavy` level. `health_literacy`, the family history and the Japanese care level are not declared: they are not read by a decision point. | #5357 (stage 1) |
 | The progression of a chronic condition's stage reads `smoking_status` (`population/aging.py`, `requires_smoking_in`) and is not a registered decision point. | #5357 |
 | `own_table` lines are checked by the presence of the field name in the code file, not by which table is read. | #5357 |
