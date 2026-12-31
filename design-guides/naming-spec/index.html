@@ -4188,6 +4188,12 @@
 <td><code>yaml_key_synonym</code></td>
 </tr>
 <tr>
+<td>A table by sex is keyed by the administrative sex code, <code>M</code> / <code>F</code>, the value a person's <code>sex</code> holds, so the reader looks the person up without translating; a <code>sex:</code> value is the same code. <code>male</code> / <code>female</code> are words: the keys of a label vocabulary (<code>narrative_labels.yaml</code>) and of the gender-identity answers (<code>sogi_demographics.yaml</code>), and the FHIR <code>gender</code>.</td>
+<td><code>M</code> / <code>F</code></td>
+<td><code>sex_ratio: {M: 0.49}</code>, <code>bmi: {M: {…}, F: {…}}</code>, <code>sex: M</code>; not <code>male:</code> / <code>female:</code></td>
+<td><code>yaml_key_synonym</code></td>
+</tr>
+<tr>
 <td>A key that holds one value is singular; a key that holds a list is plural.</td>
 <td>—</td>
 <td><code>source: "…"</code>, <code>sources: [ … ]</code>; <code>icd_code</code>, <code>icd_codes</code></td>
@@ -4325,7 +4331,7 @@
 <td>#5360</td>
 </tr>
 <tr>
-<td>Enumerated values in YAML (the <code>route</code> is settled, Issue #5367): <code>frequency</code> holds the same code in two letter cases (<code>bid</code> / <code>BID</code>) and sentences beside codes, as does <code>type</code>; <code>sex</code> holds <code>M</code> / <code>F</code> beside <code>male</code> / <code>female</code>. One spelling per value and a load check are decided there, with the change to exported values stated</td>
+<td>Enumerated values in YAML (the <code>route</code> is settled, Issue #5367): <code>frequency</code> holds the same code in two letter cases (<code>bid</code> / <code>BID</code>) and sentences beside codes, as does <code>type</code>; the sex of a family member is <code>male</code> / <code>female</code> in the record and in <code>family_history_prevalence.yaml</code> while a person's is <code>M</code> / <code>F</code> (tables by sex are settled, §3). One spelling per value and a load check are decided there, with the change to exported values stated</td>
 <td>#5360</td>
 </tr>
 <tr>
