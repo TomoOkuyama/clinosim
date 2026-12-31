@@ -28,6 +28,11 @@ _NOT_YET_MODELED: dict[str, str] = {}
 # country profile (Issue #3192), validated by HealthcareSystemConfig.
 _PATTERN_LOADED_MODULES = {"clinical_course", "disease", "encounter", "healthcare_system"}
 
+# A module whose pattern loader globs one subdirectory of its ``reference_data`` instead of the directory itself
+# (the person-attribute declarations, Issue #5362). Only the files of that subdirectory are validated by the
+# pattern; the module's other reference YAMLs each need a model of their own.
+_PATTERN_LOADED_SUBDIRECTORIES = {"clinical_course": "person_attributes"}
+
 
 # Simulator reference YAMLs (``simulator/reference_data``) are held to the
 # same rule as module ones, keyed ``simulator/reference_data/<file>``
@@ -50,9 +55,9 @@ def _reference_yamls() -> dict[str, Path]:
 
 def _owner(rel: str) -> str:
     """The module (or ``simulator``) that owns the reference YAML keyed ``rel``.
-    A pattern loader's glob reaches only the files directly in its
-    ``reference_data`` directory, so a file in a subdirectory is never covered
-    by it."""
+    A pattern loader's glob reaches only the files directly in one directory:
+    ``reference_data`` itself, or the subdirectory ``_PATTERN_LOADED_SUBDIRECTORIES``
+    names for the module; a file elsewhere is never covered by it."""
     return rel.split("/")[0]
 
 
@@ -181,6 +186,11 @@ def _validated_reference_yamls() -> tuple[set[tuple[str, str]], set[str]]:
     return covered, pattern_modules
 
 
+def _pattern_directory(module: str) -> str:
+    """The name of the directory the pattern loader of ``module`` globs."""
+    return _PATTERN_LOADED_SUBDIRECTORIES.get(module, "reference_data")
+
+
 def test_module_reference_yaml_has_a_model() -> None:
     """Spec §2: every module reference YAML FILE is validated by a Pydantic
     model at load (``load_validated_yaml``, ``Model.model_validate`` or
@@ -192,7 +202,7 @@ def test_module_reference_yaml_has_a_model() -> None:
     unvalidated = sorted(
         rel
         for rel, path in _reference_yamls().items()
-        if not (path.parent.name == "reference_data" and _owner(rel) in pattern_modules)
+        if not (path.parent.name == _pattern_directory(_owner(rel)) and _owner(rel) in pattern_modules)
         and (_owner(rel), path.name) not in covered
     )
     missing = sorted(set(unvalidated) - set(_NOT_YET_MODELED))

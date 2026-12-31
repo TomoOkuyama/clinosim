@@ -27,6 +27,7 @@ unit: kg/m2
 
 distribution:
   # Drawn by code of its own: a normal distribution by sex for adults, the growth chart for children.
+  # Japan's demographics.yaml has no table yet; the defaults of the drawing code are used there (Issue #5403).
   form: own_code
   file: demographics.yaml
   key: physiology.bmi
@@ -42,6 +43,7 @@ change_over_time:
     creation, and the conditions below read that field.
 
 # A limit on the number: the name holds at or above (or below) the threshold, a key of condition_thresholds.yaml.
+# The limits are those of adults and are applied at every age (Issue #5402).
 conditions:
   - {name: obesity, threshold: obesity_bmi_from, holds_when: at_or_above}
   - {name: malnutrition, threshold: malnutrition_bmi_below, holds_when: below}
