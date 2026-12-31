@@ -186,6 +186,7 @@ def load_schedule(country: str) -> dict:
     falling back to US data."""
     vaccines = load_optional_country_yaml(country, "immunization_schedule.yaml").get("vaccines", {})
     _check_programs(vaccines)
+    _check_schedule_kinds(vaccines)
     return vaccines
 
 
@@ -200,6 +201,19 @@ def _check_programs(vaccines: dict) -> None:
             raise ValueError(f"immunization schedule {name!r}: program {program!r} not in {_PROGRAMS}")
         if "routine_from_age" in v and (program != "voluntary" or int(v["routine_from_age"]) < 0):
             raise ValueError(f"immunization schedule {name!r}: routine_from_age needs program voluntary and age >= 0")
+
+
+_SCHEDULE_KINDS = ("annual", "every_n_years", "once", "pediatric_series")
+
+
+def _check_schedule_kinds(vaccines: dict) -> None:
+    """``frequency`` of a vaccine names how its doses are scheduled. The scheduling code branches on these four
+    words; another word would be scheduled as ``once`` (the last branch) without a message."""
+    for name, v in vaccines.items():
+        if v.get("frequency") not in _SCHEDULE_KINDS:
+            raise ValueError(
+                f"immunization schedule {name!r}: frequency {v.get('frequency')!r} not in {_SCHEDULE_KINDS}"
+            )
 
 
 def vaccine_program(country: str, cvx: str, age_years: int | None) -> str:

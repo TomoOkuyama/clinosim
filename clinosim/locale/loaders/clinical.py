@@ -282,10 +282,27 @@ def load_chronic_age_limits() -> dict[str, Any]:
     return _load_yaml(_LOCALE_DIR / "shared" / "chronic_onset_min_age.yaml", fallback={})
 
 
+_FOLLOWUP_PROCEDURE_CADENCES = ("every_visit", "baseline_only", "annual", "semi_annual")
+
+
+def _check_followup_procedure_cadences(data: dict[str, Any]) -> None:
+    """``frequency`` of a follow-up procedure is one of the four cadences the visit code branches on
+    (``simulator.outpatient``); another word would be done at every visit without a message."""
+    for code, block in data.items():
+        for entry in (block.get("procedures") or []) if isinstance(block, dict) else []:
+            if entry.get("frequency") not in _FOLLOWUP_PROCEDURE_CADENCES:
+                raise ValueError(
+                    f"chronic_followup.yaml {code}: procedure frequency {entry.get('frequency')!r} "
+                    f"not in {_FOLLOWUP_PROCEDURE_CADENCES}"
+                )
+
+
 @cache
 def load_chronic_followup() -> dict[str, Any]:
     """Load chronic disease outpatient follow-up schedules."""
-    return _load_yaml(_LOCALE_DIR / "shared" / "chronic_followup.yaml", fallback={})
+    data = _load_yaml(_LOCALE_DIR / "shared" / "chronic_followup.yaml", fallback={})
+    _check_followup_procedure_cadences(data)
+    return data
 
 
 # Vitals tokens in chronic_followup.yaml → VitalSignRecord field groups.
