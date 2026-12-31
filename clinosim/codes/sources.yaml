@@ -52,7 +52,7 @@ sources:
     edition: FY2027
     registry:
       - {file: icd-10-cm.yaml}
-    notes: >-
+    note: >-
       The ICD-10-CM FY2027 code descriptions as CDC/NCHS published them (the release zip), bundled byte for byte under
       clinosim/codes/upstream/ and read at run time without being extracted. The English name shown next to an ICD-10-CM
       code in US output is the long description of the file's order member (which, unlike the codes member, also lists
@@ -159,7 +159,7 @@ sources:
     edition: "2.83"
     registry:
       - {file: loinc.yaml}
-    notes: >-
+    note: >-
       Three files of the LOINC 2.83 release as Regenstrief published them, bundled byte for byte (same names, same bytes)
       under clinosim/codes/upstream/ and read at run time, with the licence text of the release beside them. Only these
       files are shipped, not the whole release zip (Loinc_2.83.zip, 92.8 MB, which would take the package past the 100 MB
@@ -278,7 +278,7 @@ sources:
     handling: bundled-upstream
     distribution: bundled
     edition: "20260101"
-    notes: >-
+    note: >-
       The GPS package as SNOMED International published it, bundled byte for byte (same file name, same bytes) under
       clinosim/codes/upstream/ and read at run time without being extracted. It supplies the US preferred term shown
       next to each SNOMED CT code in US output. clinosim uses nothing else from SNOMED CT: no hierarchy, no
@@ -337,7 +337,7 @@ sources:
     optional: true
     licence_url: https://www.snomed.org/get-snomed
     licence_acknowledgement_required: true
-    notes: >-
+    note: >-
       Not needed to generate: US displays come from the bundled Global Patient Set (source snomed-gps). A user who holds
       a SNOMED CT licence may install their own content with `clinosim terminology fetch snomed-ct --snomed-rf2 PATH
       --accept-license snomed-ct` (a release the user downloaded: the International Edition, or the US Edition from the
@@ -366,7 +366,7 @@ sources:
     countries: [us]
     handling: bundled-snapshot
     edition: 2026-12-07
-    notes: The edition is the RxNav data date (/REST/version.json, "07-Dec-2026") the snapshot was read against; no RxNorm release is recorded.
+    note: The edition is the RxNav data date (/REST/version.json, "07-Dec-2026") the snapshot was read against; no RxNorm release is recorded.
     registry:
       - {file: rxnorm.yaml, version: RxNav 2026-12-07}
       - {file: rxnorm_scd.yaml, version: null, note: "RxCUI strengths fetched 2026-12-12 against RxNav data of 2026-12-07; the file carries no version"}
@@ -418,7 +418,7 @@ sources:
     edition: 2026-09-10
     registry:
       - {file: cvx.yaml}
-    notes: >-
+    note: >-
       The CDC CVX file as CDC published it, bundled byte for byte (cvx.txt, same bytes) under clinosim/codes/upstream/ and
       read at run time. The English name of a CVX code in US output is its Short Description from that file. clinosim's
       own registry (cvx.yaml) lists only the codes clinosim uses, with its own Japanese wording of each; it holds no
@@ -495,7 +495,7 @@ sources:
     countries: [us]
     handling: fetched-package
     edition: 9.0.0
-    notes: >-
+    note: >-
       clinosim's US target is US Core 9.0.0 (USCDI v6), a maintainer decision of
       2026-12-12; the registry file and the validator both name 9.0.0 (the validator
       pinned 8.0.0 before #4815). Generator conformance to 9.0.0 is separate work:
@@ -601,7 +601,7 @@ sources:
     licence_url: https://www.who.int/about/policies/publishing/copyright
     licence_acknowledgement_required: false
     edition: "2019"
-    notes: >-
+    note: >-
       Not bundled and not needed to generate: the English title of an ICD-10 code (WHO ICD-10, the 2019 edition with the
       later COVID-19 additions) is read from the package fhir.tx.support.r4 0.37.0, member package/CodeSystem-icd-10.json,
       when the user has fetched it (`clinosim terminology fetch icd10-who`, also part of `clinosim terminology fetch
@@ -652,7 +652,7 @@ sources:
     handling: bundled-upstream
     distribution: bundled
     edition: 7.5.0
-    notes: >-
+    note: >-
       Each HL7-owned CodeSystem that clinosim uses is bundled as its own JSON file, exactly as the THO website serves
       it (https://terminology.hl7.org/7.5.0/CodeSystem-<id>.json), under clinosim/codes/upstream/. They are the
       website's files, not members of the hl7.terminology.r4 package (the website copy differs from the package member
@@ -1079,7 +1079,7 @@ sources:
     licence_url: https://www.mhlw.go.jp/chosakuken/index.html
     licence_acknowledgement_required: false
     edition: "2013"
-    notes: >-
+    note: >-
       Not bundled: `clinosim terminology fetch --country jp` downloads the owner's Excel file (kihon2013.xlsx, the
       疾病、傷害及び死因の統計分類 basic classification table, ICD-10 2013 edition) from the owner's site and checks its
       SHA-256. The Japanese name of each ICD-10 code in Japanese output is the コード名 cell of the row whose コード cell is
@@ -1134,7 +1134,7 @@ sources:
     handling: bundled-upstream
     distribution: bundled
     edition: 2027
-    notes: >-
+    note: >-
       The Cabinet Office list of national holidays and substitute holidays as the Office published it (syukujitsu.csv,
       Shift-JIS, same bytes), bundled under clinosim/codes/upstream/ and read at run time. The days on which a Japanese
       clinic is closed for a national holiday are the dates of this file; clinosim/locale/jp/clinic_calendar.yaml holds
@@ -1191,7 +1191,7 @@ sources:
     handling: bundled-upstream
     distribution: bundled
     edition: 2026-12-15
-    notes: >-
+    note: >-
       The ministry's price list of the drugs covered by health insurance (薬価基準収載品目リスト, applied 令和8年12月15日),
       its four Excel workbooks bundled as the ministry published them under clinosim/codes/upstream/ and read at run time:
       内用薬, 注射薬, 外用薬 and 歯科用薬剤 (the sheet ＨＰ用, first row = column names). The 薬価基準収載医薬品コード column is
@@ -1292,7 +1292,7 @@ sources:
     countries: [jp]
     handling: bundled-registry
     edition: 5.18-fragment-seed
-    notes: >-
+    note: >-
       Facts only: two disease management numbers (病名管理番号) that clinosim pairs with ICD-10 codes of its own choice. No MEDIS
       name, no MEDIS master row and no part of the MEDIS master is bundled; the disease names in Japanese output are read from the
       fetched jpfhir-terminology 2.2608.0 CodeSystem medis-codesystem-diseasekanricodes (MEDIS 5.18), which the user fetches.
@@ -1330,7 +1330,7 @@ sources:
     licence_url: https://www.hpdx.or.jp/riyo.html
     licence_acknowledgement_required: false
     edition: "20261228"
-    notes: >-
+    note: >-
       Not bundled: the Japanese names of the procedure fee codes are the owner's 医科診療行為マスター. `clinosim terminology
       fetch --country jp` downloads the owner's full file (s_ALL<YYYYMMDD>.zip, one member s_ALL<YYYYMMDD>.csv, Shift-JIS, no
       header row, 150 fields per row) from the 基本マスター page and clinosim reads each name from it as published. The
@@ -1408,7 +1408,7 @@ sources:
     licence_url: https://www.jslm.org/committees/code/
     licence_acknowledgement_required: false
     edition: 2.2608.0
-    notes: >-
+    note: >-
       Not bundled: the JLAC10 codes and names are read from the JLAC10 CodeSystems of the jpfhir-terminology
       package (the same package as the source jpfhir-terminology, listed here because JLAC10 has its own owner and
       terms). The 17-digit codes of the package are read as their 5-character analyte codes; the mapping from a
@@ -1482,7 +1482,7 @@ sources:
     licence_url: https://jpfhir.jp/fhir/clins/igv1.13.0/
     licence_acknowledgement_required: false
     edition: 1.13.0
-    notes: >-
+    note: >-
       Not bundled: users fetch the package. Every code and display text of its CodeSystems is read from the fetched
       package (clinosim/codes/fetched_systems.yaml). The loader reads
       StructureDefinition-JP-Observation-LabResult-eCS.json from this package.
@@ -1547,7 +1547,7 @@ sources:
     licence_url: https://jpfhir.jp/fhir/core/terminology/
     licence_acknowledgement_required: false
     edition: 2.2608.0
-    notes: >-
+    note: >-
       Not bundled: users fetch the package. Every code and display text of its CodeSystems that clinosim uses (JFAGY
       allergens, medication usage, strength type, MEDIS disease names, JLAC10) is read from the fetched package
       (clinosim/codes/fetched_systems.yaml). The JP-CLINS 1.13.0 ImplementationGuide declares
@@ -1603,7 +1603,7 @@ sources:
     licence_url: https://jpfhir.jp/fhir/core/1.1.2/
     licence_acknowledgement_required: false
     edition: 1.2.0
-    notes: >-
+    note: >-
       The registry file names JP Core 1.2.0. The validator pin is 1.1.2-clins,
       the version JP-CLINS 1.13.0 depends on (package.json name jpfhir.jp.core,
       expanded as jp-core.r4#1.1.2-clins). Both are read as intended.
@@ -1662,7 +1662,7 @@ sources:
     licence_url: https://jpfhir.jp/fhir/eCheckup/igv170/
     licence_acknowledgement_required: false
     edition: 1.7.0
-    notes: >-
+    note: >-
       Not bundled. Every code and display text of its CodeSystems is read from the fetched package
       (clinosim/codes/fetched_systems.yaml).
     packages:

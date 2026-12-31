@@ -36,7 +36,7 @@
 #   interval. There is no induction-versus-maintenance distinction.
 #   timing: an admission keeps the fixed offset after admission; an ambulatory visit (outpatient, ED) with a
 #   known end draws inside the visit, so the order, specimen and result never fall after the encounter's
-#   end. The step makes one integer draw in [low, high] per lab either way; draw_minutes is that range.
+#   end. The step makes one integer draw in [min, max] per lab either way; draw_minutes is that range.
 
 metadata:
   kind: reference
@@ -47,10 +47,10 @@ metadata:
 
 # Draw time of an added monitoring lab: see the "timing" note in the header.
 timing:
-  draw_minutes: {low: 10, high: 30}
+  draw_minutes: {min: 10, max: 30}
   admission_result_delay_hours: 2
   ambulatory:
-    order_at_fraction_of_visit: {low: 0.2, high: 0.6}
+    order_at_fraction_of_visit: {min: 0.2, max: 0.6}
     result_at_fraction_of_remaining: 0.5
 
 mappings:
