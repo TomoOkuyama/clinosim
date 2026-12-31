@@ -173,6 +173,18 @@ Show all 36 inpatient disease protocols
 outpatient encounter conditions
 (`clinosim/modules/encounter/reference_data/*.yaml`).
 
+## `clinosim check-attributes` — person attributes
+
+Checks the declarations of the person attributes (`clinosim/modules/clinical_course/reference_data/person_attributes/*.yaml`: smoking status, alcohol use, body mass index, occupation, marital status): every decision point a declaration lists is backed by a line of YAML or by the code it names, every export file writes the field, and a country table draws only declared levels. Prints one line per attribute and `FAIL <file>: <key>: <what is wrong>` for each fault; exits 1 when there is one.
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--cohort DIR` | — | Also print each attribute's declared indicators per level from a generated cohort (`--format cif`) |
+| `--attribute ID` | all | Only this attribute |
+| `--min-age N`, `--max-age N` | — | With `--cohort`: only patients in this age range |
+
+A cohort holds the people who came to the hospital in the period, so a share is among patients. Guide: [person attributes](../clinical/person-attributes.md).
+
 ## `clinosim enumerate` — exhaustive debug
 
 Generates exactly one patient per (disease × severity ×

@@ -16,7 +16,8 @@ import numpy as np
 from clinosim import determinism
 from clinosim.age_bands import parse_closed_age_band, pediatric_upper_age_years
 from clinosim.fired_counters import count
-from clinosim.modules._shared import normalize_probabilities, random_day_of_month
+from clinosim.modules._shared import random_day_of_month
+from clinosim.modules.clinical_course.person_attributes import CATEGORY, derived_icd_code, load_person_attributes
 from clinosim.modules.clinical_course.risk_factors import RiskFactors, compile_risk_factors
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.disease.severity import sample_severity
@@ -86,8 +87,6 @@ from clinosim.modules.population._household_thresholds import (
     WIFE_KEEPS_MAIDEN_PROBABILITY_DEFAULT,
 )
 from clinosim.modules.population._population_thresholds import (
-    ALCOHOL_FALLBACK_LABELS,
-    ALCOHOL_FALLBACK_PROBS,
     BMI_CLAMP_DEFAULT,
     BMI_MEAN_FEMALE_DEFAULT,
     BMI_MEAN_MALE_DEFAULT,
@@ -98,8 +97,6 @@ from clinosim.modules.population._population_thresholds import (
     MAX_CARE_SEEKING_CLAMP,
     MIN_CARE_SEEKING_CLAMP,
     MOBILE_PHONE_MIN_AGE,
-    SMOKING_FALLBACK_LABELS,
-    SMOKING_FALLBACK_PROBS,
 )
 from clinosim.modules.population._population_workflow_thresholds import (
     CHRONIC_VISIT_INITIAL_MONTH_CAP_EXCLUSIVE,
@@ -113,7 +110,6 @@ from clinosim.modules.population._population_workflow_thresholds import (
     HEALTH_SCREENING_MIN_AGE,
     HEALTH_SCREENING_MONTH_END_EXCLUSIVE,
     HEALTH_SCREENING_MONTH_START,
-    LEGAL_ADULT_AGE,
     MIN_RANDOM_MONTH,
     MIXED_CONDITIONS_MIN_AGE_DEFAULT,
     MIXED_CONDITIONS_MIN_CHRONIC_DEFAULT,
@@ -146,6 +142,7 @@ from clinosim.modules.population._pregnancy import (
 from clinosim.modules.population._pregnancy import (
     _pregnancy_lifecycle_events as _pregnancy_lifecycle_events,
 )
+from clinosim.modules.population.attributes import sample_category
 from clinosim.modules.population.pediatric_anthropometry import (
     pediatric_bmi_params as _peds_bmi_params,
 )
@@ -362,25 +359,8 @@ def _sample_lifestyle(src: _PopulationSources, age: int, sex: str, rng: np.rando
     nothing is drawn for them. The population module treats 20 as the adult
     threshold for both locales (JP legal age; the US figure is 21).
     """
-    if age < LEGAL_ADULT_AGE:
-        return "never", "none"
-    sex_key = "M" if sex == "M" else "F"
-    lifestyle = src.demo.get("lifestyle_distribution") or {}
-    smoking_dist = (lifestyle.get("smoking") or {}).get(sex_key, {})
-    if smoking_dist:
-        sk = list(smoking_dist.keys())
-        sp = normalize_probabilities([smoking_dist[k] for k in sk], fallback="raise")
-        smoking_status = str(rng.choice(sk, p=sp))
-    else:
-        smoking_status = str(rng.choice(SMOKING_FALLBACK_LABELS, p=SMOKING_FALLBACK_PROBS))
-
-    alcohol_dist = (lifestyle.get("alcohol") or {}).get(sex_key, {})
-    if alcohol_dist:
-        ak = list(alcohol_dist.keys())
-        ap = normalize_probabilities([alcohol_dist[k] for k in ak], fallback="raise")
-        alcohol_use = str(rng.choice(ak, p=ap))
-    else:
-        alcohol_use = str(rng.choice(ALCOHOL_FALLBACK_LABELS, p=ALCOHOL_FALLBACK_PROBS))
+    smoking_status = sample_category("smoking_status", src.demo, sex, age, rng)
+    alcohol_use = sample_category("alcohol_use", src.demo, sex, age, rng)
     return smoking_status, alcohol_use
 
 
@@ -534,10 +514,12 @@ def _add_derived_conditions(conditions: list[str], smoking_status: str, alcohol_
     # rng draw. Same insertion phase as E66 (after
     # chronic loops, before care-seeking threshold).
     # See Issue #1137 for the design.
-    if smoking_status == "current":
-        conditions.append("F17.210")  # Nicotine dependence, cigarettes, uncomplicated
-    if alcohol_use == "heavy":
-        conditions.append("F10.20")  # Alcohol dependence, uncomplicated
+    # The codes are in the declarations of the two attributes (``derived_conditions``): F17.210 nicotine
+    # dependence for a current smoker, F10.20 alcohol dependence for a heavy drinker.
+    for attribute_id, level in (("smoking_status", smoking_status), ("alcohol_use", alcohol_use)):
+        code = derived_icd_code(attribute_id, level)
+        if code:
+            conditions.append(code)
 
 
 def _sample_care_seeking_threshold(src: _PopulationSources, age: int, rng: np.random.Generator) -> float:
@@ -753,8 +735,13 @@ _OCCUPATIONS_BY_AGE: frozenset[str] = frozenset(
 
 
 def _risk_factor_levels(demo: dict) -> dict[str, frozenset[str]]:
-    """The levels a ``by`` table of the locale may list, per attribute the locale declares the levels of."""
-    levels: dict[str, frozenset[str]] = {}
+    """The levels a ``by`` table of the locale may list: the declared levels of each person attribute, narrowed
+    to the levels the locale draws where it has the table."""
+    levels: dict[str, frozenset[str]] = {
+        attribute.id: frozenset(attribute.levels)
+        for attribute in load_person_attributes().values()
+        if attribute.value_type == CATEGORY
+    }
     working = (demo.get("occupation_distribution") or {}).get("working_age") or {}
     if working:
         levels["occupation"] = frozenset(working) | _OCCUPATIONS_BY_AGE

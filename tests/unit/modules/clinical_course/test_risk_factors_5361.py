@@ -139,6 +139,8 @@ def test_a_planned_name_is_not_a_risk_condition_and_the_categories_read_one_leve
     assert resolve_person_risk_condition("ckd") is not None
     person = _person(occupation="construction", smoking_status="former")
     assert {name: read(person) for name, read in PERSON_CATEGORIES.items()} == {
+        "alcohol_use": "",
+        "marital_status": "",
         "occupation": "construction",
         "smoking_status": "former",
     }

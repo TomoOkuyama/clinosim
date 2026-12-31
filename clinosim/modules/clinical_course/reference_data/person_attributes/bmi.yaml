@@ -1,0 +1,87 @@
+# What it is: The declaration of a person's body mass index: where its numbers are, the condition names it gives the
+#   disease files (obesity, malnutrition), and the decisions of the simulation it changes.
+# Affects: The weight and BMI of generated people, and through the files listed under `acts_on` which chronic
+#   conditions they have, how often they fall ill, how severe an illness is and which complications occur.
+# Read by: clinosim/modules/clinical_course/person_attributes.py (load_person_attributes); checked by
+#   `clinosim check-attributes`.
+# How to edit: Text edit only. Keep every key. The numbers a person is drawn from are not here: they are in the
+#   country file named under `distribution`. To make the attribute act somewhere new, write its condition name
+#   or a `by` table in the file of that decision point, then add the line under `acts_on`; the check fails for
+#   a line no file backs. Guide: docs/clinical/person-attributes.md.
+# Units: BMI in kg/m2. The limits of the two conditions are in clinical_course/reference_data/condition_thresholds.yaml.
+# Source: none read for this file. The mean and spread by sex and their sources are in each country's demographics.yaml;
+#   the values of children come from the growth tables.
+# Terms: BMI = body mass index, weight in kg divided by the square of the height in m. A decision point is a place
+#   where the simulation decides something about a person (docs/design-guides/decision-points-spec.md).
+
+metadata:
+  kind: reference
+  name: person_attribute_bmi
+  source: clinosim
+
+id: bmi
+description: The body mass index of the person.
+field: bmi
+value_type: number
+unit: kg/m2
+
+distribution:
+  # Drawn by code of its own: a normal distribution by sex for adults, the growth chart for children.
+  form: own_code
+  file: demographics.yaml
+  key: physiology.bmi
+  varies_by: [sex, age]
+  sampled_by: "clinosim.modules.population.engine:_sample_bmi"
+
+change_over_time:
+  kind: yearly
+  written_at: clinosim/locale/shared/longitudinal/anthropometry/bmi_drift.yaml
+  description: >-
+    A yearly value drifts from the value drawn at creation and is kept in the snapshot of each year, where
+    the yearly onset reads it as the latent value "bmi". The field of the record keeps the value drawn at
+    creation, and the conditions below read that field.
+
+# A limit on the number: the name holds at or above (or below) the threshold, a key of condition_thresholds.yaml.
+conditions:
+  - {name: obesity, threshold: obesity_bmi_from, holds_when: at_or_above}
+  - {name: malnutrition, threshold: malnutrition_bmi_below, holds_when: below}
+
+acts_on:
+  - decision_point: chronic_prevalence
+    through: own_table
+    read_in: clinosim/modules/population/engine.py
+    description: "Hypertension, diabetes and dyslipidemia are more common with overweight and obesity (demographics.yaml: lifestyle_risk_multipliers.bmi)."
+  - decision_point: acute_incidence
+    through: condition
+    description: "obesity in disease_incidence.<disease>.risk_factors."
+  - decision_point: severity
+    through: condition
+    description: "obesity in severity.modifiers of a disease file."
+  - decision_point: course_archetype
+    through: condition
+    description: "obesity in archetype_modifiers of a disease file."
+  - decision_point: complication
+    through: condition
+    description: "obesity and malnutrition in the risk_factors of a complication."
+  - decision_point: community_mortality
+    through: own_table
+    read_in: clinosim/modules/population/mortality.py
+    description: "An adult at a BMI of 30 or more carries the mortality ratio of obesity."
+
+exported_as:
+  - "clinosim/types/patient.py: the patient of every CIF record (patient.bmi)"
+  - "clinosim/modules/output/fhir_r4/labs/anthropometrics.py: BMI Observation"
+  - "clinosim/modules/output/csv_adapter.py: patients.csv bmi"
+
+effect_indicators:
+  - measure: chronic_condition_share
+    icd_code: E11
+    description: Share of patients with type 2 diabetes on the problem list.
+    expected: obesity above the others (where the country file has the BMI table).
+  - measure: chronic_condition_share
+    icd_code: I10
+    description: Share of patients with hypertension on the problem list.
+    expected: obesity above the others (where the country file has the BMI table).
+  - measure: severe_share
+    description: Share of the graded visits and stays that are severe.
+    expected: obesity slightly above the others.

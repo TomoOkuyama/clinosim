@@ -369,6 +369,9 @@ clinosim/modules/clinical_course/
   predicates.py                      named-predicate registry + comparison parser for condition vocabularies (Issue #4488); names evaluated by device / document (Issue #4490)
   stay_risk_conditions.py            complication risk-factor names the stay's own record decides (results so far, medications in effect) and their expected multipliers (Issue #4555)
   modifier_conditions.py             severity-modifier and archetype-modifier vocabularies on the registry (Issue #4489)
+  decision_points.py                 the list of decision points (Issue #5361)
+  risk_factors.py                    the uniform risk_factors list a decision point compiles and applies (Issue #5361)
+  person_attributes.py               loader of the person-attribute declarations: condition names, levels for by tables, chronic code of a level (Issue #5362)
   complications.py       complication-event schema helpers (moved from simulator/, Issue #3991)
   complication_labels.py             complication_label: the display label of a complication token (Issue #3992)
   complication_entry.py              ComplicationEntry: the model of one complication block of a disease protocol (Issue #4138)
@@ -441,6 +444,7 @@ clinosim/modules/clinical_course/
   reference_data/
     fallback_archetypes.yaml         six built-in archetypes (trajectory + probability)
     condition_thresholds.yaml        cut-offs and drug classes behind the condition names of disease files (modifier_conditions.py)
+    person_attributes/<id>.yaml      one declaration per attribute of a person (smoking_status, alcohol_use, bmi, occupation, marital_status); docs/design-guides/person-attributes-spec.md
     stay_risk_factors.yaml           the lab and medication conditions that name a complication risk factor decided from the stay's record (stay_risk_conditions.py)
     treatment_response.yaml          when a deteriorating course turns: response delay and
                                      minimum inflammation fall (Issue #3838)

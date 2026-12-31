@@ -22,8 +22,6 @@ See Issue #637.
 from __future__ import annotations
 
 __all__ = [
-    "ALCOHOL_FALLBACK_LABELS",
-    "ALCOHOL_FALLBACK_PROBS",
     "BMI_CLAMP_DEFAULT",
     "BMI_MEAN_FEMALE_DEFAULT",
     "BMI_MEAN_MALE_DEFAULT",
@@ -41,8 +39,6 @@ __all__ = [
     "HEIGHT_SHRINKAGE_PER_DECADE_CM_DEFAULT",
     "HEIGHT_STD_CM_DEFAULT",
     "MOBILE_PHONE_MIN_AGE",
-    "SMOKING_FALLBACK_LABELS",
-    "SMOKING_FALLBACK_PROBS",
 ]
 
 
@@ -162,35 +158,6 @@ insertion site (Issue #1126, META #1137)."""
 # Lifestyle fallback distributions (used when demographics YAML omits
 # ``lifestyle_distribution.smoking.<sex>`` / ``.alcohol.<sex>``)
 # ---------------------------------------------------------------------------
-
-SMOKING_FALLBACK_LABELS: tuple[str, str, str] = ("never", "former", "current")
-"""Smoking-status labels sampled when the YAML sex-specific distribution
-is missing.
-
-Matches the ``smoking`` risk-multiplier keys expected in
-``lifestyle_risk_multipliers.smoking.<label>``."""
-
-SMOKING_FALLBACK_PROBS: tuple[float, float, float] = (0.55, 0.30, 0.15)
-"""Fallback probability weights for smoking-status labels.
-
-Empirical tuning for the synthetic simulator: roughly matches JP/US
-adult combined never / former / current rates when averaged across
-sexes; locale-aware distributions in ``lifestyle_distribution.smoking``
-override this fallback."""
-
-ALCOHOL_FALLBACK_LABELS: tuple[str, str, str] = ("none", "social", "heavy")
-"""Alcohol-use labels sampled when the YAML sex-specific distribution is
-missing.
-
-Matches the labels used in ``lifestyle_distribution.alcohol.<sex>``."""
-
-ALCOHOL_FALLBACK_PROBS: tuple[float, float, float] = (0.60, 0.30, 0.10)
-"""Fallback probability weights for alcohol-use labels.
-
-Empirical tuning for the synthetic simulator: represents a broad adult
-none-dominant / social-drinker / heavy-drinker mix; locale YAMLs
-override for JP/US-specific rates."""
-
 
 # ---------------------------------------------------------------------------
 # Care-seeking behavior sampling

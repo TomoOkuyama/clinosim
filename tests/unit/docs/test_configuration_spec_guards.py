@@ -26,7 +26,7 @@ _NOT_YET_MODELED: dict[str, str] = {}
 # directories is covered. Pinned so a new pattern loader is reviewed.
 # healthcare_system: loads clinosim/config/<stem>.yaml, the stem named by the
 # country profile (Issue #3192), validated by HealthcareSystemConfig.
-_PATTERN_LOADED_MODULES = {"disease", "encounter", "healthcare_system"}
+_PATTERN_LOADED_MODULES = {"clinical_course", "disease", "encounter", "healthcare_system"}
 
 
 # Simulator reference YAMLs (``simulator/reference_data``) are held to the

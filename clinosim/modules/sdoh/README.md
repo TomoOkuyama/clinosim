@@ -13,10 +13,12 @@ The module is a **data-only variant** (see the "Data-only module
 variant" section of [`docs/CONTRIBUTING-modules.md`](../../../docs/CONTRIBUTING-modules.md)):
 no `enricher.py`, no `assign_*` function, no random-generator use.
 Attribute assignment happens at population generation in
-`population/engine.py` (sex-specific `lifestyle_distribution` in
-`locale/{country}/demographics.yaml`, falling back to the
-`SMOKING_FALLBACK_*` / `ALCOHOL_FALLBACK_*` constants; minors are forced
-to `never` / `none`); `patient/activator.py` copies the values from the
+`population/attributes.py`, as the declarations of the two attributes say
+(`clinical_course/reference_data/person_attributes/smoking_status.yaml` and
+`alcohol_use.yaml`: the sex-specific `lifestyle_distribution` of
+`locale/{country}/demographics.yaml`, the `fallback` of the declaration
+without that table; a person below `min_age` is `never` / `none`);
+`patient/activator.py` copies the values from the
 `PersonRecord` onto `PatientProfile`.
 
 ## Scope

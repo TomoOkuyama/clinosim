@@ -139,6 +139,7 @@ def test_clinical_course_does_not_import_disease_severity() -> None:
         "clinosim.codes.drugs",
         "clinosim.codes.valuesets",
         "clinosim.datafiles",
+        "clinosim.modules.clinical_course.person_attributes",
         "clinosim.modules.clinical_course.predicates",
         "clinosim.types.clinical",
     }

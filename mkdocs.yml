@@ -167,6 +167,7 @@ nav:
           - Country profile: design-guides/country-profile-spec.md
           - Naming: design-guides/naming-spec.md
           - Decision points: design-guides/decision-points-spec.md
+          - Person attributes: design-guides/person-attributes-spec.md
           - Configuration and reference data: design-guides/configuration-and-reference-data-spec.md
           - Determinism and random numbers: design-guides/determinism-and-rng-spec.md
           - Encounter lifecycle and export: design-guides/encounter-lifecycle-and-export-spec.md
@@ -211,6 +212,7 @@ nav:
       - Nursing: clinical/nursing.md
       - Cross-cutting content: clinical/cross-cutting.md
       - Editing and checking: clinical/editing-and-checking.md
+      - Person attributes: clinical/person-attributes.md
       - When a check fails: clinical/when-a-check-fails.md
   - Guides:
       - Adding a module: CONTRIBUTING-modules.md

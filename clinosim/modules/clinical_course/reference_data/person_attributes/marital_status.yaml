@@ -1,0 +1,57 @@
+# What it is: The declaration of a person's marital status: its levels, where its numbers are, and the decision of the
+#   simulation it changes.
+# Affects: The marital status and the emergency contact of generated adults, and whether a patient is discharged to a
+#   facility instead of home.
+# Read by: clinosim/modules/clinical_course/person_attributes.py (load_person_attributes); checked by
+#   `clinosim check-attributes`.
+# How to edit: Text edit only. Keep every key. The numbers a person is drawn from are not here: they are in the
+#   country file named under `distribution`. To make the attribute act somewhere new, write its condition name
+#   or a `by` table in the file of that decision point, then add the line under `acts_on`; the check fails for
+#   a line no file backs. Guide: docs/clinical/person-attributes.md.
+# Units: none.
+# Source: none read for this file. The counts by sex and age band and their sources are in each country's
+#   marital_status.yaml.
+# Terms: The levels are the HL7 v3 MaritalStatus codes, kept as the standard spells them. A decision point is a place
+#   where the simulation decides something about a person (docs/design-guides/decision-points-spec.md).
+
+metadata:
+  kind: reference
+  name: person_attribute_marital_status
+  source: clinosim
+
+id: marital_status
+description: Whether the person is married, was never married, is widowed or is divorced.
+field: marital_status
+value_type: category
+levels:
+  S: Never married (also every person below the adult age of the country file).
+  M: Married.
+  W: Widowed.
+  D: Divorced.
+
+distribution:
+  # Drawn by code of its own, with a generator seeded by the person, from the row of the sex and age band.
+  form: own_code
+  file: marital_status.yaml
+  key: distribution
+  varies_by: [sex, age]
+  sampled_by: "clinosim.modules.patient._marital:sample_marital_status"
+
+change_over_time:
+  kind: on_event
+  description: Drawn once, the first time the person comes to the hospital as an adult, and kept from then on.
+
+acts_on:
+  - decision_point: discharge_destination
+    through: own_table
+    read_in: clinosim/simulator/discharge_gate.py
+    description: "A patient who is not married is discharged to a facility more often (simulator/reference_data/discharge_gate.yaml)."
+
+exported_as:
+  - "clinosim/types/patient.py: the patient of every CIF record (patient.marital_status)"
+  - "clinosim/modules/output/fhir_r4/demographics/patient.py: Patient.maritalStatus"
+
+effect_indicators:
+  - measure: facility_discharge_share
+    description: Share of the inpatient stays of survivors that end somewhere other than home.
+    expected: widowed, divorced and never married above married (compare within one age range).

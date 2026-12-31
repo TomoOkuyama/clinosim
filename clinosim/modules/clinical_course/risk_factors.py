@@ -36,6 +36,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from clinosim.fired_counters import count
 from clinosim.modules.clinical_course.decision_points import RISK_FACTORS, decision_point
 from clinosim.modules.clinical_course.modifier_conditions import SEVERITY_MODIFIER_PREDICATES
+from clinosim.modules.clinical_course.person_attributes import attribute_level_readers
 from clinosim.modules.clinical_course.predicates import PLANNED, Predicate, retired_name_hint
 
 __all__ = [
@@ -46,12 +47,9 @@ __all__ = [
     "resolve_person_risk_condition",
 ]
 
-PERSON_CATEGORIES: dict[str, Callable[[Any], str]] = {
-    "occupation": lambda person: str(getattr(person, "occupation", "") or ""),
-    "smoking_status": lambda person: str(getattr(person, "smoking_status", "") or ""),
-}
-"""The attributes a ``by`` entry may name, each with how the level of a person is read. An attribute here
-has exactly one level per person at a time."""
+PERSON_CATEGORIES: dict[str, Callable[[Any], str]] = attribute_level_readers()
+"""The attributes a ``by`` entry may name, each with how the level of a person is read: every declared person
+attribute that has levels (``person_attributes.py``). Such an attribute has exactly one level per person at a time."""
 
 
 def resolve_person_risk_condition(name: str) -> Predicate[Any] | None:

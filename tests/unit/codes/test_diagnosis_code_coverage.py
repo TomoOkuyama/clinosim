@@ -245,19 +245,22 @@ def _locale_chronic_codes(country: str) -> set[str]:
 
 
 def _lifestyle_codes() -> set[str]:
-    """ICD codes the simulator writes from Python (8th emittable source,
-    Issue #3010): the SDOH / lifestyle chronic conditions of population
-    generation (``conditions.append("F17.210")``), the metabolic enrichers'
+    """ICD codes the simulator writes outside the disease and locale tables (8th emittable source,
+    Issue #3010): the chronic code a level of a person attribute brings (``derived_conditions`` of the
+    declarations, Issue #5362: F17.210 for a current smoker, F10.20 for a heavy drinker), the metabolic enrichers'
     codes (BMI → E66.*, ``_*_CODE`` constants) and the obstetric-history
     Condition the FHIR emitter adds (``ctx.mapped("Z87.59")``). They reached
     JP output as ICD-10-CM-only codes (F17.210, F10.20, E66.3, G47.30, Z87.59)
     because no channel of this guard covered them."""
     sources = {
-        "clinosim/modules/population/engine.py": r'conditions\.append\("([A-Z][0-9][0-9A-Z.]*)"\)',
         "clinosim/modules/metabolic/engine.py": r'(?:_CODE = |return )"([A-Z][0-9][0-9A-Z.]*)"',
         "clinosim/modules/output/fhir_r4/conditions/conditions.py": r'ctx\.mapped\("([A-Z][0-9][0-9A-Z.]*)"\)',
     }
     codes: set[str] = set()
+    declarations = os.path.join(ROOT, "clinosim/modules/clinical_course/reference_data/person_attributes/*.yaml")
+    for path in sorted(glob.glob(declarations)):
+        with open(path) as f:
+            codes |= {derived["icd_code"] for derived in yaml.safe_load(f).get("derived_conditions") or []}
     for rel, pattern in sources.items():
         with open(os.path.join(ROOT, rel)) as f:
             codes |= set(re.findall(pattern, f.read()))

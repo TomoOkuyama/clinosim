@@ -20,10 +20,8 @@ from clinosim.modules.population._population_thresholds import (
     BMI_OBESE_THRESHOLD,
     BMI_OVERWEIGHT_THRESHOLD,
     BMI_STD_DEFAULT,
-    SMOKING_FALLBACK_LABELS,
-    SMOKING_FALLBACK_PROBS,
 )
-from clinosim.modules.population._population_workflow_thresholds import LEGAL_ADULT_AGE
+from clinosim.modules.population.attributes import category_probabilities
 
 
 @dataclass(frozen=True)
@@ -104,20 +102,9 @@ def _bmi_category_probabilities(demo: dict, sex_key: str) -> dict[str, float]:
 
 
 def _smoking_status_probabilities(demo: dict, sex_key: str, age: int) -> dict[str, float]:
-    """Return P(smoking_status) for ``sex_key`` at ``age``. Minors
-    (age < LEGAL_ADULT_AGE) always resolve to smoking='never' because the
-    person loop overrides post-sampling. When the yaml smoking distribution
-    is missing, the module-level SMOKING_FALLBACK constants apply."""
-    if age < LEGAL_ADULT_AGE:
-        return {"never": 1.0, "former": 0.0, "current": 0.0}
-    lifestyle = demo.get("lifestyle_distribution") or {}
-    dist = (lifestyle.get("smoking") or {}).get(sex_key)
-    if not dist:
-        return dict(zip(SMOKING_FALLBACK_LABELS, SMOKING_FALLBACK_PROBS, strict=False))
-    total = sum(float(v) for v in dist.values())
-    if total <= 0:
-        return dict(zip(SMOKING_FALLBACK_LABELS, SMOKING_FALLBACK_PROBS, strict=False))
-    return {k: float(v) / total for k, v in dist.items()}
+    """P(smoking_status) for ``sex_key`` at ``age``, as the population draws it: the declared attribute
+    (``population.attributes.category_probabilities``; a minor is always "never")."""
+    return category_probabilities("smoking_status", demo, sex_key, age)
 
 
 def _expected_lifestyle_multiplier(demo: dict, code: str, sex_key: str, age: int) -> float:

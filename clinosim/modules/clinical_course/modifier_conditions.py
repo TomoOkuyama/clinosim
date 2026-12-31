@@ -51,6 +51,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from clinosim.codes.drugs import medication_matches
 from clinosim.codes.valuesets import has_condition, has_icd_prefix, patient_condition_names
 from clinosim.datafiles import load_data_yaml, load_validated_yaml
+from clinosim.modules.clinical_course.person_attributes import attribute_condition_evaluators
 from clinosim.modules.clinical_course.predicates import PLANNED, PredicateRegistry, compare, parse_comparison
 from clinosim.types.clinical import PhysiologicalState
 
@@ -366,18 +367,12 @@ def build_severity_modifier_registry() -> PredicateRegistry[Any]:
     """The severity-modifier vocabulary in resolution order (facts: one person record)."""
     registry: PredicateRegistry[Any] = PredicateRegistry("severity modifiers")
     thresholds = load_condition_thresholds()
-    obesity_bmi, many = thresholds.obesity_bmi_from, thresholds.multiple_comorbidities_from
+    many = thresholds.multiple_comorbidities_from
     registry.add_family("age <op> <number>", "age", person_age_comparison)
-    registry.add_names(
-        "bmi",
-        ["obesity"],
-        lambda _n: lambda person: float(getattr(person, "bmi", 0.0)) >= obesity_bmi,
-    )
-    registry.add_names(
-        "smoking",
-        ["smoking_current"],
-        lambda _n: lambda person: getattr(person, "smoking_status", "never") == "current",
-    )
+    # The condition names of the declared person attributes (obesity, smoking_current, ...), one step per
+    # attribute whose kind is the attribute id.
+    for attribute_id, evaluators in attribute_condition_evaluators(thresholds).items():
+        registry.add_names(attribute_id, list(evaluators), evaluators.__getitem__)
     registry.add_names(
         "comorbidity_count",
         ["multiple_comorbidities"],
