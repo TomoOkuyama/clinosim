@@ -336,7 +336,7 @@ def _inject_one_lab(
     # business (Issue #3867).
     timing = load_monitoring_timing()
     draw = timing["draw_minutes"]
-    jitter_minutes = int(enricher_rng.integers(int(draw["low"]), int(draw["high"])))
+    jitter_minutes = int(enricher_rng.integers(int(draw["min"]), int(draw["max"])))
     ordered_dt, result_dt = _blood_draw_times(encounter, admit_dt, jitter_minutes, timing)
 
     # Compute observed value via the shared 3-layer noise + physiologic-limit
@@ -415,9 +415,9 @@ def _blood_draw_times(
     ambulatory = getattr(encounter, "encounter_type", None) in (EncounterType.OUTPATIENT, EncounterType.EMERGENCY)
     if ambulatory and isinstance(end, datetime) and end > admit_dt:
         draw = timing["draw_minutes"]
-        u = (jitter_minutes - draw["low"]) / (draw["high"] - draw["low"])
+        u = (jitter_minutes - draw["min"]) / (draw["max"] - draw["min"])
         frac = timing["ambulatory"]["order_at_fraction_of_visit"]
-        ordered = admit_dt + (end - admit_dt) * (frac["low"] + (frac["high"] - frac["low"]) * u)
+        ordered = admit_dt + (end - admit_dt) * (frac["min"] + (frac["max"] - frac["min"]) * u)
         ordered = ordered.replace(microsecond=0)
         resulted = ordered + (end - ordered) * timing["ambulatory"]["result_at_fraction_of_remaining"]
         return ordered, resulted.replace(microsecond=0)

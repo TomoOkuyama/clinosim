@@ -96,7 +96,9 @@ DATE_TYPES = frozenset({"date", "datetime.date", "dt.date"})
 DATETIME_TYPES = frozenset({"datetime", "datetime.datetime", "dt.datetime"})
 # A name that ends in one of these spells a unit or a bound in a form the rule does not use.
 UNIT_SUFFIX_DEVIATIONS = re.compile(r"_(min|max|mins|h|hr|hrs|prob|percent|percentage|fraction|frac|proportion)$")
-YAML_KEY_SYNONYMS = frozenset({"age_lo", "age_hi", "age_min", "age_max", "references", "cutoff", "icd", "icd10_code"})
+YAML_KEY_SYNONYMS = frozenset(
+    {"age_lo", "age_hi", "age_min", "age_max", "references", "cutoff", "icd", "icd10_code", "notes"}
+)
 # A table by sex is keyed by the administrative sex code (M / F), and ``sex:`` holds it. The words are the keys
 # of a label vocabulary and of the gender-identity answers, which are not tables by sex.
 SEX_WORDS = frozenset({"male", "female"})

@@ -450,7 +450,7 @@ class Source(_Model):
     optional: bool = False
     license: License
     attribution: str | None = None
-    notes: str | None = None
+    note: str | None = None
 
     @field_validator("edition", mode="before")
     @classmethod

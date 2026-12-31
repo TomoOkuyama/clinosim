@@ -67,13 +67,13 @@ class _MonitoringRule(BaseModel):
 
 class _Range(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    low: StrictFloat | StrictInt
-    high: StrictFloat | StrictInt
+    min: StrictFloat | StrictInt
+    max: StrictFloat | StrictInt
 
     @model_validator(mode="after")
     def _ordered(self) -> _Range:
-        if not self.low < self.high:
-            raise ValueError("low must be below high")
+        if not self.min < self.max:
+            raise ValueError("min must be below max")
         return self
 
 
@@ -85,7 +85,7 @@ class _AmbulatoryTiming(BaseModel):
     @model_validator(mode="after")
     def _inside_the_visit(self) -> _AmbulatoryTiming:
         r = self.order_at_fraction_of_visit
-        if r.low < 0 or r.high >= 1:
+        if r.min < 0 or r.max >= 1:
             raise ValueError("order_at_fraction_of_visit must lie in [0, 1)")
         return self
 
@@ -100,7 +100,7 @@ class _Timing(BaseModel):
 
     @model_validator(mode="after")
     def _validate_draw_range_whole_minutes(self) -> _Timing:
-        if int(self.draw_minutes.low) != self.draw_minutes.low or int(self.draw_minutes.high) != self.draw_minutes.high:
+        if int(self.draw_minutes.min) != self.draw_minutes.min or int(self.draw_minutes.max) != self.draw_minutes.max:
             raise ValueError("draw_minutes bounds must be whole minutes")
         return self
 
