@@ -202,6 +202,8 @@ class EventSpec(BaseModel):
         )
         if any(entry.by is not None for entry in self._risk_factors.entries):
             raise ValueError(f"{where}: a 'by' entry is not read here; write one 'condition' line per level")
+        if self._risk_factors.has_rescaled_entries:
+            raise ValueError(f"{where}: 'keeps_overall_rate' is not read here; the yearly onset is not rescaled")
         # Issue #2292: drugs are referenced by catalog drug_id and stored as
         # the catalog English name, which is what HomeMedication.drug_name
         # carries; an unknown drug fails here, at load.

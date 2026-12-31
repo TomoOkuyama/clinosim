@@ -69,6 +69,25 @@ def test_a_condition_is_evaluated_once_per_person_and_moment() -> None:
     fired_counters.reset()
 
 
+def test_the_rescaled_product_is_the_product_of_the_lines_that_keep_the_overall_rate() -> None:
+    factors = _compile(
+        [
+            {"condition": "ckd", "multiplier": 3.0, "keeps_overall_rate": True},
+            {"condition": "copd", "multiplier": 5.0},
+            {"by": "smoking_status", "multipliers": {"current": 2.0}, "otherwise": 0.5, "keeps_overall_rate": True},
+        ]
+    )
+    assert factors.has_rescaled_entries
+    person = _person(chronic_conditions=["N18", "J44"], smoking_status="current")
+    assert factors.rescaled_product(person, {}) == 6.0
+    assert factors.rescaled_product(_person(), {}) == 0.5
+    assert factors.apply(1.0, person, {}) == 30.0  # apply multiplies every line; the caller divides by the mean
+    fired_counters.reset()
+    factors.rescaled_product(person, {})
+    assert fired_counters.snapshot() == {}  # the mean is not an application of the line
+    assert not _compile([{"condition": "ckd", "multiplier": 3.0}]).has_rescaled_entries
+
+
 def test_an_empty_or_absent_list_changes_nothing() -> None:
     for entries in (None, []):
         factors = _compile(entries)

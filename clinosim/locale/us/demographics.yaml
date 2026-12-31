@@ -363,14 +363,17 @@ chronic_prevalence:
 #
 # risk_factors (per disease): the people the monthly rate is multiplied for. A line is one of
 #   - {condition: <name>, multiplier: <number>}: multiplied for a person the condition holds for.
-#     An ICD-10 code (E11.9) means "the problem list has exactly this code". A named condition
-#     (obesity = BMI of 30 or more, copd, age >= 75) is one of the person vocabulary, see
-#     docs/design-guides/condition-vocabulary-spec.md.
+#     The name (copd, ckd, obesity = BMI of 30 or more, age >= 75) is one of the person vocabulary,
+#     see docs/design-guides/condition-vocabulary-spec.md. A bare ICD-10 code is not a name: write
+#     the condition (ckd, not N18).
 #   - {by: occupation, multipliers: {<level>: <number>}, otherwise: <number>} (also
 #     by: smoking_status): one multiplier by the person's level; a level that is not listed takes
 #     `otherwise` (1.0 when absent).
 #   A line may add source: "<publication>". The multipliers of the lines that apply are multiplied
-#   together and are not rescaled: a new line raises the overall rate of the disease.
+#   together. A line raises the overall rate of the disease, unless it says
+#   keeps_overall_rate: true: then the rate of each age band and sex stays where age_rates puts
+#   it, and the line only moves the events towards the people it holds for (the rate is divided
+#   by the mean product of such lines over the people of the same age band and sex).
 #   `risk_factors: []` says that the disease was considered and has none.
 #   The work injuries give `otherwise: 0.2` to the occupations they do not list. The value was
 #   chosen for this simulator (some risk remains outside the workplace); no publication states it.

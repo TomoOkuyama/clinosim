@@ -64,7 +64,7 @@ disease_incidence:                           # disease id -> annual admissions p
     age_rates: {0: __TODO__, 5: __TODO__}
     sex_ratio_female: __TODO__
     risk_factors:                            # who the rate is multiplied for; [] when none
-      - {condition: J44, multiplier: __TODO__}                       # an ICD-10 code of the problem list, or a named condition
+      - {condition: copd, multiplier: __TODO__}                      # a condition name (copd, ckd, obesity, age >= 75); add keeps_overall_rate: true to keep the rate of each age band
       - {by: smoking_status, multipliers: {current: __TODO__}}       # one multiplier by level (also by: occupation); otherwise: 1.0
   # ... one entry per disease under clinosim/modules/disease/reference_data/
 

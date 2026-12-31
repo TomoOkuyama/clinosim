@@ -6,14 +6,20 @@ An entry has one of two forms (``docs/design-guides/decision-points-spec.md`` se
 
 - ``{condition: <name>, multiplier: <number>}``: the multiplier applies to a person the condition holds
   for. The name is one of the person vocabulary (``modifier_conditions.SEVERITY_MODIFIER_PREDICATES``:
-  ``copd``, ``age >= 75``, ``obesity``, ``prior_stroke``, an ICD-10 code of the problem list such as
-  ``E11.9``); a name that is not evaluated yet (``planned``) or unknown stops the load.
+  ``copd``, ``age >= 75``, ``obesity``, ``prior_stroke``); a name that is not evaluated yet
+  (``planned``) or unknown stops the load, and so does a bare ICD-10 code (``N18``: write ``ckd``). A
+  decision point may add forms of its own (``compile_risk_factors(resolve=...)``).
 - ``{by: <attribute>, multipliers: {<level>: <number>}, otherwise: <number>}``: one multiplier by the
   level of an attribute that has exactly one level per person (:data:`PERSON_CATEGORIES`); a level the
   table does not list takes ``otherwise`` (1.0 when absent).
 
 Both forms may carry ``source``, the publication the number was read from; an empty source says that
 none is stated. The multipliers of a list are applied in the order written.
+
+Both forms may also carry ``keeps_overall_rate: true``: the line then moves risk between people and
+leaves the overall rate where it was. The decision point divides by the mean product of such lines over
+the people the rate was calibrated on (:meth:`RiskFactors.rescaled_product`); a decision point that
+cannot do so rejects the key.
 
 This module holds the mechanism only. A decision point compiles its list with
 :func:`compile_risk_factors`, naming itself (``decision_points.DECISION_POINTS``), and applies it per
@@ -66,6 +72,7 @@ class RiskFactor(BaseModel):
     multipliers: dict[str, float] | None = None
     otherwise: float | None = Field(default=None, ge=0.0)
     source: str = ""
+    keeps_overall_rate: bool = False
 
     @model_validator(mode="after")
     def _one_form(self) -> RiskFactor:
@@ -97,18 +104,38 @@ class RiskFactors:
         resolve = resolve or resolve_person_risk_condition
         self.point = point
         self.entries: tuple[RiskFactor, ...] = tuple(entries)
-        steps: list[tuple[str, str, str, Callable[[Any], Any], Mapping[str, float], float]] = []
+        steps: list[tuple[str, str, str, Callable[[Any], Any], Mapping[str, float], float, bool]] = []
         for entry in self.entries:
             if entry.condition is not None:
                 predicate = resolve(entry.condition)
                 if predicate is None or entry.multiplier is None:  # compile_risk_factors has checked both
                     raise ValueError(f"risk factor {entry.condition!r} cannot be evaluated")
                 counter = f"{point}.risk_factor.{predicate.kind}"
-                steps.append((counter, counter + ".holds", entry.condition, predicate.evaluate, {}, entry.multiplier))
+                steps.append(
+                    (
+                        counter,
+                        counter + ".holds",
+                        entry.condition,
+                        predicate.evaluate,
+                        {},
+                        entry.multiplier,
+                        entry.keeps_overall_rate,
+                    )
+                )
             elif entry.by is not None and entry.multipliers is not None:
                 otherwise = 1.0 if entry.otherwise is None else entry.otherwise
                 counter = f"{point}.risk_factor.by_{entry.by}.listed"
-                steps.append(("", counter, entry.by, PERSON_CATEGORIES[entry.by], entry.multipliers, otherwise))
+                steps.append(
+                    (
+                        "",
+                        counter,
+                        entry.by,
+                        PERSON_CATEGORIES[entry.by],
+                        entry.multipliers,
+                        otherwise,
+                        entry.keeps_overall_rate,
+                    )
+                )
         self._steps = tuple(steps)
 
     def __bool__(self) -> bool:
@@ -120,7 +147,7 @@ class RiskFactors:
         ``holds`` keeps what each condition evaluated to for this person, so a condition several lists
         name is evaluated once; the caller passes one dict per person and moment.
         """
-        for evaluated, applies, key, read, table, number in self._steps:
+        for evaluated, applies, key, read, table, number, _rescaled in self._steps:
             if evaluated:
                 held = holds.get(key)
                 if held is None:
@@ -138,6 +165,30 @@ class RiskFactors:
                     count(applies)
                     value *= listed
         return value
+
+    @property
+    def has_rescaled_entries(self) -> bool:
+        """True when a line of the list says ``keeps_overall_rate: true``."""
+        return any(step[6] for step in self._steps)
+
+    def rescaled_product(self, person: Any, holds: dict[str, bool]) -> float:
+        """The product of the multipliers of the lines with ``keeps_overall_rate: true`` that apply to
+        ``person`` (1.0 when none does). The decision point averages it over the people its rate was
+        calibrated on and divides by the mean. Nothing is counted: the lines are counted when they are
+        applied."""
+        product = 1.0
+        for evaluated, _applies, key, read, table, number, rescaled in self._steps:
+            if not rescaled:
+                continue
+            if evaluated:
+                held = holds.get(key)
+                if held is None:
+                    held = holds[key] = bool(read(person))
+                if held:
+                    product *= number
+            else:
+                product *= table.get(read(person), number)
+        return product
 
 
 def compile_risk_factors(

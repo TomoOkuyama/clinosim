@@ -150,7 +150,7 @@ forward loop (`clinosim/simulator/phases/_forward_loop.py`) が以下の関数�
 
 1. 病院に無い入院病棟 (`requires_inpatient_ward`) を要する項目、または前提疾患 (`prerequisite_condition`、列挙されたコードのどれか 1 つ) を持たない人は飛ばす。
 2. 月間の率は `age_rate / 100000 / 12`。`age_rate` は、本人が下限年齢に達している最も高い `age_rates` の帯の値で、女性には `sex_ratio_female`、その月の `seasonal_modifiers` を掛ける。
-3. その疾患の `risk_factors` のうち本人に当てはまる行の倍率を、書かれた順に掛ける (`ckd` や `obesity` のような人の語彙の条件、または本人の `occupation`・`smoking_status` の水準ごとの倍率。`docs/design-guides/decision-points-spec.ja.md` §3)。続けて、同じ疾患で過去に入院していれば 1.5 倍 (`PRIOR_HOSPITALIZATION_RECURRENCE_MULTIPLIER`)。
+3. その疾患の `risk_factors` のうち本人に当てはまる行の倍率を、書かれた順に掛ける (`ckd` や `obesity` のような人の語彙の条件、または本人の `occupation`・`smoking_status` の水準ごとの倍率。`docs/design-guides/decision-points-spec.ja.md` §3)。`keeps_overall_rate: true` の行があれば、同じ年齢帯・性別の人でのそうした行の積の平均で割る。続けて、同じ疾患で過去に入院していれば 1.5 倍 (`PRIOR_HOSPITALIZATION_RECURRENCE_MULTIPLIER`)。
 4. 率に対する `rng.random()` が 1 回でイベントの有無を決め、重症度は疾患プロトコルから抽選する (`sample_severity`)。
 5. 疾患が `always_hospitalize` なら病院での受診が必要、そうでなければ重症度が、人物の受診閾値 (発生率項目の年齢帯別・一律の閾値修飾子を掛けたもの) を超えたとき病院での受診が必要になる。
 

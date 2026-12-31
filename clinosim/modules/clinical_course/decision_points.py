@@ -87,7 +87,8 @@ DECISION_POINTS: tuple[DecisionPoint, ...] = (
         "one person record",
         f"{_DEMOGRAPHICS}: disease_incidence.<disease>.risk_factors",
         RISK_FACTORS,
-        _NONE,
+        "a line with keeps_overall_rate is divided by its mean over the people of the same age band and sex; "
+        "any other line raises the overall rate",
     ),
     DecisionPoint(
         "care_seeking",
