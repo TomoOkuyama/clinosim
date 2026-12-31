@@ -613,7 +613,7 @@ planned:
         range: [0.01, 0.5]
         note: "mild elevation from demand ischemia is common"
       K:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 4.0
         iqr: [3.6, 4.5]
         range: [2.8, 5.5]
@@ -623,7 +623,7 @@ planned:
         iqr: [1.6, 2.2]
         range: [1.0, 2.8]
       TSH:
-        unit: "mIU/L"
+        unit: "m[IU]/L"
         median: 1.5
         iqr: [0.8, 2.5]
         range: [0.01, 10.0]

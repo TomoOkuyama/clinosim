@@ -60,7 +60,7 @@ Related specs, linked rather than restated:
 | A list of conditions that change a rate or a weight is `risk_factors`; an entry is `{condition, multiplier, source}`. | `risk_factors[].multiplier` | not `rate_modifiers`, not `factor` | review until the lists are migrated (Issue #5361) |
 | A reference to a drug, a disease, a lab or a procedure is the internal id under `<thing>_id`. A table is keyed by one kind of id. | `drug_id` | not `drug` for an id; not ICD codes and disease ids as keys of one table | review |
 | An enumerated value is lower-case snake_case, with the exception of §2 for codes of a standard. A sentence for a reader is not an enumerated value: it goes under `description`. | — | `category: social_history`, not `social-history` (the families of §8 are settled in Issue #5360) | review |
-| A unit string is the UCUM code where the value is emitted as a quantity; a display unit differing from it is declared once in the unit table, not per file. | — | `mm[Hg]` | review |
+| A unit that reaches an emitted quantity is written in a spelling `clinosim.codes.ucum.ucum_code` resolves: a UCUM code, or a token of the unit table `codes/data/ucum-aliases.yaml` (`mmHg` → `mm[Hg]`), which declares each other spelling once. A calibration target of a lab (`expected_lab_distributions`) is in the unit of that lab's reference range row, so it compares with a generated value without a conversion. A calibration target of a vital sign (`expected_vital_distributions`) is not emitted and is written as at the bedside (`mmHg`, `bpm`, `/min`, `C`). A name has one unit across the disease files. | — | `unit: "mm[Hg]"`, `unit: "ug/mL"` for D-dimer everywhere | `test_calibration_target_units_5360.py`, review |
 
 ## 4. Condition names
 
@@ -101,6 +101,5 @@ Rules stated here whose guard is review only, with the issue that adds the guard
 |---|---|
 | The `condition` key of the `triggers` lists and of the order rules of a disease protocol holds sentences no code evaluates (178 entries). They become evaluated names of a decision point, or move to `description`, with the decision-point registry | #5361 |
 | Enumerated values in YAML (the `route` is settled, Issue #5367): the letter case of a `frequency` label is settled (§3). `frequency` still holds sentences beside codes (the frequency of a monitoring lab), a procedure outside the operations is recorded under its English name (`Abdominal ultrasound`, `Hemodialysis`, `CPAP therapy`) where the others have an id, and one key holds the frequency of a medication, of a monitoring lab and of a vaccination series; a vocabulary per use is decided there, with the change to exported values stated | #5360 |
-| Unit strings: `mmHg` beside `mm[Hg]`, `/min` beside `bpm`, `x10^3/uL` beside `10*3/uL` | #5360 |
 | The list key `risk_factors` and the number `multiplier` at every decision point | #5361 |
 | Verbs other than `sample_` / `select_` (`build_`, `derive_`, `resolve_`, `generate_`, `compose_`) are not counted | — |

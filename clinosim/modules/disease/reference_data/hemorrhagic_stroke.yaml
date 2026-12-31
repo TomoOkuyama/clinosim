@@ -690,7 +690,7 @@ planned:
         range: [5000, 22000]
         note: "stress leukocytosis common"
       PT_INR:
-        unit: ""
+        unit: "{INR}"
         median: 1.0
         iqr: [0.9, 1.1]
         range: [0.8, 5.0]
@@ -701,7 +701,7 @@ planned:
         iqr: [0.7, 1.2]
         range: [0.4, 4.0]
       Na:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 140
         iqr: [137, 143]
         range: [125, 155]
@@ -720,7 +720,7 @@ planned:
         iqr: [4, 25]
         note: "may remain mildly elevated from tissue injury"
       Na:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 139
         iqr: [136, 142]
 

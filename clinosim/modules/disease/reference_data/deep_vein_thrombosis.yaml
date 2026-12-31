@@ -570,12 +570,12 @@ planned:
         iqr: [11.5, 14.5]
         range: [8.0, 17.0]
       Plt:
-        unit: "x10^3/uL"
+        unit: "10*3/uL"
         median: 250
         iqr: [200, 320]
         range: [100, 500]
       PT_INR:
-        unit: ""
+        unit: "{INR}"
         median: 1.0
         iqr: [0.9, 1.1]
         range: [0.8, 1.3]
@@ -592,7 +592,7 @@ planned:
 
     discharge:
       PT_INR:
-        unit: ""
+        unit: "{INR}"
         median: 2.2
         iqr: [1.8, 2.8]
         note: "if warfarin; N/A for DOAC"

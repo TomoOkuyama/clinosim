@@ -568,7 +568,7 @@ planned:
         range: [5000, 20000]
         note: "leukocytosis may be steroid-induced"
       K:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 3.8
         iqr: [3.4, 4.2]
         range: [2.5, 5.0]
@@ -586,7 +586,7 @@ planned:
         median: 7.40
         iqr: [7.38, 7.42]
       K:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 4.0
         iqr: [3.6, 4.4]
 

@@ -847,7 +847,7 @@ planned:
         range: [70, 400]
         note: "Stress hyperglycemia common; higher glucose correlates with worse outcome"
       PT_INR:
-        unit: ""
+        unit: "{INR}"
         median: 1.0
         iqr: [0.9, 1.1]
         range: [0.8, 4.0]
@@ -904,7 +904,7 @@ planned:
         median: 110
         iqr: [90, 140]
       PT_INR:
-        unit: ""
+        unit: "{INR}"
         median: 1.0
         iqr: [0.9, 1.1]
         note: "2.0-3.0 if started on warfarin for AF"

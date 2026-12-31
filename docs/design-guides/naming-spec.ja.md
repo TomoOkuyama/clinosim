@@ -60,7 +60,7 @@
 | 率や重みを変える条件のリストは `risk_factors`、項目は `{condition, multiplier, source}`。 | `risk_factors[].multiplier` | `rate_modifiers` は不可、`factor` は不可 | リストの移行(Issue #5361)まではレビュー |
 | 薬剤・疾患・検査・処置への参照は、内部 ID を `<対象>_id` に書く。一つの表のキーは一種類の ID にする。 | `drug_id` | ID を `drug` に書かない。ICD コードと疾患 ID を一つの表のキーに混ぜない | レビュー |
 | 列挙値は小文字の snake_case(標準のコードは §2 の例外)。読み手向けの文は列挙値ではなく、`description` に書く。 | — | `category: social_history`。`social-history` は不可(§8 の系統は Issue #5360 で確定) | レビュー |
-| 単位の文字列は、値を数量として出力する箇所では UCUM コードにする。それと異なる表示用の単位は、ファイルごとではなく単位の表で一度だけ宣言する。 | — | `mm[Hg]` | レビュー |
+| 数量として出力される単位は、`clinosim.codes.ucum.ucum_code` が解決できる綴りで書く。UCUM コードそのものか、単位の表 `codes/data/ucum-aliases.yaml` のトークン (`mmHg` → `mm[Hg]`)。別の綴りはこの表で一度だけ宣言する。検査の較正目標 (`expected_lab_distributions`) は、その検査の基準範囲の行と同じ単位で書く (生成値と換算なしで比べられるようにする)。バイタルサインの較正目標 (`expected_vital_distributions`) は出力されないので、ベッドサイドの書き方 (`mmHg`、`bpm`、`/min`、`C`) で書く。一つの名前の単位は疾患ファイル全体で一つ。 | — | `unit: "mm[Hg]"`、D-dimer はどこでも `unit: "ug/mL"` | `test_calibration_target_units_5360.py`、レビュー |
 
 ## 4. 条件名
 
@@ -101,6 +101,5 @@
 |---|---|
 | 疾患プロトコルの `triggers` のリストとオーダー規則の `condition` キーは、どのコードも評価しない文を持つ (178 件)。判定点のレジストリの導入時に、判定点の評価される名前にするか `description` に移す | #5361 |
 | YAML の列挙値(`route` は Issue #5367 で確定): `frequency` のラベルの大文字・小文字は確定 (§3)。`frequency` にはコードと文が並び (モニタリング検査の頻度)、手術以外の処置には ID でなく英語名で記録されるものがある (`Abdominal ultrasound`、`Hemodialysis`、`CPAP therapy`)。また、一つのキーが薬剤・モニタリング検査・予防接種の頻度を持つ。用途ごとの語彙を、出力値の変化を明記したうえでそこで決める | #5360 |
-| 単位の文字列: `mmHg` と `mm[Hg]`、`/min` と `bpm`、`x10^3/uL` と `10*3/uL` | #5360 |
 | すべての判定点でのリストのキー `risk_factors` と数値 `multiplier` | #5361 |
 | `sample_` / `select_` 以外の動詞(`build_`、`derive_`、`resolve_`、`generate_`、`compose_`)は数えていない | — |

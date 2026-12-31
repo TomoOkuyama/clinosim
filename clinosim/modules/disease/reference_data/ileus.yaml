@@ -518,12 +518,12 @@ planned:
         iqr: [15, 35]
         range: [8, 80]
       Na:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 138
         iqr: [135, 141]
         range: [125, 148]
       K:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 3.8
         iqr: [3.3, 4.3]
         range: [2.5, 6.0]

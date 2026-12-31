@@ -610,10 +610,10 @@ planned:
   expected_lab_distributions:
     admission:
       D_dimer:
-        unit: "ng/mL"
-        median: 3000
-        iqr: [1500, 8000]
-        range: [500, 50000]
+        unit: "ug/mL"
+        median: 3.0
+        iqr: [1.5, 8.0]
+        range: [0.5, 50.0]
       Troponin:
         unit: "ng/mL"
         median: 0.05
@@ -647,16 +647,16 @@ planned:
         range: [0.5, 8.0]
         note: "elevated indicates tissue hypoperfusion"
       PT_INR:
-        unit: ""
+        unit: "{INR}"
         median: 1.0
         iqr: [0.9, 1.1]
         range: [0.8, 1.5]
 
     discharge:
       D_dimer:
-        unit: "ng/mL"
-        median: 800
-        iqr: [400, 1500]
+        unit: "ug/mL"
+        median: 0.8
+        iqr: [0.4, 1.5]
         note: "may remain elevated for weeks"
       BNP:
         unit: "pg/mL"

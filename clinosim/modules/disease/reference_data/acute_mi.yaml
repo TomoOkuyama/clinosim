@@ -775,12 +775,12 @@ planned:
         iqr: [100, 160]
         range: [50, 250]
       PT_INR:
-        unit: ""
+        unit: "{INR}"
         median: 1.0
         iqr: [0.9, 1.1]
         range: [0.8, 1.3]
       K:
-        unit: "mEq/L"
+        unit: "mmol/L"
         median: 4.2
         iqr: [3.8, 4.6]
         range: [3.0, 6.0]
