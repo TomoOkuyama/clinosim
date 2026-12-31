@@ -4077,6 +4077,12 @@
 <td>読み込み時の検査 (<code>ProcedureBlock</code>)、<code>test_procedure_type_ids_5360.py</code></td>
 </tr>
 <tr>
+<td>支持療法オーダーの <code>type</code> は、小文字の語を <code>_</code> でつなぐ。<code>supportive_type_abbreviations</code> (<code>modules/order/reference_data/admission_order_sets.yaml</code>) に挙げた略語は大文字のまま書く (type は記録されるオーダー名の先頭になるため: <code>NPO: Nothing by mouth</code>)。一つの type の綴りは一つ。type を名指す一覧 (<code>care_supportive_types</code>、<code>always_skipped_supportive_types</code>、分類のヒント) も同じ綴りで書く。</td>
+<td>—</td>
+<td><code>type: "IV_fluid"</code>、<code>type: "fall_precautions"</code>。<code>iv_fluid</code>、<code>Fall_precautions</code> は不可</td>
+<td>読み込み時の検査 (<code>validate_supportive_type</code>)、<code>test_supportive_type_spelling_5360.py</code></td>
+</tr>
+<tr>
 <td>抽選する数・受け付ける数の範囲は <code>min</code> / <code>max</code>。<code>low</code> / <code>high</code> は目盛りの両側の名前で、基準範囲・正常範囲の限界 (検査報告書の語)、水準 (<code>low</code> / <code>moderate</code> / <code>high</code>)、所見が限界のどちら側かに使う。</td>
 <td><code>min</code> / <code>max</code>、<code>low</code> / <code>high</code></td>
 <td><code>draw_minutes: {min: 10, max: 30}</code>、<code>ranges.K: {low: 3.5, high: 5.0}</code>、<code>limits.heart_rate: {low: bradycardia, high: tachycardia}</code></td>

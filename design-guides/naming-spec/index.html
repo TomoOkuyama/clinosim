@@ -4224,6 +4224,12 @@
 <td>load check (<code>ProcedureBlock</code>), <code>test_procedure_type_ids_5360.py</code></td>
 </tr>
 <tr>
+<td>A supportive order <code>type</code> is lower-case words joined by <code>_</code>; an abbreviation listed in <code>supportive_type_abbreviations</code> (<code>modules/order/reference_data/admission_order_sets.yaml</code>) keeps its capitals, because the type is the head of the order's name as it is recorded (<code>NPO: Nothing by mouth</code>). A type has one spelling; a list that names a type (<code>care_supportive_types</code>, <code>always_skipped_supportive_types</code>, the classifier hints) writes the same one.</td>
+<td>—</td>
+<td><code>type: "IV_fluid"</code>, <code>type: "fall_precautions"</code>; not <code>iv_fluid</code>, <code>Fall_precautions</code></td>
+<td>load check (<code>validate_supportive_type</code>), <code>test_supportive_type_spelling_5360.py</code></td>
+</tr>
+<tr>
 <td>The bounds of a number that is drawn or accepted are <code>min</code> / <code>max</code>. <code>low</code> / <code>high</code> name the two sides of a scale: the limits of a reference or normal interval (the words of a laboratory report), a level (<code>low</code> / <code>moderate</code> / <code>high</code>), or which side of a limit a finding is on.</td>
 <td><code>min</code> / <code>max</code>; <code>low</code> / <code>high</code></td>
 <td><code>draw_minutes: {min: 10, max: 30}</code>; <code>ranges.K: {low: 3.5, high: 5.0}</code>; <code>limits.heart_rate: {low: bradycardia, high: tachycardia}</code></td>

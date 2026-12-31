@@ -3988,7 +3988,7 @@
 </tr>
 <tr>
 <td><code>order_protocols</code></td>
-<td>入院時のオーダー (緊急度と確率つきの検査、画像、支持療法) と日々のモニタリング</td>
+<td>入院時のオーダー (緊急度と確率つきの検査、画像、支持療法) と日々のモニタリング。支持療法の行の <code>type</code> は小文字の語を <code>_</code> でつなぎます (<code>fall_precautions</code>)。大文字で書くのは一覧にある略語だけです (<code>IV_fluid</code>、<code>NPO</code>、<code>DVT_prophylaxis</code>、<code>O2</code>)。別の綴り (<code>iv_fluid</code>) は読み込み時に止まり、書くべき綴りが表示されます。</td>
 </tr>
 <tr>
 <td><code>likelihood_ratios</code>、<code>diagnostic</code></td>
