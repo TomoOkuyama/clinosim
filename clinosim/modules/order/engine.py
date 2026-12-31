@@ -734,6 +734,7 @@ class _AdmissionOrderSets(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     care_supportive_types: list[Annotated[StrictStr, Field(min_length=1)]] = Field(min_length=1)
+    supportive_type_abbreviations: list[Annotated[StrictStr, Field(pattern=r"^[A-Z][A-Z0-9]*$")]] = Field(min_length=1)
     drugs_section_pointer_phrases: list[Annotated[StrictStr, Field(min_length=1)]] = Field(min_length=1)
 
 
@@ -746,6 +747,33 @@ def load_admission_care_supportive_types() -> frozenset[str]:
     """Supportive order types that are ward care written with the admission
     (``Order.order_set`` ``"admission_care"``), not initial ED orders."""
     return frozenset(_load_admission_order_sets()["care_supportive_types"])
+
+
+_SUPPORTIVE_TYPE_SHAPE = re.compile(r"[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*")
+
+
+def validate_supportive_type(value: str) -> str:
+    """``value`` when it is spelled as a supportive order type is: lower-case words joined by ``_``, where a
+    word of ``supportive_type_abbreviations`` (``admission_order_sets.yaml``) keeps its capitals
+    (``IV_fluid``, ``NPO``). Raises ``ValueError`` otherwise, so a type has one spelling."""
+    abbreviations = frozenset(_load_admission_order_sets()["supportive_type_abbreviations"])
+    if not _SUPPORTIVE_TYPE_SHAPE.fullmatch(value):
+        raise ValueError(f"supportive type {value!r} is not words joined by '_' (for example 'fall_precautions')")
+    for word in value.split("_"):
+        if word in abbreviations:
+            continue
+        if word.upper() in abbreviations:
+            raise ValueError(
+                f"supportive type {value!r}: the abbreviation {word.upper()!r} is written in capitals "
+                "(supportive_type_abbreviations, modules/order/reference_data/admission_order_sets.yaml)"
+            )
+        if word != word.lower():
+            raise ValueError(
+                f"supportive type {value!r}: {word!r} is neither lower case nor an abbreviation of "
+                "supportive_type_abbreviations (modules/order/reference_data/admission_order_sets.yaml); "
+                f"write {word.lower()!r}, or add the abbreviation to that list"
+            )
+    return value
 
 
 def is_drugs_section_pointer(detail: str) -> bool:

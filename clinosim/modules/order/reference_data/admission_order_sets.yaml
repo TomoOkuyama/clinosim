@@ -9,7 +9,8 @@
 # How to edit: Text edit only. One order type per line under `care_supportive_types`, spelled exactly as
 #   the type appears in the disease protocols (case-sensitive). Add a phrase under
 #   `drugs_section_pointer_phrases` only for a supportive line that merely points to the protocol's drug
-#   section.
+#   section. A new abbreviation written in capitals inside an order type is added to
+#   `supportive_type_abbreviations`.
 # Units: n/a (the file has no numeric value).
 # Source: modelling choice of this simulator (clinical convention: an admission order set separates ward
 #   nursing, diet and activity orders from the initial diagnostic and treatment orders).
@@ -46,6 +47,15 @@ metadata:
 # drug entry there); it is not itself a drug order (Issue #3596).
 drugs_section_pointer_phrases:
   - see drugs section
+
+# The abbreviations a supportive order type may write in capitals. A type is lower-case words joined by
+# `_` (`fall_precautions`); a word of this list keeps its capitals (`IV_fluid`, `NPO`), because the type
+# is the head of the order's name as it is recorded ("NPO: Nothing by mouth"). Any other capital letter
+# stops the load, so one type is not written two ways (`IV_fluid` beside `iv_fluid`).
+#   BP = blood pressure. DVT = deep vein thrombosis. HOB = head of bed. I, O = intake, output (`I_and_O`).
+#   IV = intravenous. K = potassium. NG = nasogastric. NPO = nothing by mouth. O2 = oxygen.
+#   PPI = proton pump inhibitor.
+supportive_type_abbreviations: [BP, DVT, HOB, I, IV, K, NG, NPO, O, O2, PPI]
 
 care_supportive_types:
   # Activity, diet, positioning

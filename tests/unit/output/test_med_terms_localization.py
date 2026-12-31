@@ -49,10 +49,10 @@ def test_med_terms_tables_loaded():
     # Sizes match the current YAML. Update these counts intentionally when
     # editing med_terms_ja.yaml — a diff here is the load-bearing signal
     # that the localization table changed.
-    # Issue #2650: k_replace; Issue #2627: iv_access; Issue #3025: 7 procedure slugs;
+    # Issue #2650: k_replacement; Issue #2627: iv_access; Issue #3025: 7 procedure slugs;
     # Issue #3033: 6 regimen / conditional dose phrases; Issue #3106: controlled o2;
     # Issue #3107: 49 supportive-order categories; Issue #3266: 25 annotation phrases.
-    assert len(tables["categories"]) == 115
+    assert len(tables["categories"]) == 114
     # Phase 1c-7 (2026-09-23): count bumped from 158 → 206 after
     # extending the terms table with the ed_workup composite vocabulary
     # (Ice pack / Wound irrigation / Elastic bandage / Suture closure /

@@ -178,7 +178,6 @@ THERAPY_KEYWORDS: tuple[str, ...] = (
 MEDICATION_TYPE_HINTS: frozenset[str] = frozenset(
     {
         "IV_fluid",
-        "iv_fluid",
         "K_replacement",
         "antibiotic",
         "antipyretic",
@@ -188,7 +187,6 @@ MEDICATION_TYPE_HINTS: frozenset[str] = frozenset(
         "lactulose",
         "bronchodilator",
         "steroid",
-        "iv_insulin",
         "IV_insulin",
         "anticoagulant",
         "vasopressor",
