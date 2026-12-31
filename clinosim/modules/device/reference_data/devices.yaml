@@ -57,4 +57,4 @@ devices:
     snomed_code: "702172008"
     placement_criteria: []
     home_for_conditions: ["G47.3"]
-    therapy_procedure_types: ["CPAP therapy"]
+    therapy_procedure_types: [cpap_therapy]

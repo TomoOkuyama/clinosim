@@ -33,7 +33,7 @@ def _cpt_only_proc(code: str, display: str) -> dict:
 
 def test_jp_cpt_only_cpap_has_no_cpt_coding() -> None:
     """CPT-only CPAP (94660) on JP output has no CPT coding (Issue #3009)."""
-    res = _build_procedure(_cpt_only_proc("94660", "CPAP therapy"), "pt-4d2", 0, "JP")
+    res = _build_procedure(_cpt_only_proc("94660", "cpap_therapy"), "pt-4d2", 0, "JP")
     codings = res["code"].get("coding", [])
     cpt_uri = get_system_uri("cpt")
     k_uri = get_system_uri("k-codes")
@@ -44,7 +44,7 @@ def test_jp_cpt_only_cpap_has_no_cpt_coding() -> None:
 
 def test_jp_cpt_only_polysomnography_has_no_cpt_coding() -> None:
     """CPT-only polysomnography (95810) on JP output — same contract."""
-    res = _build_procedure(_cpt_only_proc("95810", "Polysomnography"), "pt-4d2", 0, "JP")
+    res = _build_procedure(_cpt_only_proc("95810", "polysomnography"), "pt-4d2", 0, "JP")
     codings = res["code"].get("coding", [])
     cpt_uri = get_system_uri("cpt")
     k_uri = get_system_uri("k-codes")
@@ -55,7 +55,7 @@ def test_jp_cpt_only_polysomnography_has_no_cpt_coding() -> None:
 def test_us_cpt_only_cpap_unchanged() -> None:
     """US output of the same input is unchanged — US primary system is
     CPT by default so the fix is a no-op on the US side."""
-    res = _build_procedure(_cpt_only_proc("94660", "CPAP therapy"), "pt-4d2", 0, "US")
+    res = _build_procedure(_cpt_only_proc("94660", "cpap_therapy"), "pt-4d2", 0, "US")
     codings = res["code"]["coding"]
     cpt_uri = get_system_uri("cpt")
     assert any(c.get("code") == "94660" and c.get("system") == cpt_uri for c in codings)

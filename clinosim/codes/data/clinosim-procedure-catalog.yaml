@@ -137,6 +137,17 @@ bedside:
 # for every catalog procedure (no modelled value; the surgical path of the
 # disease protocols is the only source of them).
 named:
+  # The procedures of the outpatient follow-up and of the scheduled visits (chronic_followup.yaml, the
+  # dialysis and colonoscopy visit protocols), which name them by these ids (Issue #5360). Their codes
+  # (CPT, SNOMED CT, the JP code) are written with the visit that performs them.
+  - {type: colonoscopy, name: {en: "Colonoscopy", ja: "大腸内視鏡検査"}}
+  - {type: abdominal_ultrasound, name: {en: "Abdominal ultrasound", ja: "腹部超音波検査"}}
+  - {type: ct_chest, name: {en: "CT of chest", ja: "胸部 CT"}}
+  - {type: mammography, name: {en: "Mammography", ja: "乳房 X 線撮影（マンモグラフィー）"}}
+  - {type: esophagogastroduodenoscopy, name: {en: "Esophagogastroduodenoscopy", ja: "上部消化管内視鏡検査"}}
+  - {type: cpap_therapy, name: {en: "CPAP therapy", ja: "CPAP 療法"}}
+  - {type: polysomnography, name: {en: "Polysomnography", ja: "ポリソムノグラフィー"}}
+  - {type: hemodialysis, name: {en: "Hemodialysis", ja: "血液透析"}}
   - {type: cpr, cpt: "92950", k_code: "J046", name: {en: "Cardiopulmonary resuscitation", ja: "心肺蘇生"}, anesthesia: none}
   - {type: hearing_screen_aabr, name: {en: "Newborn hearing screening (AABR)", ja: "新生児聴覚スクリーニング（AABR）"}, anesthesia: none}
   - {type: metabolic_screen_tandem_ms, name: {en: "Newborn metabolic screening (tandem mass spectrometry)", ja: "新生児マススクリーニング（タンデムマス法）"}, anesthesia: none}

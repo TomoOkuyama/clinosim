@@ -87,7 +87,7 @@ def test_c50_mammography_procedure_fields_populated(c50_fu_spec):
     rec = _visit(patient, datetime(2024, 3, 15, 10, 0), c50_fu_spec)
     mammo = [p for p in rec.procedures if p.procedure_code == "77067"]
     assert len(mammo) == 1
-    assert mammo[0].procedure_type == "Mammography"
+    assert mammo[0].procedure_type == "mammography"
     assert mammo[0].procedure_code_us == "77067"
 
 

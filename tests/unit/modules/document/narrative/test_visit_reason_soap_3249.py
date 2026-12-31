@@ -367,7 +367,7 @@ def test_a_screening_names_the_procedure_done() -> None:
         country="US", visit_type="health_screening", condition="colonoscopy_screening", dx="Z12.11", chronic=[]
     )
     record["procedures"] = [
-        {"encounter_id": _ENC, "procedure_type": "Colonoscopy", "procedure_code": "45378", "procedure_code_us": "45378"}
+        {"encounter_id": _ENC, "procedure_type": "colonoscopy", "procedure_code": "45378", "procedure_code_us": "45378"}
     ]
     soap = _soap(record, "US")
     assert "Screening tests today: " in soap["O"] and "olonoscopy" in soap["O"]

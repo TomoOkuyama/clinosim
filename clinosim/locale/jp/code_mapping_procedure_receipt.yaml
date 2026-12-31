@@ -51,9 +51,9 @@ sections:
     # Maintenance hemodialysis, by the length of the session. The master also splits maintenance dialysis by the class of
     # the facility (場合１, ２, ３, set by the number of dialysis monitors of the facility); clinosim records no such
     # class, so 場合１ is used for all three lengths.
-    - {type: Hemodialysis, max_minutes: 239, code: "140057810"}   # 場合１ ４時間未満
-    - {type: Hemodialysis, min_minutes: 240, max_minutes: 299, code: "140057910"}   # 場合１ ４時間以上５時間未満
-    - {type: Hemodialysis, min_minutes: 300, code: "140058010"}   # 場合１ ５時間以上
+    - {type: hemodialysis, max_minutes: 239, code: "140057810"}   # 場合１ ４時間未満
+    - {type: hemodialysis, min_minutes: 240, max_minutes: 299, code: "140057910"}   # 場合１ ４時間以上５時間未満
+    - {type: hemodialysis, min_minutes: 300, code: "140058010"}   # 場合１ ５時間以上
   J044: [{code: "140009010"}]   # 救命のための気管内挿管
   J046: [{code: "140010210"}]
   # Cardioversion and defibrillation by clinicians: the master's "その他の場合", not the automated external defibrillator
@@ -109,8 +109,8 @@ sections:
 # Procedures recorded without a section number: only the CPT code of the procedure is in the record, and the master
 # has one plain line for it.
 types:
-  Abdominal ultrasound: [{code: "160072210"}]
-  Esophagogastroduodenoscopy: [{code: "160093810"}]
+  abdominal_ultrasound: [{code: "160072210"}]
+  esophagogastroduodenoscopy: [{code: "160093810"}]
 
 # Left without a row (the section number or the text stays), and why:
 #   Lines the master splits by something clinosim does not record, with no plain reading:

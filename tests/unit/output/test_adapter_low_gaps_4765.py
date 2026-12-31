@@ -29,7 +29,7 @@ def _surgical() -> str:
 
 @pytest.mark.parametrize(
     ("proc_type", "key"),
-    [("Hemodialysis", "therapeutic"), ("Colonoscopy", "evaluation"), ("CPAP therapy", "therapeutic")],
+    [("hemodialysis", "therapeutic"), ("colonoscopy", "evaluation"), ("cpap_therapy", "therapeutic")],
 )
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_a_procedure_without_a_recorded_category_takes_its_type_s(proc_type: str, key: str, country: str) -> None:
@@ -38,7 +38,7 @@ def test_a_procedure_without_a_recorded_category_takes_its_type_s(proc_type: str
 
 
 def test_a_recorded_category_wins_and_a_vaginal_delivery_has_none() -> None:
-    assert procedure_category_code({"procedure_type": "Hemodialysis", "category_code": "x"}) == "x"
+    assert procedure_category_code({"procedure_type": "hemodialysis", "category_code": "x"}) == "x"
     assert procedure_category_code({"procedure_type": "delivery", "procedure_code": "59400"}) == ""
     assert procedure_category_code({"procedure_type": "delivery", "procedure_code_jp": "K898"}) == _surgical()
 
@@ -51,7 +51,7 @@ def test_every_scheduled_procedure_name_has_a_category() -> None:
         if isinstance(node, dict):
             for key, value in node.items():
                 if key == "procedures" and isinstance(value, list):
-                    names.update(str(p["name"]["en"]) for p in value if isinstance(p, dict) and "name" in p)
+                    names.update(str(p["type"]) for p in value if isinstance(p, dict) and "type" in p)
                 if key in ("procedure", "procedures") and isinstance(value, dict) and "procedure_type" in value:
                     names.add(str(value["procedure_type"]))
                 walk(value)
@@ -61,7 +61,7 @@ def test_every_scheduled_procedure_name_has_a_category() -> None:
 
     for file_name in ("chronic_followup.yaml", "chemo_regimens.yaml"):
         walk(yaml.safe_load((_LOCALE_DIR / "shared" / file_name).read_text(encoding="utf-8")))
-    assert {"CPAP therapy", "chemotherapy_administration"} <= names
+    assert {"cpap_therapy", "chemotherapy_administration"} <= names
     assert names <= set(_load_category_table()), sorted(names - set(_load_category_table()))
 
 

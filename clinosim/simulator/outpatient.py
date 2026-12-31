@@ -1339,7 +1339,7 @@ def _followup_procedures(
     procedures_list: list = []
 
     # Phase 4d (#1701 partial) — emit chronic_followup.yaml procedures:
-    # entries on this visit. Each entry carries {code, snomed, name: {en, ja},
+    # entries on this visit. Each entry carries {code, snomed, type (procedure catalog id),
     # frequency} where frequency is one of:
     #   'every_visit'   — chronic ongoing therapy (CPAP). Fires each visit.
     #   'baseline_only' — one-shot per patient (polysomnography).
@@ -1431,7 +1431,7 @@ def _followup_procedures(
                 procedure_id=f"PROC-{encounter.encounter_id}-{_snomed}",
                 patient_id=patient.patient_id,
                 encounter_id=encounter.encounter_id,
-                procedure_type=localized(_proc.get("name") or {}, "en"),
+                procedure_type=str(_proc["type"]),
                 procedure_code=country_procedure_code(country, {"k-codes": _code_jp, "cpt": _code_us}),
                 procedure_code_jp=_code_jp,
                 procedure_code_us=_code_us,

@@ -65,7 +65,7 @@ treatment:
 procedures:
   - code: "45378"
     snomed: "73761001"
-    name: {en: "Colonoscopy", ja: "大腸内視鏡検査"}
+    type: colonoscopy
     duration_minutes: 30
 
 # USPSTF 2021: colorectal cancer screening at 45-75; after a normal

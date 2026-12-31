@@ -99,7 +99,7 @@ def _proc(indication: str = "") -> dict[str, Any]:
     return {
         "procedure_id": "PROC-1",
         "encounter_id": "ENC-1",
-        "procedure_type": "Colonoscopy",
+        "procedure_type": "colonoscopy",
         "procedure_code": "45378",
         "procedure_code_us": "45378",
         "start_datetime": datetime(2025, 7, 28, 10, 42),
@@ -147,7 +147,7 @@ def test_screening_items_leave_out_a_procedure_of_another_condition(country: str
 
     def _ctx(indication: str):
         proc = {
-            "procedure_type": "Colonoscopy",
+            "procedure_type": "colonoscopy",
             "procedure_code_us": "45378",
             "procedure_code": "45378",
             "indication_code": indication,

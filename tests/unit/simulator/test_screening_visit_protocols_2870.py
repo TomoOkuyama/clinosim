@@ -103,7 +103,7 @@ def test_mammogram_is_offered_to_women_40_to_74_only() -> None:
 def test_colonoscopy_visit_performs_the_colonoscopy_under_sedation() -> None:
     rec = _visit("colonoscopy_screening", _patient(58, "M"))
     procs = rec.procedures
-    assert [(p.procedure_code_us, p.procedure_type) for p in procs] == [("45378", "Colonoscopy")]
+    assert [(p.procedure_code_us, p.procedure_type) for p in procs] == [("45378", "colonoscopy")]
     assert (procs[0].end_datetime - procs[0].start_datetime).total_seconds() == 30 * 60
     assert procs[0].end_datetime <= rec.encounters[0].discharge_datetime
     assert rec.encounters[0].department_id == "gastroenterology"
