@@ -13,7 +13,7 @@ from clinosim.locale.loader import load_narrative_op_implants
 from clinosim.modules.document.narrative.renderers.section_builders.op_pn_notes import build_op_equipment
 from clinosim.modules.procedure.engine import _BEDSIDE_PROCEDURES, _bedside_record, simulate_surgery
 
-_IMPLANT_PROCEDURES = ("coronary_pci", "pacemaker_implant", "Total knee arthroplasty", "ORIF with volar locking plate")
+_IMPLANT_PROCEDURES = ("coronary_pci", "pacemaker_implant", "total_knee_arthroplasty", "orif_volar_locking_plate")
 
 
 @pytest.mark.parametrize("proc_type", _IMPLANT_PROCEDURES)
@@ -23,7 +23,7 @@ def test_implant_procedure_has_catalog_implants(proc_type):
 
 def test_non_implant_procedure_has_none():
     assert procedure_implants("central_line") == ()
-    assert procedure_implants("laparoscopic appendectomy") == ()
+    assert procedure_implants("laparoscopic_appendectomy") == ()
 
 
 def test_every_implant_slug_has_en_and_ja():

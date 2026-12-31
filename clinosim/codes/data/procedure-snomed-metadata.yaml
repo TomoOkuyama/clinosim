@@ -75,9 +75,9 @@ complications:
 # `body_site` is a SNOMED CT body-site code; '' = omit Procedure.bodySite.
 procedures:
   # --- Surgeries ---
-  ORIF:                 {category: surgical,    body_site: '71341001'}     # femur
+  orif:                 {category: surgical,    body_site: '71341001'}     # femur
   hemiarthroplasty:     {category: surgical,    body_site: '29836001'}
-  Total knee arthroplasty: {category: surgical, body_site: '49076000'}
+  total_knee_arthroplasty: {category: surgical, body_site: '49076000'}
   surgery:              {category: surgical,    body_site: ''}
 
   # --- Bedside / routine ---

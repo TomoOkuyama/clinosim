@@ -31,7 +31,7 @@ def _old_hip_fracture_operation(rng: np.random.Generator) -> tuple[str, str, lis
     """The ``disease_id == "hip_fracture"`` branch of ``simulate_surgery`` before Issue #4501."""
     if rng.random() < 0.55:
         implant = "compression hip screw" if rng.random() < 0.5 else "intramedullary nail"
-        return "ORIF", "ORIF_femur", [implant]
+        return "orif", "orif_femur", [implant]
     return "hemiarthroplasty", "hemiarthroplasty_hip", ["bipolar femoral prosthesis"]
 
 
@@ -46,8 +46,8 @@ def test_the_hip_fracture_operation_and_its_draws_are_unchanged() -> None:
         assert new_rng.bit_generator.state == old_rng.bit_generator.state, seed
         seen.add((old[0], old[2][0]))
     assert seen == {
-        ("ORIF", "compression hip screw"),
-        ("ORIF", "intramedullary nail"),
+        ("orif", "compression hip screw"),
+        ("orif", "intramedullary nail"),
         ("hemiarthroplasty", "bipolar femoral prosthesis"),
     }
 

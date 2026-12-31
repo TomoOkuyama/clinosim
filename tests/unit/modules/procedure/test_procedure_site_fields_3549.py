@@ -104,12 +104,10 @@ def test_orthopedic_side_is_the_side_the_stay_imaging_uses():
         assert procedure_details("hemiarthroplasty", enc, rng, "hip_fracture").laterality == imaging_laterality(
             enc, "hip"
         )
-        assert procedure_details("Total knee arthroplasty", enc, rng, "elective_knee_arthroplasty").laterality == (
+        assert procedure_details("total_knee_arthroplasty", enc, rng, "elective_knee_arthroplasty").laterality == (
             imaging_laterality(enc, "knee")
         )
-        assert procedure_details("ORIF with volar locking plate", enc, rng).laterality == imaging_laterality(
-            enc, "wrist"
-        )
+        assert procedure_details("orif_volar_locking_plate", enc, rng).laterality == imaging_laterality(enc, "wrist")
 
 
 def test_bedside_pci_and_central_line_carry_the_details():

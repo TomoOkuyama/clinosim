@@ -200,6 +200,19 @@ class TimeToSurgery(BaseModel):
     note: str | None = None
 
 
+def _catalog_procedure_type(value: str | None) -> str | None:
+    """An operation is named by its id in the procedure catalog (``codes/data/clinosim-procedure-catalog.yaml``),
+    which gives its name in each language; a description is not an id."""
+    from clinosim.codes.procedures import catalog_procedure_types
+
+    if value is not None and value not in catalog_procedure_types():
+        raise ValueError(
+            f"procedure type {value!r} is not an id of the procedure catalog "
+            "(codes/data/clinosim-procedure-catalog.yaml); add it there with its names"
+        )
+    return value
+
+
 class ProcedureOverride(BaseModel):
     """The keys of an operation: the protocol's own ``procedure`` and an
     operation of ``procedure.by_diagnosis``, which ``procedure.engine.simulate_surgery``
@@ -207,7 +220,7 @@ class ProcedureOverride(BaseModel):
 
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
-    type: str | None = None
+    type: Annotated[str | None, AfterValidator(_catalog_procedure_type)] = None
     procedure_code_jp: str | None = None
     procedure_code_us: str | None = None
     # A key of the procedure code maps (``locale/<cc>/code_mapping_procedure.yaml``)
@@ -276,7 +289,7 @@ class ProcedureAlternative(BaseModel):
 
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
-    type: str = Field(min_length=1)
+    type: Annotated[str, AfterValidator(_catalog_procedure_type)]
     probability: Probability | None = None
     procedure_mapping_key: str = Field(min_length=1)
     implants: list[str] | None = None

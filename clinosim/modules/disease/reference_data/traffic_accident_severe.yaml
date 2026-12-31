@@ -297,14 +297,14 @@ drugs:
 
 procedure:
   postoperative_pain_level: 0.65   # operative-day pain floor (Issue #2080)
-  type: "exploratory laparotomy"
+  type: exploratory_laparotomy
   procedure_code_jp: "K636"
   procedure_code_us: "49000"   # CPT: Exploratory laparotomy
   typical_duration_minutes: {mean: 180, sd: 90, min: 60, max: 480}
   anesthesia: "general"
   estimated_blood_loss_ml: {mean: 1500, sd: 800, min: 300, max: 5000}
   approach:
-    "exploratory laparotomy": "midline laparotomy for abdominal exploration and damage control"
+    exploratory_laparotomy: "midline laparotomy for abdominal exploration and damage control"
   time_to_surgery:
     japan: {mean_hours: 6, sd_hours: 4, note: "emergent for life-threatening injuries"}
     us: {mean_hours: 4, sd_hours: 3, note: "emergent damage control"}

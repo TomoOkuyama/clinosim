@@ -207,7 +207,7 @@ drugs:
 
 procedure:
   postoperative_pain_level: 0.6   # operative-day pain floor (Issue #2080)
-  type: "ORIF with volar locking plate"
+  type: orif_volar_locking_plate
   procedure_code_jp: "K0464"   # 骨折観血的手術（前腕骨）
   procedure_code_us: "25607"   # CPT: ORIF distal radius
   typical_duration_minutes: {mean: 75, sd: 20, min: 45, max: 120}
@@ -219,7 +219,7 @@ procedure:
   regional_anesthesia_probability: 0.29
   estimated_blood_loss_ml: {mean: 30, sd: 20, min: 5, max: 100}
   approach:
-    "ORIF with volar locking plate": "volar approach (modified Henry) to distal radius"
+    orif_volar_locking_plate: "volar approach (modified Henry) to distal radius"
   estimated_blood_loss_ml: {mean: 50, sd: 30, min: 10, max: 150}
   time_to_surgery:
     japan: {mean_hours: 48, sd_hours: 24, note: "next available OR slot"}

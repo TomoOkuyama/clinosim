@@ -60,7 +60,7 @@ _PROC = {
     "procedure_id": "PROC-1",
     "patient_id": "PAT-1",
     "encounter_id": "ENC-1",
-    "procedure_type": "ORIF",
+    "procedure_type": "orif",
     "procedure_code": "27236",
     "procedure_code_jp": "K0463",
     "procedure_code_us": "27236",

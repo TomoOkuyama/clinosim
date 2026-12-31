@@ -231,7 +231,7 @@ class TestHospitalCourseExtractor:
             "encounters": [{"admission_datetime": "2026-03-01T09:00:00"}],
             "procedures": [
                 {
-                    "procedure_type": "ORIF",
+                    "procedure_type": "orif",
                     "procedure_code": "K0463",  # resolves via k-codes.yaml
                     "category_code": "387713003",  # surgical
                     "start_datetime": "2026-03-02T10:00:00",

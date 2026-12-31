@@ -280,14 +280,14 @@ drugs:
 # Surgical procedure info
 procedure:
   postoperative_pain_level: 0.7   # operative-day pain floor (Issue #2080)
-  type: "ORIF or hemiarthroplasty"
+  type: orif
   procedure_code_jp: "K0463"   # 骨折観血的手術（大腿骨）
   procedure_code_us: "27236"   # CPT: open treatment femoral fracture
   typical_duration_minutes: {mean: 90, sd: 30, min: 45, max: 180}
   anesthesia: "spinal or general"
   estimated_blood_loss_ml: {mean: 300, sd: 150, min: 100, max: 800}
   approach:
-    ORIF: "lateral approach to proximal femur"
+    orif: "lateral approach to proximal femur"
     hemiarthroplasty: "posterolateral approach to hip joint"
   # Issue #4501: the operation of the stay is one of these, drawn per stay
   # (procedure.engine.procedure_alternative): one draw for the operation (every
@@ -299,9 +299,9 @@ procedure:
     # 55 % ORIF reflects the split between intertrochanteric fractures
     # (ORIF-treated) and femoral-neck fractures (hemiarthroplasty-treated) in a
     # mixed hip-fracture cohort.
-    - type: ORIF
+    - type: orif
       probability: 0.55
-      procedure_mapping_key: ORIF_femur
+      procedure_mapping_key: orif_femur
       # 50 / 50 reflects institutional variability — both implants are
       # standard-of-care for intertrochanteric fracture fixation.
       implant_choice:

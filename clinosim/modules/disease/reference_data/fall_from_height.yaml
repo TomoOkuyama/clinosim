@@ -289,22 +289,22 @@ drugs:
 procedure:
   by_diagnosis:
     "S72.0":   # femoral-neck fracture of a working-age patient: internal fixation
-      type: "ORIF"
-      procedure_mapping_key: "ORIF_femur"
+      type: orif
+      procedure_mapping_key: "orif_femur"
       implants: ["intramedullary nail"]
       approach: "open reduction and internal fixation"
     "S06.9":
       by_severity:
         moderate: "none"
         severe:
-          type: "Craniotomy"
+          type: craniotomy
           procedure_code_jp: "K164-2"
           procedure_code_us: "61312"
           approach: "craniotomy for evacuation"
           typical_duration_minutes: {mean: 90, sd: 30, min: 30, max: 180}
           estimated_blood_loss_ml: {mean: 200, sd: 150, min: 50, max: 600}
   postoperative_pain_level: 0.65   # operative-day pain floor (Issue #2080)
-  type: "orthopedic fracture fixation"
+  type: orthopedic_fracture_fixation
   implants: ["pedicle screw and rod construct"]   # Issue #3406: the default fixation (CPT 22325) is posterior spinal instrumentation
   procedure_code_jp: "K142"
   procedure_code_us: "22325"
@@ -312,7 +312,7 @@ procedure:
   anesthesia: "general"
   estimated_blood_loss_ml: {mean: 500, sd: 400, min: 100, max: 2000}
   approach:
-    "orthopedic fracture fixation": "open reduction and internal fixation"  # spinal stabilization is not a modelled procedure (Issue #3284)
+    orthopedic_fracture_fixation: "open reduction and internal fixation"  # spinal stabilization is not a modelled procedure (Issue #3284)
 
 target_los:
   japan:

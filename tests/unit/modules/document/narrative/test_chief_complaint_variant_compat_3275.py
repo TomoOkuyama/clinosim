@@ -164,7 +164,7 @@ _EXAM_FINDING_MARKERS = (
     "SpO2",
     "皮下気腫",
     "フォーク状",
-    "ORIF",
+    "orif",
     "凝固能",
 )
 

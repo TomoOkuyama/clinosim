@@ -77,7 +77,7 @@ def _ctx(lang: str, procedures: list[dict], *, day_index: int = 0, doc=DocumentT
 def _hip_procs(lang: str) -> list[dict]:
     return [
         _proc("urinary_catheter", "51702", "J063", "2026-09-01T12:00:00", lang=lang),
-        _proc("ORIF", "27236", "K0463", "2026-09-02T09:00:00", lang=lang),
+        _proc("orif", "27236", "K0463", "2026-09-02T09:00:00", lang=lang),
     ]
 
 

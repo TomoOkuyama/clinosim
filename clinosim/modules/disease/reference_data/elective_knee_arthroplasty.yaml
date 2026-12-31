@@ -224,14 +224,14 @@ drugs:
 
 procedure:
   postoperative_pain_level: 0.7   # operative-day pain floor (Issue #2080)
-  type: "Total knee arthroplasty"
+  type: total_knee_arthroplasty
   procedure_code_jp: "K0823"   # total knee replacement
   procedure_code_us: "27447"   # CPT: total knee arthroplasty
   typical_duration_minutes: {mean: 100, sd: 20, min: 60, max: 180}
   anesthesia: "spinal or general"
   estimated_blood_loss_ml: {mean: 250, sd: 100, min: 50, max: 700}
   approach:
-    Total knee arthroplasty: "medial parapatellar approach"
+    total_knee_arthroplasty: "medial parapatellar approach"
   time_to_surgery:
     japan: {mean_hours: 24, sd_hours: 8, note: "admitted the day before surgery"}
     us: {mean_hours: 3, sd_hours: 1, note: "same-day admission and surgery"}

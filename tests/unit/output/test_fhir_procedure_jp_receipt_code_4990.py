@@ -45,7 +45,7 @@ def _proc(code_jp: str, proc_type: str, minutes: int, code_us: str) -> dict:
         ("K546", "coronary_pci", 60, "150374910"),
         ("K597", "pacemaker_implant", 75, "150140210"),
         ("K920", "blood_transfusion", 120, "150224910"),
-        ("K636", "exploratory laparotomy", 60, "150160010"),
+        ("K636", "exploratory_laparotomy", 60, "150160010"),
         ("", "Abdominal ultrasound", 20, "160072210"),
         ("", "abdominal ultrasound", 20, "160072210"),
         ("", "Esophagogastroduodenoscopy", 20, "160093810"),

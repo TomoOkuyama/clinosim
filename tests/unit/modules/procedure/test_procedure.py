@@ -56,7 +56,7 @@ class TestSurgery:
             "JP",
         )
         assert isinstance(record, ProcedureRecord)
-        assert record.procedure_type in ("ORIF", "hemiarthroplasty")
+        assert record.procedure_type in ("orif", "hemiarthroplasty")
         assert record.asa_class >= 2
         assert record.estimated_blood_loss_ml > 0
         assert record.duration_minutes > 0
