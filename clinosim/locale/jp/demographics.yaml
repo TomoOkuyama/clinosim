@@ -438,12 +438,12 @@ lifestyle_distribution:
     F: {none: 0.665, social: 0.333, heavy: 0.002}
 
 # Lifestyle -> chronic condition multipliers, keyed by the chronic code (Issue #3648).
-# Smoking x COPD (J44) and smoking x lung cancer (C34) are modelled for JP; the smoking and obesity lines the US
+# Smoking x COPD (J44), lung cancer (C34) and type 2 diabetes (E11.9) are modelled for JP; the smoking and obesity lines the US
 # file has in disease_incidence.<disease>.risk_factors (bacterial_pneumonia,
 # acute_mi, cerebral_infarction, ...) are left out because the monthly acute
 # event rate is multiplied without rescaling, which would lift JP incidence
 # above its calibrated target. The chronic path rescales by the expected
-# multiplier, so the J44 and C34 prevalence targets above are unchanged and only WHICH
+# multiplier, so the J44, C34 and E11.9 prevalence targets above are unchanged and only WHICH
 # patients carry them shifts toward smokers. The yearly onset file of each code reads the same
 # numbers ("multipliers_from: lifestyle_risk_multipliers.smoking"; Issue #5409).
 # Source (J44): Kojima S et al., "Incidence of chronic obstructive pulmonary disease,
@@ -467,14 +467,22 @@ lifestyle_distribution:
 # 3.00), ex smoking RR 2.26 (2.03-2.52, 34 estimates, Table 5; men 2.36, women 2.35). The
 # figures for both sexes together are used. They are about a third of the North American
 # ones the US file uses (11.68 / 5.44), a difference the paper discusses and does not explain.
+# Source (E11.9): Pan A, Wang Y, Talaei M, Hu FB, Wu T, "Relation of active, passive, and quitting
+# smoking with incident diabetes: a meta-analysis and systematic review", Lancet Diabetes
+# Endocrinol 2015;3(12):958-967 (88 prospective studies from many countries, incident type 2
+# diabetes against never smoking: current smoking RR 1.37, 95% CI 1.33-1.42, 84 studies; former
+# smoking RR 1.14, 1.10-1.18, 47 studies). No figure for Japan alone was read; the pooled
+# figures are used, as in the US file.
 lifestyle_risk_multipliers:
   smoking:
     current:
       J44: 2.6
       C34: 3.59
+      E11.9: 1.37
     former:
       J44: 1.6
       C34: 2.26
+      E11.9: 1.14
   # Alcohol: how many times as often a heavy drinker (alcohol use disorder) has each condition. The numbers
   # are read twice: when the population is created, and each year by the onset file of the code
   # (locale/shared/longitudinal/event/<code>_onset.yaml, whose line says
