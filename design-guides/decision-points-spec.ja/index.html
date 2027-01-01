@@ -4129,7 +4129,7 @@
 <td><code>test_risk_factors_5361.py</code></td>
 </tr>
 <tr>
-<td><code>by</code> に書ける属性は <code>occupation</code> と <code>smoking_status</code> (<code>PERSON_CATEGORIES</code>)。その国が宣言する水準 (<code>occupation_distribution</code> の就労年齢の職業と年齢で決まる職業、<code>lifestyle_distribution</code> の喫煙状態) に無い水準は読み込みを止める。</td>
+<td><code>by</code> に書ける属性は、水準を持つ宣言済みの人の属性 (<code>occupation</code>、<code>smoking_status</code>、<code>alcohol_use</code>、<code>marital_status</code>。<code>PERSON_CATEGORIES</code>、<a href="../person-attributes-spec.ja/"><code>person-attributes-spec.ja.md</code></a>)。その国が宣言する水準 (<code>occupation_distribution</code> の就労年齢の職業と年齢で決まる職業、<code>lifestyle_distribution</code> の喫煙状態) に無い水準は読み込みを止める。</td>
 <td><code>risk_factors.py</code> (<code>PERSON_CATEGORIES</code>、<code>compile_risk_factors(levels=...)</code>)、<code>clinosim/modules/population/engine.py</code> (<code>_risk_factor_levels</code>)</td>
 <td><code>tests/unit/modules/population/test_incidence_risk_factors_5361.py</code></td>
 </tr>
@@ -4144,9 +4144,9 @@
 <td>レビュー</td>
 </tr>
 <tr>
-<td>項目は <code>keeps_overall_rate: true</code> を持てる。その行は、当てはまる人へイベントを寄せるだけで、較正された率を動かさない: 判定点は、各人の率を、その率が較正された人たちでのそうした行の積の平均で割る。月次の発症では、同じ <code>age_rates</code> の年齢帯・性別で、その月にそのイベントが起こりうる人たちがそれに当たるので、どの年齢帯・性別でも率の合計は変わらない。平均は毎月、生成された人口から取り、そのために乱数は引かない。人数のごく少ない年齢帯では平均がその少数の人に従うので、この行の効果が見えるのは現実的な規模のコホートである。すべての積が 0 の年齢帯はそのままにする。そうした平均を取れない判定点 (年次の発症) は、行がそう書いていると読み込みを止める。</td>
-<td><code>risk_factors.py</code> (<code>RiskFactor.keeps_overall_rate</code>、<code>RiskFactors.rescaled_product</code>)、<code>clinosim/modules/population/engine.py</code> (<code>_rescaling_means</code>、<code>_calibrated_monthly_rate</code>)</td>
-<td><code>test_risk_factors_5361.py</code>、<code>tests/unit/modules/population/test_incidence_rescaling_5361.py</code></td>
+<td>項目は <code>keeps_overall_rate: true</code> を持てる。その行は、当てはまる人へイベントを寄せるだけで、較正された率を動かさない: 判定点は、各人の率を、その率が較正された人たちでのそうした行の積の平均で割る。月次の発症では、同じ <code>age_rates</code> の年齢帯・性別で、その月にそのイベントが起こりうる人たちがそれに当たるので、どの年齢帯・性別でも率の合計は変わらない。平均は毎月、生成された人口から取り、そのために乱数は引かない。人数のごく少ない年齢帯では平均がその少数の人に従うので、この行の効果が見えるのは現実的な規模のコホートである。すべての積が 0 の年齢帯はそのままにする。年次の発症は一人ずつ進めるので、そうした平均が手元に無い。そこでは <code>by</code> の行だけが全体の率を保てて、率は、その国の属性の表から期待される倍率 (その人の性別・年齢。<code>level_probabilities</code>: 人口を引くときの割合) で割る。これは、その性別・年齢の人を引いた時点では正確で、まだその疾患を持たない人については近似である (リスクの高い水準の人から先に発症するので、水準の構成が少しずつずれる)。年次の発症で <code>condition</code> の行が <code>keeps_overall_rate</code> を書くと、読み込みを止める (その条件が成り立つ人の割合が分からないため)。</td>
+<td><code>risk_factors.py</code> (<code>RiskFactor.keeps_overall_rate</code>、<code>RiskFactors.rescaled_product</code>、<code>RiskFactors.expected_rescaled_product</code>)、<code>clinosim/modules/population/engine.py</code> (<code>_rescaling_means</code>、<code>_calibrated_monthly_rate</code>)、<code>clinosim/modules/longitudinal/patterns/event.py</code> (<code>EventSpec.expected_multiplier</code>)、<code>clinosim/modules/clinical_course/person_attributes.py</code> (<code>level_probabilities</code>)</td>
+<td><code>test_risk_factors_5361.py</code>、<code>tests/unit/modules/population/test_incidence_rescaling_5361.py</code>、<code>tests/unit/modules/longitudinal/test_event_keeps_overall_rate_5406.py</code></td>
 </tr>
 <tr>
 <td>一覧は <code>compile_risk_factors(&lt;判定点&gt;, ...)</code> で組み立て、挙げる判定点は §2 のうち「読むもの」が <code>risk_factors</code> のもの。§2 で <code>risk_factors</code> を読む判定点は、その決めるコードのモジュールにこの呼び出しを持つ。</td>
@@ -4169,7 +4169,7 @@
 <td><code>test_incidence_risk_factors_5361.py</code>、<code>tests/unit/modules/disease/test_disease_entry_completeness.py</code></td>
 </tr>
 <tr>
-<td><strong>年次の発症</strong> (<code>chronic_onset</code>)。一覧は <code>clinosim/locale/shared/longitudinal/</code> の下のイベントファイルの <code>risk_factors</code> (<code>event/</code>: 診断が始まる、<code>med/</code>: 治療の段階が始まる)。抽選の年のその人について評価する: <code>age</code> はその年の年齢、問題リストはその時点のもの (同じ年の先のイベントがコードを足しうるので、イベントのあいだで結果を持ち越さない)、他の属性は人の記録から読む。人の語彙の名前に加えて、同じ年の潜在値との比較を条件に書ける: <code>"&lt;潜在値&gt; &lt;演算子&gt; &lt;数&gt;"</code>、演算子は <code>&lt;=</code>、<code>&gt;=</code>、<code>&lt;</code>、<code>&gt;</code> (<code>"hba1c &gt; 9.0"</code>)。その人が持たない潜在値との比較は成り立たない。どの属性も作らない潜在値との比較は読み込みを止める。年間の率 (国が年齢別の率を持てばそれ) に、成り立つ行をすべて掛け、0〜1 に収める。倍率 0.0 は、その人たちでイベントを止める。倍率は補正しない。<code>by</code> の項目はここでは読まず、読み込みを止める。</td>
+<td><strong>年次の発症</strong> (<code>chronic_onset</code>)。一覧は <code>clinosim/locale/shared/longitudinal/</code> の下のイベントファイルの <code>risk_factors</code> (<code>event/</code>: 診断が始まる、<code>med/</code>: 治療の段階が始まる)。抽選の年のその人について評価する: <code>age</code> はその年の年齢、問題リストはその時点のもの (同じ年の先のイベントがコードを足しうるので、イベントのあいだで結果を持ち越さない)、他の属性は人の記録から読む。人の語彙の名前に加えて、同じ年の潜在値との比較を条件に書ける: <code>"&lt;潜在値&gt; &lt;演算子&gt; &lt;数&gt;"</code>、演算子は <code>&lt;=</code>、<code>&gt;=</code>、<code>&lt;</code>、<code>&gt;</code> (<code>"hba1c &gt; 9.0"</code>)。その人が持たない潜在値との比較は成り立たない。どの属性も作らない潜在値との比較は読み込みを止める。年間の率 (国が年齢別の率を持てばそれ) に、成り立つ行をすべて掛け、0〜1 に収める。倍率 0.0 は、その人たちでイベントを止める。<code>by</code> の項目には、水準をその国の性別の表から引く人の属性 (<code>smoking_status</code>、<code>alcohol_use</code>) を書ける。<code>keeps_overall_rate: true</code> を付けると、率を、その人の国・性別・年齢で期待される倍率で割る (上の行)。他の行は全体の率を上げる。</td>
 <td><code>clinosim/modules/longitudinal/patterns/event.py</code> (<code>EventSpec</code>、<code>OnsetFacts</code>、<code>resolve_onset_condition</code>)、<code>clinosim/modules/longitudinal/loader.py</code> (<code>_check_latents_read</code>)</td>
 <td><code>tests/unit/modules/longitudinal/test_event_risk_factor_validation.py</code>、<code>tests/unit/longitudinal/test_risk_factor_named_condition.py</code></td>
 </tr>
@@ -4188,7 +4188,7 @@
 <li>その行が全体の率に何をするかを決める (§3)。出版された数が人のあいだの相対リスクで、<code>age_rates</code> が既に全人口に較正されているなら、<code>keeps_overall_rate: true</code> を足す: 各年齢帯・性別の率はそのまま残る。足さなければその行は全体の率を上げるので、その疾患の <code>age_rates</code> をそれに合わせて下げるか、1,000 人あたりの入院数を測り直し、両方を PR に書く。</li>
 <li><code>pytest tests/unit/modules/population tests/unit/modules/clinical_course -q</code> を実行する。誤った名前は、ファイルとキーの位置を示して落ちる。</li>
 </ol>
-<p><strong>慢性疾患の年次の発症に危険因子を足す</strong> (コードは不要)。<code>clinosim/locale/shared/longitudinal/event/</code> の下のイベントファイルを開き、<code>risk_factors</code> に 1 行足す: <code>- {condition: ckd, multiplier: 1.5}</code> または <code>- {condition: "hba1c &gt; 9.0", multiplier: 4.0}</code>。この行はその発症の全体の率を上げる (§3)。前後の年間の発症数を PR に書く。<code>pytest tests/unit/modules/longitudinal tests/unit/longitudinal -q</code> を実行する。</p>
+<p><strong>慢性疾患の年次の発症に危険因子を足す</strong> (コードは不要)。<code>clinosim/locale/shared/longitudinal/event/</code> の下のイベントファイルを開き、<code>risk_factors</code> に 1 行足す: <code>- {condition: ckd, multiplier: 1.5}</code> または <code>- {condition: "hba1c &gt; 9.0", multiplier: 4.0}</code>。この行はその発症の全体の率を上げる (§3)。前後の年間の発症数を PR に書く。属性の水準のあいだの相対リスク (大量飲酒者とそれ以外) には、全体の率を保つ <code>by</code> の行を書く: <code>- {by: alcohol_use, multipliers: {heavy: 1.5}, keeps_overall_rate: true, source: "&lt;出典&gt;"}</code>。開始時の人口と合うように、同じ数を各国の <code>lifestyle_risk_multipliers</code> にも書く。<code>pytest tests/unit/modules/longitudinal tests/unit/longitudinal -q</code> を実行する。</p>
 <p><strong>判定点を <code>risk_factors</code> に移す。</strong> <code>DECISION_POINTS</code> と §2 の「読むもの」を変え、決めるコードのモジュールで <code>compile_risk_factors</code> により一覧を組み立て、出力を変えずに表を一覧へ移し (<code>scripts/refactor-diff.sh</code> とコホートの比較)、§6 からその行を消す。</p>
 <p><strong>判定点を足す。</strong> コードを足す PR で、<code>DECISION_POINTS</code> と §2 (英語と日本語) に足す。人の属性が変えうる判定で一覧に無いものは、レビューの指摘事項である。</p>
 <h2 id="5-禁止パターン">5. 禁止パターン<a class="headerlink" href="#5-禁止パターン" title="Permanent link">&para;</a></h2>
@@ -4213,11 +4213,11 @@
 <td>#5357</td>
 </tr>
 <tr>
-<td>年次の発症は、因子の積の期待値で割れない (エンジンは一人ずつ進めるので、その年の人たちでの平均が手元に無い)。そこではどの行も全体の率を上げる。</td>
+<td>年次の発症で全体の率を保てるのは、性別の表を持つ属性の <code>by</code> の行だけである。<code>condition</code> の行 (慢性疾患、潜在値との比較) は必ず全体の率を上げる。</td>
 <td>#5357</td>
 </tr>
 <tr>
-<td>各国の <code>risk_factors</code> の行は、どれも <code>source</code> を述べていない。一覧は、表全体に対して組織名を挙げるコメントを持つ表から移した。</td>
+<td>各国の行で <code>source</code> を述べるのは飲酒の行だけである (#5406)。他の一覧は、表全体に対して組織名を挙げるコメントを持つ表から移した。</td>
 <td><code>clinosim/locale/&lt;country&gt;/demographics.yaml</code></td>
 </tr>
 <tr>
