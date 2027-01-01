@@ -40,7 +40,7 @@ def test_the_parser_keeps_the_per_kg_unit_and_the_written_maximum() -> None:
     parsed = parse_dose_string(_HEPARIN)
     assert (parsed["dose_quantity"], parsed["dose_unit"]) == (60.0, "U/kg")
     assert parsed["dose_max_quantity"] == 4000.0
-    for text, unit in (("80IU/kg bolus", "IU/kg"), ("80 units/kg IV bolus", "units/kg")):
+    for text, unit in (("80IU/kg bolus", "IU/kg"), ("80 units/kg IV bolus", "U/kg")):
         assert parse_dose_string(text)["dose_unit"] == unit
 
 

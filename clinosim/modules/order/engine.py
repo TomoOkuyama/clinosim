@@ -582,6 +582,11 @@ def parse_dose_string(dose_str: str) -> dict[str, Any]:
                 "cap": "capsule",
                 "capsules": "capsule",
             }.get(result["dose_unit"].lower(), result["dose_unit"])
+            # "10 units IV" was read as "u" (the pattern met "U" before "units") and "5000U" as "U": one
+            # spelling for the unit of insulin and heparin, alone or at the head of a rate ("units/kg").
+            head, slash, rest = result["dose_unit"].partition("/")
+            if head.lower() in ("u", "unit", "units"):
+                result["dose_unit"] = f"U{slash}{rest}"
         except ValueError:
             pass
 
