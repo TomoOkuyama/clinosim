@@ -14,7 +14,7 @@ pytestmark = pytest.mark.unit
     ("text", "qty", "unit"),
     [
         ("Norepinephrine 0.05-0.3ug/kg/min IV drip", 0.3, "ug/kg/min"),
-        ("Heparin 18 units/kg/h IV", 18.0, "units/kg/h"),
+        ("Heparin 18 units/kg/h IV", 18.0, "U/kg/h"),
         ("Nicardipine 5mg/h IV", 5.0, "mg/h"),
         ("Diltiazem 0.25mg/kg IV bolus then 5-15mg/h", 0.25, "mg/kg"),  # the leading bolus is the dose
         ("Ceftriaxone 2g IV daily", 2.0, "g"),
