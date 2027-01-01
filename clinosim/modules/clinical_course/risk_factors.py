@@ -188,6 +188,24 @@ class RiskFactors:
                 product *= table.get(read(person), number)
         return product
 
+    def expected_rescaled_product(self, probabilities: Callable[[str], Mapping[str, float]]) -> float:
+        """The product the lines with ``keeps_overall_rate: true`` are expected to multiply to, when
+        ``probabilities(attribute)`` gives the probability of each level of the attribute a ``by`` line names
+        (1.0 when no line keeps the overall rate).
+
+        For a decision point that advances one person at a time and has no mean over the generated people:
+        it divides the person's rate by this number. Only a ``by`` line can be expected this way; a
+        ``condition`` line that keeps the overall rate raises.
+        """
+        expected = 1.0
+        for evaluated, _applies, key, _read, table, number, rescaled in self._steps:
+            if not rescaled:
+                continue
+            if evaluated:
+                raise ValueError(f"{self.point}: the share of people with {key!r} is not known here")
+            expected *= sum(share * table.get(level, number) for level, share in probabilities(key).items())
+        return expected
+
 
 def compile_risk_factors(
     point: str,

@@ -63,7 +63,12 @@ def test_pediatric_person_cannot_acquire_i10_via_engine_dispatch():
             [],
             rng,
             i10.body,
-            context={"continuous": {}, "age": 10, "chronic_conditions": []},
+            context={
+                "continuous": {},
+                "age": 10,
+                "chronic_conditions": [],
+                "level_probabilities": lambda attribute_id: {"none": 1.0},
+            },
         )
         if result.fired:
             fires += 1
@@ -178,7 +183,12 @@ def test_i10_marginal_approaches_target_prevalence_over_decade():
                 [],
                 rng,
                 i10.body,
-                context={"continuous": {}, "age": age, "chronic_conditions": []},
+                context={
+                    "continuous": {},
+                    "age": age,
+                    "chronic_conditions": [],
+                    "level_probabilities": lambda attribute_id: {"none": 1.0},
+                },
             )
             if result.fired:
                 has_i10 = True

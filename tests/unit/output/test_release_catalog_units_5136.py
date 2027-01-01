@@ -43,3 +43,15 @@ def unit_lines() -> set[tuple[str, str, str]]:
 )
 def test_unit_is_listed_at_its_element(unit_lines, resource: str, element: str, code: str) -> None:
     assert (resource, element, code) in unit_lines
+
+
+def test_the_unit_of_an_order_entry_with_a_numeric_dose_is_listed() -> None:
+    """The magnesium sulfate infusion for preeclampsia is written as ``{dose: 1.0, unit: g/h}``
+    (``locale/shared/perinatal.yaml``), not as a dose text; its rate unit is in the catalog all the same."""
+    from clinosim.modules.output.fhir_r4.release_catalog_units import _dose_and_rate_units, _order_entry_units
+
+    entry = {"orders": [{"drug_name": "X", "dose": 1.0, "unit": "g/h"}, {"lab": "Plt", "unit": "10*3/uL"}]}
+    assert list(_order_entry_units(entry)) == ["g/h"]
+    doses, rates = _dose_and_rate_units()
+    assert "g/h" in rates
+    assert "g/h" not in doses

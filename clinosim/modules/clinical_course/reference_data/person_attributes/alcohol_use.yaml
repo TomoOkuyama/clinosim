@@ -50,6 +50,13 @@ derived_conditions:
   - {level: heavy, icd_code: F10.20}
 
 acts_on:
+  - decision_point: chronic_prevalence
+    through: own_table
+    read_in: clinosim/modules/population/engine.py
+    description: "Hypertension and five cancers are more common in heavy drinkers (demographics.yaml: lifestyle_risk_multipliers.alcohol)."
+  - decision_point: chronic_onset
+    through: by
+    description: "A by-level table in the risk_factors of a yearly onset file (hypertension; stomach, colorectal, liver, pancreatic and breast cancer)."
   - decision_point: acute_incidence
     through: condition
     description: "alcohol_dependence in disease_incidence.<disease>.risk_factors (acute pancreatitis, decompensated cirrhosis, brain hemorrhage, cerebral infarction, pneumonia, a fall from height)."
@@ -73,6 +80,10 @@ effect_indicators:
     icd_code: F10
     description: Share of patients with alcohol dependence on the problem list.
     expected: all of heavy, none of the other levels.
+  - measure: chronic_condition_share
+    icd_code: I10
+    description: Share of patients with hypertension on the problem list.
+    expected: heavy above the other levels at the same age (about 1.5 times; compare within an age range).
   - measure: encounters_per_1000_patients
     icd_code: W
     description: Visits and stays for a fall or another accident coded W per 1,000 patients.

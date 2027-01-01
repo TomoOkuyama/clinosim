@@ -66,7 +66,7 @@ DECISION_POINTS: tuple[DecisionPoint, ...] = (
         "chronic_prevalence",
         "which chronic conditions a person has when the population is created",
         "clinosim.modules.population.engine:_sample_chronic_conditions",
-        "age, sex, BMI class, smoking status and the conditions already drawn",
+        "age, sex, BMI class, smoking status, alcohol use and the conditions already drawn",
         f"{_DEMOGRAPHICS}: chronic_prevalence, comorbidity_correlations, lifestyle_risk_multipliers",
         OWN_TABLES,
         "divides by the expected product of the multipliers for the age and sex",
@@ -78,7 +78,8 @@ DECISION_POINTS: tuple[DecisionPoint, ...] = (
         "the person in the year of the draw: the record, the age and the latent values (HbA1c, blood pressure, ...)",
         "clinosim/locale/shared/longitudinal/<kind>/<event>.yaml: risk_factors",
         RISK_FACTORS,
-        _NONE,
+        "a by line with keeps_overall_rate is divided by the multiplier expected from the country's table of the "
+        "attribute for the sex and age; any other line raises the overall rate",
     ),
     DecisionPoint(
         "acute_incidence",

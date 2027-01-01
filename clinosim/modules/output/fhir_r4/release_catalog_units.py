@@ -116,9 +116,23 @@ def _dose_texts(node: Any, key: str | None = None) -> Iterable[str]:
         yield node
 
 
+def _order_entry_units(node: Any) -> Iterable[str]:
+    """The ``unit`` of every order entry of the reference data that states its dose as a number beside the unit
+    (``{drug_name: ..., dose: 1.0, unit: g/h}``, the orders of ``locale/shared/perinatal.yaml``)."""
+    if isinstance(node, dict):
+        if "drug_name" in node and "dose" in node and isinstance(node.get("unit"), str):
+            yield node["unit"]
+        for value in node.values():
+            yield from _order_entry_units(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _order_entry_units(value)
+
+
 def _dose_and_rate_units() -> tuple[list[str], list[str]]:
     """``(dose units, rate units)`` of the orders: the unit ``parse_dose_string`` reads from every dose text of the
-    reference data, the units of the RxNorm and YJ products, and the rate units of the infusion defaults."""
+    reference data, the unit of every order entry that states one beside a numeric dose, the units of the RxNorm
+    and YJ products, and the rate units of the infusion defaults."""
     from clinosim.codes.drugs import all_drug_ids, jp_strength_products, rxnorm_scd_products
     from clinosim.datafiles import load_data_yaml
     from clinosim.locale.loader import load_iv_infusion_defaults
@@ -127,10 +141,13 @@ def _dose_and_rate_units() -> tuple[list[str], list[str]]:
 
     found: dict[str, None] = {}
     for path in _reference_yaml_files():
-        for text in _dose_texts(load_data_yaml(path)):
+        data = load_data_yaml(path)
+        for text in _dose_texts(data):
             unit = parse_dose_string(text).get("dose_unit")
             if unit:
                 found[str(unit)] = None
+        for unit in _order_entry_units(data):
+            found[unit] = None
     for drug_id in all_drug_ids():
         for products in rxnorm_scd_products(drug_id).values():
             for _rxcui, _strength, unit in products:

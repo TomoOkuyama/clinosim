@@ -23,11 +23,13 @@ Spec: docs/superpowers/specs/2026-10-20-longitudinal-state-evolution-design.md Â
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from typing import Any, NamedTuple
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 
+from clinosim.modules.clinical_course.person_attributes import load_person_attributes, person_attribute
 from clinosim.modules.clinical_course.predicates import Predicate, compare, parse_comparison
 from clinosim.modules.clinical_course.risk_factors import (
     RiskFactor,
@@ -198,12 +200,20 @@ class EventSpec(BaseModel):
             raise ValueError(f"EventSpec {self.event_name!r}: emits_icd and emits_meds cannot both be empty")
         where = f"longitudinal event {self.event_name}: risk_factors"
         self._risk_factors = compile_risk_factors(
-            CHRONIC_ONSET, self.risk_factors, where, resolve=resolve_onset_condition
+            CHRONIC_ONSET,
+            self.risk_factors,
+            where,
+            levels={attribute.id: attribute.levels for attribute in load_person_attributes().values()},
+            resolve=resolve_onset_condition,
         )
-        if any(entry.by is not None for entry in self._risk_factors.entries):
-            raise ValueError(f"{where}: a 'by' entry is not read here; write one 'condition' line per level")
-        if self._risk_factors.has_rescaled_entries:
-            raise ValueError(f"{where}: 'keeps_overall_rate' is not read here; the yearly onset is not rescaled")
+        for entry in self._risk_factors.entries:
+            if entry.condition is not None and entry.keeps_overall_rate:
+                raise ValueError(
+                    f"{where}: 'keeps_overall_rate' is read on a 'by' line only; the yearly onset divides by the "
+                    f"multiplier expected from the country's table of the attribute"
+                )
+            if entry.by is not None and person_attribute(entry.by).distribution.form != "by_sex":
+                raise ValueError(f"{where}: by {entry.by!r} is not read here; the attribute has no table by sex")
         # Issue #2292: drugs are referenced by catalog drug_id and stored as
         # the catalog English name, which is what HomeMedication.drug_name
         # carries; an unknown drug fails here, at load.
@@ -229,6 +239,20 @@ class EventSpec(BaseModel):
         the problem list.
         """
         return self._risk_factors.apply(rate, facts, {})
+
+    def expected_multiplier(self, probabilities: Callable[[str], Mapping[str, float]] | None) -> float:
+        """What the lines with ``keeps_overall_rate: true`` are expected to multiply the rate by for a person of
+        the same country, sex and age (``probabilities(attribute)`` gives the probability of each level); 1.0
+        when no line keeps the overall rate. The rate is divided by it, so the yearly onsets of the country
+        stay where the base rate puts them."""
+        if not self._risk_factors.has_rescaled_entries:
+            return 1.0
+        if probabilities is None:
+            raise ValueError(
+                f"longitudinal event {self.event_name}: a line keeps the overall rate, but the caller "
+                f"gave no level probabilities"
+            )
+        return self._risk_factors.expected_rescaled_product(probabilities)
 
     def latents_read(self) -> set[str]:
         """The latents the risk factors of this event compare."""
@@ -273,6 +297,9 @@ def step(
                     return EventResult(False, spec.emits_icd, [], [])
     rate = _resolve_base_rate(spec, context or {})
     rate = spec.multiplied_rate(rate, OnsetFacts(context or {}))
+    expected = spec.expected_multiplier((context or {}).get("level_probabilities"))
+    if expected > 0.0:
+        rate /= expected
     rate = min(1.0, max(0.0, rate))
     fired = float(rng.random()) < rate
     if fired:

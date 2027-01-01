@@ -36,6 +36,11 @@ base_annual_rate: 0.0
 base_rate_by_age_band:
   - {min_age: 50, max_age: 69, rate: 0.000505}
   - {min_age: 70, max_age: 99, rate: 0.000000}
+# A heavy drinker (alcohol use disorder) has a higher yearly chance; the chance of everyone is divided by
+# what the line is expected to multiply to in the country (the share of heavy drinkers of the same sex
+# and age), so the onsets per year stay where the rates above put them (Issue #5406).
+risk_factors:
+  - {by: alcohol_use, multipliers: {heavy: 2.07}, keeps_overall_rate: true, source: "Bagnardi V et al. Br J Cancer 2015;112(3):580-593 (liver cancer, heavy drinking, more than 50 g/day, against non-drinkers and occasional drinkers: RR 2.07, 95% CI 1.66-2.58)"}
 one_shot: true
 narrative_label: c22_onset
 source: >

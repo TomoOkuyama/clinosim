@@ -108,9 +108,9 @@ def _smoking_status_probabilities(demo: dict, sex_key: str, age: int) -> dict[st
 
 
 def _expected_lifestyle_multiplier(demo: dict, code: str, sex_key: str, age: int) -> float:
-    """E[lifestyle multiplier for ``code``] across the population BMI × smoking
-    distribution at ``(sex_key, age)``. Composed as E[BMI_mult] × E[smoking_mult]
-    under the independence assumption that BMI and smoking category assignments
+    """E[lifestyle multiplier for ``code``] across the population BMI × smoking × alcohol
+    distribution at ``(sex_key, age)``. Composed as E[BMI_mult] × E[smoking_mult] × E[alcohol_mult]
+    under the independence assumption that the BMI, smoking and alcohol assignments
     are independent in the population loop (which they are — separate rng draws
     from different demo distributions)."""
     lm = demo.get("lifestyle_risk_multipliers") or {}
@@ -132,7 +132,14 @@ def _expected_lifestyle_multiplier(demo: dict, code: str, sex_key: str, age: int
         for status, p in smoking_probs.items():
             m = float((smoking_cfg.get(status) or {}).get(code, 1.0))
             e_smoking += p * m
-    return e_bmi * e_smoking
+    e_alcohol = 1.0
+    alcohol_cfg = lm.get("alcohol") or {}
+    if alcohol_cfg:
+        e_alcohol = sum(
+            p * float((alcohol_cfg.get(level) or {}).get(code, 1.0))
+            for level, p in category_probabilities("alcohol_use", demo, sex_key, age).items()
+        )
+    return e_bmi * e_smoking * e_alcohol
 
 
 def _expected_comorbidity_multiplier(

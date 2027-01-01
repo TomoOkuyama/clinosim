@@ -27,10 +27,11 @@ def _spec(risk_factors: list[dict]) -> EventSpec:
         ({"condition": "sepsis", "multiplier": 3.0}, "is not evaluated yet"),
         ({"condition": "hba1c > 9.0", "facture": 3.0}, "Extra inputs"),
         ({"condition": "hba1c > 9.0", "multiplier": -1.0}, "greater than or equal to 0"),
-        ({"by": "smoking_status", "multipliers": {"current": 2.0}}, "a 'by' entry is not read here"),
+        ({"by": "occupation", "multipliers": {"construction": 2.0}}, "the attribute has no table by sex"),
+        ({"by": "alcohol_use", "multipliers": {"binge": 2.0}}, "are not levels of 'alcohol_use'"),
         (
             {"condition": "diabetes", "multiplier": 2.0, "keeps_overall_rate": True},
-            "'keeps_overall_rate' is not read here",
+            "'keeps_overall_rate' is read on a 'by' line only",
         ),
     ],
 )
