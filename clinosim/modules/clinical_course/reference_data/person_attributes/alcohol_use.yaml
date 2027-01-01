@@ -52,7 +52,7 @@ derived_conditions:
 acts_on:
   - decision_point: acute_incidence
     through: condition
-    description: "alcohol_dependence in disease_incidence.<disease>.risk_factors (a fall from height)."
+    description: "alcohol_dependence in disease_incidence.<disease>.risk_factors (acute pancreatitis, decompensated cirrhosis, brain hemorrhage, cerebral infarction, pneumonia, a fall from height)."
   - decision_point: severity
     through: condition
     description: "alcohol_dependence in severity.modifiers of a disease file."
@@ -77,3 +77,15 @@ effect_indicators:
     icd_code: W
     description: Visits and stays for a fall or another accident coded W per 1,000 patients.
     expected: heavy above the other levels (a rare event; needs a large cohort).
+  - measure: encounters_per_1000_patients
+    icd_code: K85
+    description: Visits and stays for acute pancreatitis per 1,000 patients.
+    expected: heavy above the other levels (about 1.9 times; needs a large cohort).
+  - measure: encounters_per_1000_patients
+    icd_code: K7
+    description: Visits and stays for liver disease (decompensated cirrhosis, K70 and K74) per 1,000 patients.
+    expected: heavy above the other levels (about 3.5 times; needs a large cohort).
+  - measure: encounters_per_1000_patients
+    icd_code: I61
+    description: Visits and stays for a brain hemorrhage per 1,000 patients.
+    expected: heavy above the other levels (about 1.7 times; needs a large cohort).

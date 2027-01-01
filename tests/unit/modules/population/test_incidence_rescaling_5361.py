@@ -164,12 +164,27 @@ def test_the_number_of_events_stays_near_the_one_without_the_line() -> None:
     assert kept_ckd / kept_total > plain_ckd / plain_total + 0.1
 
 
+_ALCOHOL_TARGETS = {
+    "acute_pancreatitis",
+    "bacterial_pneumonia",
+    "cerebral_infarction",
+    "hemorrhagic_stroke",
+    "liver_cirrhosis_decompensated",
+}
+
+
 @pytest.mark.parametrize("country", ["US", "JP"])
-def test_no_shipped_line_keeps_the_overall_rate_so_nothing_is_averaged(country: str) -> None:
+def test_the_shipped_lines_that_keep_the_overall_rate_are_those_of_alcohol_dependence(country: str) -> None:
+    """Issue #5406: only the alcohol lines move risk between people; each states its source."""
     demo = load_demographics(country)
     factors = incidence_risk_factors(demo)
-    assert not any(f.has_rescaled_entries for f in factors.values())
+    assert {disease for disease, f in factors.items() if f.has_rescaled_entries} == _ALCOHOL_TARGETS
+    for disease in _ALCOHOL_TARGETS:
+        kept = [line for line in demo["disease_incidence"][disease]["risk_factors"] if line.get("keeps_overall_rate")]
+        assert [line["condition"] for line in kept] == ["alcohol_dependence"]
+        assert kept[0]["multiplier"] > 1.0
+        assert kept[0]["source"]
     age_rates = _sorted_age_rates(demo["disease_incidence"])
-    assert (
-        _rescaling_means(_registry(), demo["disease_incidence"], age_rates, factors, demo, 3, _EVENT_DATE, None) == {}
-    )
+    means = _rescaling_means(_registry(), demo["disease_incidence"], age_rates, factors, demo, 3, _EVENT_DATE, None)
+    assert set(means) <= _ALCOHOL_TARGETS
+    assert all(mean >= 1.0 for cells in means.values() for mean in cells.values())
