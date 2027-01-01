@@ -11,7 +11,7 @@ import pytest
 
 from clinosim.locale.loader import load_demographics
 from clinosim.modules.clinical_course.person_attributes import level_probabilities
-from clinosim.modules.longitudinal.engine import _level_probabilities_of
+from clinosim.modules.longitudinal.engine import _country_event_body, _level_probabilities_of
 from clinosim.modules.longitudinal.loader import load_attribute_specs
 from clinosim.modules.longitudinal.patterns.event import EventSpec, step
 from clinosim.modules.population._chronic import _expected_lifestyle_multiplier
@@ -86,19 +86,20 @@ def test_an_attribute_without_a_table_by_sex_has_no_level_probabilities() -> Non
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
-def test_the_shipped_alcohol_lines_agree_between_the_onset_and_the_prevalence(country: str) -> None:
-    """The yearly onset files and the country's table for the starting population carry the same numbers,
-    every onset line keeps the overall rate and states its source."""
+def test_the_shipped_alcohol_lines_take_the_number_of_the_prevalence(country: str) -> None:
+    """Each yearly onset line names the country's table for the starting population, so one number serves
+    both, and keeps the overall rate."""
     specs = load_attribute_specs()
-    onset: dict[str, float] = {}
+    table = load_demographics(country)["lifestyle_risk_multipliers"]["alcohol"]["heavy"]
+    assert set(table) == set(_ALCOHOL_ONSETS.values())
     for attribute_id, code in _ALCOHOL_ONSETS.items():
         body = specs[attribute_id].body
         assert isinstance(body, EventSpec)
         lines = [line for line in body.risk_factors if line.by == "alcohol_use"]
-        assert len(lines) == 1 and lines[0].keeps_overall_rate and lines[0].source
-        assert lines[0].multipliers is not None and set(lines[0].multipliers) == {"heavy"}
-        onset[code] = lines[0].multipliers["heavy"]
-    assert load_demographics(country)["lifestyle_risk_multipliers"]["alcohol"] == {"heavy": onset}
+        assert len(lines) == 1 and lines[0].keeps_overall_rate
+        assert lines[0].multipliers_from == "lifestyle_risk_multipliers.alcohol" and lines[0].multipliers is None
+        drawn = _country_event_body(body, country)
+        assert drawn.expected_multiplier(lambda attribute_id: _SHARES) == pytest.approx(0.9 + 0.1 * table[code])
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])

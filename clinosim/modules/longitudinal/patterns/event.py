@@ -189,7 +189,8 @@ class EventSpec(BaseModel):
     one_shot: bool = True
     # Issue #4550: the effect of the event's drug on an AR(1) latent.
     latent_effect: LatentEffect | None = None
-    _risk_factors: RiskFactors = PrivateAttr()
+    # None while a line still names a country table (``multipliers_from``): ``of_country`` compiles the list.
+    _risk_factors: RiskFactors | None = PrivateAttr(default=None)
 
     def model_post_init(self, _ctx: Any) -> None:
         """Check after loading that the event emits a diagnosis or a medication, and that every drug
@@ -199,14 +200,12 @@ class EventSpec(BaseModel):
         if self.emits_icd == "" and not self.emits_meds:
             raise ValueError(f"EventSpec {self.event_name!r}: emits_icd and emits_meds cannot both be empty")
         where = f"longitudinal event {self.event_name}: risk_factors"
-        self._risk_factors = compile_risk_factors(
-            CHRONIC_ONSET,
-            self.risk_factors,
-            where,
-            levels={attribute.id: attribute.levels for attribute in load_person_attributes().values()},
-            resolve=resolve_onset_condition,
-        )
-        for entry in self._risk_factors.entries:
+        # Checked here without a country (a line that names a country table is left out of this compilation).
+        checked = self._compiled(lambda key: {})
+        self._risk_factors = None if self.has_country_multipliers else checked
+        for entry in self.risk_factors:
+            if entry.multipliers_from is not None and not self.emits_icd:
+                raise ValueError(f"{where}: 'multipliers_from' needs emits_icd, the code the country table lists")
             if entry.condition is not None and entry.keeps_overall_rate:
                 raise ValueError(
                     f"{where}: 'keeps_overall_rate' is read on a 'by' line only; the yearly onset divides by the "
@@ -232,31 +231,65 @@ class EventSpec(BaseModel):
         # purposes). The resolution precedence is: band + age-in-context first,
         # then scalar base_annual_rate.
 
+    def _compiled(self, multipliers_of: Callable[[str], Mapping[str, float]]) -> RiskFactors:
+        return compile_risk_factors(
+            CHRONIC_ONSET,
+            self.risk_factors,
+            f"longitudinal event {self.event_name}: risk_factors",
+            levels={attribute.id: attribute.levels for attribute in load_person_attributes().values()},
+            resolve=resolve_onset_condition,
+            multipliers_of=multipliers_of,
+        )
+
+    @property
+    def has_country_multipliers(self) -> bool:
+        """True when a line takes its multipliers from a table of the country (``multipliers_from``)."""
+        return any(entry.multipliers_from is not None for entry in self.risk_factors)
+
+    def of_country(self, multipliers_of: Callable[[str, str], Mapping[str, float]]) -> EventSpec:
+        """This event with the lines that name a country table compiled for one country:
+        ``multipliers_of(key, code)`` gives the multiplier of each level for ``code`` in the country's table at
+        ``key`` (``risk_factors.country_multipliers``). The event itself when no line names a table."""
+        if not self.has_country_multipliers:
+            return self
+        body = self.model_copy()
+        body._risk_factors = self._compiled(lambda key: multipliers_of(key, self.emits_icd))
+        return body
+
+    def _country_risk_factors(self) -> RiskFactors:
+        if self._risk_factors is None:
+            raise ValueError(
+                f"longitudinal event {self.event_name}: a risk factor takes its multipliers from the country "
+                f"(multipliers_from); the event is drawn after 'of_country'"
+            )
+        return self._risk_factors
+
     def multiplied_rate(self, rate: float, facts: OnsetFacts) -> float:
         """``rate`` times the multiplier of every risk factor that holds on ``facts``, in the order written.
 
         Every condition is evaluated afresh: an earlier event of the same year may have added a code to
         the problem list.
         """
-        return self._risk_factors.apply(rate, facts, {})
+        return self._country_risk_factors().apply(rate, facts, {})
 
     def expected_multiplier(self, probabilities: Callable[[str], Mapping[str, float]] | None) -> float:
         """What the lines with ``keeps_overall_rate: true`` are expected to multiply the rate by for a person of
         the same country, sex and age (``probabilities(attribute)`` gives the probability of each level); 1.0
         when no line keeps the overall rate. The rate is divided by it, so the yearly onsets of the country
         stay where the base rate puts them."""
-        if not self._risk_factors.has_rescaled_entries:
+        risk_factors = self._country_risk_factors()
+        if not risk_factors.has_rescaled_entries:
             return 1.0
         if probabilities is None:
             raise ValueError(
                 f"longitudinal event {self.event_name}: a line keeps the overall rate, but the caller "
                 f"gave no level probabilities"
             )
-        return self._risk_factors.expected_rescaled_product(probabilities)
+        return risk_factors.expected_rescaled_product(probabilities)
 
     def latents_read(self) -> set[str]:
         """The latents the risk factors of this event compare."""
-        names = (latent_of(entry.condition) for entry in self._risk_factors.entries if entry.condition)
+        names = (latent_of(entry.condition) for entry in self.risk_factors if entry.condition)
         return {name for name in names if name is not None}
 
 

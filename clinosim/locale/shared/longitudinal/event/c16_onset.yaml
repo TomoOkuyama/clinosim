@@ -36,11 +36,13 @@ base_annual_rate: 0.0
 base_rate_by_age_band:
   - {min_age: 50, max_age: 69, rate: 0.000352}
   - {min_age: 70, max_age: 99, rate: 0.000000}
-# A heavy drinker (alcohol use disorder) has a higher yearly chance; the chance of everyone is divided by
-# what the line is expected to multiply to in the country (the share of heavy drinkers of the same sex
-# and age), so the onsets per year stay where the rates above put them (Issue #5406).
+# A heavy drinker (alcohol use disorder) has a higher yearly chance. How much higher is written once per
+# country, with its source: demographics.yaml, lifestyle_risk_multipliers.alcohol.heavy.C16. The same number
+# shapes the starting population, so the two agree. The chance of everyone is divided by what the line is
+# expected to multiply to in the country (the share of heavy drinkers of the same sex and age), so the
+# onsets per year stay where the rates above put them (Issues #5406, #5409).
 risk_factors:
-  - {by: alcohol_use, multipliers: {heavy: 1.21}, keeps_overall_rate: true, source: "Bagnardi V et al. Br J Cancer 2015;112(3):580-593 (stomach cancer, heavy drinking, more than 50 g/day, against non-drinkers and occasional drinkers: RR 1.21, 95% CI 1.07-1.36)"}
+  - {by: alcohol_use, multipliers_from: lifestyle_risk_multipliers.alcohol, keeps_overall_rate: true}
 one_shot: true
 narrative_label: c16_onset
 source: >

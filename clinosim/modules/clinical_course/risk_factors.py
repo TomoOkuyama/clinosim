@@ -11,7 +11,10 @@ An entry has one of two forms (``docs/design-guides/decision-points-spec.md`` se
   decision point may add forms of its own (``compile_risk_factors(resolve=...)``).
 - ``{by: <attribute>, multipliers: {<level>: <number>}, otherwise: <number>}``: one multiplier by the
   level of an attribute that has exactly one level per person (:data:`PERSON_CATEGORIES`); a level the
-  table does not list takes ``otherwise`` (1.0 when absent).
+  table does not list takes ``otherwise`` (1.0 when absent). In place of the table, ``multipliers_from: <key>``
+  names a table of the country file (``lifestyle_risk_multipliers.alcohol``): the numbers are then written
+  once per country and the decision point reads them for its own code (:func:`country_multipliers`). Only a
+  decision point that knows the country when it compiles the list reads this form.
 
 Both forms may carry ``source``, the publication the number was read from; an empty source says that
 none is stated. The multipliers of a list are applied in the order written.
@@ -44,6 +47,7 @@ __all__ = [
     "RiskFactor",
     "RiskFactors",
     "compile_risk_factors",
+    "country_multipliers",
     "resolve_person_risk_condition",
 ]
 
@@ -68,6 +72,7 @@ class RiskFactor(BaseModel):
     multiplier: float | None = Field(default=None, ge=0.0)
     by: str | None = None
     multipliers: dict[str, float] | None = None
+    multipliers_from: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
     otherwise: float | None = Field(default=None, ge=0.0)
     source: str = ""
     keeps_overall_rate: bool = False
@@ -77,16 +82,40 @@ class RiskFactor(BaseModel):
         if (self.condition is None) == (self.by is None):
             raise ValueError("write either 'condition' with 'multiplier', or 'by' with 'multipliers'")
         if self.condition is not None:
-            if self.multiplier is None or self.multipliers is not None or self.otherwise is not None:
-                raise ValueError("a 'condition' entry takes 'multiplier' (and no 'multipliers' / 'otherwise')")
+            by_keys = (self.multipliers, self.multipliers_from, self.otherwise)
+            if self.multiplier is None or any(value is not None for value in by_keys):
+                raise ValueError(
+                    "a 'condition' entry takes 'multiplier' (and no 'multipliers' / 'multipliers_from' / 'otherwise')"
+                )
             return self
-        if self.multiplier is not None or not self.multipliers:
-            raise ValueError("a 'by' entry takes a non-empty 'multipliers' table (and no 'multiplier')")
+        if self.multiplier is not None or bool(self.multipliers) == (self.multipliers_from is not None):
+            raise ValueError(
+                "a 'by' entry takes either a non-empty 'multipliers' table or 'multipliers_from' (and no 'multiplier')"
+            )
         if self.by not in PERSON_CATEGORIES:
             raise ValueError(f"by {self.by!r} is not one of {sorted(PERSON_CATEGORIES)}")
-        if any(value < 0.0 for value in self.multipliers.values()):
+        if any(value < 0.0 for value in (self.multipliers or {}).values()):
             raise ValueError("a multiplier is not negative")
         return self
+
+
+def country_multipliers(demo: Mapping[str, Any], key: str, code: str) -> dict[str, float]:
+    """The multiplier of each level for ``code`` in the table at ``key`` of a country's demographics (a dotted
+    path such as ``lifestyle_risk_multipliers.alcohol``; the table is ``{<level>: {<code>: <number>}}``).
+
+    A level that does not list the code is left out, and so is everything when the country has no such
+    table: the country then says nothing about the code, and a line that reads the table does not apply.
+    """
+    node: Any = demo
+    for part in key.split("."):
+        node = node.get(part) if isinstance(node, Mapping) else None
+    if not isinstance(node, Mapping):
+        return {}
+    return {
+        str(level): float(of_level[code])
+        for level, of_level in node.items()
+        if isinstance(of_level, Mapping) and code in of_level
+    }
 
 
 class RiskFactors:
@@ -119,6 +148,11 @@ class RiskFactors:
                         entry.multiplier,
                         entry.keeps_overall_rate,
                     )
+                )
+            elif entry.by is not None and entry.multipliers is None:
+                raise ValueError(
+                    f"{point}: 'by: {entry.by}' takes its multipliers from the country table "
+                    f"{entry.multipliers_from!r}; the list is compiled for a country first"
                 )
             elif entry.by is not None and entry.multipliers is not None:
                 otherwise = 1.0 if entry.otherwise is None else entry.otherwise
@@ -214,6 +248,7 @@ def compile_risk_factors(
     *,
     levels: Mapping[str, Iterable[str]] | None = None,
     resolve: Callable[[str], Predicate[Any] | None] | None = None,
+    multipliers_of: Callable[[str], Mapping[str, float]] | None = None,
 ) -> RiskFactors:
     """The checked ``risk_factors`` list written at ``where`` (a file and key path, used in the error) for
     the decision point ``point``.
@@ -224,6 +259,11 @@ def compile_risk_factors(
     ``resolve`` gives the predicate of a condition name on the facts of the decision point, or None for a
     name it does not evaluate. The default is the person vocabulary (:func:`resolve_person_risk_condition`);
     a decision point whose facts hold more than a person record passes its own, which adds its forms.
+
+    ``multipliers_of`` gives the table by level a ``multipliers_from`` key stands for in the country the list is
+    compiled for (:func:`country_multipliers` for the code of the place). A line whose table is empty there is
+    left out: the country lists no number. Without ``multipliers_of`` a line with ``multipliers_from`` stops
+    the load, because the decision point does not read country tables.
     """
     resolve = resolve or resolve_person_risk_condition
     spec = decision_point(point)
@@ -248,10 +288,20 @@ def compile_risk_factors(
                 else f"is not a condition {point} evaluates" + retired_name_hint(entry.condition)
             )
             raise ValueError(f"{where}[{i}]: condition {entry.condition!r} {why}")
+        if entry.multipliers_from is not None:
+            if multipliers_of is None:
+                raise ValueError(f"{where}[{i}]: 'multipliers_from' is not read at {point}; write 'multipliers'")
+            table = dict(multipliers_of(entry.multipliers_from))
+            if any(value < 0.0 for value in table.values()):
+                raise ValueError(f"{where}[{i}]: {entry.multipliers_from}: a multiplier is not negative")
+            entry = entry.model_copy(update={"multipliers": table})
         allowed = None if entry.by is None or levels is None else levels.get(entry.by)
         if allowed is not None and entry.multipliers is not None:
             unknown = sorted(set(entry.multipliers) - set(allowed))
             if unknown:
-                raise ValueError(f"{where}[{i}].multipliers: {unknown} are not levels of {entry.by!r}")
+                key = entry.multipliers_from or "multipliers"
+                raise ValueError(f"{where}[{i}].{key}: {unknown} are not levels of {entry.by!r}")
+        if entry.multipliers_from is not None and not entry.multipliers:
+            continue
         compiled.append(entry)
     return RiskFactors(point, compiled, resolve)

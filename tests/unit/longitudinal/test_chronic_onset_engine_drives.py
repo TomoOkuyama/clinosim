@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 
 from clinosim.modules.longitudinal.engine import (
+    _country_event_body,
     _is_attribute_in_scope,
     advance_one_year,
     initial_snapshot,
@@ -62,7 +63,7 @@ def test_pediatric_person_cannot_acquire_i10_via_engine_dispatch():
             [],
             [],
             rng,
-            i10.body,
+            _country_event_body(i10.body, "US"),
             context={
                 "continuous": {},
                 "age": 10,
@@ -182,7 +183,7 @@ def test_i10_marginal_approaches_target_prevalence_over_decade():
                 [],
                 [],
                 rng,
-                i10.body,
+                _country_event_body(i10.body, "US"),
                 context={
                     "continuous": {},
                     "age": age,
