@@ -36,6 +36,13 @@ base_annual_rate: 0.0
 base_rate_by_age_band:
   - {min_age: 50, max_age: 69, rate: 0.000919}
   - {min_age: 70, max_age: 99, rate: 0.000000}
+# A current or a former smoker has a higher yearly chance of lung cancer. How much higher is written once per
+# country, with its source: demographics.yaml, lifestyle_risk_multipliers.smoking.<level>.C34. The same
+# numbers shape the starting population, so the two agree. The chance of everyone is divided by what the
+# line is expected to multiply to in the country (the shares of smokers of the same sex and age), so the
+# onsets per year stay where the rates above put them (Issue #5409).
+risk_factors:
+  - {by: smoking_status, multipliers_from: lifestyle_risk_multipliers.smoking, keeps_overall_rate: true}
 one_shot: true
 narrative_label: c34_onset
 source: >

@@ -438,14 +438,15 @@ lifestyle_distribution:
     F: {none: 0.665, social: 0.333, heavy: 0.002}
 
 # Lifestyle -> chronic condition multipliers, keyed by the chronic code (Issue #3648).
-# Only smoking x COPD (J44) is modelled for JP; the smoking and obesity lines the US
+# Smoking x COPD (J44) and smoking x lung cancer (C34) are modelled for JP; the smoking and obesity lines the US
 # file has in disease_incidence.<disease>.risk_factors (bacterial_pneumonia,
 # acute_mi, cerebral_infarction, ...) are left out because the monthly acute
 # event rate is multiplied without rescaling, which would lift JP incidence
 # above its calibrated target. The chronic path rescales by the expected
-# multiplier, so the J44 prevalence target above is unchanged and only WHICH
-# patients carry J44 shifts toward smokers.
-# Source: Kojima S et al., "Incidence of chronic obstructive pulmonary disease,
+# multiplier, so the J44 and C34 prevalence targets above are unchanged and only WHICH
+# patients carry them shifts toward smokers. The yearly onset file of each code reads the same
+# numbers ("multipliers_from: lifestyle_risk_multipliers.smoking"; Issue #5409).
+# Source (J44): Kojima S et al., "Incidence of chronic obstructive pulmonary disease,
 # and the relationship between age and smoking in a Japanese population",
 # J Epidemiol 2007;17(2):54-60 (Toyota health-check cohort, 17,106 people aged
 # 25-74, GOLD spirometric COPD, 466 incident cases), Table 2, men:
@@ -458,12 +459,22 @@ lifestyle_distribution:
 # apply to both sexes. They are lower than the US values (10.0 / 3.0)
 # because the cohort is a working-age health-check population with mostly mild
 # (GOLD stage 1-2) disease.
+# Source (C34): Lee PN, Forey BA, Thornton AJ, Coombs KJ, "The relationship of cigarette smoking
+# in Japan to lung cancer, COPD, ischemic heart disease and stroke: A systematic review",
+# F1000Research 2018 (doi:10.12688/f1000research.14002.1; the paper states that Philip Morris
+# International funded it). Meta-analysis of studies in Japan, random effects, against never
+# smokers: current smoking RR 3.59 (95% CI 3.25-3.96, 39 estimates, Table 3; men 4.20, women
+# 3.00), ex smoking RR 2.26 (2.03-2.52, 34 estimates, Table 5; men 2.36, women 2.35). The
+# figures for both sexes together are used. They are about a third of the North American
+# ones the US file uses (11.68 / 5.44), a difference the paper discusses and does not explain.
 lifestyle_risk_multipliers:
   smoking:
     current:
       J44: 2.6
+      C34: 3.59
     former:
       J44: 1.6
+      C34: 2.26
   # Alcohol: how many times as often a heavy drinker (alcohol use disorder) has each condition. The numbers
   # are read twice: when the population is created, and each year by the onset file of the code
   # (locale/shared/longitudinal/event/<code>_onset.yaml, whose line says
