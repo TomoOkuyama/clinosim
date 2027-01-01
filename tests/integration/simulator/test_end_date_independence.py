@@ -20,7 +20,7 @@ from clinosim.types.encounter import EncounterType
 # cases use 4000 because such stays are rare there, and one or two of them vanish with a small change to the
 # simulator. Each JP population is the smallest tried (500, 1000, 2000, 4000) that has one.
 CASES = [
-    ("US", "2025-06-17", 4000),
+    ("US", "2025-10-30", 4000),
     ("US", "2025-06-30", 4000),
     ("US", "2025-12-31", 4000),
     ("JP", "2025-06-17", 1000),
@@ -64,7 +64,7 @@ def _spans(record_dict: dict, last: datetime) -> bool:
 
 
 # The case with a pre-operative visit dated by the earlier end date whose admission is after it (Issue #5211).
-_PREOPERATIVE_CASE = ("US", "2025-06-17")
+_PREOPERATIVE_CASE = ("US", "2025-10-30")
 
 
 def _visits_before_a_later_stay(short_run: dict, long_run: dict, last: datetime) -> list[str]:

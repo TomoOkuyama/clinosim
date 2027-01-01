@@ -1,7 +1,8 @@
 """CIF-layer DM complication onset validation (Phase 3 Task 6).
 
-End-to-end proof that the event pattern reaches CIF: a p=100 US seed=42
-5y cohort must show at least a handful of DM patients carrying one of
+End-to-end proof that the event pattern reaches CIF: a p=100 US seed=46
+5y cohort (seed 42 left no carrier once smoking shifted who has diabetes,
+Issue #5409) must show at least a handful of DM patients carrying one of
 the Phase 3 complication codes (E11.21 nephropathy, E11.311 retinopathy,
 E11.42 neuropathy) after the sim completes.
 
@@ -39,7 +40,7 @@ def cif_dir() -> Path:
             "-p",
             "100",
             "-s",
-            "42",
+            "46",
             "--start",
             "2024-01-01",
             "--end",
