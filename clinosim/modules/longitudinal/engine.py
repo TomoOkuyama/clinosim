@@ -29,6 +29,7 @@ from clinosim.locale.loader import load_demographics
 from clinosim.locale.loaders.clinical import load_onset_rate_bands, load_stage_initial_mix
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.clinical_course.person_attributes import level_probabilities
+from clinosim.modules.clinical_course.risk_factors import country_multipliers
 from clinosim.modules.longitudinal.loader import (
     AttributeSpec,
     load_attribute_specs,
@@ -234,17 +235,42 @@ def _level_probabilities_of(country: str, sex: str, age: int) -> Callable[[str],
     return probabilities
 
 
+_COUNTRY_EVENT_BODIES: dict[tuple[str, str], tuple[EventSpec, object, EventSpec]] = {}
+"""The event of each (country, event name) as the country draws it, with the shared event and the country's
+rate bands it was made from; both are compared by identity, so a reloaded event or rate file is made again."""
+
+
+def _country_multipliers_of(country: str) -> Callable[[str, str], dict[str, float]]:
+    """For one country: the function that gives the multiplier of each level for a chronic code in a table
+    of the country's demographics (``lifestyle_risk_multipliers.alcohol``)."""
+
+    def multipliers_of(key: str, code: str) -> dict[str, float]:
+        return country_multipliers(load_demographics(country), key, code)
+
+    return multipliers_of
+
+
 def _country_event_body(body: EventSpec, country: str) -> EventSpec:
-    """``body`` with the country's own yearly onset rates by age when the country has them
-    (``locale/<country>/chronic_onset_rates.yaml``, Issue #5065); the shared spec unchanged otherwise."""
+    """``body`` as ``country`` draws it: with the country's own yearly onset rates by age when the country has
+    them (``locale/<country>/chronic_onset_rates.yaml``, Issue #5065), and with the risk factors that name a
+    country table compiled from that country's numbers (``multipliers_from``, Issue #5409). The shared spec
+    unchanged when the country has neither."""
     bands = load_onset_rate_bands(country, body.event_name)
-    if bands is None:
+    if bands is None and not body.has_country_multipliers:
         return body
-    return body.model_copy(
-        update={
-            "base_rate_by_age_band": [AgeBandRate(min_age=b.min_age, max_age=b.max_age, rate=b.rate) for b in bands]
-        }
-    )
+    made = _COUNTRY_EVENT_BODIES.get((country, body.event_name))
+    if made is not None and made[0] is body and made[1] is bands:
+        return made[2]
+    of_country = body
+    if bands is not None:
+        of_country = body.model_copy(
+            update={
+                "base_rate_by_age_band": [AgeBandRate(min_age=b.min_age, max_age=b.max_age, rate=b.rate) for b in bands]
+            }
+        )
+    of_country = of_country.of_country(_country_multipliers_of(country))
+    _COUNTRY_EVENT_BODIES[(country, body.event_name)] = (body, bands, of_country)
+    return of_country
 
 
 def _apply_pattern(

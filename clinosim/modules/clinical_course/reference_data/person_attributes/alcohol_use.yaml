@@ -56,7 +56,7 @@ acts_on:
     description: "Hypertension and five cancers are more common in heavy drinkers (demographics.yaml: lifestyle_risk_multipliers.alcohol)."
   - decision_point: chronic_onset
     through: by
-    description: "A by-level table in the risk_factors of a yearly onset file (hypertension; stomach, colorectal, liver, pancreatic and breast cancer)."
+    description: "A by line in the risk_factors of a yearly onset file (hypertension; stomach, colorectal, liver, pancreatic and breast cancer); it takes the numbers of lifestyle_risk_multipliers.alcohol of the country."
   - decision_point: acute_incidence
     through: condition
     description: "alcohol_dependence in disease_incidence.<disease>.risk_factors (acute pancreatitis, decompensated cirrhosis, brain hemorrhage, cerebral infarction, pneumonia, a fall from height)."

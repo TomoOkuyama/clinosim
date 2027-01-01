@@ -14,6 +14,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from clinosim.modules.longitudinal.engine import _country_event_body
 from clinosim.modules.longitudinal.loader import load_attribute_specs
 from clinosim.modules.longitudinal.patterns.event import step
 
@@ -39,7 +40,8 @@ def test_i10_onset_actually_fires_at_runtime():
     C1 reproduction showed `fires = 0` on this exact shape. ≥ 15
     passes the regression bar."""
     specs = load_attribute_specs()
-    body = specs["i10_onset"].body
+    # The event as a country draws it: the heavy-drinking line takes its number from the country's table.
+    body = _country_event_body(specs["i10_onset"].body, "US")  # type: ignore[arg-type]
     fires = 0
     for seed in range(2000):
         rng = np.random.default_rng(seed)

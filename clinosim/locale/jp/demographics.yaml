@@ -464,10 +464,18 @@ lifestyle_risk_multipliers:
       J44: 2.6
     former:
       J44: 1.6
-  # Alcohol: a heavy drinker (alcohol use disorder) has these conditions more often when the population
-  # is created. The numbers are those of the yearly onset files (locale/shared/longitudinal/event/
-  # <code>_onset.yaml, where each states its source), so the starting population and the following
-  # years agree. The prevalence of each condition per age and sex is unchanged (Issue #5406).
+  # Alcohol: how many times as often a heavy drinker (alcohol use disorder) has each condition. The numbers
+  # are read twice: when the population is created, and each year by the onset file of the code
+  # (locale/shared/longitudinal/event/<code>_onset.yaml, whose line says
+  # "multipliers_from: lifestyle_risk_multipliers.alcohol"), so the starting population and the following
+  # years agree. Both keep the number of people with each condition per age and sex (Issues #5406, #5409).
+  # Sources (relative risk of heavy drinking):
+  #   I10: Roerecke M et al. J Am Heart Assoc 2018;7(13):e008202 (incident hypertension in men, 3 to 4
+  #     drinks/day against abstainers: RR 1.51, 95% CI 1.30-1.76; women above 2 drinks/day: RR 1.42, 1.22-1.66).
+  #   Cancers: Bagnardi V et al. Br J Cancer 2015;112(3):580-593 (heavy drinking, more than 50 g/day, against
+  #     non-drinkers and occasional drinkers). C16 stomach: RR 1.21 (95% CI 1.07-1.36). C18 colorectal: 1.44
+  #     (1.25-1.65). C22 liver: 2.07 (1.66-2.58). C25 pancreas: 1.19 (1.11-1.28). C50 female breast: 1.61
+  #     (1.33-1.94).
   alcohol:
     heavy: {I10: 1.51, C16: 1.21, C18: 1.44, C22: 2.07, C25: 1.19, C50: 1.61}
 

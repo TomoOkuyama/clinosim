@@ -29,6 +29,7 @@ from clinosim.modules.clinical_course.person_attributes import (
     PersonAttribute,
     load_person_attributes,
 )
+from clinosim.modules.clinical_course.risk_factors import country_multipliers
 from clinosim.simulator.helpers import load_all_disease_protocols
 
 __all__ = ["check_person_attributes", "cohort_indicators", "condition_names_of", "written_names"]
@@ -163,16 +164,33 @@ def _attribute_faults(attribute: PersonAttribute, written: Mapping[str, Mapping[
     return faults
 
 
+def _country_table_faults() -> list[str]:
+    """A fault per line of a yearly-onset file that takes its multipliers from a country table
+    (`multipliers_from`) no country lists a number in for the code of the event: the line would do nothing."""
+    countries = [load_data_yaml(path) for path in sorted((_PKG / "locale").glob("[!_]*/demographics.yaml"))]
+    faults: list[str] = []
+    for path in sorted((_PKG / "locale" / "shared" / "longitudinal").glob("*/*.yaml")):
+        event = load_data_yaml(path)
+        for entry in _entries(event.get("risk_factors")):
+            key = entry.get("multipliers_from")
+            code = str(event.get("emits_icd") or "")
+            if isinstance(key, str) and not any(country_multipliers(demo, key, code) for demo in countries):
+                faults.append(f"{path.name}: risk_factors: no country lists a multiplier of {code} under {key}")
+    return faults
+
+
 def check_person_attributes(attributes: Mapping[str, PersonAttribute] | None = None) -> list[str]:
     """Every fault of the declarations as `<file>: <key>: <what is wrong>`; empty when all hold.
 
     For each `acts_on` line: a condition of the attribute is written in a list of that decision point, or
     a `by` table names the attribute, or the code file of an own table reads the field. The export files
-    write the field, the drawing function exists, and a country's table draws only declared levels.
+    write the field, the drawing function exists, and a country's table draws only declared levels. A
+    yearly-onset line that reads a country table finds a number for its code in at least one country.
     """
     declared = load_person_attributes() if attributes is None else attributes
     written = written_names()
-    return [fault for attribute in declared.values() for fault in _attribute_faults(attribute, written)]
+    faults = [fault for attribute in declared.values() for fault in _attribute_faults(attribute, written)]
+    return faults + _country_table_faults()
 
 
 def _records(cohort: Path) -> Iterator[dict[str, Any]]:
