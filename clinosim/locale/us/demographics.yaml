@@ -962,15 +962,23 @@ lifestyle_risk_multipliers:
   #     2015;3(12):958-967 (meta-analysis of 88 prospective studies, incident type 2 diabetes against never
   #     smoking: current smoking RR 1.37, 95% CI 1.33-1.42, 84 studies; former smoking RR 1.14, 1.10-1.18,
   #     47 studies). The studies are from many countries; the same figures are used for Japan.
+  #   I25 (chronic coronary disease): Mons U et al. BMJ 2015 (doi:10.1136/bmj.h1551; CHANCES consortium, individual
+  #     participant data of cohorts in Europe and the United States, people aged 60 and older, acute coronary
+  #     events against never smokers: current smokers HR 1.98, 95% CI 1.75-2.25; former smokers HR 1.18,
+  #     1.06-1.32; women 2.26 and men 1.80 for current smokers). Limits: the figure is for acute coronary
+  #     events, used here for who carries the chronic diagnosis; the US cohorts of the consortium gave deaths
+  #     only, so the coronary events are from the European cohorts; ages under 60 are not in the study.
   smoking:
     current:
       J44: 10.0
       C34: 11.68
       E11.9: 1.37
+      I25: 1.98
     former:
       J44: 3.0
       C34: 5.44
       E11.9: 1.14
+      I25: 1.18
   bmi:
     thresholds: {overweight: 25.0, obese: 30.0}
     overweight:

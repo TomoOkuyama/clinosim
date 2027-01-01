@@ -38,7 +38,8 @@ def test_the_relative_risk_is_lower_in_japan() -> None:
 
 @pytest.mark.parametrize("country", _COUNTRIES)
 @pytest.mark.parametrize(
-    ("attribute_id", "code"), [("c34_onset", "C34"), ("j44_onset", "J44"), ("e11_9_onset", "E11.9")]
+    ("attribute_id", "code"),
+    [("c34_onset", "C34"), ("j44_onset", "J44"), ("e11_9_onset", "E11.9"), ("i25_onset", "I25")],
 )
 def test_the_yearly_onset_reads_the_numbers_of_the_prevalence(country: str, attribute_id: str, code: str) -> None:
     body = load_attribute_specs()[attribute_id].body
@@ -87,3 +88,23 @@ def test_people_with_lung_cancer_are_less_often_never_smokers(country: str) -> N
     never_all = sum(p.smoking_status == "never" for p in adults) / len(adults)
     never_cancer = sum(p.smoking_status == "never" for p in cancer) / len(cancer)
     assert never_cancer < never_all - 0.10
+
+
+def test_coronary_disease_takes_the_figure_read_for_each_country() -> None:
+    us = load_demographics("US")["lifestyle_risk_multipliers"]["smoking"]
+    jp = load_demographics("JP")["lifestyle_risk_multipliers"]["smoking"]
+    assert (us["current"]["I25"], us["former"]["I25"]) == (1.98, 1.18)
+    assert (jp["current"]["I25"], jp["former"]["I25"]) == (2.21, 1.46)
+
+
+@pytest.mark.parametrize("country", _COUNTRIES)
+def test_current_smokers_have_coronary_disease_more_often(country: str) -> None:
+    demo = load_demographics(country)
+    registry = generate_population(size=60000, country=country, rng=np.random.default_rng(5409), demo=demo)
+    adults = [p for p in registry.persons.values() if 50 <= p.age <= 89]
+
+    def share(status: str) -> float:
+        group = [p for p in adults if p.smoking_status == status]
+        return sum("I25" in p.chronic_conditions for p in group) / len(group)
+
+    assert share("current") > 1.4 * share("never")
