@@ -28,7 +28,7 @@
 | `bmi` | 体格指数 (BMI) | number | `malnutrition`, `obesity` | `chronic_prevalence` (own_table), `acute_incidence` (condition), `severity` (condition), `course_archetype` (condition), `complication` (condition), `community_mortality` (own_table) |
 | `marital_status` | 婚姻状況 | category | — | `discharge_destination` (own_table) |
 | `occupation` | 職業、または子ども・退職者の生活段階 | category | — | `acute_incidence` (by), `ed_visit_condition` (own_table) |
-| `smoking_status` | 喫煙しているか、やめたか、吸ったことがないか | category | `smoking_current` | `chronic_prevalence` (own_table), `acute_incidence` (by), `severity` (condition) |
+| `smoking_status` | 喫煙しているか、やめたか、吸ったことがないか | category | `smoking_current` | `chronic_prevalence` (own_table), `chronic_onset` (by), `acute_incidence` (by), `severity` (condition) |
 <!-- END PERSON ATTRIBUTES -->
 
 「経路」: `condition` は判定点のリストに書かれた条件名、`by` は `risk_factors` リストの `by` 表、`own_table` は判定点独自の表をコードが読む形。属性自身が宣言していない条件名 (`alcohol_dependence`) は、水準が持ち込む慢性疾患コードをその名前のコード群が含むために成り立つ。

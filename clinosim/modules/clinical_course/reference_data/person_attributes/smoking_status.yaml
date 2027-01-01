@@ -58,7 +58,10 @@ acts_on:
   - decision_point: chronic_prevalence
     through: own_table
     read_in: clinosim/modules/population/engine.py
-    description: "COPD is more common in current and former smokers (demographics.yaml: lifestyle_risk_multipliers.smoking)."
+    description: "COPD and lung cancer are more common in current and former smokers (demographics.yaml: lifestyle_risk_multipliers.smoking)."
+  - decision_point: chronic_onset
+    through: by
+    description: "A by line in the risk_factors of a yearly onset file (lung cancer, COPD); it takes the numbers of lifestyle_risk_multipliers.smoking of the country."
   - decision_point: acute_incidence
     through: by
     description: "A by-level table in disease_incidence.<disease>.risk_factors (COPD exacerbation, pneumonia, heart attack, ...)."
@@ -77,6 +80,10 @@ effect_indicators:
     icd_code: J44
     description: Share of patients with COPD on the problem list.
     expected: current above former above never.
+  - measure: chronic_condition_share
+    icd_code: C34
+    description: Share of patients with lung cancer on the problem list.
+    expected: current above former above never (compare within an age range; needs a large cohort).
   - measure: encounters_per_1000_patients
     icd_code: J44
     description: Visits and stays for COPD per 1,000 patients.

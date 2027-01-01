@@ -232,18 +232,21 @@ def test_the_cohort_indicators_count_per_level(tmp_path: Path) -> None:
             "level": "never",
             "patients": 1,
             "chronic_condition_share[J44]": 0.0,
+            "chronic_condition_share[C34]": 0.0,
             "encounters_per_1000_patients[J44]": 0.0,
         },
         {
             "level": "former",
             "patients": 0,
             "chronic_condition_share[J44]": None,
+            "chronic_condition_share[C34]": None,
             "encounters_per_1000_patients[J44]": None,
         },
         {
             "level": "current",
             "patients": 2,
             "chronic_condition_share[J44]": 0.5,
+            "chronic_condition_share[C34]": 0.0,
             "encounters_per_1000_patients[J44]": 500.0,
         },
     ]
@@ -251,7 +254,13 @@ def test_the_cohort_indicators_count_per_level(tmp_path: Path) -> None:
     assert by_bmi["obesity"]["patients"] == 2 and by_bmi["obesity"]["severe_share"] == pytest.approx(0.3333)
     assert by_bmi["none of obesity / malnutrition"]["severe_share"] == 0.0
     assert cohort_indicators(tmp_path, _attributes()["smoking_status"], min_age=61) == [
-        {"level": level, "patients": 0, "chronic_condition_share[J44]": None, "encounters_per_1000_patients[J44]": None}
+        {
+            "level": level,
+            "patients": 0,
+            "chronic_condition_share[J44]": None,
+            "chronic_condition_share[C34]": None,
+            "encounters_per_1000_patients[J44]": None,
+        }
         for level in ("never", "former", "current")
     ]
     with pytest.raises(FileNotFoundError, match="no cif/structural/patients directory"):

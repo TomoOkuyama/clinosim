@@ -28,7 +28,7 @@ Related specs, linked rather than restated:
 | `bmi` | The body mass index of the person | number | `malnutrition`, `obesity` | `chronic_prevalence` (own_table), `acute_incidence` (condition), `severity` (condition), `course_archetype` (condition), `complication` (condition), `community_mortality` (own_table) |
 | `marital_status` | Whether the person is married, was never married, is widowed or is divorced | category | — | `discharge_destination` (own_table) |
 | `occupation` | What the person does for work, or the stage of life of a child or a retired person | category | — | `acute_incidence` (by), `ed_visit_condition` (own_table) |
-| `smoking_status` | Whether the person smokes cigarettes now, used to, or never did | category | `smoking_current` | `chronic_prevalence` (own_table), `acute_incidence` (by), `severity` (condition) |
+| `smoking_status` | Whether the person smokes cigarettes now, used to, or never did | category | `smoking_current` | `chronic_prevalence` (own_table), `chronic_onset` (by), `acute_incidence` (by), `severity` (condition) |
 <!-- END PERSON ATTRIBUTES -->
 
 "Through": `condition` is a condition name written in a list of the decision point; `by` is a `by` table of a `risk_factors` list; `own_table` is a table of the decision point's own, read by code. A condition name that is not declared by the attribute itself (`alcohol_dependence`) holds because a level brings a chronic code that the code group of that name contains.
