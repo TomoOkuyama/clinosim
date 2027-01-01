@@ -958,13 +958,19 @@ lifestyle_risk_multipliers:
   #     published before 2000, all lung cancer, random effects, studies in North America: current smoking
   #     RR 11.68, 95% CI 10.61-12.85, 84 estimates, Table 8; ex smoking RR 5.44, 4.91-6.03, 80 estimates,
   #     Table 12. All regions together: 8.43 and 4.30).
+  #   E11.9 (type 2 diabetes): Pan A, Wang Y, Talaei M, Hu FB, Wu T. Lancet Diabetes Endocrinol
+  #     2015;3(12):958-967 (meta-analysis of 88 prospective studies, incident type 2 diabetes against never
+  #     smoking: current smoking RR 1.37, 95% CI 1.33-1.42, 84 studies; former smoking RR 1.14, 1.10-1.18,
+  #     47 studies). The studies are from many countries; the same figures are used for Japan.
   smoking:
     current:
       J44: 10.0
       C34: 11.68
+      E11.9: 1.37
     former:
       J44: 3.0
       C34: 5.44
+      E11.9: 1.14
   bmi:
     thresholds: {overweight: 25.0, obese: 30.0}
     overweight:

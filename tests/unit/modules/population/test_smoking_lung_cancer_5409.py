@@ -37,7 +37,9 @@ def test_the_relative_risk_is_lower_in_japan() -> None:
 
 
 @pytest.mark.parametrize("country", _COUNTRIES)
-@pytest.mark.parametrize(("attribute_id", "code"), [("c34_onset", "C34"), ("j44_onset", "J44")])
+@pytest.mark.parametrize(
+    ("attribute_id", "code"), [("c34_onset", "C34"), ("j44_onset", "J44"), ("e11_9_onset", "E11.9")]
+)
 def test_the_yearly_onset_reads_the_numbers_of_the_prevalence(country: str, attribute_id: str, code: str) -> None:
     body = load_attribute_specs()[attribute_id].body
     assert isinstance(body, EventSpec)
@@ -50,8 +52,29 @@ def test_the_yearly_onset_reads_the_numbers_of_the_prevalence(country: str, attr
     expected = sum(share * smoking.get(level, {}).get(code, 1.0) for level, share in shares.items())
     drawn = _country_event_body(body, country)
     assert drawn.expected_multiplier(lambda attribute: shares) == pytest.approx(expected)
-    # The prevalence divides by the same expectation (the BMI and alcohol classes list neither code).
-    assert _expected_lifestyle_multiplier(demo, code, "M", 60) == pytest.approx(expected)
+    # The prevalence divides by the same expectation, times that of the BMI classes where they list the code.
+    without = {**demo, "lifestyle_risk_multipliers": {**demo["lifestyle_risk_multipliers"], "smoking": {}}}
+    ratio = _expected_lifestyle_multiplier(demo, code, "M", 60) / _expected_lifestyle_multiplier(without, code, "M", 60)
+    assert ratio == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("country", _COUNTRIES)
+def test_type_2_diabetes_takes_the_pooled_figures_in_both_countries(country: str) -> None:
+    smoking = load_demographics(country)["lifestyle_risk_multipliers"]["smoking"]
+    assert (smoking["current"]["E11.9"], smoking["former"]["E11.9"]) == (1.37, 1.14)
+
+
+@pytest.mark.parametrize("country", _COUNTRIES)
+def test_current_smokers_have_type_2_diabetes_more_often(country: str) -> None:
+    demo = load_demographics(country)
+    registry = generate_population(size=60000, country=country, rng=np.random.default_rng(5409), demo=demo)
+    adults = [p for p in registry.persons.values() if 40 <= p.age <= 79]
+
+    def share(status: str) -> float:
+        group = [p for p in adults if p.smoking_status == status]
+        return sum("E11.9" in p.chronic_conditions for p in group) / len(group)
+
+    assert share("current") > 1.15 * share("never")
 
 
 @pytest.mark.parametrize("country", _COUNTRIES)
