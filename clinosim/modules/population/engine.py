@@ -395,6 +395,7 @@ def _sample_chronic_conditions(
     sex: str,
     bmi: float,
     smoking_status: str,
+    alcohol_use: str,
     rng: np.random.Generator,
 ) -> list[str]:
     """The prevalence-sampled chronic conditions, with accumulated multipliers
@@ -408,6 +409,7 @@ def _sample_chronic_conditions(
         "obese": BMI_OBESE_THRESHOLD,
     }
     smoking_cfg_lm = lifestyle_mults.get("smoking") or {}
+    alcohol_cfg_lm = lifestyle_mults.get("alcohol") or {}
     sex_key = "M" if sex == "M" else "F"
 
     bmi_cat: str | None = None
@@ -426,6 +428,7 @@ def _sample_chronic_conditions(
         if bmi_cat:
             life_mult *= (bmi_cfg_lm.get(bmi_cat) or {}).get(code, 1.0)
         life_mult *= (smoking_cfg_lm.get(smoking_status) or {}).get(code, 1.0)
+        life_mult *= (alcohol_cfg_lm.get(alcohol_use) or {}).get(code, 1.0)
         # Population-expected compound multiplier over (age, sex)
         e_corr = _expected_comorbidity_multiplier(chronic_data, code, age, sex, comorbidity_cfg)
         e_life = _expected_lifestyle_multiplier(demo, code, sex_key, age)
@@ -600,7 +603,7 @@ def _generate_person(
     # Given name (sex-appropriate)
     given = sample_given_name(src.name_data, sex, rng)
     member_surname = _member_surname(src, draw.surname, m_idx, sex, rng)
-    conditions = _sample_chronic_conditions(src, age, sex, bmi, smoking_status, rng)
+    conditions = _sample_chronic_conditions(src, age, sex, bmi, smoking_status, alcohol_use, rng)
     _add_derived_conditions(conditions, smoking_status, alcohol_use)
     threshold = _sample_care_seeking_threshold(src, age, rng)
     # Phone: generate mobile for adults

@@ -464,6 +464,12 @@ lifestyle_risk_multipliers:
       J44: 2.6
     former:
       J44: 1.6
+  # Alcohol: a heavy drinker (alcohol use disorder) has these conditions more often when the population
+  # is created. The numbers are those of the yearly onset files (locale/shared/longitudinal/event/
+  # <code>_onset.yaml, where each states its source), so the starting population and the following
+  # years agree. The prevalence of each condition per age and sex is unchanged (Issue #5406).
+  alcohol:
+    heavy: {I10: 1.51, C16: 1.21, C18: 1.44, C22: 2.07, C25: 1.19, C50: 1.61}
 
 # Issue #2245: preventive-care participation.
 # annual_screening_participation: 特定健診 実施率 58.1% (FY2022, 厚生労働省

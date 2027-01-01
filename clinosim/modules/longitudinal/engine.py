@@ -25,8 +25,10 @@ import numpy as np
 
 from clinosim import determinism
 from clinosim.codes.drugs import drug_key
+from clinosim.locale.loader import load_demographics
 from clinosim.locale.loaders.clinical import load_onset_rate_bands, load_stage_initial_mix
 from clinosim.modules._shared import get_attr_or_key
+from clinosim.modules.clinical_course.person_attributes import level_probabilities
 from clinosim.modules.longitudinal.loader import (
     AttributeSpec,
     load_attribute_specs,
@@ -221,6 +223,17 @@ def _country_stage_body(body: MarkovSpec, country: str) -> MarkovSpec:
     )
 
 
+def _level_probabilities_of(country: str, sex: str, age: int) -> Callable[[str], dict[str, float]]:
+    """For one person: the function that gives the probability of each level of a by-sex person attribute
+    in the person's country at the person's sex and age (read when an event has a line that keeps the
+    overall rate, so the country file is not opened otherwise)."""
+
+    def probabilities(attribute_id: str) -> dict[str, float]:
+        return level_probabilities(attribute_id, load_demographics(country), sex, age)
+
+    return probabilities
+
+
 def _country_event_body(body: EventSpec, country: str) -> EventSpec:
     """``body`` with the country's own yearly onset rates by age when the country has them
     (``locale/<country>/chronic_onset_rates.yaml``, Issue #5065); the shared spec unchanged otherwise."""
@@ -306,6 +319,9 @@ def _apply_pattern(
             "age": _age,
             "chronic_conditions": list(person.chronic_conditions),
             "person": person,
+            # The share of each level of an attribute among the people of the person's country, sex
+            # and age: a line that keeps the overall rate is divided by what it is expected to multiply to.
+            "level_probabilities": _level_probabilities_of(country, person.sex, _age),
         }
         event_body = spec.body
         if not isinstance(event_body, EventSpec):

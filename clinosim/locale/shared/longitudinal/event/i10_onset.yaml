@@ -38,6 +38,11 @@ base_rate_by_age_band:
   - {min_age: 40, max_age: 59, rate: 0.016683}
   - {min_age: 60, max_age: 79, rate: 0.017676}
   - {min_age: 80, max_age: 99, rate: 0.000000}
+# A heavy drinker (alcohol use disorder) has a higher yearly chance; the chance of everyone is divided by
+# what the line is expected to multiply to in the country (the share of heavy drinkers of the same sex
+# and age), so the onsets per year stay where the rates above put them (Issue #5406).
+risk_factors:
+  - {by: alcohol_use, multipliers: {heavy: 1.51}, keeps_overall_rate: true, source: "Roerecke M et al. J Am Heart Assoc 2018;7(13):e008202 (incident hypertension in men, 3 to 4 drinks/day against abstainers: RR 1.51, 95% CI 1.30-1.76; women above 2 drinks/day: RR 1.42, 1.22-1.66)"}
 one_shot: true
 narrative_label: i10_onset
 source: >

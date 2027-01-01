@@ -24,7 +24,7 @@ Related specs, linked rather than restated:
 <!-- BEGIN PERSON ATTRIBUTES -->
 | Attribute | What it is | Type | Condition names | Acts at (through) |
 |---|---|---|---|---|
-| `alcohol_use` | How much alcohol the person drinks | category | `alcohol_dependence` | `acute_incidence` (condition), `severity` (condition), `course_archetype` (condition), `complication` (condition) |
+| `alcohol_use` | How much alcohol the person drinks | category | `alcohol_dependence` | `chronic_prevalence` (own_table), `chronic_onset` (by), `acute_incidence` (condition), `severity` (condition), `course_archetype` (condition), `complication` (condition) |
 | `bmi` | The body mass index of the person | number | `malnutrition`, `obesity` | `chronic_prevalence` (own_table), `acute_incidence` (condition), `severity` (condition), `course_archetype` (condition), `complication` (condition), `community_mortality` (own_table) |
 | `marital_status` | Whether the person is married, was never married, is widowed or is divorced | category | — | `discharge_destination` (own_table) |
 | `occupation` | What the person does for work, or the stage of life of a child or a retired person | category | — | `acute_incidence` (by), `ed_visit_condition` (own_table) |

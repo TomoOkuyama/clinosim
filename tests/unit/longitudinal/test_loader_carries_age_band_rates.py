@@ -48,7 +48,12 @@ def test_i10_onset_actually_fires_at_runtime():
             [],
             rng,
             body,
-            context={"continuous": {}, "age": 50, "chronic_conditions": []},
+            context={
+                "continuous": {},
+                "age": 50,
+                "chronic_conditions": [],
+                "level_probabilities": lambda attribute_id: {"none": 1.0},
+            },
         )
         if result.fired:
             fires += 1

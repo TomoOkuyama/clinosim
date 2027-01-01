@@ -24,7 +24,7 @@
 <!-- BEGIN PERSON ATTRIBUTES -->
 | 属性 | 内容 | 型 | 条件名 | 作用する判定点 (経路) |
 |---|---|---|---|---|
-| `alcohol_use` | 飲酒の程度 | category | `alcohol_dependence` | `acute_incidence` (condition), `severity` (condition), `course_archetype` (condition), `complication` (condition) |
+| `alcohol_use` | 飲酒の程度 | category | `alcohol_dependence` | `chronic_prevalence` (own_table), `chronic_onset` (by), `acute_incidence` (condition), `severity` (condition), `course_archetype` (condition), `complication` (condition) |
 | `bmi` | 体格指数 (BMI) | number | `malnutrition`, `obesity` | `chronic_prevalence` (own_table), `acute_incidence` (condition), `severity` (condition), `course_archetype` (condition), `complication` (condition), `community_mortality` (own_table) |
 | `marital_status` | 婚姻状況 | category | — | `discharge_destination` (own_table) |
 | `occupation` | 職業、または子ども・退職者の生活段階 | category | — | `acute_incidence` (by), `ed_visit_condition` (own_table) |

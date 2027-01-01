@@ -15,7 +15,7 @@ those modules. See `docs/design-guides/person-attributes-spec.md` and Issue #536
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from functools import cache
 from pathlib import Path
 from typing import Any, Literal
@@ -39,6 +39,8 @@ __all__ = [
     "attribute_condition_evaluators",
     "attribute_level_readers",
     "derived_icd_code",
+    "distribution_table_of_sex",
+    "level_probabilities",
     "load_person_attributes",
     "person_attribute",
 ]
@@ -297,3 +299,33 @@ def derived_icd_code(attribute_id: str, level: str) -> str | None:
         if derived.level == level:
             return derived.icd_code
     return None
+
+
+def distribution_table_of_sex(attribute: PersonAttribute, demo: Mapping[str, Any], sex: str) -> Mapping[str, Any]:
+    """The country table of a by-sex attribute for `sex` (`distribution.key` of the declaration, a dotted
+    path into the country's demographics); empty when the country has none."""
+    node: Any = demo
+    for part in attribute.distribution.key.split("."):
+        node = (node.get(part) if isinstance(node, Mapping) else None) or {}
+    return node.get("M" if sex == "M" else "F") or {}
+
+
+def level_probabilities(attribute_id: str, demo: Mapping[str, Any], sex: str, age: int) -> dict[str, float]:
+    """The probability of each level of a by-sex attribute for a person of `sex` and `age`, as the
+    population draws it: the country table normalized, the fallback of the declaration without a table,
+    and the `level_below_min_age` alone below the `min_age`.
+
+    A decision point that keeps its overall rate without a mean over the generated people (the chronic
+    prevalence, the yearly onset) divides by the multiplier expected under these probabilities.
+    """
+    attribute = person_attribute(attribute_id)
+    distribution = attribute.distribution
+    if distribution.form != "by_sex":
+        raise ValueError(f"person attribute {attribute_id!r} is not drawn from a table by sex")
+    if distribution.min_age is not None and age < distribution.min_age:
+        return {level: 1.0 if level == distribution.level_below_min_age else 0.0 for level in attribute.levels}
+    table = distribution_table_of_sex(attribute, demo, sex)
+    total = sum(float(weight) for weight in table.values()) if table else 0.0
+    if total <= 0:
+        return dict(distribution.fallback)
+    return {str(level): float(weight) / total for level, weight in table.items()}

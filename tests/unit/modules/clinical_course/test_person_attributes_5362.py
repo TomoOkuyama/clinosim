@@ -265,7 +265,10 @@ def test_the_command_checks_and_prints(
     cli.main()
     out = capsys.readouterr().out
     assert "5 person attributes declared" in out
-    assert "  alcohol_use: acts at acute_incidence (condition)" in out and "condition names: alcohol_dependence" in out
+    assert (
+        "  alcohol_use: acts at chronic_prevalence (own_table), chronic_onset (by), acute_incidence (condition)" in out
+        and "condition names: alcohol_dependence" in out
+    )
     assert "PASS every acts_on line is backed by a file" in out
     monkeypatch.setattr(sys, "argv", ["clinosim", "check-attributes", "--attribute", "frailty"])
     with pytest.raises(SystemExit) as stopped:
