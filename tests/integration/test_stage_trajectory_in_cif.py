@@ -15,7 +15,6 @@ See Phase 2 plan Task 12 brief + spec §9.2.
 from __future__ import annotations
 
 import json
-import tempfile
 from collections import defaultdict
 from pathlib import Path
 
@@ -23,7 +22,7 @@ import pytest
 
 
 @pytest.fixture(scope="module")
-def cif_dir() -> Path:
+def cif_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Generate one small p=300 US seed=42 3-year cohort and share across
     tests. 3 years lets CKD progression manifest across patients. 300 residents
     give about ten people with chronic kidney disease (100 gave three, too few
@@ -31,8 +30,7 @@ def cif_dir() -> Path:
     import subprocess
     import sys
 
-    tmp = tempfile.mkdtemp(prefix="longitudinal_stage_cif_")
-    out = Path(tmp)
+    out = tmp_path_factory.mktemp("longitudinal_stage_cif")
     subprocess.run(
         [
             sys.executable,
