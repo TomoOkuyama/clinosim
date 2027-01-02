@@ -53,7 +53,11 @@ class TestBeta:
         (CKD G category from eGFR, HbA1c stage; Issue #3250) follows the latest
         lab of each record, so it may change between the records of one year
         and is left out of the within-year check (Issue #3811); the
-        restatement itself is covered by the stage_refresh unit tests."""
+        restatement itself is covered by the stage_refresh unit tests.
+
+        The record of a vaccination visit is left out of the within-year check
+        too: it copies the profile of the patient's latest earlier record, which
+        is last year's when the visit is the first of a year (Issue #5416)."""
         from collections import defaultdict
 
         from clinosim.modules.longitudinal.stage_refresh import load_stage_from_labs_rules
@@ -72,7 +76,7 @@ class TestBeta:
             year = rec.encounters[0].admission_datetime.year if rec.encounters else None
             for c in rec.patient.chronic_conditions:
                 onsets[(pid, c.code)].add(c.onset_date)
-                if not lab_restated(c.code, c.stage):
+                if not lab_restated(c.code, c.stage) and rec.condition_event.condition_type != "vaccination_visit":
                     stages[(pid, c.code, year)].add(c.stage)
         multi = [p for p, n in rec_count.items() if n > 1]
         assert multi, "test needs patients with >1 encounter to be meaningful"
