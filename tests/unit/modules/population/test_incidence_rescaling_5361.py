@@ -188,20 +188,40 @@ _ALCOHOL_TARGETS = {
     "hemorrhagic_stroke",
     "liver_cirrhosis_decompensated",
 }
+# Issue #5409: the smoking lines of Japan keep the overall rate; those of the US raise it, as before.
+_SMOKING_TARGETS = {
+    "US": {},
+    "JP": {
+        "acute_mi": {"current": 2.21, "former": 1.46},
+        "cerebral_infarction": {"current": 1.40},
+        "hemorrhagic_stroke": {"current": 1.40},
+    },
+}
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
-def test_the_shipped_lines_that_keep_the_overall_rate_are_those_of_alcohol_dependence(country: str) -> None:
-    """Issue #5406: only the alcohol lines move risk between people; each states its source."""
+def test_the_shipped_lines_that_keep_the_overall_rate_are_those_of_alcohol_and_of_smoking_in_japan(
+    country: str,
+) -> None:
+    """Issues #5406 and #5409: only these lines move risk between people; each states its source."""
     demo = load_demographics(country)
     factors = incidence_risk_factors(demo)
-    assert {disease for disease, f in factors.items() if f.has_rescaled_entries} == _ALCOHOL_TARGETS
-    for disease in _ALCOHOL_TARGETS:
+    smoking = _SMOKING_TARGETS[country]
+    targets = _ALCOHOL_TARGETS | set(smoking)
+    assert {disease for disease, f in factors.items() if f.has_rescaled_entries} == targets
+    for disease in targets:
         kept = [line for line in demo["disease_incidence"][disease]["risk_factors"] if line.get("keeps_overall_rate")]
-        assert [line["condition"] for line in kept] == ["alcohol_dependence"]
-        assert kept[0]["multiplier"] > 1.0
-        assert kept[0]["source"]
+        assert all(line["source"] for line in kept)
+        by_condition = [line for line in kept if "condition" in line]
+        assert [line["condition"] for line in by_condition] == (
+            ["alcohol_dependence"] if disease in _ALCOHOL_TARGETS else []
+        )
+        assert all(line["multiplier"] > 1.0 for line in by_condition)
+        by_level = [line for line in kept if "by" in line]
+        assert [(line["by"], line["multipliers"]) for line in by_level] == (
+            [("smoking_status", smoking[disease])] if disease in smoking else []
+        )
     age_rates = _sorted_age_rates(demo["disease_incidence"])
     means = _rescaling_means(_registry(), demo["disease_incidence"], age_rates, factors, demo, 3, _EVENT_DATE, None)
-    assert set(means) <= _ALCOHOL_TARGETS
+    assert set(means) <= targets
     assert all(mean >= 1.0 for cells in means.values() for mean in cells.values())

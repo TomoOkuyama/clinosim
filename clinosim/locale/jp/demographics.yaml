@@ -439,10 +439,10 @@ lifestyle_distribution:
 
 # Lifestyle -> chronic condition multipliers, keyed by the chronic code (Issue #3648).
 # Smoking x COPD (J44), lung cancer (C34), type 2 diabetes (E11.9), coronary disease (I25) and bladder cancer (C67) are modelled for JP; the smoking and obesity lines the US
-# file has in disease_incidence.<disease>.risk_factors (bacterial_pneumonia,
-# acute_mi, cerebral_infarction, ...) are left out because the monthly acute
-# event rate is multiplied without rescaling, which would lift JP incidence
-# above its calibrated target. The chronic path rescales by the expected
+# file has in disease_incidence.<disease>.risk_factors are written there for
+# heart attack, cerebral infarction and brain hemorrhage with keeps_overall_rate: true, so the
+# JP incidence stays at its calibrated target (Issue #5409); pneumonia and COPD exacerbation
+# have no line (no study in Japan read). The chronic path rescales by the expected
 # multiplier, so the J44, C34, E11.9 and I25 prevalence targets above are unchanged and only WHICH
 # patients carry them shifts toward smokers. The yearly onset file of each code reads the same
 # numbers ("multipliers_from: lifestyle_risk_multipliers.smoking"; Issue #5409).
@@ -620,7 +620,13 @@ comorbidity_correlations:
 #   decompensated cirrhosis) state their source. The sources give the risk by amount drunk, not by
 #   diagnosis; the figure of about 50 g of alcohol a day (more than 4 drinks a day) is taken for a
 #   person with alcohol dependence, which is a choice of this simulator (Issue #5406). They keep the
-#   overall rate, so the admissions per age band and sex are unchanged. No other line states a source.
+#   overall rate, so the admissions per age band and sex are unchanged.
+#   The smoking_status lines (heart attack, cerebral infarction, brain hemorrhage) state their source, a
+#   review of the studies in Japan, and keep the overall rate too (Issue #5409). The review gives one figure
+#   for all stroke; it is used for both kinds. A person with coronary disease, which is itself more common
+#   in smokers, is also multiplied by the coronary_heart_disease line, so the measured ratio of smokers to
+#   never smokers is above the figure written. Pneumonia and COPD exacerbation, which have a smoking line
+#   in the US file, have none here: no study in Japan was read. No other line states a source.
 # See docs/design-guides/decision-points-spec.md.
 disease_incidence:
   psychosis_inpatient:
@@ -727,6 +733,7 @@ disease_incidence:
       - {condition: coronary_heart_disease, multiplier: 2.0}
       - {condition: dyslipidemia, multiplier: 1.3}
       - {condition: alcohol_dependence, multiplier: 1.14, keeps_overall_rate: true, source: "Larsson SC et al. BMC Med 2016;14:178 (ischemic stroke, more than 4 drinks/day: RR 1.14, 95% CI 1.02-1.28)"}
+      - {by: smoking_status, multipliers: {current: 1.40}, keeps_overall_rate: true, source: "Lee PN, Forey BA, Thornton AJ, Coombs KJ. F1000Research 2018 (doi:10.12688/f1000research.14002.1; funded by Philip Morris International; studies in Japan, all stroke against never smokers: current RR 1.40, 95% CI 1.25-1.57; ex RR 1.05, 0.96-1.15, not significant and left at 1)"}
   acute_mi:
     # JP: ~250/100k age 65+ (lower than US). Source: JROAD registry
     age_rates: {0: 0, 25: 1, 35: 3, 45: 12, 55: 40, 65: 100, 75: 250, 85: 400}
@@ -739,6 +746,7 @@ disease_incidence:
       - {condition: dyslipidemia, multiplier: 2.0}
       - {condition: coronary_heart_disease, multiplier: 3.0}
       - {condition: atrial_fibrillation, multiplier: 1.3}
+      - {by: smoking_status, multipliers: {current: 2.21, former: 1.46}, keeps_overall_rate: true, source: "Lee PN, Forey BA, Thornton AJ, Coombs KJ. F1000Research 2018 (doi:10.12688/f1000research.14002.1; funded by Philip Morris International; studies in Japan, ischemic heart disease against never smokers: current RR 2.21, 95% CI 1.96-2.50; ex RR 1.46, 1.24-1.71)"}
   gi_bleeding:
     # JP: ~280/100k age 65+. Source: MHLW Patient Survey
     age_rates: {0: 2, 25: 4, 35: 8, 45: 20, 55: 50, 65: 130, 75: 300, 85: 550}
@@ -874,6 +882,7 @@ disease_incidence:
       - {condition: hypertension, multiplier: 3.0}
       - {condition: atrial_fibrillation, multiplier: 1.5}
       - {condition: alcohol_dependence, multiplier: 1.67, keeps_overall_rate: true, source: "Larsson SC et al. BMC Med 2016;14:178 (intracerebral hemorrhage, more than 4 drinks/day: RR 1.67, 95% CI 1.25-2.23)"}
+      - {by: smoking_status, multipliers: {current: 1.40}, keeps_overall_rate: true, source: "Lee PN, Forey BA, Thornton AJ, Coombs KJ. F1000Research 2018 (doi:10.12688/f1000research.14002.1; funded by Philip Morris International; studies in Japan, all stroke against never smokers: current RR 1.40, 95% CI 1.25-1.57; the review does not split stroke by type)"}
   vertebral_compression_fracture:
     age_rates: {0: 0, 45: 4, 55: 12, 65: 50, 75: 140, 85: 300}
     sex_ratio_female: 2.5
