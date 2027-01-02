@@ -16,7 +16,7 @@ def test_jp_demographics_carry_a_smoking_multiplier_for_j44() -> None:
     smoking = load_demographics("JP")["lifestyle_risk_multipliers"]["smoking"]
     assert smoking["current"]["J44"] > smoking["former"]["J44"] > 1.0
     # Chronic codes only: an acute-event key would not be rescaled and would raise JP incidence.
-    codes = {"J44", "C34", "E11.9", "I25"}
+    codes = {"J44", "C34", "E11.9", "I25", "C67"}
     assert set(smoking["current"]) == codes and set(smoking["former"]) == codes
 
 
