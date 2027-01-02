@@ -235,6 +235,8 @@ def test_the_cohort_indicators_count_per_level(tmp_path: Path) -> None:
             "chronic_condition_share[C34]": 0.0,
             "chronic_condition_share[E11]": 0.0,
             "chronic_condition_share[I25]": 0.0,
+            "chronic_condition_share[C67]": 0.0,
+            "chronic_condition_share[I48]": 0.0,
             "encounters_per_1000_patients[J44]": 0.0,
         },
         {
@@ -244,6 +246,8 @@ def test_the_cohort_indicators_count_per_level(tmp_path: Path) -> None:
             "chronic_condition_share[C34]": None,
             "chronic_condition_share[E11]": None,
             "chronic_condition_share[I25]": None,
+            "chronic_condition_share[C67]": None,
+            "chronic_condition_share[I48]": None,
             "encounters_per_1000_patients[J44]": None,
         },
         {
@@ -253,6 +257,8 @@ def test_the_cohort_indicators_count_per_level(tmp_path: Path) -> None:
             "chronic_condition_share[C34]": 0.0,
             "chronic_condition_share[E11]": 0.0,
             "chronic_condition_share[I25]": 0.0,
+            "chronic_condition_share[C67]": 0.0,
+            "chronic_condition_share[I48]": 0.0,
             "encounters_per_1000_patients[J44]": 500.0,
         },
     ]
@@ -267,6 +273,8 @@ def test_the_cohort_indicators_count_per_level(tmp_path: Path) -> None:
             "chronic_condition_share[C34]": None,
             "chronic_condition_share[E11]": None,
             "chronic_condition_share[I25]": None,
+            "chronic_condition_share[C67]": None,
+            "chronic_condition_share[I48]": None,
             "encounters_per_1000_patients[J44]": None,
         }
         for level in ("never", "former", "current")

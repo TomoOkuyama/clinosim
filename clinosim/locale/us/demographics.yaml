@@ -968,17 +968,29 @@ lifestyle_risk_multipliers:
   #     1.06-1.32; women 2.26 and men 1.80 for current smokers). Limits: the figure is for acute coronary
   #     events, used here for who carries the chronic diagnosis; the US cohorts of the consortium gave deaths
   #     only, so the coronary events are from the European cohorts; ages under 60 are not in the study.
+  #   C67 (bladder cancer): Freedman ND, Silverman DT, Hollenbeck AR, Schatzkin A, Abnet CC. JAMA
+  #     2011;306(7):737-745 (NIH-AARP Diet and Health Study, United States, 467,528 people, incident bladder
+  #     cancer against never smokers, both sexes: current smokers HR 4.06, 95% CI 3.66-4.50; former smokers
+  #     HR 2.22, 2.03-2.44; women 4.65 and 2.52).
+  #   I48 (atrial fibrillation): Chamberlain AM et al. Heart Rhythm 2011;8(8):1160-1166 (Atherosclerosis
+  #     Risk in Communities study, United States, over 15,000 people, 876 new cases in a mean of 13.1 years,
+  #     against never smokers: current smokers HR 2.05, 95% CI 1.71-2.47; former smokers HR 1.32, 1.10-1.57).
+  #     One cohort, not a pooled figure: the paper itself notes that the Rotterdam Study found about 1.5 for both.
   smoking:
     current:
       J44: 10.0
       C34: 11.68
       E11.9: 1.37
       I25: 1.98
+      C67: 4.06
+      I48: 2.05
     former:
       J44: 3.0
       C34: 5.44
       E11.9: 1.14
       I25: 1.18
+      C67: 2.22
+      I48: 1.32
   bmi:
     thresholds: {overweight: 25.0, obese: 30.0}
     overweight:

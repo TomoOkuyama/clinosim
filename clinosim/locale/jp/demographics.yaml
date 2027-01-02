@@ -438,7 +438,7 @@ lifestyle_distribution:
     F: {none: 0.665, social: 0.333, heavy: 0.002}
 
 # Lifestyle -> chronic condition multipliers, keyed by the chronic code (Issue #3648).
-# Smoking x COPD (J44), lung cancer (C34), type 2 diabetes (E11.9) and coronary disease (I25) are modelled for JP; the smoking and obesity lines the US
+# Smoking x COPD (J44), lung cancer (C34), type 2 diabetes (E11.9), coronary disease (I25) and bladder cancer (C67) are modelled for JP; the smoking and obesity lines the US
 # file has in disease_incidence.<disease>.risk_factors (bacterial_pneumonia,
 # acute_mi, cerebral_infarction, ...) are left out because the monthly acute
 # event rate is multiplied without rescaling, which would lift JP incidence
@@ -478,6 +478,13 @@ lifestyle_distribution:
 # (95% CI 1.96-2.50, 20 estimates, Table 3; men 1.98, women 2.59), ex smoking RR 1.46
 # (1.24-1.71, 17 estimates, Table 5; men 1.37, women 1.75). The figures for both sexes
 # together are used.
+# Source (C67): Masaoka H et al., "Cigarette Smoking, Smoking Cessation, and Bladder Cancer Risk:
+# A Pooled Analysis of 10 Cohort Studies in Japan", J Epidemiol 2023;33(11) (PMCID PMC10518381;
+# 157,295 men and 183,202 women, 1,261 new cases, against never smokers). Men: current smokers
+# HR 1.96 (95% CI 1.62-2.38), former smokers HR 1.47 (1.18-1.82). Women: current 2.35 (1.67-3.32),
+# former 1.47 (0.75-2.88, not significant). The paper gives no figure for both sexes together;
+# the men's figures are used for everyone (79% of the men and 13% of the women had ever smoked).
+# Atrial fibrillation (I48), which the US file has, is left out: no study in Japan was read.
 lifestyle_risk_multipliers:
   smoking:
     current:
@@ -485,11 +492,13 @@ lifestyle_risk_multipliers:
       C34: 3.59
       E11.9: 1.37
       I25: 2.21
+      C67: 1.96
     former:
       J44: 1.6
       C34: 2.26
       E11.9: 1.14
       I25: 1.46
+      C67: 1.47
   # Alcohol: how many times as often a heavy drinker (alcohol use disorder) has each condition. The numbers
   # are read twice: when the population is created, and each year by the onset file of the code
   # (locale/shared/longitudinal/event/<code>_onset.yaml, whose line says

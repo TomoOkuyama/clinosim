@@ -39,7 +39,14 @@ def test_the_relative_risk_is_lower_in_japan() -> None:
 @pytest.mark.parametrize("country", _COUNTRIES)
 @pytest.mark.parametrize(
     ("attribute_id", "code"),
-    [("c34_onset", "C34"), ("j44_onset", "J44"), ("e11_9_onset", "E11.9"), ("i25_onset", "I25")],
+    [
+        ("c34_onset", "C34"),
+        ("j44_onset", "J44"),
+        ("e11_9_onset", "E11.9"),
+        ("i25_onset", "I25"),
+        ("c67_onset", "C67"),
+        ("i48_onset", "I48"),
+    ],
 )
 def test_the_yearly_onset_reads_the_numbers_of_the_prevalence(country: str, attribute_id: str, code: str) -> None:
     body = load_attribute_specs()[attribute_id].body
@@ -106,5 +113,27 @@ def test_current_smokers_have_coronary_disease_more_often(country: str) -> None:
     def share(status: str) -> float:
         group = [p for p in adults if p.smoking_status == status]
         return sum("I25" in p.chronic_conditions for p in group) / len(group)
+
+    assert share("current") > 1.4 * share("never")
+
+
+def test_bladder_cancer_and_atrial_fibrillation_take_the_figures_read() -> None:
+    us = load_demographics("US")["lifestyle_risk_multipliers"]["smoking"]
+    jp = load_demographics("JP")["lifestyle_risk_multipliers"]["smoking"]
+    assert (us["current"]["C67"], us["former"]["C67"]) == (4.06, 2.22)
+    assert (us["current"]["I48"], us["former"]["I48"]) == (2.05, 1.32)
+    assert (jp["current"]["C67"], jp["former"]["C67"]) == (1.96, 1.47)
+    # No study in Japan was read for atrial fibrillation: the line has no effect there.
+    assert "I48" not in jp["current"] and "I48" not in jp["former"]
+
+
+def test_us_current_smokers_have_atrial_fibrillation_more_often() -> None:
+    demo = load_demographics("US")
+    registry = generate_population(size=60000, country="US", rng=np.random.default_rng(5409), demo=demo)
+    adults = [p for p in registry.persons.values() if 50 <= p.age <= 89]
+
+    def share(status: str) -> float:
+        group = [p for p in adults if p.smoking_status == status]
+        return sum("I48" in p.chronic_conditions for p in group) / len(group)
 
     assert share("current") > 1.4 * share("never")
