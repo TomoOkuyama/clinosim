@@ -610,7 +610,9 @@ comorbidity_correlations:
 #   together. A line raises the overall rate of the disease, unless it says
 #   keeps_overall_rate: true: then the rate of each age band and sex stays where age_rates puts
 #   it, and the line only moves the events towards the people it holds for (the rate is divided
-#   by the mean product of such lines over the people of the same age band and sex).
+#   by the mean product of such lines over the people of the same age band and sex, each person
+#   weighted by the rate the person has without those lines, so a line whose people also carry
+#   another line more often still leaves the total where it was).
 #   `risk_factors: []` says that the disease was considered and has none.
 #   The work injuries give `otherwise: 0.2` to the occupations they do not list. The value was
 #   chosen for this simulator (some risk remains outside the workplace); no publication states it.

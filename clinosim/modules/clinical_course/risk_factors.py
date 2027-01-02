@@ -21,7 +21,8 @@ none is stated. The multipliers of a list are applied in the order written.
 
 Both forms may also carry ``keeps_overall_rate: true``: the line then moves risk between people and
 leaves the overall rate where it was. The decision point divides by the mean product of such lines over
-the people the rate was calibrated on (:meth:`RiskFactors.rescaled_product`); a decision point that
+the people the rate was calibrated on, weighted by each person's rate without those lines
+(:meth:`RiskFactors.rescaled_product`, :meth:`RiskFactors.unrescaled_product`); a decision point that
 cannot do so rejects the key.
 
 This module holds the mechanism only. A decision point compiles its list with
@@ -206,11 +207,29 @@ class RiskFactors:
     def rescaled_product(self, person: Any, holds: dict[str, bool]) -> float:
         """The product of the multipliers of the lines with ``keeps_overall_rate: true`` that apply to
         ``person`` (1.0 when none does). The decision point averages it over the people its rate was
-        calibrated on and divides by the mean. Nothing is counted: the lines are counted when they are
-        applied."""
+        calibrated on, each weighted by the person's rate without these lines, and divides by the mean.
+        Nothing is counted: the lines are counted when they are applied."""
         product = 1.0
         for evaluated, _applies, key, read, table, number, rescaled in self._steps:
             if not rescaled:
+                continue
+            if evaluated:
+                held = holds.get(key)
+                if held is None:
+                    held = holds[key] = bool(read(person))
+                if held:
+                    product *= number
+            else:
+                product *= table.get(read(person), number)
+        return product
+
+    def unrescaled_product(self, person: Any, holds: dict[str, bool]) -> float:
+        """The product of the multipliers of the lines without ``keeps_overall_rate`` that apply to
+        ``person`` (1.0 when none does): the weight of the person in the mean the decision point divides
+        by. Nothing is counted: the lines are counted when they are applied."""
+        product = 1.0
+        for evaluated, _applies, key, read, table, number, rescaled in self._steps:
+            if rescaled:
                 continue
             if evaluated:
                 held = holds.get(key)

@@ -841,20 +841,26 @@ def _rescaling_means(
     inpatient_departments: frozenset[str] | None,
 ) -> dict[str, dict[tuple[int, str], float]]:
     """Per entry with a risk factor that keeps the overall rate (``keeps_overall_rate: true``): the mean
-    product of those lines over the people of each age band and sex who can have the event this month.
+    product of those lines over the people of each age band and sex who can have the event this month,
+    each person weighted by the person's rate without those lines (the monthly rate times the other lines).
 
     Dividing a person's rate by the mean of the person's band and sex leaves the sum of the rates of the
-    band, and so the calibrated ``age_rates``, where it was: the line moves the events between the people
-    of the band. Nothing is drawn. An entry without such a line is absent from the result.
+    band where it is without those lines: the line moves the events between the people of the band. The
+    weight matters when the people a kept line holds for also carry another line more often (a smoker has
+    coronary disease more often, and coronary disease multiplies the heart attack rate): a plain mean
+    would then leave the sum higher. Nothing is drawn. An entry without such a line is absent from the
+    result.
     """
     means: dict[str, dict[tuple[int, str], float]] = {}
+    # What each condition evaluated to for a person, shared by the entries (as in the draw).
+    holds_by_person: dict[str, dict[str, bool]] = {}
     for disease_id, factors in risk_factors_by_disease.items():
         spec = incidence.get(disease_id)
         if spec is None or not factors.has_rescaled_entries:
             continue
         age_rates = sorted_age_rates_by_disease.get(disease_id) or []
         sums: dict[tuple[int, str], float] = {}
-        counts: dict[tuple[int, str], int] = {}
+        weights: dict[tuple[int, str], float] = {}
         for person in registry.persons.values():
             if not person.is_in_population_at(event_date):
                 continue
@@ -862,10 +868,12 @@ def _rescaling_means(
             if not base:
                 continue
             cell = (_age_band_start(age_rates, person.age), person.sex)
-            sums[cell] = sums.get(cell, 0.0) + factors.rescaled_product(person, {})
-            counts[cell] = counts.get(cell, 0) + 1
+            holds = holds_by_person.setdefault(person.person_id, {})
+            weight = base * factors.unrescaled_product(person, holds)
+            sums[cell] = sums.get(cell, 0.0) + weight * factors.rescaled_product(person, holds)
+            weights[cell] = weights.get(cell, 0.0) + weight
         # A band where every product is 0 has no rate to share out: it is left as it is.
-        means[disease_id] = {cell: total / counts[cell] for cell, total in sums.items() if total > 0.0}
+        means[disease_id] = {cell: total / weights[cell] for cell, total in sums.items() if total > 0.0}
     return means
 
 
@@ -886,7 +894,7 @@ def _disease_event(
     """One person's draw for one ``disease_incidence`` entry in one month: the event, or ``None``.
 
     ``risk_factors`` is the entry's compiled list (:func:`incidence_risk_factors`); ``holds`` is the person's
-    condition results of this month, shared by the entries. ``rescaling`` is the entry's mean product of the
+    condition results of this month, shared by the entries. ``rescaling`` is the entry's weighted mean product of the
     lines that keep the overall rate, by age band and sex (:func:`_rescaling_means`); the rate is divided by it.
     """
     base = _calibrated_monthly_rate(
