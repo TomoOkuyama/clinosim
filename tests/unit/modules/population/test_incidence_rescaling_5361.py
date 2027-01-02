@@ -142,6 +142,23 @@ def test_a_by_table_can_keep_the_overall_rate_too() -> None:
     assert _sum_by_cell(registry, kept) == pytest.approx(_sum_by_cell(registry, plain), rel=1e-12)
 
 
+def test_the_rate_stays_when_the_people_of_the_kept_line_carry_another_line_more_often() -> None:
+    """Smokers have chronic kidney disease more often here, and chronic kidney disease multiplies the rate
+    through a line that does not keep it. The sum of every band and sex is the one without the smoking
+    line; a plain mean of the smoking multiplier would leave it higher."""
+    registry = _registry()
+    for person in registry.persons.values():
+        person.smoking_status = "current" if person.chronic_conditions else "never"
+    ckd = {"condition": "ckd", "multiplier": 3.0}
+    smoking = {"by": "smoking_status", "multipliers": {"current": 2.0}, "keeps_overall_rate": True}
+    without = _rates(_demo([ckd]), registry)
+    kept = _rates(_demo([ckd, smoking]), registry)
+    assert _sum_by_cell(registry, kept) == pytest.approx(_sum_by_cell(registry, without), rel=1e-12)
+    smoker = next(p for p in registry.persons.values() if p.age == 55 and p.sex == "M" and p.chronic_conditions)
+    other = next(p for p in registry.persons.values() if p.age == 55 and p.sex == "M" and not p.chronic_conditions)
+    assert kept[smoker.person_id] == pytest.approx(6.0 * kept[other.person_id])
+
+
 def test_the_number_of_events_stays_near_the_one_without_the_line() -> None:
     """The draw itself: over 30 seeds of one month, the events with the line are as many as without it
     (within the spread of the draw), and they fall on the people with the condition more often."""
