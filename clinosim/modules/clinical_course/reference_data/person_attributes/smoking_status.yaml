@@ -64,7 +64,7 @@ acts_on:
     description: "A by line in the risk_factors of a yearly onset file (lung cancer, COPD, type 2 diabetes, coronary disease, bladder cancer, atrial fibrillation); it takes the numbers of lifestyle_risk_multipliers.smoking of the country."
   - decision_point: acute_incidence
     through: by
-    description: "A by-level table in disease_incidence.<disease>.risk_factors (COPD exacerbation, pneumonia, heart attack, ...)."
+    description: "A by-level table in disease_incidence.<disease>.risk_factors (US: COPD exacerbation, pneumonia, cerebral infarction, heart attack, brain hemorrhage; Japan: heart attack, cerebral infarction, brain hemorrhage, with the overall rate kept)."
   - decision_point: severity
     through: condition
     description: "smoking_current in severity.modifiers of a disease file."
