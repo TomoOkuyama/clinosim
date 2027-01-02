@@ -12,7 +12,6 @@ See Phase 1 plan Task 11 brief + spec §9.2.
 from __future__ import annotations
 
 import json
-import tempfile
 from collections import defaultdict
 from pathlib import Path
 
@@ -20,15 +19,14 @@ import pytest
 
 
 @pytest.fixture(scope="module")
-def cif_dir() -> Path:
+def cif_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Generate one tiny p=100 US seed=43 2-year cohort (Issue #5049: seed 42 left too few DM patients) and share across
     tests. 2-year span ensures DM patients have 2 YearSnapshots so
     between-year HbA1c variance is measurable."""
     import subprocess
     import sys
 
-    tmp = tempfile.mkdtemp(prefix="longitudinal_cif_")
-    out = Path(tmp)
+    out = tmp_path_factory.mktemp("longitudinal_cif")
     subprocess.run(
         [
             sys.executable,

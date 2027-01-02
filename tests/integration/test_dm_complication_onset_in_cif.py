@@ -14,7 +14,6 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
-import tempfile
 from collections import defaultdict
 from pathlib import Path
 
@@ -24,9 +23,8 @@ _DM_COMPLICATION_CODES = {"E11.21", "E11.311", "E11.42"}
 
 
 @pytest.fixture(scope="module")
-def cif_dir() -> Path:
-    tmp = tempfile.mkdtemp(prefix="longitudinal_event_cif_")
-    out = Path(tmp)
+def cif_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    out = tmp_path_factory.mktemp("longitudinal_event_cif")
     subprocess.run(
         [
             sys.executable,
